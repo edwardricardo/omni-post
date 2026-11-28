@@ -27,7 +27,7 @@
       "total": 1303
     },
     "blocks": {
-      "total": 16412,
+      "total": 16414,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16101
+        "BEHAVIOURAL": 16103
       }
     },
     "deleted": {
@@ -39927,74 +39927,88 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::accepts an environment without OAUTH_ENCRYPTION_KEY, and gives no such variable",
-          "line": 136,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "296cb8eb2135167d3ae7484a81e963703ca88b20e819d1df18259ad053c2c132"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::accepts an environment without SHADOW_DATABASE_URL, and gives it as unset",
-          "line": 146,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9cb4809efa8cedb40da92d88120b7b62d6a72a93a18a579351e057acd5cdf949"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::gives SHADOW_DATABASE_URL as the environment wrote it when it is set",
-          "line": 155,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f8f22be36eefbe82fae625bfd7770c3a7914eedc0d97ddcac9109dc99037d69"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses a SHADOW_DATABASE_URL that is not a URL, naming it and never its value",
-          "line": 163,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90df4fe14d47a76989f346486823685fa9217f67df28d441b57ac8486cbc2ea5"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses $variable set alone, naming it and its constraint and never its value",
-          "line": 191,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7bb45ae5f6dd15cc74ec686e4527bce8de946bfbe2209e59bab182115264c2b"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::writes nothing to standard output or standard error while it refuses $variable",
-          "line": 208,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7182a71bbbbf3d95b5321f7cfb1ba954fb99c435e9d6118b1732efb17fb75b07"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::takes $variable set to $value as unset, as for every other retired name",
-          "line": 223,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb1869caa808a51a398ccf95af3614f8490a32fdfc87d061525483d01c34878"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::refuses APP_BASE_URL set alone, saying its value belongs in API_BASE_URL, and carries the value nowhere",
-          "line": 246,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c01f8e48e2d0b5053bad0eddbfc69b38941a722d1a5b91f7da05daf00a08180a"
         },
         {
+          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::takes APP_BASE_URL set to %j as unset, as for every other retired name",
+          "line": 264,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a928f222bc13fba7f6d19e039d43d68c6cae7982d9ae82c55f1cf1403b4bfcd6"
+        },
+        {
+          "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names APP_BASE_URL beside a variable that a rule over the whole environment refuses",
+          "line": 273,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "24624fb2983fbd8b1727729441696c2544fd8fe9d4bff6df359aa81edd85ecc1"
+        },
+        {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names %s beside the declared variables that fail their own rule, and never its value",
-          "line": 275,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "520a09f8564f1d25dd997afacd2e1a15532887fc7f277716429c64fa0d32e0f9"
         },
         {
           "id": "apps/api/tests/unit/config/retiredSecrets.test.ts::names a retired name beside a variable that a rule over the whole environment refuses",
-          "line": 296,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11f83d3791419789a35126a31ad56bafd28d8437497a7123bdb08dd864e35ff9"
@@ -86189,66 +86203,66 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written",
-          "line": 73,
+          "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8ecf6aaef73cbc7e2e8af0bcfbbf7b37dea6827a0282e880fa1f3b43e0f2606"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the client portal on the loopback, at the port its dev script fixes, when the run gives none",
-          "line": 94,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c2f66335ce0b8a17a68e19dc92a97e40eab49b61566873a24350e69fa1f1b84"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the API on the loopback, at the port it takes by default, for webhooks and sign-on alike, when the run gives none",
-          "line": 106,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ade592d30dcc116a628a07fc1f5945a09c45ed1cca5ff3f318198542cb11d609"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the API and the client portal at the ports the run gives them, and writes no PORT",
-          "line": 113,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98fa218c54c02b59ecf5dce4053e2920501f0f4280dfd0cf7dbdb1fdff393576"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names each public address an existing environment file lacks",
-          "line": 128,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4eb899a3fd7bd00235cacd27eb8e81ae4a6d1e02f88f8f3a84751f0cebc679d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns API_BASE_URL with the port it names when it is $form",
-          "line": 150,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "698d4976a964992d386ebceff4d9aaa11e8d0c6ed52c7e08559bdda929c2b9e0"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns nothing when it is $form",
-          "line": 189,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2e2b989584cafa0a6abc19deab236136f9133e8572305357232cbfd08a53388"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns nothing when the file holds no API address",
-          "line": 205,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ab2a3523ef223f5c04e76f124d646097d21dba1982143f423ce02bd0a85c89a"
         },
         {
-          "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the API by API_BASE_URL alone and writes no APP_BASE_URL",
-          "line": 218,
+          "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::writes API_BASE_URL and no APP_BASE_URL into the file it produces",
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c9d050bc2adae73255c6bf42ee65c12b6e94529a77538057dc034705c8c1991b"
+          "bodyHash": "332c2db362e7d928015d133ebd480e6152f1b5b7ff4e459d194e0ba3773e28da"
         }
       ],
       "verdict": "KEEP",

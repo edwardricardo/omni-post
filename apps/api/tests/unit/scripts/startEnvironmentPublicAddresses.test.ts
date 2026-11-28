@@ -7,15 +7,19 @@
  *   lacking it. The client portal's port is read from its `dev` script, the one `next dev -p` takes,
  *   so the suite goes red when either side moves alone. It also pins which API addresses of a kept
  *   environment file the start reads as naming a loopback port the API does not take, form by form,
- *   and that the test environment of the CI jobs names the API by `API_BASE_URL` alone.
+ *   and that the test environment the CI script writes, run in a scratch directory, holds
+ *   `API_BASE_URL` and no `APP_BASE_URL`.
  * @layer infrastructure
  */
+import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { readFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseEnv } from "node:util";
 import { findMonorepoRoot } from "@packages/vitest-shared";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   PUBLIC_ADDRESS_VARIABLES,
   makeApiEnv,
@@ -210,19 +214,43 @@ describe("the API address of a kept environment file", () => {
 /** The script that writes the test environment of the CI jobs. */
 const CI_SCRIPT = path.join(ROOT, "scripts", "ci-setup-test-env.sh");
 
+/** The file the script writes in its working directory. */
+const CI_WRITTEN_FILE = ".env.test";
+
+/**
+ * The two addresses the script requires of its caller, as fake values: it only writes them out, and
+ * derives the shadow database's name from the first.
+ */
+const CI_CALLER_ADDRESSES = {
+  DATABASE_URL: "postgresql://127.0.0.1:5432/omnipostdb",
+  REDIS_URL: "redis://127.0.0.1:6379",
+} as const;
+
 describe("the test environment the CI script writes", () => {
+  let scratch = "";
+
   beforeEach(() => {
     vi.clearAllMocks();
+    scratch = mkdtempSync(path.join(tmpdir(), "ci-setup-test-env-"));
   });
 
-  it("names the API by API_BASE_URL alone and writes no APP_BASE_URL", () => {
-    const script = readFileSync(CI_SCRIPT, "utf8");
+  afterEach(() => {
+    rmSync(scratch, { recursive: true, force: true });
+  });
 
-    const written = [...script.matchAll(/^\s*echo "([A-Z][A-Z0-9_]*)=/gm)].map(
-      ([, name = ""]) => name
+  it("writes API_BASE_URL and no APP_BASE_URL into the file it produces", () => {
+    const run = spawnSync("/bin/bash", ["--noprofile", "--norc", CI_SCRIPT], {
+      cwd: scratch,
+      encoding: "utf8",
+      timeout: 10_000,
+      env: { PATH: "/usr/bin:/bin", ...CI_CALLER_ADDRESSES },
+    });
+
+    expect({ status: run.status, stderr: run.stderr }).toEqual({ status: 0, stderr: "" });
+    const written = Object.keys(
+      parseEnv(readFileSync(path.join(scratch, CI_WRITTEN_FILE), "utf8"))
     );
-
-    expect(written.filter((name) => name.endsWith("_BASE_URL"))).toEqual(["API_BASE_URL"]);
-    expect(script).not.toMatch(/\bAPP_BASE_URL\b/);
+    expect(written).toContain("API_BASE_URL");
+    expect(written).not.toContain("APP_BASE_URL");
   });
 });

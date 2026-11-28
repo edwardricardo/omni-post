@@ -2,13 +2,13 @@
  * @file publicAddresses.test.ts
  * @description The API's environment schema requires each public address of the platform, with no
  *   default: `CLIENT_URL` (the client portal) and `API_BASE_URL` (the API, as webhooks and single
- *   sign-on callbacks name it), and no longer reads `APP_BASE_URL`. Each is an `http` or `https`
- *   origin written as its own serialization, since every reader appends a path to it. An
- *   environment that lacks one, or names it with anything else, is refused by the registry's
- *   `ENV_VARIABLES_REFUSED`, which names the variable and never a value. The names `CLIENT_URL`
- *   replaces, `CLIENT_APP_URL` and `FRONTEND_URL`, and `ADMIN_URL`, are refused while they are set,
- *   with what to do instead, and a blank one is unset, as for the removed `TRUSTED_PROXY_HOP_COUNT`.
- *   Driven through the real `parseApiEnv`.
+ *   sign-on callbacks name it); an environment without `APP_BASE_URL` is accepted and gives no such
+ *   variable. Each is an `http` or `https` origin written as its own serialization, since every
+ *   reader appends a path to it. An environment that lacks one, or names it with anything else, is
+ *   refused by the registry's `ENV_VARIABLES_REFUSED`, which names the variable and never a value.
+ *   The API refuses `CLIENT_APP_URL`, `FRONTEND_URL` and `ADMIN_URL` while they are set, each
+ *   refusal saying what to do instead, and takes a blank one as unset, as it takes
+ *   `TRUSTED_PROXY_HOP_COUNT`. Driven through the real `parseApiEnv`.
  * @layer infrastructure
  */
 import { beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
@@ -28,7 +28,7 @@ vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undef
 /** A value the refusal may never carry. */
 const PLANTED = "planted-Address-Value-q3k8";
 
-/** The retired names of a portal's address: `CLIENT_URL` replaced two, and nothing the third. */
+/** Names of a portal's address that the API refuses while they are set. */
 const RETIRED_VARIABLES = ["CLIENT_APP_URL", "FRONTEND_URL", "ADMIN_URL"] as const;
 
 /** What the refusal of each retired name tells the operator to do. */

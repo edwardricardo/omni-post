@@ -5,9 +5,10 @@
  *   and its constraint and never its value, and a value that is empty or only blanks counting as
  *   unset, as for every other retired name. `SHADOW_DATABASE_URL`, which only `prisma migrate dev`
  *   reads, is optional. One refusal names every cause: a retired name still set is named beside the
- *   declared variables that fail their own rule. `APP_BASE_URL`, a second name of the API's public
- *   address, is retired the same way, its refusal saying the value belongs in `API_BASE_URL`. Driven
- *   through the real `parseApiEnv`, each case with an environment of its own.
+ *   declared variables that fail their own rule. `APP_BASE_URL` is refused the same way, its refusal
+ *   saying the value belongs in `API_BASE_URL`, the one name of the API's public address: a blank
+ *   value is unset, and the name is refused beside a variable a rule over the whole environment
+ *   refuses. Driven through the real `parseApiEnv`, each case with an environment of its own.
  * @layer infrastructure
  */
 import { beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
@@ -56,8 +57,8 @@ const RETIRED_NAMES = [
 ] as const;
 
 /**
- * A value of `APP_BASE_URL` that the origin rule of a public address accepts, so only its retirement
- * can refuse it; its host is the part a refusal may never carry.
+ * A value of `APP_BASE_URL` that the origin rule of a public address accepts, so a refusal can come
+ * only from the name being set; its host is the part a refusal may never carry.
  */
 const PLANTED_HOST = "planted-retired-address-w5r2.example.test";
 
@@ -258,6 +259,31 @@ describe("the API's environment refuses APP_BASE_URL while it is set", () => {
     expect(JSON.stringify(refusal?.params)).not.toContain(PLANTED_HOST);
     expect(causeText(refusal)).not.toContain(PLANTED_HOST);
     expect(written).toEqual([]);
+  });
+
+  it.each(["", "   "])(
+    "takes APP_BASE_URL set to %j as unset, as for every other retired name",
+    (value) => {
+      const refusal = refusalUnder(parseApiEnv, makeApiEnv({ APP_BASE_URL: value }));
+
+      expect(refusal).toBeUndefined();
+    }
+  );
+
+  it("names APP_BASE_URL beside a variable that a rule over the whole environment refuses", () => {
+    const refusal = refusalUnder(
+      parseApiEnv,
+      makeApiEnv({ TRUSTED_PROXY_MODE: "trusted-ranges", APP_BASE_URL: `https://${PLANTED_HOST}` })
+    );
+
+    expect(refusal).toMatchObject({
+      code: "ENV_VARIABLES_REFUSED",
+      params: { variables: ["APP_BASE_URL", "TRUSTED_PROXY_RANGES"] },
+      message: refusedMessage(["APP_BASE_URL", "TRUSTED_PROXY_RANGES"]),
+    });
+    expect(causeText(refusal)).toContain(`\n  - APP_BASE_URL: ${APP_BASE_URL_CONSTRAINT}\n`);
+    expect(causeText(refusal)).toContain("\n  - TRUSTED_PROXY_RANGES: ");
+    expect(causeText(refusal)).not.toContain(PLANTED_HOST);
   });
 });
 
