@@ -1,16 +1,19 @@
 /**
  * @file EncryptionService.ts
- * @description AES-256-GCM encryption service for platform credentials.
- *   Uses envelope encryption — the master key (PLATFORM_ENCRYPTION_KEY)
- *   never touches the database. Each value has its own IV and auth tag.
+ * @description The API's adapter of `EncryptionPort`: AES-256-GCM encryption of
+ *   every encrypted column, through the shared kernel's cipher
+ *   (`@shared/types/channelCredentialsCrypto.js`), which holds the algorithm,
+ *   the AAD rule and the key ring, so the workers read what the API writes
+ *   with the same code. The master key (PLATFORM_ENCRYPTION_KEY) never
+ *   touches the database; each value has its own IV and auth tag.
  *
- *   Key versioning: every EncryptedValue carries a `keyVersion`. New writes
- *   are stamped with the active version (env.PLATFORM_ENCRYPTION_KEY_VERSION,
- *   default 1). Reads dispatch to the matching key — the active key when
- *   `keyVersion === activeVersion`, otherwise a prior key from
- *   PLATFORM_ENCRYPTION_KEY_V{N}. This enables a graceful rotation window:
- *   bump activeVersion + add new key → existing ciphertexts still decrypt
- *   via the prior-key map → run re-wrap script → drop prior key from env.
+ *   Keys: the constructor builds one key ring through the kernel from the
+ *   typed env: the active key, stamped with PLATFORM_ENCRYPTION_KEY_VERSION
+ *   (default 1) on every new value, and the prior keys
+ *   PLATFORM_ENCRYPTION_KEY_V{N} that decrypt the values earlier versions
+ *   wrote. The ring refuses a malformed key, and a prior key filed under the
+ *   active version that is not the active key, so the API does not start with
+ *   either. The rotation procedure is in `platformEncryptionKeyEnv.ts`.
  *
  *   Encryption context (KMS-canon pattern): every `encrypt()` and `decrypt()`
  *   call receives a structured `EncryptionContext { fieldName, recordId }`
@@ -21,7 +24,8 @@
  *      as `OidcConfiguration.clientSecret/<id>` because the auth tag is
  *      computed over the canonicalised context. Mismatch → decrypt fails.
  *   2. Logged in `AuditLog` (action `CREDENTIAL_DECRYPTED`) — ASVS V16.3.2
- *      L3 compliance. Never logs the plaintext (V16.2.5).
+ *      L3 compliance. Never logs the plaintext (V16.2.5); a failure carries
+ *      the kernel's message, which names versions and variables, never a key.
  *
  *   The AsyncLocalStorage `decryptAuditContext` is read at audit-emit time
  *   to enrich the event with userId / ipAddress / correlationId from the
@@ -29,12 +33,19 @@
  *
  * @layer infrastructure
  */
-import { randomBytes, createCipheriv, createDecipheriv } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type {
   EncryptionPort,
   EncryptedValue as PortEncryptedValue,
   EncryptionContext as PortEncryptionContext,
 } from "@core/domain/repositories/EncryptionPort.js";
+import {
+  ENCRYPTION_KEY_LENGTH,
+  createEncryptionKeyRing,
+  decryptWithContext,
+  encryptWithContext,
+  type EncryptionKeyRing,
+} from "@shared/types/channelCredentialsCrypto.js";
 import { env } from "../config/env.js";
 import { getRequestAuditContext } from "./decryptAuditContext.js";
 
@@ -42,11 +53,6 @@ import { getRequestAuditContext } from "./decryptAuditContext.js";
 // that imported them from this file keep compiling.
 export type EncryptedValue = PortEncryptedValue;
 export type EncryptionContext = PortEncryptionContext;
-
-const ALGORITHM = "aes-256-gcm" as const;
-const IV_LENGTH = 12;
-const AUTH_TAG_LENGTH = 16;
-const KEY_LENGTH = 32;
 
 /**
  * Audit emission port. Kept narrow to avoid dragging the full AuditService
@@ -74,14 +80,6 @@ export interface EncryptionServiceOptions {
   auditPort?: DecryptAuditPort;
 }
 
-function decodeKey(keyBase64: string, label: string): Buffer {
-  const buf = Buffer.from(keyBase64, "base64");
-  if (buf.length !== KEY_LENGTH) {
-    throw new Error(`${label} must be ${KEY_LENGTH} bytes (256-bit) encoded as base64`);
-  }
-  return buf;
-}
-
 function readPriorKeysFromEnv(): Map<number, string> {
   const map = new Map<number, string>();
   if (env.PLATFORM_ENCRYPTION_KEY_V1) map.set(1, env.PLATFORM_ENCRYPTION_KEY_V1);
@@ -91,45 +89,31 @@ function readPriorKeysFromEnv(): Map<number, string> {
 }
 
 /**
- * Canonical AAD serialisation. Same `(fieldName, recordId)` ALWAYS produces
- * the same bytes regardless of property insertion order. `caller` is
- * intentionally excluded — it's audit metadata, not a binding parameter
- * (otherwise refactoring caller names would invalidate stored ciphertexts).
- */
-function canonicaliseContext(ctx: EncryptionContext): Buffer {
-  return Buffer.from(`${ctx.fieldName}\x1f${ctx.recordId}`, "utf8");
-}
-
-/**
  * @class EncryptionService
  * @description Stateless AES-256-GCM encryption with key versioning + AAD
- *   binding + decrypt-time audit emission.
+ *   binding + decrypt-time audit emission, over the kernel's cipher.
  */
 export class EncryptionService implements EncryptionPort {
-  private readonly activeVersion: number;
-  private readonly activeKey: Buffer;
-  private readonly priorKeys: Map<number, Buffer>;
+  private readonly ring: EncryptionKeyRing;
   private readonly auditPort: DecryptAuditPort | undefined;
 
   /**
    * @param options - Optional explicit key configuration (test-only). Production
    *   code constructs without args and resolves keys from `env`.
+   * @throws Error when the active key is missing, when a key does not decode to
+   *   32 bytes, or when a prior key filed under the active version differs from
+   *   the active key; each message names variables, never a value.
    */
   constructor(options: EncryptionServiceOptions = {}) {
     const activeKeyBase64 = options.activeKeyBase64 ?? env.PLATFORM_ENCRYPTION_KEY;
     if (!activeKeyBase64) {
       throw new Error("PLATFORM_ENCRYPTION_KEY environment variable is required");
     }
-    this.activeKey = decodeKey(activeKeyBase64, "PLATFORM_ENCRYPTION_KEY");
-    this.activeVersion = options.activeKeyVersion ?? env.PLATFORM_ENCRYPTION_KEY_VERSION;
-
-    const priorSource = options.priorKeys ?? readPriorKeysFromEnv();
-    this.priorKeys = new Map();
-    for (const [version, keyB64] of priorSource) {
-      if (version === this.activeVersion) continue;
-      this.priorKeys.set(version, decodeKey(keyB64, `PLATFORM_ENCRYPTION_KEY_V${version}`));
-    }
-
+    this.ring = createEncryptionKeyRing({
+      activeKeyBase64,
+      activeVersion: options.activeKeyVersion ?? env.PLATFORM_ENCRYPTION_KEY_VERSION,
+      priorKeys: options.priorKeys ?? readPriorKeysFromEnv(),
+    });
     this.auditPort = options.auditPort;
   }
 
@@ -145,21 +129,7 @@ export class EncryptionService implements EncryptionPort {
    * @returns Encrypted value with IV, auth tag, and keyVersion.
    */
   encrypt(plaintext: string, context: EncryptionContext): EncryptedValue {
-    const iv = randomBytes(IV_LENGTH);
-    const cipher = createCipheriv(ALGORITHM, this.activeKey, iv, {
-      authTagLength: AUTH_TAG_LENGTH,
-    });
-    cipher.setAAD(canonicaliseContext(context));
-
-    const encrypted = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
-    const authTag = cipher.getAuthTag();
-
-    return {
-      encryptedValue: encrypted.toString("base64"),
-      iv: iv.toString("base64"),
-      authTag: authTag.toString("base64"),
-      keyVersion: this.activeVersion,
-    };
+    return encryptWithContext(plaintext, context, this.ring);
   }
 
   /**
@@ -176,28 +146,7 @@ export class EncryptionService implements EncryptionPort {
    */
   decrypt(encrypted: EncryptedValue, context: EncryptionContext): string {
     try {
-      const key = this.resolveKey(encrypted.keyVersion);
-
-      const iv = Buffer.from(encrypted.iv, "base64");
-      const authTag = Buffer.from(encrypted.authTag, "base64");
-      const encryptedData = Buffer.from(encrypted.encryptedValue, "base64");
-
-      if (authTag.length !== AUTH_TAG_LENGTH) {
-        throw new Error("Decryption failed: invalid auth tag length");
-      }
-
-      const decipher = createDecipheriv(ALGORITHM, key, iv, { authTagLength: AUTH_TAG_LENGTH });
-      decipher.setAuthTag(authTag);
-      decipher.setAAD(canonicaliseContext(context));
-
-      let plaintext: string;
-      try {
-        const decrypted = Buffer.concat([decipher.update(encryptedData), decipher.final()]);
-        plaintext = decrypted.toString("utf8");
-      } catch {
-        throw new Error("Decryption failed: data may be tampered or context mismatched");
-      }
-
+      const plaintext = decryptWithContext(encrypted, context, this.ring);
       this.emitAudit(context, true);
       return plaintext;
     } catch (error: unknown) {
@@ -208,40 +157,21 @@ export class EncryptionService implements EncryptionPort {
 
   /**
    * @method getActiveKeyVersion
-   * @description Exposes the active version so re-wrap scripts can identify
-   *   rows that need re-encryption (those with `keyVersion < activeVersion`).
+   * @description The version stamped on every value this service encrypts.
+   * @returns The active key version.
    */
   getActiveKeyVersion(): number {
-    return this.activeVersion;
-  }
-
-  /**
-   * @method isConfigured
-   * @description Checks whether the encryption key is set and valid.
-   */
-  isConfigured(): boolean {
-    return this.activeKey.length === KEY_LENGTH;
+    return this.ring.activeVersion;
   }
 
   /**
    * @method generateKey
    * @description Generates a new 32-byte random encryption key encoded as base64.
    *   Used only during initial setup or rotation — never called in normal operation.
+   * @returns A fresh key, base64-encoded.
    */
   static generateKey(): string {
-    return randomBytes(KEY_LENGTH).toString("base64");
-  }
-
-  private resolveKey(version: number): Buffer {
-    if (version === this.activeVersion) return this.activeKey;
-    const prior = this.priorKeys.get(version);
-    if (!prior) {
-      throw new Error(
-        `Decryption failed: keyVersion ${version} is not configured. ` +
-          `Set PLATFORM_ENCRYPTION_KEY_V${version} or run the re-wrap script.`
-      );
-    }
-    return prior;
+    return randomBytes(ENCRYPTION_KEY_LENGTH).toString("base64");
   }
 
   /**
