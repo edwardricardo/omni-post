@@ -130,7 +130,7 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
    `shared-root-no-node-core`, the ESLint `Buffer` rule and fitness #45 — with it). `apps/api`'s `EncryptionService`
    delegates to it (DEF-29 PR 2, T-2.1) and keeps the request-scoped decrypt audit; the seed imports it (T-2.2).
    - **AAD**: `<Model>.<column>␟<stable record key>` — the two parts joined by U+001F, canonicalised by
-     `canonicaliseEncryptionContext` (`channelCredentialsCrypto.ts:175-177`); the record key is the primary key when it is
+     `canonicaliseEncryptionContext` (`channelCredentialsCrypto.ts:201-203`); the record key is the primary key when it is
      minted before the encrypt (`Channel.credentials␟<Channel.id>`), otherwise the natural unique key the row is upserted
      by (`OidcConfiguration.clientSecret␟<accountId>`).
    - **The three conventions in use today are grandfathered, not rewritten in place**: 2 families bind
