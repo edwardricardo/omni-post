@@ -85,10 +85,10 @@ jobs:
   test:
     name: Test Suite (shard ${{ matrix.shard }})
     runs-on: ubuntu-latest
-    # 20m per shard: maxWorkers:1 serializes the coverage run (one fork instead
-    # of two, to bound peak RSS and stop the OS OOM-kill of a fork). Each shard
-    # runs half the suite, so wall-clock drops versus the single-fork full run.
-    timeout-minutes: 20
+    # 30m per shard: the limit bounds a hung run. The job takes 15 to 20 minutes, its containers
+    # included, because maxWorkers:1 serializes the coverage run (one fork, to bound peak RSS and
+    # stop the OS OOM-kill of a fork); a slow runner keeps half as much again before the limit.
+    timeout-minutes: 30
 
     strategy:
       fail-fast: false
