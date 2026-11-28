@@ -16,6 +16,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./channelCredentialsCrypto.js": {
+      "types": "./dist/channelCredentialsCrypto.d.ts",
+      "development": "./src/channelCredentialsCrypto.ts",
+      "default": "./dist/channelCredentialsCrypto.js"
+    },
     "./*": "./dist/*"
   },
   "scripts": {

@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1303,
+      "total": 1305,
       "byShape": {
-        "test": 1048,
-        "integration-test": 93,
+        "test": 1049,
+        "integration-test": 94,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 54,
-        "KEEP": 1131,
-        "ADJUDICATE": 99,
+        "KEEP": 1132,
+        "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1291,
+      "machine": 1293,
       "confirmed": 12,
-      "total": 1303
+      "total": 1305
     },
     "blocks": {
-      "total": 16412,
+      "total": 16419,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16101
+        "BEHAVIOURAL": 16108
       }
     },
     "deleted": {
@@ -6448,7 +6448,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 6
+      "importers": 7
     },
     {
       "path": "apps/api/tests/integration/helpers/postTrioFixtures.ts",
@@ -6528,7 +6528,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 89
+      "importers": 90
     },
     {
       "path": "apps/api/tests/integration/inboxRoutes.live.test.ts",
@@ -10260,6 +10260,48 @@
       "status": "confirmed",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 when the version is 2, and the workers read each one in its own account only",
+          "line": 275,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "60c73f353cd7f34b7ce40b9a6a894e666c875fc196881e8295dbbb18b824b784"
+        },
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 1 when no version is given, and the workers read each one in its own account only",
+          "line": 288,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bceadea88aab68676528cb2959b87a7fab42e19c5d021d00825f273ee2deefd6"
+        },
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 through prisma db seed when the version is 2, and the workers read each one in its own account only",
+          "line": 301,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "67af5589858dec20f0651c0301fb59f9d38f7616ecb94d7ddb485cebf2d081a6"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "seedChannelCredentials",
+        "module": "infra/prisma/src/seedChannelCredentials.ts",
+        "imported": false
+      },
       "duplicate": null,
       "importers": null
     },
@@ -92853,6 +92895,55 @@
       "subject": {
         "stem": "securityHeaders",
         "module": "apps/api/src/security/securityHeaders.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/seedChannelCredentials.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 2 when the environment gives it, and the envelope decrypts for its own channel only",
+          "line": 92,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "175f51cda45aa3ba88a42b1f05e6e9dfac3877e706c493e860191e9c2bd65e24"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses a key that does not decode to 32 bytes and a version below 1 or not an integer, with fixed text naming the variable",
+          "line": 110,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "72b714c6b5d8024b22511379e34f6a62363b97af939c50a706d0a71f95b08be8"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::gives the verdict and the number the API's and the workers' schema give, for every raw version",
+          "line": 154,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e383bdedc50c193cda758309050ce085d11bcf4f67f10027fb7c641fe1418e7b"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 1 when the environment gives no version",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9c0feb53bf8711a0cc8d01da6105d5ec88e20282ea4b63b715f34caf1aa1ac2f"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "seedChannelCredentials",
+        "module": "infra/prisma/src/seedChannelCredentials.ts",
         "imported": true
       },
       "duplicate": null,
