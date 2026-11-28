@@ -971,6 +971,9 @@
 | SB-955 | F-01's closure, the dead secrets (`542c95920`), review-a7bd97a04e61723e               | R2-004                                                           | `apps/api/src/config/env.ts:607-612`                                                                                                        | readability                  | open: the two key-ring rules share one parsed ring                                                                                                              |
 | SB-956 | F-01's closure, the image supply (`5cd74f9a7`), review-c401b054a56b9ac0               | R3-001                                                           | `scripts/ci/pull-image.mjs:300`                                                                                                             | reliability                  | open: one case for a spawn error that carries no code                                                                                                           |
 | SB-954 | The plan stands alone, the pipe by descriptor (`8efe1f744`), review-e25c737efc422b93  | R3-fifo-setup-leak                                               | `apps/api/tests/unit/scripts/planQueryCommand.test.ts:170-176`                                                                              | reliability                  | deferred: non-blocking, native review of `8efe1f744` (2026-11-27)                                                                                               |
+| SB-960 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-duplicated-kernel-refusal-helper                              | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`                                                                         | readability                  | open: one test helper asks the cipher module what it says of a key, for the two suites that compare with it                                                     |
+| SB-961 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-self-derived-oracle                                           | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`                                                                             | readability                  | open: the case that runs the seed also holds that the reason names the variable                                                                                 |
+| SB-962 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R3-001                                                           | `infra/prisma/src/seedChannelCredentials.ts:97-99`                                                                                          | reliability                  | open: a case holds, for an error of another kind, that the reason carries no part of the key                                                                    |
 
 ## Entries — code and prose
 
@@ -2730,6 +2733,30 @@
 - **Suggestion:** one in-process case whose `docker` returns an error with no `code`: the routine takes the error's message as the reason and retries the attempt.
 - **Why justified:** the classification is right as written (an error that names no code cannot be one of the six that mean the program cannot be executed); Node sets a code on the spawn errors the routine can meet, and the cases hold each listed code, the bound and two retried codes.
 - **To implement:** with the next edit of the routine.
+
+### SB-960 — two suites each hold a helper that asks the cipher module for its refusal
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R2-duplicated-kernel-refusal-helper` (SUGGESTION).
+- **Location:** `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`, and the same helper in `apps/api/tests/unit/seedChannelCredentials.test.ts`.
+- **Suggestion:** one shared test helper calls the cipher module's builder and returns its message for a key, so the two suites cannot drift on how an absent key is passed.
+- **Why justified:** both copies call the same builder and pass an absent key as the module does; each suite fails if its copy and the module disagree.
+- **To implement:** with the next edit of either suite.
+
+### SB-961 — the case that runs the seed takes its expected message from the cipher module
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R2-self-derived-oracle` (SUGGESTION).
+- **Location:** `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`.
+- **Suggestion:** the case also asserts that the reason on stderr names `PLATFORM_ENCRYPTION_KEY`, so it says what a developer sees and not only that the seed repeats the module.
+- **Why justified:** the module's own suite holds, for every key input, that the reason names the variable and carries no part of the value; this case holds that the seed prints that reason unchanged, exits 1 and opens no connection.
+- **To implement:** with the next edit of the refusal suite.
+
+### SB-962 — the refusal's wording is the cipher module's for every error
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R3-001` (SUGGESTION).
+- **Location:** `infra/prisma/src/seedChannelCredentials.ts:97-99`.
+- **Suggestion:** for an error of the builder that is not about the key, a case also holds that the reason names a variable and carries no part of the key, and says what a thrown value that is no `Error` becomes.
+- **Why justified:** the cipher module builds each message from constants and variable names, which its own cases hold; the seed's module adds nothing to them, and its suite holds the five key inputs.
+- **To implement:** with the pull request of this unit that adds the cipher module's other refusals to the tree this module is built on.
 
 ## Implemented
 
