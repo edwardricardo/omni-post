@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1304  |
+| Files                   | 1306  |
 | DELETE                  | 19    |
 | REWRITE                 | 54    |
-| KEEP                    | 1132  |
-| ADJUDICATE              | 99    |
+| KEEP                    | 1133  |
+| ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1292  |
+| Machine rows            | 1294  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16427 |
+| Blocks                  | 16438 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -482,6 +482,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts`                       | integration-test | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/scratchDatabaseEmptying.integration.test.ts`                              | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/security-endpoints.live.test.ts`                                          | live-test        | 11     | 11         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
+| `apps/api/tests/integration/seedChannelCredentials.integration.test.ts`                               | integration-test | 3      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/integration/seedRoleWrites.integration.test.ts`                                       | integration-test | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/integration/sendReplyGuardrail.live.test.ts`                                          | live-test        | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/sentryPayload.integration.test.ts`                                        | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
@@ -1037,7 +1038,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/platformStart.test.ts`                                                   | test             | 182    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/pullImage.test.ts`                                                       | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/recordCoverageGate.test.ts`                                              | test             | 35     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                           | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                           | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/shardReporters.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts`                                 | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/storyPerComponentGate.test.ts`                                           | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
@@ -1074,6 +1075,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/tenantScopedQueryContract.type-test.ts`                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/security/trustedProxy.test.ts`                                                   | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/securityHeaders.mutations.test.ts`                                               | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/seedChannelCredentials.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/seedGuard.test.ts`                                                               | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/seedPasswordHashing.test.ts`                                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/services/AnalyticsStreamBroadcaster.test.ts`                                     | test             | 11     | 0          | KEEP       | machine                         | behavioural          |

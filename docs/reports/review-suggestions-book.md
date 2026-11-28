@@ -974,6 +974,9 @@
 | SB-957 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R2-duplicated-key-leak-helpers                                   | `apps/api/tests/unit/security/EncryptionService.test.ts:75-103`                                                                             | readability                  | open: one helper file holds the forms a key is looked for in, for the suites that check for a leak                                                              |
 | SB-958 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R2-module-name-narrower-than-role                                | `packages/shared/src/channelCredentialsCrypto.ts:3-4`                                                                                       | readability                  | open: the module is named for one column family and holds the cipher of all                                                                                     |
 | SB-959 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R3-ring-identity-depends-on-single-module-instance               | `packages/shared/src/channelCredentialsCrypto.ts:99-103`                                                                                    | reliability                  | open: a process that loads the module twice refuses a ring at use, not at start                                                                                 |
+| SB-960 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-duplicated-kernel-refusal-helper                              | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`                                                                         | readability                  | open: one test helper asks the cipher module what it says of a key, for the two suites that compare with it                                                     |
+| SB-961 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-self-derived-oracle                                           | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`                                                                             | readability                  | open: the case that runs the seed also holds that the reason names the variable                                                                                 |
+| SB-962 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R3-001                                                           | `infra/prisma/src/seedChannelCredentials.ts:97-99`                                                                                          | reliability                  | open: a case holds, for an error of another kind, that the reason carries no part of the key                                                                    |
 
 ## Entries — code and prose
 
@@ -2757,6 +2760,30 @@
 - **Suggestion:** say in the module what happens when a process loads it twice, or hold it with a case: a ring one instance built is refused by the other when it is used, not at start.
 - **Why justified:** every importer names the one export entry, so a process loads one file; the integration cases that build a ring with the workers' builder and read through the repository's decryptor would fail on a second instance, and they run in the battery and in CI.
 - **To implement:** checked again when the seed's pull request adds a development condition to that export entry: its battery runs those cases on a tree that holds both changes.
+
+### SB-960 — two suites each hold a helper that asks the cipher module for its refusal
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R2-duplicated-kernel-refusal-helper` (SUGGESTION).
+- **Location:** `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`, and the same helper in `apps/api/tests/unit/seedChannelCredentials.test.ts`.
+- **Suggestion:** one shared test helper calls the cipher module's builder and returns its message for a key, so the two suites cannot drift on how an absent key is passed.
+- **Why justified:** both copies call the same builder and pass an absent key as the module does; each suite fails if its copy and the module disagree.
+- **To implement:** with the next edit of either suite.
+
+### SB-961 — the case that runs the seed takes its expected message from the cipher module
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R2-self-derived-oracle` (SUGGESTION).
+- **Location:** `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`.
+- **Suggestion:** the case also asserts that the reason on stderr names `PLATFORM_ENCRYPTION_KEY`, so it says what a developer sees and not only that the seed repeats the module.
+- **Why justified:** the module's own suite holds, for every key input, that the reason names the variable and carries no part of the value; this case holds that the seed prints that reason unchanged, exits 1 and opens no connection.
+- **To implement:** with the next edit of the refusal suite.
+
+### SB-962 — the refusal's wording is the cipher module's for every error
+
+- **Source:** the native review of the last commit of F-01's closure, the seed's cipher (`5802d97da`, review-a4e7a8ce1910874d), finding `R3-001` (SUGGESTION).
+- **Location:** `infra/prisma/src/seedChannelCredentials.ts:97-99`.
+- **Suggestion:** for an error of the builder that is not about the key, a case also holds that the reason names a variable and carries no part of the key, and says what a thrown value that is no `Error` becomes.
+- **Why justified:** the cipher module builds each message from constants and variable names, which its own cases hold; the seed's module adds nothing to them, and its suite holds the five key inputs.
+- **To implement:** with the pull request of this unit that adds the cipher module's other refusals to the tree this module is built on.
 
 ## Implemented
 

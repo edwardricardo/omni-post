@@ -38,6 +38,8 @@ export default defineConfig({
     shadowDatabaseUrl: process.env.SHADOW_DATABASE_URL ?? "",
   },
   migrations: {
-    seed: "pnpm exec tsx seed.ts",
+    // The package's own seed script, which runs the seed with the `development` condition: the
+    // seed loads the shared kernel's cipher from source through that condition.
+    seed: "pnpm run seed",
   },
 });
