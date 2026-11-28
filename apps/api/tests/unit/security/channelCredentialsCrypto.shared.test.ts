@@ -211,9 +211,63 @@ describe("shared Channel.credentials cipher", () => {
         })
       );
 
-      expect(message).toContain("PLATFORM_ENCRYPTION_KEY_V1");
-      expect(message).toMatch(/PLATFORM_ENCRYPTION_KEY(?![_A-Z0-9])/);
-      expectNoKeyIn(message, [KEY, OTHER_KEY]);
+      expect(message).toBe(
+        "PLATFORM_ENCRYPTION_KEY_V1 is filed under the active version 1 " +
+          "and must hold the same key as PLATFORM_ENCRYPTION_KEY, or be unset"
+      );
+    });
+
+    it("refuses a prior key of the wrong length filed under the active version by the length rule", () => {
+      const message = thrownMessage(() =>
+        createEncryptionKeyRing({
+          activeKeyBase64: KEY,
+          activeVersion: 1,
+          priorKeys: new Map([[1, randomBytes(16).toString("base64")]]),
+        })
+      );
+
+      expect(message).toBe(
+        "PLATFORM_ENCRYPTION_KEY_V1 must be 32 bytes (256-bit) encoded as base64"
+      );
+    });
+
+    it.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+      "refuses an active version of %s, naming its variable and not the value",
+      (version) => {
+        const message = thrownMessage(() => ringWith(KEY, version));
+
+        expect(message).toBe("PLATFORM_ENCRYPTION_KEY_VERSION must be a safe integer of 1 or more");
+      }
+    );
+
+    it.each([0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1])(
+      "refuses a prior key filed under version %s, naming its variable",
+      (version) => {
+        const message = thrownMessage(() =>
+          createEncryptionKeyRing({
+            activeKeyBase64: KEY,
+            activeVersion: 2,
+            priorKeys: new Map([[version, OTHER_KEY]]),
+          })
+        );
+
+        expect(message).toBe(
+          `PLATFORM_ENCRYPTION_KEY_V${version} must be filed under a version ` +
+            "that is a safe integer of 1 or more"
+        );
+      }
+    );
+
+    it("is frozen, so its active version cannot be reassigned", () => {
+      const ring = ringWith(KEY, 2);
+      const writable: { activeVersion: number } = ring;
+
+      expect(Object.isFrozen(ring)).toBe(true);
+      expect(Object.isFrozen(ring.versions)).toBe(true);
+      expect(() => {
+        writable.activeVersion = 3;
+      }).toThrow(TypeError);
+      expect(ring.activeVersion).toBe(2);
     });
 
     it("shows its versions and none of its keys when serialised or inspected", () => {
@@ -243,6 +297,23 @@ describe("shared Channel.credentials cipher", () => {
 
       const encryptMessage = thrownMessage(() => encryptWithContext("payload", context, copy));
       const decryptMessage = thrownMessage(() => decryptWithContext(written, context, copy));
+
+      expect(encryptMessage).toBe(
+        "Encryption failed: the key ring was not built by createEncryptionKeyRing"
+      );
+      expect(decryptMessage).toBe(
+        "Decryption failed: the key ring was not built by createEncryptionKeyRing"
+      );
+    });
+
+    it("refuses a structured clone of a ring it built, to encrypt and to decrypt", () => {
+      const ring = ringWith(KEY);
+      const context = { fieldName: CHANNEL_CREDENTIALS_FIELD_NAME, recordId: CHANNEL.channelId };
+      const written = encryptWithContext("payload", context, ring);
+      const clone = structuredClone(ring);
+
+      const encryptMessage = thrownMessage(() => encryptWithContext("payload", context, clone));
+      const decryptMessage = thrownMessage(() => decryptWithContext(written, context, clone));
 
       expect(encryptMessage).toBe(
         "Encryption failed: the key ring was not built by createEncryptionKeyRing"

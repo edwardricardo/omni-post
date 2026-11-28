@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1292  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16422 |
+| Blocks                  | 16427 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1052,7 +1052,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                       | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/PlatformCredentialService.test.ts`                                      | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/adminRateLimit.test.ts`                                                 | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`                                | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`                                | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/csrfMiddleware.test.ts`                                                 | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/decryptAuditContext.test.ts`                                            | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts`                                        | test             | 26     | 0          | KEEP       | machine                         | behavioural          |

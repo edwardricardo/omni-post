@@ -6,7 +6,7 @@
  *              variables and neither value.
  * @layer infrastructure
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { randomBytes } from "node:crypto";
 import { buildWorkerEncryptionKeyRing } from "../../src/services/channelCredentialsDecryptor.js";
 
@@ -24,6 +24,10 @@ function thrownMessage(act: () => unknown): string {
 }
 
 describe("buildWorkerEncryptionKeyRing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("refuses a prior key filed under the active version that differs from the active key", () => {
     const message = thrownMessage(() =>
       buildWorkerEncryptionKeyRing({
@@ -33,11 +37,9 @@ describe("buildWorkerEncryptionKeyRing", () => {
       })
     );
 
-    expect(message).toContain("PLATFORM_ENCRYPTION_KEY_V1");
-    expect(message).toMatch(/PLATFORM_ENCRYPTION_KEY(?![_A-Z0-9])/);
-    for (const key of [ACTIVE_KEY, CONTRADICTING_KEY]) {
-      expect(message).not.toContain(key);
-      expect(message).not.toContain(Buffer.from(key, "base64").toString("hex"));
-    }
+    expect(message).toBe(
+      "PLATFORM_ENCRYPTION_KEY_V1 is filed under the active version 1 " +
+        "and must hold the same key as PLATFORM_ENCRYPTION_KEY, or be unset"
+    );
   });
 });

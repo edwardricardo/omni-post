@@ -33,6 +33,8 @@ export const ENCRYPTION_KEY_LENGTH = 32;
 const CONTEXT_SEPARATOR = "\x1f";
 /** The variable that holds the active key, named by every refusal that concerns it. */
 const ACTIVE_KEY_VARIABLE = "PLATFORM_ENCRYPTION_KEY";
+/** The variable that holds the active version, named by the refusal of a version. */
+const ACTIVE_VERSION_VARIABLE = "PLATFORM_ENCRYPTION_KEY_VERSION";
 
 /** Field name bound as AAD for the `Channel.credentials` envelope. */
 export const CHANNEL_CREDENTIALS_FIELD_NAME = "Channel.credentials" as const;
@@ -67,9 +69,12 @@ export interface EncryptedValue {
 export interface EncryptionKeyRingInput {
   /** Key every new envelope is encrypted with: 32 bytes, base64-encoded. */
   readonly activeKeyBase64: string;
-  /** Version stamped on every new envelope. */
+  /** Version stamped on every new envelope: a safe integer of 1 or more. */
   readonly activeVersion: number;
-  /** Keys of earlier versions, by version, kept while envelopes they wrote are stored. */
+  /**
+   * Keys of earlier versions, by version (each a safe integer of 1 or more), kept while
+   * envelopes they wrote are stored.
+   */
   readonly priorKeys: ReadonlyMap<number, string>;
 }
 
@@ -101,6 +106,16 @@ function priorKeyVariable(version: number): string {
   return `${ACTIVE_KEY_VARIABLE}_V${version}`;
 }
 
+/**
+ * A version a ring can hold: a safe integer of 1 or more, the range the version variables
+ * take. `NaN` equals no number, itself included, so a ring built on it would accept a
+ * contradicting prior key and could not read what it writes; a fraction, a number below 1
+ * or one past 2^53 names no version an envelope is stamped with.
+ */
+function isKeyVersion(version: number): boolean {
+  return Number.isSafeInteger(version) && version >= 1;
+}
+
 function decodeKey(keyBase64: string, label: string): Buffer {
   const key = Buffer.from(keyBase64, "base64");
   if (key.length !== ENCRYPTION_KEY_LENGTH) {
@@ -117,16 +132,27 @@ function decodeKey(keyBase64: string, label: string): Buffer {
  *   key's bytes: it is then kept once, as the active key; any other key there is
  *   refused, because the two variables would name one version with two keys, and
  *   which of them the envelopes of that version were written with cannot be known.
+ *   Every version, the active one and each prior one, is a safe integer of 1 or more.
  *   Every refusal names variables and never a value.
  * @param input - The active key and version and the prior keys, base64-encoded.
  * @returns The key ring: its versions on its face, its keys held by this module.
- * @throws Error when a key does not decode to 32 bytes, or when a prior key filed under
- *   the active version differs from the active key.
+ * @throws Error when a version is not a safe integer of 1 or more, when a key does not
+ *   decode to 32 bytes, or when a prior key filed under the active version differs from
+ *   the active key.
  */
 export function createEncryptionKeyRing(input: EncryptionKeyRingInput): EncryptionKeyRing {
+  if (!isKeyVersion(input.activeVersion)) {
+    throw new Error(`${ACTIVE_VERSION_VARIABLE} must be a safe integer of 1 or more`);
+  }
   const activeKey = decodeKey(input.activeKeyBase64, ACTIVE_KEY_VARIABLE);
   const byVersion = new Map<number, Buffer>([[input.activeVersion, activeKey]]);
   for (const [version, keyBase64] of input.priorKeys) {
+    if (!isKeyVersion(version)) {
+      throw new Error(
+        `${priorKeyVariable(version)} must be filed under a version ` +
+          "that is a safe integer of 1 or more"
+      );
+    }
     const key = decodeKey(keyBase64, priorKeyVariable(version));
     if (version !== input.activeVersion) {
       byVersion.set(version, key);

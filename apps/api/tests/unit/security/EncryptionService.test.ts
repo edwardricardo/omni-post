@@ -153,9 +153,10 @@ describe("EncryptionService", () => {
         () => new EncryptionService({ activeKeyBase64: VALID_KEY, activeKeyVersion: 1, priorKeys })
       );
 
-      expect(message).toContain("PLATFORM_ENCRYPTION_KEY_V1");
-      expect(message).toMatch(/PLATFORM_ENCRYPTION_KEY(?![_A-Z0-9])/);
-      expectNoKeyIn(message, [VALID_KEY, OTHER_KEY]);
+      expect(message).toBe(
+        "PLATFORM_ENCRYPTION_KEY_V1 is filed under the active version 1 " +
+          "and must hold the same key as PLATFORM_ENCRYPTION_KEY, or be unset"
+      );
     });
 
     it("shows none of its keys when serialised or inspected", () => {
