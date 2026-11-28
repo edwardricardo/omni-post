@@ -6,8 +6,9 @@
  *   as written, and no `APP_BASE_URL`; and an existing environment file that lacks one is named as
  *   lacking it. The client portal's port is read from its `dev` script, the one `next dev -p` takes,
  *   so the suite goes red when either side moves alone. It also pins which API addresses of a kept
- *   environment file the start reads as naming a loopback port the API does not take, form by form,
- *   and that the test environment the CI script writes, run in a scratch directory, holds
+ *   environment file the start reads as naming a loopback port the API does not take, form by form;
+ *   which names of a kept file the start refuses as the API does, held to the API's own list; and
+ *   that the test environment the CI script writes, run in a scratch directory, holds
  *   `API_BASE_URL` and no `APP_BASE_URL`.
  * @layer infrastructure
  */
@@ -42,6 +43,8 @@ interface EnvironmentModule {
     clientPort?: number;
   }): Array<[string, string]>;
   missingKeys(values: Record<string, string | undefined>): string[];
+  REFUSED_KEYS: ReadonlyArray<{ key: string; instead: string }>;
+  refusedKeys(values: Record<string, string | undefined>): Array<{ key: string; instead: string }>;
   apiPort(fromShell: string | undefined, fromFile: string | undefined): number | null;
   staleApiAddresses(
     values: Record<string, string>,
@@ -84,15 +87,11 @@ describe("the generated environment's public addresses", () => {
     const parsed = parseApiEnv(values);
 
     expect(PUBLIC_ADDRESS_VARIABLES.filter((variable) => !values[variable])).toEqual([]);
-    expect({
-      CLIENT_URL: parsed.CLIENT_URL,
-      API_BASE_URL: parsed.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
-    }).toEqual({
+    expect({ CLIENT_URL: parsed.CLIENT_URL, API_BASE_URL: parsed.API_BASE_URL }).toEqual({
       CLIENT_URL: values.CLIENT_URL,
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: undefined,
     });
+    expect(Object.keys(values)).not.toContain("APP_BASE_URL");
   });
 
   it("names the client portal on the loopback, at the port its dev script fixes, when the run gives none", () => {
@@ -208,6 +207,53 @@ describe("the API address of a kept environment file", () => {
 
   it("returns nothing when the file holds no API address", () => {
     expect(core.staleApiAddresses({}, TAKEN_PORT)).toEqual([]);
+  });
+});
+
+/** What the start says to do with an `APP_BASE_URL` a kept file sets. */
+const APP_BASE_URL_INSTEAD =
+  "its value belongs in API_BASE_URL, so set API_BASE_URL to it and delete APP_BASE_URL";
+
+/** A value a kept file may hold for a name the API refuses; what the file holds is never read. */
+const KEPT_VALUE = "http://127.0.0.1:3000";
+
+describe("the names of a kept environment file that the API refuses while they are set", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("are the names the API's own schema refuses, and no other", async () => {
+    const { REMOVED_VARIABLE_NAMES } = await withEnvironment(
+      makeApiEnv(),
+      () => import("../../../src/config/env.js")
+    );
+
+    expect(core.REFUSED_KEYS.map(({ key }) => key).sort()).toEqual(
+      [...REMOVED_VARIABLE_NAMES].sort()
+    );
+  });
+
+  it("names APP_BASE_URL when the file sets it, saying its value belongs in API_BASE_URL", () => {
+    expect(core.refusedKeys({ ...generated(), APP_BASE_URL: KEPT_VALUE })).toEqual([
+      { key: "APP_BASE_URL", instead: APP_BASE_URL_INSTEAD },
+    ]);
+  });
+
+  it.each(["", "   "])("takes APP_BASE_URL set to %j as unset, as the API reads it", (value) => {
+    expect(core.refusedKeys({ ...generated(), APP_BASE_URL: value })).toEqual([]);
+  });
+
+  it("names nothing when the file holds none of them", () => {
+    expect(core.refusedKeys(generated())).toEqual([]);
+  });
+
+  it("names two of them at once, in the order of its list", () => {
+    const values = { ...generated(), APP_BASE_URL: KEPT_VALUE, JWT_SECRET: KEPT_VALUE };
+
+    expect(core.refusedKeys(values)).toEqual([
+      { key: "JWT_SECRET", instead: "nothing reads it, so delete it" },
+      { key: "APP_BASE_URL", instead: APP_BASE_URL_INSTEAD },
+    ]);
   });
 });
 

@@ -19,7 +19,9 @@
  *   `REQUIRED_KEYS` is read off the platform's generator, so the two cannot drift. What the
  *   development tools need is generated for a new file and never required of an existing one: the
  *   platform never reads it, so a file without it still starts the platform, and the tool that
- *   reads it answers for it (the seed refuses without its password, naming it).
+ *   reads it answers for it (the seed refuses without its password, naming it). What the API
+ *   refuses while it is set is what an existing file must not hold: `REFUSED_KEYS`, each name with
+ *   what to do instead, held by the suite to the API's own list of those names.
  *
  *   THREE READERS take the file: Compose, Node's loader (`process.loadEnvFile`, `--env-file`) and a
  *   shell that sources it. A value outside the plain set is written in single quotes, the one
@@ -208,6 +210,49 @@ export function readEnvironment(text) {
  */
 export function missingKeys(values) {
   return REQUIRED_KEYS.filter((key) => !values[key]);
+}
+
+/**
+ * The variables the API refuses while they are set, each with what the operator does instead. The
+ * names are the API's own (`REMOVED_VARIABLE_NAMES` of `apps/api/src/config/env.ts`), and the suite
+ * holds this list to them: the start refuses a kept file that sets one before it starts anything,
+ * where the API would refuse it only at its own boot, after the services and the migration.
+ */
+export const REFUSED_KEYS = Object.freeze(
+  [
+    {
+      key: "TRUSTED_PROXY_HOP_COUNT",
+      instead: "the API reads no hop count, so set TRUSTED_PROXY_MODE instead and delete it",
+    },
+    {
+      key: "CLIENT_APP_URL",
+      instead: "its value belongs in CLIENT_URL, so set CLIENT_URL to it and delete CLIENT_APP_URL",
+    },
+    {
+      key: "FRONTEND_URL",
+      instead: "its value belongs in CLIENT_URL, so set CLIENT_URL to it and delete FRONTEND_URL",
+    },
+    { key: "ADMIN_URL", instead: "nothing reads it, so delete it" },
+    { key: "OAUTH_ENCRYPTION_KEY", instead: "nothing reads it, so delete it" },
+    { key: "JWT_SECRET", instead: "nothing reads it, so delete it" },
+    {
+      key: "APP_BASE_URL",
+      instead:
+        "its value belongs in API_BASE_URL, so set API_BASE_URL to it and delete APP_BASE_URL",
+    },
+  ].map((entry) => Object.freeze(entry))
+);
+
+/**
+ * @function refusedKeys
+ * @description The variables of an environment that the API refuses while they are set, each with
+ *   what to do instead, in the order of `REFUSED_KEYS`. A value that is empty or only blanks is
+ *   unset, as the API reads it. Names only: no value is returned.
+ * @param {Record<string, string | undefined>} values - The environment to check.
+ * @returns {Array<{ key: string, instead: string }>} Each such variable with what to do.
+ */
+export function refusedKeys(values) {
+  return REFUSED_KEYS.filter(({ key }) => (values[key] ?? "").trim() !== "");
 }
 
 /** A loopback host as a URL writes it: IPv4 `127.0.0.0/8`, `localhost`, or IPv6 `[::1]`. */

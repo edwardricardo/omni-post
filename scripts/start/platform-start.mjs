@@ -8,7 +8,9 @@
  *
  *   ENVIRONMENT. A checkout with no root environment file receives one, its secrets random
  *   (`lib/start-environment.mjs` says which variables and why). An existing file is never written:
- *   it is read, and the run fails naming each required variable it lacks.
+ *   it is read, and the run fails naming each required variable it lacks and each variable it sets
+ *   that the API refuses while it is set, with what to do instead and never its value, before
+ *   anything is started.
  *
  *   HOST PORTS. The compose file publishes Postgres and Redis on loopback, on 5432 and 6379 unless
  *   `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT` say otherwise. Set in the calling shell when the file
@@ -238,6 +240,7 @@ import {
   missingKeys,
   parsePort,
   readEnvironment,
+  refusedKeys,
   renderEnvironmentFile,
   staleApiAddresses,
 } from "./lib/start-environment.mjs";
@@ -793,7 +796,16 @@ function readIfPresent(file) {
 function readServicesEnvironment(file) {
   const text = readIfPresent(file);
   const values = text === null ? null : readEnvironment(text);
-  const problems = values === null ? [] : missingKeys(values).map((key) => `${file} lacks ${key}`);
+  const problems =
+    values === null
+      ? []
+      : [
+          ...missingKeys(values).map((key) => `${file} lacks ${key}`),
+          ...refusedKeys(values).map(
+            ({ key, instead }) =>
+              `${file} sets ${key}, which the API refuses while it is set: ${instead}`
+          ),
+        ];
   const ports = { Postgres: DEFAULT_POSTGRES_HOST_PORT, Redis: DEFAULT_REDIS_HOST_PORT };
   for (const name of /** @type {const} */ (["Postgres", "Redis"])) {
     const key = PORT_KEYS[name];

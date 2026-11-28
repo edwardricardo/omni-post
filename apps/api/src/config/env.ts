@@ -535,6 +535,15 @@ const REMOVED_VARIABLES: ReadonlyArray<{ readonly name: string; readonly message
 ];
 
 /**
+ * The names the API refuses while they are set, in the order `REMOVED_VARIABLES` gives them: the
+ * one list that a reader outside this module, the start that checks an environment file it keeps,
+ * holds its own list to.
+ */
+export const REMOVED_VARIABLE_NAMES: readonly string[] = Object.freeze(
+  REMOVED_VARIABLES.map(({ name }) => name)
+);
+
+/**
  * The issues of the removed variables still set, each naming the variable with its constraint. They
  * are read from the raw environment, never from the parsed value.
  */
