@@ -971,6 +971,7 @@
 | SB-955 | F-01's closure, the dead secrets (`542c95920`), review-a7bd97a04e61723e               | R2-004                                                           | `apps/api/src/config/env.ts:607-612`                                                                                                        | readability                  | open: the two key-ring rules share one parsed ring                                                                                                              |
 | SB-956 | F-01's closure, the image supply (`5cd74f9a7`), review-c401b054a56b9ac0               | R3-001                                                           | `scripts/ci/pull-image.mjs:300`                                                                                                             | reliability                  | open: one case for a spawn error that carries no code                                                                                                           |
 | SB-954 | The plan stands alone, the pipe by descriptor (`8efe1f744`), review-e25c737efc422b93  | R3-fifo-setup-leak                                               | `apps/api/tests/unit/scripts/planQueryCommand.test.ts:170-176`                                                                              | reliability                  | deferred: non-blocking, native review of `8efe1f744` (2026-11-27)                                                                                               |
+| SB-963 | F-01's closure, the API's address (`1fe241c63`), review-58572ab92ac8cc36              | R2-shell-refusal-template-duplicated                             | `scripts/start/platform-start.mjs:918-924`                                                                                                  | readability                  | open: one formatter writes the refusal's line for the file and for the calling shell                                                                            |
 
 ## Entries — code and prose
 
@@ -2730,6 +2731,14 @@
 - **Suggestion:** one in-process case whose `docker` returns an error with no `code`: the routine takes the error's message as the reason and retries the attempt.
 - **Why justified:** the classification is right as written (an error that names no code cannot be one of the six that mean the program cannot be executed); Node sets a code on the spawn errors the routine can meet, and the cases hold each listed code, the bound and two retried codes.
 - **To implement:** with the next edit of the routine.
+
+### SB-963 — the start writes the refusal's wording in two places
+
+- **Source:** the native review of the last commits of F-01's closure, the API's address (`1fe241c63`, review-58572ab92ac8cc36), finding `R2-shell-refusal-template-duplicated` (SUGGESTION).
+- **Location:** `scripts/start/platform-start.mjs:918-924`, and the line for the file at `scripts/start/platform-start.mjs:809`.
+- **Suggestion:** one formatter takes who sets the name, the file or the calling shell, and writes both lines, so their fixed wording cannot drift.
+- **Why justified:** the start's suite holds each line whole: the cases of the file's refusal and of the shell's compare the run's stderr with the line one helper builds for both (`apps/api/tests/unit/scripts/platformStart.test.ts:969`, `:4250`, `:4470`, `:4490-4491`), so a wording changed in one place alone fails a case.
+- **To implement:** with the next edit of the start's refusals.
 
 ## Implemented
 
