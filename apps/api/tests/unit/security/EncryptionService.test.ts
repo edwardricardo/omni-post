@@ -1,11 +1,13 @@
 /**
  * @file EncryptionService.test.ts
  * @description Unit tests for AES-256-GCM EncryptionService with key versioning,
- *   AAD-bound EncryptionContext, and audit emission.
+ *   AAD-bound EncryptionContext, audit emission, the stored format of every encrypted
+ *   column family, and a key ring that never shows its keys.
  * @layer infrastructure
  */
 import { describe, it, expect, vi } from "vitest";
-import { randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { inspect } from "node:util";
 import { EncryptionService } from "../../../src/security/EncryptionService.js";
 import type {
   DecryptAuditPort,
@@ -14,7 +16,91 @@ import type {
 } from "../../../src/security/EncryptionService.js";
 
 const VALID_KEY = randomBytes(32).toString("base64");
+const OTHER_KEY = randomBytes(32).toString("base64");
 const CTX: EncryptionContext = { fieldName: "Channel.credentials", recordId: "ch-1" };
+
+/** The context of each encrypted column family, as its writer builds it. */
+const FAMILY_CONTEXTS: readonly EncryptionContext[] = [
+  { fieldName: "Channel.credentials", recordId: "ch-1" },
+  { fieldName: "OidcConfiguration.clientSecret", recordId: "account-1" },
+  { fieldName: "ExternalNotificationConfig.webhookUrl", recordId: "notification-config-1" },
+  { fieldName: "PlatformCredential", recordId: "SOCIAL_META:appSecret" },
+  { fieldName: "AccountCredential", recordId: "account-1:SOCIAL_META:appSecret" },
+];
+
+/** The stored format, written out with Node's cipher: AES-256-GCM, 12-byte IV, 16-byte tag. */
+function storedFormatAad(context: EncryptionContext): Buffer {
+  return Buffer.from(`${context.fieldName}\x1f${context.recordId}`, "utf8");
+}
+
+function sealInStoredFormat(
+  plaintext: string,
+  context: EncryptionContext,
+  keyBase64: string,
+  keyVersion: number
+): EncryptedValue {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", Buffer.from(keyBase64, "base64"), iv, {
+    authTagLength: 16,
+  });
+  cipher.setAAD(storedFormatAad(context));
+  const ciphertext = Buffer.concat([cipher.update(plaintext, "utf8"), cipher.final()]);
+  return {
+    encryptedValue: ciphertext.toString("base64"),
+    iv: iv.toString("base64"),
+    authTag: cipher.getAuthTag().toString("base64"),
+    keyVersion,
+  };
+}
+
+function openStoredFormat(
+  value: EncryptedValue,
+  context: EncryptionContext,
+  keyBase64: string
+): string {
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    Buffer.from(keyBase64, "base64"),
+    Buffer.from(value.iv, "base64"),
+    { authTagLength: 16 }
+  );
+  decipher.setAuthTag(Buffer.from(value.authTag, "base64"));
+  decipher.setAAD(storedFormatAad(context));
+  return Buffer.concat([
+    decipher.update(Buffer.from(value.encryptedValue, "base64")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+/**
+ * Every spelling a key's bytes take when an object holding them is printed: base64 and
+ * hex, the spaced hex of `inspect` and the byte list of `JSON.stringify`.
+ */
+function printedFormsOf(keyBase64: string): readonly string[] {
+  const bytes = Buffer.from(keyBase64, "base64");
+  return [
+    keyBase64,
+    bytes.toString("hex"),
+    Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(" "),
+    bytes.join(","),
+  ];
+}
+
+function expectNoKeyIn(text: string, keysBase64: readonly string[]): void {
+  for (const form of keysBase64.flatMap(printedFormsOf)) {
+    expect(text).not.toContain(form);
+  }
+}
+
+/** The message `act` throws; the test fails when it throws nothing. */
+function thrownMessage(act: () => unknown): string {
+  try {
+    act();
+  } catch (error: unknown) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return expect.unreachable("expected the call to throw");
+}
 
 /** The event the service is contracted to emit, so a recorded call can be read. */
 type DecryptAuditEvent = Parameters<DecryptAuditPort["logCredentialDecrypt"]>[0];
@@ -58,6 +144,35 @@ describe("EncryptionService", () => {
       expect(
         () => new EncryptionService({ activeKeyBase64: VALID_KEY, activeKeyVersion: 2, priorKeys })
       ).toThrow("must be 32 bytes");
+    });
+
+    it("refuses a prior key filed under the active version that differs from the active key", () => {
+      const priorKeys = new Map<number, string>([[1, OTHER_KEY]]);
+
+      const message = thrownMessage(
+        () => new EncryptionService({ activeKeyBase64: VALID_KEY, activeKeyVersion: 1, priorKeys })
+      );
+
+      expect(message).toContain("PLATFORM_ENCRYPTION_KEY_V1");
+      expect(message).toMatch(/PLATFORM_ENCRYPTION_KEY(?![_A-Z0-9])/);
+      expectNoKeyIn(message, [VALID_KEY, OTHER_KEY]);
+    });
+
+    it("shows none of its keys when serialised or inspected", () => {
+      const svc = new EncryptionService({
+        activeKeyBase64: VALID_KEY,
+        activeKeyVersion: 2,
+        priorKeys: new Map([[1, OTHER_KEY]]),
+      });
+
+      const serialised = JSON.stringify(svc);
+      const nested = JSON.stringify({ svc });
+      const inspected = inspect(svc, { showHidden: true, depth: null });
+
+      expect(serialised).toContain('{"activeVersion":2,"versions":[1,2]}');
+      expectNoKeyIn(serialised, [VALID_KEY, OTHER_KEY]);
+      expectNoKeyIn(nested, [VALID_KEY, OTHER_KEY]);
+      expectNoKeyIn(inspected, [VALID_KEY, OTHER_KEY]);
     });
   });
 
@@ -145,6 +260,20 @@ describe("EncryptionService", () => {
         keyVersion: 99,
       };
       expect(() => svc.decrypt(orphan, CTX)).toThrow(/keyVersion 99 is not configured/);
+    });
+
+    it("names the missing variable and no script when the keyVersion is unknown", () => {
+      const svc = createService();
+      const orphan: EncryptedValue = {
+        ...svc.encrypt("secret", CTX),
+        keyVersion: 99,
+      };
+
+      const message = thrownMessage(() => svc.decrypt(orphan, CTX));
+
+      expect(message).toContain("keyVersion 99 is not configured");
+      expect(message).toContain("PLATFORM_ENCRYPTION_KEY_V99");
+      expect(message).not.toMatch(/script/i);
     });
 
     it("round-trips correctly for special characters and unicode", () => {
@@ -266,6 +395,53 @@ describe("EncryptionService", () => {
       const encrypted = svc.encrypt("secret", CTX);
       expect(svc.decrypt(encrypted, CTX)).toBe("secret");
     });
+
+    it("reports a failure with the thrown message alone, holding no key and no plaintext", () => {
+      const auditPort = makeDecryptAuditPort();
+      const svc = new EncryptionService({
+        activeKeyBase64: VALID_KEY,
+        activeKeyVersion: 1,
+        auditPort,
+      });
+      const plaintext = "VERY_SECRET_TOKEN_failure_67890";
+      const encrypted = svc.encrypt(plaintext, CTX);
+
+      const message = thrownMessage(() => svc.decrypt(encrypted, { ...CTX, recordId: "ch-2" }));
+
+      const event = auditPort.logCredentialDecrypt.mock.calls[0]?.[0];
+      expect(event).toEqual({
+        fieldName: "Channel.credentials",
+        recordId: "ch-2",
+        success: false,
+        error: message,
+      });
+      expect(JSON.stringify(event)).not.toContain(plaintext);
+      expectNoKeyIn(JSON.stringify(event), [VALID_KEY]);
+    });
+  });
+
+  describe("stored format of each encrypted column family", () => {
+    it.each(FAMILY_CONTEXTS)(
+      "decrypts what Node's cipher writes in the stored format for $fieldName",
+      (context) => {
+        const svc = createService();
+        const stored = sealInStoredFormat("family-secret", context, VALID_KEY, 1);
+
+        expect(svc.decrypt(stored, context)).toBe("family-secret");
+      }
+    );
+
+    it.each(FAMILY_CONTEXTS)(
+      "writes what Node's cipher reads in the stored format for $fieldName",
+      (context) => {
+        const svc = createService();
+
+        const written = svc.encrypt("family-secret", context);
+
+        expect(written.keyVersion).toBe(1);
+        expect(openStoredFormat(written, context, VALID_KEY)).toBe("family-secret");
+      }
+    );
   });
 
   describe("key rotation (dual-key validity window)", () => {
@@ -298,13 +474,6 @@ describe("EncryptionService", () => {
       });
 
       expect(() => v2Svc.decrypt(oldCipher, CTX)).toThrow(/keyVersion 1 is not configured/);
-    });
-  });
-
-  describe("isConfigured", () => {
-    it("returns true when active key is valid", () => {
-      const svc = createService();
-      expect(svc.isConfigured()).toBe(true);
     });
   });
 

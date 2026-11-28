@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1303  |
+| Files                   | 1304  |
 | DELETE                  | 19    |
 | REWRITE                 | 54    |
-| KEEP                    | 1131  |
+| KEEP                    | 1132  |
 | ADJUDICATE              | 99    |
 | unmeasured              | 0     |
-| Machine rows            | 1291  |
+| Machine rows            | 1292  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16412 |
+| Blocks                  | 16422 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -228,7 +228,7 @@ Deleted: 0 files, 26 blocks. Floors lowered: functions from 60.3 to 60.2.
 | `apps/api/tests/unit/compliance/ComplianceService.test.ts`                | test  | 37     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts`      | test  | 29     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 113    | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/security/EncryptionService.test.ts`                  | test  | 29     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/security/EncryptionService.test.ts`                  | test  | 34     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts`      | test  | 80     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts`           | test  | 10     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/webhooks/snapchatWebhookProcessor.test.ts`           | test  | 19     | 0          | KEEP    | machine | behavioural     |
@@ -1049,10 +1049,10 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/workflowYaml.test-helpers.ts`                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/secureSchemas.basic.test.ts`                                                     | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/secureSchemas.social.test.ts`                                                    | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                       | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                       | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/PlatformCredentialService.test.ts`                                      | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/adminRateLimit.test.ts`                                                 | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`                                | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`                                | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/csrfMiddleware.test.ts`                                                 | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/decryptAuditContext.test.ts`                                            | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/httpRateLimitPreHandler.test.ts`                                        | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
@@ -1247,6 +1247,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/publishWorker.drain-order.smoke.test.ts`                                          | test             | 2      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/setup-env.ts`                                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/workers/tests/setup.ts`                                                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
+| `apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts`                                    | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/env.unit.test.ts`                                                            | test             | 10     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/healthConnection.unit.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |

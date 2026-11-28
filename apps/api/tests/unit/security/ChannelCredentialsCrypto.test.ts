@@ -3,8 +3,9 @@
  * @description Verifies the JSON-envelope wrapper that converts plaintext
  *   credentials objects to/from the persisted Channel row envelope. Asserts
  *   the round-trip works, plaintext never appears in the envelope output,
- *   decryption fails loudly on tamper / wrong key, and the channel id
- *   (recordId) is bound as AAD via the underlying EncryptionService.
+ *   decryption fails loudly on tamper / wrong key, the channel id
+ *   (recordId) is bound as AAD via the underlying EncryptionService, and a
+ *   decrypted plaintext that is not a JSON object is refused without quoting it.
  * @layer infrastructure
  */
 import { describe, it, expect } from "vitest";
@@ -92,4 +93,47 @@ describe("ChannelCredentialsCrypto", () => {
     const envelope = crypto.encrypt({ accessToken: "abc" }, { recordId: "ch-A" });
     expect(() => crypto.decrypt(envelope, { recordId: "ch-B" })).toThrow(/Decryption failed/);
   });
+
+  it.each([
+    {
+      shape: "an array",
+      plaintext: '["tok_secret_in_array"]',
+      refusal: "Decrypted channel credentials are not a JSON object",
+    },
+    {
+      shape: "a string",
+      plaintext: '"tok_secret_as_string"',
+      refusal: "Decrypted channel credentials are not a JSON object",
+    },
+    {
+      shape: "malformed JSON",
+      plaintext: '{"accessToken":tok_secret_malformed}',
+      refusal: "Decrypted channel credentials are not valid JSON",
+    },
+  ])(
+    "refuses a decrypted plaintext that is $shape without quoting it",
+    ({ plaintext, refusal }) => {
+      const encryption = new EncryptionService({ activeKeyBase64: KEY, activeKeyVersion: 1 });
+      const sealed = encryption.encrypt(plaintext, {
+        fieldName: "Channel.credentials",
+        recordId: CTX.recordId,
+      });
+      const row = {
+        credentialsCiphertext: sealed.encryptedValue,
+        credentialsIv: sealed.iv,
+        credentialsAuthTag: sealed.authTag,
+        credentialsKeyVersion: sealed.keyVersion,
+      };
+
+      let message: string | undefined;
+      try {
+        new ChannelCredentialsCrypto(encryption).decrypt(row, CTX);
+      } catch (error: unknown) {
+        message = error instanceof Error ? error.message : String(error);
+      }
+
+      expect(message).toBe(refusal);
+      expect(message).not.toContain("tok_secret");
+    }
+  );
 });
