@@ -6,13 +6,14 @@
  *   given and returns the function that encrypts a channel's credentials through the shared
  *   kernel, or a refusal. An envelope it writes is stamped with the active version and decrypts,
  *   with a ring built from the same two values, for the channel it was written for and for no
- *   other. A key that does not decode to 32 bytes and a version that is not an integer of 1 or
- *   more are refused with fixed text that names the variable and carries nothing of the value. Its
- *   version rule is the one the API and the workers apply, held here to the shared fragment's
- *   schema over a table of raw values; with no version the stamp is 1. The module checks the key's
- *   length itself and reports nothing else as its own: any other error the kernel raises while it
- *   builds the ring is thrown with the kernel's message. The kernel's ring builder is a spy that
- *   runs the real builder unless a case plants another error in it.
+ *   other. A version that is not an integer of 1 or more is refused with the module's fixed text.
+ *   Its version rule is the one the API and the workers apply, held here to the shared fragment's
+ *   schema over a table of raw values; with no version the stamp is 1. The key is the kernel's to
+ *   judge: whatever the kernel's ring builder refuses, a key that does not decode to 32 bytes or
+ *   any other input, the verdict is a refusal whose reason is the builder's own message, which
+ *   names the variable and carries nothing of the value. The expected message is taken by calling
+ *   the builder in the case, so this suite holds no copy of the kernel's wording. The builder is a
+ *   spy that runs the real builder unless a case plants another error in it.
  * @layer infrastructure
  */
 
@@ -45,9 +46,18 @@ const SEED_CREDENTIALS = { token: "seed-test-token" } as const;
 const CHANNEL_ID = "seed-test-channel";
 const OTHER_CHANNEL_ID = "seed-test-other-channel";
 
-/** The reason a key that is absent or does not decode to 32 bytes is refused with. */
-const KEY_REASON =
-  "The development seed encrypts channel credentials and takes no default key: set PLATFORM_ENCRYPTION_KEY to 32 bytes encoded as base64.";
+/**
+ * What the kernel's ring builder says when it refuses `key` as the active key, taken by calling it,
+ * with an absent key given as the empty string, as the module gives it.
+ */
+function kernelRefusalOf(key: string | undefined): string {
+  try {
+    createEncryptionKeyRing({ activeKeyBase64: key ?? "", activeVersion: 1, priorKeys: new Map() });
+  } catch (error: unknown) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return assert.fail("the kernel's ring builder accepted a key this case expects it to refuse");
+}
 
 /** The reason a version that is not an integer of 1 or more is refused with. */
 const VERSION_REASON =
@@ -116,7 +126,7 @@ describe("evaluateSeedChannelCredentials", () => {
     );
   });
 
-  it("refuses a key that does not decode to 32 bytes and a version below 1 or not an integer, with fixed text naming the variable", () => {
+  it("refuses a key the kernel refuses with the kernel's own message, and a version below 1 or not an integer with fixed text, each naming its variable", () => {
     const shortKey = Buffer.alloc(16, 0x5a).toString("base64");
     const longKey = Buffer.alloc(33, 0x5a).toString("base64");
     const badKeys: readonly (string | undefined)[] = [undefined, "", shortKey, longKey, "%%%%"];
@@ -137,6 +147,7 @@ describe("evaluateSeedChannelCredentials", () => {
       const keyBytes = key === undefined ? "" : Buffer.from(key, "base64").toString("hex");
       return {
         verdict,
+        namesTheVariable: reason.includes("PLATFORM_ENCRYPTION_KEY"),
         carriesTheKey:
           (key !== undefined && key !== "" && reason.includes(key)) ||
           (keyBytes !== "" && reason.includes(keyBytes)),
@@ -151,8 +162,9 @@ describe("evaluateSeedChannelCredentials", () => {
     assert.deepStrictEqual(
       { keyVerdicts, versionVerdicts },
       {
-        keyVerdicts: badKeys.map(() => ({
-          verdict: { allowed: false, reason: KEY_REASON },
+        keyVerdicts: badKeys.map((key) => ({
+          verdict: { allowed: false, reason: kernelRefusalOf(key) },
+          namesTheVariable: true,
           carriesTheKey: false,
         })),
         versionVerdicts: badVersions.map(() => ({ allowed: false, reason: VERSION_REASON })),
@@ -211,7 +223,7 @@ describe("evaluateSeedChannelCredentials", () => {
   });
 });
 
-/** A refusal the kernel's ring builder could raise about an input other than the key's length. */
+/** A refusal the kernel's ring builder could raise about an input other than the key itself. */
 const KERNEL_REFUSAL_OF_ANOTHER_INPUT =
   "PLATFORM_ENCRYPTION_KEY_V1 holds a key other than PLATFORM_ENCRYPTION_KEY under the same version";
 
@@ -220,14 +232,16 @@ describe("evaluateSeedChannelCredentials and the kernel's own refusals", () => {
     vi.mocked(createEncryptionKeyRing).mockClear();
   });
 
-  it("throws the kernel's own message, and reports no refusal of the key, when the kernel refuses a well-formed key for another reason", () => {
+  it("refuses with the kernel's own message, unchanged, when the kernel refuses a well-formed key for another reason", () => {
     vi.mocked(createEncryptionKeyRing).mockImplementationOnce(() => {
       throw new Error(KERNEL_REFUSAL_OF_ANOTHER_INPUT);
     });
 
-    const evaluate = (): unknown => evaluateSeedChannelCredentials(makeSeedEnvironment());
+    const verdict = evaluateSeedChannelCredentials(makeSeedEnvironment());
 
-    assert.throws(evaluate, { name: "Error", message: KERNEL_REFUSAL_OF_ANOTHER_INPUT });
-    assert.equal(vi.mocked(createEncryptionKeyRing).mock.calls.length, 1);
+    assert.deepStrictEqual(
+      { verdict, builderCalls: vi.mocked(createEncryptionKeyRing).mock.calls.length },
+      { verdict: { allowed: false, reason: KERNEL_REFUSAL_OF_ANOTHER_INPUT }, builderCalls: 1 }
+    );
   });
 });

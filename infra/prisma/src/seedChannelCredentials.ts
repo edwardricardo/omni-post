@@ -13,32 +13,25 @@
  *   or written, and the seed itself reports a refusal and ends the process. No refusal carries any
  *   part of the value it refused.
  *
- *   The module refuses only what it checks itself: the version, by the rule above, and the key,
- *   which must decode from base64 to 32 bytes. Any error the kernel raises while it builds the ring
- *   from a key and a version that passed both checks is not a refusal of this module's: it is
- *   thrown unchanged, with the kernel's own message, which names variables and quotes no key.
+ *   The module checks the version, by the rule above, and nothing else: what a key must be is the
+ *   kernel's to say, in one place. It hands the key to the kernel's ring builder as the environment
+ *   gives it, an absent key as the empty string. When the builder refuses the key, or any other
+ *   input, the verdict is a refusal whose reason is the builder's own message, unchanged: the
+ *   kernel names the variable and writes no value. The module chooses no reason for the key, maps
+ *   no error and throws none, so every refusal leaves by the seed's one path: the reason on stderr
+ *   and exit code 1.
  * @layer infrastructure
  */
 import {
   createEncryptionKeyRing,
   encryptChannelCredentials,
   type EncryptedChannelCredentialsEnvelope,
+  type EncryptionKeyRing,
 } from "@shared/types/channelCredentialsCrypto.js";
 import type { SeedRefused } from "./seedGuard.js";
 
 /** The version an absent `PLATFORM_ENCRYPTION_KEY_VERSION` stands for, as in the API and the workers. */
 const DEFAULT_KEY_VERSION = 1;
-
-/**
- * The length `PLATFORM_ENCRYPTION_KEY` must decode to: `AEAD_AES_256_GCM` takes a key of 32
- * octets (RFC 5116, section 5.2, https://www.rfc-editor.org/rfc/rfc5116#section-5.2), the
- * cipher the kernel runs.
- */
-const KEY_LENGTH_BYTES = 32;
-
-/** The reason a key that is absent or does not decode to 32 bytes is refused with: fixed text. */
-const REFUSED_KEY_REASON =
-  "The development seed encrypts channel credentials and takes no default key: set PLATFORM_ENCRYPTION_KEY to 32 bytes encoded as base64.";
 
 /** The reason a version that is not an integer of 1 or more is refused with: fixed text. */
 const REFUSED_KEY_VERSION_REASON =
@@ -77,26 +70,16 @@ function readKeyVersion(raw: string | undefined): number | undefined {
 }
 
 /**
- * @description Whether the raw value of `PLATFORM_ENCRYPTION_KEY` is a key: present, and decoding
- *   from base64 to exactly 32 bytes.
- * @param raw - The raw value of `PLATFORM_ENCRYPTION_KEY`.
- * @returns True when the value is a key the seed may encrypt with.
- */
-function isKey(raw: string | undefined): raw is string {
-  return raw !== undefined && Buffer.from(raw, "base64").length === KEY_LENGTH_BYTES;
-}
-
-/**
  * @description Returns how the development seed encrypts channel credentials in `environment`:
  *   the function its callers use, which stamps every envelope with the active version and binds
- *   the channel's id, or a refusal when the version is not an integer of 1 or more or the key is
- *   absent or does not decode to 32 bytes. A refusal names the variable and holds no part of its
- *   value. The ring is built through the kernel, with no prior key: the seed only writes, under
- *   the active version.
+ *   the channel's id, or a refusal. A version that is not an integer of 1 or more is refused with
+ *   this module's fixed reason. Every other refusal is the kernel's: the key, an absent one as the
+ *   empty string, and the version go to the kernel's ring builder, with no prior key since the seed
+ *   only writes, and when the builder throws, its message, unchanged, is the reason. A refusal
+ *   names the variable and holds no part of its value.
  * @param environment - The environment to read, such as `process.env`.
- * @returns `{ allowed: true, encryptChannelCredentials }`, or `{ allowed: false, reason }`.
- * @throws Error the kernel raises while it builds the ring from a key and a version that passed
- *   this module's checks, unchanged.
+ * @returns `{ allowed: true, encryptChannelCredentials }`, or `{ allowed: false, reason }`; it
+ *   never throws.
  */
 export function evaluateSeedChannelCredentials(
   environment: SeedChannelCredentialsEnvironment
@@ -104,12 +87,17 @@ export function evaluateSeedChannelCredentials(
   const version = readKeyVersion(environment.PLATFORM_ENCRYPTION_KEY_VERSION);
   if (version === undefined) return { allowed: false, reason: REFUSED_KEY_VERSION_REASON };
   const key = environment.PLATFORM_ENCRYPTION_KEY;
-  if (!isKey(key)) return { allowed: false, reason: REFUSED_KEY_REASON };
-  const ring = createEncryptionKeyRing({
-    activeKeyBase64: key,
-    activeVersion: version,
-    priorKeys: new Map(),
-  });
+  let ring: EncryptionKeyRing;
+  try {
+    ring = createEncryptionKeyRing({
+      activeKeyBase64: key === undefined ? "" : key,
+      activeVersion: version,
+      priorKeys: new Map(),
+    });
+  } catch (error: unknown) {
+    // The kernel is the one place that says what a key must be: its message is the reason.
+    return { allowed: false, reason: error instanceof Error ? error.message : String(error) };
+  }
   return {
     allowed: true,
     encryptChannelCredentials: (credentials, channelId) =>
