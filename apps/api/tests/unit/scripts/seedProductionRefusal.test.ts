@@ -38,12 +38,14 @@
  *
  *   The seed loads every module that is not pure data only once both rules allow it to run. One
  *   case runs it under production in a fixture with no generated client linked: it still ends with
- *   the guard's reason, not with the loader's error. Another sets `LOG_LEVEL` only in the fixture's
- *   env file, to a level pino does not know: pino checks the level when the logger is built and
- *   refuses an unknown one with an error that names it, so a run that ends with that refusal,
- *   before any connection, shows the logger was built from the env file's value. A known level
- *   would leave nothing to observe here, since the seed writes its first line only after the
- *   database has answered.
+ *   the guard's reason, not with the loader's error. Another runs it under production in a fixture
+ *   whose copy of the channel credentials module, the seed's way to the shared cipher, throws when
+ *   it is loaded: the run still ends with the guard's reason, so a refused seed loads no cipher.
+ *   Another sets `LOG_LEVEL` only in the fixture's env file, to a level pino does not know: pino
+ *   checks the level when the logger is built and refuses an unknown one with an error that names
+ *   it, so a run that ends with that refusal, before any connection, shows the logger was built
+ *   from the env file's value. A known level would leave nothing to observe here, since the seed
+ *   writes its first line only after the database has answered.
  *
  *   The database is a loopback socket this suite opens: it counts the connections it receives and
  *   closes each one at once, so no server ever answers and a seed that did try to connect fails fast
@@ -59,6 +61,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -386,6 +389,54 @@ describe("the development seed's logger", () => {
         },
         { code: 1, killed: false, stdout: "", refusedTheLevel: true, connections: 0 }
       );
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+});
+
+/** The module under `src` through which the seed reaches the shared cipher. */
+const CHANNEL_CREDENTIALS_MODULE = "seedChannelCredentials.ts";
+
+/** What a fixture's copy of that module holds: it throws as soon as it is loaded. */
+const THROWING_MODULE_TEXT =
+  'throw new Error("the seed loaded its channel credentials module before its guard ran");\n';
+
+/**
+ * A checkout of the seed from `makeEnvFileFixture`, with `src` left out of its links and built
+ * here instead: every entry of `infra/prisma/src` linked as it is, but the channel credentials
+ * module, written as a copy that throws when it is loaded. Its env file holds only
+ * `NODE_ENV=production`. Returns the directory the seed runs from.
+ */
+function makeFixtureWithThrowingCredentialsModule(): string {
+  const prismaDir = makeEnvFileFixture(
+    undefined,
+    LINKED_PRISMA_ENTRIES.filter((entry) => entry !== "src")
+  );
+  const sourceDir = path.join(prismaDir, "src");
+  mkdirSync(sourceDir);
+  for (const entry of readdirSync(path.join(PRISMA_DIR, "src"))) {
+    if (entry === CHANNEL_CREDENTIALS_MODULE) continue;
+    symlinkSync(path.join(PRISMA_DIR, "src", entry), path.join(sourceDir, entry));
+  }
+  writeFileSync(path.join(sourceDir, CHANNEL_CREDENTIALS_MODULE), THROWING_MODULE_TEXT);
+  return prismaDir;
+}
+
+describe("the development seed's channel credentials module under a production environment", () => {
+  afterEach(releaseCaseResources);
+
+  it(
+    "refuses to run, with the guard's reason and no connection, when the channel credentials module throws as it is loaded",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeFixtureWithThrowingCredentialsModule();
+
+      const run = await runSeed(
+        { ...seedEnvironment(database.url), NODE_ENV: "production" },
+        prismaDir
+      );
+
+      assert.deepStrictEqual({ ...run, connections: database.connections() }, REFUSED_RUN);
     },
     SEED_CASE_TIMEOUT_MS
   );

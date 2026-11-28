@@ -8,20 +8,24 @@
  *              stamped with that version, each channel's credentials read back within its own
  *              account's scope, and the same channel read within another seeded account's scope
  *              returns no channel. With `PLATFORM_ENCRYPTION_KEY_VERSION` at 2 the stamp is 2; with
- *              no version it is 1. The third case runs the seed through `prisma db seed`, the
- *              command `infra/prisma/prisma.config.ts` names, with the version at 2. Each case
- *              asserts how the run ended first, with the seed's output as the message, and then
- *              the channels, with no message, so a failure shows the channels that differed.
+ *              an empty version, which the seed reads as none, it is 1. The third case runs the
+ *              seed through `prisma db seed`, the command `infra/prisma/prisma.config.ts` names,
+ *              with the version at 2. Each case asserts how the run ended first, with the seed's
+ *              output as the message, and then the channels, with no message, so a failure shows
+ *              the channels that differed.
  *
  *              The seed runs as `pnpm db:seed` runs it (`tsx --conditions development seed.ts` in
  *              `infra/prisma`), under `NODE_ENV=test`, with a fake administrator password and a
  *              key of this suite's own, on the owner channel's connection to the scratch database,
- *              in a process group of its own. Only the variables named here reach it, so a version
- *              the caller's environment exports does not; under `NODE_ENV=test` the seed also loads
- *              the root `.env.test`, which fills a variable left unset and which CI writes with no
- *              version (`scripts/ci-setup-test-env.sh`). The database is emptied before each case,
- *              back to what the migration left, because the seed never rewrites the credentials of
- *              a channel that already exists.
+ *              in a process group of its own. Its process starts with the variables named here
+ *              alone, so a version the caller's environment exports does not reach it; the third
+ *              case adds the caller's `PATH` and `HOME`. Env files can still fill a variable the
+ *              process leaves unset, and none overrides one it sets: under `NODE_ENV=test` the
+ *              seed loads the root `.env.test`, and in the third case the Prisma CLI loads the root
+ *              `.env` (`infra/prisma/prisma.config.ts`), which the seed it starts inherits. Every
+ *              case sets `PLATFORM_ENCRYPTION_KEY_VERSION`, so no file decides the stamp. The
+ *              database is emptied before each case, back to what the migration left, because the
+ *              seed never rewrites the credentials of a channel that already exists.
  * @layer infrastructure
  */
 
@@ -289,7 +293,10 @@ describe(
       "stamps every channel 1 when no version is given, and the workers read each one in its own account only",
       caseTiming(1),
       async () => {
-        const { readings, seededTheDemoChannel } = await seedAndRead("seed-script", undefined, 1);
+        // "No version" is passed as an empty value, not left unset: under NODE_ENV=test the seed
+        // loads the root `.env.test`, which fills a variable the process leaves unset but leaves
+        // one it sets alone, and the seed reads an empty version as none, as the API does.
+        const { readings, seededTheDemoChannel } = await seedAndRead("seed-script", "", 1);
 
         assert.deepStrictEqual(
           { seededTheDemoChannel, readings },
