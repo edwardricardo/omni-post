@@ -86217,98 +86217,98 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written",
-          "line": 80,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "044c0f0ed7d2c6680b44f638e6cbf8a5279887857fa5ec6ad099d0638ad84f0c"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the client portal on the loopback, at the port its dev script fixes, when the run gives none",
-          "line": 97,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c2f66335ce0b8a17a68e19dc92a97e40eab49b61566873a24350e69fa1f1b84"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the API on the loopback, at the port it takes by default, for webhooks and sign-on alike, when the run gives none",
-          "line": 109,
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ade592d30dcc116a628a07fc1f5945a09c45ed1cca5ff3f318198542cb11d609"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names the API and the client portal at the ports the run gives them, and writes no PORT",
-          "line": 116,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98fa218c54c02b59ecf5dce4053e2920501f0f4280dfd0cf7dbdb1fdff393576"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names each public address an existing environment file lacks",
-          "line": 131,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4eb899a3fd7bd00235cacd27eb8e81ae4a6d1e02f88f8f3a84751f0cebc679d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns API_BASE_URL with the port it names when it is $form",
-          "line": 153,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "698d4976a964992d386ebceff4d9aaa11e8d0c6ed52c7e08559bdda929c2b9e0"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns nothing when it is $form",
-          "line": 192,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2e2b989584cafa0a6abc19deab236136f9133e8572305357232cbfd08a53388"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::returns nothing when the file holds no API address",
-          "line": 208,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ab2a3523ef223f5c04e76f124d646097d21dba1982143f423ce02bd0a85c89a"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::are the names the API's own schema refuses, and no other",
-          "line": 225,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "be55d4b5ffb5d9cc298043aea406281aaae1a09df0a54e436e68634ec5e2e91e"
+          "bodyHash": "0f7c1903c4fd19e90dbb6acc0ad75b8725fd025cce137fcc2b5808ddbfbcc552"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names APP_BASE_URL when the file sets it, saying its value belongs in API_BASE_URL",
-          "line": 236,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1400fe937637bbd2a8a3802a23c76f8f046ea938a093645b07f37d809d09933d"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::takes APP_BASE_URL set to %j as unset, as the API reads it",
-          "line": 242,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4118b624b8fa4b2bc31b12ebd600912667ac94c9c8eb8772695149bc548ecb33"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names nothing when the file holds none of them",
-          "line": 246,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b43740c816aa2909447b04970c5053d6f09d49a31c8fb051a36a74f3aab9b6a"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::names two of them at once, in the order of its list",
-          "line": 250,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be900c9a581c38499ae1f1ddbe5832d98d69759410e9214cfaa38d4c808a3153"
         },
         {
           "id": "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::writes API_BASE_URL and no APP_BASE_URL into the file it produces",
-          "line": 287,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "332c2db362e7d928015d133ebd480e6152f1b5b7ff4e459d194e0ba3773e28da"

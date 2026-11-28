@@ -43,7 +43,6 @@ interface EnvironmentModule {
     clientPort?: number;
   }): Array<[string, string]>;
   missingKeys(values: Record<string, string | undefined>): string[];
-  REFUSED_KEYS: ReadonlyArray<{ key: string; instead: string }>;
   refusedKeys(values: Record<string, string | undefined>): Array<{ key: string; instead: string }>;
   apiPort(fromShell: string | undefined, fromFile: string | undefined): number | null;
   staleApiAddresses(
@@ -217,6 +216,12 @@ const APP_BASE_URL_INSTEAD =
 /** A value a kept file may hold for a name the API refuses; what the file holds is never read. */
 const KEPT_VALUE = "http://127.0.0.1:3000";
 
+/**
+ * An environment in which every name is set. What the library answers for it is every name it
+ * refuses, so a case reads the library's whole list through its function.
+ */
+const EVERY_NAME_SET = new Proxy<Record<string, string | undefined>>({}, { get: () => KEPT_VALUE });
+
 describe("the names of a kept environment file that the API refuses while they are set", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -228,9 +233,12 @@ describe("the names of a kept environment file that the API refuses while they a
       () => import("../../../src/config/env.js")
     );
 
-    expect(core.REFUSED_KEYS.map(({ key }) => key).sort()).toEqual(
-      [...REMOVED_VARIABLE_NAMES].sort()
-    );
+    expect(
+      core
+        .refusedKeys(EVERY_NAME_SET)
+        .map(({ key }) => key)
+        .sort()
+    ).toEqual([...REMOVED_VARIABLE_NAMES].sort());
   });
 
   it("names APP_BASE_URL when the file sets it, saying its value belongs in API_BASE_URL", () => {

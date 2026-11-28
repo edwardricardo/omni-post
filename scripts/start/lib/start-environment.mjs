@@ -218,7 +218,7 @@ export function missingKeys(values) {
  * holds this list to them: the start refuses a kept file that sets one before it starts anything,
  * where the API would refuse it only at its own boot, after the services and the migration.
  */
-export const REFUSED_KEYS = Object.freeze(
+const REFUSED_KEYS = Object.freeze(
   [
     {
       key: "TRUSTED_PROXY_HOP_COUNT",
