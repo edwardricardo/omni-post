@@ -1,17 +1,17 @@
 /**
  * @file publicAddresses.test.ts
  * @description The API's environment schema requires each public address of the platform, with no
- *   default: `CLIENT_URL` (the client portal), `API_BASE_URL` (the API as a webhook subscription
- *   names it) and `APP_BASE_URL` (the API as a single sign-on callback names it). Each is an `http`
- *   or `https` origin written as its own serialization, since every reader appends a path to it. An
+ *   default: `CLIENT_URL` (the client portal) and `API_BASE_URL` (the API, as webhooks and single
+ *   sign-on callbacks name it), and no longer reads `APP_BASE_URL`. Each is an `http` or `https`
+ *   origin written as its own serialization, since every reader appends a path to it. An
  *   environment that lacks one, or names it with anything else, is refused by the registry's
- *   `ENV_VARIABLES_REFUSED`, which names the variable and never a value. The names those three
- *   replace, `CLIENT_APP_URL`, `FRONTEND_URL` and `ADMIN_URL`, are refused while they are set, with
- *   what to do instead, and a blank one is unset, as for the removed `TRUSTED_PROXY_HOP_COUNT`.
+ *   `ENV_VARIABLES_REFUSED`, which names the variable and never a value. The names `CLIENT_URL`
+ *   replaces, `CLIENT_APP_URL` and `FRONTEND_URL`, and `ADMIN_URL`, are refused while they are set,
+ *   with what to do instead, and a blank one is unset, as for the removed `TRUSTED_PROXY_HOP_COUNT`.
  *   Driven through the real `parseApiEnv`.
  * @layer infrastructure
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   type ParseApiEnv,
   type RefusalFields,
@@ -32,7 +32,7 @@ vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undef
 /** A value the refusal may never carry. */
 const PLANTED = "planted-Address-Value-q3k8";
 
-/** The names the three public addresses replace. */
+/** The retired names of a portal's address: `CLIENT_URL` replaced two, and nothing the third. */
 const RETIRED_VARIABLES = ["CLIENT_APP_URL", "FRONTEND_URL", "ADMIN_URL"] as const;
 
 /** What the refusal of each retired name tells the operator to do. */
@@ -133,6 +133,17 @@ describe("the API's environment requires each public address", () => {
       expect(JSON.stringify(refusal?.params)).not.toContain(PLANTED);
     }
   );
+
+  it("accepts an environment without APP_BASE_URL, and gives no such variable", async () => {
+    const parseApiEnv = await loadParseApiEnv();
+    const environment = makeApiEnv({ APP_BASE_URL: undefined });
+
+    const parsed = parseApiEnv(environment);
+
+    expect(parsed.API_BASE_URL).toBe(environment.API_BASE_URL);
+    expect("APP_BASE_URL" in parsed).toBe(false);
+    expectTypeOf(parsed).not.toHaveProperty("APP_BASE_URL");
+  });
 
   it("gives each public address as the environment wrote it", async () => {
     const parseApiEnv = await loadParseApiEnv();

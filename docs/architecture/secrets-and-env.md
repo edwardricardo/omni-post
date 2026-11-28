@@ -26,13 +26,13 @@ Every backend module imports `env` from `apps/api/src/config/env.ts`. The schema
 
 ## Key categories
 
-| Category                  | Contract                                              | Examples                                                                                                       |
-| ------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Required**              | Schema enforces; boot fails if missing or `< 32` char | `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `PLATFORM_ENCRYPTION_KEY`                                    |
-| **Optional with default** | Schema applies default if unset                       | `PORT=3000`, `NODE_ENV=development`, `LOG_LEVEL=info`                                                          |
-| **Optional**              | `undefined` is fine; consumer handles it              | `OPENAI_API_KEY` (AI feature auto-disables)                                                                    |
-| **Conditional**           | Required if a sibling toggle is set                   | `STRIPE_SECRET_KEY` required when `PAYMENT_PROVIDER=stripe`                                                    |
-| **Retired**               | Not declared; boot fails while it is set, naming it   | `OAUTH_ENCRYPTION_KEY`, `JWT_SECRET`, `TRUSTED_PROXY_HOP_COUNT`, `CLIENT_APP_URL`, `FRONTEND_URL`, `ADMIN_URL` |
+| Category                  | Contract                                              | Examples                                                                                                                       |
+| ------------------------- | ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Required**              | Schema enforces; boot fails if missing or `< 32` char | `DATABASE_URL`, `REDIS_URL`, `JWT_ACCESS_SECRET`, `PLATFORM_ENCRYPTION_KEY`                                                    |
+| **Optional with default** | Schema applies default if unset                       | `PORT=3000`, `NODE_ENV=development`, `LOG_LEVEL=info`                                                                          |
+| **Optional**              | `undefined` is fine; consumer handles it              | `OPENAI_API_KEY` (AI feature auto-disables)                                                                                    |
+| **Conditional**           | Required if a sibling toggle is set                   | `STRIPE_SECRET_KEY` required when `PAYMENT_PROVIDER=stripe`                                                                    |
+| **Retired**               | Not declared; boot fails while it is set, naming it   | `OAUTH_ENCRYPTION_KEY`, `JWT_SECRET`, `TRUSTED_PROXY_HOP_COUNT`, `CLIENT_APP_URL`, `FRONTEND_URL`, `ADMIN_URL`, `APP_BASE_URL` |
 
 Conditional validation is enforced at the point of use (e.g. `paymentAdapterFactory.ts` throws if Stripe is selected but its secrets are unset), not in the Zod schema, because the schema can't easily express cross-field constraints without losing the simple "all-fields-optional or required" mental model.
 

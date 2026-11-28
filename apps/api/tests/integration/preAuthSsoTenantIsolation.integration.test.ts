@@ -197,8 +197,8 @@ describe("Public SSO (SAML + OIDC) — two-tenant isolation across all 5 param-s
     assert.ok(res.body.includes(tenantA.entityId), "metadata must carry A's entityId");
     assert.ok(!res.body.includes(tenantB.entityId), "A's metadata must never surface B's entityId");
     assert.ok(
-      res.body.includes(`Location="${env.APP_BASE_URL}/auth/saml/${tenantA.accountId}/callback"`),
-      "A's ACS location must be A's callback on APP_BASE_URL"
+      res.body.includes(`Location="${env.API_BASE_URL}/auth/saml/${tenantA.accountId}/callback"`),
+      "A's ACS location must be A's callback on API_BASE_URL"
     );
   });
 

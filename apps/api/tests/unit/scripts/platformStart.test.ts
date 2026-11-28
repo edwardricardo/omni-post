@@ -789,8 +789,8 @@ function writeEnvironment(
 }
 
 /**
- * Writes a complete environment file for the staged services whose two API addresses are
- * `address`, and returns its text.
+ * Writes a complete environment file for the staged services whose API address is `address`, and
+ * returns its text.
  */
 function writeEnvironmentWithApiAddress(staged: Stage, address: string): string {
   const entries = core
@@ -800,7 +800,7 @@ function writeEnvironmentWithApiAddress(staged: Stage, address: string): string 
       redisHostPort: staged.redis.port,
     })
     .map(([key, value]): [string, string] =>
-      key === "API_BASE_URL" || key === "APP_BASE_URL" ? [key, address] : [key, value]
+      key === "API_BASE_URL" ? [key, address] : [key, value]
     );
   const text = core.renderEnvironmentFile(entries);
   writeFileSync(staged.file, text);
@@ -1141,7 +1141,7 @@ describe("the start sequence", () => {
     expect(SECRETS.filter((key) => result.stdout.includes(values[key] ?? "unset"))).toEqual([]);
   });
 
-  it("writes the API's two public addresses on the port the run starts it on, the client portal's on its dev script's", async () => {
+  it("writes the API's public address on the port the run starts it on, the client portal's on its dev script's", async () => {
     const staged = await stage();
 
     const result = await start(["--root", staged.root], asked(staged));
@@ -1153,12 +1153,10 @@ describe("the start sequence", () => {
     expect(result.stdout).toContain(`platform-start: the API takes port ${staged.apiPort}\n`);
     expect({
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
       CLIENT_URL: values.CLIENT_URL,
       PORT: values.PORT,
     }).toEqual({
       API_BASE_URL: api,
-      APP_BASE_URL: api,
       CLIENT_URL: `http://127.0.0.1:${staged.clientPort}`,
       PORT: undefined,
     });
@@ -4235,11 +4233,9 @@ describe("db:up, the services alone (--services-only)", () => {
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect({
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
       CLIENT_URL: values.CLIENT_URL,
     }).toEqual({
       API_BASE_URL: "http://127.0.0.1:3000",
-      APP_BASE_URL: "http://127.0.0.1:3000",
       CLIENT_URL: "http://127.0.0.1:3200",
     });
   });
@@ -4322,10 +4318,10 @@ describe("an existing file whose API addresses name another port than the API ta
   /** A port no staged API takes: the one an earlier run's API took when it wrote the file. */
   const ANOTHER_API_PORT = 4321;
 
-  /** The line a run prints for a kept file whose two API addresses are on `port`. */
+  /** The line a run prints for a kept file whose API address is on `port`. */
   const staleLine = (staged: Stage, port: number): string =>
     `platform-start: ${staged.file} names the API on a port it does not take: ` +
-    `API_BASE_URL on ${port}, APP_BASE_URL on ${port}, and the API takes port ${staged.apiPort}`;
+    `API_BASE_URL on ${port}, and the API takes port ${staged.apiPort}`;
 
   /** Every line of a run's output that speaks of the file's API addresses. */
   const addressLines = (stdout: string): string[] =>

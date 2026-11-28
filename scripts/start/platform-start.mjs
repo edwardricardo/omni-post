@@ -824,9 +824,9 @@ function readServicesEnvironment(file) {
  *   its secrets random, its host ports those settled and each public address on the port the run
  *   starts that app on, and says which. The write creates the file only if nothing is there, so it
  *   never replaces a file that appeared meanwhile and never writes through a link. A kept file whose
- *   API addresses are loopback origins on another port than the one the run starts the API on is
- *   named in one line, with each such variable and its port and the API's port, and nothing else of
- *   the file: the run goes on, since the file is the operator's.
+ *   API address is a loopback origin on another port than the one the run starts the API on is
+ *   named in one line, with that variable and its port and the API's port, and nothing else of the
+ *   file: the run goes on, since the file is the operator's.
  * @param {string} file - The environment file's path.
  * @param {Record<string, string> | null} values - What the file holds, `null` when there is none.
  * @param {{ Postgres: number, Redis: number }} ports - The host port each service is published on.
