@@ -163,7 +163,12 @@ alone — `tsx` does not auto-read it, tsx#574). Covered invocations: the
 (+ sibling `node --import tsx --test`) scripts, and the `node --import tsx --test`
 invocation in `apps/api/scripts/run-tests.sh`. Authored by the idempotent codemod
 `scripts/migrations/add-development-condition.mjs`. `@shared/types` is EXCLUDED
-from B-CORE (it is the Turbopack boundary — see B-NEXT). Node 24 honors
+from B-CORE (it is the Turbopack boundary — see B-NEXT). One exact subpath of it
+carries the branch, `./channelCredentialsCrypto.js` (`types`, then
+`development`→src, then `default`): the Node-only credentials cipher, loaded from
+source by the `@infra/prisma` `seed` script, imported by no portal and never
+re-exported by the root barrel; the root entry and the `./*` wildcard stay
+without the condition, so what Turbopack resolves does not change. Node 24 honors
 `-C/--conditions` as a CLI flag (verified `process.allowedNodeEnvironmentFlags.has('--conditions')`).
 
 **(B-NEXT) Build-dist-first for the Turbopack boundary (`@shared/types`).**
