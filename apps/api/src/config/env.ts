@@ -535,9 +535,9 @@ const REMOVED_VARIABLES: ReadonlyArray<{ readonly name: string; readonly message
 ];
 
 /**
- * The names the API refuses while they are set, in the order `REMOVED_VARIABLES` gives them: the
- * one list that a reader outside this module, the start that checks an environment file it keeps,
- * holds its own list to.
+ * The names of `REMOVED_VARIABLES`, which the API refuses while they are set. The start's suite
+ * (`apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts`) reads them and holds the
+ * start's own list of refused names (`scripts/start/lib/start-environment.mjs`) to them.
  */
 export const REMOVED_VARIABLE_NAMES: readonly string[] = Object.freeze(
   REMOVED_VARIABLES.map(({ name }) => name)
