@@ -8,8 +8,8 @@
  *   TWO CONSUMERS make up the platform. Compose interpolates every `${NAME:?}` of
  *   `docker-compose.yml` whatever services it is asked for, so Postgres and Redis alone need the
  *   seven variables the file names, Grafana's and MinIO's included. The API refuses to boot without
- *   the thirteen its schema declares with no default (`apps/api/src/config/env.ts`), its three
- *   public addresses among them; the workers' three are among them too. A new file also receives
+ *   the twelve its schema declares with no default (`apps/api/src/config/env.ts`), its two public
+ *   addresses among them; the workers' three are among them too. A new file also receives
  *   what the development tools need: `SHADOW_DATABASE_URL`, the empty database `prisma migrate dev`
  *   diffs a migration against (`infra/prisma/prisma.config.ts`), and the development seed's
  *   `ADMIN_PASSWORD`, the password of the administrator it creates (`infra/prisma/src/seedGuard.ts`).
@@ -79,7 +79,7 @@ const HEADER = [
 
 /**
  * The variables the platform reads, in file order: the seven Compose interpolates, the host ports
- * when one was chosen, and the thirteen the API requires, its public addresses last.
+ * when one was chosen, and the twelve the API requires, its public addresses last.
  * @param {GenerationOptions} options - The random source, and the ports the run settled.
  * @returns {{ entries: Array<[string, string]>, databaseUrl: string }} Each variable with its
  *   value, and the URL of the platform's database, beside which the development tools' sits.
@@ -124,13 +124,10 @@ function platformEntries({ randomBytes, postgresHostPort, redisHostPort, apiPort
     ["PLATFORM_ENCRYPTION_KEY", randomBytes(32).toString("base64")],
     ["DELETION_NAME_DIGEST_KEY_RING", JSON.stringify({ 1: hex(32) })]
   );
-  // Each app's address is where the run that writes the file serves it. Webhooks and single
-  // sign-on name the same API in development.
-  const api = `http://${LOOPBACK}:${apiPort ?? DEFAULT_API_PORT}`;
+  // Each app's address is where the run that writes the file serves it.
   entries.push(
     ["CLIENT_URL", `http://${LOOPBACK}:${clientPort ?? CLIENT_PORTAL_PORT}`],
-    ["API_BASE_URL", api],
-    ["APP_BASE_URL", api]
+    ["API_BASE_URL", `http://${LOOPBACK}:${apiPort ?? DEFAULT_API_PORT}`]
   );
   return { entries, databaseUrl: platformDatabase };
 }
@@ -227,27 +224,23 @@ const DEFAULT_PORTS = new Map([
 
 /**
  * @function staleApiAddresses
- * @description The API addresses of an environment file that name a loopback origin on another
- *   port than the one the run starts the API on, each with the port it names. An address on another
+ * @description The API address of an environment file when it names a loopback origin on another
+ *   port than the one the run starts the API on, with the port it names. An address on another
  *   host is left alone, since a file may point at another server on purpose, and so is a value that
  *   is not an `http` or `https` URL, which the API's own schema refuses.
  * @param {Record<string, string>} values - The file's variables.
  * @param {number} apiPort - The port the run starts the API on.
- * @returns {Array<{ key: string, port: number }>} Each such address and its port, `API_BASE_URL`
- *   first, then `APP_BASE_URL`.
+ * @returns {Array<{ key: string, port: number }>} `API_BASE_URL` and its port when it is such an
+ *   address; otherwise nothing.
  */
 export function staleApiAddresses(values, apiPort) {
-  /** @type {Array<{ key: string, port: number }>} */
-  const stale = [];
-  for (const key of ["API_BASE_URL", "APP_BASE_URL"]) {
-    const raw = values[key];
-    const url = raw !== undefined && URL.canParse(raw) ? new URL(raw) : null;
-    const fallback = url === null ? undefined : DEFAULT_PORTS.get(url.protocol);
-    if (url === null || fallback === undefined || !LOOPBACK_HOST.test(url.hostname)) continue;
-    const port = url.port === "" ? fallback : Number(url.port);
-    if (port !== apiPort) stale.push({ key, port });
-  }
-  return stale;
+  const key = "API_BASE_URL";
+  const raw = values[key];
+  const url = raw !== undefined && URL.canParse(raw) ? new URL(raw) : null;
+  const fallback = url === null ? undefined : DEFAULT_PORTS.get(url.protocol);
+  if (url === null || fallback === undefined || !LOOPBACK_HOST.test(url.hostname)) return [];
+  const port = url.port === "" ? fallback : Number(url.port);
+  return port === apiPort ? [] : [{ key, port }];
 }
 
 /**

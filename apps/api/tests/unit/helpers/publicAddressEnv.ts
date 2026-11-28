@@ -1,9 +1,9 @@
 /**
  * @file publicAddressEnv.ts
  * @description Fixtures for the public addresses the API's environment schema requires with no
- *   default: `CLIENT_URL` (the client portal), `API_BASE_URL` (the API as a webhook subscription
- *   names it) and `APP_BASE_URL` (the API as a single sign-on callback names it). Each address has a
- *   host of its own, so a case can tell which variable a link was built on.
+ *   default: `CLIENT_URL` (the client portal) and `API_BASE_URL` (the API, as webhooks and single
+ *   sign-on callbacks name it). Each address has a host of its own, so a case can tell which
+ *   variable a link was built on.
  *
  *   `withEnvironment` installs an environment for the length of one module load:
  *   `apps/api/src/config/env.ts` validates `process.env` when it is first imported. The suite that
@@ -17,11 +17,10 @@ import { vi } from "vitest";
 export interface PublicAddressEnv {
   readonly CLIENT_URL: string;
   readonly API_BASE_URL: string;
-  readonly APP_BASE_URL: string;
 }
 
 /** The variables that name a public address, in the order the schema declares them. */
-export const PUBLIC_ADDRESS_VARIABLES = ["CLIENT_URL", "API_BASE_URL", "APP_BASE_URL"] as const;
+export const PUBLIC_ADDRESS_VARIABLES = ["CLIENT_URL", "API_BASE_URL"] as const;
 
 /**
  * @function makePublicAddressEnv
@@ -33,7 +32,6 @@ export function makePublicAddressEnv(overrides: Partial<PublicAddressEnv> = {}):
   return {
     CLIENT_URL: "https://client.example.test",
     API_BASE_URL: "https://api.example.test",
-    APP_BASE_URL: "https://sso.example.test",
     ...overrides,
   };
 }

@@ -195,10 +195,10 @@ const serverSchema = {
   // The client portal: reset, referral and e-mail links, billing return URLs, and the redirect
   // that ends a provider connection.
   CLIENT_URL: publicOrigin,
-  // The API as a webhook subscription names it.
+  // The API itself, for every caller that comes back to it: the OIDC `redirect_uri` and the SAML
+  // ACS URL an identity provider calls, and the URL a webhook subscription names. One address, one
+  // name, so no callback can start on a host the others do not.
   API_BASE_URL: publicOrigin,
-  // The API as single sign-on names it: the OIDC `redirect_uri` and the SAML ACS URL.
-  APP_BASE_URL: publicOrigin,
 
   // ── Media ───────────────────────────────────────────────────────────
   ALLOWED_MEDIA_HOSTS: z.string().optional(),
@@ -520,6 +520,17 @@ const REMOVED_VARIABLES: ReadonlyArray<{ readonly name: string; readonly message
     message:
       "JWT_SECRET was removed. Nothing in the API reads it and nothing replaced it, so its value " +
       "configures nothing. Delete it from the environment.",
+  },
+  {
+    name: "APP_BASE_URL",
+    message:
+      "APP_BASE_URL was removed: API_BASE_URL names the API for the OIDC redirect_uri and the SAML " +
+      "ACS URL, as for every other address of it, so this value is read by nothing. Its value " +
+      "belongs in API_BASE_URL: set API_BASE_URL to the API's public origin, then unset " +
+      "APP_BASE_URL. Where the two named different origins, the single sign-on callbacks now start " +
+      "with API_BASE_URL: check that each OIDC identity provider registers " +
+      "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI and that each SAML identity " +
+      "provider holds <API_BASE_URL>/auth/saml/<account>/callback as the ACS URL.",
   },
 ];
 

@@ -1,12 +1,13 @@
 /**
  * @file startEnvironmentPublicAddresses.test.ts
  * @description The public addresses in the environment `pnpm start:platform` generates
- *   (`scripts/start/lib/start-environment.mjs`): the client portal's address and the API's two, each
- *   a URL on the loopback where the development run serves it, in values the API's own schema
- *   accepts as written; and an existing environment file that lacks one is named as lacking it. The
- *   client portal's port is read from its `dev` script, the one `next dev -p` takes, so the suite
- *   goes red when either side moves alone. It also pins which API addresses of a kept environment
- *   file the start reads as naming a loopback port the API does not take, form by form.
+ *   (`scripts/start/lib/start-environment.mjs`): the client portal's address and the API's, each a
+ *   URL on the loopback where the development run serves it, in values the API's own schema accepts
+ *   as written, and no `APP_BASE_URL`; and an existing environment file that lacks one is named as
+ *   lacking it. The client portal's port is read from its `dev` script, the one `next dev -p` takes,
+ *   so the suite goes red when either side moves alone. It also pins which API addresses of a kept
+ *   environment file the start reads as naming a loopback port the API does not take, form by form,
+ *   and that the test environment of the CI jobs names the API by `API_BASE_URL` alone.
  * @layer infrastructure
  */
 import { randomBytes } from "node:crypto";
@@ -69,7 +70,7 @@ describe("the generated environment's public addresses", () => {
     vi.clearAllMocks();
   });
 
-  it("holds the three, in values the API's schema accepts as written", async () => {
+  it("holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written", async () => {
     const values = generated();
     const { parseApiEnv } = await withEnvironment(
       makeApiEnv(),
@@ -82,11 +83,11 @@ describe("the generated environment's public addresses", () => {
     expect({
       CLIENT_URL: parsed.CLIENT_URL,
       API_BASE_URL: parsed.API_BASE_URL,
-      APP_BASE_URL: parsed.APP_BASE_URL,
+      APP_BASE_URL: values.APP_BASE_URL,
     }).toEqual({
       CLIENT_URL: values.CLIENT_URL,
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
+      APP_BASE_URL: undefined,
     });
   });
 
@@ -106,7 +107,7 @@ describe("the generated environment's public addresses", () => {
     const values = generated();
     const api = `http://${core.LOOPBACK}:${String(core.apiPort(undefined, undefined))}`;
 
-    expect([values.API_BASE_URL, values.APP_BASE_URL]).toEqual([api, api]);
+    expect(values.API_BASE_URL).toBe(api);
   });
 
   it("names the API and the client portal at the ports the run gives them, and writes no PORT", () => {
@@ -116,12 +117,10 @@ describe("the generated environment's public addresses", () => {
     expect({
       CLIENT_URL: values.CLIENT_URL,
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
       PORT: values.PORT,
     }).toEqual({
       CLIENT_URL: `http://${core.LOOPBACK}:${String(RUN_PORTS.clientPort)}`,
       API_BASE_URL: api,
-      APP_BASE_URL: api,
       PORT: undefined,
     });
   });
@@ -138,12 +137,12 @@ describe("the generated environment's public addresses", () => {
 const TAKEN_PORT = RUN_PORTS.apiPort;
 const OTHER_PORT = TAKEN_PORT + 1000;
 
-/** An environment file whose two API addresses are both `address`. */
+/** An environment file whose API address is `address`. */
 function apiAddresses(address: string): Record<string, string> {
-  return { API_BASE_URL: address, APP_BASE_URL: address };
+  return { API_BASE_URL: address };
 }
 
-describe("the API addresses of a kept environment file", () => {
+describe("the API address of a kept environment file", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
@@ -181,10 +180,9 @@ describe("the API addresses of a kept environment file", () => {
       port: 80,
     },
     { form: "an https loopback that writes no port", address: "https://localhost", port: 443 },
-  ])("returns both names with the port each names when each is $form", ({ address, port }) => {
+  ])("returns API_BASE_URL with the port it names when it is $form", ({ address, port }) => {
     expect(core.staleApiAddresses(apiAddresses(address), TAKEN_PORT)).toEqual([
       { key: "API_BASE_URL", port },
-      { key: "APP_BASE_URL", port },
     ]);
   });
 
@@ -200,32 +198,31 @@ describe("the API addresses of a kept environment file", () => {
     },
     { form: "a host and a port with no scheme", address: `localhost:${String(OTHER_PORT)}` },
     { form: "not a URL", address: `127.0.0.1:${String(OTHER_PORT)}` },
-  ])("returns nothing when each is $form", ({ address }) => {
+  ])("returns nothing when it is $form", ({ address }) => {
     expect(core.staleApiAddresses(apiAddresses(address), TAKEN_PORT)).toEqual([]);
   });
 
-  it("returns the one stale name when the other is on the port the API takes", () => {
-    const values = {
-      API_BASE_URL: `http://127.0.0.1:${String(TAKEN_PORT)}`,
-      APP_BASE_URL: `http://127.0.0.1:${String(OTHER_PORT)}`,
-    };
-
-    expect(core.staleApiAddresses(values, TAKEN_PORT)).toEqual([
-      { key: "APP_BASE_URL", port: OTHER_PORT },
-    ]);
-  });
-
-  it("returns API_BASE_URL first when the file writes APP_BASE_URL first and both are stale", () => {
-    const stale = `http://127.0.0.1:${String(OTHER_PORT)}`;
-    const values = { APP_BASE_URL: stale, API_BASE_URL: stale };
-
-    expect(core.staleApiAddresses(values, TAKEN_PORT).map(({ key }) => key)).toEqual([
-      "API_BASE_URL",
-      "APP_BASE_URL",
-    ]);
-  });
-
-  it("returns nothing when the file holds neither address", () => {
+  it("returns nothing when the file holds no API address", () => {
     expect(core.staleApiAddresses({}, TAKEN_PORT)).toEqual([]);
+  });
+});
+
+/** The script that writes the test environment of the CI jobs. */
+const CI_SCRIPT = path.join(ROOT, "scripts", "ci-setup-test-env.sh");
+
+describe("the test environment the CI script writes", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("names the API by API_BASE_URL alone and writes no APP_BASE_URL", () => {
+    const script = readFileSync(CI_SCRIPT, "utf8");
+
+    const written = [...script.matchAll(/^\s*echo "([A-Z][A-Z0-9_]*)=/gm)].map(
+      ([, name = ""]) => name
+    );
+
+    expect(written.filter((name) => name.endsWith("_BASE_URL"))).toEqual(["API_BASE_URL"]);
+    expect(script).not.toMatch(/\bAPP_BASE_URL\b/);
   });
 });

@@ -5,8 +5,9 @@
  *   and its constraint and never its value, and a value that is empty or only blanks counting as
  *   unset, as for every other retired name. `SHADOW_DATABASE_URL`, which only `prisma migrate dev`
  *   reads, is optional. One refusal names every cause: a retired name still set is named beside the
- *   declared variables that fail their own rule. Driven through the real `parseApiEnv`, each case
- *   with an environment of its own.
+ *   declared variables that fail their own rule. `APP_BASE_URL`, a second name of the API's public
+ *   address, is retired the same way, its refusal saying the value belongs in `API_BASE_URL`. Driven
+ *   through the real `parseApiEnv`, each case with an environment of its own.
  * @layer infrastructure
  */
 import { beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
@@ -51,7 +52,24 @@ const RETIRED_NAMES = [
   "ADMIN_URL",
   "OAUTH_ENCRYPTION_KEY",
   "JWT_SECRET",
+  "APP_BASE_URL",
 ] as const;
+
+/**
+ * A value of `APP_BASE_URL` that the origin rule of a public address accepts, so only its retirement
+ * can refuse it; its host is the part a refusal may never carry.
+ */
+const PLANTED_HOST = "planted-retired-address-w5r2.example.test";
+
+/** The constraint the refusal of `APP_BASE_URL` states. */
+const APP_BASE_URL_CONSTRAINT =
+  "APP_BASE_URL was removed: API_BASE_URL names the API for the OIDC redirect_uri and the SAML " +
+  "ACS URL, as for every other address of it, so this value is read by nothing. Its value " +
+  "belongs in API_BASE_URL: set API_BASE_URL to the API's public origin, then unset " +
+  "APP_BASE_URL. Where the two named different origins, the single sign-on callbacks now start " +
+  "with API_BASE_URL: check that each OIDC identity provider registers " +
+  "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI and that each SAML identity " +
+  "provider holds <API_BASE_URL>/auth/saml/<account>/callback as the ACS URL.";
 
 /**
  * Declared variables that each fail their own rule: a required one missing, a URL that is not one,
@@ -212,6 +230,35 @@ describe("the API's environment refuses a retired secret while it is set", () =>
       expect(refusal).toBeUndefined();
     }
   );
+});
+
+describe("the API's environment refuses APP_BASE_URL while it is set", () => {
+  let parseApiEnv: ParseApiEnv;
+
+  beforeAll(async () => {
+    parseApiEnv = await loadParseApiEnv();
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("refuses APP_BASE_URL set alone, saying its value belongs in API_BASE_URL, and carries the value nowhere", () => {
+    const { result: refusal, written } = writtenDuring(() =>
+      refusalUnder(parseApiEnv, makeApiEnv({ APP_BASE_URL: `https://${PLANTED_HOST}` }))
+    );
+
+    expect(refusal).toMatchObject({
+      code: "ENV_VARIABLES_REFUSED",
+      params: { variables: ["APP_BASE_URL"] },
+      message: refusedMessage(["APP_BASE_URL"]),
+    });
+    expect(causeText(refusal)).toContain(`\n  - APP_BASE_URL: ${APP_BASE_URL_CONSTRAINT}\n`);
+    expect(refusal?.message).not.toContain(PLANTED_HOST);
+    expect(JSON.stringify(refusal?.params)).not.toContain(PLANTED_HOST);
+    expect(causeText(refusal)).not.toContain(PLANTED_HOST);
+    expect(written).toEqual([]);
+  });
 });
 
 describe("one refusal names every cause", () => {
