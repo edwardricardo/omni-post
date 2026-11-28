@@ -971,6 +971,9 @@
 | SB-955 | F-01's closure, the dead secrets (`542c95920`), review-a7bd97a04e61723e               | R2-004                                                           | `apps/api/src/config/env.ts:607-612`                                                                                                        | readability                  | open: the two key-ring rules share one parsed ring                                                                                                              |
 | SB-956 | F-01's closure, the image supply (`5cd74f9a7`), review-c401b054a56b9ac0               | R3-001                                                           | `scripts/ci/pull-image.mjs:300`                                                                                                             | reliability                  | open: one case for a spawn error that carries no code                                                                                                           |
 | SB-954 | The plan stands alone, the pipe by descriptor (`8efe1f744`), review-e25c737efc422b93  | R3-fifo-setup-leak                                               | `apps/api/tests/unit/scripts/planQueryCommand.test.ts:170-176`                                                                              | reliability                  | deferred: non-blocking, native review of `8efe1f744` (2026-11-27)                                                                                               |
+| SB-957 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R2-duplicated-key-leak-helpers                                   | `apps/api/tests/unit/security/EncryptionService.test.ts:75-103`                                                                             | readability                  | open: one helper file holds the forms a key is looked for in, for the suites that check for a leak                                                              |
+| SB-958 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R2-module-name-narrower-than-role                                | `packages/shared/src/channelCredentialsCrypto.ts:3-4`                                                                                       | readability                  | open: the module is named for one column family and holds the cipher of all                                                                                     |
+| SB-959 | F-01's closure, the key ring (`39d869e92`), review-71a980b6e32f4026                   | R3-ring-identity-depends-on-single-module-instance               | `packages/shared/src/channelCredentialsCrypto.ts:99-103`                                                                                    | reliability                  | open: a process that loads the module twice refuses a ring at use, not at start                                                                                 |
 | SB-960 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-duplicated-kernel-refusal-helper                              | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`                                                                         | readability                  | open: one test helper asks the cipher module what it says of a key, for the two suites that compare with it                                                     |
 | SB-961 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-self-derived-oracle                                           | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`                                                                             | readability                  | open: the case that runs the seed also holds that the reason names the variable                                                                                 |
 | SB-962 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R3-001                                                           | `infra/prisma/src/seedChannelCredentials.ts:97-99`                                                                                          | reliability                  | open: a case holds, for an error of another kind, that the reason carries no part of the key                                                                    |
@@ -2733,6 +2736,30 @@
 - **Suggestion:** one in-process case whose `docker` returns an error with no `code`: the routine takes the error's message as the reason and retries the attempt.
 - **Why justified:** the classification is right as written (an error that names no code cannot be one of the six that mean the program cannot be executed); Node sets a code on the spawn errors the routine can meet, and the cases hold each listed code, the bound and two retried codes.
 - **To implement:** with the next edit of the routine.
+
+### SB-957 — the helpers that say what a key leak is are copied between suites
+
+- **Source:** the native review of F-01's closure, the key ring (`39d869e92`, review-71a980b6e32f4026), finding `R2-duplicated-key-leak-helpers` (SUGGESTION).
+- **Location:** `apps/api/tests/unit/security/EncryptionService.test.ts:75-103`, the same helpers in `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`, and `thrownMessage` a third time in `apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts`.
+- **Suggestion:** one test helper holds the printed forms a key is looked for in (`printedFormsOf`, `expectNoKeyIn`), and the two API suites import it.
+- **Why justified:** the copies hold the same forms today, and the independent verifier's mutants that leak a key die in each suite.
+- **To implement:** with the next pull request that adds a suite checking for a key; PR C1 of the same unit adds cases to the workers' file.
+
+### SB-958 — the cipher module is named for one column family
+
+- **Source:** the native review of F-01's closure, the key ring (`39d869e92`, review-71a980b6e32f4026), finding `R2-module-name-narrower-than-role` (SUGGESTION).
+- **Location:** `packages/shared/src/channelCredentialsCrypto.ts:3-4`.
+- **Suggestion:** rename the module, or export it under a general name, since `EncryptionService` uses it for every encrypted column.
+- **Why justified:** the name is the one the credential model's decision record and the package's export entry use; a rename moves a path three packages import, inside a unit that changes the cipher's behaviour.
+- **To implement:** as a change of its own, after the four pull requests of this unit merge.
+
+### SB-959 — a ring is valid only in the module instance that built it
+
+- **Source:** the native review of F-01's closure, the key ring (`39d869e92`, review-71a980b6e32f4026), finding `R3-ring-identity-depends-on-single-module-instance` (SUGGESTION).
+- **Location:** `packages/shared/src/channelCredentialsCrypto.ts:99-103`.
+- **Suggestion:** say in the module what happens when a process loads it twice, or hold it with a case: a ring one instance built is refused by the other when it is used, not at start.
+- **Why justified:** every importer names the one export entry, so a process loads one file; the integration cases that build a ring with the workers' builder and read through the repository's decryptor would fail on a second instance, and they run in the battery and in CI.
+- **To implement:** checked again when the seed's pull request adds a development condition to that export entry: its battery runs those cases on a tree that holds both changes.
 
 ### SB-960 — two suites each hold a helper that asks the cipher module for its refusal
 
