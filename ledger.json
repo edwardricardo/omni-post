@@ -75351,308 +75351,308 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the keys a schema spreads from an imported fragment beside its own",
-          "line": 323,
+          "line": 325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "165475e4f35e771ee6d34cb07e533de548b1c922d3e01e6b58c08182b3ad20db"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns no name that appears only in a comment of the schema",
-          "line": 334,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d8ef354d0048af88bd43dd09bff3572b46e2cdc3ccce0d055b773bf18c4901b"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a portal's name once when runtimeEnv repeats every key of server and client",
-          "line": 342,
+          "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62e4236dfafa2a06d23d3839be8994e4ba11b91f758e48414475ced2a63a931f"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a problem naming the spread when its fragment resolves to no module",
-          "line": 350,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae4cf43378369572ee593b9a81fe38cc819a857493b434ea41ff031d7d616dc4"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a problem when the module holds no createEnv call",
-          "line": 361,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f47886e12996c7635873189203af905af5a36b3e28d885950490f2b817970e10"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a name once when two blocks of one schema declare it",
-          "line": 380,
+          "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed501c9a5194238f8cb0c76283a63e216e7fec6b07c9d335ac58a16f19da98cf"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a problem naming the line of a computed key, never its value",
-          "line": 391,
+          "line": 393,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a8a8f693683f2bd169abd2deccc20900340be9108348698dad0097d8b3a3dc9"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns a problem when a schema block resolves to no object literal",
-          "line": 407,
+          "line": 409,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfd4002f8470fdcb143e85a9dff775a056fce251cc1c63f3bbe93638fe900add"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the names of %s",
-          "line": 453,
+          "line": 455,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a808053729c301a3fdb2e78d10e5548a50bb0818f1e21fcc941d9195f6ccf23"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::derives nothing and fails nothing for %s, a residual limit",
-          "line": 486,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e15eb9482efc08715e2208cc6cc9fdd7a97c1ea7e45c0316684a9bf61246990"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the name of %s once the reference is written tight",
-          "line": 498,
+          "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44a25c10a61484a7900ae947f0a572efaa0880fc16bdb462af027628d47afb6c"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the name of $title",
-          "line": 556,
+          "line": 558,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0fc4db145384f83dd5f8d9b8d6bdf37597924d9f521de7be0ecb923ceed5aa5d"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the names of every expression and of every YAML comment",
-          "line": 564,
+          "line": 566,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bfb6fc6936d8a0d8f1138bfa7956f8892a639a8d774b7344b7df1e4e6fdf6219"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns the names an if condition tests without an expression wrapper",
-          "line": 580,
+          "line": 582,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73dd2c5d4b2bb34ed403116f3c0539ab012e8995d8b7ef2ced1ffc142d34bd92"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::renders every name once with each file that reads it, a fragment's under each schema that spreads it",
-          "line": 597,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0418a1f1939d5eae39d5bfcc1ae75243a7579cfb806ff0d08e6e31b532fff43e"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and the scope error when %s",
-          "line": 652,
+          "line": 654,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff11bed1026c3b933707e26270fd87ec87e0dec18b7fe99678a5dc48f6cfc225"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 naming each entry of the workflow directory it cannot read as a file",
-          "line": 663,
+          "line": 665,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae8146aec9fd134f2cfcad366a8d900608c1c5b9625ab4ef4aa48880ff1f1022"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 naming the file, the line and the form when a workflow %s",
-          "line": 757,
+          "line": 759,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e14dce86dad13d57e81681bca15ea20016922a01208e9f63c79199b805df68c3"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and reads no fragment that resolves to an environment file",
-          "line": 783,
+          "line": 785,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df8922640919cb5ed3694d65fcce9083a7cb02a0778394112fe45a60846e1d27"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and reads no fragment that resolves outside the repository",
-          "line": 796,
+          "line": 798,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "17a021762ac48eb87572742d92178d7a56f668831463f42b87104cc06899c1ac"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 and says the page is current when the committed page is the one regenerated",
-          "line": 816,
+          "line": 818,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "093391faf391abe65f291b97206e135712c2aeb70aafd6cc86baa9d877b5717d"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and names the page when a name the tree reads changed after it was written",
-          "line": 829,
+          "line": 831,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94f90d00e850dbd93a7b631a360406e8e6ae0c6e4ac69e4eb0dfcd49c2d4d565"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and names the page when none is committed",
-          "line": 844,
+          "line": 846,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89876c22daf3cf107753664c60b9e58b92f0be8c70167c890c7705e5da4e1b70"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::keeps the page when a schema line and a checklist row move without moving a name",
-          "line": 851,
+          "line": 853,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14131aa01f81fad048d392f82a992a24457258f9f3f102af8f8a32623acf82f2"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::renders each name with the files that read it, the section that names it and its classification",
-          "line": 863,
+          "line": 865,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "546653ce0b037b6f0c4b93d53facb45815592e6075f06cb15bd0fd8c53239c5b"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::writes no schema default and no workflow literal to the page or the output",
-          "line": 892,
+          "line": 894,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2fc4675e97573a15498c4ad890ba85e85e905dd5f325fbab4d50abedcba3774"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 naming a name that no row names and no entry classifies",
-          "line": 910,
+          "line": 912,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90405344026884bef463893026c98ac074e80484d645c58f95fd45370d765cdf"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 once the name's row is written and its entry dropped",
-          "line": 922,
+          "line": 924,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61ec31f79caef9962c2b3d12f7fa314105fb564d3c56df12e497c5d53e48b767"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and the problem for %s",
-          "line": 947,
+          "line": 949,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "880b36b61a118752e49a6e68ac249940b795e22a5e5c7f44b41d66787f599e0b"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 when no row that names a shorthand's row writes the shorthand's suffix",
-          "line": 960,
+          "line": 962,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07fee4f42567219e70d729942d38b7eb2915c67adea3eb5f7fedeaa32990a11e"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 and keeps the name pending when the checklist mentions it %s",
-          "line": 984,
+          "line": 986,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2f8a74d4036e613ed23f931484c47c7063b2e0b698e09dc3624486465aa25ef"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 when the pending names exceed the baseline",
-          "line": 999,
+          "line": 1001,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7fe6e1d157d389901cec49428699d9821acdfab2be52451ec6860962f54f669"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and asks to lower a baseline left above the pending names",
-          "line": 1008,
+          "line": 1010,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "957a56eef05406c8ab74ea1f8bd7f921e8eeaa7e39b47eabbba1a631e42faa10"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::counts a pending entry with a note as pending, its note on the page",
-          "line": 1019,
+          "line": 1021,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11b811067eef165ef59d8d10d6195414320282c4d26677dd6706514a0755998f"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and the problem for %s #2",
-          "line": 1057,
+          "line": 1059,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a33e0edb1dc8bf1071399f5515d9900809ce9d16d2572d28f0d2f5096467656"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 for a host and port and an image tag, which name no file",
-          "line": 1070,
+          "line": 1072,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a235be4de63c8e9ddb6bdf1d2fa18879915757aa8be617dd8362c93796c54c6"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 for a path that holds brackets and parentheses and has the cited line",
-          "line": 1079,
+          "line": 1081,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72d916505674212cc990b720623d860449c2e579e1ca66db78d673d76c9ab615"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1, the refusal and no value for an environment file cited %s",
-          "line": 1113,
+          "line": 1115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4d4936b444d065eec77bb6dff31eab5dd8c3d60e5e5f56f29f6e1c64cece64b"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 for a citation whose link leads outside the repository",
-          "line": 1129,
+          "line": 1131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "906e0365f04d6bb5240f0e4e68c78bf18e65dd938299c0e4d851ff8cba0e423c"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::counts the lines of the file a link of the repository leads to",
-          "line": 1139,
+          "line": 1141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b46c8e3c687c607768afb820b01d46344f25bfbf85fc7077b94b798a192a518"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 0 with --check, says the page is current and leaves the committed page untouched",
-          "line": 1160,
+          "line": 1175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "00e286db108e8b9d9ab4968e2ce62d39db0825900adad26df2a650f77817a68d"
+          "bodyHash": "9dec2aabf744a4972266128306fb4575a80f0ec91dc804c6ce532f8e9988b81e"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns exit 1 and the usage when an argument is not --check",
-          "line": 1175,
+          "line": 1187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "668e074a033c057f552917d3b71127046933b7cf043b87904feadc99216184ea"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::is what pnpm check:deployment and pnpm deployment:inventory run, from the repository's root",
-          "line": 1183,
+          "line": 1195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89e0471c1201eb49fd16d5ff40de1cf7ac7a513e4bfcfb73866d4005bfb10055"
         },
         {
           "id": "apps/api/tests/unit/scripts/deploymentChecklist.test.ts::returns no problem and a page equal to the committed one",
-          "line": 1194,
+          "line": 1206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "650d64a0b10e749aeb427884213ce552102e4edede0faa4167410969de7be100"

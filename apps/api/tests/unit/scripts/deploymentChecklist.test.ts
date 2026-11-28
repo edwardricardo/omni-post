@@ -16,11 +16,13 @@
  */
 import { spawnSync } from "node:child_process";
 import {
+  closeSync,
+  fstatSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   rmSync,
-  statSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -1156,20 +1158,30 @@ const command = (
     encoding: "utf8",
   });
 
+/**
+ * The text of `file` and its modification time, both read through one descriptor, so the two
+ * belong to the same file.
+ */
+function textAndModificationTime(file: string): [string, number] {
+  const descriptor = openSync(file, "r");
+  try {
+    return [readFileSync(descriptor, "utf8"), fstatSync(descriptor).mtimeMs];
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
 describe("the command", () => {
   it("returns exit 0 with --check, says the page is current and leaves the committed page untouched", () => {
     const committed = path.join(REPO_ROOT, PAGE);
-    const [before, modified] = [readFileSync(committed, "utf8"), statSync(committed).mtimeMs];
+    const before = textAndModificationTime(committed);
 
     const result = command(["--check"]);
 
     expect(result.status).toBe(0);
     expect(result.stderr).toBe("");
     expect(result.stdout.split("\n").slice(1)).toEqual([`${LINE} ${PAGE} is current`, ""]);
-    expect([readFileSync(committed, "utf8"), statSync(committed).mtimeMs]).toEqual([
-      before,
-      modified,
-    ]);
+    expect(textAndModificationTime(committed)).toEqual(before);
   });
 
   it("returns exit 1 and the usage when an argument is not --check", () => {
