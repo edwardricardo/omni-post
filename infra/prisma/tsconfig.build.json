@@ -30,6 +30,9 @@
   "references": [
     {
       "path": "../../packages/observability/logger/tsconfig.build.json"
+    },
+    {
+      "path": "../../packages/shared/tsconfig.build.json"
     }
   ]
 }

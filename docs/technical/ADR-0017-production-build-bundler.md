@@ -163,7 +163,17 @@ alone — `tsx` does not auto-read it, tsx#574). Covered invocations: the
 (+ sibling `node --import tsx --test`) scripts, and the `node --import tsx --test`
 invocation in `apps/api/scripts/run-tests.sh`. Authored by the idempotent codemod
 `scripts/migrations/add-development-condition.mjs`. `@shared/types` is EXCLUDED
-from B-CORE (it is the Turbopack boundary — see B-NEXT). Node 24 honors
+from B-CORE (it is the Turbopack boundary — see B-NEXT). One exact subpath of it
+carries the branch, `./channelCredentialsCrypto.js` (`types`, then
+`development`→src, then `default`): the Node-only credentials cipher, imported by
+no portal and never re-exported by the root barrel. Every process started with
+`--conditions development` that imports it loads it from source: the
+`@infra/prisma` `seed` script, the workers' `dev` and `dev:test` scripts, the
+services tier of `apps/api/scripts/run-tests.sh`, and the API's `dev` scripts for
+any API module that imports it; the API's and the workers' vitest configs reach
+the same source file through their workspace alias, and a built API or worker
+resolves `default`, the dist file. The root entry and the `./*` wildcard stay
+without the condition, so what Turbopack resolves does not change. Node 24 honors
 `-C/--conditions` as a CLI flag (verified `process.allowedNodeEnvironmentFlags.has('--conditions')`).
 
 **(B-NEXT) Build-dist-first for the Turbopack boundary (`@shared/types`).**

@@ -4,7 +4,9 @@
  *   the plaintext credentials object to JSON, hands it to EncryptionService,
  *   and returns the EncryptedValue envelope ready for persistence. The
  *   inverse path takes a stored envelope and parses the decrypted JSON
- *   back into a plain object.
+ *   back into a plain object, through the kernel's parser, the one the
+ *   workers read with: a plaintext that is not a JSON object is refused,
+ *   and the refusal never quotes it.
  *
  *   Forwards `EncryptionContext { fieldName, recordId }` to EncryptionService
  *   so the AAD binding ties the ciphertext to the channel row. Caller passes
@@ -13,6 +15,7 @@
  *
  * @layer infrastructure
  */
+import { parseChannelCredentials } from "@shared/types/channelCredentialsCrypto.js";
 import type { EncryptionService, EncryptedValue } from "./EncryptionService.js";
 
 /**
@@ -84,7 +87,8 @@ export class ChannelCredentialsCrypto {
    * @param context - `{ recordId: channel.id, caller? }`. Required.
    * @returns The plaintext credentials object as `Record<string, unknown>`.
    * @throws if AAD mismatches, the keyVersion is unknown, the auth tag is
-   *   invalid, or the decrypted bytes are not valid JSON.
+   *   invalid, or the decrypted bytes are not a JSON object; no message
+   *   quotes the plaintext.
    */
   decrypt(
     row: EncryptedChannelCredentialsRow,
@@ -101,6 +105,6 @@ export class ChannelCredentialsCrypto {
       recordId: context.recordId,
       ...(context.caller !== undefined && { caller: context.caller }),
     });
-    return JSON.parse(plaintext) as Record<string, unknown>;
+    return parseChannelCredentials(plaintext);
   }
 }

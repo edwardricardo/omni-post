@@ -38,12 +38,20 @@
  *
  *   The seed loads every module that is not pure data only once both rules allow it to run. One
  *   case runs it under production in a fixture with no generated client linked: it still ends with
- *   the guard's reason, not with the loader's error. Another sets `LOG_LEVEL` only in the fixture's
- *   env file, to a level pino does not know: pino checks the level when the logger is built and
- *   refuses an unknown one with an error that names it, so a run that ends with that refusal,
- *   before any connection, shows the logger was built from the env file's value. A known level
- *   would leave nothing to observe here, since the seed writes its first line only after the
- *   database has answered.
+ *   the guard's reason, not with the loader's error. Another runs it under production in a fixture
+ *   whose copy of the channel credentials module, the seed's way to the shared cipher, throws when
+ *   it is loaded: the run still ends with the guard's reason, so a refused seed loads no cipher.
+ *   Another sets `LOG_LEVEL` only in the fixture's env file, to a level pino does not know: pino
+ *   checks the level when the logger is built and refuses an unknown one with an error that names
+ *   it, so a run that ends with that refusal, before any connection, shows the logger was built
+ *   from the env file's value. A known level would leave nothing to observe here, since the seed
+ *   writes its first line only after the database has answered.
+ *
+ *   Past both rules, under a development environment with an administrator password, the seed
+ *   refuses a key that does not decode to 32 bytes with the message of the shared kernel's ring
+ *   builder, taken here by calling the builder, and a key version of 0 with the reason its channel
+ *   credentials module gives: exit code 1, that reason alone on stderr, nothing on stdout, no
+ *   connection, and no output that holds the key.
  *
  *   The database is a loopback socket this suite opens: it counts the connections it receives and
  *   closes each one at once, so no server ever answers and a seed that did try to connect fails fast
@@ -59,6 +67,7 @@ import {
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -72,6 +81,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import assert from "node:assert/strict";
 import { findMonorepoRoot } from "@packages/vitest-shared";
+import { createEncryptionKeyRing } from "@shared/types/channelCredentialsCrypto.js";
 import { afterEach, describe, it } from "vitest";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
@@ -385,6 +395,144 @@ describe("the development seed's logger", () => {
           connections: database.connections(),
         },
         { code: 1, killed: false, stdout: "", refusedTheLevel: true, connections: 0 }
+      );
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+});
+
+/** The module under `src` through which the seed reaches the shared cipher. */
+const CHANNEL_CREDENTIALS_MODULE = "seedChannelCredentials.ts";
+
+/** What a fixture's copy of that module holds: it throws as soon as it is loaded. */
+const THROWING_MODULE_TEXT =
+  'throw new Error("the seed loaded its channel credentials module before its guard ran");\n';
+
+/**
+ * A checkout of the seed from `makeEnvFileFixture`, with `src` left out of its links and built
+ * here instead: every entry of `infra/prisma/src` linked as it is, but the channel credentials
+ * module, written as a copy that throws when it is loaded. Its env file holds only
+ * `NODE_ENV=production`. Returns the directory the seed runs from.
+ */
+function makeFixtureWithThrowingCredentialsModule(): string {
+  const prismaDir = makeEnvFileFixture(
+    undefined,
+    LINKED_PRISMA_ENTRIES.filter((entry) => entry !== "src")
+  );
+  const sourceDir = path.join(prismaDir, "src");
+  mkdirSync(sourceDir);
+  for (const entry of readdirSync(path.join(PRISMA_DIR, "src"))) {
+    if (entry === CHANNEL_CREDENTIALS_MODULE) continue;
+    symlinkSync(path.join(PRISMA_DIR, "src", entry), path.join(sourceDir, entry));
+  }
+  writeFileSync(path.join(sourceDir, CHANNEL_CREDENTIALS_MODULE), THROWING_MODULE_TEXT);
+  return prismaDir;
+}
+
+describe("the development seed's channel credentials module under a production environment", () => {
+  afterEach(releaseCaseResources);
+
+  it(
+    "refuses to run, with the guard's reason and no connection, when the channel credentials module throws as it is loaded",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeFixtureWithThrowingCredentialsModule();
+
+      const run = await runSeed(
+        { ...seedEnvironment(database.url), NODE_ENV: "production" },
+        prismaDir
+      );
+
+      assert.deepStrictEqual({ ...run, connections: database.connections() }, REFUSED_RUN);
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+});
+
+/** A key that decodes to 16 bytes, which the seed refuses, and one that decodes to 32. */
+const SHORT_KEY = Buffer.alloc(16, 0x5a).toString("base64");
+const WELL_FORMED_KEY = Buffer.alloc(32, 0x5a).toString("base64");
+
+/**
+ * What the shared kernel's ring builder says when it refuses `key` as the active key, taken by
+ * calling it, so this suite holds no copy of the kernel's wording.
+ */
+function kernelRefusalOf(key: string): string {
+  try {
+    createEncryptionKeyRing({ activeKeyBase64: key, activeVersion: 1, priorKeys: new Map() });
+  } catch (error: unknown) {
+    return error instanceof Error ? error.message : String(error);
+  }
+  return assert.fail("the kernel's ring builder accepted a key this case expects it to refuse");
+}
+
+/** The reason the seed gives for a key version that is not an integer of 1 or more. */
+const KEY_VERSION_REASON =
+  "The development seed stamps channel credentials with PLATFORM_ENCRYPTION_KEY_VERSION, which must be an integer of 1 or more, or unset for the first version.";
+
+/**
+ * The outcome of a run outside production that the seed refuses with `reason`: exit code 1, the
+ * reason alone on stderr, nothing on stdout, no connection, and no output that holds the key.
+ */
+function refusedForKeyRun(reason: string): Record<string, unknown> {
+  return {
+    code: 1,
+    killed: false,
+    stdout: "",
+    stderr: `${reason}\n`,
+    connections: 0,
+    outputHoldsTheKey: false,
+  };
+}
+
+describe("the development seed's key and key version outside production", () => {
+  afterEach(releaseCaseResources);
+
+  it(
+    "refuses to run, with the kernel's message for the key, no connection and no output holding the key, when the key does not decode to 32 bytes",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeEnvFileFixture(envFileWithFakeAdminPassword());
+
+      const run = await runSeed(
+        { ...developmentSeedEnvironment(database.url), PLATFORM_ENCRYPTION_KEY: SHORT_KEY },
+        prismaDir
+      );
+
+      assert.deepStrictEqual(
+        {
+          ...run,
+          connections: database.connections(),
+          outputHoldsTheKey: `${run.stdout}${run.stderr}`.includes(SHORT_KEY),
+        },
+        refusedForKeyRun(kernelRefusalOf(SHORT_KEY))
+      );
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+
+  it(
+    "refuses to run, with the version's reason, no connection and no output holding the key, when the key version is 0",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeEnvFileFixture(envFileWithFakeAdminPassword());
+
+      const run = await runSeed(
+        {
+          ...developmentSeedEnvironment(database.url),
+          PLATFORM_ENCRYPTION_KEY: WELL_FORMED_KEY,
+          PLATFORM_ENCRYPTION_KEY_VERSION: "0",
+        },
+        prismaDir
+      );
+
+      assert.deepStrictEqual(
+        {
+          ...run,
+          connections: database.connections(),
+          outputHoldsTheKey: `${run.stdout}${run.stderr}`.includes(WELL_FORMED_KEY),
+        },
+        refusedForKeyRun(KEY_VERSION_REASON)
       );
     },
     SEED_CASE_TIMEOUT_MS

@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1303,
+      "total": 1306,
       "byShape": {
-        "test": 1048,
-        "integration-test": 93,
+        "test": 1050,
+        "integration-test": 94,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 54,
-        "KEEP": 1131,
-        "ADJUDICATE": 99,
+        "KEEP": 1133,
+        "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1291,
+      "machine": 1294,
       "confirmed": 12,
-      "total": 1303
+      "total": 1306
     },
     "blocks": {
-      "total": 16426,
+      "total": 16452,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16115
+        "BEHAVIOURAL": 16141
       }
     },
     "deleted": {
@@ -6448,7 +6448,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 6
+      "importers": 7
     },
     {
       "path": "apps/api/tests/integration/helpers/postTrioFixtures.ts",
@@ -6528,7 +6528,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 89
+      "importers": 90
     },
     {
       "path": "apps/api/tests/integration/inboxRoutes.live.test.ts",
@@ -10260,6 +10260,48 @@
       "status": "confirmed",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 when the version is 2, and the workers read each one in its own account only",
+          "line": 282,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "60c73f353cd7f34b7ce40b9a6a894e666c875fc196881e8295dbbb18b824b784"
+        },
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 1 when no version is given, and the workers read each one in its own account only",
+          "line": 295,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3e5659b8996bb0c90d959914def710395164f1cac3015af6e1882ca0e6f2da3"
+        },
+        {
+          "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 through prisma db seed when the version is 2, and the workers read each one in its own account only",
+          "line": 311,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "67af5589858dec20f0651c0301fb59f9d38f7616ecb94d7ddb485cebf2d081a6"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "seedChannelCredentials",
+        "module": "infra/prisma/src/seedChannelCredentials.ts",
+        "imported": false
+      },
       "duplicate": null,
       "importers": null
     },
@@ -86130,56 +86172,77 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when NODE_ENV is production",
-          "line": 258,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "945647d8446c1d1fcecba534be7576a596fc97483e34e8f358d36ba4ab443335"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when only the env file sets NODE_ENV to production",
-          "line": 270,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed4e0cafa28662f07199dbf6899ef19c86dc31549ad7790a01417a0eea631012"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when the generated client cannot be loaded",
-          "line": 283,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f97dedd3ae75c3e7bfdf85e3c6f70383070b108876d9da075965acb6d511501"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with a reason naming the value and no connection, when NODE_ENV is staging",
-          "line": 300,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc1d55689948e66c296e7672b7f495a6ff6f82b020de04064c0b105c99635e09"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the password reason and no connection, when ADMIN_PASSWORD is absent under a development environment",
-          "line": 326,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a6db3a93dc08529c57ce62edf45c91106d5070b9ec9139e22eb6634e56149f3"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::does not refuse, and opens a connection, when only the env file sets ADMIN_PASSWORD under a development environment",
-          "line": 342,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "920d743ae54c6dd5dc491e3f7fc09af68e52f34dcc767da733b9662cd9e894d1"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::is built with the LOG_LEVEL only the env file sets, before any connection is opened",
-          "line": 369,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9dcd20330450402b6fce0949fde7657a8e1e87d827b90a759197d98ddf89565"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when the channel credentials module throws as it is loaded",
+          "line": 435,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff924dd6a2aa9fcc3de5f402b4bb91895aa166bc5920155ce1f5e53e0b0e6c8f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the kernel's message for the key, no connection and no output holding the key, when the key does not decode to 32 bytes",
+          "line": 491,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "923978a794c50e53ebb7c325c884079722249645c8681295577c74d2b0b5b398"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the version's reason, no connection and no output holding the key, when the key version is 0",
+          "line": 514,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "20f08d1fd1dabaeee676948608f8f1131f629b7cc435f6eb9ab8926a0f0a8604"
         }
       ],
       "verdict": "KEEP",
@@ -87636,63 +87699,70 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::round-trips a plain credentials object",
-          "line": 25,
+          "line": 26,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ddf96933622406103c735633fceb355b782deef9b66d343860b7f2ef7431307"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::plaintext token must NOT appear in any envelope field",
-          "line": 32,
+          "line": 33,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b9a5ba4f08c4a3a8bca8d4cfc8103abface1351a173e4a7bb25370727c8b64c"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::stamps the active keyVersion on every new envelope",
-          "line": 46,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4646e22694ec5b69c94bb7d388a459fd75a75b70d4d5535efe826e7c0295962a"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::throws when ciphertext is tampered",
-          "line": 53,
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fc157a220a9e4fcb42a9268e771ad8c79b66c8cd816bae2cfb4572f25b28e85"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::throws when authTag is tampered",
-          "line": 63,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ab0a8e551c2cc8e5129f5d0ffb84ed254f93043973456f3903f5db16d59e027"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::throws when the keyVersion is unknown (no prior key configured)",
-          "line": 73,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3b8f5b8a203b7230af23ec0c529603e758fb067e809325d22bda5a7398c25a6"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::preserves nested objects and arrays through the round-trip",
-          "line": 80,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0732314b863a608099997e68739492d620ed872dfd5cd06e0d78b6ded49936e3"
         },
         {
           "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::throws when decrypted with a different recordId (AAD binding)",
-          "line": 90,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c02a77e31019b0043660851de45782942076050051d5c8d63d87da7b36861e6"
+        },
+        {
+          "id": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts::refuses a decrypted plaintext that is $shape without quoting it",
+          "line": 97,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "820d71a869d8639b289e7118419533276bd413af9340c39851827e4d3823de1a"
         }
       ],
       "verdict": "KEEP",
@@ -87713,207 +87783,242 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 34,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when active key is empty",
-          "line": 36,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c983b57162db050d37297bf053ea9ecc27021a0102602b3da8ccd0b98864e6c4"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when key is wrong length (not 32 bytes)",
-          "line": 42,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23269d409dab029a22a93637858c4683db0ee08aeba854fb0b562850102f0e98"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::initializes successfully with valid 32-byte base64 key",
-          "line": 49,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2064b66143c6d918a8c815f99d525a1b1c3ae6087e64c9d9d7f8759f09ceca50"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::rejects a prior key with wrong length",
-          "line": 55,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffc46fa4c3627ee241a263ed30fa16db2d38c2b6ada9251b256091402878467b"
         },
         {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::refuses a prior key filed under the active version that differs from the active key",
+          "line": 149,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "787aa9f2260d4cd304ecb17a431cfd0f2d2c983838ee4784a3c5916bf450a60e"
+        },
+        {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::shows none of its keys when serialised or inspected",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8f3029a71725be41bf974e2593020478b755c8c80d532fa9431dbe0b2f39d78d"
+        },
+        {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::stamps the active keyVersion on every new ciphertext",
-          "line": 65,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be119d0c0a51a5c75808722846811d3280d227274df7e2884a149c021c464fac"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces different ciphertext for the same plaintext + same context (unique IV)",
-          "line": 71,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50f27c45314f8100713ddfcdbc950564d68666c9e14d55562462d9a7fa320f9a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces different IV on every call",
-          "line": 78,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cca6b5330ba6bfd8aea48f918c1d8c6bf929b3385ca6a1a1cc9a070f656248d9"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::encrypted value is base64 encoded",
-          "line": 85,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf5261291400e6b32251d4f8b05fcd08a7f82bae52158b220ba76aa1ff1d0480"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::produces a 16-byte (128-bit) auth tag",
-          "line": 93,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf5211547758fc4e1b6014cc0168de71245dc62b60859855c3eaa084412b0379"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts to original plaintext when context matches",
-          "line": 102,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "957790b82c2df4d4810059359b1c9f97d61bbf8d75e58b58645c045409a1cfc5"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when authTag is tampered",
-          "line": 109,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "36873f140703f2c89fb6490d32d7c0971c1e99c68924d3229f86e6ba8b7318a3"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when iv is tampered",
-          "line": 119,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea2985e638b1d30e00dc45b16cbccfb563bab6a67b3ab0116f9a9d759f5ffabc"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws with wrong encryption key",
-          "line": 129,
+          "line": 245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c2be83c85fbd478fc50466e4bcc206ea76f51bd8ac5c431db2521d8dbf90832"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::throws when keyVersion is unknown (no prior key configured)",
-          "line": 139,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93ab37a449e1a33d458faf135617d5cc033aa9c79195ba2677947f33860a10bb"
         },
         {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::names the missing variable and no script when the keyVersion is unknown",
+          "line": 266,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "171cc6485646f47ca8a4098d9129a41d98091692c0267e7084bcea5e79340da0"
+        },
+        {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::round-trips correctly for special characters and unicode",
-          "line": 150,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f386f7d517844964fad8843325e7b96882553a303801cccf62a8515115019b68"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypt with DIFFERENT fieldName fails (AAD mismatch)",
-          "line": 158,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e3f60811483202cc67853e463cdf49e24c2632f0bd8f6f8e291932d2e290724"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypt with DIFFERENT recordId fails (AAD mismatch)",
-          "line": 165,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3bcb648665eee8c5cd7a0130167801f77384dfef1f78c4ea30656f5b5c02b25"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::ciphertext from Channel.credentials cannot be replayed as OidcConfiguration.clientSecret",
-          "line": 172,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df0b2965eae7a22bfe56dbaf86753c97ccbb2dc6483dcc4f6aa17c655307bec"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::`caller` is NOT bound as AAD — re-grouping caller names doesn't break decryption",
-          "line": 187,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12f08c92e44753552b9ecda8d3cca34726e7a3e3a1211849c34bcab58e08059a"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::calls auditPort.logCredentialDecrypt with success: true on successful decrypt",
-          "line": 196,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b75082d243b15303a7c5f5e8ed104c3082b4fafccaea473ee22f6444b156b40d"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::calls auditPort.logCredentialDecrypt with success: false on AAD mismatch",
-          "line": 215,
+          "line": 345,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b9e6badc5c8eb0c7fba6f5d7cb17e0560e56977354625d9f7e1bc803260f6a1"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::does NOT include the plaintext anywhere in the audit event (ASVS V16.2.5)",
-          "line": 234,
+          "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01dce5bb717b4a83d371147b19bc080e93d3ab0605f8e8f7250d2e9e304986c4"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::audit failure does not break decrypt (fire-and-forget)",
-          "line": 248,
+          "line": 378,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3700664d2a1587af89f6f07492ecf063e918aca60b4a8b46b7d58c4a54275f1d"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::works with no audit port wired (back-compat)",
-          "line": 264,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d08fa52c027309c8eeb02795efc8af0d9b9b1666970b4338d94255e61dbd88d8"
         },
         {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::reports a failure with the thrown message alone, holding no key and no plaintext",
+          "line": 400,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dad7bb14ded9beb76b98985785383aeb8707ba9a80aee6493fde21cb8739774a"
+        },
+        {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts what Node's cipher writes in the stored format for $fieldName",
+          "line": 425,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3accc0fd0b13b724e9deac892400f78f72dd6894299de34932b14a654db0811f"
+        },
+        {
+          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::writes what Node's cipher reads in the stored format for $fieldName",
+          "line": 435,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "020314897b94376156a78050f0e572119c14879075773b3437110e64f82f243a"
+        },
+        {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::decrypts a v1 ciphertext after rotating to v2 active when v1 is in priorKeys",
-          "line": 272,
+          "line": 449,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09d2b47648ef7b81dede4e5f1368da532e8c8584424cd559314ae08495f569a8"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::once a prior key is dropped, ciphertexts at that version no longer decrypt",
-          "line": 288,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1374037e16fdddc547f00244580d461fe963a0e1d73cc06b0b020d1d77307226"
         },
         {
-          "id": "apps/api/tests/unit/security/EncryptionService.test.ts::returns true when active key is valid",
-          "line": 305,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "19de837bb7e1dbbed8f5c8be1830925346096fdd9a87677afe9987a2771192e4"
-        },
-        {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::returns a 44-character base64 string (32 bytes)",
-          "line": 312,
+          "line": 482,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b2a9bc15ada2b27863e86fe04ce2f41ee453b4be5e87d67c68f3941c7fc6ed6"
         },
         {
           "id": "apps/api/tests/unit/security/EncryptionService.test.ts::returns different keys on each call",
-          "line": 318,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4fb2a37f78c348e776df23c48ce385e38a7d6486e48f05afc5dbd9917675a15c"
@@ -88136,88 +88241,144 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts an envelope for the channel id it was encrypted for",
-          "line": 48,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9119d7365f70396fb64a1c188fb52b5e4c4e5aff631005c4037454fa563010f4"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an envelope decrypted for another channel id",
-          "line": 54,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50fa0adc914044d523f8904c29153e24337e0849e172c37b34a0e07dfc97648d"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an envelope encrypted without the AAD",
-          "line": 62,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2600e0be50789d75fef1ea643bcbf478e86bb7fe8594225b020971d285ca8ea3"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::binds the field name, the unit separator and the record id as UTF-8",
-          "line": 84,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6a7cc20ca60d6a287ff30ce93d916b8fc9e971e122a093829f2265a7a8cff5f"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a decrypted plaintext that is not JSON without quoting it",
-          "line": 93,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70d508e97d3a0f6596039e186c35ff6e1a782d534fd427ec9151c0b95ab2cf88"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::stamps the ring's active version on a new envelope",
-          "line": 118,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b80ccb382e4871cd38c729a71ab61b53a25c62c32b8282b9a281af8892db582"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts an envelope of a prior version with that version's key",
-          "line": 124,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "626c7892005e4f1493093643d99ac2e1d8b6392b9c72083b68ab22065fd21712"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an unknown key version loudly instead of trying another key",
-          "line": 135,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "296a64549b73e2d7ca5cc87ee2060e3c7a129b8c48c502e749b6cf733e3d2d9f"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an active or a prior key that does not decode to 32 bytes",
-          "line": 146,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ebb46ca1d0bdeb5bfcbed1692cf695ec5409b9eab581c4873fb185e237a5aa1"
         },
         {
-          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::ignores a prior key filed under the active version, even a malformed one",
-          "line": 159,
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::accepts a prior key filed under the active version that holds the active key, once",
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "08e4b1e31e532d61ad8b238afabe3e63bce16ce354c48260fe05da66b00318a6"
+          "bodyHash": "eec5ee0bcbd8311033c1fec806ad269fbaa0ee2eac28137ed70284738c97cdd8"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key filed under the active version that differs from the active key",
+          "line": 205,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8e1e69e58751ae5bf346069f1973389f7ea8117f7232f6a7b2800341d307cc8c"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key of the wrong length filed under the active version by the length rule",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc4a72a4c43eee7759b06fd7bc24d85f99c26bc66db0776bfa274469bcd27082"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses an active version of %s, naming its variable and not the value",
+          "line": 234,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8d323b04a71847860b3250c217b5e3765507cccfad3b40b35e4b64003dfc7a96"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a prior key filed under version %s, naming its variable",
+          "line": 243,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d14de7655bf451206dc51a5cf68acafde56da7e95b5f41d88d0d54ef95ef1a9a"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::is frozen, so its active version cannot be reassigned",
+          "line": 261,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "214e61ac098d83d822e06cf6a93c139d485c91fee756587ff616dec8e2589f2d"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::shows its versions and none of its keys when serialised or inspected",
+          "line": 273,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bc1d82031749aeee3424910f64b7efa41fd79fd6e4442b44853864ab790f7774"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a ring it did not build, to encrypt and to decrypt, naming no key",
+          "line": 292,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6d8754261b12e34616e623c19f4aa5750afb98bfbad556035cc9394f9e2aeca"
+        },
+        {
+          "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::refuses a structured clone of a ring it built, to encrypt and to decrypt",
+          "line": 309,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "618c425780082d0c1a1b263d7297e3b07498c1a6ca744d4dc77ffc28d0892919"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::decrypts what the API's ChannelCredentialsCrypto writes for the same channel",
-          "line": 172,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03cfd7c790a277221256e984a5528e0d5283d4c3ae1e9af375d3b9b91b92523a"
         },
         {
           "id": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts::writes what the API's ChannelCredentialsCrypto reads for the same channel",
-          "line": 178,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0246ee88847091d5dcd0c19726278583ca264a6c549f4af034278eaf8219d393"
@@ -92951,6 +93112,62 @@
       "subject": {
         "stem": "securityHeaders",
         "module": "apps/api/src/security/securityHeaders.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/seedChannelCredentials.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 5,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 2 when the environment gives it, and the envelope decrypts for its own channel only",
+          "line": 111,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "175f51cda45aa3ba88a42b1f05e6e9dfac3877e706c493e860191e9c2bd65e24"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses a key the kernel refuses with the kernel's own message, and a version below 1 or not an integer with fixed text, each naming its variable",
+          "line": 129,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cb63548094f11e66d34befb0e331552697c960e8d41d531c50483ffceb324d59"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::gives the verdict and the number the API's and the workers' schema give, for every raw version",
+          "line": 175,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e383bdedc50c193cda758309050ce085d11bcf4f67f10027fb7c641fe1418e7b"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 1 when the environment gives no version",
+          "line": 214,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9c0feb53bf8711a0cc8d01da6105d5ec88e20282ea4b63b715f34caf1aa1ac2f"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses with the kernel's own message, unchanged, when the kernel refuses a well-formed key for another reason",
+          "line": 235,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0ec2863c41ffd8c57b6591c85610ec52a030e31e46f4394531198e836412dfb0"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "seedChannelCredentials",
+        "module": "infra/prisma/src/seedChannelCredentials.ts",
         "imported": true
       },
       "duplicate": null,
@@ -111112,6 +111329,34 @@
       "subject": null,
       "duplicate": null,
       "importers": 7
+    },
+    {
+      "path": "apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/workers/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts::refuses a prior key filed under the active version that differs from the active key",
+          "line": 31,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "96c5ecdb0065b552217ec8715002fe2d27c17726c40612568cdb4679f616489a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "channelCredentialsDecryptor",
+        "module": "apps/workers/src/services/channelCredentialsDecryptor.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
     },
     {
       "path": "apps/workers/tests/unit/env.unit.test.ts",

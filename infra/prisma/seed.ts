@@ -7,12 +7,14 @@
  *   `prisma db seed`, which runs the command `prisma.config.ts` names. It loads its env file from
  *   the repository root, then refuses to run, before it loads its database client, when the
  *   environment it ends up with is a production one, or gives no `ADMIN_PASSWORD` for the
- *   administrator it creates.
+ *   administrator it creates. It encrypts each channel's credentials through the shared kernel
+ *   (`src/seedChannelCredentials.ts`), and refuses to run when `PLATFORM_ENCRYPTION_KEY` or
+ *   `PLATFORM_ENCRYPTION_KEY_VERSION` holds a value the API would not accept.
  * @layer infrastructure
  */
 import { existsSync } from "fs";
 import path from "path";
-import { randomBytes, createCipheriv } from "node:crypto";
+import { randomBytes } from "node:crypto";
 import type { $Enums, Prisma } from "./generated/prisma/client/client.js";
 import { evaluateAdminPassword, evaluateSeedEnvironment } from "./src/seedGuard.js";
 import { SUPER_ADMIN_ROLE, type AdminSystemRole } from "./src/adminSystemRoles.js";
@@ -52,6 +54,7 @@ const { default: argon2 } = await import("argon2");
 const { PrismaPg } = await import("@prisma/adapter-pg");
 const { createLogger } = await import("@observability/logger");
 const { SEED_ARGON2_PARAMS } = await import("./src/seedPasswordHashing.js");
+const { evaluateSeedChannelCredentials } = await import("./src/seedChannelCredentials.js");
 
 const logger = createLogger("seed");
 
@@ -63,51 +66,15 @@ if (!connectionString) {
 const adapter = new PrismaPg({ connectionString });
 const prisma = new PrismaClient({ adapter });
 
-/**
- * AES-256-GCM seed-time encryption mirroring `apps/api/src/security/EncryptionService`.
- * Inlined here so this script stays free of the api package — the seed runs
- * before the application bootstraps and the algorithm contract is small.
- */
-const PLATFORM_ENCRYPTION_KEY = process.env.PLATFORM_ENCRYPTION_KEY;
-if (!PLATFORM_ENCRYPTION_KEY) {
-  throw new Error("PLATFORM_ENCRYPTION_KEY is required to seed encrypted Channel credentials");
+// Every channel the seed writes carries credentials encrypted as the API writes them: through the
+// shared kernel, with the active key, stamped with the active version and bound to the channel's
+// id, so the workers read a seeded channel as they read one the API wrote.
+const channelCredentialsVerdict = evaluateSeedChannelCredentials(process.env);
+if (!channelCredentialsVerdict.allowed) {
+  process.stderr.write(`${channelCredentialsVerdict.reason}\n`);
+  process.exit(1);
 }
-const seedEncryptionKey = Buffer.from(PLATFORM_ENCRYPTION_KEY, "base64");
-if (seedEncryptionKey.length !== 32) {
-  throw new Error("PLATFORM_ENCRYPTION_KEY must be 32 bytes (base64-encoded)");
-}
-
-/**
- * Same canonicalisation as `apps/api/src/security/EncryptionService.canonicaliseContext`.
- * The fieldName (fixed at "Channel.credentials") + recordId (the channel id)
- * are bound as AAD so a leaked seed ciphertext cannot be replayed against
- * another channel — the auth tag verification will fail.
- */
-function canonicaliseContext(fieldName: string, recordId: string): Buffer {
-  return Buffer.from(`${fieldName}\x1f${recordId}`, "utf8");
-}
-
-function encryptChannelCredentials(
-  creds: Record<string, unknown>,
-  channelId: string
-): {
-  credentialsCiphertext: string;
-  credentialsIv: string;
-  credentialsAuthTag: string;
-  credentialsKeyVersion: number;
-} {
-  const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", seedEncryptionKey, iv, { authTagLength: 16 });
-  cipher.setAAD(canonicaliseContext("Channel.credentials", channelId));
-  const ciphertext = Buffer.concat([cipher.update(JSON.stringify(creds), "utf8"), cipher.final()]);
-  const authTag = cipher.getAuthTag();
-  return {
-    credentialsCiphertext: ciphertext.toString("base64"),
-    credentialsIv: iv.toString("base64"),
-    credentialsAuthTag: authTag.toString("base64"),
-    credentialsKeyVersion: 1,
-  };
-}
+const { encryptChannelCredentials } = channelCredentialsVerdict;
 
 /**
  * Create-or-update helpers for the two models whose unique constraints are
