@@ -47,6 +47,11 @@
  *   from the env file's value. A known level would leave nothing to observe here, since the seed
  *   writes its first line only after the database has answered.
  *
+ *   Past both rules, under a development environment with an administrator password, the seed
+ *   refuses a key that does not decode to 32 bytes and a key version of 0 with the reason its
+ *   channel credentials module gives: exit code 1, that reason alone on stderr, nothing on stdout,
+ *   no connection, and no output that holds the key.
+ *
  *   The database is a loopback socket this suite opens: it counts the connections it receives and
  *   closes each one at once, so no server ever answers and a seed that did try to connect fails fast
  *   instead of waiting. Each run has a time limit below its case's own: past it the runner ends the
@@ -437,6 +442,87 @@ describe("the development seed's channel credentials module under a production e
       );
 
       assert.deepStrictEqual({ ...run, connections: database.connections() }, REFUSED_RUN);
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+});
+
+/** A key that decodes to 16 bytes, which the seed refuses, and one that decodes to 32. */
+const SHORT_KEY = Buffer.alloc(16, 0x5a).toString("base64");
+const WELL_FORMED_KEY = Buffer.alloc(32, 0x5a).toString("base64");
+
+/** The reason the seed gives for a key that is absent or does not decode to 32 bytes. */
+const KEY_REASON =
+  "The development seed encrypts channel credentials and takes no default key: set PLATFORM_ENCRYPTION_KEY to 32 bytes encoded as base64.";
+
+/** The reason the seed gives for a key version that is not an integer of 1 or more. */
+const KEY_VERSION_REASON =
+  "The development seed stamps channel credentials with PLATFORM_ENCRYPTION_KEY_VERSION, which must be an integer of 1 or more, or unset for the first version.";
+
+/**
+ * The outcome of a run outside production that the seed refuses with `reason`: exit code 1, the
+ * reason alone on stderr, nothing on stdout, no connection, and no output that holds the key.
+ */
+function refusedForKeyRun(reason: string): Record<string, unknown> {
+  return {
+    code: 1,
+    killed: false,
+    stdout: "",
+    stderr: `${reason}\n`,
+    connections: 0,
+    outputHoldsTheKey: false,
+  };
+}
+
+describe("the development seed's key and key version outside production", () => {
+  afterEach(releaseCaseResources);
+
+  it(
+    "refuses to run, with the key's reason, no connection and no output holding the key, when the key does not decode to 32 bytes",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeEnvFileFixture(envFileWithFakeAdminPassword());
+
+      const run = await runSeed(
+        { ...developmentSeedEnvironment(database.url), PLATFORM_ENCRYPTION_KEY: SHORT_KEY },
+        prismaDir
+      );
+
+      assert.deepStrictEqual(
+        {
+          ...run,
+          connections: database.connections(),
+          outputHoldsTheKey: `${run.stdout}${run.stderr}`.includes(SHORT_KEY),
+        },
+        refusedForKeyRun(KEY_REASON)
+      );
+    },
+    SEED_CASE_TIMEOUT_MS
+  );
+
+  it(
+    "refuses to run, with the version's reason, no connection and no output holding the key, when the key version is 0",
+    async () => {
+      const database = await openDatabaseSensor();
+      const prismaDir = makeEnvFileFixture(envFileWithFakeAdminPassword());
+
+      const run = await runSeed(
+        {
+          ...developmentSeedEnvironment(database.url),
+          PLATFORM_ENCRYPTION_KEY: WELL_FORMED_KEY,
+          PLATFORM_ENCRYPTION_KEY_VERSION: "0",
+        },
+        prismaDir
+      );
+
+      assert.deepStrictEqual(
+        {
+          ...run,
+          connections: database.connections(),
+          outputHoldsTheKey: `${run.stdout}${run.stderr}`.includes(WELL_FORMED_KEY),
+        },
+        refusedForKeyRun(KEY_VERSION_REASON)
+      );
     },
     SEED_CASE_TIMEOUT_MS
   );

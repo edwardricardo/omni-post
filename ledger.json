@@ -27,7 +27,7 @@
       "total": 1305
     },
     "blocks": {
-      "total": 16420,
+      "total": 16423,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16109
+        "BEHAVIOURAL": 16112
       }
     },
     "deleted": {
@@ -10273,21 +10273,21 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 when the version is 2, and the workers read each one in its own account only",
-          "line": 279,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60c73f353cd7f34b7ce40b9a6a894e666c875fc196881e8295dbbb18b824b784"
         },
         {
           "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 1 when no version is given, and the workers read each one in its own account only",
-          "line": 292,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3e5659b8996bb0c90d959914def710395164f1cac3015af6e1882ca0e6f2da3"
         },
         {
           "id": "apps/api/tests/integration/seedChannelCredentials.integration.test.ts::stamps every channel 2 through prisma db seed when the version is 2, and the workers read each one in its own account only",
-          "line": 308,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67af5589858dec20f0651c0301fb59f9d38f7616ecb94d7ddb485cebf2d081a6"
@@ -86102,63 +86102,77 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when NODE_ENV is production",
-          "line": 261,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "945647d8446c1d1fcecba534be7576a596fc97483e34e8f358d36ba4ab443335"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when only the env file sets NODE_ENV to production",
-          "line": 273,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed4e0cafa28662f07199dbf6899ef19c86dc31549ad7790a01417a0eea631012"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when the generated client cannot be loaded",
-          "line": 286,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f97dedd3ae75c3e7bfdf85e3c6f70383070b108876d9da075965acb6d511501"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with a reason naming the value and no connection, when NODE_ENV is staging",
-          "line": 303,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc1d55689948e66c296e7672b7f495a6ff6f82b020de04064c0b105c99635e09"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the password reason and no connection, when ADMIN_PASSWORD is absent under a development environment",
-          "line": 329,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a6db3a93dc08529c57ce62edf45c91106d5070b9ec9139e22eb6634e56149f3"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::does not refuse, and opens a connection, when only the env file sets ADMIN_PASSWORD under a development environment",
-          "line": 345,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "920d743ae54c6dd5dc491e3f7fc09af68e52f34dcc767da733b9662cd9e894d1"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::is built with the LOG_LEVEL only the env file sets, before any connection is opened",
-          "line": 372,
+          "line": 377,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9dcd20330450402b6fce0949fde7657a8e1e87d827b90a759197d98ddf89565"
         },
         {
           "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the guard's reason and no connection, when the channel credentials module throws as it is loaded",
-          "line": 428,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff924dd6a2aa9fcc3de5f402b4bb91895aa166bc5920155ce1f5e53e0b0e6c8f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the key's reason, no connection and no output holding the key, when the key does not decode to 32 bytes",
+          "line": 480,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ce1dca0dd81e7b40a4581f19aea472fef8a961af9a50bd2c505d6d444c443408"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts::refuses to run, with the version's reason, no connection and no output holding the key, when the key version is 0",
+          "line": 503,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "20f08d1fd1dabaeee676948608f8f1131f629b7cc435f6eb9ab8926a0f0a8604"
         }
       ],
       "verdict": "KEEP",
@@ -92913,35 +92927,42 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 2 when the environment gives it, and the envelope decrypts for its own channel only",
-          "line": 92,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "175f51cda45aa3ba88a42b1f05e6e9dfac3877e706c493e860191e9c2bd65e24"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::refuses a key that does not decode to 32 bytes and a version below 1 or not an integer, with fixed text naming the variable",
-          "line": 110,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72b714c6b5d8024b22511379e34f6a62363b97af939c50a706d0a71f95b08be8"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::gives the verdict and the number the API's and the workers' schema give, for every raw version",
-          "line": 154,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e383bdedc50c193cda758309050ce085d11bcf4f67f10027fb7c641fe1418e7b"
         },
         {
           "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::stamps version 1 when the environment gives no version",
-          "line": 193,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c0feb53bf8711a0cc8d01da6105d5ec88e20282ea4b63b715f34caf1aa1ac2f"
+        },
+        {
+          "id": "apps/api/tests/unit/seedChannelCredentials.test.ts::throws the kernel's own message, and reports no refusal of the key, when the kernel refuses a well-formed key for another reason",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2e4d1041a189ee2604b5f5cf0d3667e36ac2bf9c49a18ae724557ee2422c162f"
         }
       ],
       "verdict": "KEEP",

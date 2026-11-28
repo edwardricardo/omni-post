@@ -79,6 +79,9 @@ const SEED_KEY_BASE64 = Buffer.alloc(32, 0x5a).toString("base64");
 const TEST_CHANNEL_PREFIX = "test-ch-";
 const TEST_CHANNEL_CREDENTIALS = { token: "TEST_TOKEN" } as const;
 
+/** The id of the demonstration channel, which the seed defines (`infra/prisma/seed.ts`). */
+const DEMO_CHANNEL_ID = "dev-x";
+
 /** How the seed is started: as `pnpm db:seed` runs it, or through `prisma db seed`. */
 type SeedCommand = "seed-script" | "prisma-db-seed";
 
@@ -272,7 +275,7 @@ describe(
       const readings = await readSeededChannels(client, readerVersion);
       return {
         readings,
-        seededTheDemoChannel: readings.some((reading) => reading.id === "dev-x"),
+        seededTheDemoChannel: readings.some((reading) => reading.id === DEMO_CHANNEL_ID),
       };
     }
 

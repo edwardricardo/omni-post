@@ -9,22 +9,31 @@
  *   other. A key that does not decode to 32 bytes and a version that is not an integer of 1 or
  *   more are refused with fixed text that names the variable and carries nothing of the value. Its
  *   version rule is the one the API and the workers apply, held here to the shared fragment's
- *   schema over a table of raw values; with no version the stamp is 1.
+ *   schema over a table of raw values; with no version the stamp is 1. The module checks the key's
+ *   length itself and reports nothing else as its own: any other error the kernel raises while it
+ *   builds the ring is thrown with the kernel's message. The kernel's ring builder is a spy that
+ *   runs the real builder unless a case plants another error in it.
  * @layer infrastructure
  */
 
 import assert from "node:assert/strict";
-import { describe, it } from "vitest";
+import { beforeEach, describe, it, vi } from "vitest";
 import {
   createEncryptionKeyRing,
   decryptChannelCredentials,
   type EncryptedChannelCredentialsEnvelope,
 } from "@shared/types/channelCredentialsCrypto.js";
+import type * as Kernel from "@shared/types/channelCredentialsCrypto.js";
 import { platformEncryptionKeyEnvFields } from "@shared/types/platformEncryptionKeyEnv.js";
 import {
   evaluateSeedChannelCredentials,
   type SeedChannelCredentialsEnvironment,
 } from "../../../../infra/prisma/src/seedChannelCredentials.js";
+
+vi.mock("@shared/types/channelCredentialsCrypto.js", async (importOriginal) => {
+  const kernel = await importOriginal<typeof Kernel>();
+  return { ...kernel, createEncryptionKeyRing: vi.fn(kernel.createEncryptionKeyRing) };
+});
 
 /** A 32-byte key, base64-encoded, that no environment of this suite shares with a real one. */
 const SEED_KEY_BASE64 = Buffer.alloc(32, 0x5a).toString("base64");
@@ -199,5 +208,26 @@ describe("evaluateSeedChannelCredentials", () => {
       { stamp: envelope.credentialsKeyVersion, readBack },
       { stamp: 1, readBack: SEED_CREDENTIALS }
     );
+  });
+});
+
+/** A refusal the kernel's ring builder could raise about an input other than the key's length. */
+const KERNEL_REFUSAL_OF_ANOTHER_INPUT =
+  "PLATFORM_ENCRYPTION_KEY_V1 holds a key other than PLATFORM_ENCRYPTION_KEY under the same version";
+
+describe("evaluateSeedChannelCredentials and the kernel's own refusals", () => {
+  beforeEach(() => {
+    vi.mocked(createEncryptionKeyRing).mockClear();
+  });
+
+  it("throws the kernel's own message, and reports no refusal of the key, when the kernel refuses a well-formed key for another reason", () => {
+    vi.mocked(createEncryptionKeyRing).mockImplementationOnce(() => {
+      throw new Error(KERNEL_REFUSAL_OF_ANOTHER_INPUT);
+    });
+
+    const evaluate = (): unknown => evaluateSeedChannelCredentials(makeSeedEnvironment());
+
+    assert.throws(evaluate, { name: "Error", message: KERNEL_REFUSAL_OF_ANOTHER_INPUT });
+    assert.equal(vi.mocked(createEncryptionKeyRing).mock.calls.length, 1);
   });
 });
