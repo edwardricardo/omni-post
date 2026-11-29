@@ -789,8 +789,8 @@ function writeEnvironment(
 }
 
 /**
- * Writes a complete environment file for the staged services whose two API addresses are
- * `address`, and returns its text.
+ * Writes a complete environment file for the staged services whose API address is `address`, and
+ * returns its text.
  */
 function writeEnvironmentWithApiAddress(staged: Stage, address: string): string {
   const entries = core
@@ -800,7 +800,7 @@ function writeEnvironmentWithApiAddress(staged: Stage, address: string): string 
       redisHostPort: staged.redis.port,
     })
     .map(([key, value]): [string, string] =>
-      key === "API_BASE_URL" || key === "APP_BASE_URL" ? [key, address] : [key, value]
+      key === "API_BASE_URL" ? [key, address] : [key, value]
     );
   const text = core.renderEnvironmentFile(entries);
   writeFileSync(staged.file, text);
@@ -944,6 +944,49 @@ function loggedCalls(log: string): string[] {
 /** The stand-in's calls so far, one line each; none when it was never run. */
 function dockerCalls(staged: Stage): string[] {
   return loggedCalls(staged.log);
+}
+
+/** Every call the pnpm stand-in logged: the proof, the migration and each app. */
+function pnpmCalls(staged: Stage): string[] {
+  return ["", ".api", ".workers", ".admin", ".client"].flatMap((suffix) =>
+    loggedCalls(`${staged.pnpmLog}${suffix}`)
+  );
+}
+
+/** What the run asked Docker and pnpm for: both empty when it started nothing. */
+function startedBy(staged: Stage): { docker: string[]; pnpm: string[] } {
+  return { docker: dockerCalls(staged), pnpm: pnpmCalls(staged) };
+}
+
+/** A value of a name the API refuses, which no line of a run may carry. */
+const REFUSED_VALUE = "http://kept-refused-address.example.test";
+
+/** What the start says to do with an `APP_BASE_URL` it finds set. */
+const APP_BASE_URL_INSTEAD =
+  "its value belongs in API_BASE_URL, so set API_BASE_URL to it and delete APP_BASE_URL";
+
+/** The line a run prints for a name the API refuses that `who`, the file or the shell, sets. */
+function refusalLine(who: string, key: string, instead: string): string {
+  return `platform-start: ${who} sets ${key}, which the API refuses while it is set: ${instead}`;
+}
+
+/** Every line of a run's output that names a variable the API refuses. */
+function refusalLines(output: string): string[] {
+  return output
+    .split("\n")
+    .filter((line) => line.includes("which the API refuses while it is set"));
+}
+
+/**
+ * Writes a complete environment file for the staged services that also sets each of `names`, and
+ * returns its text.
+ */
+function writeEnvironmentSetting(staged: Stage, names: Readonly<Record<string, string>>): string {
+  const listening = { postgres: staged.postgres.port, redis: staged.redis.port };
+  const set = Object.entries(names).map(([key, value]) => `${key}=${value}\n`);
+  const text = `${writeEnvironment(staged.file, [], listening)}${set.join("")}`;
+  writeFileSync(staged.file, text);
+  return text;
 }
 
 /** The environment the stand-in was given on its last `up` or its last `exec`. */
@@ -1141,7 +1184,7 @@ describe("the start sequence", () => {
     expect(SECRETS.filter((key) => result.stdout.includes(values[key] ?? "unset"))).toEqual([]);
   });
 
-  it("writes the API's two public addresses on the port the run starts it on, the client portal's on its dev script's", async () => {
+  it("writes the API's public address on the port the run starts it on, the client portal's on its dev script's", async () => {
     const staged = await stage();
 
     const result = await start(["--root", staged.root], asked(staged));
@@ -1153,12 +1196,10 @@ describe("the start sequence", () => {
     expect(result.stdout).toContain(`platform-start: the API takes port ${staged.apiPort}\n`);
     expect({
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
       CLIENT_URL: values.CLIENT_URL,
       PORT: values.PORT,
     }).toEqual({
       API_BASE_URL: api,
-      APP_BASE_URL: api,
       CLIENT_URL: `http://127.0.0.1:${staged.clientPort}`,
       PORT: undefined,
     });
@@ -4172,12 +4213,6 @@ describe("the stop of a failed start, driven in this process", () => {
 });
 
 describe("db:up, the services alone (--services-only)", () => {
-  /** Every call the pnpm stand-in logged: the proof, the migration and each app. */
-  const pnpmCalls = (staged: Stage): string[] =>
-    ["", ".api", ".workers", ".admin", ".client"].flatMap((suffix) =>
-      loggedCalls(`${staged.pnpmLog}${suffix}`)
-    );
-
   it("starts both services, waits until each answers, and stops there: nothing migrated, no app", async () => {
     const staged = await stage();
     const listening = { postgres: staged.postgres.port, redis: staged.redis.port };
@@ -4202,6 +4237,35 @@ describe("db:up, the services alone (--services-only)", () => {
     expect(Buffer.concat(staged.redis.received).toString()).toBe("PING\r\n");
     expect(pnpmCalls(staged)).toEqual([]);
     expect(readFileSync(staged.file, "utf8")).toBe(before);
+  });
+
+  it("refuses a kept file that sets a name the API refuses, in the start's line, and starts nothing", async () => {
+    const staged = await stage();
+    const before = writeEnvironmentSetting(staged, { APP_BASE_URL: REFUSED_VALUE });
+
+    const result = await start(["--root", staged.root, "--services-only"], staged.env);
+
+    expect({ code: result.code, stderr: result.stderr }).toEqual({
+      code: 1,
+      stderr: `${refusalLine(staged.file, "APP_BASE_URL", APP_BASE_URL_INSTEAD)}\n`,
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toContain(REFUSED_VALUE);
+    expect(startedBy(staged)).toEqual({ docker: [], pnpm: [] });
+    expect(readFileSync(staged.file, "utf8")).toBe(before);
+  });
+
+  it("starts the services as before when the calling shell sets a name the API refuses, since it starts no API", async () => {
+    const staged = await stage();
+    writeEnvironmentSetting(staged, {});
+
+    const result = await start(["--root", staged.root, "--services-only"], {
+      ...staged.env,
+      APP_BASE_URL: REFUSED_VALUE,
+    });
+
+    expect(result).toMatchObject({ code: 0, stderr: "" });
+    expect(refusalLines(result.stdout)).toEqual([]);
+    expect(dockerCalls(staged)).toContain(`${COMPOSE} up -d postgres redis|${staged.root}`);
   });
 
   it("writes the environment a checkout lacks, as the start does, and starts nothing else", async () => {
@@ -4235,11 +4299,9 @@ describe("db:up, the services alone (--services-only)", () => {
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect({
       API_BASE_URL: values.API_BASE_URL,
-      APP_BASE_URL: values.APP_BASE_URL,
       CLIENT_URL: values.CLIENT_URL,
     }).toEqual({
       API_BASE_URL: "http://127.0.0.1:3000",
-      APP_BASE_URL: "http://127.0.0.1:3000",
       CLIENT_URL: "http://127.0.0.1:3200",
     });
   });
@@ -4322,10 +4384,10 @@ describe("an existing file whose API addresses name another port than the API ta
   /** A port no staged API takes: the one an earlier run's API took when it wrote the file. */
   const ANOTHER_API_PORT = 4321;
 
-  /** The line a run prints for a kept file whose two API addresses are on `port`. */
+  /** The line a run prints for a kept file whose API address is on `port`. */
   const staleLine = (staged: Stage, port: number): string =>
     `platform-start: ${staged.file} names the API on a port it does not take: ` +
-    `API_BASE_URL on ${port}, APP_BASE_URL on ${port}, and the API takes port ${staged.apiPort}`;
+    `API_BASE_URL on ${port}, and the API takes port ${staged.apiPort}`;
 
   /** Every line of a run's output that speaks of the file's API addresses. */
   const addressLines = (stdout: string): string[] =>
@@ -4361,6 +4423,90 @@ describe("an existing file whose API addresses name another port than the API ta
 
     expect(result).toMatchObject({ code: 0, stderr: "" });
     expect(addressLines(result.stdout)).toEqual([]);
+  });
+});
+
+describe("an existing file that sets a name the API refuses while it is set", () => {
+  it("refuses before it starts anything, naming APP_BASE_URL and that its value belongs in API_BASE_URL", async () => {
+    const staged = await stage();
+    const before = writeEnvironmentSetting(staged, { APP_BASE_URL: REFUSED_VALUE });
+
+    const result = await start(["--root", staged.root], { ...staged.env, PORT: staged.ports.PORT });
+
+    expect({ code: result.code, stderr: result.stderr }).toEqual({
+      code: 1,
+      stderr: `${refusalLine(staged.file, "APP_BASE_URL", APP_BASE_URL_INSTEAD)}\n`,
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toContain(REFUSED_VALUE);
+    expect(startedBy(staged)).toEqual({ docker: [], pnpm: [] });
+    expect(readFileSync(staged.file, "utf8")).toBe(before);
+  });
+
+  it("starts with a kept file that sets none of them, as with any complete file", async () => {
+    const staged = await stage();
+    const before = writeEnvironmentSetting(staged, {});
+
+    const result = await start(["--root", staged.root], { ...staged.env, PORT: staged.ports.PORT });
+
+    expect(result).toMatchObject({ code: 0, stderr: "" });
+    expect(refusalLines(result.stdout)).toEqual([]);
+    expect(readFileSync(staged.file, "utf8")).toBe(before);
+  });
+});
+
+describe("a calling shell that sets a name the API refuses while it is set", () => {
+  it("refuses before it starts anything, saying the shell sets APP_BASE_URL and what to do", async () => {
+    const staged = await stage();
+    const before = writeEnvironmentSetting(staged, {});
+
+    const result = await start(["--root", staged.root], {
+      ...staged.env,
+      PORT: staged.ports.PORT,
+      APP_BASE_URL: REFUSED_VALUE,
+    });
+
+    expect({ code: result.code, stderr: result.stderr }).toEqual({
+      code: 1,
+      stderr: `${refusalLine("the calling shell", "APP_BASE_URL", APP_BASE_URL_INSTEAD)}\n`,
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toContain(REFUSED_VALUE);
+    expect(startedBy(staged)).toEqual({ docker: [], pnpm: [] });
+    expect(readFileSync(staged.file, "utf8")).toBe(before);
+  });
+
+  it("names the one the file sets and the one the shell sets, each in its own line", async () => {
+    const staged = await stage();
+    writeEnvironmentSetting(staged, { JWT_SECRET: REFUSED_VALUE });
+
+    const result = await start(["--root", staged.root], {
+      ...staged.env,
+      PORT: staged.ports.PORT,
+      APP_BASE_URL: REFUSED_VALUE,
+    });
+
+    expect({ code: result.code, lines: result.stderr.trim().split("\n") }).toEqual({
+      code: 1,
+      lines: [
+        refusalLine(staged.file, "JWT_SECRET", "nothing reads it, so delete it"),
+        refusalLine("the calling shell", "APP_BASE_URL", APP_BASE_URL_INSTEAD),
+      ],
+    });
+    expect(`${result.stdout}${result.stderr}`).not.toContain(REFUSED_VALUE);
+    expect(startedBy(staged)).toEqual({ docker: [], pnpm: [] });
+  });
+
+  it("starts as before when the shell sets one to blanks, which the API reads as unset", async () => {
+    const staged = await stage();
+    writeEnvironmentSetting(staged, {});
+
+    const result = await start(["--root", staged.root], {
+      ...staged.env,
+      PORT: staged.ports.PORT,
+      APP_BASE_URL: "   ",
+    });
+
+    expect(result).toMatchObject({ code: 0, stderr: "" });
+    expect(refusalLines(result.stdout)).toEqual([]);
   });
 });
 

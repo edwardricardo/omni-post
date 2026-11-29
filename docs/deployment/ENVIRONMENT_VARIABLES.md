@@ -12,7 +12,7 @@ What an operator configures for a deployment, and the evidence for each requirem
 
 ## Quick Reference: Required Variables
 
-The API refuses to boot without these thirteen, and the workers without three of them. The portals require none. `pnpm start:platform` generates all thirteen in a checkout with no `.env`, each secret random and each address on the loopback, on the port the run starts that app on: the API's on the `PORT` the run gives it, the client portal's on the port its `dev` script fixes. A run with `--services-only` starts neither app and writes their default ports, 3000 and 3200 (`scripts/start/lib/start-environment.mjs`). The generated file holds no `PORT`: a run takes the API's port from the calling shell's `PORT`, else from a `PORT` an operator wrote in the file, else 3000. A file that exists is never rewritten: a later run that keeps it and starts the API on another port says so in one line, naming each of `API_BASE_URL` and `APP_BASE_URL` that is a loopback origin on another port, the port it names and the port the API takes, and goes on; an address on another host is the operator's and draws no line.
+The API refuses to boot without these twelve, and the workers without three of them. The portals require none. `pnpm start:platform` generates all twelve in a checkout with no `.env`, each secret random and each address on the loopback, on the port the run starts that app on: the API's on the `PORT` the run gives it, the client portal's on the port its `dev` script fixes. A run with `--services-only` starts neither app and writes their default ports, 3000 and 3200 (`scripts/start/lib/start-environment.mjs`). The generated file holds no `PORT`: a run takes the API's port from the calling shell's `PORT`, else from a `PORT` an operator wrote in the file, else 3000. A file that exists is never rewritten: a later run that keeps it and starts the API on another port says so in one line, naming `API_BASE_URL` when it is a loopback origin on another port, with the port it names and the port the API takes, and goes on; an address on another host is the operator's and draws no line. A kept file that sets a variable the API refuses while it is set (`APP_BASE_URL` among them) is refused before anything is started, one line naming each such variable with what to do and never its value: an `APP_BASE_URL` an earlier run wrote is named with its value belonging in `API_BASE_URL`. The API receives the calling shell's variables but those the file owns, so a run that starts the API refuses such a variable set in the calling shell as well, in a line that names the shell; `--services-only` starts no API and checks the file alone.
 
 | Variable                        | Deployables                   | Example                                                   |
 | ------------------------------- | ----------------------------- | --------------------------------------------------------- |
@@ -28,25 +28,23 @@ The API refuses to boot without these thirteen, and the workers without three of
 | `DELETION_NAME_DIGEST_KEY_RING` | api                           | `{"1":"<64 lowercase hex characters>"}`                   |
 | `CLIENT_URL`                    | api                           | An `http` or `https` origin: `https://app.yourdomain.com` |
 | `API_BASE_URL`                  | api                           | An `http` or `https` origin: `https://api.yourdomain.com` |
-| `APP_BASE_URL`                  | api                           | An `http` or `https` origin: `https://api.yourdomain.com` |
 
-`NODE_ENV` and `PORT` are not required: unset, they are `development` and `3000`. The three public addresses have no default: the links, redirects and callback URLs the API builds toward the client portal, a webhook sender and an identity provider start with one of them ([Core Application](#core-application)).
+`NODE_ENV` and `PORT` are not required: unset, they are `development` and `3000`. The two public addresses have no default: the links, redirects and callback URLs the API builds toward the client portal, a webhook sender and an identity provider start with one of them ([Core Application](#core-application)).
 
 ---
 
 ## Core Application
 
-| Variable       | Required | Default       | Description                                                                                                                                                                                                                           |
-| -------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `NODE_ENV`     | No       | `development` | `development`, `production`, `test` or `staging` for the API and the workers; `development`, `production` or `test` for the portals                                                                                                   |
-| `PORT`         | No       | `3000`        | API server listening port                                                                                                                                                                                                             |
-| `CLIENT_URL`   | Yes      | --            | The client portal's public origin, `http` or `https` and nothing more: password reset, referral and e-mail links, the payment gateway's return URLs and the redirect that ends a provider connection                                  |
-| `API_BASE_URL` | Yes      | --            | The API's public origin, `http` or `https` and nothing more, as a webhook subscription names it: `<API_BASE_URL>/webhooks/<provider>`                                                                                                 |
-| `APP_BASE_URL` | Yes      | --            | The API's public origin, `http` or `https` and nothing more, as single sign-on names it: the OIDC `redirect_uri` (`<APP_BASE_URL>/auth/oidc/<account>/callback`) and the SAML ACS URL (`<APP_BASE_URL>/auth/saml/<account>/callback`) |
+| Variable       | Required | Default       | Description                                                                                                                                                                                                                                                                    |
+| -------------- | -------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `NODE_ENV`     | No       | `development` | `development`, `production`, `test` or `staging` for the API and the workers; `development`, `production` or `test` for the portals                                                                                                                                            |
+| `PORT`         | No       | `3000`        | API server listening port                                                                                                                                                                                                                                                      |
+| `CLIENT_URL`   | Yes      | --            | The client portal's public origin, `http` or `https` and nothing more: password reset, referral and e-mail links, the payment gateway's return URLs and the redirect that ends a provider connection                                                                           |
+| `API_BASE_URL` | Yes      | --            | The API's public origin, `http` or `https` and nothing more: the OIDC `redirect_uri` (`<API_BASE_URL>/auth/oidc/<account>/callback`), the SAML ACS URL (`<API_BASE_URL>/auth/saml/<account>/callback`) and a webhook subscription's URL (`<API_BASE_URL>/webhooks/<provider>`) |
 
-The three public addresses have no default, and no reader falls back to another host: the API refuses to boot without each of them, naming it and never its value. Each is an `http` or `https` origin written as the origin serializes ([URL Standard](https://url.spec.whatwg.org/#concept-url-origin), [RFC 6454 §6.2](https://www.rfc-editor.org/rfc/rfc6454#section-6.2)): the scheme, the host, and a port only when it is not the scheme's default, in lowercase, the host in ASCII (a name with other characters in its punycode form), with no credentials, path, query, fragment or trailing slash, and no surrounding whitespace, since every reader appends a path that starts with `/`. `https://app.example.com`, `http://127.0.0.1:3200` and `https://xn--kln-sna.example` are origins; `https://app.example.com/`, `https://app.example.com:443`, `https://user@app.example.com`, `HTTPS://APP.EXAMPLE.COM`, `https://köln.example`, a value with a leading or trailing space, and `localhost:3200` refuse the boot. `API_BASE_URL` and `APP_BASE_URL` both name the API, so they hold the same origin when one host serves it.
+The two public addresses have no default, and no reader falls back to another host: the API refuses to boot without each of them, naming it and never its value. Each is an `http` or `https` origin written as the origin serializes ([URL Standard](https://url.spec.whatwg.org/#concept-url-origin), [RFC 6454 §6.2](https://www.rfc-editor.org/rfc/rfc6454#section-6.2)): the scheme, the host, and a port only when it is not the scheme's default, in lowercase, the host in ASCII (a name with other characters in its punycode form), with no credentials, path, query, fragment or trailing slash, and no surrounding whitespace, since every reader appends a path that starts with `/`. `https://app.example.com`, `http://127.0.0.1:3200` and `https://xn--kln-sna.example` are origins; `https://app.example.com/`, `https://app.example.com:443`, `https://user@app.example.com`, `HTTPS://APP.EXAMPLE.COM`, `https://köln.example`, a value with a leading or trailing space, and `localhost:3200` refuse the boot.
 
-The names these three replaced are refused while they are set, an empty or blank value counting as unset, and the refusal names the variable and never its value: `CLIENT_APP_URL` and `FRONTEND_URL`, whose value now belongs in `CLIENT_URL`, and `ADMIN_URL`, which nothing reads. Remove them from an environment before the API starts in it.
+The API refuses these names of an address while they are set, an empty or blank value counting as unset, and the refusal names the variable and never its value: `CLIENT_APP_URL` and `FRONTEND_URL`, whose value belongs in `CLIENT_URL`; `APP_BASE_URL`, whose value belongs in `API_BASE_URL`; and `ADMIN_URL`, which nothing reads ([Refused while set](DEPLOYMENT_CHECKLIST.md#refused-while-set)). Remove them from an environment before the API starts in it.
 
 ---
 
@@ -376,7 +374,7 @@ Governs how Turbopack/Next resolves modules when building/serving `apps/admin` a
 
 ### Minimal Local Development
 
-`pnpm start:platform` writes it. In a checkout with no `.env`, the command generates one with these variables, every secret random, adding `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT` (and their ports in the URLs) when the calling shell sets them, and it never rewrites an existing file (`scripts/start/lib/start-environment.mjs`). Docker Compose requires the Grafana and MinIO variables whatever services it starts; the API requires the thirteen after them. The last two are the development tools': the empty database `prisma migrate dev` diffs a migration against, and the password of the administrator the development seed creates. An existing file is not required to hold them.
+`pnpm start:platform` writes it. In a checkout with no `.env`, the command generates one with these variables, every secret random, adding `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT` (and their ports in the URLs) when the calling shell sets them, and it never rewrites an existing file (`scripts/start/lib/start-environment.mjs`). Docker Compose requires the Grafana and MinIO variables whatever services it starts; the API requires the twelve after them. The last two are the development tools': the empty database `prisma migrate dev` diffs a migration against, and the password of the administrator the development seed creates. An existing file is not required to hold them.
 
 ```env
 POSTGRES_USER=omnipost
@@ -398,7 +396,6 @@ PLATFORM_ENCRYPTION_KEY=<random>
 DELETION_NAME_DIGEST_KEY_RING='{"1":"<random>"}'
 CLIENT_URL=http://127.0.0.1:3200
 API_BASE_URL=http://127.0.0.1:3000
-APP_BASE_URL=http://127.0.0.1:3000
 SHADOW_DATABASE_URL=postgresql://omnipost:<POSTGRES_PASSWORD>@127.0.0.1:5432/omnipostdb_shadow
 ADMIN_PASSWORD=<random>
 ```
@@ -412,7 +409,6 @@ DATABASE_URL=postgresql://user:STRONG_PASSWORD@db-host:5432/omnipostdb?sslmode=r
 REDIS_URL=rediss://:REDIS_PASSWORD@redis-host:6379
 API_BASE_URL=https://api.yourdomain.com
 CLIENT_URL=https://app.yourdomain.com
-APP_BASE_URL=https://api.yourdomain.com
 JWT_ACCESS_SECRET=<openssl rand -hex 64>
 JWT_REFRESH_SECRET=<openssl rand -hex 64>
 ADMIN_JWT_ACCESS_SECRET=<openssl rand -hex 64>

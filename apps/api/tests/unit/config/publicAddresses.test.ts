@@ -1,17 +1,17 @@
 /**
  * @file publicAddresses.test.ts
  * @description The API's environment schema requires each public address of the platform, with no
- *   default: `CLIENT_URL` (the client portal), `API_BASE_URL` (the API as a webhook subscription
- *   names it) and `APP_BASE_URL` (the API as a single sign-on callback names it). Each is an `http`
- *   or `https` origin written as its own serialization, since every reader appends a path to it. An
- *   environment that lacks one, or names it with anything else, is refused by the registry's
- *   `ENV_VARIABLES_REFUSED`, which names the variable and never a value. The names those three
- *   replace, `CLIENT_APP_URL`, `FRONTEND_URL` and `ADMIN_URL`, are refused while they are set, with
- *   what to do instead, and a blank one is unset, as for the removed `TRUSTED_PROXY_HOP_COUNT`.
- *   Driven through the real `parseApiEnv`.
+ *   default: `CLIENT_URL` (the client portal) and `API_BASE_URL` (the API, as webhooks and single
+ *   sign-on callbacks name it); an environment without `APP_BASE_URL` is accepted and gives no such
+ *   variable. Each is an `http` or `https` origin written as its own serialization, since every
+ *   reader appends a path to it. An environment that lacks one, or names it with anything else, is
+ *   refused by the registry's `ENV_VARIABLES_REFUSED`, which names the variable and never a value.
+ *   The API refuses `CLIENT_APP_URL`, `FRONTEND_URL` and `ADMIN_URL` while they are set, each
+ *   refusal saying what to do instead, and takes a blank one as unset, as it takes
+ *   `TRUSTED_PROXY_HOP_COUNT`. Driven through the real `parseApiEnv`.
  * @layer infrastructure
  */
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   type ParseApiEnv,
   type RefusalFields,
@@ -19,11 +19,7 @@ import {
   loadParseApiEnv,
   refusalUnder,
 } from "../helpers/apiEnvRefusal.js";
-import {
-  PUBLIC_ADDRESS_VARIABLES,
-  makeApiEnv,
-  makePublicAddressEnv,
-} from "../helpers/publicAddressEnv.js";
+import { PUBLIC_ADDRESS_VARIABLES, makeApiEnv } from "../helpers/publicAddressEnv.js";
 
 // `env.ts` calls `process.loadEnvFile()` on import, which would add an env file's variables to the
 // fixture; vi.hoisted installs the spy before any import of this file can load env.ts.
@@ -32,7 +28,7 @@ vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undef
 /** A value the refusal may never carry. */
 const PLANTED = "planted-Address-Value-q3k8";
 
-/** The names the three public addresses replace. */
+/** Names of a portal's address that the API refuses while they are set. */
 const RETIRED_VARIABLES = ["CLIENT_APP_URL", "FRONTEND_URL", "ADMIN_URL"] as const;
 
 /** What the refusal of each retired name tells the operator to do. */
@@ -134,16 +130,15 @@ describe("the API's environment requires each public address", () => {
     }
   );
 
-  it("gives each public address as the environment wrote it", async () => {
+  it("accepts an environment without APP_BASE_URL, and gives no such variable", async () => {
     const parseApiEnv = await loadParseApiEnv();
+    const environment = makeApiEnv({ APP_BASE_URL: undefined });
 
-    const parsed = parseApiEnv(makeApiEnv());
+    const parsed = parseApiEnv(environment);
 
-    expect({
-      CLIENT_URL: parsed.CLIENT_URL,
-      API_BASE_URL: parsed.API_BASE_URL,
-      APP_BASE_URL: parsed.APP_BASE_URL,
-    }).toEqual(makePublicAddressEnv());
+    expect(parsed.API_BASE_URL).toBe(environment.API_BASE_URL);
+    expect("APP_BASE_URL" in parsed).toBe(false);
+    expectTypeOf(parsed).not.toHaveProperty("APP_BASE_URL");
   });
 });
 

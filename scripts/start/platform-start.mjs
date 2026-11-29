@@ -8,7 +8,11 @@
  *
  *   ENVIRONMENT. A checkout with no root environment file receives one, its secrets random
  *   (`lib/start-environment.mjs` says which variables and why). An existing file is never written:
- *   it is read, and the run fails naming each required variable it lacks.
+ *   it is read, and the run fails naming each required variable it lacks and each variable it sets
+ *   that the API refuses while it is set, with what to do instead and never its value, before
+ *   anything is started. The API receives the calling shell's variables but those the file owns,
+ *   so the run that starts it also fails, in a line that names the shell, on each such variable the
+ *   shell sets; a value that is empty or only blanks is unset, as the API reads it.
  *
  *   HOST PORTS. The compose file publishes Postgres and Redis on loopback, on 5432 and 6379 unless
  *   `POSTGRES_HOST_PORT` and `REDIS_HOST_PORT` say otherwise. Set in the calling shell when the file
@@ -35,8 +39,9 @@
  *
  *   SERVICES ONLY. `--services-only`, which `pnpm db:up` runs, prints one line for each service
  *   as it answers instead, and ends the run once both answer: the environment file is kept or
- *   written as above, no app's port is read, nothing is
- *   migrated and no app is started, so a migration can follow.
+ *   written as above, and a kept one is checked as for the whole sequence, for what it lacks and for
+ *   the names it must not set; the calling shell's names are not checked, since no API is started;
+ *   no app's port is read, nothing is migrated and no app is started, so a migration can follow.
  *
  *   MIGRATION. `pnpm --filter @infra/prisma run migrate`, the script CI runs (`prisma migrate
  *   deploy`), in the checkout. Prisma's configuration loads the checkout's environment file and
@@ -238,6 +243,7 @@ import {
   missingKeys,
   parsePort,
   readEnvironment,
+  refusedKeys,
   renderEnvironmentFile,
   staleApiAddresses,
 } from "./lib/start-environment.mjs";
@@ -793,7 +799,16 @@ function readIfPresent(file) {
 function readServicesEnvironment(file) {
   const text = readIfPresent(file);
   const values = text === null ? null : readEnvironment(text);
-  const problems = values === null ? [] : missingKeys(values).map((key) => `${file} lacks ${key}`);
+  const problems =
+    values === null
+      ? []
+      : [
+          ...missingKeys(values).map((key) => `${file} lacks ${key}`),
+          ...refusedKeys(values).map(
+            ({ key, instead }) =>
+              `${file} sets ${key}, which the API refuses while it is set: ${instead}`
+          ),
+        ];
   const ports = { Postgres: DEFAULT_POSTGRES_HOST_PORT, Redis: DEFAULT_REDIS_HOST_PORT };
   for (const name of /** @type {const} */ (["Postgres", "Redis"])) {
     const key = PORT_KEYS[name];
@@ -824,9 +839,9 @@ function readServicesEnvironment(file) {
  *   its secrets random, its host ports those settled and each public address on the port the run
  *   starts that app on, and says which. The write creates the file only if nothing is there, so it
  *   never replaces a file that appeared meanwhile and never writes through a link. A kept file whose
- *   API addresses are loopback origins on another port than the one the run starts the API on is
- *   named in one line, with each such variable and its port and the API's port, and nothing else of
- *   the file: the run goes on, since the file is the operator's.
+ *   API address is a loopback origin on another port than the one the run starts the API on is
+ *   named in one line, with that variable and its port and the API's port, and nothing else of the
+ *   file: the run goes on, since the file is the operator's.
  * @param {string} file - The environment file's path.
  * @param {Record<string, string> | null} values - What the file holds, `null` when there is none.
  * @param {{ Postgres: number, Redis: number }} ports - The host port each service is published on.
@@ -886,8 +901,9 @@ function prepareServicesEnvironment(file) {
 /**
  * @function prepareEnvironment
  * @description Writes the environment file when the checkout has none; otherwise checks the one it
- *   has, without writing it. The apps' ports are settled with the services' host ports, and every
- *   cause of a refusal is collected before the run fails, so one run names them all.
+ *   has, without writing it. The apps' ports are settled with the services' host ports, each name
+ *   the API refuses that the calling shell sets is a cause as well, and every cause of a refusal is
+ *   collected before the run fails, so one run names them all.
  * @param {string} file - The environment file's path.
  * @param {ReadonlyArray<{ app: Omit<App, "port">, manifest: string, port: number | null,
  *   problem: string | null }>} portals - Each portal, in the order the run starts them, with its
@@ -900,6 +916,13 @@ function prepareServicesEnvironment(file) {
  */
 function prepareEnvironment(file, portals) {
   const { values, ports, problems } = readServicesEnvironment(file);
+  // The API receives the calling shell's variables but those the file owns (`shellEnvironment`),
+  // so a name it refuses that the shell sets would stop it only at its own boot.
+  for (const { key, instead } of refusedKeys(process.env)) {
+    problems.push(
+      `the calling shell sets ${key}, which the API refuses while it is set: ${instead}`
+    );
+  }
   const api = apiPort(process.env.PORT, values?.PORT);
   if (api === null) problems.push(`PORT=${process.env.PORT ?? values?.PORT} is not a port`);
   const workers = workersPort(process.env.METRICS_PORT, values?.METRICS_PORT);

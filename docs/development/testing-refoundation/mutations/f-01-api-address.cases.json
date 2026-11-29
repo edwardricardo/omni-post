@@ -1,0 +1,26 @@
+[
+  {
+    "id": "api-address-01-api-base-url-as-written",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/config/publicAddresses.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/config/publicAddresses.test.ts::gives each public address as the environment wrote it"
+    ],
+    "subject": "apps/api/src/config/env.ts",
+    "search": "  API_BASE_URL: publicOrigin,\n",
+    "replace": "  API_BASE_URL: publicOrigin.transform((origin) => `${origin}/`),\n",
+    "note": "The deleted block compared each public address the schema gives back with the value the environment wrote. Its base body also read APP_BASE_URL, a variable the schema no longer declares, so it no longer type-checks. The parametrised case \"accepts $variable written as $origin, and gives it as written\" holds every public address to the value written, so a schema that gives back another API_BASE_URL than the one written, here with a slash appended, is caught there as well."
+  },
+  {
+    "id": "api-address-02-client-url-as-written",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/config/publicAddresses.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/config/publicAddresses.test.ts::gives each public address as the environment wrote it"
+    ],
+    "subject": "apps/api/src/config/env.ts",
+    "search": "  CLIENT_URL: publicOrigin,\n",
+    "replace": "  CLIENT_URL: publicOrigin.transform((origin) => `${origin}/`),\n",
+    "note": "The same deletion, measured for the other address the block held: a schema that gives back another CLIENT_URL than the one written, here with a slash appended, is caught by the parametrised case \"accepts $variable written as $origin, and gives it as written\" as well."
+  }
+]

@@ -1,7 +1,7 @@
 /**
  * @file ssoCallbackAddress.test.ts
  * @description The callback addresses single sign-on hands an identity provider are built on
- *   `APP_BASE_URL` and the account in the path, never on a host the request names: the OIDC
+ *   `API_BASE_URL` and the account in the path, never on a host the request names: the OIDC
  *   `redirect_uri` given to the library at login and used again for the token exchange, and the
  *   SAML ACS URL published in the service provider's metadata and sent in an AuthnRequest. The
  *   route plugins run in Fastify under the real environment module and the real tenant pre-handler,
@@ -55,7 +55,7 @@ const FOREIGN_HEADERS = {
 
 /** The callback address a protocol's routes must build for the account. */
 function callbackOn(protocol: "oidc" | "saml"): string {
-  return `${makePublicAddressEnv().APP_BASE_URL}/auth/${protocol}/${ACCOUNT_ID}/callback`;
+  return `${makePublicAddressEnv().API_BASE_URL}/auth/${protocol}/${ACCOUNT_ID}/callback`;
 }
 
 /** An active OIDC configuration of the account. */
@@ -154,7 +154,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
     app = undefined;
   });
 
-  it("gives the OIDC library a redirect_uri on APP_BASE_URL at login, whatever host the request names", async () => {
+  it("gives the OIDC library a redirect_uri on API_BASE_URL at login, whatever host the request names", async () => {
     const { app, library } = await makeSsoApp();
 
     const response = await app.inject({
@@ -198,7 +198,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
     }).toEqual({ at: callbackOn("oidc"), code: "code-1", state });
   });
 
-  it("publishes the SAML ACS URL on APP_BASE_URL in the metadata, whatever host the request names", async () => {
+  it("publishes the SAML ACS URL on API_BASE_URL in the metadata, whatever host the request names", async () => {
     const { app } = await makeSsoApp();
 
     const response = await app.inject({
@@ -213,7 +213,7 @@ describe("the callback addresses single sign-on hands an identity provider", () 
     expect(response.body).not.toContain(FOREIGN_HOST);
   });
 
-  it("sends the SAML ACS URL on APP_BASE_URL in the AuthnRequest, whatever host the request names", async () => {
+  it("sends the SAML ACS URL on API_BASE_URL in the AuthnRequest, whatever host the request names", async () => {
     const { app } = await makeSsoApp();
 
     const response = await app.inject({

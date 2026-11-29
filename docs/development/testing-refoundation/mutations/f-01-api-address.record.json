@@ -1,0 +1,115 @@
+{
+  "base": "ca0db1ee2298b9e289ce376d55c3a15e339a72f1",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fa88531cd1aead5eba2f03397a916160c1743e9aea9063a2da3a2f317a30c9a0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/config/publicAddresses.test.ts::gives each public address as the environment wrote it"
+        }
+      ],
+      "id": "api-address-01-api-base-url-as-written",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'http://127.0.0.1:3200', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'https://host.test', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'https://xn--kln-sna.example', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::the API's environment requires each public address > accepts an environment without APP_BASE_URL, and gives no such variable",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::the API's environment requires each public address > gives each public address as the environment wrote it",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::the generated environment's public addresses > holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written"
+        ],
+        "head": [
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'http://127.0.0.1:3200', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'https://host.test', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'API_BASE_URL' written as 'https://xn--kln-sna.example', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::the API's environment requires each public address > accepts an environment without APP_BASE_URL, and gives no such variable",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::the generated environment's public addresses > holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/config/env.test.ts",
+          "apps/api/tests/unit/config/envRefusal.test.ts",
+          "apps/api/tests/unit/config/nameDigestRing.test.ts",
+          "apps/api/tests/unit/config/publicAddresses.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/observability/sentryInit.test.ts",
+          "apps/api/tests/unit/scripts/platformStart.test.ts",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts",
+          "apps/api/tests/unit/smoke/env-redis-required.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/config/env.test.ts",
+          "apps/api/tests/unit/config/envRefusal.test.ts",
+          "apps/api/tests/unit/config/nameDigestRing.test.ts",
+          "apps/api/tests/unit/config/publicAddresses.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/observability/sentryInit.test.ts",
+          "apps/api/tests/unit/scripts/platformStart.test.ts",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts",
+          "apps/api/tests/unit/smoke/env-redis-required.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fa88531cd1aead5eba2f03397a916160c1743e9aea9063a2da3a2f317a30c9a0",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/config/publicAddresses.test.ts::gives each public address as the environment wrote it"
+        }
+      ],
+      "id": "api-address-02-client-url-as-written",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'http://127.0.0.1:3200', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'https://host.test', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'https://xn--kln-sna.example', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::the API's environment requires each public address > gives each public address as the environment wrote it",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::the generated environment's public addresses > holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written"
+        ],
+        "head": [
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'http://127.0.0.1:3200', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'https://host.test', and gives it as written",
+          "apps/api/tests/unit/config/publicAddresses.test.ts::a public address is an http or https origin and nothing more > accepts 'CLIENT_URL' written as 'https://xn--kln-sna.example', and gives it as written",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts::the generated environment's public addresses > holds the client portal's and the API's, and no APP_BASE_URL, in values the API's schema accepts as written"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/config/env.test.ts",
+          "apps/api/tests/unit/config/envRefusal.test.ts",
+          "apps/api/tests/unit/config/nameDigestRing.test.ts",
+          "apps/api/tests/unit/config/publicAddresses.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/observability/sentryInit.test.ts",
+          "apps/api/tests/unit/scripts/platformStart.test.ts",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts",
+          "apps/api/tests/unit/smoke/env-redis-required.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/config/env.test.ts",
+          "apps/api/tests/unit/config/envRefusal.test.ts",
+          "apps/api/tests/unit/config/nameDigestRing.test.ts",
+          "apps/api/tests/unit/config/publicAddresses.test.ts",
+          "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+          "apps/api/tests/unit/observability/sentryInit.test.ts",
+          "apps/api/tests/unit/scripts/platformStart.test.ts",
+          "apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts",
+          "apps/api/tests/unit/smoke/env-redis-required.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

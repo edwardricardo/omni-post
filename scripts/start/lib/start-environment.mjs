@@ -8,8 +8,8 @@
  *   TWO CONSUMERS make up the platform. Compose interpolates every `${NAME:?}` of
  *   `docker-compose.yml` whatever services it is asked for, so Postgres and Redis alone need the
  *   seven variables the file names, Grafana's and MinIO's included. The API refuses to boot without
- *   the thirteen its schema declares with no default (`apps/api/src/config/env.ts`), its three
- *   public addresses among them; the workers' three are among them too. A new file also receives
+ *   the twelve its schema declares with no default (`apps/api/src/config/env.ts`), its two public
+ *   addresses among them; the workers' three are among them too. A new file also receives
  *   what the development tools need: `SHADOW_DATABASE_URL`, the empty database `prisma migrate dev`
  *   diffs a migration against (`infra/prisma/prisma.config.ts`), and the development seed's
  *   `ADMIN_PASSWORD`, the password of the administrator it creates (`infra/prisma/src/seedGuard.ts`).
@@ -19,7 +19,9 @@
  *   `REQUIRED_KEYS` is read off the platform's generator, so the two cannot drift. What the
  *   development tools need is generated for a new file and never required of an existing one: the
  *   platform never reads it, so a file without it still starts the platform, and the tool that
- *   reads it answers for it (the seed refuses without its password, naming it).
+ *   reads it answers for it (the seed refuses without its password, naming it). What the API
+ *   refuses while it is set is what an existing file must not hold: `REFUSED_KEYS`, each name with
+ *   what to do instead, held by the suite to the API's own list of those names.
  *
  *   THREE READERS take the file: Compose, Node's loader (`process.loadEnvFile`, `--env-file`) and a
  *   shell that sources it. A value outside the plain set is written in single quotes, the one
@@ -79,7 +81,7 @@ const HEADER = [
 
 /**
  * The variables the platform reads, in file order: the seven Compose interpolates, the host ports
- * when one was chosen, and the thirteen the API requires, its public addresses last.
+ * when one was chosen, and the twelve the API requires, its public addresses last.
  * @param {GenerationOptions} options - The random source, and the ports the run settled.
  * @returns {{ entries: Array<[string, string]>, databaseUrl: string }} Each variable with its
  *   value, and the URL of the platform's database, beside which the development tools' sits.
@@ -124,13 +126,10 @@ function platformEntries({ randomBytes, postgresHostPort, redisHostPort, apiPort
     ["PLATFORM_ENCRYPTION_KEY", randomBytes(32).toString("base64")],
     ["DELETION_NAME_DIGEST_KEY_RING", JSON.stringify({ 1: hex(32) })]
   );
-  // Each app's address is where the run that writes the file serves it. Webhooks and single
-  // sign-on name the same API in development.
-  const api = `http://${LOOPBACK}:${apiPort ?? DEFAULT_API_PORT}`;
+  // Each app's address is where the run that writes the file serves it.
   entries.push(
     ["CLIENT_URL", `http://${LOOPBACK}:${clientPort ?? CLIENT_PORTAL_PORT}`],
-    ["API_BASE_URL", api],
-    ["APP_BASE_URL", api]
+    ["API_BASE_URL", `http://${LOOPBACK}:${apiPort ?? DEFAULT_API_PORT}`]
   );
   return { entries, databaseUrl: platformDatabase };
 }
@@ -213,6 +212,49 @@ export function missingKeys(values) {
   return REQUIRED_KEYS.filter((key) => !values[key]);
 }
 
+/**
+ * The variables the API refuses while they are set, each with what the operator does instead. The
+ * names are the API's own (`REMOVED_VARIABLE_NAMES` of `apps/api/src/config/env.ts`), and the suite
+ * holds this list to them: the start refuses a kept file that sets one before it starts anything,
+ * where the API would refuse it only at its own boot, after the services and the migration.
+ */
+const REFUSED_KEYS = Object.freeze(
+  [
+    {
+      key: "TRUSTED_PROXY_HOP_COUNT",
+      instead: "the API reads no hop count, so set TRUSTED_PROXY_MODE instead and delete it",
+    },
+    {
+      key: "CLIENT_APP_URL",
+      instead: "its value belongs in CLIENT_URL, so set CLIENT_URL to it and delete CLIENT_APP_URL",
+    },
+    {
+      key: "FRONTEND_URL",
+      instead: "its value belongs in CLIENT_URL, so set CLIENT_URL to it and delete FRONTEND_URL",
+    },
+    { key: "ADMIN_URL", instead: "nothing reads it, so delete it" },
+    { key: "OAUTH_ENCRYPTION_KEY", instead: "nothing reads it, so delete it" },
+    { key: "JWT_SECRET", instead: "nothing reads it, so delete it" },
+    {
+      key: "APP_BASE_URL",
+      instead:
+        "its value belongs in API_BASE_URL, so set API_BASE_URL to it and delete APP_BASE_URL",
+    },
+  ].map((entry) => Object.freeze(entry))
+);
+
+/**
+ * @function refusedKeys
+ * @description The variables of an environment that the API refuses while they are set, each with
+ *   what to do instead, in the order of `REFUSED_KEYS`. A value that is empty or only blanks is
+ *   unset, as the API reads it. Names only: no value is returned.
+ * @param {Record<string, string | undefined>} values - The environment to check.
+ * @returns {Array<{ key: string, instead: string }>} Each such variable with what to do.
+ */
+export function refusedKeys(values) {
+  return REFUSED_KEYS.filter(({ key }) => (values[key] ?? "").trim() !== "");
+}
+
 /** A loopback host as a URL writes it: IPv4 `127.0.0.0/8`, `localhost`, or IPv6 `[::1]`. */
 const LOOPBACK_HOST = /^(?:127(?:\.\d{1,3}){3}|localhost|\[::1\])$/;
 
@@ -227,27 +269,23 @@ const DEFAULT_PORTS = new Map([
 
 /**
  * @function staleApiAddresses
- * @description The API addresses of an environment file that name a loopback origin on another
- *   port than the one the run starts the API on, each with the port it names. An address on another
+ * @description The API address of an environment file when it names a loopback origin on another
+ *   port than the one the run starts the API on, with the port it names. An address on another
  *   host is left alone, since a file may point at another server on purpose, and so is a value that
  *   is not an `http` or `https` URL, which the API's own schema refuses.
  * @param {Record<string, string>} values - The file's variables.
  * @param {number} apiPort - The port the run starts the API on.
- * @returns {Array<{ key: string, port: number }>} Each such address and its port, `API_BASE_URL`
- *   first, then `APP_BASE_URL`.
+ * @returns {Array<{ key: string, port: number }>} `API_BASE_URL` and its port when it is such an
+ *   address; otherwise nothing.
  */
 export function staleApiAddresses(values, apiPort) {
-  /** @type {Array<{ key: string, port: number }>} */
-  const stale = [];
-  for (const key of ["API_BASE_URL", "APP_BASE_URL"]) {
-    const raw = values[key];
-    const url = raw !== undefined && URL.canParse(raw) ? new URL(raw) : null;
-    const fallback = url === null ? undefined : DEFAULT_PORTS.get(url.protocol);
-    if (url === null || fallback === undefined || !LOOPBACK_HOST.test(url.hostname)) continue;
-    const port = url.port === "" ? fallback : Number(url.port);
-    if (port !== apiPort) stale.push({ key, port });
-  }
-  return stale;
+  const key = "API_BASE_URL";
+  const raw = values[key];
+  const url = raw !== undefined && URL.canParse(raw) ? new URL(raw) : null;
+  const fallback = url === null ? undefined : DEFAULT_PORTS.get(url.protocol);
+  if (url === null || fallback === undefined || !LOOPBACK_HOST.test(url.hostname)) return [];
+  const port = url.port === "" ? fallback : Number(url.port);
+  return port === apiPort ? [] : [{ key, port }];
 }
 
 /**

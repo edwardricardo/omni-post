@@ -188,7 +188,7 @@ function buildSamlInstance(config: {
   accountId: string;
 }): SAML {
   return new SAML({
-    callbackUrl: `${env.APP_BASE_URL}/auth/saml/${config.accountId}/callback`,
+    callbackUrl: `${env.API_BASE_URL}/auth/saml/${config.accountId}/callback`,
     issuer: config.entityId,
     idpIssuer: config.idpEntityId,
     entryPoint: config.idpSsoUrl,
@@ -204,7 +204,7 @@ function buildSamlInstance(config: {
 /**
  * @description Fastify plugin that registers the SAML administration routes and the public
  *   metadata, login and callback flow. The ACS URL it publishes and sends in an AuthnRequest is
- *   `APP_BASE_URL` followed by the account's callback path, so its origin never comes from the
+ *   `API_BASE_URL` followed by the account's callback path, so its origin never comes from the
  *   request.
  * @param app - The Fastify instance, decorated with the composition root's container.
  */

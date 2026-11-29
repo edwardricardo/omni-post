@@ -977,6 +977,7 @@
 | SB-960 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-duplicated-kernel-refusal-helper                              | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:456-467`                                                                         | readability                  | open: one test helper asks the cipher module what it says of a key, for the two suites that compare with it                                                     |
 | SB-961 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-self-derived-oracle                                           | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`                                                                             | readability                  | open: the case that runs the seed also holds that the reason names the variable                                                                                 |
 | SB-962 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R3-001                                                           | `infra/prisma/src/seedChannelCredentials.ts:97-99`                                                                                          | reliability                  | open: a case holds, for an error of another kind, that the reason carries no part of the key                                                                    |
+| SB-963 | F-01's closure, the API's address (`1fe241c63`), review-58572ab92ac8cc36              | R2-shell-refusal-template-duplicated                             | `scripts/start/platform-start.mjs:918-924`                                                                                                  | readability                  | open: one formatter writes the refusal's line for the file and for the calling shell                                                                            |
 
 ## Entries — code and prose
 
@@ -2784,6 +2785,14 @@
 - **Suggestion:** for an error of the builder that is not about the key, a case also holds that the reason names a variable and carries no part of the key, and says what a thrown value that is no `Error` becomes.
 - **Why justified:** the cipher module builds each message from constants and variable names, which its own cases hold; the seed's module adds nothing to them, and its suite holds the five key inputs.
 - **To implement:** with the pull request of this unit that adds the cipher module's other refusals to the tree this module is built on.
+
+### SB-963 — the start writes the refusal's wording in two places
+
+- **Source:** the native review of the last commits of F-01's closure, the API's address (`1fe241c63`, review-58572ab92ac8cc36), finding `R2-shell-refusal-template-duplicated` (SUGGESTION).
+- **Location:** `scripts/start/platform-start.mjs:918-924`, and the line for the file at `scripts/start/platform-start.mjs:809`.
+- **Suggestion:** one formatter takes who sets the name, the file or the calling shell, and writes both lines, so their fixed wording cannot drift.
+- **Why justified:** the start's suite holds each line whole: the cases of the file's refusal and of the shell's compare the run's stderr with the line one helper builds for both (`apps/api/tests/unit/scripts/platformStart.test.ts:969`, `:4250`, `:4470`, `:4490-4491`), so a wording changed in one place alone fails a case.
+- **To implement:** with the next edit of the start's refusals.
 
 ## Implemented
 
