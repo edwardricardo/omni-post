@@ -21,7 +21,7 @@ cross-cutting work and out-of-scope findings here ([ADR-0044](../technical/ADR-0
 | File                                           | What it holds                                                                    |
 | ---------------------------------------------- | -------------------------------------------------------------------------------- |
 | [plan/chain.md](plan/chain.md)                 | Features F-01 to F-19, full records                                              |
-| [plan/areas.md](plan/areas.md)                 | Nine areas outside the chain, one line per feature until their turn              |
+| [plan/areas.md](plan/areas.md)                 | Ten areas outside the chain, one line per feature until their turn               |
 | [plan/cross-cutting.md](plan/cross-cutting.md) | Work of no feature: CI, gates, dependencies, the test system, the security slice |
 | [plan/off-the-map.md](plan/off-the-map.md)     | Rows the code already shows as done, closed                                      |
 | [plan/parking.md](plan/parking.md)             | Ideas with no slice                                                              |
@@ -181,16 +181,17 @@ needs a media file, and takes video, so attaching a media file to a post comes b
 
 | Area                                                         | Features | End to end today | Items attached | Refoundation units |
 | ------------------------------------------------------------ | -------- | ---------------- | -------------- | ------------------ |
-| A-TEAM Members, roles and access                             | 26       | 1                | 21             | 0                  |
+| A-TEAM Members, roles and access                             | 26       | 1                | 23             | 0                  |
 | A-BILLING An Organization's billing                          | 25       | 8                | 24             | 0                  |
 | A-CONTENT Content tools                                      | 28       | 1                | 46             | 0                  |
 | A-SCHEDULING Scheduling beyond one post                      | 16       | 2                | 20             | 0                  |
-| A-AI AI assistance                                           | 22       | 6                | 32             | 1                  |
+| A-AI AI assistance                                           | 22       | 6                | 31             | 1                  |
 | A-ANALYTICS Analytics and reports beyond the basic dashboard | 22       | 1                | 24             | 0                  |
 | A-ENGAGE Inbox and outside integrations                      | 30       | 2                | 41             | 0                  |
-| A-PLATFORMS The ten Platforms other than Bluesky             | 34       | 0                | 33             | 1                  |
+| A-PLATFORMS The ten Platforms other than Bluesky             | 34       | 0                | 35             | 1                  |
+| A-SYNDICATION Content syndication                            | 6        | 0                | 3              | 0                  |
 | A-ADMIN-OPS Administrator operations outside the base        | 26       | 6                | 39             | 0                  |
-| Total                                                        | 229      | 27               | 280            |                    |
+| Total                                                        | 235      | 27               | 286            |                    |
 
 ## Order of the first slices
 
