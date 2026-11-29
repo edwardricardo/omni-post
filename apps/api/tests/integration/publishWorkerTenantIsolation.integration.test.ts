@@ -30,7 +30,15 @@
  *       rotate to version 2 and keep the old key as `PLATFORM_ENCRYPTION_KEY_V1`,
  *       and a row stamped with a version the workers' ring does not hold fails
  *       its lookup and its resolution with `CREDENTIALS_UNREADABLE`, carrying
- *       that version, and its job with AUTH before the provider is invoked.
+ *       that version, and its job with that code and version in the publish
+ *       log before the provider is invoked;
+ *     - the same unreadable row met by the mention jobs' credential step, over
+ *       the real resolver and the real recorder, leaves the reauth flag down and
+ *       writes no outbox event.
+ *
+ *   The two writers name their prior keys, none, and every reader is built from
+ *   explicit key fields, so no key ring reads a prior-key variable of the test
+ *   environment.
  *
  *   It lives under `apps/api/tests/integration/` (node:test, real DB) rather
  *   than `apps/workers/tests/` because the worker vitest suite runs in CI
@@ -43,7 +51,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { type PrismaClient } from "@infra/prisma";
-import type { RegisteredError, Result } from "@shared/types";
+import { CREDENTIALS_ERRORS, RegisteredError, type Result } from "@shared/types";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { createChannelRepository, createPrismaRepoAdapter } from "@adapters/db-prisma";
 import { EncryptionService } from "../../src/security/EncryptionService.js";
@@ -55,6 +63,7 @@ import {
 import { CredentialResolver } from "../../../../apps/workers/src/services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "../../../../apps/workers/src/services/ChannelAuthFailureRecorder.js";
 import { PublishHandler } from "../../../../apps/workers/src/publishHandler.js";
+import { resolveMentionCredentials } from "../../../../apps/workers/src/mentionIngestWorker.js";
 import type { PublishProvider } from "../../../../apps/workers/src/publishHandlerTypes.js";
 import {
   createMockProvider,
@@ -73,9 +82,17 @@ const TEST_KEY = randomBytes(32).toString("base64");
 
 // The API's own writer, built as `PrismaChannelRepository` builds it: the
 // seeded envelopes are the ones production stores, AAD and key version included.
+// Its prior keys are named, none: left out, they would be read from the test
+// environment, and a prior key there filed under version 1 with other bytes
+// than this key makes the strict ring refuse to build.
 const apiCredentialsCrypto = new ChannelCredentialsCrypto(
-  new EncryptionService({ activeKeyBase64: TEST_KEY, activeKeyVersion: 1 })
+  new EncryptionService({ activeKeyBase64: TEST_KEY, activeKeyVersion: 1, priorKeys: new Map() })
 );
+
+/** The registry's sentence for a row stamped with key version 7, the one the workers do not hold. */
+const UNREADABLE_AT_VERSION_7 = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE, {
+  keyVersion: 7,
+}).message;
 
 interface Seeded {
   accountId: string;
@@ -178,7 +195,11 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       "A-v7",
       `tok-A-v7-${randomUUID()}`,
       new ChannelCredentialsCrypto(
-        new EncryptionService({ activeKeyBase64: TEST_KEY, activeKeyVersion: 7 })
+        new EncryptionService({
+          activeKeyBase64: TEST_KEY,
+          activeKeyVersion: 7,
+          priorKeys: new Map(),
+        })
       )
     );
 
@@ -362,7 +383,7 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
           payload: { postId, channelId: unknownVersionChannelId, accountId: tenantA.accountId },
           dedupeKey,
         }),
-        /AUTH/
+        { code: "CREDENTIALS_UNREADABLE", message: UNREADABLE_AT_VERSION_7 }
       );
 
       assert.deepStrictEqual(failureOf(lookup), {
@@ -374,6 +395,15 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
         params: { keyVersion: 7 },
       });
       assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
+      const errLog = await base.publishLog.findFirst({ where: { dedupeKey, status: "ERR" } });
+      assert.ok(errLog, "an ERR publish log must record the failure");
+      const { correlationId, ...logged } = errLog.payload as Record<string, unknown>;
+      assert.deepStrictEqual(
+        logged,
+        { error: "CREDENTIALS_UNREADABLE", keyVersion: 7 },
+        "the row names the code and the key version, and nothing of the envelope"
+      );
+      assert.strictEqual(typeof correlationId, "string");
     });
   });
 
@@ -412,6 +442,35 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
         await base.outboxEvent.deleteMany({ where: { aggregateId: channelId } });
         await base.channel.delete({ where: { id: channelId } });
       }
+    });
+
+    it("leaves the reauth flag down and writes no outbox event when a mention job meets an unreadable envelope", async () => {
+      await assert.rejects(
+        resolveMentionCredentials(
+          {
+            channelId: unknownVersionChannelId,
+            accountId: tenantA.accountId,
+            providerName: "x",
+            operation: "search",
+            jobId: `${TAG}-mention-search`,
+          },
+          { credentialResolver: resolver, authFailureRecorder: recorder }
+        ),
+        { code: "CREDENTIALS_UNREADABLE", message: UNREADABLE_AT_VERSION_7 }
+      );
+
+      const row = await base.channel.findUniqueOrThrow({ where: { id: unknownVersionChannelId } });
+      assert.strictEqual(
+        row.needsReauth,
+        false,
+        "an unreadable envelope must not ask the Member to reconnect"
+      );
+      assert.strictEqual(row.authFailedAt, null);
+      assert.strictEqual(row.authFailureReason, null);
+      const events = await base.outboxEvent.count({
+        where: { aggregateId: unknownVersionChannelId },
+      });
+      assert.strictEqual(events, 0, "an unreadable envelope must emit no ChannelAuthFailed event");
     });
   });
 });

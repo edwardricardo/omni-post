@@ -85,6 +85,17 @@ function makeClient(outcome: ChannelRow[] | Error): PrismaClient {
   } as unknown as PrismaClient;
 }
 
+/** A client whose `channel.findMany` raises `raised`, whatever kind of value it is. */
+function makeClientRaising(raised: unknown): PrismaClient {
+  const findMany = vi.fn(async () => {
+    throw raised;
+  });
+  return {
+    $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn({ $executeRaw: vi.fn().mockResolvedValue(1), channel: { findMany } }),
+  } as unknown as PrismaClient;
+}
+
 /** The query a scoped client receives: the ids asked for and the caller's tenant. */
 interface ScopedQuery {
   where: { id: { in: string[] }; accountId?: string };
@@ -237,6 +248,30 @@ describe("ChannelRepository — decrypt input and decrypt failure", () => {
     expect(loggerError.mock.calls).toEqual([
       [{ err: raised, code: "CREDENTIALS_LOOKUP_FAILED" }, "getChannelsByIds error"],
     ]);
+  });
+
+  it("names only the type of a raised value that is not an Error, in the failure's cause and in the log line, never its content", async () => {
+    const sentinel = "sentinel-ciphertext-c2VjcmV0";
+    const decrypt = vi.fn<ChannelCredentialsDecryptor>();
+    const repo = createChannelRepository(
+      { decryptCredentials: decrypt },
+      makeClientRaising(`credentialsCiphertext=${sentinel}`)
+    );
+
+    const result = await repo.getChannelsByIds(["ch-1"], "acc-1");
+
+    assert.ok(!result.ok, "a query that raises fails the lookup");
+    expect(everythingTold(result.error, loggerError.mock.calls)).not.toContain(sentinel);
+    const typeOnly = new Error("The store raised a value that is not an Error, of type string");
+    expect({
+      code: result.error.code,
+      params: result.error.params,
+      cause: result.error.cause,
+    }).toStrictEqual({ code: "CREDENTIALS_LOOKUP_FAILED", params: undefined, cause: typeOnly });
+    expect(loggerError.mock.calls).toEqual([
+      [{ err: typeOnly, code: "CREDENTIALS_LOOKUP_FAILED" }, "getChannelsByIds error"],
+    ]);
+    expect(decrypt).not.toHaveBeenCalled();
   });
 
   it("answers a channel of another tenant exactly as a channel that does not exist, decrypting and logging nothing", async () => {

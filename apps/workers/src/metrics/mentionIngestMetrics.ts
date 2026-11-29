@@ -31,3 +31,28 @@ export const mentionChannelUnresolved = new client.Counter({
   help: "Mention jobs skipped because the channel could not be resolved, by reason",
   labelNames: ["reason"],
 });
+
+/** Why a mention job failed to obtain its channel's credentials without marking the channel. */
+export const MENTION_CREDENTIALS_FAILED_REASONS = {
+  /** The stored envelope does not decrypt with the keys the workers hold: an operator's fault. */
+  unreadable: "unreadable",
+  /** The lookup named no tenant: the job is malformed, and no retry passes. */
+  invalidScope: "invalid_scope",
+  /** The lookup itself failed, or answered a code the job does not know: a retry may pass. */
+  lookupFailed: "lookup_failed",
+} as const;
+
+export type MentionCredentialsFailedReason =
+  (typeof MENTION_CREDENTIALS_FAILED_REASONS)[keyof typeof MENTION_CREDENTIALS_FAILED_REASONS];
+
+/**
+ * Counts mention jobs that failed because the channel's credentials could not be read. No reason
+ * marks the channel for reconnection, so no Member is told to act, and the job fails without
+ * ingesting: this counter is what shows an operator that the mentions of a channel have stopped.
+ * Credentials that are not found are not counted here; they mark the channel instead.
+ */
+export const mentionCredentialsFailed = new client.Counter({
+  name: "worker_mention_credentials_failed_total",
+  help: "Mention jobs failed because the channel's stored credentials could not be read, by reason",
+  labelNames: ["reason"],
+});

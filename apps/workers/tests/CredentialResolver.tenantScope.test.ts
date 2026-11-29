@@ -8,8 +8,10 @@
  *   (the scoped query returns zero rows, so no plaintext is ever produced). A
  *   failed lookup is never read as "not found": the repository's own failure is
  *   passed on unchanged, and a repository that raises yields
- *   `CREDENTIALS_LOOKUP_FAILED` with the raised error as its cause. No DB; a
- *   plain fake repository stands in for the guarded adapter.
+ *   `CREDENTIALS_LOOKUP_FAILED` with the raised error as its cause, or, for a
+ *   raised value that is not an `Error`, a cause that names the value's type and
+ *   never its content. No DB; a plain fake repository stands in for the guarded
+ *   adapter.
  * @layer infrastructure
  */
 
@@ -78,7 +80,7 @@ function createFailingRepo(failure: RegisteredError) {
 }
 
 /** A repository whose lookup raises `raised` instead of answering. */
-function createRaisingRepo(raised: Error) {
+function createRaisingRepo(raised: unknown) {
   return {
     async getChannelsByIds(): Promise<Result<never, RegisteredError>> {
       throw raised;
@@ -162,6 +164,22 @@ describe("CredentialResolver — tenant-scoped resolve", () => {
         params: undefined,
       });
       expect(result.error.cause).toBe(raised);
+    });
+
+    it("returns CREDENTIALS_LOOKUP_FAILED whose cause names the type of a raised value that is not an Error, never its content", async () => {
+      const raised = "credentialsCiphertext=c2VjcmV0";
+      const resolver = new CredentialResolver(createRaisingRepo(raised));
+
+      const result = await resolver.resolve(CHANNEL_ID, OWNER_ACCOUNT_ID);
+
+      assert.ok(!result.ok, "a repository that raises fails the resolution");
+      expect({ code: result.error.code, params: result.error.params }).toEqual({
+        code: "CREDENTIALS_LOOKUP_FAILED",
+        params: undefined,
+      });
+      expect(result.error.cause).toStrictEqual(
+        new Error("The store raised a value that is not an Error, of type string")
+      );
     });
   });
 });

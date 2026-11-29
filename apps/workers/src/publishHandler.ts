@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 import type {
+  RegisteredError,
   RenderedPost,
   Result,
   ThreadPlan,
@@ -13,6 +14,11 @@ import type {
   Thread,
 } from "@shared/types";
 import type { PublishReceipt } from "@ports/core";
+import {
+  CREDENTIAL_FAILURE_KINDS,
+  classifyCredentialFailure,
+  type CredentialFailureKind,
+} from "./services/CredentialResolver.js";
 import type {
   ContentMetrics,
   PublishInstrumentation,
@@ -59,6 +65,76 @@ const TENANT_SCOPE_ERRORS = {
   channelMissing: "CHANNEL_NOT_FOUND",
   lookupFailed: "TENANT_SCOPE_LOOKUP_FAILED",
 } as const;
+
+/**
+ * What a job whose channel has no credentials in its tenant writes in its failure row and rejects
+ * with: the auth identifier operators and the queue read for a channel whose connection is at
+ * fault.
+ */
+const CREDENTIALS_NOT_FOUND_ERROR = "AUTH";
+
+/** How one kind of failed credential lookup is counted. */
+interface CredentialFailureTrail {
+  /** The `error_type` label of the publish-error and errors-by-type counters. */
+  readonly errorType: string;
+  /** The `component` label of the errors-by-type counter. */
+  readonly component: string;
+  /** Whether a retry may pass: the `recoverable` label. */
+  readonly recoverable: boolean;
+  /** Whether the per-provider failure counter moves. */
+  readonly countsAsProviderFailure: boolean;
+}
+
+/**
+ * The counting of each kind of failed credential lookup. Every label is a constant of this table,
+ * never a value of the job or of the failure, so each kind adds a closed set of series. An
+ * unreadable envelope is an operator's fault that no retry passes; a lookup that named no tenant
+ * is the job's own fault, which no retry passes either; a failed lookup is the database's, counted
+ * as the tenant lookup's failure is. None of the three reached a provider, so none moves the
+ * per-provider failure counter. Credentials that are not found count as an auth failure of the
+ * channel, the per-provider counter included.
+ */
+const CREDENTIAL_FAILURE_TRAILS: Readonly<Record<CredentialFailureKind, CredentialFailureTrail>> = {
+  [CREDENTIAL_FAILURE_KINDS.unreadable]: {
+    errorType: "credentials_unreadable",
+    component: "publisher",
+    recoverable: false,
+    countsAsProviderFailure: false,
+  },
+  [CREDENTIAL_FAILURE_KINDS.scopeMissing]: {
+    errorType: "credentials_lookup_scope_missing",
+    component: "publisher",
+    recoverable: false,
+    countsAsProviderFailure: false,
+  },
+  [CREDENTIAL_FAILURE_KINDS.lookupFailed]: {
+    errorType: "credentials_lookup_failed",
+    component: "database",
+    recoverable: true,
+    countsAsProviderFailure: false,
+  },
+  [CREDENTIAL_FAILURE_KINDS.notFound]: {
+    errorType: "auth_error",
+    component: "publisher",
+    recoverable: true,
+    countsAsProviderFailure: true,
+  },
+};
+
+/** The job a failed credential lookup is recorded for, and the content it was publishing. */
+interface CredentialFailureJob {
+  postId: string;
+  channelId: string;
+  providerName: string;
+  dedupeKey: string;
+  correlationId: string;
+  contentType: "single" | "thread";
+}
+
+/** The job a credential lookup is made for, with the tenant the lookup is confined to. */
+interface CredentialLookupJob extends CredentialFailureJob {
+  accountId: string;
+}
 
 /**
  * Core publishing orchestrator. Resolves the correct provider adapter from
@@ -201,6 +277,83 @@ export class PublishHandler {
   }
 
   /**
+   * @method recordCredentialFailure
+   * @description Leave the trail of a failed credential lookup, the same on the single-post and
+   *              the thread path: an ERR `publish_log` row that names the failure's code, with
+   *              the key version of an unreadable envelope, the publish-error metrics of its
+   *              kind and the post-failed counter. The row holds a code, a version and the
+   *              correlation id, never a key, a plaintext or an envelope column.
+   * @param job - Identity of the job, its correlation id and the content type it published.
+   * @param failure - The registered error the resolver answered.
+   * @returns The error to throw: the registered error itself, whose message is the registry's
+   *          sentence, or `AUTH` when the tenant holds no credentials for the channel.
+   */
+  private async recordCredentialFailure(
+    job: CredentialFailureJob,
+    failure: RegisteredError
+  ): Promise<Error> {
+    const { postId, channelId, providerName, dedupeKey, correlationId, contentType } = job;
+    const kind = classifyCredentialFailure(failure);
+    const trail = CREDENTIAL_FAILURE_TRAILS[kind];
+    const isNotFound = kind === CREDENTIAL_FAILURE_KINDS.notFound;
+    const keyVersion =
+      kind === CREDENTIAL_FAILURE_KINDS.unreadable ? failure.params?.["keyVersion"] : undefined;
+
+    await this.databaseInstrumentation.instrumentQuery("insert", "publish_log", async () =>
+      this.repo.logPublish({
+        postId,
+        provider: providerName,
+        channelId,
+        status: "ERR",
+        payload: {
+          error: isNotFound ? CREDENTIALS_NOT_FOUND_ERROR : failure.code,
+          ...(typeof keyVersion === "number" && { keyVersion }),
+          correlationId,
+        },
+        dedupeKey,
+      })
+    );
+    this.workerMetrics.metrics.publishErr.inc({
+      provider: providerName,
+      content_type: contentType,
+      error_type: trail.errorType,
+      channel_id: channelId,
+    });
+    this.workerMetrics.recordError(trail.component, trail.errorType, trail.recoverable);
+    this.workerMetrics.recordPostPublishFailed();
+    if (trail.countsAsProviderFailure) {
+      this.workerMetrics.recordProviderPublishFailure(providerName);
+    }
+
+    return isNotFound ? new Error(CREDENTIALS_NOT_FOUND_ERROR) : failure;
+  }
+
+  /**
+   * @method resolvePublishCredentials
+   * @description Resolve the channel's credentials for one publish attempt, on the single-post
+   *              and the thread path alike. A failed lookup leaves its trail through
+   *              `recordCredentialFailure`, ends the timers the calling path started, even when
+   *              the trail cannot be written, and rejects, so the path never reaches its provider.
+   * @param job - Identity of the job, its tenant, its correlation id and the content it publishes.
+   * @param endStartedTimers - Ends the timers the calling path started before the lookup.
+   * @returns The channel's plaintext credentials.
+   */
+  private async resolvePublishCredentials(
+    job: CredentialLookupJob,
+    endStartedTimers: () => void
+  ): Promise<unknown> {
+    const credentialResult = await this.credentialResolver.resolve(job.channelId, job.accountId);
+    if (credentialResult.ok) {
+      return credentialResult.value;
+    }
+    try {
+      throw await this.recordCredentialFailure(job, credentialResult.error);
+    } finally {
+      endStartedTimers();
+    }
+  }
+
+  /**
    * Notify the saga orchestrator of a job outcome via Redis pub/sub.
    * Best-effort -- failures are logged but do not fail the job.
    */
@@ -279,31 +432,21 @@ export class PublishHandler {
         });
 
         try {
-          const credentialResult = await this.credentialResolver.resolve(channelId, accountId);
-          if (!credentialResult.ok) {
-            providerTimer({ status: "error" });
-            await this.databaseInstrumentation.instrumentQuery("insert", "publish_log", async () =>
-              this.repo.logPublish({
-                postId,
-                provider: providerName,
-                channelId,
-                status: "ERR",
-                payload: { error: "AUTH", correlationId },
-                dedupeKey,
-              })
-            );
-            this.workerMetrics.metrics.publishErr.inc({
-              provider: providerName,
-              content_type: "single",
-              error_type: "auth_error",
-              channel_id: channelId,
-            });
-            this.workerMetrics.recordError("publisher", "auth_error", true);
-            this.workerMetrics.recordPostPublishFailed();
-            this.workerMetrics.recordProviderPublishFailure(providerName);
-            endTimer();
-            throw new Error("AUTH");
-          }
+          const credentials = await this.resolvePublishCredentials(
+            {
+              postId,
+              channelId,
+              accountId,
+              providerName,
+              dedupeKey,
+              correlationId,
+              contentType: "single",
+            },
+            () => {
+              providerTimer({ status: "error" });
+              endTimer();
+            }
+          );
 
           const res = (await this.instrumentation.instrumentProviderAPI(
             providerName,
@@ -320,7 +463,7 @@ export class PublishHandler {
                   post: rendered,
                   dedupeKey,
                 },
-                credentialResult.value
+                credentials
               );
             }
           )) as Result<PublishReceipt, PublishError>;
@@ -565,11 +708,22 @@ export class PublishHandler {
       throw new Error(`Provider "${providerName}" does not support thread publishing`);
     }
 
-    const credentialResult = await this.credentialResolver.resolve(channelId, accountId);
-    if (!credentialResult.ok) {
-      providerTimer({ status: "error" });
-      throw new Error("AUTH");
-    }
+    const credentials = await this.resolvePublishCredentials(
+      {
+        postId,
+        channelId,
+        accountId,
+        providerName,
+        dedupeKey,
+        correlationId,
+        contentType: "thread",
+      },
+      () => {
+        providerTimer({ status: "error" });
+        threadEndTimer();
+        endTimer();
+      }
+    );
 
     const publishResult = await provider.publishThread(
       {
@@ -577,7 +731,7 @@ export class PublishHandler {
         channelId,
         dedupeKey,
       },
-      credentialResult.value
+      credentials
     );
 
     if (!publishResult.ok) {
@@ -842,7 +996,10 @@ export class PublishHandler {
         error_category: "processing_error",
       });
       this.workerMetrics.recordError("worker", "job_failed", true);
-      this.logger.error({ err: e, dedupeKey, provider: providerName }, "Worker job error");
+      this.logger.error(
+        { err: e, dedupeKey, provider: providerName, channelId },
+        "Worker job error"
+      );
 
       // Best-effort saga notification on unhandled errors
       if (sagaId) {

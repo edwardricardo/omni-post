@@ -8,6 +8,7 @@
  * @layer infrastructure
  */
 import { CREDENTIALS_ERRORS, RegisteredError, ok, err, type Result } from "@shared/types";
+import { causeOfStoreFailure } from "@core/domain/errors/RepositoryFailureError.js";
 import type { Channel } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
 import { setTenantGuc, SYSTEM_TENANT_SCOPE } from "@infra/prisma/extensions/tenantGuc.js";
@@ -127,11 +128,14 @@ export function createChannelRepository(
         // Nothing raised in this block carries a plaintext credential: the query's parameters
         // are ids, the rows it reads hold the encrypted envelope and no plaintext, the decrypt
         // step answers a result instead of raising, and the provider mapping reads the provider
-        // column alone. What was raised is therefore carried as the cause.
+        // column alone. A raised `Error` is therefore carried as the cause and logged. Any other
+        // raised value may be any data, an envelope column included, so the cause and the log
+        // line keep only its type.
+        const cause = causeOfStoreFailure(error);
         const failure = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED, {
-          cause: error instanceof Error ? error : undefined,
+          cause,
         });
-        logger.error({ err: error, code: failure.code }, "getChannelsByIds error");
+        logger.error({ err: cause, code: failure.code }, "getChannelsByIds error");
         return err(failure);
       }
     },
