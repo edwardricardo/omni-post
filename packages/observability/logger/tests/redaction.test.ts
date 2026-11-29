@@ -3,7 +3,8 @@
  * @description Tests that the packages' base logger redacts with the shared list: a
  *              credentials object written through `createLogger(name)` reaches the
  *              destination with every credential field masked and every other field as
- *              written (ADR-0034, decision 8).
+ *              written (ADR-0034, decision 8), and that an error logged under `err` reaches it
+ *              with its type, message and stack.
  * @layer infrastructure
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -193,6 +194,23 @@ describe("createLogger redaction", () => {
     expect(rest).toEqual([]);
     expect(JSON.stringify(entry)).not.toContain(COMMAND_ARG_MARKER);
     expect((entry?.err as { command?: unknown } | undefined)?.command).toBe("auth");
+  });
+
+  it("writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields", () => {
+    const { log, lines } = captureFromFactory("redaction-failure-line");
+    const error = new Error("the provider refused the post");
+
+    log.error({ code: "INTERNAL_ERROR", err: error, jobId: "job-1" }, "Publish job failed");
+
+    const [entry, ...rest] = lines();
+    expect(rest).toEqual([]);
+    expect(entry).toMatchObject({
+      code: "INTERNAL_ERROR",
+      jobId: "job-1",
+      msg: "Publish job failed",
+      err: { type: "Error", message: "the provider refused the post", stack: error.stack },
+    });
+    expect(entry).not.toHaveProperty("error");
   });
 });
 

@@ -9,6 +9,7 @@
 
 import { describe, it, vi, beforeEach, expect } from "vitest";
 import assert from "node:assert/strict";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
 import { drainTarget } from "../../src/lib/gracefulShutdown.js";
 import type { ShutdownTarget, ShutdownLogger } from "../../src/lib/gracefulShutdown.js";
 
@@ -380,6 +381,22 @@ describe("startPublishWorker", () => {
     ]);
     expect(notifyLines(workerLogger.info.mock.calls)).toEqual([
       [{ connection: "redis:saga-notify", suppressed: 1 }, "Connection ready again"],
+    ]);
+  });
+
+  it("logs a failed job with the registered code of its error, the error as err and the job's id", async () => {
+    const { startPublishWorker } = await import("../../src/publishWorker.js");
+    const { workerPrisma } = await import("../../src/container/workerContainer.js");
+    await startPublishWorker({ prisma: workerPrisma, registerShutdown: false });
+    const onFailed = fakeWorkerOn.mock.calls.find(([event]) => event === "failed")?.[1] as
+      ((job: { id: string } | undefined, error: Error) => void) | undefined;
+    const failedJob = { id: "publish-job-1" };
+    const error = RegisteredError.of(COMMON_ERRORS.TRANSIENT_FAILURE);
+
+    onFailed?.(failedJob, error);
+
+    expect(workerLogger.error.mock.calls).toEqual([
+      [{ code: "TRANSIENT_FAILURE", err: error, jobId: "publish-job-1" }, "Publish job failed"],
     ]);
   });
 

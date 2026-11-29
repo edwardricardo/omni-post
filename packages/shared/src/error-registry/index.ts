@@ -34,6 +34,7 @@ export { ERROR_TABLES, findErrorDefinition, listErrorDefinitions } from "./table
 export type { RegisteredDefinition, RegisteredErrorCode } from "./tables.js";
 export {
   RegisteredError,
+  failureLogFields,
   isCodedError,
   resolveError,
   resolveOccurrence,

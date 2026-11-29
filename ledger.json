@@ -27,7 +27,7 @@
       "total": 1307
     },
     "blocks": {
-      "total": 16477,
+      "total": 16483,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16166
+        "BEHAVIOURAL": 16172
       }
     },
     "deleted": {
@@ -94304,123 +94304,151 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 17,
+      "blockCount": 21,
       "blocks": [
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::builds the error of a registered definition: its code, the registry's entry and its text",
-          "line": 120,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69e6fb3fbfa5cefe737088f5291e523366441600e708671d8dca13e511211161"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::keeps the cause it is given, and drops one that is not an error",
-          "line": 133,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "540ede83ae573ef378d0f98454e32c06802d7bcd9289e0bd7103cd53aaca0e1a"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::takes the text, status and category of the registry's entry, never of the object passed",
-          "line": 144,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03b935cfd5f2e8d4028f60ff3e5cad505a3e869ae5b57b72e43f1c9b0ec31fa5"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::answers INTERNAL_ERROR, and raises nothing, for a code the registry does not hold",
-          "line": 161,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f996a4bada173c563c0acf0f5ec72803421c156e69afc9564f4a51a97ad5b7b6"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::reads the parameters first when the definition declares some, and words its text with them",
-          "line": 178,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b955861c0cc83214550bed541b62adedeb0a8d07b01eae222cc09d35af042cc7"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::keeps only the declared parameters of their declared kind, so none brings a text of its own",
-          "line": 202,
+          "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61ced0e88a4d1f1a5c7ac7a8d7223b582500c8b738da073ae8e3ecfc30b8a4ac"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::is true for any object with a string code, whatever built it",
-          "line": 222,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5d0a303cd5c0e00191a9db0d0e6302c6b8f7d1ba0d837ef546ba6d679226c80"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::is false for a value with no string code",
-          "line": 233,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaec108a0e4a37354d186638cbd3283cc202be8886a33675ee308c0d48cfa651"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::answers a registered error with its definition, its parameters and the registry's text",
-          "line": 250,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48ef56ad5cd9b23b72e8acf1ba5c51f351f887537902a7bbfa4696f1c5856124"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::answers by the code, never by the text the value carries",
-          "line": 259,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1b4135847cdd3b53e3694e33e1bb1670b2288e80bb9c403d8555f28af08c61a"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::answers INTERNAL_ERROR, unregistered, for a value with no registered code",
-          "line": 275,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "71ec83ebfa8ecef49029bd8eb7b1eaa5f6b442899ec8d8559f824d4d08f8e926"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries no parameter for a definition that declares none",
-          "line": 289,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a2522cd38de0b40496fdcc01382a4a9444c82dfdcb430ba6a1a83e10e0cb6c3"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::keeps only the declared parameters, each of its declared kind",
-          "line": 293,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a890e30887d192bce48c0242743a57ed9056a03b19974aeb1c197c5e5f239b6"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::reads no parameter a value inherits or carries in another shape",
-          "line": 306,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b83b8619012c81e2e322e1f960f9397abcd15191d61b20420fc1f4f4cdeb8ed"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::resolves a spread copy of an error by its code, the registry fields being left behind",
-          "line": 323,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1101e7e3115765b045e4a05d1fb6535e8fbfe5a495acef5f803e41fd1a71357f"
         },
         {
+          "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries the code of a registered error and the error itself as err",
+          "line": 343,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d3d0ff5337e66a0e30339b569c9da8112a809dd85927500abf47e8a676a3de17"
+        },
+        {
+          "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries INTERNAL_ERROR for a value with no code, never its message as a code",
+          "line": 349,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bd087f653766e65ef884fc902a14ed9aec34fbc1ac2a7b5a94c39d83a656cead"
+        },
+        {
+          "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries INTERNAL_ERROR for a code the registry does not hold, the value kept as err",
+          "line": 358,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cee2ead757535af293c917120c7b353ebd2be122718dc32ae016c9e49634f98e"
+        },
+        {
+          "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries the parameters its code declares, and no other field the value holds",
+          "line": 367,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df56872cd0d972f2b2fc5b3141bc107bbf018a9e97e35683dbc7152287ba3066"
+        },
+        {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::writes a RegisteredError as one line with its type, message, stack and code, and no registry field",
-          "line": 340,
+          "line": 384,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "43ce1372559035e2924e62ec4087f182adfd06ecce3492d5b952f86343c42d87"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::writes a UseCaseError built by of as one line with its type, message, stack and code, and no registry field",
-          "line": 355,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6fb7313fa72ed61a61815ce05add4925dcdffafcf013e735cad711577643184a"
@@ -111710,74 +111738,81 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::returns a PublishWorkerHandle with target, repo, and metricsRegistry",
-          "line": 260,
+          "line": 261,
           "blockClass": "EXISTENCE-ONLY",
           "criteria": ["a"],
           "bodyHash": "caa9bf548db3edf1f3af464ca14f2341cbf96a2c53c50023f97bca335a91ae76"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::hands the repository adapter the decryptor built from the workers' key ring",
-          "line": 274,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e7f44668d807706a4d753926004f217c631b15699909554f57cbf23c183e2c7"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::handle.target.workers has exactly one BullMQ Worker",
-          "line": 299,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeba633897f3e27386c5d127be60a539088b6f90f176858d3c6049ac0bbc080e"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::handle.target.prisma is the injected PrismaClient",
-          "line": 313,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00cb194a43a54c90ebd71659bb8111541a2213f1d03985ab3d7760a416672fa3"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::does NOT register shutdown when registerShutdown is false",
-          "line": 329,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "229d9e5c2fe37b3176e065b12ed5628d7bf9426611c468736fdeab11554b3014"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::builds its task scheduler with the logger adapter, so a task error reaches the worker's log",
-          "line": 343,
+          "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a3e32d18d295cee8d71af3fb8c2296c43742ed63d53c03435f8732d928719bc"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::logs one line for two errors of the saga-notify connection and reports it ready again",
-          "line": 354,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7204b356d1e50670077047ee6e6fc468f2b21dc7ac850b8a951f56202234ce22"
         },
         {
+          "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::logs a failed job with the registered code of its error, the error as err and the job's id",
+          "line": 387,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c45fafb9d87c7ba766aa56c2ea2cc84b8995012403c72f1e41e8d8cc247d5a8a"
+        },
+        {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::worker.close() resolves BEFORE notifyRedis.quit() BEFORE prisma.$disconnect() (source-coupled)",
-          "line": 393,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ebb0675c3989cc8313ec6087c6b40a58f29a869b4f6faa91e20cde4ed4e69c6"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::target.connections contains the notifyRedis instance (REGRESSION B pin)",
-          "line": 447,
+          "line": 464,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df4c581bcc07ee8437188159e9f141b82bf9b755b5d7ede5e0478cd7d3525674"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::target.connections contains the dedicated workerConnection (null retries) and it reaches the consumer adapter",
-          "line": 480,
+          "line": 497,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d943011e39a1fefd97d6297335de835ac8ac9c494c047b31f2edb94c66f128"
@@ -125217,56 +125252,63 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/logger/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks every credential field the shared list adds when they are logged at the top level",
-          "line": 91,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8b3c9b93a28d2636b00e414f17c06a1a067e87527f12ac50360ebd4076c07e7"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks one entry of each nested form when the credentials sit below the top level",
-          "line": 101,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "912c5581622be51fce72304c15aa1e2b3dc27f384a2d3e1d61fc1fbf62cbf19e"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the fields the list held before decision 8 when they are logged",
-          "line": 119,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee900967de7357ceeca44e1484324b63f68e217fc7b3268426816fd2c3974dc2"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes a field that is not sensitive as given when it sits beside credentials",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ada78103cc355ff5745028e81bcd324cd825dd0bada96a6d70e491f50ce4b657"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the arguments of the command an error carries, under every key an error is logged",
-          "line": 160,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1346735651ee865a8eef9a1504c9102ad65f100115bcde82946d754cbe2e1c6"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the command arguments three levels down: a deeper error, an array of errors, an AggregateError",
-          "line": 176,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a8cce56a827db73415464c18d5041e108bdaa1948ec7b8f25f8794232d5fd94"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes no command argument when the throttled listener logs an error",
-          "line": 187,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9799acab5b7e9b914285357f6884b7c1198b086acd908665f24cb66145adac6e"
+        },
+        {
+          "id": "packages/observability/logger/tests/redaction.test.ts::writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "935cd570d2f52da1de4492fa115e4d2f67c00f3681be3cd1d397afb5d63b1ca9"
         }
       ],
       "verdict": "KEEP",

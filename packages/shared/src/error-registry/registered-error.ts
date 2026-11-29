@@ -1,10 +1,11 @@
 /**
  * @file registered-error.ts
- * @description The registry's error class and the readings every `of` and every front go through.
- *   An error is recognized by its code, compared by value, never by its class. Whatever object an
- *   `of` is given, the error it builds takes its text, status and category from the registry's own
- *   entry for the code, and `resolveError` gives every front that same entry's text; a code the
- *   registry does not hold answers `INTERNAL_ERROR`. Nothing here raises.
+ * @description The registry's error class and the readings every `of`, every front and every log
+ *   line go through. An error is recognized by its code, compared by value, never by its class.
+ *   Whatever object an `of` is given, the error it builds takes its text, status and category from
+ *   the registry's own entry for the code, `resolveError` gives every front that same entry's text,
+ *   and `failureLogFields` gives a log line that entry's code; a code the registry does not hold
+ *   answers `INTERNAL_ERROR`. Nothing here raises.
  * @layer domain
  */
 import {
@@ -17,7 +18,11 @@ import {
   type ParamsOf,
 } from "./definition.js";
 import { COMMON_ERRORS } from "./domains/common.js";
-import { findErrorDefinition, type RegisteredDefinition } from "./tables.js";
+import {
+  findErrorDefinition,
+  type RegisteredDefinition,
+  type RegisteredErrorCode,
+} from "./tables.js";
 
 /** Any failure recognized by its code: what every reader of an error relies on. */
 export interface CodedError {
@@ -48,6 +53,18 @@ export interface ResolvedError {
 /** What an `of` builds its error from: a resolved error and the cause it was given. */
 export interface RegisteredOccurrence extends ResolvedError {
   readonly cause: Error | undefined;
+}
+
+/**
+ * What a log line spreads for a failure. `err` is the key pino's error serializer reads. The
+ * parameters keep a field of their own, so no parameter's name can take the place of `code`, of
+ * `err` or of a field the call site adds after the spread.
+ */
+interface FailureLogFields {
+  readonly code: RegisteredErrorCode;
+  readonly err: unknown;
+  /** Absent when the code's definition declares no parameter. */
+  readonly params?: ErrorParams;
 }
 
 const INTERNAL_ERROR: RegisteredDefinition = COMMON_ERRORS.INTERNAL_ERROR;
@@ -131,6 +148,21 @@ export function resolveError(value: unknown): ResolvedError {
   if (definition === undefined) return UNREGISTERED;
   const params = declaredParams(definition, value.params);
   return { definition, params, registered: true, message: formatErrorMessage(definition, params) };
+}
+
+/**
+ * @description Gives a log line the registry's reading of a failure, the fields it spreads before
+ *   its own: the code of the registry's entry for the value's code, the value itself as `err`, and
+ *   the parameters that entry declares as the value carries them. The code is read only from the
+ *   value's `code`, as `resolveError` reads it, never from its message, so a text cannot become a
+ *   code; a value with no registered code is logged as `INTERNAL_ERROR` with the value kept whole in
+ *   `err`, its own code included.
+ * @param error - Any value, a raised one included.
+ * @returns The fields of the failure, `params` only when the code's definition declares some.
+ */
+export function failureLogFields(error: unknown): FailureLogFields {
+  const { definition, params } = resolveError(error);
+  return { code: definition.code, err: error, ...(params !== undefined && { params }) };
 }
 
 /**

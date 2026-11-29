@@ -43,6 +43,7 @@ import { WorkerMetrics } from "./metrics/workerMetrics.js";
 import { PublishHandler } from "./publishHandler.js";
 import type { PublishProvider } from "./publishHandler.js";
 import type { PrismaClient } from "@infra/prisma";
+import { failureLogFields } from "@shared/types";
 import { env } from "./config/env.js";
 
 const logger = createLogger("publish-worker");
@@ -203,7 +204,7 @@ export async function startPublishWorker(
   });
 
   worker.on("failed", (job, error) => {
-    logger.error({ jobId: job?.id, error: error.message }, "Publish job failed");
+    logger.error({ ...failureLogFields(error), jobId: job?.id }, "Publish job failed");
   });
 
   logger.info(
