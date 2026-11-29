@@ -27,7 +27,7 @@
       "total": 1306
     },
     "blocks": {
-      "total": 16461,
+      "total": 16463,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16150
+        "BEHAVIOURAL": 16152
       }
     },
     "deleted": {
@@ -111029,35 +111029,49 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::uses it directly, never consults the owner fallback, and records source=payload",
-          "line": 137,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f61f915ce78ed2ad4cdc20d0a50ea3d30c1b66c5cf98a888e881fe4a55ce03a"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::resolves the channel owner, WARNs, and records source=fallback",
-          "line": 158,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbe1223c92296d1e4c391036b33ddbe3499a9c3b82af52e6cc5512c3d541434"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::fails terminally with an ERR publish_log row and a channel_not_found error metric",
-          "line": 179,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95972a5772a97a7332cc958bbafd54aba2f3989982156188afd37464b1b4ec6c"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::does NOT report AUTH and records an infrastructure error metric",
-          "line": 204,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5127e625e0ef18f11f981639eb6a72d2750ac3cbbf416a3d8505ab043e10390"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
+          "line": 333,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0e95ad3d495aba9311254584670258da3f8c6058f6b74d35b81724214c2464f2"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects with AUTH after its tweets are recorded, with no ERR row and no publish error metric, calling no provider, when the lookup fails with $code",
+          "line": 401,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "564c2cca9b197dc14c6c8a9caedf1721393476584e3a3471094baf0c915a6bd7"
         }
       ],
       "verdict": "KEEP",
