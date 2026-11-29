@@ -29,7 +29,8 @@
  *     - key versions: a row written under version 1 decrypts once the workers
  *       rotate to version 2 and keep the old key as `PLATFORM_ENCRYPTION_KEY_V1`,
  *       and a row stamped with a version the workers' ring does not hold fails
- *       its job with AUTH before the provider is invoked.
+ *       its lookup and its resolution with `CREDENTIALS_UNREADABLE`, carrying
+ *       that version, and its job with AUTH before the provider is invoked.
  *
  *   It lives under `apps/api/tests/integration/` (node:test, real DB) rather
  *   than `apps/workers/tests/` because the worker vitest suite runs in CI
@@ -42,6 +43,7 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID, randomBytes } from "node:crypto";
 import { type PrismaClient } from "@infra/prisma";
+import type { RegisteredError, Result } from "@shared/types";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { createChannelRepository, createPrismaRepoAdapter } from "@adapters/db-prisma";
 import { EncryptionService } from "../../src/security/EncryptionService.js";
@@ -80,6 +82,11 @@ interface Seeded {
   projectId: string;
   channelId: string;
   token: string;
+}
+
+/** What a failed result carries, by its code and its parameters; `ok` when it did not fail. */
+function failureOf(result: Result<unknown, RegisteredError>): "ok" | Record<string, unknown> {
+  return result.ok ? "ok" : { code: result.error.code, params: result.error.params };
 }
 
 describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurrency: 1 }, () => {
@@ -230,14 +237,14 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       assert.deepStrictEqual(ownB.value, { accessToken: tenantB.token });
     });
 
-    it("returns AUTH and decrypts nothing when the tenant does not own the channel", async () => {
+    it("returns CREDENTIALS_NOT_FOUND and decrypts nothing when the tenant does not own the channel", async () => {
       const decryptionsBefore = decryptions;
 
       const foreign = await resolver.resolve(tenantA.channelId, tenantB.accountId);
 
       assert.strictEqual(foreign.ok, false, "a foreign tenant must not resolve credentials");
       if (!foreign.ok) {
-        assert.strictEqual(foreign.error, "AUTH");
+        assert.strictEqual(foreign.error.code, "CREDENTIALS_NOT_FOUND");
       }
       assert.strictEqual(
         decryptions,
@@ -358,8 +365,14 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
         /AUTH/
       );
 
-      assert.deepStrictEqual(lookup, { ok: false, error: "DATABASE_ERROR" });
-      assert.deepStrictEqual(resolved, { ok: false, error: "AUTH" });
+      assert.deepStrictEqual(failureOf(lookup), {
+        code: "CREDENTIALS_UNREADABLE",
+        params: { keyVersion: 7 },
+      });
+      assert.deepStrictEqual(failureOf(resolved), {
+        code: "CREDENTIALS_UNREADABLE",
+        params: { keyVersion: 7 },
+      });
       assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
     });
   });

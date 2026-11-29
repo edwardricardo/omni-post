@@ -2,9 +2,11 @@
  * @file channelRepository.decryptInput.unit.test.ts
  * @description Pins the channel repository's side of the `Channel.credentials` contract:
  *              the injected decryptor receives each row's own id with its four envelope
- *              columns (the writer binds that id as AAD), and a row that does not decrypt
- *              fails the lookup with `DATABASE_ERROR` after exactly one log entry naming the
- *              channel and the key version, never the envelope. Tier 0: no DB, no Redis.
+ *              columns (the writer binds that id as AAD); a row that does not decrypt fails
+ *              the lookup with `CREDENTIALS_UNREADABLE` and the row's key version, after
+ *              exactly one log entry naming the code, the channel and the key version, never
+ *              the envelope; and a query that raises fails it with `CREDENTIALS_LOOKUP_FAILED`
+ *              before any row is decrypted. Tier 0: no DB, no Redis.
  * @layer infrastructure
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -52,13 +54,20 @@ function makeChannelRow(overrides: Partial<ChannelRow> = {}): ChannelRow {
   };
 }
 
-/** A client whose transaction binds the GUC and returns `rows` from `channel.findMany`. */
-function makeClient(rows: ChannelRow[]): PrismaClient {
+/**
+ * A client whose transaction binds the GUC, and whose `channel.findMany` returns the rows given,
+ * or raises the error given.
+ */
+function makeClient(outcome: ChannelRow[] | Error): PrismaClient {
+  const findMany =
+    outcome instanceof Error
+      ? vi.fn().mockRejectedValue(outcome)
+      : vi.fn().mockResolvedValue(outcome);
   return {
     $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
       fn({
         $executeRaw: vi.fn().mockResolvedValue(1),
-        channel: { findMany: vi.fn().mockResolvedValue(rows) },
+        channel: { findMany },
       }),
   } as unknown as PrismaClient;
 }
@@ -107,7 +116,7 @@ describe("ChannelRepository — decrypt input and decrypt failure", () => {
     expect(loggerError).not.toHaveBeenCalled();
   });
 
-  it("returns DATABASE_ERROR and logs once by channel id and key version when a row does not decrypt", async () => {
+  it("returns CREDENTIALS_UNREADABLE with the row's key version and logs once by code, channel id and key version when a row does not decrypt", async () => {
     const row = makeChannelRow({ id: "ch-7", credentialsKeyVersion: 7 });
     const decrypt = vi.fn<ChannelCredentialsDecryptor>().mockImplementation(() => {
       throw new Error("Decryption failed: keyVersion 7 is not configured");
@@ -116,21 +125,55 @@ describe("ChannelRepository — decrypt input and decrypt failure", () => {
 
     const result = await repo.getChannelsByIds(["ch-7"], "acc-1");
 
-    expect(result).toEqual({ ok: false, error: "DATABASE_ERROR" });
+    assert.ok(!result.ok, "a row that does not decrypt fails the whole lookup");
+    expect({
+      code: result.error.code,
+      params: result.error.params,
+      cause: result.error.cause,
+    }).toEqual({ code: "CREDENTIALS_UNREADABLE", params: { keyVersion: 7 }, cause: undefined });
+    expect(JSON.parse(JSON.stringify(result.error))).toEqual({
+      name: "RegisteredError",
+      code: "CREDENTIALS_UNREADABLE",
+    });
     expect(loggerError).toHaveBeenCalledTimes(1);
     const [fields] = loggerError.mock.calls[0] ?? [];
     expect(fields).toEqual({
+      code: "CREDENTIALS_UNREADABLE",
       channelId: "ch-7",
       keyVersion: 7,
       reason: "Decryption failed: keyVersion 7 is not configured",
     });
-    const logged = JSON.stringify(loggerError.mock.calls);
+    const told = [
+      JSON.stringify(loggerError.mock.calls),
+      result.error.message,
+      JSON.stringify(result.error.params),
+      JSON.stringify(result.error),
+    ].join("\n");
     for (const envelopeValue of [
       row.credentialsCiphertext,
       row.credentialsIv,
       row.credentialsAuthTag,
     ]) {
-      expect(logged).not.toContain(envelopeValue);
+      expect(told).not.toContain(envelopeValue);
     }
+  });
+
+  it("returns CREDENTIALS_LOOKUP_FAILED with the database's error as its cause and decrypts nothing when the query raises", async () => {
+    const raised = new Error("Connection terminated unexpectedly");
+    const decrypt = vi.fn<ChannelCredentialsDecryptor>();
+    const repo = createChannelRepository({ decryptCredentials: decrypt }, makeClient(raised));
+
+    const result = await repo.getChannelsByIds(["ch-1"], "acc-1");
+
+    assert.ok(!result.ok, "a query that raises fails the lookup");
+    expect({ code: result.error.code, params: result.error.params }).toEqual({
+      code: "CREDENTIALS_LOOKUP_FAILED",
+      params: undefined,
+    });
+    expect(result.error.cause).toBe(raised);
+    expect(decrypt).not.toHaveBeenCalled();
+    expect(loggerError.mock.calls).toEqual([
+      [{ err: raised, code: "CREDENTIALS_LOOKUP_FAILED" }, "getChannelsByIds error"],
+    ]);
   });
 });

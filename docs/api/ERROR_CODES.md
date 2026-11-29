@@ -6,13 +6,14 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 
 ## Summary
 
-| Domain     | Codes |
-| ---------- | ----- |
-| `auth`     | 33    |
-| `common`   | 10    |
-| `http`     | 23    |
-| `platform` | 2     |
-| **Total**  | 68    |
+| Domain        | Codes |
+| ------------- | ----- |
+| `auth`        | 33    |
+| `common`      | 10    |
+| `credentials` | 4     |
+| `http`        | 23    |
+| `platform`    | 2     |
+| **Total**     | 72    |
 
 ## Domain `auth`
 
@@ -67,6 +68,15 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `UNAUTHORIZED`        | authentication   | 401    | Authentication is required                                    | none       | admin, client |
 | `VALIDATION_FAILED`   | validation       | 400    | The request is not valid                                      | none       | admin, client |
 
+## Domain `credentials`
+
+| Code                               | Category      | Status | Message                                                                                                                                                                                                                | Parameters            | Portals   |
+| ---------------------------------- | ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | --------- |
+| `CREDENTIALS_LOOKUP_FAILED`        | unavailable   | 503    | The lookup of stored credentials failed before any credential was read: the credentials are not known to be at fault, and a retry may pass                                                                             | none                  | logs only |
+| `CREDENTIALS_LOOKUP_SCOPE_MISSING` | internal      | 500    | A lookup of stored credentials named no tenant and was refused before any row was read                                                                                                                                 | none                  | logs only |
+| `CREDENTIALS_NOT_FOUND`            | not\_found    | 404    | No credentials are stored for that channel in the caller's tenant                                                                                                                                                      | none                  | logs only |
+| `CREDENTIALS_UNREADABLE`           | configuration | 500    | Stored credentials could not be decrypted with the keys this process holds: the key of version {keyVersion} is missing or is not the key that wrote them, or the stored value or the record it is bound to was changed | `keyVersion` (number) | logs only |
+
 ## Domain `http`
 
 | Code                                              | Category         | Status | Message                                                                                                                                                                | Parameters | Portals   |
@@ -109,7 +119,7 @@ The sites `errors/no-inline-error` counted when it was turned on, per context: h
 | Context                        | At the birth | Now  |
 | ------------------------------ | ------------ | ---- |
 | `adapters/cache-redis`         | 17           | 17   |
-| `adapters/db-prisma`           | 59           | 59   |
+| `adapters/db-prisma`           | 59           | 55   |
 | `adapters/dead-letter-queue`   | 3            | 3    |
 | `adapters/fallback-strategies` | 10           | 10   |
 | `adapters/queue-bullmq`        | 12           | 12   |
@@ -236,11 +246,12 @@ The sites `errors/no-inline-error` counted when it was turned on, per context: h
 | `providers/tiktok`             | 46           | 46   |
 | `providers/x`                  | 21           | 21   |
 | `providers/youtube`            | 78           | 78   |
-| `workers`                      | 3            | 3    |
-| **Total**                      | 3492         | 3492 |
+| `workers`                      | 3            | 0    |
+| **Total**                      | 3492         | 3485 |
 
 ### Rows
 
-| Row                                    | Fixed                                         | Moved |
-| -------------------------------------- | --------------------------------------------- | ----- |
-| `2026-11-20-no-inline-error-born.json` | birth of `errors/no-inline-error`: 3492 sites | none  |
+| Row                                         | Fixed                                         | Moved |
+| ------------------------------------------- | --------------------------------------------- | ----- |
+| `2026-11-20-no-inline-error-born.json`      | birth of `errors/no-inline-error`: 3492 sites | none  |
+| `2026-11-29-def-29-credential-results.json` | 4 in `adapters/db-prisma`, 3 in `workers`     | none  |

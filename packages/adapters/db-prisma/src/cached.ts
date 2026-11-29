@@ -22,6 +22,7 @@ import type {
 } from "@ports/core";
 import type {
   Result,
+  RegisteredError,
   CanonicalPost,
   Media,
   Account,
@@ -457,7 +458,7 @@ export function createCachedRepositoryAdapter(
     async getChannelsByIds(
       ids: string[],
       accountId: string
-    ): Promise<Result<Channel[], "DATABASE_ERROR">> {
+    ): Promise<Result<Channel[], RegisteredError>> {
       // Key by (accountId, ids) so tenant A's cached entry can never satisfy
       // tenant B's tenant-scoped miss (cross-tenant cache poisoning). A copy
       // is sorted so the original `ids` order is not mutated.

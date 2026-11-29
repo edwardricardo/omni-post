@@ -7,6 +7,7 @@
 import type pino from "pino";
 import type {
   CanonicalPost,
+  RegisteredError,
   Result,
   RenderedContent,
   RenderedPost,
@@ -102,12 +103,13 @@ export interface PublishProvider {
 }
 
 /**
- * Resolves a channel's plaintext credentials. Implemented by the application
- * layer's `CredentialResolver`; injected so the handler can be exercised with
- * a fake in tests.
+ * Resolves a channel's plaintext credentials. Implemented by the workers'
+ * `CredentialResolver`; injected so the handler can be exercised with a fake in
+ * tests. A failure is a registered error of the `credentials` domain,
+ * recognised by its code.
  */
 export interface CredentialsLookup {
-  resolve(channelId: string, accountId: string): Promise<Result<unknown, "AUTH">>;
+  resolve(channelId: string, accountId: string): Promise<Result<unknown, RegisteredError>>;
 }
 
 /**

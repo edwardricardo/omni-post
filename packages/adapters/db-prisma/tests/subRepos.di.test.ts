@@ -390,6 +390,19 @@ describe("sub-repo DI contract — injected client threading", () => {
       expect(spies.channelFindUnique).not.toHaveBeenCalled();
       expect(spies.runTransaction).not.toHaveBeenCalled();
     });
+
+    it("getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      spies.channelFindUnique.mockRejectedValueOnce(
+        new Error("Connection terminated unexpectedly")
+      );
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelOwnerAccountId("ch-1");
+
+      assert.deepStrictEqual(result, { ok: false, error: "DATABASE_ERROR" });
+      expect(spies.channelFindUnique).toHaveBeenCalledTimes(1);
+    });
   });
 
   describe("PublishLogRepository", () => {
