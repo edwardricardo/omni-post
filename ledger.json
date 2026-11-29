@@ -111061,17 +111061,17 @@
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 333,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e95ad3d495aba9311254584670258da3f8c6058f6b74d35b81724214c2464f2"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects with AUTH after its tweets are recorded, with no ERR row and no publish error metric, calling no provider, when the lookup fails with $code",
-          "line": 401,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "564c2cca9b197dc14c6c8a9caedf1721393476584e3a3471094baf0c915a6bd7"
+          "bodyHash": "a5d32e1af260da6581a5d0332af216fa5d08b3d1b508b5058240b30560137513"
         }
       ],
       "verdict": "KEEP",

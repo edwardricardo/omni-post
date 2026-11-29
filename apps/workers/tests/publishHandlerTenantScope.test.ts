@@ -325,6 +325,12 @@ describe("PublishHandler — publish job tenant scope", () => {
   });
 });
 
+// The handler does not read the code a failed lookup carries: every failure, the one a retry may
+// pass included, ends the job as AUTH. The two paths differ in what they leave behind: the
+// single-post path writes a failure row and counts the failure before it rejects, and the thread
+// path rejects after its tweets are recorded, with no failure row and no publish error metric.
+// These cases hold what each path does for each code as it is, so that a change to any of them is
+// a deliberate one.
 describe("PublishHandler — a failed credential lookup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -401,10 +407,8 @@ describe("PublishHandler — a failed credential lookup", () => {
   it.each(LOOKUP_FAILURES)(
     "on the thread path rejects with AUTH after its tweets are recorded, with no ERR row and no publish error metric, calling no provider, when the lookup fails with $code",
     async ({ failure }) => {
-      const arranged = arrangeFailedLookup(failure, {
-        type: "thread",
-        content: createTestThreadPlan(),
-      });
+      const plan = createTestThreadPlan();
+      const arranged = arrangeFailedLookup(failure, { type: "thread", content: plan });
 
       await expect(
         arranged.handler.handleJob({
@@ -429,7 +433,7 @@ describe("PublishHandler — a failed credential lookup", () => {
       expect(arranged.repo.createThread.mock.calls).toEqual([
         [{ postId: POST_ID, strategy: "AUTO" }],
       ]);
-      expect(arranged.repo.createTweet).toHaveBeenCalledTimes(2);
+      expect(arranged.repo.createTweet).toHaveBeenCalledTimes(plan.tweets.length);
       expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
       expect(await readFailureCounters(arranged.workerMetrics)).toEqual({
         worker_publish_errors_total: [],
