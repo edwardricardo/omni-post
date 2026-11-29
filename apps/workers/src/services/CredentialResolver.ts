@@ -19,6 +19,7 @@ import {
   type CodedError,
   type Result,
 } from "@shared/types";
+import { causeOfStoreFailure } from "@core/domain/errors/RepositoryFailureError.js";
 
 /**
  * What a failed lookup means to a worker that acts on it. Only credentials that are not found
@@ -53,19 +54,6 @@ export function classifyCredentialFailure(failure: CodedError): CredentialFailur
     default:
       return CREDENTIAL_FAILURE_KINDS.lookupFailed;
   }
-}
-
-/**
- * The cause a failed lookup keeps for what the repository raised: the raised error itself, or, for
- * a value that is not an `Error`, an error that names the value's type. The value's content is
- * never quoted, because it may be anything the repository's dependencies held and the workers log
- * this cause with the failure.
- */
-function causeOfRaise(raised: unknown): Error {
-  if (raised instanceof Error) {
-    return raised;
-  }
-  return new Error(`The channel repository raised a value of type ${typeof raised}, not an Error`);
 }
 
 /**
@@ -120,9 +108,11 @@ export class CredentialResolver {
       }
       return ok(channel.credentials);
     } catch (error: unknown) {
+      // A raised value that is not an `Error` may be any data the repository held, and the
+      // workers log this cause with the failure, so the domain's helper keeps only its type.
       return err(
         RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED, {
-          cause: causeOfRaise(error),
+          cause: causeOfStoreFailure(error),
         })
       );
     }

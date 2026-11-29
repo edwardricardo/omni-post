@@ -79,6 +79,8 @@ vi.mock("ioredis", async (importOriginal) => ({
 const CHANNEL_ID = "ch-mention";
 const ACCOUNT_ID = "acct-mention";
 const PROVIDER_NAME = "x";
+/** The id the queue gave the job, which names it in the worker's log line. */
+const JOB_ID = "mention-fetch-x-1890";
 
 /** The calls the resolver's repository double received, by ids and tenant. */
 interface RepositoryCall {
@@ -144,7 +146,7 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
   });
 
   it.each(FAILURES_THAT_MARK_NOTHING.map((row) => ({ ...row, code: row.failure.code })))(
-    "rejects with the registered error, marks nothing and counts it as $reason when the lookup fails with $code",
+    "rejects with the registered error, marks nothing, counts it as $reason and logs it with the queue's job id when the lookup fails with $code",
     async ({ failure, reason, operation }) => {
       const arranged = arrangeLookup(err(failure));
 
@@ -155,6 +157,7 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
             accountId: ACCOUNT_ID,
             providerName: PROVIDER_NAME,
             operation,
+            jobId: JOB_ID,
           },
           arranged.deps
         )
@@ -167,7 +170,13 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
       expect(await readCredentialsFailed()).toStrictEqual([{ labels: { reason }, value: 1 }]);
       expect(workerLogger.error.mock.calls).toEqual([
         [
-          { err: failure, channelId: CHANNEL_ID, provider: PROVIDER_NAME, operation },
+          {
+            err: failure,
+            channelId: CHANNEL_ID,
+            provider: PROVIDER_NAME,
+            operation,
+            jobId: JOB_ID,
+          },
           "Mention job credential lookup failed",
         ],
       ]);
@@ -189,6 +198,7 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
             accountId: ACCOUNT_ID,
             providerName: PROVIDER_NAME,
             operation,
+            jobId: JOB_ID,
           },
           arranged.deps
         )

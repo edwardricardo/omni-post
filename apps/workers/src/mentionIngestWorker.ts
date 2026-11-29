@@ -72,12 +72,14 @@ interface MentionJobDeps {
   ingestMention: IngestMentionUseCase;
 }
 
-/** The job a credential lookup is made for, and the kind of job it is. */
+/** The job a credential lookup is made for, the kind of job it is and the id the queue gave it. */
 interface MentionCredentialRequest {
   channelId: string;
   accountId: string;
   providerName: string;
   operation: MentionJob["kind"];
+  /** Names the job in the log line; the payload carries no identifier of its own. */
+  jobId: string | undefined;
 }
 
 const providerAdapters: Record<string, ProviderAdapter> = {
@@ -246,7 +248,7 @@ export function matchTrackedTermId(body: string, terms: TrackedTermPayload[]): s
  *              reason, logged once with the registered error, and rethrown so the queue retries
  *              the job. A code this step does not know takes the failed-lookup branch, which marks
  *              nothing.
- * @param request - The job's channel, tenant and provider, and the kind of job asking.
+ * @param request - The job's channel, tenant and provider, the kind of job asking and its id.
  * @param deps - The resolver built once at start and the auth-failure recorder.
  * @returns The channel's plaintext credentials, for the provider call that follows.
  */
@@ -254,7 +256,7 @@ export async function resolveMentionCredentials(
   request: MentionCredentialRequest,
   deps: Pick<MentionJobDeps, "credentialResolver" | "authFailureRecorder">
 ): Promise<unknown> {
-  const { channelId, accountId, providerName, operation } = request;
+  const { channelId, accountId, providerName, operation, jobId } = request;
   const credentialResult = await deps.credentialResolver.resolve(channelId, accountId);
   if (credentialResult.ok) {
     return credentialResult.value;
@@ -277,13 +279,17 @@ export async function resolveMentionCredentials(
         : MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
   });
   logger.error(
-    { err: failure, channelId, provider: providerName, operation },
+    { err: failure, channelId, provider: providerName, operation, jobId },
     "Mention job credential lookup failed"
   );
   throw failure;
 }
 
-async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<void> {
+async function processSearchJob(
+  job: SearchJob,
+  jobId: string | undefined,
+  deps: MentionJobDeps
+): Promise<void> {
   const { channelId, accountId, projectId, terms } = job;
   if (terms.length === 0) {
     return;
@@ -300,7 +306,7 @@ async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<v
   }
 
   const channelCredentials = await resolveMentionCredentials(
-    { channelId, accountId, providerName, operation: job.kind },
+    { channelId, accountId, providerName, operation: job.kind, jobId },
     deps
   );
 
@@ -361,7 +367,11 @@ async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<v
   );
 }
 
-async function processFetchJob(job: FetchJob, deps: MentionJobDeps): Promise<void> {
+async function processFetchJob(
+  job: FetchJob,
+  jobId: string | undefined,
+  deps: MentionJobDeps
+): Promise<void> {
   const { channelId, accountId, projectId, providerMentionId } = job;
 
   const resolved = await resolveChannelAdapter(channelId, accountId, deps);
@@ -375,7 +385,7 @@ async function processFetchJob(job: FetchJob, deps: MentionJobDeps): Promise<voi
   }
 
   const channelCredentials = await resolveMentionCredentials(
-    { channelId, accountId, providerName, operation: job.kind },
+    { channelId, accountId, providerName, operation: job.kind, jobId },
     deps
   );
 
@@ -413,12 +423,16 @@ async function processFetchJob(job: FetchJob, deps: MentionJobDeps): Promise<voi
   logger.info({ channelId, provider: providerName, outcome }, "Mention fetch completed");
 }
 
-async function processJob(jobData: MentionJob, deps: MentionJobDeps): Promise<void> {
+async function processJob(
+  jobData: MentionJob,
+  jobId: string | undefined,
+  deps: MentionJobDeps
+): Promise<void> {
   if (jobData.kind === "search") {
-    await processSearchJob(jobData, deps);
+    await processSearchJob(jobData, jobId, deps);
     return;
   }
-  await processFetchJob(jobData, deps);
+  await processFetchJob(jobData, jobId, deps);
 }
 
 export interface StartMentionIngestWorkerOptions {
@@ -477,7 +491,7 @@ export async function startMentionIngestWorker(
   const worker = new Worker(
     QUEUE_NAMES.MENTION_INGEST,
     async (job) => {
-      await processJob(job.data as MentionJob, deps);
+      await processJob(job.data as MentionJob, job.id, deps);
     },
     {
       connection,

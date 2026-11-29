@@ -27,7 +27,7 @@
       "total": 1307
     },
     "blocks": {
-      "total": 16471,
+      "total": 16475,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16160
+        "BEHAVIOURAL": 16164
       }
     },
     "deleted": {
@@ -7766,7 +7766,7 @@
           "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "30b6fa6f651550fe9902b7f897d3cd557cec09dbf8f2ed1e63321d36b5049d22"
+          "bodyHash": "eae1099244fecb9bfb1e51f9ed999b9fe225c083ecf80fdf187baa4d8fc30c37"
         }
       ],
       "verdict": "KEEP",
@@ -110659,7 +110659,7 @@
           "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ee541a392f93818dbfc7c16593ecab137245b9d3143a21c6b37632b351c51414"
+          "bodyHash": "7f6f72e6c6b23153eab9f1c685b4ad088922bec5bfeec1453bc31e2d49714ecb"
         }
       ],
       "verdict": "KEEP",
@@ -111043,70 +111043,91 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::uses it directly, never consults the owner fallback, and records source=payload",
-          "line": 378,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f61f915ce78ed2ad4cdc20d0a50ea3d30c1b66c5cf98a888e881fe4a55ce03a"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::resolves the channel owner, WARNs, and records source=fallback",
-          "line": 399,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbe1223c92296d1e4c391036b33ddbe3499a9c3b82af52e6cc5512c3d541434"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::fails terminally with an ERR publish_log row and a channel_not_found error metric",
-          "line": 420,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95972a5772a97a7332cc958bbafd54aba2f3989982156188afd37464b1b4ec6c"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::does NOT report AUTH and records an infrastructure error metric",
-          "line": 445,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5127e625e0ef18f11f981639eb6a72d2750ac3cbbf416a3d8505ab043e10390"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable",
-          "line": 479,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "236bbf898cea529e0c6a1c426d7e6960e6e910835af43238cfb6eace9c8ca2cf"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
-          "line": 515,
+          "line": 542,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "015fe6df4ba52e99ddb3a9d96d15c5793e599ae3ea635d87a6dc02e03ae3b207"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 556,
+          "line": 583,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "381a01750fc88b292b502e7dc88b4ef815dabf7ac1848e6f82fa6a9f420840a8"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
-          "line": 629,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9191d4796d86b64f972e1008417e03f7ed489531a1b112999916d21b5a95aa5b"
         },
         {
-          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread and publish timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
-          "line": 666,
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
+          "line": 693,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a411279bfebbe5855d79a248c279b628b497dfb7bb5d57788ddcdc982aed9bf1"
+          "bodyHash": "cd9fb595adf1d3c26c1c40c7c3219a7248ffe897f423cae722b6c85927cafc14"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
+          "line": 724,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "00c86f71dcb4d886b6eb06eea044608b88c844563c5f563243b24606002dcb5d"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
+          "line": 756,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4875590c20c67e83f56e6c7964c185ee5a17059dfe49c0f40395b7be2a1d5f0f"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
+          "line": 782,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "15e1ca10f8a64af2b34b541b301f9966952163eecae11920d4c9a69a40ff3a7b"
         }
       ],
       "verdict": "KEEP",
@@ -111612,22 +111633,22 @@
       "blockCount": 3,
       "blocks": [
         {
-          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::rejects with the registered error, marks nothing and counts it as $reason when the lookup fails with $code",
-          "line": 146,
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::rejects with the registered error, marks nothing, counts it as $reason and logs it with the queue's job id when the lookup fails with $code",
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2327955694da8d9fdc13994dba037dd3888bf50cff395576707d31a3f073426a"
+          "bodyHash": "39a115c9d562418f7c9016c1cf710dcbcd1bbf5119a3aee6a38016d5507c2beb"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::records the auth failure once with the job's tenant and rejects with the recorder helper's error when a $operation job finds no credentials",
-          "line": 177,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "259587d1484c7560edd8adb5a3aa7a8125b10ad7cdb2ce7d7741fe621ea98972"
+          "bodyHash": "39232b6797af9895c45807f1c4be4d870fb49de5d679c6b2c5a89b0c8d4a04d6"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::refuses to start, naming the variable and never its value, before it opens a connection or a queue worker",
-          "line": 216,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8ec88ca50e8d8ffcd13ccf66d22006248d79851a0316ae6e291efdc98a89b0f"
@@ -113794,39 +113815,46 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::hands the decryptor each row's own id with its four envelope columns",
-          "line": 142,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f45d66a58c905b6ed136da26f9220ff2d697a5e80d85d88d18532d93687925f"
         },
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_UNREADABLE with the row's key version and logs once by code, channel id and key version when a row does not decrypt",
-          "line": 181,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f559d72fc770d59bb15505beae5ed62879b5ade910485440601732a653605d18"
         },
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_LOOKUP_FAILED with the database's error as its cause and decrypts nothing when the query raises",
-          "line": 223,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e00b59c5df96befd0b59eb58961e510012f0eb11c878a44ccb0d72270ccc65e"
         },
         {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::names only the type of a raised value that is not an Error, in the failure's cause and in the log line, never its content",
+          "line": 253,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4e9dd9d1f730bd387bfdbf5a6104761b4fbbcd1c7da4df5926ade4364b8062e0"
+        },
+        {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::answers a channel of another tenant exactly as a channel that does not exist, decrypting and logging nothing",
-          "line": 242,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ba844443a49f85b6ee971c538b19b01969b9547bca0bd6e3377bc225b38f36e"
         },
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::lets out no part of the envelope, its plaintext or its key, whichever way the kernel's cipher refuses it",
-          "line": 273,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4739d1837f7f88295d9eff0ce8fc21418defe1e9d9282d568077e9ffbb6e66d9"

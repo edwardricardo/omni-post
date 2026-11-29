@@ -452,6 +452,7 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
             accountId: tenantA.accountId,
             providerName: "x",
             operation: "search",
+            jobId: `${TAG}-mention-search`,
           },
           { credentialResolver: resolver, authFailureRecorder: recorder }
         ),

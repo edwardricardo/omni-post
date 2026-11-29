@@ -199,7 +199,7 @@ function failedLookupTrail(code: string): ExpectedTrail {
 }
 
 /** Each kind of failed lookup, with the trail it leaves and the error its job rejects with. */
-const THREAD_CASES = [
+const EVERY_LOOKUP_FAILURE = [
   { code: UNREADABLE.code, failure: UNREADABLE, trail: UNREADABLE_TRAIL, rejection: UNREADABLE },
   ...FAILED_LOOKUPS.map(({ code, failure }) => ({
     code,
@@ -287,6 +287,22 @@ async function readObservationCounts(
     .map(({ labels, value }) => ({ labels, value }));
 }
 
+/**
+ * What the timers of a publish attempt left behind: the in-progress thread gauge, and how many
+ * times each duration histogram was observed, by label set.
+ */
+async function readTimers(workerMetrics: WorkerMetrics) {
+  return {
+    threadsInProgress: await readCounter(workerMetrics, "worker_threads_in_progress"),
+    publishDuration: await readObservationCounts(workerMetrics, "worker_publish_duration_seconds"),
+    threadDuration: await readObservationCounts(workerMetrics, "worker_thread_duration_seconds"),
+    providerRequestDuration: await readObservationCounts(
+      workerMetrics,
+      "worker_provider_request_duration_seconds"
+    ),
+  };
+}
+
 /** The counters a failed publish job can move. */
 const FAILURE_COUNTERS = [
   "worker_publish_errors_total",
@@ -310,13 +326,24 @@ async function readFailureCounters(
 /**
  * A handler, built from the suites' `createTestDeps`, whose credential lookup answers `failure`
  * for a post the provider renders as `rendered`, with every write and every provider call it
- * could make recorded.
+ * could make recorded. When `failureRowWrite` is given, the write of the ERR row raises it, as
+ * the database does when it is down.
  */
-function arrangeFailedLookup(failure: RegisteredError, rendered: RenderedContent) {
+function arrangeFailedLookup(
+  failure: RegisteredError,
+  rendered: RenderedContent,
+  failureRowWrite?: Error
+) {
   const { logger } = createRecordingLogger();
   const recording = createRecordingRepo({ ok: true, value: OWNER_ACCOUNT_ID });
   const repo = {
     ...recording.repo,
+    logPublish: async (input: Parameters<PublishRepo["logPublish"]>[0]) => {
+      if (failureRowWrite !== undefined && input.status === "ERR") {
+        throw failureRowWrite;
+      }
+      return recording.repo.logPublish(input);
+    },
     createThread: vi.fn(recording.repo.createThread),
     createTweet: vi.fn(recording.repo.createTweet),
     updateTweet: vi.fn(recording.repo.updateTweet),
@@ -626,7 +653,7 @@ describe("PublishHandler — a failed credential lookup", () => {
     }
   );
 
-  it.each(THREAD_CASES)(
+  it.each(EVERY_LOOKUP_FAILURE)(
     "on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
     async ({ failure, trail, rejection }) => {
       const plan = createTestThreadPlan();
@@ -663,8 +690,8 @@ describe("PublishHandler — a failed credential lookup", () => {
     }
   );
 
-  it.each(THREAD_CASES)(
-    "on the thread path ends the thread and publish timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
+  it.each(EVERY_LOOKUP_FAILURE)(
+    "on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
     async ({ failure }) => {
       const arranged = arrangeFailedLookup(failure, {
         type: "thread",
@@ -683,15 +710,99 @@ describe("PublishHandler — a failed credential lookup", () => {
       ).rejects.toThrow();
 
       expect(inProgressBefore).toEqual([]);
-      expect(await readCounter(arranged.workerMetrics, "worker_threads_in_progress")).toEqual([
-        { labels: { provider: "x" }, value: 0 },
-      ]);
-      expect(
-        await readObservationCounts(arranged.workerMetrics, "worker_publish_duration_seconds")
-      ).toEqual([{ labels: { provider: "x", content_type: "thread" }, value: 1 }]);
-      expect(
-        await readObservationCounts(arranged.workerMetrics, "worker_thread_duration_seconds")
-      ).toEqual([{ labels: {}, value: 1 }]);
+      expect(await readTimers(arranged.workerMetrics)).toEqual({
+        threadsInProgress: [{ labels: { provider: "x" }, value: 0 }],
+        publishDuration: [{ labels: { provider: "x", content_type: "thread" }, value: 1 }],
+        threadDuration: [{ labels: {}, value: 1 }],
+        providerRequestDuration: [
+          { labels: { provider: "x", operation: "publish_thread", status: "error" }, value: 1 },
+        ],
+      });
     }
   );
+
+  it("on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written", async () => {
+    const rowWriteFailure = new Error("Connection terminated unexpectedly");
+    const arranged = arrangeFailedLookup(
+      RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
+      { type: "thread", content: createTestThreadPlan() },
+      rowWriteFailure
+    );
+    const inProgressBefore = await readCounter(
+      arranged.workerMetrics,
+      "worker_threads_in_progress"
+    );
+
+    await expect(
+      arranged.handler.handleJob({
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+        dedupeKey: "dk-lookup-thread-row-write",
+      })
+    ).rejects.toBe(rowWriteFailure);
+
+    expect(inProgressBefore).toEqual([]);
+    expect(await readTimers(arranged.workerMetrics)).toEqual({
+      threadsInProgress: [{ labels: { provider: "x" }, value: 0 }],
+      publishDuration: [{ labels: { provider: "x", content_type: "thread" }, value: 1 }],
+      threadDuration: [{ labels: {}, value: 1 }],
+      providerRequestDuration: [
+        { labels: { provider: "x", operation: "publish_thread", status: "error" }, value: 1 },
+      ],
+    });
+    expect(arranged.publishThread).not.toHaveBeenCalled();
+    expect(arranged.publish).not.toHaveBeenCalled();
+  });
+
+  it.each(EVERY_LOOKUP_FAILURE)(
+    "on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
+    async ({ failure }) => {
+      const arranged = arrangeFailedLookup(failure, {
+        type: "single",
+        content: createTestRenderedPost(),
+      });
+
+      await expect(
+        arranged.handler.handleJob({
+          payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+          dedupeKey: "dk-lookup-single-timers",
+        })
+      ).rejects.toThrow();
+
+      expect(await readTimers(arranged.workerMetrics)).toEqual({
+        threadsInProgress: [],
+        publishDuration: [{ labels: { provider: "x", content_type: "single" }, value: 1 }],
+        threadDuration: [],
+        providerRequestDuration: [
+          { labels: { provider: "x", operation: "publish", status: "error" }, value: 1 },
+        ],
+      });
+    }
+  );
+
+  it("on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written", async () => {
+    const rowWriteFailure = new Error("Connection terminated unexpectedly");
+    const arranged = arrangeFailedLookup(
+      RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
+      { type: "single", content: createTestRenderedPost() },
+      rowWriteFailure
+    );
+
+    await expect(
+      arranged.handler.handleJob({
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+        dedupeKey: "dk-lookup-single-row-write",
+      })
+    ).rejects.toBe(rowWriteFailure);
+
+    expect(await readTimers(arranged.workerMetrics)).toEqual({
+      threadsInProgress: [],
+      publishDuration: [{ labels: { provider: "x", content_type: "single" }, value: 1 }],
+      threadDuration: [],
+      providerRequestDuration: [
+        { labels: { provider: "x", operation: "publish", status: "error" }, value: 1 },
+      ],
+    });
+    expect(arranged.publish).not.toHaveBeenCalled();
+    expect(arranged.publishThread).not.toHaveBeenCalled();
+  });
 });

@@ -178,7 +178,7 @@ describe("CredentialResolver — tenant-scoped resolve", () => {
         params: undefined,
       });
       expect(result.error.cause).toStrictEqual(
-        new Error("The channel repository raised a value of type string, not an Error")
+        new Error("The store raised a value that is not an Error, of type string")
       );
     });
   });
