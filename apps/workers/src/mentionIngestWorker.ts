@@ -22,9 +22,15 @@ import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 import { registerGracefulShutdown, type ShutdownTarget } from "./lib/gracefulShutdown.js";
 import {
   mentionChannelUnresolved,
+  mentionCredentialsFailed,
   MENTION_CHANNEL_UNRESOLVED_REASONS,
+  MENTION_CREDENTIALS_FAILED_REASONS,
 } from "./metrics/mentionIngestMetrics.js";
 import { handleProviderAuthError } from "./lib/handleProviderAuthError.js";
+import {
+  CREDENTIAL_FAILURE_KINDS,
+  classifyCredentialFailure,
+} from "./services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "./services/ChannelAuthFailureRecorder.js";
 import { CredentialResolver } from "./services/CredentialResolver.js";
 import { createXAdapter } from "@providers/x";
@@ -58,29 +64,20 @@ const logger = createLogger("mention-ingest-worker");
 const MAX_SEARCH_PAGES = 5;
 const SEARCH_PAGE_SIZE = 100;
 
-// Built lazily on first use (and eagerly at worker startup) rather than at
-// module import, so importing this module to unit-test its pure helpers decodes
-// no key and builds no repository. A malformed key still stops the worker at
-// startup, through startMentionIngestWorker's getCredentialResolver call: the
-// key ring decodes every configured key when it is built.
-let cachedCredentialResolver: CredentialResolver | undefined;
-function getCredentialResolver(prisma: PrismaClient): CredentialResolver {
-  if (cachedCredentialResolver) {
-    return cachedCredentialResolver;
-  }
-  const repo = createPrismaRepoAdapter({
-    prisma,
-    decryptChannelCredentials: createChannelCredentialsDecryptor(buildWorkerEncryptionKeyRing(env)),
-  });
-  cachedCredentialResolver = new CredentialResolver(repo);
-  return cachedCredentialResolver;
-}
-
 /** Per-job injected dependencies (from the workers composition root). */
 interface MentionJobDeps {
   prisma: PrismaClient;
+  credentialResolver: CredentialResolver;
   authFailureRecorder: ChannelAuthFailureRecorder;
   ingestMention: IngestMentionUseCase;
+}
+
+/** The job a credential lookup is made for, and the kind of job it is. */
+interface MentionCredentialRequest {
+  channelId: string;
+  accountId: string;
+  providerName: string;
+  operation: MentionJob["kind"];
 }
 
 const providerAdapters: Record<string, ProviderAdapter> = {
@@ -132,14 +129,14 @@ type MentionJob = SearchJob | FetchJob;
  *              logged with the tenant that was searched.
  * @param channelId - Channel the job refers to.
  * @param accountId - Tenant scope of the job; the lookup is confined to it.
- * @param deps - Per-job injected dependencies (Prisma client and collaborators).
+ * @param deps - The per-job dependencies; the lookup reads only the Prisma client.
  * @returns The provider enum, lowercase provider key, and adapter, or undefined
  *          when the channel is not resolvable within the job's tenant scope.
  */
 export async function resolveChannelAdapter(
   channelId: string,
   accountId: string,
-  deps: MentionJobDeps
+  deps: Pick<MentionJobDeps, "prisma">
 ): Promise<{ providerEnum: Provider; providerName: string; adapter: ProviderAdapter } | undefined> {
   // Worker job payloads are unvalidated JSON, and Prisma DROPS an `undefined`
   // from a `where` — so an unguarded scope would widen this lookup to every
@@ -240,6 +237,52 @@ export function matchTrackedTermId(body: string, terms: TrackedTermPayload[]): s
   return matched?.id;
 }
 
+/**
+ * @function resolveMentionCredentials
+ * @description The credential step of both mention jobs. Only credentials that are not found in
+ *              the job's tenant mark the channel for reconnection, through the auth-failure
+ *              recorder. An unreadable envelope is an operator's fault and a failed lookup the
+ *              database's, so neither asks a Member to reconnect: each is counted under its
+ *              reason, logged once with the registered error, and rethrown so the queue retries
+ *              the job. A code this step does not know takes the failed-lookup branch, which marks
+ *              nothing.
+ * @param request - The job's channel, tenant and provider, and the kind of job asking.
+ * @param deps - The resolver built once at start and the auth-failure recorder.
+ * @returns The channel's plaintext credentials, for the provider call that follows.
+ */
+export async function resolveMentionCredentials(
+  request: MentionCredentialRequest,
+  deps: Pick<MentionJobDeps, "credentialResolver" | "authFailureRecorder">
+): Promise<unknown> {
+  const { channelId, accountId, providerName, operation } = request;
+  const credentialResult = await deps.credentialResolver.resolve(channelId, accountId);
+  if (credentialResult.ok) {
+    return credentialResult.value;
+  }
+  const failure = credentialResult.error;
+  const kind = classifyCredentialFailure(failure);
+  if (kind === CREDENTIAL_FAILURE_KINDS.notFound) {
+    return await handleProviderAuthError(
+      deps.authFailureRecorder,
+      channelId,
+      providerName,
+      `Credential lookup failed during mention ${operation}`,
+      accountId
+    );
+  }
+  mentionCredentialsFailed.inc({
+    reason:
+      kind === CREDENTIAL_FAILURE_KINDS.unreadable
+        ? MENTION_CREDENTIALS_FAILED_REASONS.unreadable
+        : MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
+  });
+  logger.error(
+    { err: failure, channelId, provider: providerName, operation },
+    "Mention job credential lookup failed"
+  );
+  throw failure;
+}
+
 async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<void> {
   const { channelId, accountId, projectId, terms } = job;
   if (terms.length === 0) {
@@ -256,17 +299,10 @@ async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<v
     return;
   }
 
-  const credentialResult = await getCredentialResolver(deps.prisma).resolve(channelId, accountId);
-  if (!credentialResult.ok) {
-    await handleProviderAuthError(
-      deps.authFailureRecorder,
-      channelId,
-      providerName,
-      "Credential lookup failed during mention search",
-      accountId
-    );
-    throw new Error(`Provider ${providerName} returned error: AUTH`);
-  }
+  const channelCredentials = await resolveMentionCredentials(
+    { channelId, accountId, providerName, operation: job.kind },
+    deps
+  );
 
   const since = job.since ? new Date(job.since) : undefined;
   const termStrings = terms.map((t) => t.term);
@@ -278,7 +314,7 @@ async function processSearchJob(job: SearchJob, deps: MentionJobDeps): Promise<v
 
   do {
     const result = await searchMentions({
-      channelCredentials: credentialResult.value,
+      channelCredentials,
       terms: termStrings,
       ...(since !== undefined && { since }),
       ...(cursor !== undefined && { cursor }),
@@ -338,22 +374,12 @@ async function processFetchJob(job: FetchJob, deps: MentionJobDeps): Promise<voi
     return;
   }
 
-  const credentialResult = await getCredentialResolver(deps.prisma).resolve(channelId, accountId);
-  if (!credentialResult.ok) {
-    await handleProviderAuthError(
-      deps.authFailureRecorder,
-      channelId,
-      providerName,
-      "Credential lookup failed during mention fetch",
-      accountId
-    );
-    throw new Error(`Provider ${providerName} returned error: AUTH`);
-  }
+  const channelCredentials = await resolveMentionCredentials(
+    { channelId, accountId, providerName, operation: job.kind },
+    deps
+  );
 
-  const result = await fetchMentionById({
-    channelCredentials: credentialResult.value,
-    providerMentionId,
-  });
+  const result = await fetchMentionById({ channelCredentials, providerMentionId });
 
   if (!result.ok) {
     if (result.error === "NOT_FOUND") {
@@ -408,7 +434,9 @@ export interface StartMentionIngestWorkerOptions {
 
 /**
  * @function startMentionIngestWorker
- * @description Boots the mention-ingest BullMQ worker + its Redis connection.
+ * @description Boots the mention-ingest BullMQ worker + its Redis connection. The credential
+ *              resolver every job uses is built here, once, so a malformed key stops the start.
+ * @param options - The injected Prisma client and whether the worker registers its own shutdown.
  * @returns ShutdownTarget so a composer (`bootstrap.ts`) can drain it.
  */
 export async function startMentionIngestWorker(
@@ -416,14 +444,24 @@ export async function startMentionIngestWorker(
 ): Promise<ShutdownTarget> {
   await verifyDatabaseAuth();
 
-  // Fail fast at startup on a malformed encryption key (and warm the resolver),
-  // instead of deferring the failure to the first processed job.
-  // Thread options.prisma through so the resolver uses the injected client.
-  getCredentialResolver(options.prisma);
-
+  // The key ring decodes every configured key when it is built, so a malformed key stops the
+  // worker here, before it opens a connection, instead of failing each job.
+  const credentialResolver = new CredentialResolver(
+    createPrismaRepoAdapter({
+      prisma: options.prisma,
+      decryptChannelCredentials: createChannelCredentialsDecryptor(
+        buildWorkerEncryptionKeyRing(env)
+      ),
+    })
+  );
   const authFailureRecorder = new ChannelAuthFailureRecorder({ prisma: options.prisma, logger });
   const ingestMention = new IngestMentionUseCase(new PrismaMentionRepository(options.prisma));
-  const deps: MentionJobDeps = { prisma: options.prisma, authFailureRecorder, ingestMention };
+  const deps: MentionJobDeps = {
+    prisma: options.prisma,
+    credentialResolver,
+    authFailureRecorder,
+    ingestMention,
+  };
 
   // Uses env.REDIS_URL — no fallback (SECURITY_CANON §Secrets, CWE-798).
   const connection = new Redis(env.REDIS_URL, {

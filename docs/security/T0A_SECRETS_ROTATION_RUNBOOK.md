@@ -160,6 +160,10 @@ The seed reads no administrator e-mail: the administrator it writes is the fixed
 
 **This key is different from the rest.** It encrypts values in the `PlatformCredential` table (each tenant's OAuth credentials for the social providers, stored in the DB).
 
+### The API and the workers hold the same keys
+
+The API writes the channels' stored credentials and the workers read them, each executable from its own copy of `PLATFORM_ENCRYPTION_KEY`, `PLATFORM_ENCRYPTION_KEY_VERSION` and the prior keys `PLATFORM_ENCRYPTION_KEY_V1` to `PLATFORM_ENCRYPTION_KEY_V3`. Both hold the same active version and the same prior keys at every step of a rotation, and the workers are restarted after a change, because they build their key ring when they start. A worker without the key of a version that a stored row carries cannot read that row: the publish job fails with `CREDENTIALS_UNREADABLE` and that version in its `PublishLog` row, the channel's mentions stop being ingested, and no channel is marked for reconnection. The signals, the checks and the repair are in [Channel Credentials Unreadable](../runbooks/channel-credentials-unreadable.md).
+
 ### If the key is rotated
 
 The existing encrypted values **can no longer be decrypted** with the new key. Consequences:

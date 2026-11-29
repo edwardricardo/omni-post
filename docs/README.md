@@ -102,16 +102,17 @@ The route reference is generated: [`packages/shared/src/api-generated/types.gen.
 
 ## Runbooks
 
-| Document                                                                   | What it covers                                                   |
-| -------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| [API Error Rate](runbooks/alert-api-error-rate.md)                         | Alert `ApiErrorRateHigh`                                         |
-| [API Latency](runbooks/alert-api-latency.md)                               | Alert `ApiLatencyP99High`                                        |
-| [Outbox Lag](runbooks/alert-outbox-lag.md)                                 | Alert `OutboxLagHigh`                                            |
-| [Saga Timeout](runbooks/alert-saga-timeout.md)                             | Alert `SagaTimeoutSpike`                                         |
-| [Admin Refresh Token Replay](runbooks/alert-admin-refresh-token-replay.md) | Alert `AdminRefreshTokenReplayRejected`                          |
-| [MFA Backup Code Reuse](runbooks/alert-mfa-backup-code-reuse.md)           | Alert `MfaBackupCodeReuseRejected`                               |
-| [Chaos: Saga Step Retry](runbooks/chaos-saga-step-retry.md)                | Chaos scenario of a transient saga step failure                  |
-| [Provider Contract Failure](runbooks/provider-contract-failure.md)         | A failing provider contract test; its nightly alert is not wired |
+| Document                                                                     | What it covers                                                            |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| [API Error Rate](runbooks/alert-api-error-rate.md)                           | Alert `ApiErrorRateHigh`                                                  |
+| [API Latency](runbooks/alert-api-latency.md)                                 | Alert `ApiLatencyP99High`                                                 |
+| [Outbox Lag](runbooks/alert-outbox-lag.md)                                   | Alert `OutboxLagHigh`                                                     |
+| [Saga Timeout](runbooks/alert-saga-timeout.md)                               | Alert `SagaTimeoutSpike`                                                  |
+| [Admin Refresh Token Replay](runbooks/alert-admin-refresh-token-replay.md)   | Alert `AdminRefreshTokenReplayRejected`                                   |
+| [MFA Backup Code Reuse](runbooks/alert-mfa-backup-code-reuse.md)             | Alert `MfaBackupCodeReuseRejected`                                        |
+| [Chaos: Saga Step Retry](runbooks/chaos-saga-step-retry.md)                  | Chaos scenario of a transient saga step failure                           |
+| [Provider Contract Failure](runbooks/provider-contract-failure.md)           | A failing provider contract test; its nightly alert is not wired          |
+| [Channel Credentials Unreadable](runbooks/channel-credentials-unreadable.md) | The workers cannot read a channel's stored credentials; no alert is wired |
 
 ## Features
 

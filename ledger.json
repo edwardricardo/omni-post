@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1306,
+      "total": 1307,
       "byShape": {
-        "test": 1050,
+        "test": 1051,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 54,
-        "KEEP": 1133,
+        "KEEP": 1134,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1294,
+      "machine": 1295,
       "confirmed": 12,
-      "total": 1306
+      "total": 1307
     },
     "blocks": {
-      "total": 16467,
+      "total": 16471,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16156
+        "BEHAVIOURAL": 16160
       }
     },
     "deleted": {
@@ -7696,70 +7696,77 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves each tenant's own channel to its own plaintext credentials",
-          "line": 250,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b3c1c5fb94b0cc597adad86fd366d1bb48193f124426dad618cf91a1f8a66ce"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::returns CREDENTIALS_NOT_FOUND and decrypts nothing when the tenant does not own the channel",
-          "line": 260,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "871efb3bfac7a9c97629a274ee1771be5d17b096ae181eec2d9debf020d4553f"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes with the owning tenant's credentials and logs OK",
-          "line": 278,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a36598c5f1fcbf2e0583e0534cd48a557d58c308aedab37ed853ae87cd2b4c66"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job that claims a foreign tenant without decrypting or touching the victim",
-          "line": 297,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7940e99a4b70f38363fdeeaf860789d819685b65e55883c744b8e9b54d193889"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves the owner for a legacy payload that carries no accountId",
-          "line": 331,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a063cddca426f7c6355791ec4605e86d3f6793dcfa3600c295ed3f0f58920ea4"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::decrypts a version-1 row once the workers rotate to version 2 and keep the old key",
-          "line": 351,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ba2fd0441eefc8b35880d2d32c40ce89e8494627406aee4a31e00c631343534"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job whose row carries a key version the ring does not hold, before the provider",
-          "line": 374,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d476a2d36b3f83c72fe355f59bc2415ef533cb9de16502077cb93979469bdebe"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::is a no-op when the caller's tenant does not own the channel",
-          "line": 410,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2402339cfcd58d2e6f8b3c5fecf5b7b74d5d7ba83a3c103a64aba839d29fd01"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::flips the reauth flag and emits the event for the owning tenant",
-          "line": 420,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efe2e3d8e334d2a18bef2e74f4a25b28682cf18e81f169ab82a590938c736b4"
+        },
+        {
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::leaves the reauth flag down and writes no outbox event when a mention job meets an unreadable envelope",
+          "line": 447,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "30b6fa6f651550fe9902b7f897d3cd557cec09dbf8f2ed1e63321d36b5049d22"
         }
       ],
       "verdict": "KEEP",
@@ -111593,6 +111600,44 @@
         "module": "apps/workers/src/health/healthRequestHandler.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/workers/tests/unit/mentionCredentials.unit.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/workers/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::rejects with the registered error, marks nothing and counts it as $reason when the lookup fails with $code",
+          "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2327955694da8d9fdc13994dba037dd3888bf50cff395576707d31a3f073426a"
+        },
+        {
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::records the auth failure once with the job's tenant and rejects with the recorder helper's error when a $operation job finds no credentials",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "259587d1484c7560edd8adb5a3aa7a8125b10ad7cdb2ce7d7741fe621ea98972"
+        },
+        {
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::refuses to start, naming the variable and never its value, before it opens a connection or a queue worker",
+          "line": 216,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8ec88ca50e8d8ffcd13ccf66d22006248d79851a0316ae6e291efdc98a89b0f"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
