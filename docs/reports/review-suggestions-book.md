@@ -981,6 +981,7 @@
 | SB-964 | F-01's closure, the credential results (`ea6ccb9d0`), review-765c5d55af92e596         | R2-non-error-cause-dropped                                       | `apps/workers/src/services/CredentialResolver.ts:65-70`                                                                                     | readability                  | implemented: the resolver keeps a cause that names the type of a raised value that is not an `Error` (see Implemented)                                          |
 | SB-965 | F-01's closure, the credential results (`ea6ccb9d0`), review-765c5d55af92e596         | R3-non-error-cause-dropped                                       | `apps/workers/src/services/CredentialResolver.ts:64-68`                                                                                     | reliability                  | implemented: a case holds that cause, which never quotes the raised value (see Implemented)                                                                     |
 | SB-966 | F-01's closure, the credential results (`77dcf3e0a`), review-9ee09c5a10503232         | R3-tweet-count-derived-from-fixture                              | `apps/workers/tests/publishHandlerTenantScope.test.ts:436`                                                                                  | reliability                  | implemented: the thread case holds that its plan has tweets before it counts them (see Implemented)                                                             |
+| SB-967 | F-01's closure, the credential outcomes (`021df8282`), review-a004cda5ccd22a61        | R2-split-import-same-module                                      | `apps/workers/src/mentionIngestWorker.ts`                                                                                                   | readability                  | open: the two import statements from the resolver's module become one                                                                                           |
 
 ## Entries — code and prose
 
@@ -2820,6 +2821,14 @@
 - **Suggestion:** the case also expects the plan to hold at least one tweet, so that "after its tweets are recorded" cannot hold over none.
 - **Why justified:** the plan the case passes in is the suite's fixture, which holds two tweets (`apps/workers/tests/setup.ts:75-78`), and the same case holds that the thread was created once with that plan.
 - **To implement:** with the fourth pull request of DEF-29's PR 2, which rewrites these cases code by code.
+
+### SB-967 — the mention worker imports the resolver's module in two statements
+
+- **Source:** the native review of F-01's closure, the credential outcomes (`021df8282`, review-a004cda5ccd22a61), finding `R2-split-import-same-module` (SUGGESTION).
+- **Location:** `apps/workers/src/mentionIngestWorker.ts`, the two import statements from `./services/CredentialResolver.js`.
+- **Suggestion:** one import statement for the module.
+- **Why justified:** the statement that stays is the line before the list of provider imports, which the duplicates baseline already holds as a clone with `apps/workers/src/publishWorker.ts`; merging the two statements changes that clone's fingerprint, and `pnpm check:duplicates` then reads it as a new clone. A baseline entry is not rewritten for the layout of an import.
+- **To implement:** with the change that removes that clone (one list of provider adapters for both workers), or with any change that rewrites its baseline entry for a reason of its own.
 
 ## Implemented
 
