@@ -7,6 +7,7 @@
 - **Informed**: Product Owner
 - **Supersedes**: —
 - **Superseded by**: —
+- **Amended by**: [ADR-0049](ADR-0049-every-failure-carries-a-registered-code.md): decision 4.1 and fork 3 (the runtime's own `Error`), decision 8.6 (moves between files), decision 8.7 (who owns a context) and slice 2 (the portals move before the routes they read)
 - **Related**: [ADR-0006](ADR-0006-result-type-over-throws.md) (the `Result` type stays, and its "single canonical error-mapping path" is what decision 2 builds; this record leaves its rule on raising in a route unamended); [ADR-0013](ADR-0013-three-logger-factory-model.md) (the logger an answered error is written through); [ADR-0045](ADR-0045-instruction-context-budget.md) (the byte budget the new check's line must fit); ADR-0046 (the plan-closure check, fitness #56, that decision 8 joins)
 
 ## Context
