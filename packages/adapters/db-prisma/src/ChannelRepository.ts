@@ -7,7 +7,7 @@
  *              package stays free of any specific crypto implementation.
  * @layer infrastructure
  */
-import { ok, err, type Result } from "@shared/types";
+import { CREDENTIALS_ERRORS, RegisteredError, ok, err, type Result } from "@shared/types";
 import type { Channel } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
 import { setTenantGuc, SYSTEM_TENANT_SCOPE } from "@infra/prisma/extensions/tenantGuc.js";
@@ -18,16 +18,18 @@ const logger = createLogger("adapter:db-prisma:channel");
 
 /**
  * @function isUsableId
- * @description True when an identifier is a non-empty string. Worker callers
- *              cast unvalidated BullMQ JSON, and Prisma silently DROPS an
- *              `undefined` from a `where` clause — so `{ accountId: undefined }`
- *              would widen a tenant-scoped query to every tenant. This runtime
- *              guard is what TypeScript cannot enforce across that boundary.
+ * @description True when an identifier is a string that holds more than blanks.
+ *              Worker callers cast unvalidated BullMQ JSON, and Prisma silently
+ *              DROPS an `undefined` from a `where` clause — so
+ *              `{ accountId: undefined }` would widen a tenant-scoped query to
+ *              every tenant; a value of blanks only names no tenant and no row,
+ *              so it is refused before any query as well. This runtime guard is
+ *              what TypeScript cannot enforce across that boundary.
  * @param value - Candidate identifier from an untyped job payload.
  * @returns Whether the value is safe to use as a query predicate.
  */
 function isUsableId(value: string): boolean {
-  return typeof value === "string" && value.length > 0;
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 /**
@@ -52,7 +54,8 @@ export interface ChannelCredentialsDecryptInput {
 /**
  * Unwraps one row's envelope into the plaintext credentials object provider adapters
  * consume. Throws when the envelope does not decrypt (unknown key version, another
- * row's id, tampered bytes); `getChannelsByIds` then logs the row and fails the lookup.
+ * row's id, tampered bytes); `getChannelsByIds` then logs the row and fails the lookup
+ * with `CREDENTIALS_UNREADABLE`.
  */
 export type ChannelCredentialsDecryptor = (
   input: ChannelCredentialsDecryptInput
@@ -67,6 +70,17 @@ export interface CreateChannelRepositoryOptions {
   decryptCredentials?: ChannelCredentialsDecryptor;
 }
 
+/**
+ * @function createChannelRepository
+ * @description Builds the channel half of the Prisma `RepoPort`: the tenant-scoped batch
+ *              lookup that decrypts each row's credentials, and the owner lookup that reads
+ *              the `accountId` column only.
+ * @param options - The decryptor the composition root supplies; without one, every channel
+ *                  comes back with an empty credentials object.
+ * @param prisma - The injected client; every query runs in a transaction that binds the
+ *                 tenant GUC first.
+ * @returns The repository's two channel methods.
+ */
 export function createChannelRepository(
   options: CreateChannelRepositoryOptions = {},
   prisma: PrismaClient
@@ -76,10 +90,10 @@ export function createChannelRepository(
     async getChannelsByIds(
       ids: string[],
       accountId: string
-    ): Promise<Result<Channel[], "DATABASE_ERROR">> {
+    ): Promise<Result<Channel[], RegisteredError>> {
       if (!isUsableId(accountId)) {
         logger.error("getChannelsByIds called without a tenant scope");
-        return err("DATABASE_ERROR");
+        return err(RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING));
       }
       try {
         // Bind the RLS GUC and scope the lookup by the caller's tenant in the
@@ -98,7 +112,7 @@ export function createChannelRepository(
           const credentials = decryptCredentials
             ? decryptRowCredentials(decryptCredentials, ch)
             : ok({});
-          if (!credentials.ok) return err("DATABASE_ERROR");
+          if (!credentials.ok) return err(credentials.error);
           mapped.push({
             id: ch.id,
             projectId: ch.projectId,
@@ -110,8 +124,15 @@ export function createChannelRepository(
 
         return ok(mapped);
       } catch (error) {
-        logger.error({ err: error }, "getChannelsByIds error");
-        return err("DATABASE_ERROR");
+        // Nothing raised in this block carries a plaintext credential: the query's parameters
+        // are ids, the rows it reads hold the encrypted envelope and no plaintext, the decrypt
+        // step answers a result instead of raising, and the provider mapping reads the provider
+        // column alone. What was raised is therefore carried as the cause.
+        const failure = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED, {
+          cause: error instanceof Error ? error : undefined,
+        });
+        logger.error({ err: error, code: failure.code }, "getChannelsByIds error");
+        return err(failure);
       }
     },
 
@@ -151,17 +172,19 @@ export function createChannelRepository(
 /**
  * @function decryptRowCredentials
  * @description Decrypts one channel row's envelope with that row's own id. A failure is
- *              logged by channel id and key version, with the decryptor's reason and never
- *              the envelope, so an unreadable row is told apart from a missing one in the
- *              logs; the caller fails the whole lookup with `DATABASE_ERROR`.
+ *              logged once, by its code, the channel id and the key version, with the
+ *              decryptor's reason and never the envelope, so an unreadable row is told apart
+ *              from a missing one in the logs; the caller fails the whole lookup with it. The
+ *              error carries no cause: this log line is the one place the reason is written.
  * @param decrypt - The injected decryptor.
  * @param row - The channel row: its id and its four envelope columns.
- * @returns The plaintext credentials, or `DECRYPT_FAILED` once the failure is logged.
+ * @returns The plaintext credentials, or `CREDENTIALS_UNREADABLE` with the row's key version
+ *          once the failure is logged.
  */
 function decryptRowCredentials(
   decrypt: ChannelCredentialsDecryptor,
   row: EncryptedChannelCredentialsEnvelope & { readonly id: string }
-): Result<Record<string, unknown>, "DECRYPT_FAILED"> {
+): Result<Record<string, unknown>, RegisteredError> {
   try {
     return ok(
       decrypt({
@@ -175,14 +198,18 @@ function decryptRowCredentials(
       })
     );
   } catch (error: unknown) {
+    const failure = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE, {
+      keyVersion: row.credentialsKeyVersion,
+    });
     logger.error(
       {
+        code: failure.code,
         channelId: row.id,
         keyVersion: row.credentialsKeyVersion,
         reason: error instanceof Error ? error.message : "non-Error thrown by the decryptor",
       },
       "getChannelsByIds: channel credentials could not be decrypted"
     );
-    return err("DECRYPT_FAILED");
+    return err(failure);
   }
 }

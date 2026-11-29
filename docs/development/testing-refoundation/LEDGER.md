@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1294  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16452 |
+| Blocks                  | 16463 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1237,19 +1237,19 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/styles/tailwindSources.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.tenantScope.test.ts`                                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/CredentialResolver.tenantScope.test.ts`                                           | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/CredentialResolver.tenantScope.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/handleProviderAuthError.test.ts`                                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/jobHandler.test.ts`                                                               | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/mentionIngestWorker.tenantScope.test.ts`                                          | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/mentionIngestWorker.test.ts`                                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishHandlerEdgeCases.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishSinglePost.test.ts`                                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishThreadPost.test.ts`                                                        | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishWorker.drain-order.smoke.test.ts`                                          | test             | 2      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/setup-env.ts`                                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/workers/tests/setup.ts`                                                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts`                                    | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts`                                    | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/env.unit.test.ts`                                                            | test             | 10     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/healthConnection.unit.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
@@ -1268,10 +1268,10 @@ Deleted: 0 files, 31 blocks.
 | `packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts`                                          | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts`                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/cachedRepositoryAdapter.unit.test.ts`                              | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts`                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts`                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts`                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts`                                | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/db-prisma/tests/subRepos.di.test.ts`                                               | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/adapters/db-prisma/tests/subRepos.di.test.ts`                                               | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/uniqueViolationMapping.test.ts`                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts`                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts`                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |

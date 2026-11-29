@@ -1875,11 +1875,6 @@
       "count": 1
     }
   },
-  "apps/workers/src/services/CredentialResolver.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "apps/workers/tests/CredentialResolver.tenantScope.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 2
@@ -1922,7 +1917,7 @@
   },
   "packages/adapters/db-prisma/src/ChannelRepository.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 1
     }
   },
   "packages/adapters/db-prisma/src/PostRepository.ts": {

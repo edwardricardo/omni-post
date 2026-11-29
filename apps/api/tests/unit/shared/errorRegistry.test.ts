@@ -14,6 +14,7 @@ import {
   AUTH_ERRORS,
   CATEGORY_STATUSES,
   COMMON_ERRORS,
+  CREDENTIALS_ERRORS,
   ERROR_CATEGORY,
   ERROR_CODE_MAX_LENGTH,
   ERROR_CODE_PATTERN,
@@ -47,6 +48,7 @@ const TABLE_BY_DOMAIN: ReadonlyArray<readonly [string, Readonly<Record<string, E
     ["http", HTTP_ERRORS],
     ["auth", AUTH_ERRORS],
     ["platform", PLATFORM_ERRORS],
+    ["credentials", CREDENTIALS_ERRORS],
   ];
 
 /** The fields a definition holds at run time, and no other. */

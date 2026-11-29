@@ -45,5 +45,6 @@ export {
 } from "./registered-error.js";
 export { AUTH_ERRORS } from "./domains/auth.js";
 export { COMMON_ERRORS } from "./domains/common.js";
+export { CREDENTIALS_ERRORS } from "./domains/credentials.js";
 export { HTTP_ERRORS } from "./domains/http.js";
 export { PLATFORM_ERRORS } from "./domains/platform.js";

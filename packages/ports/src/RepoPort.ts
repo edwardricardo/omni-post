@@ -7,6 +7,7 @@
 import type {
   CanonicalPost,
   ContentLocale,
+  RegisteredError,
   Result,
   Media,
   Account,
@@ -199,8 +200,12 @@ export interface RepoPort {
    * result — the explicit `accountId` predicate is the worker's active tenant
    * isolation layer, independent of RLS. A blank `accountId` is rejected rather
    * than dropped from the predicate, which would widen the query to every tenant.
+   * A failure is a registered error of the `credentials` domain, recognised by its
+   * code: `CREDENTIALS_LOOKUP_SCOPE_MISSING` for a blank `accountId`,
+   * `CREDENTIALS_LOOKUP_FAILED` when the lookup raised, and `CREDENTIALS_UNREADABLE`,
+   * with the row's `keyVersion`, when a row's credentials did not decrypt.
    */
-  getChannelsByIds(ids: string[], accountId: string): Promise<Result<Channel[], "DATABASE_ERROR">>;
+  getChannelsByIds(ids: string[], accountId: string): Promise<Result<Channel[], RegisteredError>>;
   /**
    * Owner lookup for the deploy-compat publish fallback: returns the channel's
    * `accountId` column ONLY, never decrypting credentials, and `ok(null)` when

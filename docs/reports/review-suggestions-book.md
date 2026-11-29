@@ -978,6 +978,9 @@
 | SB-961 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R2-self-derived-oracle                                           | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts:508`                                                                             | readability                  | open: the case that runs the seed also holds that the reason names the variable                                                                                 |
 | SB-962 | F-01's closure, the seed's cipher (`5802d97da`), review-a4e7a8ce1910874d              | R3-001                                                           | `infra/prisma/src/seedChannelCredentials.ts:97-99`                                                                                          | reliability                  | open: a case holds, for an error of another kind, that the reason carries no part of the key                                                                    |
 | SB-963 | F-01's closure, the API's address (`1fe241c63`), review-58572ab92ac8cc36              | R2-shell-refusal-template-duplicated                             | `scripts/start/platform-start.mjs:918-924`                                                                                                  | readability                  | open: one formatter writes the refusal's line for the file and for the calling shell                                                                            |
+| SB-964 | F-01's closure, the credential results (`ea6ccb9d0`), review-765c5d55af92e596         | R2-non-error-cause-dropped                                       | `apps/workers/src/services/CredentialResolver.ts:65-70`                                                                                     | readability                  | open: the resolver's catch leaves a trace of a raised value that is not an `Error`                                                                              |
+| SB-965 | F-01's closure, the credential results (`ea6ccb9d0`), review-765c5d55af92e596         | R3-non-error-cause-dropped                                       | `apps/workers/src/services/CredentialResolver.ts:64-68`                                                                                     | reliability                  | open: a case holds what the result carries when the repository raises a value that is not an `Error`                                                            |
+| SB-966 | F-01's closure, the credential results (`77dcf3e0a`), review-9ee09c5a10503232         | R3-tweet-count-derived-from-fixture                              | `apps/workers/tests/publishHandlerTenantScope.test.ts:436`                                                                                  | reliability                  | open: the thread case holds that its plan has tweets before it counts them                                                                                      |
 
 ## Entries — code and prose
 
@@ -2793,6 +2796,30 @@
 - **Suggestion:** one formatter takes who sets the name, the file or the calling shell, and writes both lines, so their fixed wording cannot drift.
 - **Why justified:** the start's suite holds each line whole: the cases of the file's refusal and of the shell's compare the run's stderr with the line one helper builds for both (`apps/api/tests/unit/scripts/platformStart.test.ts:969`, `:4250`, `:4470`, `:4490-4491`), so a wording changed in one place alone fails a case.
 - **To implement:** with the next edit of the start's refusals.
+
+### SB-964 — the resolver keeps no trace of a raised value that is not an Error
+
+- **Source:** the native review of F-01's closure, the credential results (`ea6ccb9d0`, review-765c5d55af92e596), finding `R2-non-error-cause-dropped` (SUGGESTION).
+- **Location:** `apps/workers/src/services/CredentialResolver.ts:65-70`, and the same expression in `packages/adapters/db-prisma/src/ChannelRepository.ts`, where the raised value is logged first.
+- **Suggestion:** one helper for the two places, or a log line in the resolver's catch, so a value that is not an `Error` is not dropped without a trace.
+- **Why justified:** a raise reaches that catch only when the repository breaks its own contract, which is to answer a result; before this unit the same catch answered `AUTH` and kept nothing of any raised value, so nothing that was kept is lost. Where a failed result is logged, with its code and its cause, is decided by the next pull request of the cipher, in which the workers act on each result.
+- **To implement:** with the fourth pull request of DEF-29's PR 2, where the publish handler and the mention worker log a failed lookup.
+
+### SB-965 — no case holds what a raise of a non-Error value becomes
+
+- **Source:** the native review of F-01's closure, the credential results (`ea6ccb9d0`, review-765c5d55af92e596), finding `R3-non-error-cause-dropped` (SUGGESTION).
+- **Location:** `apps/workers/src/services/CredentialResolver.ts:64-68`.
+- **Suggestion:** wrap a raised value that is not an `Error` so the result keeps a cause, and hold it by a case.
+- **Why justified:** the case of the resolver's suite holds the raise of an `Error`, which is every raise the repository's code can produce; the wrapping of another value is the same decision as SB-964, since what the wrapper's message may quote of an unknown value is a question of what a credential failure tells.
+- **To implement:** with SB-964.
+
+### SB-966 — the thread case counts its tweets from a plan it does not hold to be non-empty
+
+- **Source:** the native review of F-01's closure, the credential results (`77dcf3e0a`, review-9ee09c5a10503232), finding `R3-tweet-count-derived-from-fixture` (SUGGESTION).
+- **Location:** `apps/workers/tests/publishHandlerTenantScope.test.ts:436`.
+- **Suggestion:** the case also expects the plan to hold at least one tweet, so that "after its tweets are recorded" cannot hold over none.
+- **Why justified:** the plan the case passes in is the suite's fixture, which holds two tweets (`apps/workers/tests/setup.ts:75-78`), and the same case holds that the thread was created once with that plan.
+- **To implement:** with the fourth pull request of DEF-29's PR 2, which rewrites these cases code by code.
 
 ## Implemented
 

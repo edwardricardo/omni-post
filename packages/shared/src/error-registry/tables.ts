@@ -8,10 +8,17 @@
 import type { ErrorDefinition } from "./definition.js";
 import { AUTH_ERRORS } from "./domains/auth.js";
 import { COMMON_ERRORS } from "./domains/common.js";
+import { CREDENTIALS_ERRORS } from "./domains/credentials.js";
 import { HTTP_ERRORS } from "./domains/http.js";
 import { PLATFORM_ERRORS } from "./domains/platform.js";
 
-export const ERROR_TABLES = [COMMON_ERRORS, HTTP_ERRORS, AUTH_ERRORS, PLATFORM_ERRORS] as const;
+export const ERROR_TABLES = [
+  COMMON_ERRORS,
+  HTTP_ERRORS,
+  AUTH_ERRORS,
+  PLATFORM_ERRORS,
+  CREDENTIALS_ERRORS,
+] as const;
 
 type KeysOfUnion<T> = T extends unknown ? keyof T : never;
 

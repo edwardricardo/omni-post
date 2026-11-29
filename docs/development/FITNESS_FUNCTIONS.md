@@ -2252,7 +2252,12 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
-# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier or no-collector block is listed, never measured.
+# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier or no-collector block is listed, never measured;
+# (8) the tool decides a case only when every other test of its scope is green at the base, so when a
+# pull request's own change of contract fails another block of the scope at the merge base, the record
+# is measured with `--base` against a commit of the pull request in which the listed block alone keeps
+# its earlier body; a record cites its base and this gate does not check that the base exists, so that
+# commit stays in the pull request's history (the Maintainer's decision of 2026-11-29).
 pnpm check:record-coverage   # expect exit 0, 0 refused, and first one line:
 #   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <b> behaviour change, <r> refused
 

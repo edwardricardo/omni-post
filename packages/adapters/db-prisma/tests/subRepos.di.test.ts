@@ -372,9 +372,9 @@ describe("sub-repo DI contract — injected client threading", () => {
       const missing = await repo.getChannelsByIds(["ch-1"], undefined as unknown as string);
 
       assert.ok(!blank.ok, "an empty accountId must not reach the database");
-      assert.strictEqual(blank.error, "DATABASE_ERROR");
+      assert.strictEqual(blank.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
       assert.ok(!missing.ok, "a missing accountId must not reach the database");
-      assert.strictEqual(missing.error, "DATABASE_ERROR");
+      assert.strictEqual(missing.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
       expect(spies.channelFindMany).not.toHaveBeenCalled();
       expect(spies.runTransaction).not.toHaveBeenCalled();
     });
@@ -389,6 +389,43 @@ describe("sub-repo DI contract — injected client threading", () => {
       assert.strictEqual(result.value, null);
       expect(spies.channelFindUnique).not.toHaveBeenCalled();
       expect(spies.runTransaction).not.toHaveBeenCalled();
+    });
+
+    it("getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      spies.channelFindUnique.mockRejectedValueOnce(
+        new Error("Connection terminated unexpectedly")
+      );
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelOwnerAccountId("ch-1");
+
+      assert.deepStrictEqual(result, { ok: false, error: "DATABASE_ERROR" });
+      expect(spies.channelFindUnique).toHaveBeenCalledTimes(1);
+    });
+
+    it("getChannelsByIds — rejects a tenant scope of blanks only without querying", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelsByIds(["ch-1"], "   ");
+
+      assert.ok(!result.ok, "a tenant of blanks only must not reach the database");
+      assert.strictEqual(result.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
+      expect(spies.runTransaction).not.toHaveBeenCalled();
+      expect(spies.transactionExecuteRaw).not.toHaveBeenCalled();
+      expect(spies.channelFindMany).not.toHaveBeenCalled();
+    });
+
+    it("getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelOwnerAccountId("   ");
+
+      assert.deepStrictEqual(result, { ok: true, value: null });
+      expect(spies.runTransaction).not.toHaveBeenCalled();
+      expect(spies.channelFindUnique).not.toHaveBeenCalled();
     });
   });
 

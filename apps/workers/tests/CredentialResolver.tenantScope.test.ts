@@ -4,14 +4,18 @@
  *   `resolve(channelId, accountId)` MUST forward the caller's `accountId` to the
  *   guarded repository so the lookup is scoped to the caller's tenant. An
  *   own-scope caller decrypts and receives the plaintext credentials; a
- *   foreign-scope caller receives `err("AUTH")` with NOTHING decrypted (the
- *   scoped query returns zero rows, so no plaintext is ever produced). No DB; a
+ *   foreign-scope caller receives `CREDENTIALS_NOT_FOUND` with NOTHING decrypted
+ *   (the scoped query returns zero rows, so no plaintext is ever produced). A
+ *   failed lookup is never read as "not found": the repository's own failure is
+ *   passed on unchanged, and a repository that raises yields
+ *   `CREDENTIALS_LOOKUP_FAILED` with the raised error as its cause. No DB; a
  *   plain fake repository stands in for the guarded adapter.
  * @layer infrastructure
  */
 
 import { describe, it, expect } from "vitest";
-import { ok, type Result } from "@shared/types";
+import assert from "node:assert/strict";
+import { CREDENTIALS_ERRORS, RegisteredError, err, ok, type Result } from "@shared/types";
 import { CredentialResolver } from "../src/services/CredentialResolver.js";
 
 const CHANNEL_ID = "ch-owned-by-a";
@@ -49,7 +53,7 @@ function createFakeScopedRepo(seed: SeededChannel[]) {
     async getChannelsByIds(
       ids: string[],
       accountId?: string
-    ): Promise<Result<Array<{ id: string; credentials: unknown }>, "DATABASE_ERROR">> {
+    ): Promise<Result<Array<{ id: string; credentials: unknown }>, RegisteredError>> {
       calls.push({ ids, accountId });
       const scopedRows = seed.filter(
         (channel) => ids.includes(channel.id) && channel.ownerAccountId === accountId
@@ -60,6 +64,24 @@ function createFakeScopedRepo(seed: SeededChannel[]) {
         return { id: channel.id, credentials: channel.credentials };
       });
       return ok(mapped);
+    },
+  };
+}
+
+/** A repository whose lookup answers `failure` and reads no row. */
+function createFailingRepo(failure: RegisteredError) {
+  return {
+    async getChannelsByIds(): Promise<Result<never, RegisteredError>> {
+      return err(failure);
+    },
+  };
+}
+
+/** A repository whose lookup raises `raised` instead of answering. */
+function createRaisingRepo(raised: Error) {
+  return {
+    async getChannelsByIds(): Promise<Result<never, RegisteredError>> {
+      throw raised;
     },
   };
 }
@@ -85,7 +107,7 @@ describe("CredentialResolver — tenant-scoped resolve", () => {
   });
 
   describe("foreign-scope caller", () => {
-    it("returns err(AUTH) and decrypts NOTHING for a channel owned by another tenant", async () => {
+    it("returns CREDENTIALS_NOT_FOUND and decrypts NOTHING for a channel owned by another tenant", async () => {
       const repo = createFakeScopedRepo([
         { id: CHANNEL_ID, ownerAccountId: OWNER_ACCOUNT_ID, credentials: DECRYPTED_CREDENTIALS },
       ]);
@@ -95,12 +117,51 @@ describe("CredentialResolver — tenant-scoped resolve", () => {
 
       expect(result.ok).toBe(false);
       if (!result.ok) {
-        expect(result.error).toBe("AUTH");
+        expect({
+          code: result.error.code,
+          params: result.error.params,
+          cause: result.error.cause,
+        }).toEqual({ code: "CREDENTIALS_NOT_FOUND", params: undefined, cause: undefined });
       }
       // The lookup is scoped to the FOREIGN caller (not the owner), so the
       // guarded query returns zero rows and no plaintext is ever produced.
       expect(repo.calls).toEqual([{ ids: [CHANNEL_ID], accountId: FOREIGN_ACCOUNT_ID }]);
       expect(repo.decryptExposures).toBe(0);
+    });
+  });
+
+  describe("a failed lookup", () => {
+    it("passes the repository's own failure on unchanged, whatever its code", async () => {
+      const failures = [
+        RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE, { keyVersion: 7 }),
+        RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
+        RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
+      ];
+
+      const results = await Promise.all(
+        failures.map((failure) =>
+          new CredentialResolver(createFailingRepo(failure)).resolve(CHANNEL_ID, OWNER_ACCOUNT_ID)
+        )
+      );
+
+      expect(results).toHaveLength(failures.length);
+      results.forEach((result, index) => {
+        expect(result.ok ? result.value : result.error).toBe(failures[index]);
+      });
+    });
+
+    it("returns CREDENTIALS_LOOKUP_FAILED with the raised error as its cause when the repository raises", async () => {
+      const raised = new Error("Connection terminated unexpectedly");
+      const resolver = new CredentialResolver(createRaisingRepo(raised));
+
+      const result = await resolver.resolve(CHANNEL_ID, OWNER_ACCOUNT_ID);
+
+      assert.ok(!result.ok, "a repository that raises fails the resolution");
+      expect({ code: result.error.code, params: result.error.params }).toEqual({
+        code: "CREDENTIALS_LOOKUP_FAILED",
+        params: undefined,
+      });
+      expect(result.error.cause).toBe(raised);
     });
   });
 });

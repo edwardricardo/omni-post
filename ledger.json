@@ -27,7 +27,7 @@
       "total": 1306
     },
     "blocks": {
-      "total": 16452,
+      "total": 16463,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16141
+        "BEHAVIOURAL": 16152
       }
     },
     "deleted": {
@@ -7700,63 +7700,63 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves each tenant's own channel to its own plaintext credentials",
-          "line": 223,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b3c1c5fb94b0cc597adad86fd366d1bb48193f124426dad618cf91a1f8a66ce"
         },
         {
-          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::returns AUTH and decrypts nothing when the tenant does not own the channel",
-          "line": 233,
+          "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::returns CREDENTIALS_NOT_FOUND and decrypts nothing when the tenant does not own the channel",
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2ba05db8c01f60887d05a40468a5e4727c294109f033a8c4293aac8c488986ff"
+          "bodyHash": "871efb3bfac7a9c97629a274ee1771be5d17b096ae181eec2d9debf020d4553f"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::publishes with the owning tenant's credentials and logs OK",
-          "line": 251,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a36598c5f1fcbf2e0583e0534cd48a557d58c308aedab37ed853ae87cd2b4c66"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job that claims a foreign tenant without decrypting or touching the victim",
-          "line": 270,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7940e99a4b70f38363fdeeaf860789d819685b65e55883c744b8e9b54d193889"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::resolves the owner for a legacy payload that carries no accountId",
-          "line": 304,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a063cddca426f7c6355791ec4605e86d3f6793dcfa3600c295ed3f0f58920ea4"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::decrypts a version-1 row once the workers rotate to version 2 and keep the old key",
-          "line": 324,
+          "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ba2fd0441eefc8b35880d2d32c40ce89e8494627406aee4a31e00c631343534"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::fails a job whose row carries a key version the ring does not hold, before the provider",
-          "line": 347,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1a70844c8c5275c33e84afe953a67fe865833072dee027b86513a392f55beed4"
+          "bodyHash": "f5aba45652a93117cbe0c476818905a90fc29ad3cb97200504ded2d6c4f82470"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::is a no-op when the caller's tenant does not own the channel",
-          "line": 368,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2402339cfcd58d2e6f8b3c5fecf5b7b74d5d7ba83a3c103a64aba839d29fd01"
         },
         {
           "id": "apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts::flips the reauth flag and emits the event for the owning tenant",
-          "line": 378,
+          "line": 391,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efe2e3d8e334d2a18bef2e74f4a25b28682cf18e81f169ab82a590938c736b4"
@@ -94107,161 +94107,161 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::allows each category exactly the statuses of the decision",
-          "line": 103,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67e31cb2c9d3d572141ab89136887b7436d645396552e17e78153f6aaf65a118"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::names four parameter kinds and the two portals",
-          "line": 122,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de5dce75e89ceda7a23b842c45a6d4694f202d2cdf4fed91a61a38630fd9cabf"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::builds one frozen definition per key, the key its code and the argument its domain",
-          "line": 129,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "77ead197f87955cd7bc4b50919bbb81927be39ce6476a0321d443f3a6c0736d5"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::checks nothing at run time and raises nothing on an entry that breaks every rule",
-          "line": 156,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f028bfb6c00595b97ebe87d31537e4ec3a3cba85928dc3d8def882c9cb98bce6"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::accepts upper snake case that starts with a letter and refuses every other spelling",
-          "line": 181,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da359a6d720566d280aa0eeb4195d2fa00ee7833e5d1a0b40ecfccdeb45aad02"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::holds every registered code to the grammar and the length, once across every table",
-          "line": 201,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b73652f00d650637886af2d7b15b73edc88feecbf2f06f8e7e93ea6fc0b6ebb0"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::is the one export of its domain file, and the tables are listed in a fixed order",
-          "line": 211,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec7b8b2074a1bbc35a7a9d6d5e45ebae4938850f77463d7bdb778fe11a9c4772"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::gives each definition its key as the code and its file's name as the domain, frozen",
-          "line": 222,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b8a1082aa62388fdfd897db7a61cd194656615e194e93332484e3073628ae57"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::holds the ten generic codes with their categories, statuses and messages",
-          "line": 235,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69e83db2cdc9f6afdb127cd5bd2b6251888467890372472f90acab5a49e31816"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::keeps the ten strings of USE_CASE_ERRORS, each under its own name",
-          "line": 246,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2aa63a5e0a3b5ecbee26bd63df9b159720f1bbc134b3974aee04d2d689c4b085"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::declares no parameter and reaches both portals with every code",
-          "line": 253,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7eeb1f2372079fb7a120f71a47050ec7414a1d7ca99fad07f1ce7ebac9620b8"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::returns the registry's own definition for every registered code",
-          "line": 265,
+          "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b5c29b7f72bf1f2f552a7d6721db8a29fda6e4fea491c5a46c34b90e48bb168"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::returns undefined for a code no table holds, a name every object inherits included",
-          "line": 274,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cb605c5aefa7710b222b62aacc578228e612307e5c7d89d1486a89adfc5a4a3"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::lists every definition of every table once, in the tables' order",
-          "line": 283,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "820f6726add8943155bd0d86c4d1a18624270f1932b9a2c5c33fa3e84c891ac1"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::is answered by the first table that holds it, and loading the registry raises nothing",
-          "line": 300,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1069659766903e14bd02376b35a2a0b263fc5c13c01661c9700fb419ed7a2da1"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::returns the message as written when the entry declares no parameter",
-          "line": 330,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "524577045cbaa04c7c03975e32188503217bd8b0d29e5709bf0c22523df075fe"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::joins a list with a comma and a space and writes any other value through String",
-          "line": 336,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b7cc30973da5c853faa0e78c478c43e8258a9c3f01dac672fc166e4c2132840"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::leaves a placeholder with no value as written, a name every object inherits included",
-          "line": 346,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30de1344c584a4425b981477d2d46dc3ccf4eed500aff3d2db9e2d2a1dc7b87"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::inserts each value verbatim and formats the message once",
-          "line": 355,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45ee845a7570175f7061293ff80fc7da31918103af4ac303683e675560c3e234"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::writes a code as a sentence-case title",
-          "line": 363,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4845f4088953141a0d0e280ac0e8adbe321fbeb0f5842f3fe01dfe4d88bfcc32"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::spells an acronym of its table in capitals, first word or not",
-          "line": 370,
+          "line": 372,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "435ae6ab8e371887403b283a2b29eca0ae310d5f8f7e3889aa70c112d5071072"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::exports every value of the definitions but defineErrors, here and from the shared kernel",
-          "line": 379,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "595a1c1d045cfa6351b2f144e7f7ae6b554abc72889dc77b99529f38ba2d7c6f"
         },
         {
           "id": "apps/api/tests/unit/shared/errorRegistry.test.ts::re-exports every value of the registry's barrel from the shared kernel, the same object",
-          "line": 397,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfe7234f084701afb26f715ad7349b13f381b14e5a450d9cc09db0b4ff264344"
@@ -110617,21 +110617,35 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/workers/tests/CredentialResolver.tenantScope.test.ts::forwards the caller accountId to the repository and returns the decrypted credentials",
-          "line": 69,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7808880475e94dbae477929336c76a755a7d6f13d7aeba3cce6073df6698f05"
         },
         {
-          "id": "apps/workers/tests/CredentialResolver.tenantScope.test.ts::returns err(AUTH) and decrypts NOTHING for a channel owned by another tenant",
-          "line": 88,
+          "id": "apps/workers/tests/CredentialResolver.tenantScope.test.ts::returns CREDENTIALS_NOT_FOUND and decrypts NOTHING for a channel owned by another tenant",
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5e510e2b97f053850a7fd6266d719b83d5f0489951353b6a30827bff75d3f743"
+          "bodyHash": "172b9522a77f40b7548d744f35de1194da4ac3647b3bd0743d37088aa9e456ed"
+        },
+        {
+          "id": "apps/workers/tests/CredentialResolver.tenantScope.test.ts::passes the repository's own failure on unchanged, whatever its code",
+          "line": 134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e80df6883a1355f61d94482758219d00baf77aea6da95076521c180f6c137603"
+        },
+        {
+          "id": "apps/workers/tests/CredentialResolver.tenantScope.test.ts::returns CREDENTIALS_LOOKUP_FAILED with the raised error as its cause when the repository raises",
+          "line": 153,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fed6b2d86da774db800622bead1fb3f41e7768b22da2aba20175b1a983adfbc9"
         }
       ],
       "verdict": "KEEP",
@@ -111015,35 +111029,49 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::uses it directly, never consults the owner fallback, and records source=payload",
-          "line": 137,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f61f915ce78ed2ad4cdc20d0a50ea3d30c1b66c5cf98a888e881fe4a55ce03a"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::resolves the channel owner, WARNs, and records source=fallback",
-          "line": 158,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbe1223c92296d1e4c391036b33ddbe3499a9c3b82af52e6cc5512c3d541434"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::fails terminally with an ERR publish_log row and a channel_not_found error metric",
-          "line": 179,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95972a5772a97a7332cc958bbafd54aba2f3989982156188afd37464b1b4ec6c"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::does NOT report AUTH and records an infrastructure error metric",
-          "line": 204,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5127e625e0ef18f11f981639eb6a72d2750ac3cbbf416a3d8505ab043e10390"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
+          "line": 339,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0e95ad3d495aba9311254584670258da3f8c6058f6b74d35b81724214c2464f2"
+        },
+        {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects with AUTH after its tweets are recorded, with no ERR row and no publish error metric, calling no provider, when the lookup fails with $code",
+          "line": 407,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a5d32e1af260da6581a5d0332af216fa5d08b3d1b508b5058240b30560137513"
         }
       ],
       "verdict": "KEEP",
@@ -111336,14 +111364,21 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 1,
+      "blockCount": 2,
       "blocks": [
         {
           "id": "apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts::refuses a prior key filed under the active version that differs from the active key",
-          "line": 31,
+          "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96c5ecdb0065b552217ec8715002fe2d27c17726c40612568cdb4679f616489a"
+        },
+        {
+          "id": "apps/workers/tests/unit/channelCredentialsDecryptor.unit.test.ts::reads an envelope of each prior version through its own variable and refuses a version no variable holds",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a460a571effc1e8ad0240cd9fd675551d5ac5667d3d87157a97110564f4d4ad6"
         }
       ],
       "verdict": "KEEP",
@@ -113686,21 +113721,42 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::hands the decryptor each row's own id with its four envelope columns",
-          "line": 71,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f45d66a58c905b6ed136da26f9220ff2d697a5e80d85d88d18532d93687925f"
         },
         {
-          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns DATABASE_ERROR and logs once by channel id and key version when a row does not decrypt",
-          "line": 110,
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_UNREADABLE with the row's key version and logs once by code, channel id and key version when a row does not decrypt",
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b8ae1c7b078fd82759434a25c097d0b154d5809f4ad5ae31a15cfd6c07a08673"
+          "bodyHash": "f559d72fc770d59bb15505beae5ed62879b5ade910485440601732a653605d18"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_LOOKUP_FAILED with the database's error as its cause and decrypts nothing when the query raises",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9e00b59c5df96befd0b59eb58961e510012f0eb11c878a44ccb0d72270ccc65e"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::answers a channel of another tenant exactly as a channel that does not exist, decrypting and logging nothing",
+          "line": 242,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4ba844443a49f85b6ee971c538b19b01969b9547bca0bd6e3377bc225b38f36e"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::lets out no part of the envelope, its plaintext or its key, whichever way the kernel's cipher refuses it",
+          "line": 273,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4739d1837f7f88295d9eff0ce8fc21418defe1e9d9282d568077e9ffbb6e66d9"
         }
       ],
       "verdict": "KEEP",
@@ -114216,7 +114272,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::createAccount — uses INJECTED client, not global",
@@ -114279,7 +114335,7 @@
           "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "614235b18832eb206a781f60fc92419411691883aa12bd125a596977abbd2f1e"
+          "bodyHash": "63d3ddbdf0d54bdfa7c09cbde37bf0a677d264405a6bbac3c20d6e930bc2faa6"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a blank channelId without querying",
@@ -114289,43 +114345,64 @@
           "bodyHash": "af5a789534df7244124e37fc9cbcb47a695c5699b5c3d241080737279d9ab928"
         },
         {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises",
+          "line": 394,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c5a497e39d1d50fc35543248217e0acc9a995d8344ca54b2cfba1527c54a6483"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelsByIds — rejects a tenant scope of blanks only without querying",
+          "line": 407,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e5fafc525aa4df0efbff6caa064e513db6f1fcfb01a4b25b25a77e495f0d018b"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying",
+          "line": 420,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79513c8f8645c0982c6852edcab30eba69ad6c382293f1e28b35af52658511a5"
+        },
+        {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::logPublish — uses INJECTED client, not global",
-          "line": 396,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fcb4aa1e8fab9513ea5b280c22af051763c8c326e399a0974136254e3ef9aa1"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getLogByDedupeKey — uses INJECTED client, not global",
-          "line": 410,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c024639c709e6b862b33af77b6c41cebe1f56333f895ccc3d47a70a3d44a1d32"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::listAnalytics — uses INJECTED client, not global",
-          "line": 419,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63c102fc6ab2149a02f64cec41fd4b3ed54e3973d1cda1649246b65b005d88b0"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::addAnalytics — uses INJECTED client, not global",
-          "line": 426,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "434349f25656a2cbf5fd8fa20a91bc375407f50457454158a34c52ae303495a1"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getThreadByPostId — uses INJECTED client, not global",
-          "line": 435,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b00b8dbe6a772f4827361c596e679e30f6c6283a10019334039ce9a9b8d4f2d7"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getTweetsByThread — uses INJECTED client, not global",
-          "line": 442,
+          "line": 479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bef9442fae8b18e97fb4fd60d9e96a1a1691586b581722ef78bb09e6eee15d8"
