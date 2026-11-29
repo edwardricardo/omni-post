@@ -1,9 +1,10 @@
 /**
  * @file registeredError.test.ts
- * @description The registry's error class and the readings every `of` and every front go through:
- *   `RegisteredError.of`, `isCodedError` and `resolveError`. A definition is answered with the
- *   registry's own entry for its code, never with what the object passed carries, and a code the
- *   registry does not hold answers `INTERNAL_ERROR`. The parameter rules are proved on a registry
+ * @description The registry's error class and the readings every `of`, every front and every log
+ *   line go through: `RegisteredError.of`, `isCodedError`, `resolveError` and `failureLogFields`. A
+ *   definition is answered with the registry's own entry for its code, never with what the object
+ *   passed carries, and a code the registry does not hold answers `INTERNAL_ERROR`. The parameter
+ *   rules are proved on a registry
  *   whose `platform` table is replaced, for one case, by a table `defineErrors` builds here with one
  *   parameter of each kind. Both error classes are logged through a real pino logger, the API's own
  *   dependency, because the application core does not depend on pino.
@@ -16,7 +17,9 @@ import {
   COMMON_ERRORS,
   ERROR_CATEGORY,
   PARAM_KIND,
+  PLATFORM_ERRORS,
   RegisteredError,
+  failureLogFields,
   isCodedError,
   resolveError,
   type ErrorDefinition,
@@ -333,6 +336,41 @@ describe("the registry's errors", () => {
         registered: true,
         message: "Refused {variables}: {count} of them, retry {retry}, first {first}",
       });
+    });
+  });
+
+  describe("failureLogFields", () => {
+    it("carries the code of a registered error and the error itself as err", () => {
+      const error = RegisteredError.of(COMMON_ERRORS.CONFLICT);
+
+      expect(failureLogFields(error)).toStrictEqual({ code: "CONFLICT", err: error });
+    });
+
+    it("carries INTERNAL_ERROR for a value with no code, never its message as a code", () => {
+      const error = new Error("NOT_FOUND");
+
+      expect(failureLogFields(error)).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+    });
+
+    it("carries INTERNAL_ERROR for a code the registry does not hold, the value kept as err", () => {
+      const error = Object.assign(new Error("a driver's failure"), { code: "P2002" });
+
+      expect(failureLogFields(error)).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+    });
+
+    it("carries the parameters its code declares, and no other field the value holds", () => {
+      const registered = RegisteredError.of(PLATFORM_ERRORS.ENV_VARIABLES_REFUSED, {
+        variables: ["DATABASE_URL"],
+      });
+      const carried = {
+        code: "ENV_VARIABLES_REFUSED",
+        params: { variables: ["REDIS_URL"], extra: "an inline text" },
+      };
+
+      expect([failureLogFields(registered), failureLogFields(carried)]).toStrictEqual([
+        { code: "ENV_VARIABLES_REFUSED", err: registered, params: { variables: ["DATABASE_URL"] } },
+        { code: "ENV_VARIABLES_REFUSED", err: carried, params: { variables: ["REDIS_URL"] } },
+      ]);
     });
   });
 

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1295  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16477 |
+| Blocks                  | 16482 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1086,7 +1086,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/settings/settingsSchemas.test.ts`                                                | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/shared/errorRegistry.test.ts`                                                    | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/shared/errorRegistry.type-test.ts`                                               | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/shared/registeredError.test.ts`                                                  | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/shared/registeredError.test.ts`                                                  | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/shared/registeredError.type-test.ts`                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/smoke/env-redis-required.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/softDeletedIdentifierReuse.test.ts`                                              | test             | 5      | 1          | REWRITE    | machine                         | some-decorative      |
@@ -1255,7 +1255,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/publishWorker.drain-order.test.ts`                                           | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                                  | test             | 10     | 1          | REWRITE    | machine                         | some-decorative      |
+| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                                  | test             | 11     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                      | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/workerScheduler.unit.test.ts`                                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/worker.smoke.ts`                                                                  | helper           | 0      | 0          | DELETE     | confirmed (machine: DELETE)     | dead-helper          |
