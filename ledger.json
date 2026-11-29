@@ -27,7 +27,7 @@
       "total": 1307
     },
     "blocks": {
-      "total": 16482,
+      "total": 16483,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16171
+        "BEHAVIOURAL": 16172
       }
     },
     "deleted": {
@@ -125252,56 +125252,63 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/logger/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks every credential field the shared list adds when they are logged at the top level",
-          "line": 91,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8b3c9b93a28d2636b00e414f17c06a1a067e87527f12ac50360ebd4076c07e7"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks one entry of each nested form when the credentials sit below the top level",
-          "line": 101,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "912c5581622be51fce72304c15aa1e2b3dc27f384a2d3e1d61fc1fbf62cbf19e"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the fields the list held before decision 8 when they are logged",
-          "line": 119,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee900967de7357ceeca44e1484324b63f68e217fc7b3268426816fd2c3974dc2"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes a field that is not sensitive as given when it sits beside credentials",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ada78103cc355ff5745028e81bcd324cd825dd0bada96a6d70e491f50ce4b657"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the arguments of the command an error carries, under every key an error is logged",
-          "line": 160,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1346735651ee865a8eef9a1504c9102ad65f100115bcde82946d754cbe2e1c6"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::masks the command arguments three levels down: a deeper error, an array of errors, an AggregateError",
-          "line": 176,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a8cce56a827db73415464c18d5041e108bdaa1948ec7b8f25f8794232d5fd94"
         },
         {
           "id": "packages/observability/logger/tests/redaction.test.ts::writes no command argument when the throttled listener logs an error",
-          "line": 187,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9799acab5b7e9b914285357f6884b7c1198b086acd908665f24cb66145adac6e"
+        },
+        {
+          "id": "packages/observability/logger/tests/redaction.test.ts::writes a failure line's error under err with its type, message and stack, beside its code and the line's own fields",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "935cd570d2f52da1de4492fa115e4d2f67c00f3681be3cd1d397afb5d63b1ca9"
         }
       ],
       "verdict": "KEEP",
