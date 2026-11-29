@@ -982,6 +982,7 @@
 | SB-965 | F-01's closure, the credential results (`ea6ccb9d0`), review-765c5d55af92e596         | R3-non-error-cause-dropped                                       | `apps/workers/src/services/CredentialResolver.ts:64-68`                                                                                     | reliability                  | implemented: a case holds that cause, which never quotes the raised value (see Implemented)                                                                     |
 | SB-966 | F-01's closure, the credential results (`77dcf3e0a`), review-9ee09c5a10503232         | R3-tweet-count-derived-from-fixture                              | `apps/workers/tests/publishHandlerTenantScope.test.ts:436`                                                                                  | reliability                  | implemented: the thread case holds that its plan has tweets before it counts them (see Implemented)                                                             |
 | SB-967 | F-01's closure, the credential outcomes (`021df8282`), review-a004cda5ccd22a61        | R2-split-import-same-module                                      | `apps/workers/src/mentionIngestWorker.ts`                                                                                                   | readability                  | open: the two import statements from the resolver's module become one                                                                                           |
+| SB-968 | F-01's closure, the credential outcomes (`91887d1fb`), review-bd02d6cd48ad206b        | R2-scope-missing-label-vocabulary                                | `apps/workers/src/metrics/mentionIngestMetrics.ts:40`                                                                                       | readability                  | open: one name for a lookup that named no tenant across the kind, the code and the metrics                                                                      |
 
 ## Entries — code and prose
 
@@ -2829,6 +2830,14 @@
 - **Suggestion:** one import statement for the module.
 - **Why justified:** the statement that stays is the line before the list of provider imports, which the duplicates baseline already holds as a clone with `apps/workers/src/publishWorker.ts`; merging the two statements changes that clone's fingerprint, and `pnpm check:duplicates` then reads it as a new clone. A baseline entry is not rewritten for the layout of an import.
 - **To implement:** with the change that removes that clone (one list of provider adapters for both workers), or with any change that rewrites its baseline entry for a reason of its own.
+
+### SB-968 — a lookup that named no tenant has three names
+
+- **Source:** the native review of F-01's closure, the credential outcomes (`91887d1fb`, review-bd02d6cd48ad206b), finding `R2-scope-missing-label-vocabulary` (SUGGESTION).
+- **Location:** `apps/workers/src/metrics/mentionIngestMetrics.ts:40`; the kind `scope-missing` in `apps/workers/src/services/CredentialResolver.ts`; the label `credentials_lookup_scope_missing` in `apps/workers/src/publishHandler.ts`.
+- **Suggestion:** one name for the cause across the kind, the code and every metric, so a search on a dashboard finds it.
+- **Why justified:** the mention metrics already name that cause `invalid_scope` for a channel they cannot resolve (`apps/workers/src/metrics/mentionIngestMetrics.ts:20`), and the new reason reuses that value so the mention worker counts one cause under one reason; the runbook's table names the label and the reason of each cause side by side.
+- **To implement:** with the unit that forces every error through the error system (EVERY-ERROR-GOES-THROUGH-THE-ERROR-SYSTEM), where each failure's name is read from the registry.
 
 ## Implemented
 
