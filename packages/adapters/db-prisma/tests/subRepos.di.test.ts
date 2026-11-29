@@ -372,9 +372,9 @@ describe("sub-repo DI contract — injected client threading", () => {
       const missing = await repo.getChannelsByIds(["ch-1"], undefined as unknown as string);
 
       assert.ok(!blank.ok, "an empty accountId must not reach the database");
-      assert.strictEqual(blank.error, "DATABASE_ERROR");
+      assert.strictEqual(blank.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
       assert.ok(!missing.ok, "a missing accountId must not reach the database");
-      assert.strictEqual(missing.error, "DATABASE_ERROR");
+      assert.strictEqual(missing.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
       expect(spies.channelFindMany).not.toHaveBeenCalled();
       expect(spies.runTransaction).not.toHaveBeenCalled();
     });
