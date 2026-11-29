@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1294  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16463 |
+| Blocks                  | 16467 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1237,13 +1237,13 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/styles/tailwindSources.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.tenantScope.test.ts`                                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/CredentialResolver.tenantScope.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/CredentialResolver.tenantScope.test.ts`                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/handleProviderAuthError.test.ts`                                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/jobHandler.test.ts`                                                               | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/mentionIngestWorker.tenantScope.test.ts`                                          | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/mentionIngestWorker.test.ts`                                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishHandlerEdgeCases.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishSinglePost.test.ts`                                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishThreadPost.test.ts`                                                        | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishWorker.drain-order.smoke.test.ts`                                          | test             | 2      | 0          | ADJUDICATE | machine                         | subject-not-imported |

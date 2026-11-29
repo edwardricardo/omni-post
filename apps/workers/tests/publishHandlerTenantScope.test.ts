@@ -15,14 +15,17 @@
  *       reported as an auth failure, or a database blip is escalated to
  *       operators as a credential problem.
  *   And, once the scope is known, what a job does when its credential lookup
- *   fails: on the single-post path and on the thread path, whichever
- *   registered code the failure carries, the job ends as it always has.
+ *   fails, on the single-post path and on the thread path alike: an unreadable
+ *   envelope and a failed lookup reject with the registered error after a row
+ *   and metrics of their own, and credentials that are not found end the job as
+ *   `AUTH`; the thread path ends the timers it started.
  * @layer infrastructure
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
 import type pino from "pino";
 import {
+  COMMON_ERRORS,
   CREDENTIALS_ERRORS,
   RegisteredError,
   err,
@@ -138,13 +141,151 @@ async function readCounter(
   }>;
 }
 
-/** One failure of each code the credential lookup can answer, as the resolver passes it on. */
-const LOOKUP_FAILURES = [
-  RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE, { keyVersion: 7 }),
+/** A stored envelope the workers' keys cannot read, as the resolver passes it on. */
+const UNREADABLE = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE, {
+  keyVersion: 7,
+});
+
+/** No credentials for the channel in the job's tenant, as the resolver answers it. */
+const NOT_FOUND = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_NOT_FOUND);
+
+/**
+ * The failures that take the failed-lookup branch: a lookup that failed, one that named no tenant,
+ * and a registered code the handler does not know, which must land on this branch because it marks
+ * nothing and lets a retry pass.
+ */
+const FAILED_LOOKUPS = [
   RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
   RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
-  RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_NOT_FOUND),
+  RegisteredError.of(COMMON_ERRORS.INTERNAL_ERROR),
 ].map((failure) => ({ code: failure.code, failure }));
+
+/** What a failed lookup leaves behind: its row and the labels of its two error counters. */
+interface ExpectedTrail {
+  /** The failure row's payload, its correlation id aside. */
+  readonly row: Record<string, unknown>;
+  readonly errorType: string;
+  readonly component: string;
+  readonly recoverable: "true" | "false";
+  /** Whether the per-provider failure counter moves; it does only where credentials are absent. */
+  readonly providerFailure: boolean;
+}
+
+const UNREADABLE_TRAIL: ExpectedTrail = {
+  row: { error: "CREDENTIALS_UNREADABLE", keyVersion: 7 },
+  errorType: "credentials_unreadable",
+  component: "publisher",
+  recoverable: "false",
+  providerFailure: false,
+};
+
+const NOT_FOUND_TRAIL: ExpectedTrail = {
+  row: { error: "AUTH" },
+  errorType: "auth_error",
+  component: "publisher",
+  recoverable: "true",
+  providerFailure: true,
+};
+
+/** The trail of a failed lookup, whose row names the failure's own code. */
+function failedLookupTrail(code: string): ExpectedTrail {
+  return {
+    row: { error: code },
+    errorType: "credentials_lookup_failed",
+    component: "database",
+    recoverable: "true",
+    providerFailure: false,
+  };
+}
+
+/** Each kind of failed lookup, with the trail it leaves and the error its job rejects with. */
+const THREAD_CASES = [
+  { code: UNREADABLE.code, failure: UNREADABLE, trail: UNREADABLE_TRAIL, rejection: UNREADABLE },
+  ...FAILED_LOOKUPS.map(({ code, failure }) => ({
+    code,
+    failure,
+    trail: failedLookupTrail(code),
+    rejection: failure,
+  })),
+  {
+    code: NOT_FOUND.code,
+    failure: NOT_FOUND,
+    trail: NOT_FOUND_TRAIL,
+    rejection: new Error("AUTH"),
+  },
+];
+
+/** The publish log rows a job writes when its lookup fails: RUNNING, then the failure's row. */
+function publishLogsAfterFailedLookup(
+  contentType: "single" | "thread",
+  trail: ExpectedTrail
+): LoggedPublish[] {
+  return [
+    {
+      status: "RUNNING",
+      payload: {
+        contentType,
+        needsThreading: contentType === "thread",
+        correlationId: expect.any(String),
+      },
+    },
+    { status: "ERR", payload: { ...trail.row, correlationId: expect.any(String) } },
+  ];
+}
+
+/** The failure counters a job moves when its lookup fails, as `readFailureCounters` reads them. */
+function failureCountersAfterFailedLookup(contentType: "single" | "thread", trail: ExpectedTrail) {
+  return {
+    worker_publish_errors_total: [
+      {
+        labels: {
+          provider: "x",
+          content_type: contentType,
+          error_type: trail.errorType,
+          channel_id: CHANNEL_ID,
+        },
+        value: 1,
+      },
+    ],
+    worker_errors_by_type_total: [
+      {
+        labels: {
+          component: trail.component,
+          error_type: trail.errorType,
+          recoverable: trail.recoverable,
+        },
+        value: 1,
+      },
+      {
+        labels: { component: "worker", error_type: "job_failed", recoverable: "true" },
+        value: 1,
+      },
+    ],
+    omnipost_posts_publish_failed_total: [{ labels: {}, value: 1 }],
+    omnipost_provider_publish_failure_total: trail.providerFailure
+      ? [{ labels: { provider: "x" }, value: 1 }]
+      : [],
+    worker_jobs_failed_total: [{ labels: { error_category: "processing_error" }, value: 1 }],
+    worker_thread_errors_total: [],
+  };
+}
+
+/** How many observations each label set of a histogram holds, read from its `_count` series. */
+async function readObservationCounts(
+  workerMetrics: WorkerMetrics,
+  name: string
+): Promise<Array<{ labels: Record<string, string | number>; value: number }>> {
+  const snapshot = await workerMetrics.getRegistry().getMetricsAsJSON();
+  const metric = snapshot.find((entry) => entry.name === name);
+  const values = (metric?.values ?? []) as Array<{
+    labels: Record<string, string | number>;
+    value: number;
+    metricName?: string;
+  }>;
+  return values
+    .filter((entry) => entry.metricName === `${name}_count`)
+    .map(({ labels, value }) => ({ labels, value }));
+}
 
 /** The counters a failed publish job can move. */
 const FAILURE_COUNTERS = [
@@ -325,18 +466,94 @@ describe("PublishHandler — publish job tenant scope", () => {
   });
 });
 
-// The handler does not read the code a failed lookup carries: every failure, the one a retry may
-// pass included, ends the job as AUTH. The two paths differ in what they leave behind: the
-// single-post path writes a failure row and counts the failure before it rejects, and the thread
-// path rejects after its tweets are recorded, with no failure row and no publish error metric.
-// These cases hold what each path does for each code as it is, so that a change to any of them is
-// a deliberate one.
+// The handler reads the code a failed lookup carries and both paths leave the same trail for it:
+// an unreadable envelope and a failed lookup reject with the registered error itself, after a row
+// that names its code and metrics that say whether a retry may pass, and neither moves the
+// per-provider failure counter, since no provider was called; credentials that are not found end
+// the job as AUTH. No case reaches a provider.
 describe("PublishHandler — a failed credential lookup", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it.each(LOOKUP_FAILURES)(
+  it("on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable", async () => {
+    const arranged = arrangeFailedLookup(UNREADABLE, {
+      type: "single",
+      content: createTestRenderedPost(),
+    });
+
+    await expect(
+      arranged.handler.handleJob({
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+        dedupeKey: "dk-unreadable-single",
+      })
+    ).rejects.toBe(UNREADABLE);
+
+    expect(arranged.resolveCalls).toStrictEqual([
+      { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+    ]);
+    expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("single", UNREADABLE_TRAIL));
+    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      failureCountersAfterFailedLookup("single", UNREADABLE_TRAIL)
+    );
+    expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
+      [
+        {
+          err: UNREADABLE,
+          dedupeKey: "dk-unreadable-single",
+          provider: "x",
+          channelId: CHANNEL_ID,
+        },
+        "Worker job error",
+      ],
+    ]);
+    expect(arranged.publish).not.toHaveBeenCalled();
+    expect(arranged.publishThread).not.toHaveBeenCalled();
+    expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
+  });
+
+  it.each(FAILED_LOOKUPS)(
+    "on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
+    async ({ code, failure }) => {
+      const arranged = arrangeFailedLookup(failure, {
+        type: "single",
+        content: createTestRenderedPost(),
+      });
+
+      await expect(
+        arranged.handler.handleJob({
+          payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+          dedupeKey: "dk-failed-lookup-single",
+        })
+      ).rejects.toBe(failure);
+
+      expect(arranged.resolveCalls).toStrictEqual([
+        { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+      ]);
+      expect(arranged.logs).toEqual(
+        publishLogsAfterFailedLookup("single", failedLookupTrail(code))
+      );
+      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+        failureCountersAfterFailedLookup("single", failedLookupTrail(code))
+      );
+      expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
+        [
+          {
+            err: failure,
+            dedupeKey: "dk-failed-lookup-single",
+            provider: "x",
+            channelId: CHANNEL_ID,
+          },
+          "Worker job error",
+        ],
+      ]);
+      expect(arranged.publish).not.toHaveBeenCalled();
+      expect(arranged.publishThread).not.toHaveBeenCalled();
+      expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each([NOT_FOUND].map((failure) => ({ code: failure.code, failure })))(
     "on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
     async ({ failure }) => {
       const arranged = arrangeFailedLookup(failure, {
@@ -394,7 +611,12 @@ describe("PublishHandler — a failed credential lookup", () => {
       });
       expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
         [
-          { err: new Error("AUTH"), dedupeKey: "dk-lookup-single", provider: "x" },
+          {
+            err: new Error("AUTH"),
+            dedupeKey: "dk-lookup-single",
+            provider: "x",
+            channelId: CHANNEL_ID,
+          },
           "Worker job error",
         ],
       ]);
@@ -404,9 +626,9 @@ describe("PublishHandler — a failed credential lookup", () => {
     }
   );
 
-  it.each(LOOKUP_FAILURES)(
-    "on the thread path rejects with AUTH after its tweets are recorded, with no ERR row and no publish error metric, calling no provider, when the lookup fails with $code",
-    async ({ failure }) => {
+  it.each(THREAD_CASES)(
+    "on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
+    async ({ failure, trail, rejection }) => {
       const plan = createTestThreadPlan();
       const arranged = arrangeFailedLookup(failure, { type: "thread", content: plan });
 
@@ -415,47 +637,61 @@ describe("PublishHandler — a failed credential lookup", () => {
           payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
           dedupeKey: "dk-lookup-thread",
         })
-      ).rejects.toThrow(/^AUTH$/);
+      ).rejects.toStrictEqual(rejection);
 
       expect(arranged.resolveCalls).toStrictEqual([
         { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
       ]);
-      expect(arranged.logs).toEqual([
-        {
-          status: "RUNNING",
-          payload: {
-            contentType: "thread",
-            needsThreading: true,
-            correlationId: expect.any(String),
-          },
-        },
-      ]);
+      expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("thread", trail));
       expect(arranged.repo.createThread.mock.calls).toEqual([
         [{ postId: POST_ID, strategy: "AUTO" }],
       ]);
+      expect(plan.tweets.length).toBeGreaterThan(0);
       expect(arranged.repo.createTweet).toHaveBeenCalledTimes(plan.tweets.length);
       expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
-      expect(await readFailureCounters(arranged.workerMetrics)).toEqual({
-        worker_publish_errors_total: [],
-        worker_errors_by_type_total: [
-          {
-            labels: { component: "worker", error_type: "job_failed", recoverable: "true" },
-            value: 1,
-          },
-        ],
-        omnipost_posts_publish_failed_total: [{ labels: {}, value: 0 }],
-        omnipost_provider_publish_failure_total: [],
-        worker_jobs_failed_total: [{ labels: { error_category: "processing_error" }, value: 1 }],
-        worker_thread_errors_total: [],
-      });
+      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+        failureCountersAfterFailedLookup("thread", trail)
+      );
       expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
         [
-          { err: new Error("AUTH"), dedupeKey: "dk-lookup-thread", provider: "x" },
+          { err: rejection, dedupeKey: "dk-lookup-thread", provider: "x", channelId: CHANNEL_ID },
           "Worker job error",
         ],
       ]);
       expect(arranged.publishThread).not.toHaveBeenCalled();
       expect(arranged.publish).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(THREAD_CASES)(
+    "on the thread path ends the thread and publish timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
+    async ({ failure }) => {
+      const arranged = arrangeFailedLookup(failure, {
+        type: "thread",
+        content: createTestThreadPlan(),
+      });
+      const inProgressBefore = await readCounter(
+        arranged.workerMetrics,
+        "worker_threads_in_progress"
+      );
+
+      await expect(
+        arranged.handler.handleJob({
+          payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+          dedupeKey: "dk-lookup-thread-timers",
+        })
+      ).rejects.toThrow();
+
+      expect(inProgressBefore).toEqual([]);
+      expect(await readCounter(arranged.workerMetrics, "worker_threads_in_progress")).toEqual([
+        { labels: { provider: "x" }, value: 0 },
+      ]);
+      expect(
+        await readObservationCounts(arranged.workerMetrics, "worker_publish_duration_seconds")
+      ).toEqual([{ labels: { provider: "x", content_type: "thread" }, value: 1 }]);
+      expect(
+        await readObservationCounts(arranged.workerMetrics, "worker_thread_duration_seconds")
+      ).toEqual([{ labels: {}, value: 1 }]);
     }
   );
 });
