@@ -7,7 +7,7 @@
  *   stays free of crypto concerns. Provider adapters receive resolved
  *   credentials per-call rather than performing their own DB lookup. It also
  *   reads a failed lookup by its code, so the publish handler and the mention
- *   jobs act on the same three kinds of failure.
+ *   jobs act on the same kinds of failure.
  * @layer infrastructure
  */
 
@@ -23,12 +23,14 @@ import { causeOfStoreFailure } from "@core/domain/errors/RepositoryFailureError.
 
 /**
  * What a failed lookup means to a worker that acts on it. Only credentials that are not found
- * concern the channel's own connection; the other two never mark it for reconnection.
+ * concern the channel's own connection; the others never mark it for reconnection.
  */
 export const CREDENTIAL_FAILURE_KINDS = {
   /** The stored envelope does not decrypt with the keys this process holds: an operator's fault. */
   unreadable: "unreadable",
-  /** The lookup failed, named no tenant, or answered a code no worker knows: a retry may pass. */
+  /** The lookup named no tenant and was refused before any row was read: no retry passes. */
+  scopeMissing: "scope-missing",
+  /** The lookup failed, or answered a code no worker knows: a retry may pass. */
   lookupFailed: "lookup-failed",
   /** The caller's tenant holds no credentials for the channel. */
   notFound: "not-found",
@@ -39,9 +41,10 @@ export type CredentialFailureKind =
 
 /**
  * @function classifyCredentialFailure
- * @description Reads a failed lookup by its code. Any code other than an unreadable envelope or
- *   absent credentials is a failed lookup, because that is the branch that marks nothing and lets
- *   a retry pass: a code the workers do not know must never send a Member to reconnect.
+ * @description Reads a failed lookup by its code. Any code other than an unreadable envelope, a
+ *   lookup that named no tenant or absent credentials is a failed lookup, because that is the
+ *   branch that marks nothing and lets a retry pass: a code the workers do not know must never
+ *   send a Member to reconnect.
  * @param failure - The failure the resolver answered.
  * @returns The kind of failure the worker acts on.
  */
@@ -49,6 +52,8 @@ export function classifyCredentialFailure(failure: CodedError): CredentialFailur
   switch (failure.code) {
     case CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE.code:
       return CREDENTIAL_FAILURE_KINDS.unreadable;
+    case CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING.code:
+      return CREDENTIAL_FAILURE_KINDS.scopeMissing;
     case CREDENTIALS_ERRORS.CREDENTIALS_NOT_FOUND.code:
       return CREDENTIAL_FAILURE_KINDS.notFound;
     default:

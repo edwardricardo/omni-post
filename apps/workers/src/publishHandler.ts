@@ -88,14 +88,21 @@ interface CredentialFailureTrail {
 /**
  * The counting of each kind of failed credential lookup. Every label is a constant of this table,
  * never a value of the job or of the failure, so each kind adds a closed set of series. An
- * unreadable envelope is an operator's fault that no retry passes; a failed lookup is the
- * database's, counted as the tenant lookup's failure is; neither reached a provider, so neither
- * moves the per-provider failure counter. Credentials that are not found count as an auth failure
- * of the channel, the per-provider counter included.
+ * unreadable envelope is an operator's fault that no retry passes; a lookup that named no tenant
+ * is the job's own fault, which no retry passes either; a failed lookup is the database's, counted
+ * as the tenant lookup's failure is. None of the three reached a provider, so none moves the
+ * per-provider failure counter. Credentials that are not found count as an auth failure of the
+ * channel, the per-provider counter included.
  */
 const CREDENTIAL_FAILURE_TRAILS: Readonly<Record<CredentialFailureKind, CredentialFailureTrail>> = {
   [CREDENTIAL_FAILURE_KINDS.unreadable]: {
     errorType: "credentials_unreadable",
+    component: "publisher",
+    recoverable: false,
+    countsAsProviderFailure: false,
+  },
+  [CREDENTIAL_FAILURE_KINDS.scopeMissing]: {
+    errorType: "credentials_lookup_scope_missing",
     component: "publisher",
     recoverable: false,
     countsAsProviderFailure: false,

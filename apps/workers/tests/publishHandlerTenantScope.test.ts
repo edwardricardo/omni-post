@@ -149,14 +149,16 @@ const UNREADABLE = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_UNREADABLE,
 /** No credentials for the channel in the job's tenant, as the resolver answers it. */
 const NOT_FOUND = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_NOT_FOUND);
 
+/** A lookup refused because the job named no tenant, as the repository answers it. */
+const SCOPE_MISSING = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING);
+
 /**
- * The failures that take the failed-lookup branch: a lookup that failed, one that named no tenant,
- * and a registered code the handler does not know, which must land on this branch because it marks
- * nothing and lets a retry pass.
+ * The failures that take the failed-lookup branch: a lookup that failed, and a registered code the
+ * handler does not know, which must land on this branch because it marks nothing and lets a retry
+ * pass.
  */
 const FAILED_LOOKUPS = [
   RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
-  RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
   RegisteredError.of(COMMON_ERRORS.INTERNAL_ERROR),
 ].map((failure) => ({ code: failure.code, failure }));
 
@@ -174,6 +176,15 @@ interface ExpectedTrail {
 const UNREADABLE_TRAIL: ExpectedTrail = {
   row: { error: "CREDENTIALS_UNREADABLE", keyVersion: 7 },
   errorType: "credentials_unreadable",
+  component: "publisher",
+  recoverable: "false",
+  providerFailure: false,
+};
+
+/** A lookup that named no tenant: the job is at fault, not the database, and no retry passes. */
+const SCOPE_MISSING_TRAIL: ExpectedTrail = {
+  row: { error: "CREDENTIALS_LOOKUP_SCOPE_MISSING" },
+  errorType: "credentials_lookup_scope_missing",
   component: "publisher",
   recoverable: "false",
   providerFailure: false,
@@ -201,6 +212,12 @@ function failedLookupTrail(code: string): ExpectedTrail {
 /** Each kind of failed lookup, with the trail it leaves and the error its job rejects with. */
 const EVERY_LOOKUP_FAILURE = [
   { code: UNREADABLE.code, failure: UNREADABLE, trail: UNREADABLE_TRAIL, rejection: UNREADABLE },
+  {
+    code: SCOPE_MISSING.code,
+    failure: SCOPE_MISSING,
+    trail: SCOPE_MISSING_TRAIL,
+    rejection: SCOPE_MISSING,
+  },
   ...FAILED_LOOKUPS.map(({ code, failure }) => ({
     code,
     failure,
@@ -528,6 +545,42 @@ describe("PublishHandler — a failed credential lookup", () => {
         {
           err: UNREADABLE,
           dedupeKey: "dk-unreadable-single",
+          provider: "x",
+          channelId: CHANNEL_ID,
+        },
+        "Worker job error",
+      ],
+    ]);
+    expect(arranged.publish).not.toHaveBeenCalled();
+    expect(arranged.publishThread).not.toHaveBeenCalled();
+    expect(arranged.repo.updateTweet).not.toHaveBeenCalled();
+  });
+
+  it("on the single-post path rejects with CREDENTIALS_LOOKUP_SCOPE_MISSING after a row with its code and the credentials_lookup_scope_missing metrics, which say no retry passes, calling no provider, when the lookup named no tenant", async () => {
+    const arranged = arrangeFailedLookup(SCOPE_MISSING, {
+      type: "single",
+      content: createTestRenderedPost(),
+    });
+
+    await expect(
+      arranged.handler.handleJob({
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+        dedupeKey: "dk-scope-missing-single",
+      })
+    ).rejects.toBe(SCOPE_MISSING);
+
+    expect(arranged.resolveCalls).toStrictEqual([
+      { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+    ]);
+    expect(arranged.logs).toEqual(publishLogsAfterFailedLookup("single", SCOPE_MISSING_TRAIL));
+    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      failureCountersAfterFailedLookup("single", SCOPE_MISSING_TRAIL)
+    );
+    expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
+      [
+        {
+          err: SCOPE_MISSING,
+          dedupeKey: "dk-scope-missing-single",
           provider: "x",
           channelId: CHANNEL_ID,
         },

@@ -65,8 +65,14 @@ Every check names variables and reads versions; none prints, pastes or compares 
 3. Confirm: the failed jobs pass on their next attempt, or are retried from the queue, and `worker_publish_errors_total{error_type="credentials_unreadable"}` and `worker_mention_credentials_failed_total{reason="unreadable"}` stop rising.
 4. A row of cause 3 is not repaired by keys: it is a data-integrity incident, and the row is restored from the database's backups.
 
-## A failed lookup: `credentials_lookup_failed`
+## A failed lookup: `credentials_lookup_failed` and `credentials_lookup_scope_missing`
 
-The same signals with `error_type="credentials_lookup_failed"` (`component="database"`, `recoverable="true"`) and `reason="lookup_failed"` mean that the lookup itself failed: its query raised, the lookup named no tenant, or it answered a code the workers do not know. The `PublishLog` row names the failure's own code: `CREDENTIALS_LOOKUP_FAILED` when the query raised, `CREDENTIALS_LOOKUP_SCOPE_MISSING` when the lookup named no tenant, and otherwise the code the workers did not know. The repository writes its own line for the first two causes: `getChannelsByIds error`, with `err` and `code`, when the query raised, and `getChannelsByIds called without a tenant scope` when the lookup named no tenant.
+The lookup itself can fail in three ways; this is what each one shows:
+
+| Cause                                      | Publish worker labels                                                                           | Mention worker `reason` | `PublishLog` code                  | Repository log line                              |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------- | ----------------------- | ---------------------------------- | ------------------------------------------------ |
+| The query raised                           | `error_type="credentials_lookup_failed"`, `component="database"`, `recoverable="true"`          | `lookup_failed`         | `CREDENTIALS_LOOKUP_FAILED`        | `getChannelsByIds error`, with `err` and `code`  |
+| The lookup named no tenant                 | `error_type="credentials_lookup_scope_missing"`, `component="publisher"`, `recoverable="false"` | `invalid_scope`         | `CREDENTIALS_LOOKUP_SCOPE_MISSING` | `getChannelsByIds called without a tenant scope` |
+| It answered a code the workers do not know | `error_type="credentials_lookup_failed"`, `component="database"`, `recoverable="true"`          | `lookup_failed`         | the code the workers did not know  | none of its own                                  |
 
 The channel is not at fault in any of them: no channel is marked for reconnection and no key is involved. A query that raised is the database: check its health and the workers' connections to it; the post publishes on a later attempt once the database answers. A lookup that named no tenant comes from a job that carries a blank tenant: no retry passes, and the job's payload is what to read.

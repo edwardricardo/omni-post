@@ -27,7 +27,7 @@
       "total": 1307
     },
     "blocks": {
-      "total": 16475,
+      "total": 16477,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16164
+        "BEHAVIOURAL": 16166
       }
     },
     "deleted": {
@@ -111043,88 +111043,95 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::uses it directly, never consults the owner fallback, and records source=payload",
-          "line": 405,
+          "line": 422,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f61f915ce78ed2ad4cdc20d0a50ea3d30c1b66c5cf98a888e881fe4a55ce03a"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::resolves the channel owner, WARNs, and records source=fallback",
-          "line": 426,
+          "line": 443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fbe1223c92296d1e4c391036b33ddbe3499a9c3b82af52e6cc5512c3d541434"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::fails terminally with an ERR publish_log row and a channel_not_found error metric",
-          "line": 447,
+          "line": 464,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95972a5772a97a7332cc958bbafd54aba2f3989982156188afd37464b1b4ec6c"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::does NOT report AUTH and records an infrastructure error metric",
-          "line": 472,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5127e625e0ef18f11f981639eb6a72d2750ac3cbbf416a3d8505ab043e10390"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable",
-          "line": 506,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "236bbf898cea529e0c6a1c426d7e6960e6e910835af43238cfb6eace9c8ca2cf"
         },
         {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_LOOKUP_SCOPE_MISSING after a row with its code and the credentials_lookup_scope_missing metrics, which say no retry passes, calling no provider, when the lookup named no tenant",
+          "line": 559,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e9c8e7ee15af38e772c2c3a2c4cab557453b1717db71d4a320d5df6c92292822"
+        },
+        {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
-          "line": 542,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "015fe6df4ba52e99ddb3a9d96d15c5793e599ae3ea635d87a6dc02e03ae3b207"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 583,
+          "line": 636,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "381a01750fc88b292b502e7dc88b4ef815dabf7ac1848e6f82fa6a9f420840a8"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
-          "line": 656,
+          "line": 709,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9191d4796d86b64f972e1008417e03f7ed489531a1b112999916d21b5a95aa5b"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
-          "line": 693,
+          "line": 746,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd9fb595adf1d3c26c1c40c7c3219a7248ffe897f423cae722b6c85927cafc14"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 724,
+          "line": 777,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00c86f71dcb4d886b6eb06eea044608b88c844563c5f563243b24606002dcb5d"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
-          "line": 756,
+          "line": 809,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4875590c20c67e83f56e6c7964c185ee5a17059dfe49c0f40395b7be2a1d5f0f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 782,
+          "line": 835,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15e1ca10f8a64af2b34b541b301f9966952163eecae11920d4c9a69a40ff3a7b"
@@ -111630,25 +111637,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::rejects with the registered error, marks nothing, counts it as $reason and logs it with the queue's job id when the lookup fails with $code",
-          "line": 148,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39a115c9d562418f7c9016c1cf710dcbcd1bbf5119a3aee6a38016d5507c2beb"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::records the auth failure once with the job's tenant and rejects with the recorder helper's error when a $operation job finds no credentials",
-          "line": 186,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39232b6797af9895c45807f1c4be4d870fb49de5d679c6b2c5a89b0c8d4a04d6"
         },
         {
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::still rejects with CREDENTIALS_NOT_FOUND, handing out no credentials, when the recorder's helper resolves",
+          "line": 238,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "844e62f34623db415bbf472c3bdf976fbc076d2db0a58deb08f44ce80825d9c6"
+        },
+        {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::refuses to start, naming the variable and never its value, before it opens a connection or a queue worker",
-          "line": 226,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8ec88ca50e8d8ffcd13ccf66d22006248d79851a0316ae6e291efdc98a89b0f"

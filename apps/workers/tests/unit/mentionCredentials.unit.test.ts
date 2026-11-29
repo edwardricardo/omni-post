@@ -3,12 +3,13 @@
  * @description Unit tests for the credential step the mention jobs share,
  *   `resolveMentionCredentials`, over the workers' real `CredentialResolver` and a double of its
  *   repository. Only credentials that are not found mark the channel for reconnection, through the
- *   auth-failure recorder and with the job's tenant. An unreadable envelope, a failed lookup and a
- *   registered code the step does not know mark nothing: the step rejects with the registered error,
- *   counts it under a reason of a closed set and logs it once. And the worker still refuses to start
- *   on a malformed key, before it opens a connection or a queue worker. The env module is replaced
- *   by the real one with a malformed active key, so no case depends on the key material of the
- *   test environment.
+ *   auth-failure recorder and with the job's tenant, and the step rejects with the not-found failure
+ *   whatever the recorder's helper does. An unreadable envelope, a lookup that named no tenant, a
+ *   failed lookup and a registered code the step does not know mark nothing: the step rejects with
+ *   the registered error, counts it under a reason of a closed set and logs it once. And the worker
+ *   still refuses to start on a malformed key, before it opens a connection or a queue worker. The
+ *   env module is the real one with its key fields pinned, a malformed active key under version 1
+ *   and no prior key, so no case depends on the key material of the test environment.
  * @layer infrastructure
  */
 
@@ -28,6 +29,7 @@ import {
   resolveMentionCredentials,
   startMentionIngestWorker,
 } from "../../src/mentionIngestWorker.js";
+import { handleProviderAuthError } from "../../src/lib/handleProviderAuthError.js";
 import { mentionCredentialsFailed } from "../../src/metrics/mentionIngestMetrics.js";
 import { CredentialResolver } from "../../src/services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "../../src/services/ChannelAuthFailureRecorder.js";
@@ -46,7 +48,23 @@ vi.mock("@observability/logger", async (importOriginal) => {
 
 vi.mock("../../src/config/env.js", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/config/env.js")>();
-  return { env: { ...actual.env, PLATFORM_ENCRYPTION_KEY: malformedKey } };
+  return {
+    env: {
+      ...actual.env,
+      PLATFORM_ENCRYPTION_KEY: malformedKey,
+      PLATFORM_ENCRYPTION_KEY_VERSION: 1,
+      PLATFORM_ENCRYPTION_KEY_V1: undefined,
+      PLATFORM_ENCRYPTION_KEY_V2: undefined,
+      PLATFORM_ENCRYPTION_KEY_V3: undefined,
+    },
+  };
+});
+
+// The real helper answers every case but one, which makes it resolve to show that the step
+// rejects on its own.
+vi.mock("../../src/lib/handleProviderAuthError.js", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("../../src/lib/handleProviderAuthError.js")>();
+  return { handleProviderAuthError: vi.fn(actual.handleProviderAuthError) };
 });
 
 vi.mock("../../src/container/workerContainer.js", () => ({
@@ -129,7 +147,7 @@ const FAILURES_THAT_MARK_NOTHING = [
   },
   {
     failure: RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
-    reason: "lookup_failed",
+    reason: "invalid_scope",
     operation: "search",
   },
   {
@@ -216,6 +234,36 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
       expect(workerLogger.error).not.toHaveBeenCalled();
     }
   );
+
+  it("still rejects with CREDENTIALS_NOT_FOUND, handing out no credentials, when the recorder's helper resolves", async () => {
+    vi.mocked(handleProviderAuthError).mockResolvedValueOnce(undefined as never);
+    const arranged = arrangeLookup(ok([]));
+
+    await expect(
+      resolveMentionCredentials(
+        {
+          channelId: CHANNEL_ID,
+          accountId: ACCOUNT_ID,
+          providerName: PROVIDER_NAME,
+          operation: "search",
+          jobId: JOB_ID,
+        },
+        arranged.deps
+      )
+    ).rejects.toStrictEqual(RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_NOT_FOUND));
+
+    expect(vi.mocked(handleProviderAuthError).mock.calls).toStrictEqual([
+      [
+        arranged.deps.authFailureRecorder,
+        CHANNEL_ID,
+        PROVIDER_NAME,
+        "Credential lookup failed during mention search",
+        ACCOUNT_ID,
+      ],
+    ]);
+    expect(await readCredentialsFailed()).toStrictEqual([]);
+    expect(workerLogger.error).not.toHaveBeenCalled();
+  });
 });
 
 describe("startMentionIngestWorker — a malformed key", () => {

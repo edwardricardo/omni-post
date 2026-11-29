@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1295  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16475 |
+| Blocks                  | 16477 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1243,7 +1243,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/mentionIngestWorker.tenantScope.test.ts`                                          | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/mentionIngestWorker.test.ts`                                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishHandlerEdgeCases.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/publishHandlerTenantScope.test.ts`                                                | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishSinglePost.test.ts`                                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishThreadPost.test.ts`                                                        | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/publishWorker.drain-order.smoke.test.ts`                                          | test             | 2      | 0          | ADJUDICATE | machine                         | subject-not-imported |
@@ -1253,7 +1253,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/env.unit.test.ts`                                                            | test             | 10     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/healthConnection.unit.test.ts`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/publishWorker.drain-order.test.ts`                                           | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/publishWorker.unit.test.ts`                                                  | test             | 10     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                      | test             | 8      | 0          | KEEP       | machine                         | behavioural          |

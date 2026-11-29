@@ -25,11 +25,13 @@ import {
   mentionCredentialsFailed,
   MENTION_CHANNEL_UNRESOLVED_REASONS,
   MENTION_CREDENTIALS_FAILED_REASONS,
+  type MentionCredentialsFailedReason,
 } from "./metrics/mentionIngestMetrics.js";
 import { handleProviderAuthError } from "./lib/handleProviderAuthError.js";
 import {
   CREDENTIAL_FAILURE_KINDS,
   classifyCredentialFailure,
+  type CredentialFailureKind,
 } from "./services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "./services/ChannelAuthFailureRecorder.js";
 import { CredentialResolver } from "./services/CredentialResolver.js";
@@ -81,6 +83,22 @@ interface MentionCredentialRequest {
   /** Names the job in the log line; the payload carries no identifier of its own. */
   jobId: string | undefined;
 }
+
+/**
+ * The reason each kind of failure that marks nothing is counted under. Typed over every kind but
+ * absent credentials, which mark the channel instead, so a kind added to the classification does
+ * not compile here until it has its reason.
+ */
+const MENTION_CREDENTIALS_FAILED_REASON_BY_KIND: Readonly<
+  Record<
+    Exclude<CredentialFailureKind, typeof CREDENTIAL_FAILURE_KINDS.notFound>,
+    MentionCredentialsFailedReason
+  >
+> = {
+  [CREDENTIAL_FAILURE_KINDS.unreadable]: MENTION_CREDENTIALS_FAILED_REASONS.unreadable,
+  [CREDENTIAL_FAILURE_KINDS.scopeMissing]: MENTION_CREDENTIALS_FAILED_REASONS.invalidScope,
+  [CREDENTIAL_FAILURE_KINDS.lookupFailed]: MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
+};
 
 const providerAdapters: Record<string, ProviderAdapter> = {
   x: createXAdapter({ logger }),
@@ -243,11 +261,12 @@ export function matchTrackedTermId(body: string, terms: TrackedTermPayload[]): s
  * @function resolveMentionCredentials
  * @description The credential step of both mention jobs. Only credentials that are not found in
  *              the job's tenant mark the channel for reconnection, through the auth-failure
- *              recorder. An unreadable envelope is an operator's fault and a failed lookup the
- *              database's, so neither asks a Member to reconnect: each is counted under its
- *              reason, logged once with the registered error, and rethrown so the queue retries
- *              the job. A code this step does not know takes the failed-lookup branch, which marks
- *              nothing.
+ *              recorder, and the step rejects after it. An unreadable envelope is an operator's
+ *              fault, a lookup that named no tenant the job's own and a failed lookup the
+ *              database's, so none asks a Member to reconnect: each is counted under its reason,
+ *              logged once with the registered error, and rethrown, so the queue's policy decides
+ *              whether the job runs again. A code this step does not know takes the failed-lookup
+ *              branch, which marks nothing.
  * @param request - The job's channel, tenant and provider, the kind of job asking and its id.
  * @param deps - The resolver built once at start and the auth-failure recorder.
  * @returns The channel's plaintext credentials, for the provider call that follows.
@@ -264,20 +283,18 @@ export async function resolveMentionCredentials(
   const failure = credentialResult.error;
   const kind = classifyCredentialFailure(failure);
   if (kind === CREDENTIAL_FAILURE_KINDS.notFound) {
-    return await handleProviderAuthError(
+    await handleProviderAuthError(
       deps.authFailureRecorder,
       channelId,
       providerName,
       `Credential lookup failed during mention ${operation}`,
       accountId
     );
+    // The helper rejects with its own error after it records; this branch ends the step even if
+    // it does not, so a job never reaches its provider without credentials.
+    throw failure;
   }
-  mentionCredentialsFailed.inc({
-    reason:
-      kind === CREDENTIAL_FAILURE_KINDS.unreadable
-        ? MENTION_CREDENTIALS_FAILED_REASONS.unreadable
-        : MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
-  });
+  mentionCredentialsFailed.inc({ reason: MENTION_CREDENTIALS_FAILED_REASON_BY_KIND[kind] });
   logger.error(
     { err: failure, channelId, provider: providerName, operation, jobId },
     "Mention job credential lookup failed"
