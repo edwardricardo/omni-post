@@ -349,13 +349,19 @@ describe("the registry's errors", () => {
     it("carries INTERNAL_ERROR for a value with no code, never its message as a code", () => {
       const error = new Error("NOT_FOUND");
 
-      expect(failureLogFields(error)).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+      const fields = failureLogFields(error);
+
+      expect(fields).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+      expect(fields.err).toBe(error);
     });
 
     it("carries INTERNAL_ERROR for a code the registry does not hold, the value kept as err", () => {
       const error = Object.assign(new Error("a driver's failure"), { code: "P2002" });
 
-      expect(failureLogFields(error)).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+      const fields = failureLogFields(error);
+
+      expect(fields).toStrictEqual({ code: "INTERNAL_ERROR", err: error });
+      expect(fields.err).toBe(error);
     });
 
     it("carries the parameters its code declares, and no other field the value holds", () => {

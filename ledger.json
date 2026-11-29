@@ -94423,32 +94423,32 @@
           "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "82ad1f0778b93dbda8a78912e12ce20985458c2898c3f41c0fa463c46c9f3c9e"
+          "bodyHash": "bd087f653766e65ef884fc902a14ed9aec34fbc1ac2a7b5a94c39d83a656cead"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries INTERNAL_ERROR for a code the registry does not hold, the value kept as err",
-          "line": 355,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ee371cfd0ce967b7cb9d803cbcf57dfa7bd6bae5d6d1f6fb395d7450b52f079a"
+          "bodyHash": "cee2ead757535af293c917120c7b353ebd2be122718dc32ae016c9e49634f98e"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::carries the parameters its code declares, and no other field the value holds",
-          "line": 361,
+          "line": 367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df56872cd0d972f2b2fc5b3141bc107bbf018a9e97e35683dbc7152287ba3066"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::writes a RegisteredError as one line with its type, message, stack and code, and no registry field",
-          "line": 378,
+          "line": 384,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "43ce1372559035e2924e62ec4087f182adfd06ecce3492d5b952f86343c42d87"
         },
         {
           "id": "apps/api/tests/unit/shared/registeredError.test.ts::writes a UseCaseError built by of as one line with its type, message, stack and code, and no registry field",
-          "line": 393,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6fb7313fa72ed61a61815ce05add4925dcdffafcf013e735cad711577643184a"
