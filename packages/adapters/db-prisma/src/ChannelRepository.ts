@@ -18,16 +18,18 @@ const logger = createLogger("adapter:db-prisma:channel");
 
 /**
  * @function isUsableId
- * @description True when an identifier is a non-empty string. Worker callers
- *              cast unvalidated BullMQ JSON, and Prisma silently DROPS an
- *              `undefined` from a `where` clause — so `{ accountId: undefined }`
- *              would widen a tenant-scoped query to every tenant. This runtime
- *              guard is what TypeScript cannot enforce across that boundary.
+ * @description True when an identifier is a string that holds more than blanks.
+ *              Worker callers cast unvalidated BullMQ JSON, and Prisma silently
+ *              DROPS an `undefined` from a `where` clause — so
+ *              `{ accountId: undefined }` would widen a tenant-scoped query to
+ *              every tenant; a value of blanks only names no tenant and no row,
+ *              so it is refused before any query as well. This runtime guard is
+ *              what TypeScript cannot enforce across that boundary.
  * @param value - Candidate identifier from an untyped job payload.
  * @returns Whether the value is safe to use as a query predicate.
  */
 function isUsableId(value: string): boolean {
-  return typeof value === "string" && value.length > 0;
+  return typeof value === "string" && value.trim().length > 0;
 }
 
 /**
@@ -122,8 +124,10 @@ export function createChannelRepository(
 
         return ok(mapped);
       } catch (error) {
-        // The query's parameters are ids, never a credential, so the database's error is safe
-        // to carry as the cause.
+        // Nothing raised in this block carries a plaintext credential: the query's parameters
+        // are ids, the rows it reads hold the encrypted envelope and no plaintext, the decrypt
+        // step answers a result instead of raising, and the provider mapping reads the provider
+        // column alone. What was raised is therefore carried as the cause.
         const failure = RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED, {
           cause: error instanceof Error ? error : undefined,
         });

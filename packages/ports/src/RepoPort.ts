@@ -202,7 +202,7 @@ export interface RepoPort {
    * than dropped from the predicate, which would widen the query to every tenant.
    * A failure is a registered error of the `credentials` domain, recognised by its
    * code: `CREDENTIALS_LOOKUP_SCOPE_MISSING` for a blank `accountId`,
-   * `CREDENTIALS_LOOKUP_FAILED` when the query raised, and `CREDENTIALS_UNREADABLE`,
+   * `CREDENTIALS_LOOKUP_FAILED` when the lookup raised, and `CREDENTIALS_UNREADABLE`,
    * with the row's `keyVersion`, when a row's credentials did not decrypt.
    */
   getChannelsByIds(ids: string[], accountId: string): Promise<Result<Channel[], RegisteredError>>;

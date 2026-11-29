@@ -27,7 +27,7 @@
       "total": 1306
     },
     "blocks": {
-      "total": 16457,
+      "total": 16461,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16146
+        "BEHAVIOURAL": 16150
       }
     },
     "deleted": {
@@ -113707,28 +113707,42 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::hands the decryptor each row's own id with its four envelope columns",
-          "line": 80,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f45d66a58c905b6ed136da26f9220ff2d697a5e80d85d88d18532d93687925f"
         },
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_UNREADABLE with the row's key version and logs once by code, channel id and key version when a row does not decrypt",
-          "line": 119,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f559d72fc770d59bb15505beae5ed62879b5ade910485440601732a653605d18"
         },
         {
           "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::returns CREDENTIALS_LOOKUP_FAILED with the database's error as its cause and decrypts nothing when the query raises",
-          "line": 161,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e00b59c5df96befd0b59eb58961e510012f0eb11c878a44ccb0d72270ccc65e"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::answers a channel of another tenant exactly as a channel that does not exist, decrypting and logging nothing",
+          "line": 242,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4ba844443a49f85b6ee971c538b19b01969b9547bca0bd6e3377bc225b38f36e"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts::lets out no part of the envelope, its plaintext or its key, whichever way the kernel's cipher refuses it",
+          "line": 273,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4739d1837f7f88295d9eff0ce8fc21418defe1e9d9282d568077e9ffbb6e66d9"
         }
       ],
       "verdict": "KEEP",
@@ -114244,7 +114258,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/db-prisma/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 17,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::createAccount — uses INJECTED client, not global",
@@ -114324,43 +114338,57 @@
           "bodyHash": "c5a497e39d1d50fc35543248217e0acc9a995d8344ca54b2cfba1527c54a6483"
         },
         {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelsByIds — rejects a tenant scope of blanks only without querying",
+          "line": 407,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e5fafc525aa4df0efbff6caa064e513db6f1fcfb01a4b25b25a77e495f0d018b"
+        },
+        {
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying",
+          "line": 420,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79513c8f8645c0982c6852edcab30eba69ad6c382293f1e28b35af52658511a5"
+        },
+        {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::logPublish — uses INJECTED client, not global",
-          "line": 409,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fcb4aa1e8fab9513ea5b280c22af051763c8c326e399a0974136254e3ef9aa1"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getLogByDedupeKey — uses INJECTED client, not global",
-          "line": 423,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c024639c709e6b862b33af77b6c41cebe1f56333f895ccc3d47a70a3d44a1d32"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::listAnalytics — uses INJECTED client, not global",
-          "line": 432,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63c102fc6ab2149a02f64cec41fd4b3ed54e3973d1cda1649246b65b005d88b0"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::addAnalytics — uses INJECTED client, not global",
-          "line": 439,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "434349f25656a2cbf5fd8fa20a91bc375407f50457454158a34c52ae303495a1"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getThreadByPostId — uses INJECTED client, not global",
-          "line": 448,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b00b8dbe6a772f4827361c596e679e30f6c6283a10019334039ce9a9b8d4f2d7"
         },
         {
           "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getTweetsByThread — uses INJECTED client, not global",
-          "line": 455,
+          "line": 479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bef9442fae8b18e97fb4fd60d9e96a1a1691586b581722ef78bb09e6eee15d8"

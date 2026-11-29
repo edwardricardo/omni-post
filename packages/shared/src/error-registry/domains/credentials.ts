@@ -20,7 +20,7 @@ export const CREDENTIALS_ERRORS = defineErrors("credentials", {
     category: ERROR_CATEGORY.UNAVAILABLE,
     status: 503,
     message:
-      "The lookup of stored credentials failed before any credential was read: the credentials are not known to be at fault, and a retry may pass",
+      "The lookup of stored credentials failed: the stored credentials are not known to be at fault, and a retry may pass",
     params: {},
     fronts: [],
   },

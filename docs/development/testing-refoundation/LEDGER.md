@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1294  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16457 |
+| Blocks                  | 16461 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1268,10 +1268,10 @@ Deleted: 0 files, 31 blocks.
 | `packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts`                                          | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts`                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/cachedRepositoryAdapter.unit.test.ts`                              | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts`                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts`                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts`                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/postRepositoryStoredValues.test.ts`                                | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/db-prisma/tests/subRepos.di.test.ts`                                               | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/adapters/db-prisma/tests/subRepos.di.test.ts`                                               | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/uniqueViolationMapping.test.ts`                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts`                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts`                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |

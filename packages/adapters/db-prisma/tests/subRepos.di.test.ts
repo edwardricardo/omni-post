@@ -403,6 +403,30 @@ describe("sub-repo DI contract — injected client threading", () => {
       assert.deepStrictEqual(result, { ok: false, error: "DATABASE_ERROR" });
       expect(spies.channelFindUnique).toHaveBeenCalledTimes(1);
     });
+
+    it("getChannelsByIds — rejects a tenant scope of blanks only without querying", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelsByIds(["ch-1"], "   ");
+
+      assert.ok(!result.ok, "a tenant of blanks only must not reach the database");
+      assert.strictEqual(result.error.code, "CREDENTIALS_LOOKUP_SCOPE_MISSING");
+      expect(spies.runTransaction).not.toHaveBeenCalled();
+      expect(spies.transactionExecuteRaw).not.toHaveBeenCalled();
+      expect(spies.channelFindMany).not.toHaveBeenCalled();
+    });
+
+    it("getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying", async () => {
+      const { client, spies } = makeTrackedMockClient();
+      const repo = createChannelRepository({}, client);
+
+      const result = await repo.getChannelOwnerAccountId("   ");
+
+      assert.deepStrictEqual(result, { ok: true, value: null });
+      expect(spies.runTransaction).not.toHaveBeenCalled();
+      expect(spies.channelFindUnique).not.toHaveBeenCalled();
+    });
   });
 
   describe("PublishLogRepository", () => {
