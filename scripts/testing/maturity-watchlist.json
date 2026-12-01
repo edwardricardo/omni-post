@@ -50,6 +50,40 @@
       }
     },
     {
+      "kind": "package",
+      "name": "cross-spawn",
+      "version": "7.1.1",
+      "published": "2026-11-28T23:09:49.985Z",
+      "entered": {
+        "date": "2026-12-01",
+        "commit": "9a416bb1",
+        "pr": 1030,
+        "via": "the CVE floor for GHSA-ghv9-86vm-4v8m (critical in GitHub's database: command injection through a batch file on Windows; >=7.0.0 <7.1.0), GHSA-m6qr-m48x-3xhh and GHSA-w3gc-668g-rf8f (upstream's repository advisories; the last fixed in 7.1.1), the range-scoped override cross-spawn@<7.1.1 moving the exact 7.0.6 of @hey-api/shared 0.5.0 while eslint, cross-env and foreground-child take it unaided, a security-tied deviation approved by the Maintainer on 2026-12-01, 2.9 days after publication; the whole diff of the published tarball against 7.0.6 was read first; installed in production chains (argon2, prisma), every changed line reached only on Windows, not reachable"
+      },
+      "milestones": {
+        "maturity": "2026-12-05",
+        "final": "2026-12-12"
+      },
+      "reviews": {}
+    },
+    {
+      "kind": "package",
+      "name": "minimatch",
+      "version": "11.0.10",
+      "published": "2026-11-30T19:39:15.988Z",
+      "entered": {
+        "date": "2026-12-01",
+        "commit": "9a416bb1",
+        "pr": 1030,
+        "via": "the CVE floor for GHSA-cf2h-pxjq-68xw (high: quadratic compile time; >=11.0.0 <=11.0.6), GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (moderate, fixed 11.0.8) and GHSA-3924-r96c-gp9w (low, upstream's repository advisory: a __proto__ options key poisons the shared matcher cache; >=11.0.6 <=11.0.9), the range-scoped override minimatch@>=9.0.0 <11.0.10 lifting the 10.x copy of @fastify/otel and @typescript-eslint/typescript-estree, with glob 14.0.6 taking it unaided, a security-tied deviation approved by the Maintainer on 2026-12-01, 1.1 days after publication; the whole diff of the published tarball against 11.0.8 was read first; loaded by @fastify/otel only for a string ignorePaths, which nothing sets, and by the lint toolchain, not reachable"
+      },
+      "milestones": {
+        "maturity": "2026-12-07",
+        "final": "2026-12-14"
+      },
+      "reviews": {}
+    },
+    {
       "kind": "date",
       "id": "contract-0.16-node-26",
       "title": "Re-check the Node 26 move once its 2026-10-28 LTS promotion is published: LTS status, distroless digest, pins",
