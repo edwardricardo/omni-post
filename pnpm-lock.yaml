@@ -349,8 +349,8 @@ catalogs:
       specifier: 10.0.0
       version: 10.0.0
     pino:
-      specifier: 10.3.1
-      version: 10.3.1
+      specifier: 10.4.0
+      version: 10.4.0
     playwright:
       specifier: 1.65.0
       version: 1.65.0
@@ -988,7 +988,7 @@ importers:
         version: 0.2.1
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -1341,7 +1341,7 @@ importers:
         version: 5.11.1(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -1412,7 +1412,7 @@ importers:
         version: 5.11.1(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -1583,7 +1583,7 @@ importers:
         version: 5.11.1(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3219,7 +3219,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3256,7 +3256,7 @@ importers:
         version: 5.11.1(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3317,7 +3317,7 @@ importers:
     dependencies:
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3363,7 +3363,7 @@ importers:
         version: 0.219.0(@opentelemetry/api@1.9.1)(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3477,7 +3477,7 @@ importers:
         version: 2.0.4
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3511,7 +3511,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3554,7 +3554,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3591,7 +3591,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3628,7 +3628,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3659,7 +3659,7 @@ importers:
         version: 2.15.0(@types/node@26.6.6)(typescript@6.0.3)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3693,7 +3693,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3727,7 +3727,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3758,7 +3758,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -3801,7 +3801,7 @@ importers:
         version: 4.0.6
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3841,7 +3841,7 @@ importers:
         version: link:../../shared
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -3890,7 +3890,7 @@ importers:
         version: 11.3.4(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
-        version: 10.3.1
+        version: 10.4.0
       prom-client:
         specifier: 'catalog:'
         version: 15.1.3
@@ -11289,8 +11289,8 @@ packages:
   pino-std-serializers@7.1.0:
     resolution: {integrity: sha512-BndPH67/JxGExRgiX1dX0w1FvZck5Wa4aal9198SrRhZjH3GxKQUKIBnYJTdj2HDN3UQAS06HlfcSbQj2OHmaw==}
 
-  pino@10.3.1:
-    resolution: {integrity: sha512-r34yH/GlQpKZbU1BvFFqOjhISRo1MNx1tWYsYvmj6KIRHSPMT2+yHOEb1SG6NMvRoHRF0a07kCOox/9yakl1vg==}
+  pino@10.4.0:
+    resolution: {integrity: sha512-bk1ZMTwG/Vymx+zPoa28MhNzucFvXJWp3csrSuxuHPSMeUettaCoQ5Jvg07mtC4JGNpcfTwz41oVCnNgBK9+vA==}
     hasBin: true
 
   pkg-types@2.3.1:
@@ -11592,10 +11592,6 @@ packages:
   readdirp@5.0.0:
     resolution: {integrity: sha512-9u/XQ1pvrQtYyMpZe7DXKv2p5CNvyVwzUB6uhLAnQwHMSgKMBR62lc7AHljaeteeHXn11XTAaLLUVZYVZyuRBQ==}
     engines: {node: '>= 20.19.0'}
-
-  real-require@0.2.0:
-    resolution: {integrity: sha512-57frrGM/OCTLqLOAh0mhVA9VBMHd+9U7Zb2THMGdBUoZVOtGbJzjxsYGDJ3A9AYYCP4hn6y1TVbaOfzWtm5GFg==}
-    engines: {node: '>= 12.13.0'}
 
   real-require@1.0.0:
     resolution: {integrity: sha512-P4nbQYQfePJxRSmY+v/KINxVucm4NF3p3s7pJveMTtom52FR4YGltUQLB8idDXwDDWW+eYrWDFbuzUnjoWHF7g==}
@@ -18793,7 +18789,7 @@ snapshots:
       fast-json-stringify: 7.0.1
       find-my-way: 9.7.0
       light-my-request: 6.6.0
-      pino: 10.3.1
+      pino: 10.4.0
       process-warning: 5.1.0
       rfdc: 1.4.1
       secure-json-parse: 4.1.0
@@ -20465,7 +20461,7 @@ snapshots:
 
   pino-std-serializers@7.1.0: {}
 
-  pino@10.3.1:
+  pino@10.4.0:
     dependencies:
       '@pinojs/redact': 0.4.0
       atomic-sleep: 1.0.0
@@ -20474,7 +20470,7 @@ snapshots:
       pino-std-serializers: 7.1.0
       process-warning: 5.1.0
       quick-format-unescaped: 4.0.4
-      real-require: 0.2.0
+      real-require: 1.0.0
       safe-stable-stringify: 2.5.0
       sonic-boom: 4.2.1
       thread-stream: 4.2.0
@@ -20867,8 +20863,6 @@ snapshots:
       util-deprecate: 1.0.2
 
   readdirp@5.0.0: {}
-
-  real-require@0.2.0: {}
 
   real-require@1.0.0: {}
 
