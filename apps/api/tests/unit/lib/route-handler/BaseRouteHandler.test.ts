@@ -90,6 +90,65 @@ class TestRouteHandler extends BaseRouteHandler {
   public testGetUserContext(request: FastifyRequest) {
     return this.getUserContext(request);
   }
+
+  public testSendError(ctx: RouteContext, statusCode: number, message: string, details?: unknown) {
+    return this.sendError(ctx, statusCode, message, details);
+  }
+
+  public testHandleUnexpectedError(ctx: RouteContext, error: unknown) {
+    return this.handleUnexpectedError(ctx, error);
+  }
+}
+
+/** One failure line as a handler's `logError` received it. */
+interface RecordedErrorLine {
+  message: string;
+  meta: Record<string, unknown> | undefined;
+}
+
+/**
+ * A handler that records what its failure lines receive, and writes none.
+ */
+class RecordingRouteHandler extends TestRouteHandler {
+  public readonly errorLines: RecordedErrorLine[] = [];
+
+  protected override logError(
+    _ctx: RouteContext,
+    message: string,
+    meta?: Record<string, unknown>
+  ): void {
+    this.errorLines.push({ message, meta });
+  }
+}
+
+/** The status and the body a reply was sent. */
+interface RecordedAnswer {
+  status?: number;
+  body?: unknown;
+}
+
+/** A context with the answer its reply records. */
+interface RecordingContext {
+  ctx: RouteContext;
+  answer: RecordedAnswer;
+}
+
+/**
+ * A context whose reply records the status and the body it is sent.
+ */
+function makeRecordingContext(): RecordingContext {
+  const answer: RecordedAnswer = {};
+  const reply = {
+    code: (status: number) => {
+      answer.status = status;
+      return {
+        send: (body: unknown) => {
+          answer.body = body;
+        },
+      };
+    },
+  } as unknown as FastifyReply;
+  return { ctx: createMockContext({ reply }), answer };
 }
 
 /**
@@ -729,6 +788,56 @@ describe("BaseRouteHandler - logging", { concurrency: 1 }, () => {
 
   it("logError accepts optional meta object", () => {
     expect(() => handler.testLogError(ctx, "with error meta", { code: 500 })).not.toThrow();
+  });
+});
+
+// ============================================================================
+// Legacy reply helpers
+// ============================================================================
+
+describe("BaseRouteHandler - legacy reply helpers", () => {
+  let handler: RecordingRouteHandler;
+
+  beforeEach(() => {
+    handler = new RecordingRouteHandler();
+  });
+
+  it("sendError answers the status with the text and the details, and logs both, given a details object", () => {
+    const { ctx, answer } = makeRecordingContext();
+
+    handler.testSendError(ctx, 418, "Refused here", { field: "name" });
+
+    expect(answer).toStrictEqual({
+      status: 418,
+      body: { ok: false, error: "Refused here", details: { field: "name" } },
+    });
+    expect(handler.errorLines).toStrictEqual([
+      { message: "Refused here", meta: { field: "name" } },
+    ]);
+  });
+
+  it("sendError answers a body with no details member when no details are given", () => {
+    const { ctx, answer } = makeRecordingContext();
+
+    handler.testSendError(ctx, 404, "Not here");
+
+    expect(answer).toStrictEqual({ status: 404, body: { ok: false, error: "Not here" } });
+    expect(handler.errorLines).toStrictEqual([{ message: "Not here", meta: undefined }]);
+  });
+
+  it("handleUnexpectedError answers 500 with a fixed text that holds nothing of the thrown value, and logs that value", () => {
+    const { ctx, answer } = makeRecordingContext();
+    const thrown = new Error("connection to 10.0.0.5 refused");
+
+    handler.testHandleUnexpectedError(ctx, thrown);
+
+    expect(answer).toStrictEqual({
+      status: 500,
+      body: { ok: false, error: "Internal server error" },
+    });
+    expect(handler.errorLines).toHaveLength(1);
+    expect(handler.errorLines[0]?.message).toBe("Unexpected error");
+    expect(handler.errorLines[0]?.meta?.["error"]).toBe(thrown);
   });
 });
 

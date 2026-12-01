@@ -374,7 +374,7 @@ In development, the default `http://localhost:3000` usually suffices. In product
 
 ## Response Structure
 
-Backend endpoints return a consistent response structure (`sendSuccess` and `sendError` in `apps/api/src/lib/route-handler/BaseRouteHandler.ts`):
+Backend endpoints return a consistent response structure (`sendSuccess` in `apps/api/src/lib/route-handler/BaseRouteHandler.ts` and `sendError` in `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts`):
 
 ```typescript
 {

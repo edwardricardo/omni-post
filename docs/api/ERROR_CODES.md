@@ -251,7 +251,8 @@ The sites `errors/no-inline-error` counted when it was turned on, per context: h
 
 ### Rows
 
-| Row                                         | Fixed                                         | Moved |
-| ------------------------------------------- | --------------------------------------------- | ----- |
-| `2026-11-20-no-inline-error-born.json`      | birth of `errors/no-inline-error`: 3492 sites | none  |
-| `2026-11-29-def-29-credential-results.json` | 4 in `adapters/db-prisma`, 3 in `workers`     | none  |
+| Row                                            | Fixed                                         | Moved                                                                                                                                                                                                                      |
+| ---------------------------------------------- | --------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2026-11-20-no-inline-error-born.json`         | birth of `errors/no-inline-error`: 3492 sites | none                                                                                                                                                                                                                       |
+| `2026-11-29-def-29-credential-results.json`    | 4 in `adapters/db-prisma`, 3 in `workers`     | none                                                                                                                                                                                                                       |
+| `2026-12-01-sweep-end-machinery-isolated.json` | none                                          | 8 from `apps/api/src/lib/errors/errorHandler.ts` to `apps/api/src/lib/errors/appErrorConverters.ts`, 3 from `apps/api/src/lib/route-handler/BaseRouteHandler.ts` to `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts` |

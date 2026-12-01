@@ -737,12 +737,12 @@
       "count": 21
     }
   },
-  "apps/api/src/lib/errors/errorHandler.ts": {
+  "apps/api/src/lib/errors/appErrorConverters.ts": {
     "errors/no-inline-error": {
       "count": 8
     }
   },
-  "apps/api/src/lib/route-handler/BaseRouteHandler.ts": {
+  "apps/api/src/lib/route-handler/LegacyReplyHelpers.ts": {
     "errors/no-inline-error": {
       "count": 3
     }
