@@ -984,6 +984,7 @@
 | SB-967 | F-01's closure, the credential outcomes (`021df8282`), review-a004cda5ccd22a61              | R2-split-import-same-module                                      | `apps/workers/src/mentionIngestWorker.ts`                                                                                                   | readability                  | open: the two import statements from the resolver's module become one                                                                                           |
 | SB-968 | F-01's closure, the credential outcomes (`91887d1fb`), review-bd02d6cd48ad206b              | R2-scope-missing-label-vocabulary                                | `apps/workers/src/metrics/mentionIngestMetrics.ts:40`                                                                                       | readability                  | open: one name for a lookup that named no tenant across the kind, the code and the metrics                                                                      |
 | SB-969 | every error through the error system, the vocabulary (`f455327ca`), review-e220c7269091d39f | R2-001                                                           | `packages/observability/logger/tests/redaction.test.ts:199-214`                                                                             | readability                  | open: the case of an error's serialization lives in a suite of its own                                                                                          |
+| SB-970 | every error through the error system, the isolation (`533f0df97`), review-630234f231f5f519  | R3-002                                                           | `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts:66-72`                                                                                | reliability                  | open: a case pins what `sendError` answers and logs for details that are no object                                                                              |
 
 ## Entries — code and prose
 
@@ -2847,6 +2848,14 @@
 - **Suggestion:** a suite of its own for what the logger factory writes for an error, apart from what it redacts.
 - **Why justified:** the case reuses the suite's capture of the factory's destination, the one helper that reads what an operator reads; a second suite would copy that helper, which the duplicates gate reads as a clone. The suite's header names both subjects.
 - **To implement:** with the slice that changes the logger factories (T12 of the unit), which adds the redaction of an HTTP client error's fields and the error hook, and gives both a suite of their own with one shared capture helper.
+
+### SB-970 — no case pins `sendError` for details that are no object
+
+- **Source:** the native review of the unit "every error through the error system", the isolation of the sweep-end machinery (`533f0df97`, review-630234f231f5f519), finding `R3-002` (SUGGESTION).
+- **Location:** `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts:66-72`; the cases of the legacy reply helpers in `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`.
+- **Suggestion:** a third case of `sendError`, for a details value that is no object, such as a string: the body carries no `details` member, and the failure line still receives the value.
+- **Why justified:** the branch is older than the change, which moved the method whole; the two cases added with the move pin the answer and the failure line with a details object and with none, and the guard that drops a value that is no object is one expression both already run through.
+- **To implement:** with the next change of the legacy reply helpers' cases, and at the latest when the book is read at the end of the unit's slices; the case needs no change of `LegacyReplyHelpers.ts`.
 
 ## Implemented
 

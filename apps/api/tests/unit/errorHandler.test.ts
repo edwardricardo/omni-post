@@ -3,9 +3,9 @@
  * @description The error handler and the not-found handler answer through `sendProblem` with the
  *   logger they were built with, the not-found one with ROUTE_NOT_FOUND; the body's OpenAPI
  *   component is the problem's schema at the OpenAPI 3.0 target, with a code held to its pattern;
- *   and the helpers beside them: `asyncHandler`, the Prisma and Zod converters, `handleAnyError`
- *   and `shouldTerminateProcess`. The bodies the handlers send are proved through inject in
- *   `errorHandler.inject.test.ts`.
+ *   the helpers beside them, `asyncHandler` and `shouldTerminateProcess`; and the converters of
+ *   `appErrorConverters.ts`, the Prisma and Zod ones and `handleAnyError`. The bodies the handlers
+ *   send are proved through inject in `errorHandler.inject.test.ts`.
  * @layer infrastructure
  */
 
@@ -17,11 +17,13 @@ import {
   createNotFoundHandler,
   PROBLEM_OPENAPI_SCHEMA,
   asyncHandler,
+  shouldTerminateProcess,
+} from "../../src/lib/errors/errorHandler.js";
+import {
   convertPrismaError,
   convertZodError,
   handleAnyError,
-  shouldTerminateProcess,
-} from "../../src/lib/errors/errorHandler.js";
+} from "../../src/lib/errors/appErrorConverters.js";
 import { sendProblem } from "../../src/lib/errors/sendProblem.js";
 import { AppError, ErrorCode, AuthenticationError } from "../../src/lib/errors/AppError.js";
 import {

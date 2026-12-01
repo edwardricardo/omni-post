@@ -5,10 +5,12 @@
  * @layer infrastructure
  */
 
-import { FastifyRequest, FastifyReply } from "fastify";
+import { FastifyRequest } from "fastify";
 import { ZodSchema, ZodError } from "zod";
 import type { Result } from "@shared/types";
 import { createLogger } from "../logger.js";
+import { LegacyReplyHelpers } from "./LegacyReplyHelpers.js";
+import type { RouteContext } from "./routeContext.js";
 import {
   verifyWebhookSignature as verifyWebhookSignatureCore,
   constantTimeCompare as constantTimeCompareCore,
@@ -16,12 +18,7 @@ import {
 
 const logger = createLogger("base-route-handler");
 
-export interface RouteContext {
-  request: FastifyRequest;
-  reply: FastifyReply;
-  userId?: string;
-  tenantId?: string;
-}
+export type { RouteContext } from "./routeContext.js";
 
 export interface ValidationOptions {
   body?: ZodSchema;
@@ -72,7 +69,7 @@ import type { WebhookVerificationOptions } from "@packages/api-common";
 /**
  * Abstract base class for route handlers
  */
-export abstract class BaseRouteHandler {
+export abstract class BaseRouteHandler extends LegacyReplyHelpers {
   protected abstract routeName: string;
 
   /**
@@ -176,34 +173,6 @@ export abstract class BaseRouteHandler {
   }
 
   /**
-   * Handle Result type responses with error mapping
-   */
-  protected async handleResult<T>(
-    ctx: RouteContext,
-    result: Result<T, string>,
-    errorMap: Record<string, { code: number; message: string }>
-  ): Promise<void> {
-    if (result.ok) {
-      return ctx.reply.send({
-        ok: true,
-        data: result.value,
-      });
-    }
-
-    const errorConfig = errorMap[result.error] || {
-      code: 500,
-      message: "Internal server error",
-    };
-
-    this.logError(ctx, `Request failed: ${result.error}`, { error: result.error });
-
-    return ctx.reply.code(errorConfig.code).send({
-      ok: false,
-      error: errorConfig.message,
-    });
-  }
-
-  /**
    * Map service Result to HTTP response
    *
    * Provides automatic HTTP status code mapping for common error types.
@@ -264,36 +233,6 @@ export abstract class BaseRouteHandler {
     ctx.reply.code(statusCode).send({
       ok: true,
       data,
-    });
-  }
-
-  /**
-   * Send error response
-   */
-  protected sendError(
-    ctx: RouteContext,
-    statusCode: number,
-    message: string,
-    details?: unknown
-  ): void {
-    this.logError(ctx, message, details as Record<string, unknown> | undefined);
-
-    ctx.reply.code(statusCode).send({
-      ok: false,
-      error: message,
-      ...(details && typeof details === "object" && details !== null ? { details } : {}),
-    });
-  }
-
-  /**
-   * Handle unexpected errors
-   */
-  protected handleUnexpectedError(ctx: RouteContext, error: unknown): void {
-    this.logError(ctx, "Unexpected error", { error });
-
-    ctx.reply.code(500).send({
-      ok: false,
-      error: "Internal server error",
     });
   }
 

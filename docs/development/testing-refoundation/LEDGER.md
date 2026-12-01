@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1295  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16483 |
+| Blocks                  | 16486 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -227,7 +227,7 @@ Deleted: 0 files, 26 blocks. Floors lowered: functions from 60.3 to 60.2.
 | `apps/api/tests/unit/analytics/crossPlatform/PerformanceAnalyzer.test.ts` | test  | 27     | 1          | REWRITE | machine | some-decorative |
 | `apps/api/tests/unit/compliance/ComplianceService.test.ts`                | test  | 37     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts`      | test  | 29     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 113    | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 116    | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/EncryptionService.test.ts`                  | test  | 34     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts`      | test  | 80     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts`           | test  | 10     | 0          | KEEP    | machine | behavioural     |
