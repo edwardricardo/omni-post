@@ -4,8 +4,10 @@
  *   `errors/` rules: the extensions a source file may have, the named list of exclusions per rule
  *   with each entry's kind and reason, the options each rule is held to, and the glob matcher every
  *   gate reads the list with. A file under a `src` directory stays in scope whatever its name: only
- *   a test suffix, a declaration file or a whole excluded root takes it out, and an entry of kind
- *   "outside src" never does, whatever its glob matches.
+ *   a test suffix, a story suffix, a declaration file or a whole excluded root takes it out, and an
+ *   entry of kind "outside src" never does, whatever its glob matches. The two rules share every
+ *   entry of the backend and one list of runtime classes; `errors/no-runtime-error` reaches the
+ *   fronts, their stories, end-to-end suites and Storybook configuration left out.
  * @layer infrastructure
  */
 import path from "node:path";
@@ -13,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 import { describe, expect, it } from "vitest";
 
-type ExclusionKind = "test-suffix" | "declaration" | "outside-src" | "whole-root";
+type ExclusionKind = "test-suffix" | "declaration" | "outside-src" | "whole-root" | "story-suffix";
 interface Exclusion {
   readonly glob: string;
   readonly kind: ExclusionKind;
@@ -49,6 +51,19 @@ const {
 const RULE = "errors/no-inline-error";
 const LIST = ERROR_SCOPE_EXCLUSIONS[RULE] ?? [];
 const inScope = (file: string): boolean => isInErrorScope(file, LIST);
+const RUNTIME_RULE = "errors/no-runtime-error";
+const RUNTIME_LIST = ERROR_SCOPE_EXCLUSIONS[RUNTIME_RULE] ?? [];
+const inRuntimeScope = (file: string): boolean => isInErrorScope(file, RUNTIME_LIST);
+const RUNTIME_CLASSES = [
+  "Error",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+  "ReferenceError",
+  "EvalError",
+  "URIError",
+  "AggregateError",
+];
 
 describe("the files of the scope", () => {
   it("names the four TypeScript extensions, so no source file leaves the scope by its extension", () => {
@@ -124,15 +139,17 @@ describe("an entry of kind outside src", () => {
 });
 
 describe("the list of errors/no-inline-error", () => {
-  it("is the only rule, and holds frozen entries, each with a known kind and a reason", () => {
-    expect(Object.keys(ERROR_SCOPE_EXCLUSIONS)).toEqual([RULE]);
+  it("is one of the two rules' lists, each frozen, with frozen entries of a known kind and a reason", () => {
+    expect(Object.keys(ERROR_SCOPE_EXCLUSIONS)).toEqual([RULE, RUNTIME_RULE]);
     expect(Object.isFrozen(ERROR_SCOPE_EXCLUSIONS)).toBe(true);
-    expect(Object.isFrozen(LIST)).toBe(true);
     const kinds = new Set(Object.values(EXCLUSION_KIND));
-    for (const entry of LIST) {
-      expect(Object.isFrozen(entry)).toBe(true);
-      expect(kinds.has(entry.kind)).toBe(true);
-      expect(entry.reason.length).toBeGreaterThan(10);
+    for (const list of [LIST, RUNTIME_LIST]) {
+      expect(Object.isFrozen(list)).toBe(true);
+      for (const entry of list) {
+        expect(Object.isFrozen(entry)).toBe(true);
+        expect(kinds.has(entry.kind)).toBe(true);
+        expect(entry.reason.length).toBeGreaterThan(10);
+      }
     }
   });
 
@@ -160,7 +177,7 @@ describe("the list of errors/no-inline-error", () => {
 
 describe("the options of errors/no-inline-error", () => {
   it("write out every option, the one file that writes the error body included, and are frozen", () => {
-    expect(Object.keys(ERROR_RULE_OPTIONS)).toEqual([RULE]);
+    expect(Object.keys(ERROR_RULE_OPTIONS)).toEqual([RULE, RUNTIME_RULE]);
     expect(ERROR_RULE_OPTIONS[RULE]).toEqual([
       {
         runtimeErrors: [
@@ -189,6 +206,122 @@ describe("the options of errors/no-inline-error", () => {
     expect(Object.isFrozen(ERROR_RULE_OPTIONS[RULE])).toBe(true);
     expect(Object.isFrozen(options)).toBe(true);
     for (const value of Object.values(options ?? {})) expect(Object.isFrozen(value)).toBe(true);
+  });
+});
+
+describe("the list of errors/no-runtime-error", () => {
+  const FRONT_ROOTS = [
+    "apps/admin/**",
+    "apps/client/**",
+    "packages/ui/**",
+    "packages/api-errors/**",
+    "packages/i18n/**",
+    "packages/query-client/**",
+    "packages/observability/browser-logger/**",
+  ];
+
+  it("holds every entry of errors/no-inline-error but the fronts, the same entries in the same order", () => {
+    const shared = LIST.filter((entry) => RUNTIME_LIST.includes(entry));
+
+    expect(shared.map((entry) => entry.glob)).toEqual(
+      LIST.map((entry) => entry.glob).filter((glob) => !FRONT_ROOTS.includes(glob))
+    );
+    expect(RUNTIME_LIST.filter((entry) => !LIST.includes(entry))).toEqual([
+      expect.objectContaining({ glob: "**/*.stories.{ts,tsx,mts,cts}", kind: "story-suffix" }),
+      expect.objectContaining({ glob: "apps/*/e2e/**", kind: "outside-src" }),
+      expect.objectContaining({ glob: "apps/*/.storybook/**", kind: "outside-src" }),
+    ]);
+  });
+
+  it("reaches the backend exactly where errors/no-inline-error does", () => {
+    const backend = [
+      "apps/api/src/admin/adminRoutes.ts",
+      "apps/workers/src/index.ts",
+      "packages/core/auth/src/view.tsx",
+      "infra/prisma/seed.ts",
+      "apps/api/src/admin/adminRoutes.test.ts",
+      "apps/api/src/types/fastify.d.ts",
+      "apps/api/tests/unit/x.ts",
+      "apps/api/scripts/dump-openapi-spec.ts",
+      "eslint.config.ts",
+      "scripts/generate-api-types.ts",
+      "packages/eslint-plugin-errors/src/index.ts",
+    ];
+
+    expect(backend.map(inRuntimeScope)).toEqual(backend.map(inScope));
+    expect(backend.map(inRuntimeScope)).toEqual([
+      true,
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+    ]);
+  });
+
+  it("reaches the source of every front, its configuration beside the source tree included", () => {
+    expect(inRuntimeScope("apps/client/app/page.tsx")).toBe(true);
+    expect(inRuntimeScope("apps/admin/app/[locale]/error.tsx")).toBe(true);
+    expect(inRuntimeScope("apps/admin/proxy.ts")).toBe(true);
+    expect(inRuntimeScope("apps/admin/playwright.config.ts")).toBe(true);
+    expect(inRuntimeScope("packages/ui/src/components/button.tsx")).toBe(true);
+    expect(inRuntimeScope("packages/api-errors/src/index.ts")).toBe(true);
+    expect(inRuntimeScope("packages/observability/browser-logger/src/index.ts")).toBe(true);
+  });
+
+  it("leaves out the fronts' tests, stories, end-to-end suites and Storybook configuration", () => {
+    expect(inRuntimeScope("apps/client/components/Button.test.tsx")).toBe(false);
+    expect(inRuntimeScope("apps/client/tests/mocks/server.ts")).toBe(false);
+    expect(inRuntimeScope("packages/ui/src/components/button.stories.tsx")).toBe(false);
+    expect(inRuntimeScope("apps/client/stories/foundation/Colors.stories.tsx")).toBe(false);
+    expect(inRuntimeScope("apps/admin/e2e/first-administrator/helpers.ts")).toBe(false);
+    expect(inRuntimeScope("apps/admin/.storybook/main.ts")).toBe(false);
+    expect(inRuntimeScope("apps/client/vitest.stories.config.ts")).toBe(false);
+  });
+
+  it("takes a story out by its suffix, never a directory named stories", () => {
+    expect(inRuntimeScope("apps/client/components/instagram/stories/StoryPreview.tsx")).toBe(true);
+    expect(inRuntimeScope("apps/client/app/[locale]/dashboard/instagram/stories/page.tsx")).toBe(
+      true
+    );
+    expect(exclusionOf("packages/ui/src/components/badge.stories.tsx", RUNTIME_LIST)?.kind).toBe(
+      "story-suffix"
+    );
+  });
+});
+
+describe("the options of errors/no-runtime-error", () => {
+  it("hold the runtime's own classes, the very list errors/no-inline-error holds, frozen", () => {
+    const [runtime] = ERROR_RULE_OPTIONS[RUNTIME_RULE] ?? [];
+    const [inline] = ERROR_RULE_OPTIONS[RULE] ?? [];
+
+    expect(ERROR_RULE_OPTIONS[RUNTIME_RULE]).toEqual([{ runtimeErrors: RUNTIME_CLASSES }]);
+    expect((runtime as { runtimeErrors?: unknown } | undefined)?.runtimeErrors).toBe(
+      (inline as { runtimeErrors?: unknown } | undefined)?.runtimeErrors
+    );
+    expect(Object.isFrozen(ERROR_RULE_OPTIONS[RUNTIME_RULE])).toBe(true);
+    expect(Object.isFrozen(runtime)).toBe(true);
+    expect(
+      Object.isFrozen((runtime as { runtimeErrors?: unknown } | undefined)?.runtimeErrors)
+    ).toBe(true);
+  });
+});
+
+describe("an entry of kind story suffix", () => {
+  it("excludes a story under a src directory, as a test suffix does, and nothing else", () => {
+    const list: readonly Exclusion[] = [
+      { glob: "**/*.stories.{ts,tsx,mts,cts}", kind: "story-suffix", reason: "Component stories" },
+    ];
+
+    expect(exclusionOf("packages/ui/src/components/card.stories.tsx", list)).toEqual(list[0]);
+    expect(isInErrorScope("packages/ui/src/components/card.tsx", list)).toBe(true);
+    expect(isInErrorScope("apps/client/vitest.stories.config.ts", list)).toBe(true);
+    expect(EXCLUSION_KIND["STORY_SUFFIX"]).toBe("story-suffix");
   });
 });
 

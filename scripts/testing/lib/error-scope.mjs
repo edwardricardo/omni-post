@@ -10,8 +10,12 @@
  *   leaves it by its extension, minus a named list per rule. Each entry of a list has a kind:
  *
  *   - `test-suffix`: a test file by the suffix a collector reads. Production cannot import one
- *     (the dependency rule `production-imports-no-test-code`), which is why this name, and no
- *     other, may take a file out of a source tree.
+ *     (the dependency rule `production-imports-no-test-code`), which is why this name may take a
+ *     file out of a source tree.
+ *   - `story-suffix`: a component story by the suffix Storybook collects, `*.stories.*`, which
+ *     lives beside its component, inside a source tree too. It renders a component for review and
+ *     no production module imports one; no dependency rule refuses such an import yet, so that is
+ *     a fact of the tree, not a check.
  *   - `declaration`: a declaration file, which holds no executable code.
  *   - `outside-src`: test code, configuration or scripts beside a source tree, each by its path.
  *     Such an entry never excludes a file under a `src` directory, whatever its glob matches: a
@@ -21,9 +25,15 @@
  *   - `whole-root`: a root the rule does not reach at all (test and measurement code, the fronts,
  *     the tooling), its source tree included.
  *
- *   No entry excludes a file for being generated, and none excludes an `e2e` directory by its
- *   name: the generated contract and data hold nothing the rule reports, and the end-to-end suites
- *   live under an excluded `tests` directory or an excluded front.
+ *   The two lists share every entry of the backend: test code, declarations, the tooling beside a
+ *   source tree, test and measurement code, and the tooling packages. `errors/no-inline-error`
+ *   also excludes the fronts whole. `errors/no-runtime-error` reaches the fronts, and excludes
+ *   inside them only what runs no production code: stories by their suffix, and the end-to-end
+ *   suites and Storybook's configuration beside an application's source tree, by their paths.
+ *
+ *   No entry excludes a file for being generated: the generated contract and data hold nothing a
+ *   rule reports. No entry of `errors/no-inline-error` excludes an `e2e` directory by its name,
+ *   since its end-to-end suites live under an excluded `tests` directory or an excluded front.
  *
  *   THE GLOBS are read by one matcher, `matchesGlob`, with the semantics ESLint's own matcher
  *   gives them (minimatch with `dot: true`): `**` as a whole segment is zero or more segments, `*`
@@ -39,6 +49,7 @@ export const EXCLUSION_KIND = Object.freeze({
   DECLARATION: "declaration",
   OUTSIDE_SRC: "outside-src",
   WHOLE_ROOT: "whole-root",
+  STORY_SUFFIX: "story-suffix",
 });
 
 /**
@@ -52,7 +63,7 @@ export const ERROR_SCOPE_FILES = Object.freeze(["**/*.ts", "**/*.tsx", "**/*.mts
 /**
  * @typedef {object} Exclusion One entry of a rule's list.
  * @property {string} glob What it excludes, relative to the repository root.
- * @property {"test-suffix" | "declaration" | "outside-src" | "whole-root"} kind
+ * @property {"test-suffix" | "declaration" | "outside-src" | "whole-root" | "story-suffix"} kind
  * @property {string} reason Why the rule does not reach what it excludes.
  */
 
@@ -71,37 +82,54 @@ const FRONTS =
   "A front: it gets its own rule, with its own id, scope and birth, so this rule's counts never rise when it joins";
 const TOOLING = "Tooling: it answers no request and no operator";
 
+/** The entries every rule's list opens with: test code, declarations, and what lies beside it. */
+const BESIDE_THE_SOURCE = Object.freeze([
+  ...entries(EXCLUSION_KIND.TEST_SUFFIX, "Test files, by the suffix a collector reads", [
+    "**/*.test.{ts,tsx,mts,cts}",
+    "**/*.spec.{ts,tsx,mts,cts}",
+  ]),
+  ...entries(EXCLUSION_KIND.DECLARATION, "Declaration files hold no executable code", [
+    "**/*.d.{ts,mts,cts}",
+  ]),
+  // `packages/*/*/tests/**` names a grouped package's tests directory and, at the same depth,
+  // `packages/<package>/src/tests/` too, which the reason means to leave in scope. No such
+  // directory exists; once one does, S4 refuses this entry for taking files under a `src`
+  // directory, and the import rule of .dependency-cruiser.cjs refuses an import of them.
+  ...entries(EXCLUSION_KIND.OUTSIDE_SRC, TESTS_BESIDE, [
+    "apps/*/tests/**",
+    "packages/*/tests/**",
+    "packages/*/*/tests/**",
+  ]),
+  ...entries(EXCLUSION_KIND.OUTSIDE_SRC, TOOLING_BESIDE, [
+    "eslint.config.ts",
+    "eslint.jsdoc.config.ts",
+    "openapi-ts.config.ts",
+    "apps/*/vitest*.config.ts",
+    "packages/**/vitest*.config.ts",
+    "apps/api/scripts/**",
+  ]),
+  ...entries(EXCLUSION_KIND.WHOLE_ROOT, "Test and measurement code", [
+    "security/**",
+    "performance/**",
+  ]),
+]);
+
+/** The entries every rule's list closes with: the tooling packages and directories, whole. */
+const TOOLING_ROOTS = Object.freeze(
+  entries(EXCLUSION_KIND.WHOLE_ROOT, TOOLING, [
+    "scripts/**",
+    "docs/**",
+    "packages/eslint-plugin-testing/**",
+    "packages/eslint-plugin-errors/**",
+    "packages/test-contracts/**",
+    "packages/vitest-shared/**",
+  ])
+);
+
 /** The named list of exclusions of each `errors/` rule, keyed by the rule's id. */
 export const ERROR_SCOPE_EXCLUSIONS = Object.freeze({
   "errors/no-inline-error": Object.freeze([
-    ...entries(EXCLUSION_KIND.TEST_SUFFIX, "Test files, by the suffix a collector reads", [
-      "**/*.test.{ts,tsx,mts,cts}",
-      "**/*.spec.{ts,tsx,mts,cts}",
-    ]),
-    ...entries(EXCLUSION_KIND.DECLARATION, "Declaration files hold no executable code", [
-      "**/*.d.{ts,mts,cts}",
-    ]),
-    // `packages/*/*/tests/**` names a grouped package's tests directory and, at the same depth,
-    // `packages/<package>/src/tests/` too, which the reason means to leave in scope. No such
-    // directory exists; once one does, S4 refuses this entry for taking files under a `src`
-    // directory, and the import rule of .dependency-cruiser.cjs refuses an import of them.
-    ...entries(EXCLUSION_KIND.OUTSIDE_SRC, TESTS_BESIDE, [
-      "apps/*/tests/**",
-      "packages/*/tests/**",
-      "packages/*/*/tests/**",
-    ]),
-    ...entries(EXCLUSION_KIND.OUTSIDE_SRC, TOOLING_BESIDE, [
-      "eslint.config.ts",
-      "eslint.jsdoc.config.ts",
-      "openapi-ts.config.ts",
-      "apps/*/vitest*.config.ts",
-      "packages/**/vitest*.config.ts",
-      "apps/api/scripts/**",
-    ]),
-    ...entries(EXCLUSION_KIND.WHOLE_ROOT, "Test and measurement code", [
-      "security/**",
-      "performance/**",
-    ]),
+    ...BESIDE_THE_SOURCE,
     ...entries(EXCLUSION_KIND.WHOLE_ROOT, FRONTS, [
       "apps/admin/**",
       "apps/client/**",
@@ -111,37 +139,53 @@ export const ERROR_SCOPE_EXCLUSIONS = Object.freeze({
       "packages/query-client/**",
       "packages/observability/browser-logger/**",
     ]),
-    ...entries(EXCLUSION_KIND.WHOLE_ROOT, TOOLING, [
-      "scripts/**",
-      "docs/**",
-      "packages/eslint-plugin-testing/**",
-      "packages/eslint-plugin-errors/**",
-      "packages/test-contracts/**",
-      "packages/vitest-shared/**",
-    ]),
+    ...TOOLING_ROOTS,
+  ]),
+  "errors/no-runtime-error": Object.freeze([
+    ...BESIDE_THE_SOURCE,
+    ...entries(
+      EXCLUSION_KIND.STORY_SUFFIX,
+      "Component stories, by the suffix Storybook collects: they render a component for review",
+      ["**/*.stories.{ts,tsx,mts,cts}"]
+    ),
+    ...entries(
+      EXCLUSION_KIND.OUTSIDE_SRC,
+      "End-to-end suites and Storybook's configuration beside an application's source tree",
+      ["apps/*/e2e/**", "apps/*/.storybook/**"]
+    ),
+    ...TOOLING_ROOTS,
   ]),
 });
+
+/**
+ * The runtime's own error classes, the one value of both rules' `runtimeErrors`. It is written
+ * here and not read from the rule package, so the gate holds the configuration to a value the
+ * package's own default cannot move.
+ */
+const RUNTIME_ERROR_CLASSES = Object.freeze([
+  "Error",
+  "TypeError",
+  "RangeError",
+  "SyntaxError",
+  "ReferenceError",
+  "EvalError",
+  "URIError",
+  "AggregateError",
+]);
 
 /**
  * The options each `errors/` rule is held to, keyed by the rule's id, as ESLint's list of a
  * rule's options after its severity. Every option is written out: ESLint merges a rule's own
  * `defaultOptions` into the options it resolves, so a list that left one to its default would
  * hold the rule to a value that lives in the rule's source instead of here. `bodyWriter` is the
- * one file whose function writes the error body: the rule does not report its reply there.
+ * one file whose function writes the error body: `errors/no-inline-error` does not report its
+ * reply there. Both rules hold one `runtimeErrors`, so what one reports as a construction of a
+ * runtime class the other reads as no error class.
  */
 export const ERROR_RULE_OPTIONS = Object.freeze({
   "errors/no-inline-error": Object.freeze([
     Object.freeze({
-      runtimeErrors: Object.freeze([
-        "Error",
-        "TypeError",
-        "RangeError",
-        "SyntaxError",
-        "ReferenceError",
-        "EvalError",
-        "URIError",
-        "AggregateError",
-      ]),
+      runtimeErrors: RUNTIME_ERROR_CLASSES,
       baseClasses: Object.freeze(["DomainError", "UseCaseError", "RegisteredError"]),
       replyHelpers: Object.freeze([
         "sendError",
@@ -153,6 +197,9 @@ export const ERROR_RULE_OPTIONS = Object.freeze({
       ]),
       bodyWriter: "apps/api/src/lib/errors/sendProblem.ts",
     }),
+  ]),
+  "errors/no-runtime-error": Object.freeze([
+    Object.freeze({ runtimeErrors: RUNTIME_ERROR_CLASSES }),
   ]),
 });
 

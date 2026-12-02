@@ -377,6 +377,19 @@ export default defineConfig([
       "errors/no-inline-error": ["error", ...ERROR_RULE_OPTIONS["errors/no-inline-error"]],
     },
   },
+  // A failure carries a registered code, so a runtime error class is not constructed in place
+  // (ADR-0049): errors/no-runtime-error reports `new Error(…)`, `Error(…)` and the other runtime
+  // classes. Its block is built the same way from its own named list, which reaches the fronts and
+  // leaves out their stories, end-to-end suites and Storybook configuration. The sites the tree held
+  // when the rule was turned on are listed in eslint-suppressions.json, which may only shrink.
+  {
+    files: [...ERROR_SCOPE_FILES],
+    ignores: ERROR_SCOPE_EXCLUSIONS["errors/no-runtime-error"].map((entry) => entry.glob),
+    plugins: { errors: errorsPlugin },
+    rules: {
+      "errors/no-runtime-error": ["error", ...ERROR_RULE_OPTIONS["errors/no-runtime-error"]],
+    },
+  },
   // The first administrator's journey types passwords into the portal. A Playwright page or
   // locator matcher that fails attaches an aria snapshot of the page, which holds the value of
   // every input, to the error context Playwright writes to a file; `expect.poll` over a value

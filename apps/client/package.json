@@ -10,7 +10,6 @@
     "dev": "next dev -p 3200",
     "build": "next build",
     "start": "next start -p 3200",
-    "lint": "eslint .",
     "test": "vitest run",
     "test:coverage": "vitest --coverage",
     "test:stories": "NODE_OPTIONS=\"${NODE_OPTIONS:-} --disable-warning=DEP0205\" vitest run --config vitest.stories.config.ts",
