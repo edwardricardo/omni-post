@@ -10,8 +10,6 @@ export { BaseRouteHandler } from "./BaseRouteHandler.js";
 export type {
   RouteContext,
   ValidationOptions,
-  ErrorResponse,
-  SuccessResponse,
   OAuthErrorContext,
   OAuthErrorResponse,
   WebhookVerificationOptions,

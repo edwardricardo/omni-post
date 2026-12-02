@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1297  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16507 |
+| Blocks                  | 16490 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -227,7 +227,7 @@ Deleted: 0 files, 26 blocks. Floors lowered: functions from 60.3 to 60.2.
 | `apps/api/tests/unit/analytics/crossPlatform/PerformanceAnalyzer.test.ts` | test  | 27     | 1          | REWRITE | machine | some-decorative |
 | `apps/api/tests/unit/compliance/ComplianceService.test.ts`                | test  | 37     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts`      | test  | 29     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 116    | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 106    | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/EncryptionService.test.ts`                  | test  | 34     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts`      | test  | 80     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts`           | test  | 10     | 0          | KEEP    | machine | behavioural     |
@@ -789,7 +789,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/domain/value-objects.fixtures.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/engagementPredictor.test.ts`                                                     | test             | 17     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/errorHandler.inject.test.ts`                                                     | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/errorHandler.test.ts`                                                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/errorHandler.test.ts`                                                            | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/generateCacheKey.base64.test.ts`                                                 | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/health/consumerPresenceHealthChecker.test.ts`                                    | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/health/databaseHealthChecker.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

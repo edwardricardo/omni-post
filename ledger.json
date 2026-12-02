@@ -27,7 +27,7 @@
       "total": 1309
     },
     "blocks": {
-      "total": 16507,
+      "total": 16490,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16196
+        "BEHAVIOURAL": 16179
       }
     },
     "deleted": {
@@ -50617,210 +50617,161 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 22,
       "blocks": [
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::answers whatever is raised through sendProblem, with the logger it was built with",
-          "line": 94,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9201e771e36df3517f0778bc6232e04ea2c83a151bec857db82ff02a347a9e69"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::answers a path no route matches with ROUTE_NOT_FOUND through sendProblem, with the logger it was built with",
-          "line": 105,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "473e542891cfd02bf0d4147082235d2bb1084864f902096f6bad827511299a66"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::publishes every member of the body at the OpenAPI 3.0 target, requires the ones every problem carries, and holds code to a pattern rather than a list",
-          "line": 120,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "074e814bf1481c7496c4c2353cab22183cdaf2a4b0d075a23f2443545a657de1"
         },
         {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should execute handler successfully",
-          "line": 155,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70bddd2e8c0147e87fd4df426ae8fd356293c183ce9244830101bc584523a999"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should propagate async errors",
-          "line": 164,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5acc9596afec66d0a6e130975df28e147c156c39cb8e9cf6a177f39af2652b40"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should handle Promise rejections",
-          "line": 174,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3c02de51acf3e9763bbdbcdd0d7094ec7a257cdd00271d01e5710bc40cb7e837"
-        },
-        {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert P2002 unique constraint violation",
-          "line": 186,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54de29ed7a5814d8f8d9ea44cce636341e7f4492a76615d890b9d46b13ffc368"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert P2025 record not found",
-          "line": 196,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1bea2774fd48e216dda5ac08a4870a6742086473676d19fd88082bfcd68d3b4b"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert P2003 foreign key constraint violation",
-          "line": 209,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b3935e7b19db22a6e32ec2076c15bb7e1fc891665f256f3c4b886b376d82eca"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert P2011 null constraint violation",
-          "line": 219,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2fa3d7f85116e502f93960428f72f4fdc30121c98b3d0225353a539a79a49eb6"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::names the violated index in development when Prisma 7.10.0 reports it",
-          "line": 239,
+          "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c8e97282cff8cad0942550701261081af5f441897c96843dd0ea1144308b5aa"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::names the violated columns, unquoted, in development when Prisma 7.9.1 reports them",
-          "line": 249,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5be558b7e7a0727bda8f6f5f2480f7b14b81febb0a3f206223565eb83f36431d"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::names the violated foreign key in development",
-          "line": 261,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18fbbf771f7a10ef38ed2a7f45c0c26535d3e8d2b5fb6de7c08be78912dc7184"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should not include field details in production",
-          "line": 273,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c17e6ff28723f7fd02228a718af102dcc0cc8c8964d462a8a1c75b9456ac948a"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should handle unknown Prisma errors",
-          "line": 284,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e22251d4bf606edd9efe7a432bc11719973291f6d94d5b0ce80292a4b7c9a9f3"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert Zod validation error",
-          "line": 299,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "336c18cd22f31c751bdea828e2abdc708b3aa79fabb4704f6e9ef076e29ab2ae"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should include issues in development",
-          "line": 314,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8fc416968cf919f81e98f2170e9a9509d958a64b5cb934e016fae0411929039"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should not include issues in production",
-          "line": 329,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19525cc71a2826a423c7879e2dd826b5fb133dfd979d81d4422348c11cec98e1"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should return AppError unchanged",
-          "line": 350,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09a9b70ba2682cf883b685f463e9f3976401a047d90167744f80b8275d983fa9"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert Prisma errors",
-          "line": 357,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "163ffc0efa400f182bd11eb09dca5d23b73199d9187358c013b4d774b1e76488"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should convert Zod errors",
-          "line": 366,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "718323b92d528014465db27d9d82b36e2176cad7e3f944bc7d894cf4a71495e8"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should handle standard Error",
-          "line": 377,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f36a85e66863dd689392fc4b87d429534322b198b697e5e343759c6778e5d61"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should log standard errors",
-          "line": 386,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1aa8f14683e8170f685393b0d9fba735ab85b5760670fdb38d7fe2446688b704"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should handle unknown error types",
-          "line": 394,
+          "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da0e6eeaa734f6c6ef2bb980fb30246a23ac662f5cccaf5979d446a4200966ec"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.test.ts::should log unknown error types",
-          "line": 402,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd9f72cbb02a4385ec729ad0edfa9c4e8411d4577da8ddb88d8b0eea6d08572b"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should return false for operational errors",
-          "line": 412,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "384add03434c56d5cd4cc5a6e73f0d74726b5ba3ec0b20c2380643eb440c088e"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should return true for non-operational errors",
-          "line": 417,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9658d9b90660f89d9ed6832bc97f9854265b5ada6c407738ca4c3b8af5a33d97"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should return true for standard errors",
-          "line": 422,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f3ea5af4cfc4738cb997990637b3dc9725a68a3a15d1effb135785177d40e39"
-        },
-        {
-          "id": "apps/api/tests/unit/errorHandler.test.ts::should return false for authentication errors",
-          "line": 427,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5c18ff0238666fffc00c0f2e18f7209954db63449cf36012ddd801e0833b4aad"
         }
       ],
       "verdict": "KEEP",
@@ -62506,816 +62457,746 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 116,
+      "blockCount": 106,
       "blocks": [
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map invalid_grant to 401",
-          "line": 183,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42498f6c1b88878c2afee087cf73a3ffc4dcbe9d85871746026dac9c29b16bbd"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map invalid_token to 401",
-          "line": 195,
+          "line": 190,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a88b98a14ae03630872e923d06855f50a84796f91b855a9bde7188fd071a949"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map insufficient_scope to 403",
-          "line": 206,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f0180ec734484d9665307ec8cd3806d17a5491915df6ff043a9fefb75c7fc39"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map server_error to 503 (retryable)",
-          "line": 218,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97b2989a025e7f70510b79cef537415a94936816e38bb2841e06ce9be3bea08f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map rate_limit_exceeded to 429 (retryable)",
-          "line": 229,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97fc275f4924e06dad417b88be259b3aaf1e6d3c28cf9bedfd3d0fd98c47a31b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map invalid_code_verifier to 400",
-          "line": 240,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d949828287164da179ec5935a8377670335c59d8f2fbd84420c56688a67de46"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map invalid_state to 400",
-          "line": 251,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "abb6bf27324fb4aa8e5ec7560074dc52a3bae5095cae00b81f5c219455f9b44b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should include metadata in response",
-          "line": 262,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f23cfef7e024f8db92d5e2b661ca1b18454bcd588b5d5ce500a197465bc25a33"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should handle unknown errors with 500",
-          "line": 278,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f43e6b7459f47d3597994082f188dd6d6b2458e88922516aa0bf8e68c463c79"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should respect explicit retryable override",
-          "line": 289,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c7d4a01c7c3527bc690c12e5f9d22df76552ce95614a887de92058879e948fe"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should reject mismatched signatures",
-          "line": 308,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc79c19791fd5154351a6097f283376b8669ed977de718f87689de819e189cde"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should use SHA-256 and hex by default",
-          "line": 318,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "caecc593a6ee2df30401186b49c0e957235a3196390a044b4c51668f1ed888c7"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should return true for identical strings",
-          "line": 336,
+          "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f09375b8080a4f625a3001eba8283be669f46a9cfac14a6c0d69b41ea10c99a"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should return false for different strings",
-          "line": 341,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c323d59c571b29eaf85b4ae02771228b15e2e8d8b90f5199f3e15ce12df6306f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should return false for different lengths",
-          "line": 346,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84ed16fbdc73241e2644a1a087b8b09e33be837c0766e5d59101b0dc9e38b0af"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should handle empty strings",
-          "line": 351,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19096bb315bff40590feddcf220d0e8153e6716fdd3d6961f5e29a06a0647171"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should handle unicode characters",
-          "line": 356,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52533253def72942faaa9baabc275faa393d67a0a58548119a7ad04d7d2e3bb6"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should be timing-safe (constant time)",
-          "line": 361,
+          "line": 356,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4e7528709e6f11adcec6cbc50371db13c81cdc69566dc09e9b90c9bdaa4e7dc"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should validate valid body data",
-          "line": 388,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95a972acde0d49d84453538bb0c783dd5a00988b8d2a4146ead1d4801fb874cd"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should return VALIDATION_ERROR for invalid body",
-          "line": 408,
+          "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44e80ff060abfee27e0b7a37a2fb9786389e6c1749445d4fb5af341dc59dd060"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should validate valid query params",
-          "line": 429,
+          "line": 424,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af0f336811e9efd8bba5216f9f43b1a9619d60436fa423a62a9b3e92e3125b14"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should validate valid URL params",
-          "line": 451,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ebf5e02948110da8dd1b7f59a7b322762d419758ab3bca14fa0957c875108ab"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should return error for invalid UUID",
-          "line": 467,
+          "line": 462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d89771f07e5bb7b037613d387a4201d08093f285b69fb19b885a32f7ce4dc47a"
         },
         {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map successful result to 200",
-          "line": 492,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6880b4e4a3daaaa121ae945982cae5e17c73482a62b1e94ecf1400c4325768ab"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map successful result to custom status",
-          "line": 504,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1f504786242576be2b5d2f10fe679b6dc1e629e2c0f1050ab680ce1a10cf8be1"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map VALIDATION_ERROR to 400",
-          "line": 512,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b18295510bccdba68282074cc83ed535bfd58d21d750e2f7d4d29accad10fb6"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map NOT_FOUND to 404",
-          "line": 524,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e9aef9ee3d6d0d93445398e6dc243f92cbf00db6d47b0df0a070059ed4faf954"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map UNAUTHORIZED to 401",
-          "line": 532,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cd0882c21521b96dd67f5f24304c7859b14b221b55020bda237a6cf61c8fcfe8"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map FORBIDDEN to 403",
-          "line": 540,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1a2a6f9ae174521be382866dce9c4ba8beb99c0493c5ef51ad46c1f60bdb3628"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map CONFLICT to 409",
-          "line": 548,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91cc626a9f22f786ad974f8e69839b55273881cc36457b0cad9a98d92eec873c"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map RATE_LIMITED to 429",
-          "line": 556,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "252012e15ecb1bd4e28aac35253a64f4c1dcd445bff4e76858cf31c18f51db0f"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map SERVICE_UNAVAILABLE to 503",
-          "line": 564,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6401c1ce1b539494c22d632e53b7e0c8136b596bed350ed68b9abf9f41d14d3f"
-        },
-        {
-          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::should map unknown errors to 500",
-          "line": 572,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5410dead26dcb6fd283b36cdb5420081a6c18e65d81650eddf7af007f14a7c5c"
-        },
-        {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns default page=1, limit=20 when no params",
-          "line": 592,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41f8bc53be37672b4c1bf3b084e27f977314e61de64076a0d31300097b390371"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::parses page and limit from string query params",
-          "line": 599,
+          "line": 498,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b23668108e59a18c6f46f1ea8a62f517deff822dc8f377ee0098302b4b05f51"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1",
-          "line": 606,
+          "line": 505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c113eebcb6818b527d0dc49ad4a60edc2e813c4b24067030f588b4b9e0da000"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1 for negative values",
-          "line": 612,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9518ce3bce2800d2ad805e665e5180c6879372fe74355e9b38ac08e8e279b6e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to maximum 100",
-          "line": 617,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78abc141790ace66424ce2e1a853de698d4aaec6f0693de1afa8ccdc4ec7800d"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1",
-          "line": 622,
+          "line": 521,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05bf738c104950c4e59cb4bfd9ac375a3f505a06cb23e59ae48461fb6ee4151b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1 for negative values",
-          "line": 627,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ae3018831388bde8146ba9d9bc2ce22ab48f946cd9b0153ccdb7f4b209538d4"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 2 with limit 20",
-          "line": 632,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c6ae23df4bbfd4829572e57c0420485fd3fb47aa750bf98a8866e5f4485c5aa"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 5 with limit 10",
-          "line": 637,
+          "line": 536,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe7c448b4ff3b608cac64ac626fcfb809a6509c10d6267374820aa00254cd87c"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN page — parseInt returns NaN, Math.max(1, NaN) = NaN",
-          "line": 642,
+          "line": 541,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "379ee641686c7fc560db73d61e49e5e2ee36f4c8a4a52c1400a696ac254d30b2"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN limit — parseInt returns NaN",
-          "line": 648,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1a7f30860300856e1f5d0c05231cb51f4c79bfa2ee3141c220ec67a2f54d5a5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 100 as limit",
-          "line": 654,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "143d0e19235aac59c7559c1c560463b0682c34433c40fd491a2d7ccc95ee2dc6"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 1 as limit",
-          "line": 659,
+          "line": 558,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fee06009bfd25993575c1faa5ad50871d56e343f29742a761e9a8217be08d06f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns ok=true with data and pagination metadata",
-          "line": 676,
+          "line": 575,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f2083d34bccde9dd6e0270afcd62b572018df5d0fa719c73051fb6aa7ddd354"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates totalPages correctly",
-          "line": 685,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef60aafb54259154c0154c99800e0f4d30eaab225e68f3eb5b0ee4d37dbf2817"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns totalPages=1 when total <= limit",
-          "line": 690,
+          "line": 589,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b8b10a365d3f14221ff141057be9653b589222cd346d55f92514329ec2749f5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns hasMore=true when current page < totalPages",
-          "line": 695,
+          "line": 594,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23110b5e5c97cca692a6405351e9d6e8a1fbd1c316ea12b563de333e4c64cb22"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns hasMore=false when current page >= totalPages",
-          "line": 700,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47322043de04802ab7a93f56427759ea7fbeab164b9566ee43b313e0a1d02e1a"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns hasMore=false on last page",
-          "line": 705,
+          "line": 604,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec736b1943c49c6c7926e00374becc86d969ad2a117666b1cc9ac4b9f772b5e9"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles empty data with total=0",
-          "line": 710,
+          "line": 609,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ee716f893fb23762567be748df49301fbb03ce4070bfae621841cf0f899fff8"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles single item total",
-          "line": 717,
+          "line": 616,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c56985e655b31a56f1b9de5e55544db3538053df6a96d816c1f540efd75e989"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::extracts userId and tenantId from request.user",
-          "line": 735,
+          "line": 634,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "677db3165865b01e43bfa556e60d57a807b7b0039dc0df57e882268abe2e9ec0"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined fields when request has no user",
-          "line": 745,
+          "line": 644,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccc81c545cfe8a16abb51af0582e6669f6e70681e4c4b2f2799210d1aa01a2e0"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns undefined tenantId when user has no tenantId",
-          "line": 753,
+          "line": 652,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb7f4d3ecf0330496fa52188fe1fea166efce77b179836989d7d32f939b832f2"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo does not throw",
-          "line": 777,
+          "line": 676,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c98087a8c2457c1826ed2880401338a47981a9ea61cb014b000f3d7f0a64b8cd"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logInfo accepts optional meta object",
-          "line": 781,
+          "line": 680,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ce839938193a9587932d435b5d7d1cbeaf3fe9ed38f0694f549867ae57224d4"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError does not throw",
-          "line": 785,
+          "line": 684,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbf45547f9690ab21b7807d975a4f9627f04981abc31f7b5f9ea388fc7ba2c55"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::logError accepts optional meta object",
-          "line": 789,
+          "line": 688,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9ec50c22a96eab6aa37eb2cffdda6a9c89c3d091b06d2ba8a69004c0d76e373"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::sendError answers the status with the text and the details, and logs both, given a details object",
-          "line": 805,
+          "line": 704,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a68e9a83f6900018fe06c1e246da3d3d243f7d2a6d2517fe022338e8d10d4534"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::sendError answers a body with no details member when no details are given",
-          "line": 819,
+          "line": 718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad282fb3ea548c3ed71be44e60f6c81d4973fd9e01b9488dcac1abdfaab39f5b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handleUnexpectedError answers 500 with a fixed text that holds nothing of the thrown value, and logs that value",
-          "line": 828,
+          "line": 727,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "204dfc7a6b7421430e189ad2afe3ee9892205a7dd548e0af455c6a438ad0ca9b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid UUID",
-          "line": 850,
+          "line": 749,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d2f4c105c43c3524e5cc81013c04678a729a81adb16acab1f4d864369bd51fa"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-UUID string",
-          "line": 854,
+          "line": 753,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00e0e9be23886ad5bedeba8a41ddf26e5e02f8217fae92204f501ff80b5aed64"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects empty string",
-          "line": 859,
+          "line": 758,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d1168ee3879608aaf7440631942cf968ea33ae2ef1fa4ddd72546d2d1ba17d2"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid page and limit",
-          "line": 865,
+          "line": 764,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78e135ca7f3f8e9868432f900970abb26191276b769d8fda193ae29c5685596d"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults page to 1 when not provided",
-          "line": 874,
+          "line": 773,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95726a129bf5006669fb53014027fb11a7fbb692316dcf8553a028993cae65c4"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults limit to 20 when not provided",
-          "line": 882,
+          "line": 781,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffdaec0e6ca2be4d2817193921d373bac5132216d86046b1c7592c4541a8c954"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects limit > 100",
-          "line": 890,
+          "line": 789,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5832ab4d27537fe4c7d32678eda8b0d2571c191d827a9133ec8d5f533a57d95e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts limit of exactly 100",
-          "line": 895,
+          "line": 794,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b09526b0ef56ae984a32ded2d2c7b621fdc845cd8ba0e9c090257b8a6bb9508"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive page",
-          "line": 900,
+          "line": 799,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "361c6247abcb7cfa10add6c29e27285fc7bfe1ed073b4657089223b2c801fa73"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive limit",
-          "line": 905,
+          "line": 804,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90363ecf65d9d5324e62a0ad5a99f8e8fbccb602026593f1f8e23fc08835d3a5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::coerces string values to numbers",
-          "line": 910,
+          "line": 809,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba1336914ba0fdff7b6873f96964ba8d48885c9abbc0644c7f54ed2ec7044fb3"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid ISO datetime",
-          "line": 921,
+          "line": 820,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63e7257015a88c00bfd02360cb63d3e19638156b8d5f62f2563d91c6800386b0"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-ISO date string",
-          "line": 925,
+          "line": 824,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29b347f4b71808e8621340253942a991bd1a08af70db12add70d5c975292466b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects empty string #2",
-          "line": 929,
+          "line": 828,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae0abbaa0b0a02d91f2de6de3280a6eab149f5db26ea669583ae65723cffba7a"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts undefined",
-          "line": 935,
+          "line": 834,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2affb4b9067c26b426d25f26ffbe0b8c2c01d21a45feb2a18a113ab6db911015"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid ISO datetime #2",
-          "line": 939,
+          "line": 838,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "800ae5aef46df1bcb120c5fc93e20427ce258b85c1d48aa0932c3f3ba291f2ed"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid email",
-          "line": 945,
+          "line": 844,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d352917699e28d0c29bb47f7daf653a1d9024ecd11ed390baaf27eeb05cc187e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects invalid email",
-          "line": 949,
+          "line": 848,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a927ec61da69252ed07450423592ce4196d6d6eb84ca13742898826d2eeb3df"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts non-empty string",
-          "line": 955,
+          "line": 854,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2879ed7f019997a202f5ee89be78c8de7b7e9e44babc0fed66df075c9ebff0cc"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects empty string #3",
-          "line": 959,
+          "line": 858,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "653ab372d0917c3cef3e2134b4e8a472310d57fe333fe0d9f5054e9b250797aa"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid URL",
-          "line": 965,
+          "line": 864,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4d079d7c09cb05bfa0e35bcbb0800d9e12b78f2391e8915ab027f5860d5627e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-URL string",
-          "line": 969,
+          "line": 868,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f7f45ad12637e788ac573c3a0d301bad6e0f8249b99c302c2fa58964efa5d9d"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts positive integer",
-          "line": 975,
+          "line": 874,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76498088b492d92535c0a4546e2a31dbda9c8931de18cc68dac96c3e791f52fb"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects zero",
-          "line": 979,
+          "line": 878,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f33774538ca1c0b26f4a059fa78ef19e91f945b468fdcacf658dc3d17bfd1d1c"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects negative integer",
-          "line": 983,
+          "line": 882,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e973232e52e18eda96c036f26e53808ded2d62d6486382c5aaa1284a151a0de"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects float",
-          "line": 987,
+          "line": 886,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "295ada692a0cc3533a22d5c0f1a48552af975a0a6413c0b8ee4c30dc05f7a8d7"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts all valid provider values",
-          "line": 993,
+          "line": 892,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc374db602fead8320ecbe03cf4c409f6a0f13dcf0c0b050274e3a0cc8110dc6"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects invalid provider value",
-          "line": 999,
+          "line": 898,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6df0ce1ef380b0bb1b48f91400dcfb5570b6e9213effac07c6d7089a3efa04ec"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts all valid status values",
-          "line": 1005,
+          "line": 904,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1966cc43e48a049e17016b12c1956c8766ad1facb685c6fe1a5612ecfc88b7e2"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects invalid status value",
-          "line": 1011,
+          "line": 910,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "357c895b6eb16ee40f6e9428ff1f0a6802bcbb882fdfe296fd276b6fcf45784e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid password",
-          "line": 1017,
+          "line": 916,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f5fabbefc4608daaff1fd944d5d35b48fe5013e15a29e2fa1473d343149695f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects password shorter than 8 chars",
-          "line": 1021,
+          "line": 920,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "289f41b661b40c935d0c14f78f3533c5007d96d0783b2852483159d36c0e9f4c"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects password without uppercase",
-          "line": 1025,
+          "line": 924,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4d2361889c0e689fbc53b02848d4c42803ee375f687948bbcd655cded8bf2ea"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects password without number",
-          "line": 1029,
+          "line": 928,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51e1bc3d300c06a99103d405094bd42996f872be189d21237a37b0c9108c4132"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts all valid role values",
-          "line": 1035,
+          "line": 934,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11c8f34abbf6f62ba17131deac8d1a4edeb72f09ade4132c94dc461be65b2ff4"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects invalid role value",
-          "line": 1041,
+          "line": 940,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10f1dad9c01f563d098c2f43eca0f020d01546df6f9dffc3d43583da3d0fad4b"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_grant → 401, non-retryable",
-          "line": 1062,
+          "line": 961,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0b35db0ccf1ce8d0bd95848a5192434d6d87d57ffe16405954fe01c1e0b0c89"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_token → 401, non-retryable",
-          "line": 1069,
+          "line": 968,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d64ce0b7a51f1b0d38702f67dcd45b537476bdec0ac6f7136e8f73a34175cc4c"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_code_verifier → 400, non-retryable",
-          "line": 1075,
+          "line": 974,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f99fd89dfda7caf60bf2c8d04c6db5b1511c97f83b76c30228905c3d636efed"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::insufficient_scope → 403, non-retryable",
-          "line": 1085,
+          "line": 984,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5aeff055610c3df61df5ee3670622a7345f6ced3d596cbfb11a9c63b87c417f8"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_request → 400, non-retryable",
-          "line": 1091,
+          "line": 990,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f609f99e85cd38e6ae92ae6a92c13155757155ec29b625d56206908230989a55"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::server_error → 503, retryable",
-          "line": 1096,
+          "line": 995,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40db917571614332dbf64af9f3a2e2e59cfd428787b7ed6173e55995051bb0e3"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::temporarily_unavailable → 503, retryable",
-          "line": 1102,
+          "line": 1001,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "429e36fba1077b27941237aa3068de63d1bf7531657a58192b3f289ea585a878"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rate_limit_exceeded → 429, retryable",
-          "line": 1112,
+          "line": 1011,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47faa87baa35f3cfc970a0cfe525e1d2c9395dfa8e5d86dba4bb45cf702b65f5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::network_timeout → 504, retryable",
-          "line": 1123,
+          "line": 1022,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ecefb10100936d9d33907b2b5302ea41adbfd122291e009c5e98f29feb3a774"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::invalid_state → 400, non-retryable",
-          "line": 1129,
+          "line": 1028,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b50317ee25ad5b5218c1d2cbd124c104853a0c940dc27ea82c7b4bb1e16ff059"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes provider in metadata",
-          "line": 1135,
+          "line": 1034,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "032d4de2a700544a85c01317fe3db3d83b48516e76f5241a6ba6193a82dacdf5"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes accountId in metadata when provided",
-          "line": 1144,
+          "line": 1043,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed3f2dfee6f6d73926db1e89a9435c118b4c819e485b7a4e557045836887c6e"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::omits accountId from metadata when not provided",
-          "line": 1153,
+          "line": 1052,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e8b2bf0639d76a4dd54e0345ed3b6d850bac2aac7241f6dbe3fc382914ef182"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::includes error details from original error message",
-          "line": 1161,
+          "line": 1060,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ddd9b0a209d9d8ad94a72d870af3ef740c1e13f1b4ea6ce62ef876863ebe6dd"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles non-Error objects",
-          "line": 1170,
+          "line": 1069,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3c997aec163b61f97255676e181940794b07eff16a6bbb33501db6bc8f6d18f"
         },
         {
           "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::retryable override from context takes precedence",
-          "line": 1175,
+          "line": 1074,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "595d887d3fe273e2bf3dd0f982e336c3fd7faeaa7c0973be191be5de4ae39ce8"

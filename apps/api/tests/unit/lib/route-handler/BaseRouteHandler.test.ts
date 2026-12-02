@@ -5,7 +5,6 @@
  * - OAuth error handling (status and retryable mapping per error code)
  * - Webhook signature verification (constant-time comparison)
  * - Enhanced Zod validation helpers
- * - Result type mapping
  *
  * @file BaseRouteHandler.test.ts
  * @description Tests for BaseRouteHandler - OAuth Error Handling
@@ -65,10 +64,6 @@ class TestRouteHandler extends BaseRouteHandler {
 
   public testValidateParams<T>(ctx: RouteContext, schema: z.ZodSchema<T>) {
     return this.validateParams(ctx, schema);
-  }
-
-  public testMapServiceResult<_T>(result: any, successStatus?: number) {
-    return this.mapServiceResult(result, successStatus);
   }
 
   public testParsePagination(query: any) {
@@ -479,102 +474,6 @@ describe("BaseRouteHandler - Enhanced Validation", { concurrency: 1 }, () => {
 
       expect(result.ok).toBe(false);
     });
-  });
-});
-
-describe("BaseRouteHandler - Result Mapping", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-  });
-
-  it("should map successful result to 200", () => {
-    const result = { ok: true, value: { id: "123", name: "Test" } } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(200);
-    expect(mapped.body).toEqual({
-      ok: true,
-      data: { id: "123", name: "Test" },
-    });
-  });
-
-  it("should map successful result to custom status", () => {
-    const result = { ok: true, value: { created: true } } as const;
-
-    const mapped = handler.testMapServiceResult(result, 201);
-
-    expect(mapped.status).toBe(201);
-  });
-
-  it("should map VALIDATION_ERROR to 400", () => {
-    const result = { ok: false, error: "VALIDATION_ERROR" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(400);
-    expect(mapped.body).toEqual({
-      ok: false,
-      error: "VALIDATION_ERROR",
-    });
-  });
-
-  it("should map NOT_FOUND to 404", () => {
-    const result = { ok: false, error: "NOT_FOUND" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(404);
-  });
-
-  it("should map UNAUTHORIZED to 401", () => {
-    const result = { ok: false, error: "UNAUTHORIZED" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(401);
-  });
-
-  it("should map FORBIDDEN to 403", () => {
-    const result = { ok: false, error: "FORBIDDEN" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(403);
-  });
-
-  it("should map CONFLICT to 409", () => {
-    const result = { ok: false, error: "CONFLICT" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(409);
-  });
-
-  it("should map RATE_LIMITED to 429", () => {
-    const result = { ok: false, error: "RATE_LIMITED" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(429);
-  });
-
-  it("should map SERVICE_UNAVAILABLE to 503", () => {
-    const result = { ok: false, error: "SERVICE_UNAVAILABLE" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(503);
-  });
-
-  it("should map unknown errors to 500", () => {
-    const result = { ok: false, error: "UNKNOWN_ERROR" } as const;
-
-    const mapped = handler.testMapServiceResult(result);
-
-    expect(mapped.status).toBe(500);
   });
 });
 

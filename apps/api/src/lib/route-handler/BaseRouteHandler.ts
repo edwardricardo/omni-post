@@ -1,7 +1,7 @@
 /**
  * @file BaseRouteHandler.ts
  * @description Abstract base class for Fastify route handlers providing standardized error
- *              handling, Zod validation, contextual logging, response shaping, and Result handling.
+ *              handling, Zod validation, contextual logging and response shaping.
  * @layer infrastructure
  */
 
@@ -24,17 +24,6 @@ export interface ValidationOptions {
   body?: ZodSchema;
   params?: ZodSchema;
   query?: ZodSchema;
-}
-
-export interface ErrorResponse {
-  ok: false;
-  error: string;
-  details?: unknown;
-}
-
-export interface SuccessResponse<T = unknown> {
-  ok: true;
-  data: T;
 }
 
 /**
@@ -170,60 +159,6 @@ export abstract class BaseRouteHandler extends LegacyReplyHelpers {
         error: "VALIDATION_ERROR",
       };
     }
-  }
-
-  /**
-   * Map service Result to HTTP response
-   *
-   * Provides automatic HTTP status code mapping for common error types.
-   * Use this for simpler Result handling without explicit error maps.
-   *
-   * Default mappings:
-   * - Success → 200 (or custom successStatus)
-   * - VALIDATION_ERROR → 400
-   * - NOT_FOUND → 404
-   * - UNAUTHORIZED → 401
-   * - FORBIDDEN → 403
-   * - CONFLICT → 409
-   * - RATE_LIMITED → 429
-   * - SERVICE_UNAVAILABLE → 503
-   * - Other errors → 500
-   */
-  protected mapServiceResult<T>(
-    result: Result<T, string>,
-    successStatus: number = 200
-  ): { status: number; body: SuccessResponse<T> | ErrorResponse } {
-    if (result.ok) {
-      return {
-        status: successStatus,
-        body: {
-          ok: true,
-          data: result.value,
-        },
-      };
-    }
-
-    const errorStatusMap: Record<string, number> = {
-      VALIDATION_ERROR: 400,
-      NOT_FOUND: 404,
-      UNAUTHORIZED: 401,
-      FORBIDDEN: 403,
-      CONFLICT: 409,
-      RATE_LIMITED: 429,
-      SERVICE_UNAVAILABLE: 503,
-      BAD_REQUEST: 400,
-      INTERNAL_ERROR: 500,
-    };
-
-    const status = errorStatusMap[result.error] || 500;
-
-    return {
-      status,
-      body: {
-        ok: false,
-        error: result.error,
-      },
-    };
   }
 
   /**
