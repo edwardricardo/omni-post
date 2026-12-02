@@ -2417,23 +2417,33 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # place holds them and no front can look a code up. Measured on main at 55fecbe5c on 2026-11-20:
 # about 12 vocabularies held about 200 codes, the API answered a failure in 6 body shapes, about
 # 100 places turned a code into a status, and core and API held about 500 inline English
-# sentences (ADR-0047, Context). The lint rule errors/no-inline-error refuses a new one. The sites
-# the tree held when it was turned on, 3,492 in 522 files and 129 contexts on 2026-11-20, are a
-# list that could stand still, rise, or fall with no conversion while every other check stays
-# green. This check holds the registry whole and that list to falling only.
+# sentences (ADR-0047, Context). The lint rule errors/no-inline-error refuses a new one. A runtime
+# error class constructed at a site, `new Error(…)` or `Error(…)`, carries a text and no code, so
+# neither a log nor a front can look its failure up (ADR-0049, section 7); errors/no-runtime-error
+# refuses a new one, in the backend and the fronts alike. The sites the tree held when each rule
+# was turned on, 3,492 in 522 files and 129 contexts on 2026-11-20 for the first and 533 in 216
+# files and 58 contexts on 2026-12-02 for the second, are a list that could stand still, rise, or
+# fall with no conversion while every other check stays green. This check holds the registry whole
+# and that list to falling only.
 # WHAT IT RUNS: `pnpm check:errors`, which is `node scripts/testing/error-registry-gate.mjs &&
 # node scripts/testing/error-sites-gate.mjs`, so a failure of the first skips the second; pinned
 # by errorRegistryGate.test.ts, errorReferencePage.test.ts, errorSitesGate.test.ts and
-# errorScope.test.ts under apps/api/tests/unit/scripts/. Each script's header states its rules in
-# full, and this block summarises them. The rule's scope has one home,
-# scripts/testing/lib/error-scope.mjs: every tracked .ts, .tsx, .mts and .cts file that its named
-# list of exclusions for errors/no-inline-error does not exclude. Both gates read it, and
-# eslint.config.ts builds the rule's block from the same list and options.
+# errorScope.test.ts under apps/api/tests/unit/scripts/; the rules' own cases run in the plugin's
+# suite, packages/eslint-plugin-errors/tests/, which the battery runs as its step `errors-plugin`.
+# Each script's header states its rules in full, and this block summarises them. Each rule's scope
+# has one home, scripts/testing/lib/error-scope.mjs: every tracked .ts, .tsx, .mts and .cts file
+# that the rule's named list of exclusions does not exclude. The two lists share every entry of
+# the backend; the list of errors/no-inline-error also excludes the fronts whole, and the list of
+# errors/no-runtime-error reaches them and excludes their stories by their suffix (kind
+# story-suffix) and the end-to-end suites and Storybook's configuration beside an application's
+# source tree. Both rules hold one list of the runtime's error classes, so no construction is
+# reported by both. Both gates read the module, the registry gate through the scope of
+# errors/no-inline-error, and eslint.config.ts builds each rule's block from its list and options.
 # THE REGISTRY GATE reads the registry's barrel and every domains/<name>.ts under
 # packages/shared/src/error-registry/, loaded with jiti; the portals as #51 discovers them (a
 # directory under apps/ with i18n/routing.ts and messages/), with their default locale and their
-# catalogs; the history, through the sites gate's own reader; and the tracked files of the
-# rule's scope. R1 every domains/<name>.ts has a name of the grammar
+# catalogs; the history, through the sites gate's own reader; and the tracked files of the scope
+# of errors/no-inline-error. R1 every domains/<name>.ts has a name of the grammar
 # `^[a-z][a-z0-9]*(-[a-z0-9]+)*$` and exports one table, <NAME>_ERRORS, whose entries are of that
 # domain, domains/ holds nothing but such files, and ERROR_TABLES holds every domain file's table
 # once; R2 every key matches
@@ -2462,13 +2472,16 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # tracks; S2 it is in its rule's scope; S3 the history exists exactly while the baseline holds an
 # `errors/` entry, every row is a birth or a row of fixed and moved sites, every rule born is one
 # the gate holds and is born once, every rule with entries is born, and the births minus
-# everything fixed equal, per context, what the baseline yields; S4 the list of exclusions names only what exists, an entry of kind outside-src takes no
-# file under a `src` directory and every entry carries what its kind claims, no JavaScript file
-# lies under a `src` directory outside an excluded root, the plugin's package exports its `src`
-# and its `src` imports nothing outside itself but the allowed built-ins, the rule's `bodyWriter`
-# option names a tracked file, and on every tracked file of the scope ESLint does not ignore it,
-# the rule is at `error` with exactly the held options, the plugin is the package's own object, no
-# processor reads the file, and its parser and language are the ones the gate holds; S5 no file of
+# everything fixed equal, per context, what the baseline yields; S4 each list of exclusions names only what exists, an entry of kind outside-src takes no
+# file under a `src` directory (only a test suffix, a story suffix, a declaration or a whole root
+# takes one out) and every entry carries what its kind claims, a story-suffix entry matching only
+# files with `.stories.` before their extension, no JavaScript file lies under a `src` directory
+# outside a root every list excludes whole, the plugin's package exports its `src` and its `src`
+# imports nothing outside itself but the allowed built-ins, the `bodyWriter` option of
+# errors/no-inline-error names a tracked file, and on every tracked file of a rule's scope ESLint
+# does not ignore it, that rule is at `error` with exactly its held options, the plugin is the
+# package's own object, no processor reads the file, and its parser and language are the ones the
+# gate holds; S5 no file of
 # the scope holds an `eslint-disable` directive that names an `errors/` rule or names no rule, nor
 # an `eslint` configuration comment that names an `errors/` rule, no tracked package.json, hook
 # under .husky/ or workflow holds `pass-on-unpruned-suppressions`, and the root `lint` script is
@@ -2537,15 +2550,23 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # fails for a reason other than a path absent there; `git status` failing on the file of a count S7
 # refuses, read to tell whether that file holds a change that is not committed. A check that needs
 # an input that was not read is skipped, never run on part of it. A usage error exits 2.
-# RESIDUAL LIMITS, stated rather than implied. Of the rule, whose header lists what it does not
-# see: (1) a class that extends an error class under a name that does not end in `Error`, built
-# with `new`; (2) a construction through the prototype (`Object.create(X.prototype)`); (3) a
-# wrapper of a reply helper under a name the rule's options do not list; (4) a failure answered by
-# hand in a shape the rule does not follow: a body in a variable sent with the default status, a
-# status set apart from its `send`, a reply under another name, the raw response, or a value that
-# carries a `statusCode` and is answered at that status; on the registry path none of them reaches
-# a front with a text of its own (ADR-0047, decision 2.3). Of the registry gate: R8 proves a
-# reference, not an emission; R1 cannot see a domain file's type-only export; R10 reads text, so a
+# RESIDUAL LIMITS, stated rather than implied. Of errors/no-inline-error, whose header lists what
+# it does not see: (1) a class that extends an error class under a name that does not end in
+# `Error`, built with `new`; (2) a construction through the prototype
+# (`Object.create(X.prototype)`); (3) a wrapper of a reply helper under a name the rule's options
+# do not list; (4) a failure
+# answered by hand in a shape the rule does not follow: a body in a variable sent with the default
+# status, a status set apart from its `send`, a reply under another name, the raw response, or a
+# value that carries a `statusCode` and is answered at that status; on the registry path none of
+# them reaches a front with a text of its own (ADR-0047, decision 2.3). Of errors/no-runtime-error,
+# whose header lists what it does not see: (1) an alias of a runtime class (`const E = Error;
+# new E()`); (2) `Reflect.construct`, and a call through `call`, `apply` or `bind`; (3) the class
+# read from an object other than `globalThis` (`window`, `self`, `global`, a module namespace), or
+# under a key computed at run time; (4) a subclass of a runtime class built with `new` under a name
+# that does not end in `Error`, which neither rule reports. Its exclusion of a story by its suffix
+# holds only while no production module imports a story, a fact of the tree on 2026-12-02 that no
+# dependency rule checks (the plan item PRODUCTION-IMPORTS-NO-TEST-CODE-MISSES-STORIES). Of the
+# registry gate: R8 proves a reference, not an emission; R1 cannot see a domain file's type-only export; R10 reads text, so a
 # name assembled from parts passes it, and the rule's `registryDefinition` reads the import that
 # such a read needs; R11 reads calls by their syntax; R7 holds a text to its code, not to the
 # code's meaning; R9 names a stale page and not the line that differs; an entry that omits a portal
@@ -2557,9 +2578,12 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # `--record` read the changes from HEAD, so a change not committed is not seen by them; the
 # directive scan reads text, so a string that spells a directive is reported as one; the plugin's
 # imports are read from its syntax, so a module it loads with no import and no `require` call
-# (`process.getBuiltinModule`) is not seen; a file deleted and added again under a root the scope
-# excludes whole (the fronts and the tooling packages) leaves the list with no conversion, and
-# nothing refuses a backend import of such a package; a push with no pull request has no base,
+# (`process.getBuiltinModule`) is not seen; a file deleted and added again under a root a rule's
+# list excludes whole (for every rule the tooling packages, for errors/no-inline-error also the
+# fronts) leaves that rule's list with no conversion, and nothing refuses a backend import of such
+# a package; so does one added again under a test's name, or a story's for
+# errors/no-runtime-error, which S8 refuses only when git reports the rename; a push with no pull
+# request has no base,
 # and branch protection is what stops it. A base other than the merge base of what is compared
 # reads the main branch's changes after the merge base as the change's own. In the battery the
 # head is the branch and the base its merge base with origin/main, so a base ahead of it comes only
@@ -2594,8 +2618,10 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # is, so a change to either gate's reminder waits for a window of the Maintainer.
 # RETIRES WHEN, part by part (ADR-0047, decision 4): the baseline, its history, S3 and S6 to S10
 # once every count is zero, when the history is deleted and the sites gate keeps only "no entry of
-# an `errors/` rule", S4 and S5; S4 and the guard with the rule; the stall alarm when the history
-# is deleted; the per-portal start of R7 when both portals hold `errorCodes`; the registry gate and
+# an `errors/` rule", S4 and S5; S4 and the guard with the last `errors/` rule;
+# errors/no-runtime-error never while the language lets a file construct an `Error` (ADR-0049,
+# section 7), its frozen sites with the rest of the list; the stall alarm when the history is
+# deleted; the per-portal start of R7 when both portals hold `errorCodes`; the registry gate and
 # the reference page never while the registry exists.
 pnpm check:errors   # expect exit 0 and, on stdout:
 #   error-registry-gate: PASS

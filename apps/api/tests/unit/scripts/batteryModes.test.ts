@@ -313,6 +313,21 @@ describe("battery.sh --list", () => {
     expect(full.filter((name) => staticOnly.includes(name))).toEqual(staticOnly);
   });
 
+  it("declares errors-plugin right after scripts as a suite step that runs the errors plugin's own suite", () => {
+    const steps = declaredSteps();
+    const at = steps.findIndex((step) => step.name === "errors-plugin");
+    const declarations = readFileSync(BATTERY_SCRIPT, "utf8")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => /^step\s+\S+\s+errors-plugin\s/.test(line));
+
+    expect(steps[at]).toEqual({ kind: "suite", name: "errors-plugin" });
+    expect(steps[at - 1]).toEqual({ kind: "suite", name: "scripts" });
+    expect(declarations).toEqual([
+      "step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test",
+    ]);
+  });
+
   it("prints the listing with exit 0 when the tree is dirty and no environment file exists", () => {
     const repo = createRepository();
     makeDirty(repo);

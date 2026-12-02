@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1307  |
+| Files                   | 1309  |
 | DELETE                  | 19    |
 | REWRITE                 | 54    |
-| KEEP                    | 1134  |
+| KEEP                    | 1136  |
 | ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1295  |
+| Machine rows            | 1297  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16486 |
+| Blocks                  | 16504 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -992,7 +992,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/schedulingRoutes.test.ts`                                                        | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/architectureBaseline.test.ts`                                            | test             | 6      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/artifactLanguageGate.test.ts`                                            | test             | 28     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                    | test             | 24     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                    | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryState.test.ts`                                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryStatic.test.ts`                                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                                  | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
@@ -1006,8 +1006,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                        | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorReferencePage.test.ts`                                              | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorRegistryGate.test.ts`                                               | test             | 97     | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 128    | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 131    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                       | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
@@ -1358,6 +1358,8 @@ Deleted: 0 files, 31 blocks.
 | `packages/core/utm/tests/unit/GenerateUTMLinksUseCase.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/eslint-plugin-errors/tests/no-inline-error.test.ts`                                         | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/eslint-plugin-errors/tests/no-runtime-error.test.ts`                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/eslint-plugin-errors/tests/ruleFixtures.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `packages/eslint-plugin-testing/tests/assertions.test.ts`                                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/eslint-plugin-testing/tests/blocks.test.ts`                                                 | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/eslint-plugin-testing/tests/classified.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
