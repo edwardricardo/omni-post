@@ -9,8 +9,9 @@
  *              raised, rejected, returned by a factory, passed as a cause or nested in another
  *              construction, a site of the other rule included, where only the construction is
  *              reported. A callee that chooses its class (a conditional, a logical expression, a
- *              sequence, nested) is one construction, reported once when a choice is a runtime
- *              class. A type named like the class, a type parameter, an ambient declaration of
+ *              sequence, an `await`, nested) is one construction, reported once when a choice is a
+ *              runtime class, and the object of a member read is read the same way when a choice
+ *              of it is `globalThis`. A type named like the class, a type parameter, an ambient declaration of
  *              it, a global augmentation and a type-only import do not hide the runtime's class;
  *              an enum and an import-equals of a value do.
  *
@@ -21,7 +22,8 @@
  *              name, as the two portals' `error.tsx` components do. What the rule does not see is
  *              pinned as valid too, so a change that starts or stops seeing it is a decision: a
  *              class read from an object other than `globalThis`, an alias, a key computed at run
- *              time, `Reflect.construct` and a call through `call`. The option replaces its default
+ *              time, an assignment, an element, a function's result, a member read on the class,
+ *              a `yield` and a class expression that extends a runtime class. The option replaces its default
  *              and nothing else is accepted. Every snippet the other rule reports is valid here,
  *              and both rules on one file report each shape once.
  * @layer infrastructure
@@ -276,6 +278,40 @@ ruleTester.run("no-runtime-error: a class chosen by an expression", rule, {
         construction("ReferenceError", 7),
       ],
     },
+    {
+      code: lines(
+        'throw new (0, globalThis).Error("x");',
+        'throw (0, globalThis)["TypeError"]("x");',
+        'throw new (a ? globalThis : globalThis)["RangeError"]("x");',
+        'throw new (flag ? globalThis : window).URIError("x");',
+        'throw new (await globalThis).SyntaxError("x");',
+        'throw new globalThis.globalThis.EvalError("x");'
+      ),
+      errors: [
+        construction("Error", 1),
+        construction("TypeError", 2),
+        construction("RangeError", 3),
+        construction("URIError", 4),
+        construction("SyntaxError", 5),
+        construction("EvalError", 6),
+      ],
+    },
+    {
+      code: lines(
+        'throw new (await Error)("x");',
+        'throw (await TypeError)("x");',
+        'throw (0, Error)("x");',
+        'throw new (await (flag ? Other : RangeError))("x");',
+        "throw (await globalThis.URIError)`x`;"
+      ),
+      errors: [
+        construction("Error", 1),
+        construction("TypeError", 2),
+        construction("Error", 3),
+        construction("RangeError", 4),
+        construction("URIError", 5),
+      ],
+    },
   ],
 });
 
@@ -335,7 +371,10 @@ ruleTester.run("no-runtime-error: what the rule does not see", rule, {
     'Reflect.construct(Error, ["x"]);',
     'Error.call(this, "x"); TypeError.apply(null, ["x"]);',
     'new (pick())("x"); new classes[0]("x"); new (E = Error)("x");',
-    'new (flag ? globalThis : window).Error("x");',
+    'new [Error][0]("x"); new ({ E: Error }).E("x"); new (Error.prototype.constructor)("x");',
+    'new (Object.getPrototypeOf(TypeError))("x"); new (class extends TypeError {})();',
+    'const { Error: E } = globalThis; new E("x"); function f(F = Error) { return new F("x"); }',
+    'function* g() { yield new (yield Error)("x"); } const g2 = globalThis; new g2.Error("x");',
   ],
   invalid: [],
 });

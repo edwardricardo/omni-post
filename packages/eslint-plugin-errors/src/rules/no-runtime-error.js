@@ -14,14 +14,15 @@
  *   - `C(…)`, which builds the same error without `new`, an optional call included;
  *   - a tagged template, ``C`…` ``, which calls the class with the template's strings;
  *   where `C` is the bare name, or the member `C` of `globalThis` (a key in brackets that the
- *   source fixes as a string included, the object read through type wrappers and optional
- *   chains). The callee is read through type wrappers and optional chains, both branches of a
- *   conditional, both sides of a logical expression (`??`, `||`, `&&`) and the last item of a
- *   sequence, nested in any order, so `new (flag ? Error : TypeError)(…)`, `new (C ?? Error)(…)`
- *   and `new (0, Error)(…)` are seen. A construction is reported once, under the first runtime
- *   class among its choices in source order; a choice of classes none of which is a runtime class
- *   is not reported. The bare name and `globalThis` are the runtime's
- *   only when the file declares no value of that name: a function, a class, a variable, a
+ *   source fixes as a string included). The callee, and the object of that member read, are each
+ *   read through type wrappers and optional chains, both branches of a conditional, both sides of
+ *   a logical expression (`??`, `||`, `&&`), the last item of a sequence and the argument of an
+ *   `await`, nested in any order; the object is `globalThis` itself or the member `globalThis` of
+ *   it. So `new (flag ? Error : TypeError)(…)`, `new (C ?? Error)(…)`, `new (0, Error)(…)`,
+ *   `new (await Error)(…)` and `new (0, globalThis).Error(…)` are seen. A construction is reported
+ *   once, under the first runtime class among its choices in source order; a choice of classes
+ *   none of which is a runtime class is not reported. The bare name and `globalThis` are the
+ *   runtime's only when the file declares no value of that name: a function, a class, a variable, a
  *   parameter or a value import does shadow it, so the two portals' `error.tsx`, which declare a
  *   component named `Error`, are not reported. An interface or a type alias, a type-only import,
  *   and an ambient declaration (`declare`) say nothing of the value that runs, and shadow nothing.
@@ -31,13 +32,17 @@
  *   runtime class (`errors/no-inline-error` reports one that extends `Error`) and its `super`
  *   call, and a name outside the option, however close (`FooError` is the other rule's).
  *
- *   Not seen: an alias of the class (`const E = Error; new E()`), and any other value that holds
- *   the class without naming it at the construction (a call's result, an element of an array or of
- *   an object, an assignment written inside the callee); `Reflect.construct`, and a call through
- *   `call`, `apply` or `bind`; the class read from an object other than `globalThis` (`window`,
- *   `self`, `global`, a module namespace), from a choice of objects, or under a key computed at run
- *   time; and a subclass of a runtime class built with `new` under a name that does not end in
- *   `Error`, which neither rule reports.
+ *   Not seen, by construction: the rule reads only the forms named above, so any other expression
+ *   that computes the class, or `globalThis`, at run time is not seen. The ones known: an alias or
+ *   any other binding of the class or of `globalThis` (a variable, a parameter's default, a
+ *   destructuring); an assignment written inside the callee; an element of an array or of an
+ *   object; a function's result (`Reflect.construct`, `Reflect.get`, `Object.getPrototypeOf`,
+ *   `Object(…)`, `eval`, a dynamic `import`, a call through `call`, `apply` or `bind`); a member
+ *   read on the class itself (`Error.prototype.constructor`); a `yield`; a JSX element named like
+ *   the class, which the renderer calls; the class read from an object other than `globalThis`
+ *   (`window`, `self`, `global`, a module namespace) or under a key computed at run time; and a
+ *   subclass of a runtime class, declared or a class expression, built under a name that does not
+ *   end in `Error`, which neither rule reports.
  *
  *   Options, one object: `runtimeErrors`, the classes whose construction is reported (the
  *   runtime's own by default, `../runtimeErrors.js`, the list `errors/no-inline-error` reads as no
@@ -63,13 +68,14 @@ const REGISTRY_CALL = "RegisteredError.of(<TABLE>.<CODE>, params, { cause })";
  */
 
 /**
- * @param {unknown} callee What a `new`, a call or a tagged template invokes.
- * @returns {AstNode[]} Every expression the callee may evaluate to, in source order: read through
- *   type wrappers and optional chains, both branches of a conditional, both sides of a logical
- *   expression (`??`, `||`, `&&`) and the last item of a sequence, nested in any order.
+ * @param {unknown} expression A callee, or the object of a member read.
+ * @returns {AstNode[]} Every expression it may evaluate to, in source order: read through type
+ *   wrappers and optional chains, both branches of a conditional, both sides of a logical
+ *   expression (`??`, `||`, `&&`), the last item of a sequence and the argument of an `await`,
+ *   which yields that value when it is no promise, nested in any order.
  */
-function choicesOf(callee) {
-  const node = unwrapValue(callee);
+function choicesOf(expression) {
+  const node = unwrapValue(expression);
   if (node === null) return [];
   if (node.type === "ConditionalExpression") {
     return [...choicesOf(node.consequent), ...choicesOf(node.alternate)];
@@ -78,6 +84,7 @@ function choicesOf(callee) {
   if (node.type === "SequenceExpression" && Array.isArray(node.expressions)) {
     return choicesOf(node.expressions.at(-1));
   }
+  if (node.type === "AwaitExpression") return choicesOf(node.argument);
   return [node];
 }
 
@@ -156,10 +163,24 @@ const rule = {
       }
       if (choice.type !== "MemberExpression") return null;
       const name = propertyName(choice);
-      const object = unwrapValue(choice.object);
-      const onGlobal =
-        object?.type === "Identifier" && object.name === GLOBAL_OBJECT && readsGlobal(object);
-      return name !== null && runtimeErrors.has(name) && onGlobal ? name : null;
+      if (name === null || !runtimeErrors.has(name)) return null;
+      return choicesOf(choice.object).some(isGlobalObject) ? name : null;
+    }
+
+    /**
+     * @param {AstNode} choice One expression the object of a member read may evaluate to.
+     * @returns {boolean} Whether it is the runtime's global object: the name `globalThis` the file
+     *   does not bind, or the member `globalThis` read on one, at any depth.
+     */
+    function isGlobalObject(choice) {
+      if (choice.type === "Identifier") {
+        return choice.name === GLOBAL_OBJECT && readsGlobal(choice);
+      }
+      return (
+        choice.type === "MemberExpression" &&
+        propertyName(choice) === GLOBAL_OBJECT &&
+        choicesOf(choice.object).some(isGlobalObject)
+      );
     }
 
     /**

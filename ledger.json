@@ -124040,49 +124040,49 @@
       "blocks": [
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::reports through the plugin entry under the rule id errors/no-runtime-error",
-          "line": 366,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a04c9cd0c5257fcc249d9b79950628b355b2934b9c7d3e956123f3392d70d17a"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::tells the site to build the failure from the registry",
-          "line": 372,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c183a8c3aa62f57c7d90a25006d84af0262357f4012c87a63d2ec48e41205b5"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::reports each snippet of either rule under that rule alone when both rules are on",
-          "line": 383,
+          "line": 422,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88578e85bef23f9c955dbd9556266f87166f2a5a4b6447c52105ae9d3f7c3330"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::holds both rules to one default list of the runtime's error classes",
-          "line": 397,
+          "line": 436,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "118469ae4f8362fd584f0ec5cead5d29233194cbb842f10513f13cec7dfbdda1"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::accepts the options the sites gate holds the rule to",
-          "line": 407,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e988b7fee298f5fb088f2fce46cacc022f364fe8a8796d1bd3451eab5336f7cf"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::refuses an option the rule does not declare",
-          "line": 413,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e70b1980540f412c5f1aff065b694e986f767a00132f2012d8606ccdc43f157"
         },
         {
           "id": "packages/eslint-plugin-errors/tests/no-runtime-error.test.ts::refuses a list of runtime classes that is not a list of names",
-          "line": 419,
+          "line": 458,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f32cf6a085e704d70f7d377fc581a308a34fd61751c1c6afc24ad4a07e5d239b"

@@ -2567,15 +2567,21 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # status, a status set apart from its `send`, a reply under another name, the raw response, or a
 # value that carries a `statusCode` and is answered at that status; on the registry path none of
 # them reaches a front with a text of its own (ADR-0047, decision 2.3). Of errors/no-runtime-error,
-# which reads a callee through type wrappers, optional chains, both branches of a conditional, both
-# sides of a logical expression and the last item of a sequence (`new (flag ? Error : TypeError)()`
-# is one construction, reported once), and whose header lists what it does not see: (1) an alias
-# of a runtime class (`const E = Error; new E()`) and any other value that holds the class without
-# naming it at the construction (a call's result, an element, an assignment inside the callee);
-# (2) `Reflect.construct`, and a call through `call`, `apply` or `bind`; (3) the class read from an
-# object other than `globalThis` (`window`, `self`, `global`, a module namespace), from a choice of
-# objects, or under a key computed at run time; (4) a subclass of a runtime class built with `new`
-# under a name that does not end in `Error`, which neither rule reports. Its exclusion of a story
+# which reads a callee, and the object of a member read on `globalThis`, through type wrappers,
+# optional chains, both branches of a conditional, both sides of a logical expression, the last
+# item of a sequence and the argument of an `await` (`new (flag ? Error : TypeError)()` is one
+# construction, reported once), and whose header lists what it does not see, complete by
+# construction: any expression that computes the class, or `globalThis`, at run time by a form the
+# rule does not read. The ones known: (1) an alias or any other binding of the class or of
+# `globalThis` (`const E = Error; new E()`, a parameter's default, a destructuring); (2) an
+# assignment inside the callee, an element of an array or of an object, and a function's result
+# (`Reflect.construct`, `Reflect.get`, `Object.getPrototypeOf`, `eval`, a dynamic `import`, a call
+# through `call`, `apply` or `bind`); (3) a member read on the class itself
+# (`Error.prototype.constructor`), a `yield`, and a JSX element named like the class; (4) the
+# class read from an object other than `globalThis` (`window`, `self`, `global`, a module
+# namespace) or under a key computed at run time; (5) a subclass of a runtime class, declared or a
+# class expression, built under a name that does not end in `Error`, which neither rule reports.
+# Its exclusion of a story
 # by its suffix holds only while no production module imports a story, a fact of the tree on
 # 2026-12-02 that no dependency rule checks (the plan item
 # PRODUCTION-IMPORTS-NO-TEST-CODE-MISSES-STORIES), and a file of apps/admin, apps/client or
