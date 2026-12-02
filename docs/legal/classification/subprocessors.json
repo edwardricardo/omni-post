@@ -228,10 +228,6 @@
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
     },
-    "@secretlint/secretlint-rule-preset-recommend": {
-      "status": "library",
-      "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
-    },
     "@sentry/nextjs": {
       "status": "service",
       "vendor": "Sentry",

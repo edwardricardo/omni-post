@@ -38,16 +38,16 @@ SECRETLINT_TIMEOUT_SEC = 10
 
 # The argument is the one file just written, never a pattern. Next.js route
 # segments such as `[id]`, `[...path]` and `(group)` are glob syntax. secretlint
-# 13 already reads a path that exists on disk literally; this flag states it,
+# already reads a path that exists on disk literally; this flag states it,
 # so the scan never depends on that rule. lint-staged passes the same flag. The
 # path goes verbatim: a backslash-escaped one names no file ("Not found target
 # files").
 LITERAL_PATH_FLAG = "--no-glob"
 
 # File selection must be the one lint-staged and secret:scan use. secretlint
-# merges `.gitignore` into the same ignore level as `.secretlintignore` unless
-# told not to, and `.gitignore` is read last, so its `!.env.example` negations
-# re-include the env templates `.secretlintignore` excludes on purpose.
+# leaves out what `.gitignore` ignores unless told not to, and the file just
+# written is scanned whether git tracks it or not: with this flag
+# `.secretlintignore` alone decides what is left out.
 SECRETLINTIGNORE_ONLY_FLAG = "--no-gitignore"
 
 GIT_TIMEOUT_SEC = 2

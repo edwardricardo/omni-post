@@ -16,9 +16,6 @@
       "name": "@playwright/test"
     },
     {
-      "name": "@secretlint/secretlint-rule-preset-recommend"
-    },
-    {
       "name": "@size-limit/preset-small-lib"
     },
     {
