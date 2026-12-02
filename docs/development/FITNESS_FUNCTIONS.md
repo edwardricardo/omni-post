@@ -2434,11 +2434,19 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # has one home, scripts/testing/lib/error-scope.mjs: every tracked .ts, .tsx, .mts and .cts file
 # that the rule's named list of exclusions does not exclude. The two lists share every entry of
 # the backend; the list of errors/no-inline-error also excludes the fronts whole, and the list of
-# errors/no-runtime-error reaches them and excludes their stories by their suffix (kind
-# story-suffix) and the end-to-end suites and Storybook's configuration beside an application's
-# source tree. Both rules hold one list of the runtime's error classes, so no construction is
-# reported by both. Both gates read the module, the registry gate through the scope of
-# errors/no-inline-error, and eslint.config.ts builds each rule's block from its list and options.
+# errors/no-runtime-error reaches them and excludes their tests by their suffix, their stories by
+# theirs (kind story-suffix, in the three fronts that hold stories, apps/admin, apps/client and
+# packages/ui, so a backend file named like a story stays in scope), and the end-to-end suites and
+# Storybook's configuration beside an application's source tree. Test support that carries no test
+# suffix is read (apps/admin/playwright.config.ts, apps/client/lib/api/__tests__/setup.ts,
+# packages/ui/src/storybook/index.tsx): an exclusion by a directory's name would be one more way
+# out of the scope by naming. Both rules hold one list of the runtime's error classes, so no node
+# is reported by both; a site of one rule may sit inside a site of the other (a `new Error` sent
+# by hand, a reply helper given one; five on 2026-12-02, all in
+# packages/core/apiKeys/src/ApiKeyUseCases.ts), never on the same node, and each rule's list
+# counts its own.
+# Both gates read the module, the registry gate through the scope of errors/no-inline-error, and
+# eslint.config.ts builds each rule's block from its list and options.
 # THE REGISTRY GATE reads the registry's barrel and every domains/<name>.ts under
 # packages/shared/src/error-registry/, loaded with jiti; the portals as #51 discovers them (a
 # directory under apps/ with i18n/routing.ts and messages/), with their default locale and their
@@ -2559,14 +2567,20 @@ node scripts/testing/plan-closure-gate.mjs   # expect exit 0 and one line:
 # status, a status set apart from its `send`, a reply under another name, the raw response, or a
 # value that carries a `statusCode` and is answered at that status; on the registry path none of
 # them reaches a front with a text of its own (ADR-0047, decision 2.3). Of errors/no-runtime-error,
-# whose header lists what it does not see: (1) an alias of a runtime class (`const E = Error;
-# new E()`); (2) `Reflect.construct`, and a call through `call`, `apply` or `bind`; (3) the class
-# read from an object other than `globalThis` (`window`, `self`, `global`, a module namespace), or
-# under a key computed at run time; (4) a subclass of a runtime class built with `new` under a name
-# that does not end in `Error`, which neither rule reports. Its exclusion of a story by its suffix
-# holds only while no production module imports a story, a fact of the tree on 2026-12-02 that no
-# dependency rule checks (the plan item PRODUCTION-IMPORTS-NO-TEST-CODE-MISSES-STORIES). Of the
-# registry gate: R8 proves a reference, not an emission; R1 cannot see a domain file's type-only export; R10 reads text, so a
+# which reads a callee through type wrappers, optional chains, both branches of a conditional, both
+# sides of a logical expression and the last item of a sequence (`new (flag ? Error : TypeError)()`
+# is one construction, reported once), and whose header lists what it does not see: (1) an alias
+# of a runtime class (`const E = Error; new E()`) and any other value that holds the class without
+# naming it at the construction (a call's result, an element, an assignment inside the callee);
+# (2) `Reflect.construct`, and a call through `call`, `apply` or `bind`; (3) the class read from an
+# object other than `globalThis` (`window`, `self`, `global`, a module namespace), from a choice of
+# objects, or under a key computed at run time; (4) a subclass of a runtime class built with `new`
+# under a name that does not end in `Error`, which neither rule reports. Its exclusion of a story
+# by its suffix holds only while no production module imports a story, a fact of the tree on
+# 2026-12-02 that no dependency rule checks (the plan item
+# PRODUCTION-IMPORTS-NO-TEST-CODE-MISSES-STORIES), and a file of apps/admin, apps/client or
+# packages/ui named like a story leaves the scope by its name. Of the registry gate: R8 proves a
+# reference, not an emission; R1 cannot see a domain file's type-only export; R10 reads text, so a
 # name assembled from parts passes it, and the rule's `registryDefinition` reads the import that
 # such a read needs; R11 reads calls by their syntax; R7 holds a text to its code, not to the
 # code's meaning; R9 names a stale page and not the line that differs; an entry that omits a portal

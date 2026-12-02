@@ -13,9 +13,11 @@
  *     (the dependency rule `production-imports-no-test-code`), which is why this name may take a
  *     file out of a source tree.
  *   - `story-suffix`: a component story by the suffix Storybook collects, `*.stories.*`, which
- *     lives beside its component, inside a source tree too. It renders a component for review and
- *     no production module imports one; no dependency rule refuses such an import yet, so that is
- *     a fact of the tree, not a check.
+ *     lives beside its component, inside a source tree too. Its entries are rooted in the fronts
+ *     that hold stories, so a backend file named like a story stays in scope. A story renders a
+ *     component for review and no production module imports one; no dependency rule refuses such
+ *     an import, so that holds as a fact of the tree, not by a check, and a file of one of those
+ *     fronts named like a story leaves the scope by its name.
  *   - `declaration`: a declaration file, which holds no executable code.
  *   - `outside-src`: test code, configuration or scripts beside a source tree, each by its path.
  *     Such an entry never excludes a file under a `src` directory, whatever its glob matches: a
@@ -28,8 +30,12 @@
  *   The two lists share every entry of the backend: test code, declarations, the tooling beside a
  *   source tree, test and measurement code, and the tooling packages. `errors/no-inline-error`
  *   also excludes the fronts whole. `errors/no-runtime-error` reaches the fronts, and excludes
- *   inside them only what runs no production code: stories by their suffix, and the end-to-end
- *   suites and Storybook's configuration beside an application's source tree, by their paths.
+ *   inside them only what runs no production code: their tests by their suffix, their stories by
+ *   theirs, and the end-to-end suites and Storybook's configuration beside an application's
+ *   source tree, by their paths. Test support that carries no test suffix is read
+ *   (`apps/admin/playwright.config.ts`, `apps/client/lib/api/__tests__/setup.ts`,
+ *   `packages/ui/src/storybook/index.tsx`): an exclusion by a directory's name would be one more
+ *   way out of the scope by naming.
  *
  *   No entry excludes a file for being generated: the generated contract and data hold nothing a
  *   rule reports. No entry of `errors/no-inline-error` excludes an `e2e` directory by its name,
@@ -145,8 +151,12 @@ export const ERROR_SCOPE_EXCLUSIONS = Object.freeze({
     ...BESIDE_THE_SOURCE,
     ...entries(
       EXCLUSION_KIND.STORY_SUFFIX,
-      "Component stories, by the suffix Storybook collects: they render a component for review",
-      ["**/*.stories.{ts,tsx,mts,cts}"]
+      "Component stories of a front with a Storybook, by the suffix it collects: they render a component for review",
+      [
+        "apps/admin/**/*.stories.{ts,tsx,mts,cts}",
+        "apps/client/**/*.stories.{ts,tsx,mts,cts}",
+        "packages/ui/**/*.stories.{ts,tsx,mts,cts}",
+      ]
     ),
     ...entries(
       EXCLUSION_KIND.OUTSIDE_SRC,

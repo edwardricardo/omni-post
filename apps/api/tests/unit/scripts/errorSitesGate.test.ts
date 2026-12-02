@@ -700,7 +700,30 @@ describe("S4: ESLint reaches the scope", () => {
 
     expect(outcome.exitCode).toBe(1);
     expect(outcome.stderr).toEqual([
-      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which the rule does not read: write it in TypeScript, or exclude its whole root`,
+      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which errors/no-inline-error, whose scope holds its root, does not read: write it in TypeScript, or exclude its whole root from that rule's list`,
+    ]);
+  });
+
+  it("names, for a JavaScript file under a src directory, each rule whose list leaves its root in scope", async () => {
+    plantClean();
+    write("packages/ui/src/legacy.js", "export {};\n");
+    write("packages/core/auth/src/hidden.mjs", "export {};\n");
+    const fronts = { glob: "packages/ui/**", kind: "whole-root", reason: "A front" };
+
+    const outcome = await scan({
+      exclusions: { [RULE]: [...LIST, fronts], [SECOND]: LIST },
+      options: { [RULE]: OPTIONS[RULE] ?? [], [SECOND]: [] },
+      resolveRule: () =>
+        Promise.resolve({
+          ...RESOLVED,
+          rules: { ...RESOLVED.rules, [SECOND]: { severity: 2, options: [] } },
+        }),
+    });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(outcome.stderr).toEqual([
+      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which ${RULE} and ${SECOND}, whose scopes hold its root, do not read: write it in TypeScript, or exclude its whole root from their lists`,
+      `${PREFIX}packages/ui/src/legacy.js: a JavaScript file under a src directory, which ${SECOND}, whose scope holds its root, does not read: write it in TypeScript, or exclude its whole root from that rule's list`,
     ]);
   });
 

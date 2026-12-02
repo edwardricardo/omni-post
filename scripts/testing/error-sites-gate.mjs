@@ -1086,29 +1086,35 @@ function checkList(rule, list, tracked) {
 
 /**
  * @description S4: no JavaScript file lies under a `src` directory outside a root every held
- *   rule's list excludes whole, so no production code hides from the rules by its language.
+ *   rule's list excludes whole, so no production code hides from the rules by its language. The
+ *   verdict names each rule whose list leaves the file's root in scope.
  * @param {readonly string[]} tracked
  * @param {Exclusions} exclusions
  * @returns {string[]} The verdicts.
  */
 function checkJavaScript(tracked, exclusions) {
-  const lists = Object.values(exclusions);
-  return tracked
-    .filter(
-      (file) =>
-        JAVASCRIPT.test(file) &&
-        isUnderSource(file) &&
-        lists.some(
-          (list) =>
-            !list.some(
-              (entry) => entry.kind === EXCLUSION_KIND.WHOLE_ROOT && matchesGlob(file, entry.glob)
-            )
+  const rules = Object.keys(exclusions).sort(byText);
+  /** @type {string[]} */
+  const verdicts = [];
+  for (const file of tracked) {
+    if (!JAVASCRIPT.test(file) || !isUnderSource(file)) continue;
+    const reaching = rules.filter(
+      (rule) =>
+        !(exclusions[rule] ?? []).some(
+          (entry) => entry.kind === EXCLUSION_KIND.WHOLE_ROOT && matchesGlob(file, entry.glob)
         )
-    )
-    .map(
-      (file) =>
-        `${file}: a JavaScript file under a src directory, which the rule does not read: write it in TypeScript, or exclude its whole root`
     );
+    if (reaching.length === 0) continue;
+    const [only] = reaching;
+    const which =
+      reaching.length === 1 && only !== undefined
+        ? `${only}, whose scope holds its root, does not read`
+        : `${joinAnd(reaching)}, whose scopes hold its root, do not read`;
+    verdicts.push(
+      `${file}: a JavaScript file under a src directory, which ${which}: write it in TypeScript, or exclude its whole root from ${reaching.length === 1 ? "that rule's list" : "their lists"}`
+    );
+  }
+  return verdicts;
 }
 
 /**

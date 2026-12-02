@@ -227,7 +227,18 @@ describe("the list of errors/no-runtime-error", () => {
       LIST.map((entry) => entry.glob).filter((glob) => !FRONT_ROOTS.includes(glob))
     );
     expect(RUNTIME_LIST.filter((entry) => !LIST.includes(entry))).toEqual([
-      expect.objectContaining({ glob: "**/*.stories.{ts,tsx,mts,cts}", kind: "story-suffix" }),
+      expect.objectContaining({
+        glob: "apps/admin/**/*.stories.{ts,tsx,mts,cts}",
+        kind: "story-suffix",
+      }),
+      expect.objectContaining({
+        glob: "apps/client/**/*.stories.{ts,tsx,mts,cts}",
+        kind: "story-suffix",
+      }),
+      expect.objectContaining({
+        glob: "packages/ui/**/*.stories.{ts,tsx,mts,cts}",
+        kind: "story-suffix",
+      }),
       expect.objectContaining({ glob: "apps/*/e2e/**", kind: "outside-src" }),
       expect.objectContaining({ glob: "apps/*/.storybook/**", kind: "outside-src" }),
     ]);
@@ -292,6 +303,19 @@ describe("the list of errors/no-runtime-error", () => {
     expect(exclusionOf("packages/ui/src/components/badge.stories.tsx", RUNTIME_LIST)?.kind).toBe(
       "story-suffix"
     );
+  });
+
+  it("keeps a backend file named like a story in scope: stories leave it only in the fronts that hold them", () => {
+    expect(inRuntimeScope("apps/api/src/zz.stories.ts")).toBe(true);
+    expect(inRuntimeScope("packages/core/auth/src/view.stories.tsx")).toBe(true);
+    expect(inRuntimeScope("apps/workers/src/jobs/publish.stories.ts")).toBe(true);
+    expect(inRuntimeScope("apps/admin/components/ui/Badge.stories.tsx")).toBe(false);
+  });
+
+  it("reads test support that carries no test suffix, whatever its directory is named", () => {
+    expect(inRuntimeScope("apps/admin/playwright.config.ts")).toBe(true);
+    expect(inRuntimeScope("apps/client/lib/api/__tests__/setup.ts")).toBe(true);
+    expect(inRuntimeScope("packages/ui/src/storybook/index.tsx")).toBe(true);
   });
 });
 

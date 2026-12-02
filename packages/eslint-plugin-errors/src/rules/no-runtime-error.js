@@ -13,9 +13,14 @@
  *   - `new C(…)`, with or without arguments;
  *   - `C(…)`, which builds the same error without `new`, an optional call included;
  *   - a tagged template, ``C`…` ``, which calls the class with the template's strings;
- *   where `C` is the bare name read through any TypeScript type wrapper, or the member `C` of
- *   `globalThis` (a key in brackets that the source fixes as a string included), the object read
- *   through type wrappers and optional chains. The bare name and `globalThis` are the runtime's
+ *   where `C` is the bare name, or the member `C` of `globalThis` (a key in brackets that the
+ *   source fixes as a string included, the object read through type wrappers and optional
+ *   chains). The callee is read through type wrappers and optional chains, both branches of a
+ *   conditional, both sides of a logical expression (`??`, `||`, `&&`) and the last item of a
+ *   sequence, nested in any order, so `new (flag ? Error : TypeError)(…)`, `new (C ?? Error)(…)`
+ *   and `new (0, Error)(…)` are seen. A construction is reported once, under the first runtime
+ *   class among its choices in source order; a choice of classes none of which is a runtime class
+ *   is not reported. The bare name and `globalThis` are the runtime's
  *   only when the file declares no value of that name: a function, a class, a variable, a
  *   parameter or a value import does shadow it, so the two portals' `error.tsx`, which declare a
  *   component named `Error`, are not reported. An interface or a type alias, a type-only import,
@@ -26,11 +31,13 @@
  *   runtime class (`errors/no-inline-error` reports one that extends `Error`) and its `super`
  *   call, and a name outside the option, however close (`FooError` is the other rule's).
  *
- *   Not seen: an alias of the class (`const E = Error; new E()`); `Reflect.construct`, and a call
- *   through `call`, `apply` or `bind`; the class read from an object other than `globalThis`
- *   (`window`, `self`, `global`, a module namespace), or under a key computed at run time; and a
- *   subclass of a runtime class built with `new` under a name that does not end in `Error`, which
- *   neither rule reports.
+ *   Not seen: an alias of the class (`const E = Error; new E()`), and any other value that holds
+ *   the class without naming it at the construction (a call's result, an element of an array or of
+ *   an object, an assignment written inside the callee); `Reflect.construct`, and a call through
+ *   `call`, `apply` or `bind`; the class read from an object other than `globalThis` (`window`,
+ *   `self`, `global`, a module namespace), from a choice of objects, or under a key computed at run
+ *   time; and a subclass of a runtime class built with `new` under a name that does not end in
+ *   `Error`, which neither rule reports.
  *
  *   Options, one object: `runtimeErrors`, the classes whose construction is reported (the
  *   runtime's own by default, `../runtimeErrors.js`, the list `errors/no-inline-error` reads as no
@@ -39,6 +46,9 @@
  * @layer infrastructure
  */
 import { RUNTIME_ERROR_CLASSES } from "../runtimeErrors.js";
+import { isNode, propertyName, unwrapValue } from "../syntax.js";
+
+/** @typedef {import("../syntax.js").AstNode} AstNode */
 
 /** The global object, the one object the rule reads a runtime class from. */
 const GLOBAL_OBJECT = "globalThis";
@@ -47,66 +57,28 @@ const GLOBAL_OBJECT = "globalThis";
 const REGISTRY_DIRECTORY = "packages/shared/src/error-registry/";
 const REGISTRY_CALL = "RegisteredError.of(<TABLE>.<CODE>, params, { cause })";
 
-/** TypeScript expressions that change the type of the expression they wrap and not its value. */
-const TYPE_WRAPPERS = new Set([
-  "TSAsExpression",
-  "TSSatisfiesExpression",
-  "TSNonNullExpression",
-  "TSTypeAssertion",
-  "TSInstantiationExpression",
-]);
-
-/**
- * @typedef {{ type: string, [key: string]: unknown }} AstNode
- */
-
 /**
  * @typedef {object} RuleOptions
  * @property {readonly string[]} runtimeErrors The classes whose construction is reported.
  */
 
 /**
- * @param {unknown} value
- * @returns {value is AstNode}
+ * @param {unknown} callee What a `new`, a call or a tagged template invokes.
+ * @returns {AstNode[]} Every expression the callee may evaluate to, in source order: read through
+ *   type wrappers and optional chains, both branches of a conditional, both sides of a logical
+ *   expression (`??`, `||`, `&&`) and the last item of a sequence, nested in any order.
  */
-function isNode(value) {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (/** @type {{ type?: unknown }} */ (value).type) === "string"
-  );
-}
-
-/**
- * @param {unknown} expression An expression.
- * @returns {AstNode | null} The expression its type wrappers and optional chains hold.
- */
-function unwrap(expression) {
-  let current = expression;
-  while (
-    isNode(current) &&
-    (TYPE_WRAPPERS.has(current.type) || current.type === "ChainExpression")
-  ) {
-    current = current.expression;
+function choicesOf(callee) {
+  const node = unwrapValue(callee);
+  if (node === null) return [];
+  if (node.type === "ConditionalExpression") {
+    return [...choicesOf(node.consequent), ...choicesOf(node.alternate)];
   }
-  return isNode(current) ? current : null;
-}
-
-/**
- * @param {AstNode} member A `MemberExpression`.
- * @returns {string | null} The name of the property it reads, when the source fixes it: an
- *   identifier not computed, a string literal, or a template literal with no expression.
- */
-function memberName(member) {
-  const key = member.property;
-  if (!isNode(key)) return null;
-  if (member.computed !== true) return key.type === "Identifier" ? String(key.name) : null;
-  if (key.type === "Literal") return typeof key.value === "string" ? key.value : null;
-  if (key.type !== "TemplateLiteral" || !Array.isArray(key.expressions)) return null;
-  const [quasi] = Array.isArray(key.quasis) ? key.quasis : [];
-  if (key.expressions.length > 0 || !isNode(quasi)) return null;
-  const cooked = /** @type {{ cooked?: unknown }} */ (quasi.value).cooked;
-  return typeof cooked === "string" ? cooked : null;
+  if (node.type === "LogicalExpression") return [...choicesOf(node.left), ...choicesOf(node.right)];
+  if (node.type === "SequenceExpression" && Array.isArray(node.expressions)) {
+    return choicesOf(node.expressions.at(-1));
+  }
+  return [node];
 }
 
 /**
@@ -174,21 +146,34 @@ const rule = {
     }
 
     /**
-     * @param {unknown} callee What a `new`, a call or a tagged template invokes.
-     * @returns {string | null} The runtime class it constructs, or null when it is none.
+     * @param {AstNode} choice One expression a callee may evaluate to.
+     * @returns {string | null} The runtime class it names, or null when it names none.
      */
-    function constructedClass(callee) {
-      const node = unwrap(callee);
-      if (node?.type === "Identifier") {
-        const name = String(node.name);
-        return runtimeErrors.has(name) && readsGlobal(node) ? name : null;
+    function runtimeClassOf(choice) {
+      if (choice.type === "Identifier") {
+        const name = String(choice.name);
+        return runtimeErrors.has(name) && readsGlobal(choice) ? name : null;
       }
-      if (node?.type !== "MemberExpression") return null;
-      const name = memberName(node);
-      const object = unwrap(node.object);
+      if (choice.type !== "MemberExpression") return null;
+      const name = propertyName(choice);
+      const object = unwrapValue(choice.object);
       const onGlobal =
         object?.type === "Identifier" && object.name === GLOBAL_OBJECT && readsGlobal(object);
       return name !== null && runtimeErrors.has(name) && onGlobal ? name : null;
+    }
+
+    /**
+     * @param {unknown} callee What a `new`, a call or a tagged template invokes.
+     * @returns {string | null} The first runtime class, in source order, among what the callee
+     *   may evaluate to, or null when it may evaluate to none: one name for one construction,
+     *   however many of its choices are runtime classes.
+     */
+    function constructedClass(callee) {
+      for (const choice of choicesOf(callee)) {
+        const name = runtimeClassOf(choice);
+        if (name !== null) return name;
+      }
+      return null;
     }
 
     /**

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1297  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16504 |
+| Blocks                  | 16507 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1006,8 +1006,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                        | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorReferencePage.test.ts`                                              | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorRegistryGate.test.ts`                                               | test             | 97     | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 131    | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 132    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                       | test             | 63     | 0          | KEEP       | machine                         | behavioural          |

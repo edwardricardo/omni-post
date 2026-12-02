@@ -255,8 +255,8 @@ battery_steps() {
   step suite stories-admin bash -c "$(stories_command @apps/admin stories-admin)"
   step suite scripts pnpm --filter @apps/api exec vitest run tests/unit/scripts/
   # The errors/ rules' own suite: each rule's RuleTester cases, each rule run over the other
-  # rules' sites, and the plugin's entry. CI runs it with the package tests; without this step a
-  # red case of a rule was first seen there.
+  # rules' sites, and the plugin's entry. CI runs the same suite with the package tests; this step
+  # shows a red case of a rule before a push.
   step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test
   step suite api-common pnpm --filter @packages/api-common test
   step suite workers pnpm --filter @apps/workers test

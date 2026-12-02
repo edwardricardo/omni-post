@@ -7,8 +7,12 @@
  *              `globalThis` (a computed key the source fixes included), through any TypeScript
  *              type wrapper or optional chain, and a tagged template, wherever the value goes:
  *              raised, rejected, returned by a factory, passed as a cause or nested in another
- *              construction. A type named like the class, an ambient declaration of it and a
- *              type-only import do not hide the runtime's class.
+ *              construction, a site of the other rule included, where only the construction is
+ *              reported. A callee that chooses its class (a conditional, a logical expression, a
+ *              sequence, nested) is one construction, reported once when a choice is a runtime
+ *              class. A type named like the class, a type parameter, an ambient declaration of
+ *              it, a global augmentation and a type-only import do not hide the runtime's class;
+ *              an enum and an import-equals of a value do.
  *
  *              The valid cases are what the rule must not mistake for a construction: the
  *              registry path, `Error.captureStackTrace`, `instanceof`, every type position, a
@@ -229,6 +233,100 @@ ruleTester.run("no-runtime-error: construction", rule, {
   ],
 });
 
+ruleTester.run("no-runtime-error: a class chosen by an expression", rule, {
+  valid: [
+    "new (flag ? Foo : Bar)(); (ready ? first : second)(); new (left ?? right)();",
+    "new (Error, Foo)(); (TypeError, factory)();",
+    "new (flag ? FooError : Other)();",
+  ],
+  invalid: [
+    {
+      code: lines(
+        'throw new (flag ? Error : TypeError)("x");',
+        'throw new (C ?? Error)("x");',
+        'throw new (0, Error)("x");',
+        'throw new (ready && RangeError)("x");',
+        'throw new (fallback || globalThis.URIError)("x");'
+      ),
+      errors: [
+        construction("Error", 1),
+        construction("Error", 2),
+        construction("Error", 3),
+        construction("RangeError", 4),
+        construction("URIError", 5),
+      ],
+    },
+    {
+      code: lines(
+        'throw new (a ? (b, Error) : (c ?? TypeError))("x");',
+        'throw new ((flag ? Error : Other) as ErrorConstructor)("x");',
+        'throw new (flag ? (Error as ErrorConstructor) : Other)("x");',
+        'throw new (flag ? FooError : SyntaxError)("x");',
+        'throw (flag ? Error : TypeError)("x");',
+        "throw (flag ? Other : EvalError)`x`;",
+        'throw new (flag ? globalThis?.ReferenceError : Other)("x");'
+      ),
+      errors: [
+        construction("Error", 1),
+        construction("Error", 2),
+        construction("Error", 3),
+        construction("SyntaxError", 4),
+        construction("Error", 5),
+        construction("EvalError", 6),
+        construction("ReferenceError", 7),
+      ],
+    },
+  ],
+});
+
+ruleTester.run("no-runtime-error: what shadows the name and what does not", rule, {
+  valid: [
+    lines("enum Error { A }", 'new Error("x");'),
+    lines('import Error = require("./x");', 'new Error("x");'),
+  ],
+  invalid: [
+    {
+      code: lines(
+        "function f<Error>() {",
+        '  return new Error("x");',
+        "}",
+        "class Box<TypeError> {",
+        "  m() {",
+        '    return new TypeError("x");',
+        "  }",
+        "}"
+      ),
+      errors: [construction("Error", 2), construction("TypeError", 6)],
+    },
+    {
+      code: lines("declare global {", "  var Error: ErrorConstructor;", "}", 'new Error("x");'),
+      errors: [construction("Error", 4)],
+    },
+    {
+      code: lines('import type Error = require("./x");', 'new Error("x");'),
+      errors: [construction("Error", 2)],
+    },
+    {
+      code: lines('import { type Error } from "./x";', 'new Error("x");'),
+      errors: [construction("Error", 2)],
+    },
+  ],
+});
+
+ruleTester.run("no-runtime-error: a construction inside a site of the other rule", rule, {
+  valid: [],
+  invalid: [
+    {
+      code: 'reply.status(500).send(new Error("x"));',
+      errors: [{ ...construction("Error"), column: 24, endColumn: 38 }],
+    },
+    {
+      code: 'this.sendError(ctx, 500, new Error("x").message);',
+      errors: [{ ...construction("Error"), column: 26, endColumn: 40 }],
+    },
+  ],
+});
+
 ruleTester.run("no-runtime-error: what the rule does not see", rule, {
   valid: [
     'new x.Error("x"); errors.TypeError("x"); new window.RangeError();',
@@ -236,6 +334,8 @@ ruleTester.run("no-runtime-error: what the rule does not see", rule, {
     'new globalThis[name]("x"); globalThis[`${kind}Error`]("x");',
     'Reflect.construct(Error, ["x"]);',
     'Error.call(this, "x"); TypeError.apply(null, ["x"]);',
+    'new (pick())("x"); new classes[0]("x"); new (E = Error)("x");',
+    'new (flag ? globalThis : window).Error("x");',
   ],
   invalid: [],
 });
@@ -305,7 +405,7 @@ describe("the errors plugin", () => {
   });
 
   it("accepts the options the sites gate holds the rule to", () => {
-    const config = configWith({}, { runtimeErrors: ["Error"] });
+    const config = configWith({}, { runtimeErrors: RUNTIME_CLASSES });
 
     expect(linter.verify("const value = 1;", config, "feature.ts")).toEqual([]);
   });
