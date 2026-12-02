@@ -77,6 +77,7 @@ const SUITE_STEPS = [
   "stories",
   "stories-admin",
   "scripts",
+  "errors-plugin",
   "api-common",
   "workers",
   "admin",
@@ -286,11 +287,11 @@ describe("battery.sh --list", () => {
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
   });
 
-  it("prints as many names as PLANNED_STEPS, which is 39, when --list is given alone", () => {
+  it("prints as many names as PLANNED_STEPS, which is 40, when --list is given alone", () => {
     const result = runBattery(["--list"]);
 
     expect(lines(result.stdout)).toHaveLength(plannedSteps());
-    expect(plannedSteps()).toBe(39);
+    expect(plannedSteps()).toBe(40);
   });
 
   it("prints the static steps in the script's order when --static --list is given", () => {
@@ -304,7 +305,7 @@ describe("battery.sh --list", () => {
     expect(declaredStatic).toEqual([...STATIC_STEPS]);
   });
 
-  it("returns listings that differ by exactly the nine suite steps when both modes are listed", () => {
+  it("returns listings that differ by exactly the suite steps when both modes are listed", () => {
     const full = lines(runBattery(["--list"]).stdout);
     const staticOnly = lines(runBattery(["--static", "--list"]).stdout);
 
