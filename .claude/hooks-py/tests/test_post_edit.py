@@ -134,15 +134,19 @@ class PostEditScanTests(HookRunMixin, unittest.TestCase):
     def test_an_env_template_stays_excluded_as_secretlintignore_states(self):
         template = ROOT / ".env.example"
         self.assertTrue(template.exists(), f"{template} is the fixture: it holds example connection strings")
-        # Precondition: with no ignore file at all, the template is flagged, so
-        # the exit 0 below is the exclusion working and not an empty fixture.
-        empty_ignore = self.base / "empty.secretlintignore"
-        empty_ignore.write_text("", encoding="utf-8")
+        # Precondition: with no ignore file in reach, the template is flagged
+        # under its own name, so the exit 0 below is the exclusion working and
+        # not an empty fixture. secretlint reads the ignore files of the
+        # directory it runs from and below, never a parent's, and
+        # `--secretlintignore` adds a file to them without replacing one: a copy
+        # in a directory that holds none is the scan with nothing excluded.
+        bare = self.base / "bare"
+        bare.mkdir()
+        shutil.copyfile(template, bare / template.name)
         unexcluded = post_edit.subprocess.run(
-            [str(ROOT / "node_modules" / ".bin" / "secretlint"), "--secretlintrc", ".secretlintrc.json",
-             "--secretlintignore", str(empty_ignore), "--no-gitignore", "--no-glob", "--format", "compact",
-             str(template)],
-            capture_output=True, text=True, cwd=ROOT, timeout=post_edit.SECRETLINT_TIMEOUT_SEC,
+            [str(ROOT / "node_modules" / ".bin" / "secretlint"), "--secretlintrc", str(ROOT / ".secretlintrc.json"),
+             "--no-gitignore", "--no-glob", "--format", "compact", template.name],
+            capture_output=True, text=True, cwd=bare, timeout=post_edit.SECRETLINT_TIMEOUT_SEC,
         )
         self.assertEqual(unexcluded.returncode, 1, unexcluded.stdout + unexcluded.stderr)
         code, stderr = self._run(template)

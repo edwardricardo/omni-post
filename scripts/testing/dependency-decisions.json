@@ -95,14 +95,6 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/admin and apps/client."
     },
-    "@secretlint/secretlint-rule-preset-recommend": {
-      "status": "kept",
-      "grounds": "plugin",
-      "utility": "The rule preset .secretlintrc.json loads for the pre-commit secret scan.",
-      "replacement": "None: it is the secret scanner's rule set.",
-      "decidedOn": "2026-10-25",
-      "note": "Named in .secretlintrc.json, a file the site reader does not scan."
-    },
     "@size-limit/preset-small-lib": {
       "status": "kept",
       "grounds": "plugin",
