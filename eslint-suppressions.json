@@ -1161,7 +1161,7 @@
   },
   "apps/api/src/lib/route-handler/LegacyReplyHelpers.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/lib/templates/ServerTemplateEngine.ts": {
