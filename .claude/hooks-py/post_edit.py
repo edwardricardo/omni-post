@@ -46,8 +46,8 @@ LITERAL_PATH_FLAG = "--no-glob"
 
 # File selection must be the one lint-staged and secret:scan use. secretlint
 # leaves out what `.gitignore` ignores unless told not to, and the file just
-# written is scanned whether git tracks it or not: with this flag
-# `.secretlintignore` alone decides what is left out.
+# written is scanned whether git tracks it or not: with this flag only
+# `.secretlintignore` and secretlint's built-in exclusions leave a file out.
 SECRETLINTIGNORE_ONLY_FLAG = "--no-gitignore"
 
 GIT_TIMEOUT_SEC = 2
@@ -146,9 +146,8 @@ def main() -> None:
             # checkout's pre-commit hook runs lint-staged and where the
             # secret:scan script runs, so the relative .secretlintrc.json and
             # .secretlintignore are that checkout's and its ignore patterns
-            # match (scan_target). The rule preset itself resolves from any
-            # working directory while enableGlobalVirtualStore is false
-            # (measured 2026-10-03, decision D40).
+            # match (scan_target). The rules are built into secretlint, so
+            # they load from any working directory.
             cwd=str(cwd),
             env={**os.environ, **NO_INSTALL_ENV},
         )
