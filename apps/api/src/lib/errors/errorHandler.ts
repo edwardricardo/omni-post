@@ -22,7 +22,6 @@ import type {
 } from "fastify";
 import { z } from "zod";
 import { HTTP_ERRORS, RegisteredError } from "@shared/types";
-import { isOperationalError } from "./AppError.js";
 import { problemSchema } from "./problem.js";
 import {
   keepClientAddress,
@@ -485,30 +484,4 @@ export function refuseRequestsWhileClosing(server: FastifyInstance): void {
     }
     sendProblem(request, reply, RegisteredError.of(HTTP_ERRORS.SERVER_CLOSING), server.log);
   });
-}
-
-/**
- * @function asyncHandler
- * @description Wraps an async route handler so a rejection reaches Fastify's error handler.
- * @param handler - The route handler to wrap.
- * @returns A route handler that awaits the wrapped one.
- */
-export function asyncHandler<T>(
-  handler: (request: FastifyRequest, reply: FastifyReply) => Promise<T>
-) {
-  return async (request: FastifyRequest, reply: FastifyReply) => {
-    return await handler(request, reply);
-  };
-}
-
-/**
- * @function shouldTerminateProcess
- * @description Decides whether the process should stop after an error, which it should only for
- *   a non-operational one.
- * @param error - The error that occurred.
- * @returns True when the error is not operational.
- */
-export function shouldTerminateProcess(error: Error): boolean {
-  // Only terminate on non-operational errors
-  return !isOperationalError(error);
 }

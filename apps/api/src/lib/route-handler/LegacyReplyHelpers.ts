@@ -1,12 +1,11 @@
 /**
  * @file LegacyReplyHelpers.ts
  * @description The reply helpers of the route base class that answer a failure with a status and
- *   a text written at the call, outside the error registry: `handleResult`, `sendError` and
+ *   a text written at the call, outside the error registry: `sendError` and
  *   `handleUnexpectedError`. `BaseRouteHandler` extends this class, so a route calls them as its
  *   own methods.
  * @layer infrastructure
  */
-import type { Result } from "@shared/types";
 import type { RouteContext } from "./routeContext.js";
 
 /**
@@ -25,34 +24,6 @@ export abstract class LegacyReplyHelpers {
     message: string,
     meta?: Record<string, unknown>
   ): void;
-
-  /**
-   * Handle Result type responses with error mapping
-   */
-  protected async handleResult<T>(
-    ctx: RouteContext,
-    result: Result<T, string>,
-    errorMap: Record<string, { code: number; message: string }>
-  ): Promise<void> {
-    if (result.ok) {
-      return ctx.reply.send({
-        ok: true,
-        data: result.value,
-      });
-    }
-
-    const errorConfig = errorMap[result.error] || {
-      code: 500,
-      message: "Internal server error",
-    };
-
-    this.logError(ctx, `Request failed: ${result.error}`, { error: result.error });
-
-    return ctx.reply.code(errorConfig.code).send({
-      ok: false,
-      error: errorConfig.message,
-    });
-  }
 
   /**
    * Send error response

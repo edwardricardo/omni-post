@@ -3,9 +3,8 @@
  * @description The error handler and the not-found handler answer through `sendProblem` with the
  *   logger they were built with, the not-found one with ROUTE_NOT_FOUND; the body's OpenAPI
  *   component is the problem's schema at the OpenAPI 3.0 target, with a code held to its pattern;
- *   the helpers beside them, `asyncHandler` and `shouldTerminateProcess`; and the converters of
- *   `appErrorConverters.ts`, the Prisma and Zod ones and `handleAnyError`. The bodies the handlers
- *   send are proved through inject in `errorHandler.inject.test.ts`.
+ *   and the converters of `appErrorConverters.ts`, the Prisma and Zod ones and `handleAnyError`.
+ *   The bodies the handlers send are proved through inject in `errorHandler.inject.test.ts`.
  * @layer infrastructure
  */
 
@@ -16,8 +15,6 @@ import {
   createErrorHandler,
   createNotFoundHandler,
   PROBLEM_OPENAPI_SCHEMA,
-  asyncHandler,
-  shouldTerminateProcess,
 } from "../../src/lib/errors/errorHandler.js";
 import {
   convertPrismaError,
@@ -25,7 +22,7 @@ import {
   handleAnyError,
 } from "../../src/lib/errors/appErrorConverters.js";
 import { sendProblem } from "../../src/lib/errors/sendProblem.js";
-import { AppError, ErrorCode, AuthenticationError } from "../../src/lib/errors/AppError.js";
+import { AppError, ErrorCode } from "../../src/lib/errors/AppError.js";
 import {
   foreignKeyViolationOnIndex,
   uniqueViolationOnFields,
@@ -148,37 +145,6 @@ describe("Error Handler - PROBLEM_OPENAPI_SCHEMA", () => {
       pattern: ERROR_CODE_PATTERN.source,
     });
     expect(properties?.["status"]).toEqual({ type: "integer", minimum: 400, maximum: 599 });
-  });
-});
-
-describe("Error Handler - asyncHandler", () => {
-  it("should execute handler successfully", async () => {
-    const handler = asyncHandler(async () => ({ data: "success" }));
-    const request = createMockRequest();
-    const reply = createMockReply();
-
-    const result = await handler(request, reply);
-    expect(result).toStrictEqual({ data: "success" });
-  });
-
-  it("should propagate async errors", async () => {
-    const handler = asyncHandler(async () => {
-      throw new Error("Async error");
-    });
-    const request = createMockRequest();
-    const reply = createMockReply();
-
-    await expect(handler(request, reply)).rejects.toThrow("Async error");
-  });
-
-  it("should handle Promise rejections", async () => {
-    const handler = asyncHandler(async () => {
-      return Promise.reject(new Error("Rejected"));
-    });
-    const request = createMockRequest();
-    const reply = createMockReply();
-
-    await expect(handler(request, reply)).rejects.toThrow("Rejected");
   });
 });
 
@@ -405,27 +371,5 @@ describe("Error Handler - handleAnyError", () => {
 
     expect(mockLogger.logs.length).toBe(1);
     expect(mockLogger.logs[0].level).toBe("error");
-  });
-});
-
-describe("Error Handler - shouldTerminateProcess", () => {
-  it("should return false for operational errors", () => {
-    const error = new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true);
-    expect(shouldTerminateProcess(error)).toBe(false);
-  });
-
-  it("should return true for non-operational errors", () => {
-    const error = new AppError(ErrorCode.INTERNAL_SERVER_ERROR, 500, "Internal error", false);
-    expect(shouldTerminateProcess(error)).toBe(true);
-  });
-
-  it("should return true for standard errors", () => {
-    const error = new Error("Standard error");
-    expect(shouldTerminateProcess(error)).toBe(true);
-  });
-
-  it("should return false for authentication errors", () => {
-    const error = new AuthenticationError("Invalid token");
-    expect(shouldTerminateProcess(error)).toBe(false);
   });
 });
