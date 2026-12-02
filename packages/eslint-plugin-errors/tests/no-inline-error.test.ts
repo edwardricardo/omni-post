@@ -48,6 +48,9 @@
  *              file `bodyWriter` names writes the error body unreported, by its exact path: another
  *              file, a file of the same name elsewhere, and the same file without the option are
  *              reported, and every other shape still applies inside it.
+ *
+ *              Every snippet `errors/no-runtime-error` reports is valid here, so no construction
+ *              is reported by both rules.
  * @layer infrastructure
  */
 import path from "node:path";
@@ -56,6 +59,7 @@ import tsParser from "@typescript-eslint/parser";
 import { describe, expect, it } from "vitest";
 import plugin from "../src/index.js";
 import rule from "../src/rules/no-inline-error.js";
+import { NO_RUNTIME_ERROR_SITES } from "./ruleFixtures.js";
 
 RuleTester.describe = describe;
 RuleTester.it = it;
@@ -1067,6 +1071,11 @@ ruleTester.run("no-inline-error: codeLiteral", rule, {
       errors: [codeLiteral(RENAMED, 2), codeLiteral(AS_VALUE, 3)],
     },
   ],
+});
+
+ruleTester.run("no-inline-error: the runtime rule's sites", rule, {
+  valid: [...NO_RUNTIME_ERROR_SITES],
+  invalid: [],
 });
 
 describe("the errors plugin", () => {

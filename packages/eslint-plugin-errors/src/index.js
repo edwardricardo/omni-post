@@ -7,12 +7,14 @@
  * @layer infrastructure
  */
 import noInlineError from "./rules/no-inline-error.js";
+import noRuntimeError from "./rules/no-runtime-error.js";
 
 /** @type {import("eslint").ESLint.Plugin} */
 const plugin = {
   meta: { name: "@packages/eslint-plugin-errors" },
   rules: {
     "no-inline-error": noInlineError,
+    "no-runtime-error": noRuntimeError,
   },
 };
 

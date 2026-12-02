@@ -68,7 +68,8 @@
  *   round.
  *
  *   Options, one object, each replacing its default: `runtimeErrors`, the classes that are not
- *   error classes (the runtime's own, by default); `baseClasses`, the classes that may extend
+ *   error classes (by default the runtime's own, `../runtimeErrors.js`, whose construction
+ *   `errors/no-runtime-error` reports); `baseClasses`, the classes that may extend
  *   `Error` (the bases of the registry path, by default); `replyHelpers`, the legacy reply
  *   helpers and the wrappers around them (the six measured on the tree, by default);
  *   `bodyWriter`, one path relative to the root, refused when empty, absolute, starting at `./` or
@@ -103,6 +104,7 @@
  * @layer infrastructure
  */
 import path from "node:path";
+import { RUNTIME_ERROR_CLASSES } from "../runtimeErrors.js";
 
 /** The suffix that, after an upper-case first letter, makes an identifier an error class. */
 const ERROR_CLASS_SUFFIX = "Error";
@@ -199,16 +201,7 @@ function registryCall(owner) {
 
 /** @type {RuleOptions} */
 const DEFAULT_OPTIONS = {
-  runtimeErrors: [
-    "Error",
-    "TypeError",
-    "RangeError",
-    "SyntaxError",
-    "ReferenceError",
-    "EvalError",
-    "URIError",
-    "AggregateError",
-  ],
+  runtimeErrors: RUNTIME_ERROR_CLASSES,
   baseClasses: ["DomainError", "UseCaseError", "RegisteredError"],
   replyHelpers: [
     "sendError",
