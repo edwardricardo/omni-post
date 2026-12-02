@@ -46,7 +46,7 @@
 #     are recorded as are declared static, and no log holds a warning line; on
 #     RED it prints each warning line with its log and line.
 # So a static GREEN predicts the static steps' part of the full verdict: their
-# exit codes and the warning rule. It predicts nothing about the nine suite
+# exit codes and the warning rule. It predicts nothing about the suite
 # steps, what the verdict derives from them (the api runs' reports and their
 # unhandled errors), or a tree changed during the run, which it does not check.
 # Its last line is `STATIC GREEN` or `STATIC RED`, with the number of steps and,
@@ -71,7 +71,7 @@ set -uo pipefail
 # The verdict refuses a steps.tsv holding any other number of rows, so a step
 # added below without raising this number turns the battery RED, loudly. A full
 # run hands it to battery-state.mjs as --expected-steps, at the end of this file.
-PLANNED_STEPS=39
+PLANNED_STEPS=40
 
 USAGE="usage: scripts/testing/battery.sh [--static] [--list] [<worktree>]"
 usage() {
@@ -254,6 +254,10 @@ battery_steps() {
   step suite stories bash -c "$(stories_command @apps/client stories)"
   step suite stories-admin bash -c "$(stories_command @apps/admin stories-admin)"
   step suite scripts pnpm --filter @apps/api exec vitest run tests/unit/scripts/
+  # The errors/ rules' own suite: each rule's RuleTester cases, each rule run over the other
+  # rules' sites, and the plugin's entry. CI runs the same suite with the package tests; this step
+  # shows a red case of a rule before a push.
+  step suite errors-plugin pnpm --filter @packages/eslint-plugin-errors test
   step suite api-common pnpm --filter @packages/api-common test
   step suite workers pnpm --filter @apps/workers test
   # The two portals' unit suites (vitest + jsdom), the commands of CI's Frontend

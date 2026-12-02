@@ -68,7 +68,8 @@
  *   round.
  *
  *   Options, one object, each replacing its default: `runtimeErrors`, the classes that are not
- *   error classes (the runtime's own, by default); `baseClasses`, the classes that may extend
+ *   error classes (by default the runtime's own, `../runtimeErrors.js`, whose construction
+ *   `errors/no-runtime-error` reports); `baseClasses`, the classes that may extend
  *   `Error` (the bases of the registry path, by default); `replyHelpers`, the legacy reply
  *   helpers and the wrappers around them (the six measured on the tree, by default);
  *   `bodyWriter`, one path relative to the root, refused when empty, absolute, starting at `./` or
@@ -103,6 +104,10 @@
  * @layer infrastructure
  */
 import path from "node:path";
+import { RUNTIME_ERROR_CLASSES } from "../runtimeErrors.js";
+import { TYPE_WRAPPERS, asNode, isNode, keyName, propertyName, unwrap } from "../syntax.js";
+
+/** @typedef {import("../syntax.js").AstNode} AstNode */
 
 /** The suffix that, after an upper-case first letter, makes an identifier an error class. */
 const ERROR_CLASS_SUFFIX = "Error";
@@ -168,19 +173,6 @@ const METHOD_DECLARATIONS = new Set([
   "TSMethodSignature",
 ]);
 
-/** TypeScript expressions that change the type of the expression they wrap and not its value. */
-const TYPE_WRAPPERS = new Set([
-  "TSAsExpression",
-  "TSSatisfiesExpression",
-  "TSNonNullExpression",
-  "TSTypeAssertion",
-  "TSInstantiationExpression",
-]);
-
-/**
- * @typedef {{ type: string, [key: string]: unknown }} AstNode
- */
-
 /**
  * @param {string} owner The class the call is written on.
  * @returns {string} The call of the registry path on it, as the messages write it.
@@ -199,16 +191,7 @@ function registryCall(owner) {
 
 /** @type {RuleOptions} */
 const DEFAULT_OPTIONS = {
-  runtimeErrors: [
-    "Error",
-    "TypeError",
-    "RangeError",
-    "SyntaxError",
-    "ReferenceError",
-    "EvalError",
-    "URIError",
-    "AggregateError",
-  ],
+  runtimeErrors: RUNTIME_ERROR_CLASSES,
   baseClasses: ["DomainError", "UseCaseError", "RegisteredError"],
   replyHelpers: [
     "sendError",
@@ -219,71 +202,6 @@ const DEFAULT_OPTIONS = {
     "sendMappedError",
   ],
 };
-
-/**
- * @param {unknown} value
- * @returns {value is AstNode}
- */
-function isNode(value) {
-  return (
-    typeof value === "object" &&
-    value !== null &&
-    typeof (/** @type {{ type?: unknown }} */ (value).type) === "string"
-  );
-}
-
-/**
- * @param {unknown} value
- * @returns {AstNode}
- */
-function asNode(value) {
-  return /** @type {AstNode} */ (value);
-}
-
-/**
- * @param {unknown} expression An expression.
- * @returns {AstNode | null} The expression its TypeScript type wrappers hold, read through each.
- */
-function unwrap(expression) {
-  let current = expression;
-  while (isNode(current) && TYPE_WRAPPERS.has(current.type)) current = current.expression;
-  return isNode(current) ? current : null;
-}
-
-/**
- * @param {AstNode} key A computed key.
- * @returns {string | null} The string it is, when the source fixes it: a string literal, or a
- *   template literal with no expression.
- */
-function staticString(key) {
-  if (key.type === "Literal") return typeof key.value === "string" ? key.value : null;
-  if (key.type !== "TemplateLiteral") return null;
-  const { expressions, quasis } = key;
-  if (!Array.isArray(expressions) || expressions.length > 0 || !Array.isArray(quasis)) return null;
-  const [quasi] = quasis;
-  const cooked = isNode(quasi) ? /** @type {{ cooked?: unknown }} */ (quasi.value).cooked : null;
-  return typeof cooked === "string" ? cooked : null;
-}
-
-/**
- * @param {unknown} key The key of a member or of a property.
- * @param {unknown} computed Whether the key is written in brackets.
- * @returns {string | null} The name the key reads, when the source fixes it.
- */
-function keyName(key, computed) {
-  if (!isNode(key)) return null;
-  // An object's key may be written as a string without brackets: `{ "error": message }`.
-  if (computed === true || key.type === "Literal") return staticString(key);
-  return typeof key.name === "string" ? key.name : null;
-}
-
-/**
- * @param {AstNode} member A `MemberExpression`.
- * @returns {string | null} The name of the property it reads, when the source fixes it.
- */
-function propertyName(member) {
-  return keyName(member.property, member.computed);
-}
 
 /**
  * @param {unknown} expression An expression.

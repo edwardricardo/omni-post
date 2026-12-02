@@ -20,13 +20,17 @@
  *     every rule with entries is born; the state equals, per context, what the baseline yields.
  *   - S4: the list of each rule names only what exists, never takes a file under a `src`
  *     directory out by an entry of kind `outside-src`, and every entry carries what its kind
- *     claims; no JavaScript file lies under a `src` directory outside an excluded root; the
- *     plugin's package exports its `src`, and its `src` imports only relative paths inside itself
- *     and the built-ins the scope allows; the rule's `bodyWriter` option is set and names a file git
- *     tracks; and for every tracked file of a rule's scope, ESLint does not ignore it, the rule is at
- *     `error` with exactly the held options, the plugin ESLint resolves is the package's own object,
- *     no processor reads the file, its parser is the very object `@typescript-eslint/parser`
- *     exports, and its language is ESLint's own JavaScript language.
+ *     claims: an entry of kind `test-suffix` matches only files with a test suffix, one of kind
+ *     `story-suffix` only files with a story suffix (`.stories.` before the extension), one of
+ *     kind `declaration` only declaration files, and one of kind `whole-root` is a root followed by
+ *     `/**`; no JavaScript file lies under a `src` directory outside a root every rule's list
+ *     excludes whole; the plugin's package exports its `src`, and its `src` imports only relative
+ *     paths inside itself and the built-ins the scope allows; the `bodyWriter` option of
+ *     `errors/no-inline-error` is set and names a file git tracks; and for every tracked file of a
+ *     rule's scope, ESLint does not ignore it, that rule is at `error` with exactly its held
+ *     options, the plugin ESLint resolves is the package's own object, no processor reads the
+ *     file, its parser is the very object `@typescript-eslint/parser` exports, and its language is
+ *     ESLint's own JavaScript language.
  *   - S5: no file of the scope holds an `eslint-disable` directive that names an `errors/` rule or
  *     names no rule, nor an `eslint` configuration comment that names an `errors/` rule, whatever
  *     it sets; no tracked `package.json`, hook under `.husky/` or workflow holds
@@ -75,13 +79,15 @@
  *   it comes only from a `FITNESS_BASE_REF` that names one, or from `origin/main`'s tip when git
  *   finds no merge base and that name resolves; there S6 also names the main branch's later falls
  *   as rises and S10 its later rows as deleted. A file deleted and added again, rewritten, under a
- *   source root the scope excludes whole leaves the list with no conversion, and nothing refuses a
- *   backend import of such a package: those
- *   roots are the fronts (`apps/admin`, `apps/client`, `packages/ui`, `packages/api-errors`,
- *   `packages/i18n`, `packages/query-client`, `packages/observability/browser-logger`) and the
+ *   source root a rule's list excludes whole leaves that rule's list with no conversion, and
+ *   nothing refuses a backend import of such a package: those roots are, for every rule, the
  *   tooling packages (`packages/eslint-plugin-testing`, `packages/eslint-plugin-errors`,
- *   `packages/test-contracts`, `packages/vitest-shared`), the whole-root entries of
- *   `lib/error-scope.mjs`.
+ *   `packages/test-contracts`, `packages/vitest-shared`), and for `errors/no-inline-error` also
+ *   the fronts (`apps/admin`, `apps/client`, `packages/ui`, `packages/api-errors`,
+ *   `packages/i18n`, `packages/query-client`, `packages/observability/browser-logger`), the
+ *   whole-root entries of `lib/error-scope.mjs`. A file deleted and added again under a test's
+ *   name, or under a story's name for `errors/no-runtime-error`, leaves the list the same way;
+ *   when git reports the two as a rename, S8 refuses it.
  *
  *   `--stalled --days <n>`, the scheduled half (`error-sites-stall.yml`, the Maintainer's decision
  *   of 2026-11-20): whether the list stopped shrinking. It reads the `errors/` entries of the
@@ -361,6 +367,7 @@ const DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const MOVE_ARGUMENT = /^([^:]+):([^:]+):([1-9]\d*)$/;
 const GROUPED = new Set(["core", "providers", "adapters", "monitoring", "observability"]);
 const TEST_SUFFIX = /\.(?:test|spec)\.(?:ts|tsx|mts|cts)$/;
+const STORY_SUFFIX = /\.stories\.(?:ts|tsx|mts|cts)$/;
 const DECLARATION = /\.d\.(?:ts|mts|cts)$/;
 const JAVASCRIPT = /\.(?:js|mjs|cjs|jsx)$/;
 const SOURCE = /\.(?:js|mjs|cjs|jsx|ts|tsx|mts|cts)$/;
@@ -1040,7 +1047,7 @@ function checkList(rule, list, tracked) {
       const inSource = matched.find(isUnderSource);
       if (inSource !== undefined) {
         verdicts.push(
-          `${label} is of kind outside-src and matches ${inSource}, a file under a src directory: only a test suffix, a declaration or a whole root may exclude one`
+          `${label} is of kind outside-src and matches ${inSource}, a file under a src directory: only a test suffix, a story suffix, a declaration or a whole root may exclude one`
         );
       }
     } else if (entry.kind === EXCLUSION_KIND.TEST_SUFFIX) {
@@ -1048,6 +1055,13 @@ function checkList(rule, list, tracked) {
       if (plain !== undefined) {
         verdicts.push(
           `${label} is of kind test-suffix and matches ${plain}, which carries no test suffix`
+        );
+      }
+    } else if (entry.kind === EXCLUSION_KIND.STORY_SUFFIX) {
+      const plain = matched.find((file) => !STORY_SUFFIX.test(file));
+      if (plain !== undefined) {
+        verdicts.push(
+          `${label} is of kind story-suffix and matches ${plain}, which carries no story suffix`
         );
       }
     } else if (entry.kind === EXCLUSION_KIND.DECLARATION) {
@@ -1072,29 +1086,35 @@ function checkList(rule, list, tracked) {
 
 /**
  * @description S4: no JavaScript file lies under a `src` directory outside a root every held
- *   rule's list excludes whole, so no production code hides from the rules by its language.
+ *   rule's list excludes whole, so no production code hides from the rules by its language. The
+ *   verdict names each rule whose list leaves the file's root in scope.
  * @param {readonly string[]} tracked
  * @param {Exclusions} exclusions
  * @returns {string[]} The verdicts.
  */
 function checkJavaScript(tracked, exclusions) {
-  const lists = Object.values(exclusions);
-  return tracked
-    .filter(
-      (file) =>
-        JAVASCRIPT.test(file) &&
-        isUnderSource(file) &&
-        lists.some(
-          (list) =>
-            !list.some(
-              (entry) => entry.kind === EXCLUSION_KIND.WHOLE_ROOT && matchesGlob(file, entry.glob)
-            )
+  const rules = Object.keys(exclusions).sort(byText);
+  /** @type {string[]} */
+  const verdicts = [];
+  for (const file of tracked) {
+    if (!JAVASCRIPT.test(file) || !isUnderSource(file)) continue;
+    const reaching = rules.filter(
+      (rule) =>
+        !(exclusions[rule] ?? []).some(
+          (entry) => entry.kind === EXCLUSION_KIND.WHOLE_ROOT && matchesGlob(file, entry.glob)
         )
-    )
-    .map(
-      (file) =>
-        `${file}: a JavaScript file under a src directory, which the rule does not read: write it in TypeScript, or exclude its whole root`
     );
+    if (reaching.length === 0) continue;
+    const [only] = reaching;
+    const which =
+      reaching.length === 1 && only !== undefined
+        ? `${only}, whose scope holds its root, does not read`
+        : `${joinAnd(reaching)}, whose scopes hold its root, do not read`;
+    verdicts.push(
+      `${file}: a JavaScript file under a src directory, which ${which}: write it in TypeScript, or exclude its whole root from ${reaching.length === 1 ? "that rule's list" : "their lists"}`
+    );
+  }
+  return verdicts;
 }
 
 /**
@@ -1386,8 +1406,8 @@ function checkDirectives(root, files) {
 }
 
 /**
- * @description S4: the one file the rule lets write the error body, its option `bodyWriter`, is
- *   set and names a file git tracks. A path that names no file takes nothing out of the rule today,
+ * @description S4: the one file `errors/no-inline-error` lets write the error body, its option
+ *   `bodyWriter`, is set and names a file git tracks. A path that names no file takes nothing out of the rule today,
  *   and quietly takes the sends of whatever file is later given that name.
  * @param {RuleOptions} options The held options of every rule.
  * @param {ReadonlySet<string>} tracked

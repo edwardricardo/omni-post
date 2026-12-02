@@ -1734,7 +1734,7 @@ describe("fail-closed", () => {
     [
       "an entry of an unknown kind",
       [{ glob: "scripts/**", kind: "outside src", reason: "Tooling" }],
-      'holds entry 0 with the kind "outside src", which is none of test-suffix, declaration, outside-src and whole-root',
+      'holds entry 0 with the kind "outside src", which is none of test-suffix, declaration, outside-src, whole-root and story-suffix',
     ],
     [
       "a character class",

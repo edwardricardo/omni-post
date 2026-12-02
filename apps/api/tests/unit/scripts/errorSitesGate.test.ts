@@ -665,7 +665,7 @@ describe("S4: ESLint reaches the scope", () => {
 
     expect(outcome.exitCode).toBe(1);
     expect(outcome.stderr).toEqual([
-      `${PREFIX}${RULE}: the exclusion "apps/api/**" is of kind outside-src and matches apps/api/src/admin/a.test.ts, a file under a src directory: only a test suffix, a declaration or a whole root may exclude one`,
+      `${PREFIX}${RULE}: the exclusion "apps/api/**" is of kind outside-src and matches apps/api/src/admin/a.test.ts, a file under a src directory: only a test suffix, a story suffix, a declaration or a whole root may exclude one`,
     ]);
     expect(asked).toContain("apps/api/src/admin/a.ts");
   });
@@ -687,7 +687,7 @@ describe("S4: ESLint reaches the scope", () => {
       `${PREFIX}${RULE}: the exclusion "apps/api/src/index.ts" is of kind test-suffix and matches apps/api/src/index.ts, which carries no test suffix`,
       `${PREFIX}${RULE}: the exclusion "apps/api/src/index.ts" is of kind declaration and matches apps/api/src/index.ts, which is no declaration file`,
       `${PREFIX}${RULE}: the exclusion "**/types/**" is of kind whole-root and is not a root followed by "/**"`,
-      `${PREFIX}${RULE}: the exclusion "apps/api/src/admin/b.ts" has the kind "generated", which is none of test-suffix, declaration, outside-src, whole-root`,
+      `${PREFIX}${RULE}: the exclusion "apps/api/src/admin/b.ts" has the kind "generated", which is none of test-suffix, declaration, outside-src, whole-root, story-suffix`,
     ]);
   });
 
@@ -700,7 +700,30 @@ describe("S4: ESLint reaches the scope", () => {
 
     expect(outcome.exitCode).toBe(1);
     expect(outcome.stderr).toEqual([
-      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which the rule does not read: write it in TypeScript, or exclude its whole root`,
+      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which errors/no-inline-error, whose scope holds its root, does not read: write it in TypeScript, or exclude its whole root from that rule's list`,
+    ]);
+  });
+
+  it("names, for a JavaScript file under a src directory, each rule whose list leaves its root in scope", async () => {
+    plantClean();
+    write("packages/ui/src/legacy.js", "export {};\n");
+    write("packages/core/auth/src/hidden.mjs", "export {};\n");
+    const fronts = { glob: "packages/ui/**", kind: "whole-root", reason: "A front" };
+
+    const outcome = await scan({
+      exclusions: { [RULE]: [...LIST, fronts], [SECOND]: LIST },
+      options: { [RULE]: OPTIONS[RULE] ?? [], [SECOND]: [] },
+      resolveRule: () =>
+        Promise.resolve({
+          ...RESOLVED,
+          rules: { ...RESOLVED.rules, [SECOND]: { severity: 2, options: [] } },
+        }),
+    });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(outcome.stderr).toEqual([
+      `${PREFIX}packages/core/auth/src/hidden.mjs: a JavaScript file under a src directory, which ${RULE} and ${SECOND}, whose scopes hold its root, do not read: write it in TypeScript, or exclude its whole root from their lists`,
+      `${PREFIX}packages/ui/src/legacy.js: a JavaScript file under a src directory, which ${SECOND}, whose scope holds its root, does not read: write it in TypeScript, or exclude its whole root from that rule's list`,
     ]);
   });
 
@@ -788,6 +811,57 @@ describe("S4: ESLint reaches the scope", () => {
         `^${PREFIX}packages/eslint-plugin-errors/package\\.json could not be read, so the plugin's entry point was not checked: `
       )
     );
+  });
+});
+
+describe("S4: an entry of kind story-suffix", () => {
+  const STORIES = {
+    glob: "**/*.stories.{ts,tsx,mts,cts}",
+    kind: "story-suffix",
+    reason: "Component stories",
+  };
+
+  it("takes a story out of a source tree, so ESLint is not asked about it, and passes", async () => {
+    plantClean();
+    write("apps/api/src/admin/panel.stories.tsx", "export {};\n");
+    const asked: string[] = [];
+
+    const outcome = await scan({
+      exclusions: { [RULE]: [...LIST, STORIES] },
+      resolveRule: resolverOf({}, asked),
+    });
+
+    expect(outcome).toEqual({ exitCode: 0, stdout: PASS_STDOUT, stderr: [] });
+    expect(asked).not.toContain("apps/api/src/admin/panel.stories.tsx");
+    expect(asked).toContain("apps/api/src/admin/a.ts");
+  });
+
+  it("refuses an entry of kind story-suffix that matches a file with no story suffix", async () => {
+    plantClean();
+    write("apps/api/src/admin/panel.stories.tsx", "export {};\n");
+    const list = [
+      ...LIST,
+      STORIES,
+      { glob: "apps/api/src/index.ts", kind: "story-suffix", reason: "Mislabelled" },
+    ];
+
+    const outcome = await scan({ exclusions: { [RULE]: list } });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(outcome.stderr).toEqual([
+      `${PREFIX}${RULE}: the exclusion "apps/api/src/index.ts" is of kind story-suffix and matches apps/api/src/index.ts, which carries no story suffix`,
+    ]);
+  });
+
+  it("refuses a story entry that matches no tracked file, as it refuses any entry", async () => {
+    plantClean();
+
+    const outcome = await scan({ exclusions: { [RULE]: [...LIST, STORIES] } });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(outcome.stderr).toEqual([
+      `${PREFIX}${RULE}: the exclusion "**/*.stories.{ts,tsx,mts,cts}" (story-suffix) matches no tracked file: remove it`,
+    ]);
   });
 });
 
