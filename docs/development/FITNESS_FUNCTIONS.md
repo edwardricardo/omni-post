@@ -1978,7 +1978,7 @@ git grep -nE "eslint-disable[^*]*($RULES_RE|no-console)" -- '*.ts' '*.tsx' ':!es
 # filesystem while the derived manifests read git's listing, so an untracked package.json under
 # apps/, packages/ or infra/ exits 3 too: fail-closed by design, cleared by tracking or deleting it.
 # RESIDUAL LIMITS, stated rather than implied: (1) JSON, YAML and Markdown configs are not scanned
-# for package names, so a plugin named only there (.secretlintrc.json, .size-limit.json) reads as
+# for package names, so a plugin named only there (.size-limit.json) reads as
 # zero sites and the Maintainer's entry names the file; (2) a string literal equal to a package name in
 # a config-class JS/TS file counts as a site even when it is data, and so does a string-literal
 # type (`type P = "x"`): an over-count toward `kept`, never toward removal; (3) a package loaded by
