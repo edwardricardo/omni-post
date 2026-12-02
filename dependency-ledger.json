@@ -2836,11 +2836,6 @@
       "typedTarget": null,
       "declarations": [
         {
-          "manifest": "apps/client/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "package.json",
           "block": "devDependencies",
           "specifier": "catalog"
