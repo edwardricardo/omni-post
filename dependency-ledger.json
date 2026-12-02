@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 159,
+    "names": 158,
     "production": 96,
-    "devOnly": 63,
+    "devOnly": 62,
     "types": 9,
     "aboveFloor": 49,
-    "underFloor": 110,
-    "atZero": 13,
+    "underFloor": 109,
+    "atZero": 12,
     "underFloorWithSites": 97,
-    "kept": 104,
+    "kept": 103,
     "remove": 6,
     "pending": 1
   },
@@ -939,23 +939,6 @@
           "production": ["apps/client/components/notifications/NotificationBell.tsx"]
         }
       }
-    },
-    {
-      "name": "@secretlint/secretlint-rule-preset-recommend",
-      "scope": "dev-only",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "package.json",
-          "block": "devDependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 0,
-      "decision": "kept",
-      "sites": {}
     },
     {
       "name": "@sentry/nextjs",
