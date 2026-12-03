@@ -1,0 +1,61 @@
+{
+  "base": "eea02dfafc88c33a1bf7f91451c3a1a041f27d14",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "af5a789534df7244124e37fc9cbcb47a695c5699b5c3d241080737279d9ab928",
+            "head": null
+          },
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a blank channelId without querying"
+        },
+        {
+          "bodyHash": {
+            "base": "79513c8f8645c0982c6852edcab30eba69ad6c382293f1e28b35af52658511a5",
+            "head": null
+          },
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying"
+        },
+        {
+          "bodyHash": {
+            "base": "c5a497e39d1d50fc35543248217e0acc9a995d8344ca54b2cfba1527c54a6483",
+            "head": null
+          },
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises"
+        },
+        {
+          "bodyHash": {
+            "base": "a2cb24d9982a8337f39ce1c7a0e19872574d4d84e796825f60cb3df11120d854",
+            "head": null
+          },
+          "id": "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — uses INJECTED client, not global"
+        }
+      ],
+      "id": "publish-tenant-01-owner-lookup-leaves",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts::sub-repo DI contract — injected client threading > ChannelRepository > getChannelOwnerAccountId — resolves no owner for a blank channelId without querying",
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts::sub-repo DI contract — injected client threading > ChannelRepository > getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying",
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts::sub-repo DI contract — injected client threading > ChannelRepository > getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises",
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts::sub-repo DI contract — injected client threading > ChannelRepository > getChannelOwnerAccountId — uses INJECTED client, not global"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts",
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts"
+        ],
+        "head": [
+          "packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts",
+          "packages/adapters/db-prisma/tests/subRepos.di.test.ts"
+        ]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

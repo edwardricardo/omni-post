@@ -478,14 +478,6 @@ export function createCachedRepositoryAdapter(
       return result;
     },
 
-    async getChannelOwnerAccountId(
-      channelId: string
-    ): Promise<Result<string | null, "DATABASE_ERROR">> {
-      // Not cached: a rare deploy-compat lookup of an immutable column — a
-      // direct pass-through is both correct and negligible in cost.
-      return baseRepo.getChannelOwnerAccountId(channelId);
-    },
-
     // Logging operations (write-through, no caching for logs as they're append-only)
     async logPublish(input: LogPublishInput): Promise<Result<PublishLog, "DATABASE_ERROR">> {
       return baseRepo.logPublish(input);

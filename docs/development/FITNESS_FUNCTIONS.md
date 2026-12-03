@@ -935,10 +935,7 @@ node scripts/testing/coverage-floor-gate.mjs   # expect exit 0 and:
 # and it constructs the Account / Project / Post / Channel / Thread
 # repositories in that package (UNUSED_CODE_INVENTORY.md marks only cached.ts
 # and its neighbours delete-recommended; it records the 7 repo factories as
-# CONSUMED). Their unfiltered reads are live — 12 at the original measurement,
-# 11 once the publish-worker liveness gate marked its deliberate read —
-# including ChannelRepository.ts `getChannelOwnerAccountId`, an OWNERSHIP read
-# of exactly the getProjectAccess shape that motivated this gate. So a blanket
+# CONSUMED). Their unfiltered reads are live, 9 of them. So a blanket
 # exclusion was not a scope decision, it was live B-READS held invisible by a
 # false sentence. Sweeping them changes publish-worker and health-route
 # behaviour and needs its own tests, so it is owned as SMELL-87 rather than
@@ -992,7 +989,7 @@ SCHEMA=infra/prisma/schema.prisma
 SWEPT="account channel post project"
 UNSWEPT="conversationNote customerUser mediaAsset postComment task template"
 DBPRISMA=packages/adapters/db-prisma
-DBPRISMA_BASELINE=11
+DBPRISMA_BASELINE=9
 for d in apps/api/src apps/workers/src packages "$DBPRISMA"; do
   [ -d "$d" ] || { echo "fitness #38 scope error: '$d' does not exist — the read scan would silently skip it. If $DBPRISMA was deleted, delete its ratchet here and in fitness.yml in the same change; a baseline naming an absent directory is a gate measuring nothing."; exit 1; }
 done

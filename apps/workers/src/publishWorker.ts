@@ -41,7 +41,7 @@ import { createLogger, logConnectionErrors } from "@observability/logger";
 import { Redis } from "ioredis";
 import { WorkerMetrics } from "./metrics/workerMetrics.js";
 import { PublishHandler } from "./publishHandler.js";
-import type { PublishProvider } from "./publishHandler.js";
+import type { PublishJobInput, PublishProvider } from "./publishHandler.js";
 import type { PrismaClient } from "@infra/prisma";
 import { failureLogFields } from "@shared/types";
 import { env } from "./config/env.js";
@@ -189,13 +189,7 @@ export async function startPublishWorker(
   });
 
   const worker = await consumer.subscribe(async (job) => {
-    const payload = job.payload as {
-      postId: string;
-      channelId: string;
-      accountId?: string;
-      provider?: string;
-      sagaId?: string;
-    };
+    const payload = job.payload as PublishJobInput["payload"];
     await handler.handleJob({ payload, dedupeKey: job.dedupeKey });
   });
 

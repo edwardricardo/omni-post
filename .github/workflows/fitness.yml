@@ -1038,7 +1038,7 @@ jobs:
           SWEPT="account channel post project"
           UNSWEPT="conversationNote customerUser mediaAsset postComment task template"
           DBPRISMA=packages/adapters/db-prisma
-          DBPRISMA_BASELINE=11
+          DBPRISMA_BASELINE=9
           for d in apps/api/src apps/workers/src packages "$DBPRISMA"; do
             [ -d "$d" ] || { echo "fitness #38 scope error: '$d' does not exist — the read scan would silently skip it. If $DBPRISMA was deleted, delete its ratchet here and in fitness.yml in the same change; a baseline naming an absent directory is a gate measuring nothing."; exit 1; }
           done

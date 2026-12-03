@@ -4,14 +4,17 @@
  *              and threaded), records receipts, and coordinates with saga notifiers.
  * @layer infrastructure
  */
-import type {
+import {
+  CREDENTIALS_ERRORS,
   RegisteredError,
-  RenderedPost,
-  Result,
-  ThreadPlan,
-  ThreadReceipt,
-  PublishError,
-  Thread,
+  err,
+  ok,
+  type RenderedPost,
+  type Result,
+  type ThreadPlan,
+  type ThreadReceipt,
+  type PublishError,
+  type Thread,
 } from "@shared/types";
 import type { PublishReceipt } from "@ports/core";
 import {
@@ -49,22 +52,21 @@ import type {
 } from "./publishHandlerTypes.js";
 
 /**
- * Outcome of resolving a publish job's tenant scope. The two failure shapes are
- * deliberately distinct: a vanished channel can never succeed on retry, while a
- * failed owner lookup is an infrastructure fault whose retry may well succeed.
- * Collapsing them (both into `"AUTH"`) reported database blips to operators as
- * credential failures.
+ * @function tenantOfJob
+ * @description Reads the tenant a publish job names in its payload, its one source of a tenant.
+ *              A queue's data is not typed at run time, so the declared `string` is checked: a
+ *              value that is absent, not a string, or blanks only names no tenant, and the job is
+ *              refused with `CREDENTIALS_LOOKUP_SCOPE_MISSING`, the code the channel lookup
+ *              answers for a lookup that names none.
+ * @param accountId - The payload's `accountId`, as the queue delivered it.
+ * @returns The tenant, or the registered error that refuses the job.
  */
-type JobTenantScope =
-  | { outcome: "resolved"; accountId: string }
-  | { outcome: "channel-missing" }
-  | { outcome: "lookup-failed" };
-
-/** Error identifiers the tenant-scope failures surface to the queue + audit log. */
-const TENANT_SCOPE_ERRORS = {
-  channelMissing: "CHANNEL_NOT_FOUND",
-  lookupFailed: "TENANT_SCOPE_LOOKUP_FAILED",
-} as const;
+function tenantOfJob(accountId: unknown): Result<string, RegisteredError> {
+  if (typeof accountId === "string" && accountId.trim().length > 0) {
+    return ok(accountId);
+  }
+  return err(RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING));
+}
 
 /**
  * What a job whose channel has no credentials in its tenant writes in its failure row and rejects
@@ -88,11 +90,11 @@ interface CredentialFailureTrail {
 /**
  * The counting of each kind of failed credential lookup. Every label is a constant of this table,
  * never a value of the job or of the failure, so each kind adds a closed set of series. An
- * unreadable envelope is an operator's fault that no retry passes; a lookup that named no tenant
- * is the job's own fault, which no retry passes either; a failed lookup is the database's, counted
- * as the tenant lookup's failure is. None of the three reached a provider, so none moves the
- * per-provider failure counter. Credentials that are not found count as an auth failure of the
- * channel, the per-provider counter included.
+ * unreadable envelope is an operator's fault that no retry passes; a lookup that named no tenant,
+ * like a job whose payload names none, is the job's own fault, which no retry passes either; a
+ * failed lookup is the database's, which a retry may pass. None of the three reached a provider,
+ * so none moves the per-provider failure counter. Credentials that are not found count as an auth
+ * failure of the channel, the per-provider counter included.
  */
 const CREDENTIAL_FAILURE_TRAILS: Readonly<Record<CredentialFailureKind, CredentialFailureTrail>> = {
   [CREDENTIAL_FAILURE_KINDS.unreadable]: {
@@ -179,101 +181,26 @@ export class PublishHandler {
   }
 
   /**
-   * @method resolveJobAccountId
-   * @description Determine the tenant scope for a publish job. Prefers the
-   *              `accountId` in the job payload; for jobs enqueued before the
-   *              payload carried it, falls back to the channel's owner
-   *              (accountId column only, never decrypting). Emits the
-   *              `publishJobAccountIdSource` counter on both paths and a WARN on
-   *              the fallback, so the fallback's removal condition — no
-   *              pre-deploy jobs left in the PUBLISH queue, delayed set included
-   *              (scheduled posts can sit for days) — is observable rather than
-   *              a guess.
-   *              TODO(2026-07-28|platform-engineering): drop the fallback and make
-   *              `payload.accountId` required once the counter reports no
-   *              `source="fallback"` increments for a full scheduling horizon.
-   * @param channelId - Channel the job publishes to.
-   * @param payloadAccountId - Tenant carried in the job payload, if present.
-   * @returns The resolved scope, or which of the two failure causes applied.
+   * @method refuseUnscopedJob
+   * @description Leave the trail of a job whose payload names no tenant, the trail a credential
+   *              lookup that names none leaves: an ERR `publish_log` row with the code and a
+   *              correlation id of its own, and the counters that say no retry passes. It runs
+   *              before the RUNNING row, so the post is not left looking in progress, and the
+   *              correlation id is released even when the row cannot be written.
+   * @param job - Identity of the job and the content type its post rendered to.
+   * @param refusal - The registered error that refuses the job.
+   * @returns The error to throw: the registered error itself.
    */
-  private async resolveJobAccountId(
-    channelId: string,
-    payloadAccountId: string | undefined
-  ): Promise<JobTenantScope> {
-    if (payloadAccountId !== undefined) {
-      this.workerMetrics.metrics.publishJobAccountIdSource.inc({ source: "payload" });
-      return { outcome: "resolved", accountId: payloadAccountId };
-    }
-
-    const owner = await this.repo.getChannelOwnerAccountId(channelId);
-    if (!owner.ok) {
-      return { outcome: "lookup-failed" };
-    }
-    if (owner.value === null) {
-      return { outcome: "channel-missing" };
-    }
-
-    this.workerMetrics.metrics.publishJobAccountIdSource.inc({ source: "fallback" });
-    this.logger.warn(
-      { channelId },
-      "Publish job carried no accountId; resolved the channel owner (deploy-compat fallback)"
-    );
-    return { outcome: "resolved", accountId: owner.value };
-  }
-
-  /**
-   * @method recordTenantScopeFailure
-   * @description Leave the same audit trail every other publish failure leaves
-   *              when the job's tenant scope cannot be resolved: an ERR
-   *              `publish_log` row plus a publish-error metric. This runs before
-   *              the RUNNING log, so without it the post silently never
-   *              publishes and the publish error-rate SLO never moves.
-   * @param job - Identity of the job that could not be scoped.
-   * @param failure - Which of the two causes applied.
-   * @returns The error to throw so BullMQ applies its retry policy.
-   */
-  private async recordTenantScopeFailure(
-    job: { postId: string; channelId: string; providerName: string; dedupeKey: string },
-    failure: "channel-missing" | "lookup-failed"
+  private async refuseUnscopedJob(
+    job: Omit<CredentialFailureJob, "correlationId">,
+    refusal: RegisteredError
   ): Promise<Error> {
-    const { postId, channelId, providerName, dedupeKey } = job;
-    const isMissingChannel = failure === "channel-missing";
-    const errorCode = isMissingChannel
-      ? TENANT_SCOPE_ERRORS.channelMissing
-      : TENANT_SCOPE_ERRORS.lookupFailed;
-    // A vanished channel is terminal; a failed lookup is an infrastructure
-    // fault, so it is classified as recoverable and NEVER as an auth error.
-    const errorType = isMissingChannel ? "channel_not_found" : "database_error";
-    const correlationId = this.workerMetrics.generateCorrelationId(dedupeKey);
-
+    const correlationId = this.workerMetrics.generateCorrelationId(job.dedupeKey);
     try {
-      await this.repo.logPublish({
-        postId,
-        provider: providerName,
-        channelId,
-        status: "ERR",
-        payload: { error: errorCode, correlationId },
-        dedupeKey,
-      });
-
-      this.workerMetrics.metrics.publishErr.inc({
-        provider: providerName,
-        content_type: "unknown",
-        error_type: errorType,
-        channel_id: channelId,
-      });
-      this.workerMetrics.recordError(
-        isMissingChannel ? "publisher" : "database",
-        errorType,
-        !isMissingChannel
-      );
-      this.workerMetrics.recordPostPublishFailed();
-      this.workerMetrics.recordProviderPublishFailure(providerName);
+      return await this.recordCredentialFailure({ ...job, correlationId }, refusal);
     } finally {
-      this.workerMetrics.removeCorrelationId(dedupeKey);
+      this.workerMetrics.removeCorrelationId(job.dedupeKey);
     }
-
-    return new Error(errorCode);
   }
 
   /**
@@ -868,9 +795,12 @@ export class PublishHandler {
    * @method handleJob
    * @description Entry point for a BullMQ publish job. Resolves the provider,
    *              short-circuits on prior OK logs (idempotency), loads + renders
-   *              the post, and dispatches to single or thread publishing.
-   *              Rethrows on failure so BullMQ applies its retry policy.
-   * @param job - Job payload from BullMQ with post/channel/provider hints.
+   *              the post, takes the job's tenant from its payload, and
+   *              dispatches to single or thread publishing. A job whose payload
+   *              names no tenant is refused before its RUNNING row, reading no
+   *              channel and calling no provider. Rethrows on failure so BullMQ
+   *              applies its retry policy.
+   * @param job - Job payload from BullMQ with its tenant and post/channel/provider hints.
    */
   async handleJob(job: PublishJobInput): Promise<void> {
     const finishJob = this.workerMetrics.recordJobStart();
@@ -933,16 +863,14 @@ export class PublishHandler {
       }
       renderTimer({ content_type: rendered.value.type });
 
-      // Resolve the tenant scope for this job once. Post-deploy jobs carry it in
-      // the payload; jobs enqueued earlier fall back to the channel's owner.
-      const tenantScope = await this.resolveJobAccountId(channelId, job.payload.accountId);
-      if (tenantScope.outcome !== "resolved") {
-        throw await this.recordTenantScopeFailure(
-          { postId, channelId, providerName, dedupeKey },
-          tenantScope.outcome
+      const tenant = tenantOfJob(job.payload.accountId);
+      if (!tenant.ok) {
+        throw await this.refuseUnscopedJob(
+          { postId, channelId, providerName, dedupeKey, contentType: rendered.value.type },
+          tenant.error
         );
       }
-      const accountId = tenantScope.accountId;
+      const accountId = tenant.value;
 
       // Log RUNNING with correlation tracking
       const correlationId = this.workerMetrics.generateCorrelationId(dedupeKey);

@@ -27,6 +27,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
 
   const POST_ID = "post-job-001";
   const CHANNEL_ID = "channel-x-001";
+  const ACCOUNT_ID = "account-job-001";
 
   beforeEach(() => {
     vi.clearAllMocks();
@@ -50,7 +51,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       dedupeKey: `${POST_ID}:${CHANNEL_ID}`,
     });
 
@@ -80,7 +81,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     });
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
     });
 
     const completed = await deps.workerMetrics.metrics.jobsCompleted.get();
@@ -102,7 +103,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     // handleJob re-throws so BullMQ's retry policy can take effect.
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       })
     );
 
@@ -128,7 +129,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
 
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       })
     );
 
@@ -167,7 +168,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
     });
 
     assert.ok(publishCalledWith);
@@ -219,7 +220,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
     });
 
     assert.strictEqual(publishThreadCalled, true);
@@ -259,7 +260,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       // no dedupeKey provided
     });
 
@@ -298,7 +299,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       dedupeKey: customDedupeKey,
     });
 
@@ -316,7 +317,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     assert.strictEqual(before.values[0]?.value, 0);
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
     });
 
     // After the job completes, active should be back to 0
@@ -352,7 +353,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
     });
 
     assert.ok(logStatuses.includes("RUNNING"));
@@ -369,7 +370,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
 
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       })
     );
 
@@ -388,7 +389,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
 
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       })
     );
 
@@ -405,7 +406,12 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     // handleJob re-throws after recording the error so BullMQ retries.
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID, provider: "unknown_platform" },
+        payload: {
+          postId: POST_ID,
+          channelId: CHANNEL_ID,
+          accountId: ACCOUNT_ID,
+          provider: "unknown_platform",
+        },
       }),
       /Unknown provider/
     );
@@ -450,7 +456,12 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID, provider: "instagram" },
+      payload: {
+        postId: POST_ID,
+        channelId: CHANNEL_ID,
+        accountId: ACCOUNT_ID,
+        provider: "instagram",
+      },
     });
 
     assert.strictEqual(publishCalledOnInstagram, true, "Instagram provider should be called");
@@ -480,7 +491,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
       // retry — BullMQ retrying it would republish the content if the entity is
       // restored after the fact. The job must RESOLVE (terminal no-op).
       await handler.handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       });
 
       assert.strictEqual(
@@ -505,7 +516,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
 
       await assert.rejects(
         handler.handleJob({
-          payload: { postId: POST_ID, channelId: CHANNEL_ID },
+          payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
         })
       );
 
@@ -541,7 +552,7 @@ describe("PublishHandler.handleJob", { sequential: true }, () => {
     };
 
     await handler.handleJob({
-      payload: { postId: POST_ID, channelId: CHANNEL_ID },
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: ACCOUNT_ID },
       // no provider specified
     });
 

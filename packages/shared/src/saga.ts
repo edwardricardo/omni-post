@@ -240,13 +240,17 @@ export interface SagaDefinition {
 }
 
 /**
- * Canonical factory for saga definitions. Forces the preCommit/pivot/
- * postCommit shape at the type system level — TS rejects passing a
- * PivotStep into preCommit (it must be CompensableStep), a RetryableStep
- * as pivot, etc. The resulting SagaDefinition has its pivotStepIndex
- * derived from preCommit.length, so the runtime invariant holds by
- * construction.
- *
+ * @function defineSaga
+ * @description Canonical factory for saga definitions. Forces the preCommit/pivot/
+ *              postCommit shape at the type system level — TS rejects passing a
+ *              PivotStep into preCommit (it must be CompensableStep), a RetryableStep
+ *              as pivot, etc. The resulting SagaDefinition has its pivotStepIndex
+ *              derived from preCommit.length, so the runtime invariant holds by
+ *              construction.
+ * @param spec - The saga's identity, its steps by class, and its optional timeout and retry
+ *               policy.
+ * @returns The definition: the steps in order (preCommit, pivot, postCommit), the pivot's
+ *          index, and the timeout and retry policy only when the spec gives them.
  * @example
  *   const saga = defineSaga({
  *     id: "post-publishing-saga",
@@ -520,6 +524,18 @@ export class ValidatePostDataStep implements CompensableStep<StepExecuteData> {
   readonly name = "Validate Post Data";
   readonly class = "compensable" as const;
 
+  /**
+   * @method execute
+   * @description Validates the post data for the saga's mode and records it in the step's
+   *              data. The post data comes from the saga's metadata, else from `data`; a
+   *              missing or unknown mode reads as "publish-now". It fails when a draft names an
+   *              existing post, when a new post has no body, when a schedule or publish-now
+   *              selects no channel, and when a schedule has no `scheduledAt`.
+   * @param context - The saga context: its metadata carries the mode and the post data.
+   * @param data - Step input whose `postData` is read when the metadata holds none.
+   * @returns Succeeded with the mode once the data is valid; failed naming the first rule it
+   *          breaks, or with the error validation raised.
+   */
   async execute(context: SagaContext, data?: StepExecuteData): Promise<SagaStepResult> {
     try {
       const postData = readPostData(context, data);
@@ -559,6 +575,11 @@ export class ValidatePostDataStep implements CompensableStep<StepExecuteData> {
     }
   }
 
+  /**
+   * @method compensate
+   * @description Undoes nothing, because validation changes no external state.
+   * @returns Succeeded, always.
+   */
   async compensate(): Promise<SagaStepResult> {
     // No external state mutated by validation.
     return { outcome: "succeeded" };
@@ -593,6 +614,21 @@ export class CreatePostStep implements CompensableStep<StepExecuteData, CreateSt
 
   constructor(private executeCommand: (command: Command) => Promise<unknown>) {}
 
+  /**
+   * @method execute
+   * @description Records the post the saga publishes. When the validated data names an
+   *              existing post, it is reused as a DRAFT with no command sent, and marked so
+   *              compensation never deletes it. Otherwise a `post.create` command, with the
+   *              deterministic id `cmd-<sagaId>-create-post`, creates it, and the step keeps the
+   *              post id the command answers (its placeholder aggregate id when the answer
+   *              carries none) and the version (0 when it carries none).
+   * @param context - The saga context: the validation step's data, else its metadata, gives
+   *                  the post data; `userId` and `correlationId` go on the command.
+   * @param data - Step input whose `postId` seeds the placeholder aggregate id and whose
+   *               `postData` is read when neither the validation step nor the metadata holds any.
+   * @returns Succeeded with the post id, and the compensation data that names it when the post
+   *          was created; failed with the command's error when it was rejected or raised.
+   */
   async execute(context: SagaContext, data?: StepExecuteData): Promise<SagaStepResult> {
     try {
       const validationData = context.stepData["validate-post-data"] as ValidateStepData | undefined;
@@ -671,6 +707,18 @@ export class CreatePostStep implements CompensableStep<StepExecuteData, CreateSt
     }
   }
 
+  /**
+   * @method compensate
+   * @description Deletes the post this step created, with a `post.delete` command whose id is
+   *              the deterministic `cmd-<sagaId>-create-post-compensate`. A saga with no post
+   *              id, or one that reused an existing draft, deletes nothing. The command's answer
+   *              is not read: only a raised error fails the compensation.
+   * @param context - The saga context: the step's own data is read when no compensation data
+   *                  is given; `userId` and `correlationId` go on the command.
+   * @param compensationData - The post id and reuse flag the forward step recorded.
+   * @returns Succeeded when there is nothing to delete, when the draft was reused, or once the
+   *          command is sent; failed with the error the command raised.
+   */
   async compensate(
     context: SagaContext,
     compensationData?: CreateStepData
@@ -742,6 +790,24 @@ export class SchedulePublishingJobsStep implements PivotStep<StepExecuteData> {
 
   constructor(private queueJob: (job: Record<string, unknown>) => Promise<string>) {}
 
+  /**
+   * @method execute
+   * @description Enqueues one publish job per channel of the validated post data, each
+   *              carrying the post, the channel, the run time, the priority, the saga's tenant
+   *              (`metadata.accountId`), the saga id and the correlation id, and records the job
+   *              ids with the channels they publish, index for index. In draft mode it enqueues
+   *              nothing. A publish-now job runs now, a scheduled one at its `scheduledAt` (now
+   *              when that is absent); the priority is the metadata's, else the step input's,
+   *              else NORMAL. It fails before enqueueing anything when the create step recorded
+   *              no post id and the step input names none, or when the metadata carries no
+   *              tenant.
+   * @param context - The saga context: the mode, the tenant and the priority in its metadata,
+   *                  and the post id and validated data of the earlier steps.
+   * @param data - Step input read for the post id, the post data and the priority when the
+   *               earlier steps and the metadata hold none.
+   * @returns Succeeded with the job ids and the channel count; failed with the reason, or with
+   *          the error enqueueing raised.
+   */
   async execute(context: SagaContext, data?: StepExecuteData): Promise<SagaStepResult> {
     try {
       const mode = readMode(context);
@@ -773,11 +839,10 @@ export class SchedulePublishingJobsStep implements PivotStep<StepExecuteData> {
       // start and this step is the ONLY producer of publish jobs, so it is the
       // last place with authoritative tenant knowledge.
       //
-      // Fail CLOSED when it is missing: emitting a job without the field would
-      // route a FRESH job onto the worker's deploy-compat owner fallback, which
-      // exists only to drain jobs enqueued before the field existed. Omitting it
-      // here would make that fallback unbounded and permanent — the opposite of
-      // its stated removal condition — so the saga fails instead.
+      // Fail CLOSED when it is missing: the job's payload is the worker's one
+      // source of a tenant, and the worker refuses a job that names none, so
+      // enqueueing it would only defer the failure past the pivot. The saga
+      // fails here instead, while it still knows why.
       const rawAccountId = context.metadata.accountId;
       if (typeof rawAccountId !== "string" || rawAccountId.length === 0) {
         return {
@@ -853,6 +918,16 @@ export class WaitForPublishingCompletionStep implements RetryableStep {
 
   constructor(private checkJobsStatus: PublishJobsStatusReader) {}
 
+  /**
+   * @method execute
+   * @description Reads the state of the jobs the pivot enqueued and records the counts once
+   *              none is pending. In draft and schedule mode it records an empty, complete
+   *              publish and waits for nothing.
+   * @param context - The saga context: the mode in its metadata and the pivot's job ids in its
+   *                  step data.
+   * @returns Waiting while a job is pending; succeeded once every job completed; failed when a
+   *          job failed, when the pivot recorded no job, or when the queue could not be read.
+   */
   async execute(context: SagaContext): Promise<SagaStepResult> {
     try {
       const mode = readMode(context);
@@ -983,6 +1058,19 @@ export class UpdatePostStatusStep implements RetryableStep {
 
   constructor(private executeCommand: (command: Command) => Promise<unknown>) {}
 
+  /**
+   * @method execute
+   * @description Forwards the publish outcome to the post with a `post.complete-publishing`
+   *              command (`POST_COMMANDS.COMPLETE_PUBLISHING`), whose id is the deterministic
+   *              `cmd-<sagaId>-update-post-status`. It sends nothing unless the create step
+   *              recorded a post id, the metadata carries a tenant, and the pivot's and the wait
+   *              step's data show every scheduled channel published. In draft and schedule mode
+   *              it sends nothing and succeeds.
+   * @param context - The saga context: the mode and tenant in its metadata, and the post id,
+   *                  the scheduled channels and the publish counts in its step data.
+   * @returns Succeeded with the post id and the channel count once the command is accepted;
+   *          failed naming the fact it could not establish, or with the command's error.
+   */
   async execute(context: SagaContext): Promise<SagaStepResult> {
     try {
       const mode = readMode(context);
@@ -1065,27 +1153,31 @@ export class UpdatePostStatusStep implements RetryableStep {
 // ============================================================================
 
 /**
- * Post Publishing Saga — canon-aligned definition.
+ * @function createPostPublishingSagaDefinition
+ * @description Post Publishing Saga — canon-aligned definition.
  *
- *   preCommit (compensable):  Validate → Create
- *   pivot:                    Schedule (jobs enqueued; provider may execute)
- *   postCommit (retryable):   Wait → UpdateStatus
+ *                preCommit (compensable):  Validate → Create
+ *                pivot:                    Schedule (jobs enqueued; provider may execute)
+ *                postCommit (retryable):   Wait → UpdateStatus
  *
- * Pivot at index 2 (Schedule) reflects the "point of no return" canon: once
- * jobs are accepted by BullMQ, workers may dispatch them to the provider
- * before any saga-side compensation could fire.
+ *              Pivot at index 2 (Schedule) reflects the "point of no return" canon: once
+ *              jobs are accepted by BullMQ, workers may dispatch them to the provider
+ *              before any saga-side compensation could fire. Its timeout is 30 minutes and
+ *              its retry policy is `maxRetries: 3`, `backoffMs: 5000`, exponential.
+ * @param executeCommand - Sends the create, delete and promotion commands to the command bus.
+ * @param queueJob - Enqueues one publish job and answers its job id.
+ * @param checkJobsStatus - Reads the state of the enqueued publish jobs.
+ * @param getPostStatus - Optional reread implementation for the pivot step. Returns the current
+ *                        Post.status (or null if missing). When provided, the pivot step gains a
+ *                        RereadCheck countermeasure that aborts before enqueueing jobs if the
+ *                        post is no longer DRAFT — closing the dirty-read window between Create
+ *                        and Schedule (Azure §15-18).
+ * @returns The saga definition, with the schedule step as its pivot.
  */
 export function createPostPublishingSagaDefinition(
   executeCommand: (command: Command) => Promise<unknown>,
   queueJob: (job: Record<string, unknown>) => Promise<string>,
   checkJobsStatus: PublishJobsStatusReader,
-  /**
-   * Optional reread implementation for the pivot step. Returns the current
-   * Post.status (or null if missing). When provided, the pivot step gains a
-   * RereadCheck countermeasure that aborts before enqueueing jobs if the
-   * post is no longer DRAFT — closing the dirty-read window between Create
-   * and Schedule (Azure §15-18).
-   */
   getPostStatus?: (postId: string) => Promise<string | null>
 ): SagaDefinition {
   const scheduleStep = new SchedulePublishingJobsStep(queueJob);
@@ -1187,6 +1279,12 @@ export const SagaCompletedEventSchema = z.object({
 });
 export type SagaCompletedEvent = z.infer<typeof SagaCompletedEventSchema>;
 
+/**
+ * @function createSagaId
+ * @description Mints a saga id unique to one run of a definition.
+ * @param definitionId - The id of the saga definition the run executes.
+ * @returns `saga-<definitionId>-<random UUID>`.
+ */
 export function createSagaId(definitionId: string): string {
   return `saga-${definitionId}-${globalThis.crypto.randomUUID()}`;
 }
@@ -1207,6 +1305,13 @@ export interface CreateSagaContextInput {
   metadata?: Record<string, unknown>;
 }
 
+/**
+ * @function createSagaContext
+ * @description Builds the context a saga starts with: no step data and no events yet. An
+ *              empty `userId` or `accountId` is left out rather than stored as a value.
+ * @param input - The saga and correlation ids, the tenant, the acting user and the metadata.
+ * @returns The context, with empty metadata when the input gives none.
+ */
 export function createSagaContext(input: CreateSagaContextInput): SagaContext {
   return {
     sagaId: input.sagaId,
@@ -1219,6 +1324,15 @@ export function createSagaContext(input: CreateSagaContextInput): SagaContext {
   };
 }
 
+/**
+ * @function calculateSagaTimeout
+ * @description Shares the saga's timeout out over its steps: the time left from a step on is
+ *              the timeout scaled by the fraction of steps still to run, rounded down. A
+ *              definition with no timeout, or a timeout of 0, counts as 30 minutes.
+ * @param definition - The saga definition, with its steps and its optional timeout.
+ * @param stepIndex - The index of the step about to run.
+ * @returns The milliseconds left for the steps from `stepIndex` to the end.
+ */
 export function calculateSagaTimeout(definition: SagaDefinition, stepIndex: number): number {
   const remainingSteps = definition.steps.length - stepIndex;
   const baseTimeout = definition.timeout || 30 * 60 * 1000;

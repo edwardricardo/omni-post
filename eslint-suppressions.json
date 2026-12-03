@@ -2568,7 +2568,7 @@
   },
   "apps/workers/src/publishHandler.ts": {
     "errors/no-runtime-error": {
-      "count": 11
+      "count": 10
     }
   },
   "apps/workers/tests/CredentialResolver.tenantScope.test.ts": {
@@ -2649,11 +2649,6 @@
   "packages/adapters/db-prisma/src/AnalyticsRepository.ts": {
     "errors/no-inline-error": {
       "count": 2
-    }
-  },
-  "packages/adapters/db-prisma/src/ChannelRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 1
     }
   },
   "packages/adapters/db-prisma/src/MentionRepository.ts": {

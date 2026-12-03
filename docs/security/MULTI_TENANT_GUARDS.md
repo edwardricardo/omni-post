@@ -1641,40 +1641,31 @@ argument `true` scopes the setting to that transaction, so it cannot leak onto a
 pooled connection. It is the worker-side mirror of the `set_config` seam
 `PrismaUnitOfWork.executeInTransaction` owns for API transactions, and it accepts
 the `'__system__'` sentinel only for flows canonically authorized as cross-tenant.
+`SYSTEM_TENANT_SCOPE` is exported from `tenantGuc.ts` so the sentinel has one
+definition.
 
-| Worker call site                                        | Scope source                                      | Enforcement                                                                                                                                                                  |
-| ------------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ChannelRepository.getChannelsByIds(ids, accountId)`    | job payload (see below)                           | `$transaction` → `setTenantGuc` → `findMany({ id: { in: ids }, accountId })`                                                                                                 |
-| `ChannelAuthFailureRecorder.record(..., accountId)`     | job payload                                       | `setTenantGuc` first in the existing `$transaction`; `update({ where: { id, accountId } })` — a foreign tenant matches no row (P2025), swallowed as a no-op (404-equivalent) |
-| `mentionIngestWorker.resolveChannelAdapter`             | `job.accountId` (mention jobs already carried it) | `setTenantGuc` + `accountId` predicate                                                                                                                                       |
-| `ChannelRepository.getChannelOwnerAccountId(channelId)` | none — it RESOLVES the scope                      | `setTenantGuc(tx, SYSTEM_TENANT_SCOPE)` + primary-key lookup selecting the `accountId` column ONLY, never the credential envelope                                            |
-
-**Why the owner lookup binds the system scope.** It is the one worker Channel
-access that cannot pre-scope to a tenant — discovering the tenant is its entire
-job. Leaving the GUC unbound would be worse than binding `'__system__'`: under a
-hardened `NOBYPASSRLS` role, `current_setting('app.account_id', true)` returns
-NULL, the policy hides every row, and EVERY pre-deploy publish job would fail.
-The bypass is safe because the query is a primary-key lookup that projects the
-`accountId` column alone — it can never return credentials, and it cannot be
-steered by a caller-supplied predicate. `SYSTEM_TENANT_SCOPE` is exported from
-`tenantGuc.ts` so the sentinel has one definition.
+| Worker call site                                     | Scope source                                      | Enforcement                                                                                                                                                                  |
+| ---------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ChannelRepository.getChannelsByIds(ids, accountId)` | job payload (see below)                           | `$transaction` → `setTenantGuc` → `findMany({ id: { in: ids }, accountId })`                                                                                                 |
+| `ChannelAuthFailureRecorder.record(..., accountId)`  | job payload                                       | `setTenantGuc` first in the existing `$transaction`; `update({ where: { id, accountId } })` — a foreign tenant matches no row (P2025), swallowed as a no-op (404-equivalent) |
+| `mentionIngestWorker.resolveChannelAdapter`          | `job.accountId` (mention jobs already carried it) | `setTenantGuc` + `accountId` predicate                                                                                                                                       |
 
 **Runtime scope guards.** Worker entry points cast unvalidated BullMQ JSON
 (`job.data as MentionJob`, `job.payload as {...}`), so TypeScript cannot
 guarantee a tenant actually arrived. Prisma DROPS an `undefined` from a `where`,
 which would turn `{ id: { in: ids }, accountId: undefined }` into a query across
-every tenant — and then decrypt what it returns. `getChannelsByIds`,
-`getChannelOwnerAccountId` and `resolveChannelAdapter` therefore assert a
-non-empty identifier before querying and return their own error shape.
+every tenant — and then decrypt what it returns. `getChannelsByIds` and
+`resolveChannelAdapter` therefore assert a non-empty identifier before querying
+and return their own error shape, and the publish handler refuses a job whose
+payload names no tenant before it reads a channel (see below).
 
-**Observability of the tenant-scope path.** Three signals, because every failure
+**Observability of the tenant-scope path.** Two signals, because every failure
 mode here is otherwise silent:
 
-| Signal                                               | What it answers                                                                                                                    |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| `worker_publish_job_account_id_source_total{source}` | `payload` vs `fallback` — the ONLY evidence that lets the deploy-compat fallback be removed rather than kept indefinitely          |
-| `worker_mention_channel_unresolved_total{reason}`    | mention jobs that ingested nothing: `not_found_in_scope`, `no_adapter`, `invalid_scope` — the job succeeds, so nothing else alerts |
-| `worker_publish_errors_total{error_type}`            | `channel_not_found` (terminal) vs `database_error` (retryable) — a DB fault is never reported as `auth_error`                      |
+| Signal                                            | What it answers                                                                                                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `worker_mention_channel_unresolved_total{reason}` | mention jobs that ingested nothing: `not_found_in_scope`, `no_adapter`, `invalid_scope` — the job succeeds, so nothing else alerts                                                      |
+| `worker_publish_errors_total{error_type}`         | `credentials_lookup_scope_missing` (the job named no tenant; no retry passes) vs `credentials_lookup_failed` (a database fault; a retry may pass) — neither is reported as `auth_error` |
 
 The `ChannelAuthFailureRecorder`'s P2025 swallow logs at WARN with
 `{ channelId, accountId, provider }` (never the failure reason, which can carry
@@ -1684,18 +1675,18 @@ separates them after the fact.
 
 **Where the worker's scope comes from.** The publish job payload carries
 `accountId`, written by the single producer (the saga schedule step, from the
-saga's `metadata.accountId`). That step **fails closed**: if the saga metadata
-carries no tenant, it returns a step failure instead of enqueueing a job without
-the field. That is what keeps the fallback below bounded — a freshly enqueued
-unscoped job would put NEW traffic onto the compat path and make it permanent.
+saga's `metadata.accountId`, which the start route takes from the authenticated
+customer's token, never from the request body). That step **fails closed**: if
+the saga metadata carries no tenant, it returns a step failure instead of
+enqueueing a job without the field.
 
-A payload without `accountId` — a job enqueued before the field existed,
-including the BullMQ delayed set where scheduled posts can sit for days — falls
-back to `getChannelOwnerAccountId(channelId)`. The fallback is self-scoping (it
-grants no isolation for those jobs, and takes none away: they were produced by
-tenant-scoped API code) and is **bounded**: delete it and make the payload field
-required once `worker_publish_job_account_id_source_total{source="fallback"}`
-stops incrementing for a full scheduling horizon.
+The payload's `accountId` is required, and it is the job's one source of a
+tenant: the worker never derives a tenant from the channel. A payload that names
+none — absent, not a string, or blanks only, which only a malformed job holds,
+since a queue's data is not typed at run time — is refused with
+`CREDENTIALS_LOOKUP_SCOPE_MISSING` before its RUNNING row: an ERR `publish_log`
+row with the code, the `credentials_lookup_scope_missing` counters, no channel
+read and no provider call. BullMQ retries it only up to the job's `attempts`.
 
 **Where the mention worker's scope comes from.** Mention jobs carry `accountId`
 from two producers: `DispatchMentionSearchUseCase` (scheduled search) and
@@ -1745,9 +1736,12 @@ exception and an ADR.
 worker collaborators over a real database: an own-tenant job publishes with its
 own credentials; a job pairing a channel with a foreign `accountId` fails AUTH
 with the provider never invoked, **nothing decrypted**, no plaintext in the error
-log and the victim's reauth state untouched; a legacy payload resolves its owner
-and publishes; and the reauth recorder flips nothing for a foreign tenant while
-flipping the flag + emitting the outbox event for the owner.
+log and the victim's reauth state untouched; a job whose payload names no tenant
+is refused with one ERR row carrying `CREDENTIALS_LOOKUP_SCOPE_MISSING`, nothing
+decrypted and no channel of either tenant changed; and the reauth recorder flips
+nothing for a foreign tenant while flipping the flag + emitting the outbox event
+for the owner. `apps/workers/tests/publishHandlerTenantScope.test.ts` holds the
+same refusal for every shape of a payload that names no tenant.
 
 ## Child-table reads keyed by `channelId`
 

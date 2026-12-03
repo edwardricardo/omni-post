@@ -189,9 +189,9 @@ describe("SchedulePublishingJobsStep — Pivot contract", () => {
 
     const result = await step.execute(ctx);
 
-    // This step is the ONLY producer of publish jobs; if the tenant stops
-    // reaching the payload, every worker lookup silently falls back to the
-    // deploy-compat owner path. Assert it on every emitted job.
+    // This step is the ONLY producer of publish jobs, and the payload is the
+    // worker's one source of a tenant: a job without it is refused. Assert it
+    // on every emitted job.
     expect(result.outcome).toBe("succeeded");
     expect(enqueued.map((job) => job.accountId)).toStrictEqual([TEST_ACCOUNT_ID, TEST_ACCOUNT_ID]);
   });
@@ -210,9 +210,9 @@ describe("SchedulePublishingJobsStep — Pivot contract", () => {
 
     const result = await step.execute(ctx);
 
-    // Emitting an unscoped job would put a FRESH job on the deploy-compat
-    // fallback, making that fallback unbounded and permanent. The pivot is the
-    // last place with authoritative tenant knowledge, so it must refuse.
+    // An unscoped job would only be refused by the worker after the pivot. The
+    // pivot is the last place with authoritative tenant knowledge, so it must
+    // refuse.
     expect(result.outcome).toBe("failed");
     expect(result.error).toMatch(/accountId/i);
     expect(queueJob).not.toHaveBeenCalled();

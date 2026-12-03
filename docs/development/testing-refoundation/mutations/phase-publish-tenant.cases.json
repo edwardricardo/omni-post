@@ -1,0 +1,17 @@
+[
+  {
+    "id": "publish-tenant-01-owner-lookup-leaves",
+    "kind": "deletion",
+    "test": "packages/adapters/db-prisma/tests/subRepos.di.test.ts",
+    "blocks": [
+      "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — uses INJECTED client, not global",
+      "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a blank channelId without querying",
+      "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises",
+      "packages/adapters/db-prisma/tests/subRepos.di.test.ts::getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying"
+    ],
+    "subject": "packages/adapters/db-prisma/src/ChannelRepository.ts",
+    "search": "where: { id: { in: ids }, accountId },",
+    "replace": "where: { id: { in: ids } },",
+    "note": "The four deleted blocks held the channel owner lookup, which leaves the repository with the publish handler's tenant fallback: the payload's accountId is now a publish job's one source of a tenant. Their subject no longer exists, so the base blocks fail on the head's repository and no mutation of it can be caught or lost; the mutation, which drops the tenant predicate of the lookup that stays, is the one a kept block of the same suite is red on."
+  }
+]

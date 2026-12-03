@@ -11,7 +11,7 @@ import { CREDENTIALS_ERRORS, RegisteredError, ok, err, type Result } from "@shar
 import { causeOfStoreFailure } from "@core/domain/errors/RepositoryFailureError.js";
 import type { Channel } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
-import { setTenantGuc, SYSTEM_TENANT_SCOPE } from "@infra/prisma/extensions/tenantGuc.js";
+import { setTenantGuc } from "@infra/prisma/extensions/tenantGuc.js";
 import { mapProviderFromDB } from "./mappers.js";
 import { createLogger } from "@observability/logger";
 
@@ -74,13 +74,12 @@ export interface CreateChannelRepositoryOptions {
 /**
  * @function createChannelRepository
  * @description Builds the channel half of the Prisma `RepoPort`: the tenant-scoped batch
- *              lookup that decrypts each row's credentials, and the owner lookup that reads
- *              the `accountId` column only.
+ *              lookup that decrypts each row's credentials.
  * @param options - The decryptor the composition root supplies; without one, every channel
  *                  comes back with an empty credentials object.
  * @param prisma - The injected client; every query runs in a transaction that binds the
  *                 tenant GUC first.
- * @returns The repository's two channel methods.
+ * @returns The repository's channel lookup.
  */
 export function createChannelRepository(
   options: CreateChannelRepositoryOptions = {},
@@ -137,37 +136,6 @@ export function createChannelRepository(
         });
         logger.error({ err: cause, code: failure.code }, "getChannelsByIds error");
         return err(failure);
-      }
-    },
-
-    async getChannelOwnerAccountId(
-      channelId: string
-    ): Promise<Result<string | null, "DATABASE_ERROR">> {
-      if (!isUsableId(channelId)) {
-        // A malformed job can never resolve an owner, so this is terminal (no
-        // owner) rather than a transient DB fault the caller should retry.
-        logger.error("getChannelOwnerAccountId called without a channelId");
-        return ok(null);
-      }
-      try {
-        // Bound under the SYSTEM scope, not a tenant scope: this lookup exists
-        // to DISCOVER the tenant, so it has none to bind yet — and under a
-        // hardened NOBYPASSRLS role an unbound GUC makes the policy hide every
-        // row, which would fail every legacy job. Safe because it is a
-        // primary-key ownership lookup that selects the `accountId` column ONLY
-        // — never the encrypted credential envelope — so it cannot leak
-        // plaintext across tenants.
-        const row = await prisma.$transaction(async (tx) => {
-          await setTenantGuc(tx, SYSTEM_TENANT_SCOPE);
-          return tx.channel.findUnique({
-            where: { id: channelId },
-            select: { accountId: true },
-          });
-        });
-        return ok(row?.accountId ?? null);
-      } catch (error) {
-        logger.error({ err: error }, "getChannelOwnerAccountId error");
-        return err("DATABASE_ERROR");
       }
     },
   };
