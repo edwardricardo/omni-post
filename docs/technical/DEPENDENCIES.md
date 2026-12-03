@@ -209,7 +209,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | lucide-react             | 1.80.0  | Icon library                              |
 | radix-ui                 | 1.4.3   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
-| recharts                 | 3.8.1   | Data visualization (analytics dashboards) |
+| recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
 | fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
 
