@@ -277,13 +277,13 @@ Rotation procedure: [T0A §2.6](./T0A_SECRETS_ROTATION_RUNBOOK.md#26-email-resen
 
 | Env var                 | Required when             | Used by                        | Rotation cadence |
 | ----------------------- | ------------------------- | ------------------------------ | ---------------- |
-| `STRIPE_SECRET_KEY`     | `PAYMENT_PROVIDER=stripe` | Billing service                | NIST 1 year      |
-| `STRIPE_WEBHOOK_SECRET` | `PAYMENT_PROVIDER=stripe` | Webhook signature verification | NIST 1 year      |
-| `PADDLE_API_KEY`        | `PAYMENT_PROVIDER=paddle` | Billing service                | NIST 1 year      |
-| `PADDLE_WEBHOOK_SECRET` | `PAYMENT_PROVIDER=paddle` | Webhook signature verification | NIST 1 year      |
+| `STRIPE_SECRET_KEY`     | Accounts billed by Stripe | Billing service                | NIST 1 year      |
+| `STRIPE_WEBHOOK_SECRET` | Accounts billed by Stripe | Webhook signature verification | NIST 1 year      |
+| `PADDLE_API_KEY`        | Accounts billed by Paddle | Billing service                | NIST 1 year      |
+| `PADDLE_WEBHOOK_SECRET` | Accounts billed by Paddle | Webhook signature verification | NIST 1 year      |
 
 Rotation procedure: [T0A §2.5](./T0A_SECRETS_ROTATION_RUNBOOK.md#25-billing-stripe).
-`PADDLE_SANDBOX` is a boolean flag, not a secret.
+`PADDLE_SANDBOX` is a boolean flag, not a secret. An account is billed by the gateway stored on it (`Account.gatewayProvider`, Stripe by default), and each gateway's key and webhook secret are set together or not at all: with only one of the two the API refuses to boot (`createGatewayRegistry`, `apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`).
 
 ### 5.5 Provider OAuth client secrets
 

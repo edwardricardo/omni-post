@@ -193,7 +193,6 @@ the gateways (point 3) is an open point of ADR-0030.
   https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html
 - Code: `infra/prisma/schema.prisma` (`model Invoice`);
   `packages/core/billing/src/GatewayBillingService.ts:869`;
-  `apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts:54`;
-  `apps/api/src/infrastructure/billing/paymentAdapterFactory.ts:24`.
+  `apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts:54`.
 - Canon: `docs/observability/LOGGING_CANON.md` §Caching (CachePort) and §Background Tasks
   (scheduler); ADR-0018 (dependency policy, for any money or FX library added).

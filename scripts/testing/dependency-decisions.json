@@ -354,7 +354,7 @@
     "@paddle/paddle-node-sdk": {
       "status": "kept",
       "grounds": "single-adapter",
-      "utility": "Paddle client used 9x in PaddlePaymentAdapter; chosen by paymentAdapterFactory per gateway.",
+      "utility": "Paddle client used 9x in PaddlePaymentAdapter; GatewayAdapterRegistry builds it for the accounts whose stored gateway is Paddle.",
       "replacement": "None: the service's own SDK, held in one adapter file; replacing it means replacing the integration.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/api (dependencies)."
