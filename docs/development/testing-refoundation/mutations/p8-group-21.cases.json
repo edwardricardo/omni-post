@@ -1,0 +1,26 @@
+[
+  {
+    "id": "p8-21-01-the-ai-cache-clear-success-leaves-with-its-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should clear cache successfully"
+    ],
+    "subject": "apps/api/src/ai/routes.ts",
+    "search": "      this.sendSuccess(ctx, result, 200);",
+    "replace": "      this.sendSuccess(ctx, result, 201);",
+    "note": "`DELETE /ai/cache`, its handler `clearCache` and `AIService.clearCache` left by the Maintainer's decision D38 of 2026-12-03; `POST /cache/invalidate` stays. The deleted block pinned the route's success answer, a 200 that carries the service's result. The suite reaches the route file through `aiRoutes.test-helpers.ts`, a ledger row of its own, so the gate does not read the block as a behaviour change by import. On the new code the base body of the block fails: the head plugin registers no `DELETE /cache`, so the request answers 404. The head clean run of the suite is green on the blocks that stay. The verdict comes from the clean runs alone; the mutation, the success status of `POST /generate` in the same handler class, does not decide it."
+  },
+  {
+    "id": "p8-21-02-the-ai-cache-clear-failure-leaves-with-its-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle cache clear errors"
+    ],
+    "subject": "apps/api/src/ai/routes.ts",
+    "search": "      this.handleUnexpectedError(ctx, error);",
+    "replace": "      this.sendSuccess(ctx, { success: false }, 200);",
+    "note": "The second behaviour of the route D38 removed: a service that throws while clearing the cache answers 500. On the new code the base body of the block fails: the head plugin registers no `DELETE /cache`, and the head helper's `aiService` double carries no `clearCache` for the block to spy on. The head clean run of the suite is green on the blocks that stay. The verdict comes from the clean runs alone; the mutation, which turns the unexpected-error answer of `POST /generate` into a success, does not decide it."
+  }
+]

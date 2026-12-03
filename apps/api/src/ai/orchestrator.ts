@@ -221,6 +221,55 @@ export class AIOrchestrator {
   }
 
   /**
+   * The cached answer of a request: null when caching is off for it or the key holds nothing, so
+   * the caller goes on to the providers.
+   */
+  private async cachedResponse<T>(
+    cacheKey: string,
+    startTime: number,
+    config?: Partial<AITaskConfig>
+  ): Promise<AIResponse<T> | null> {
+    if (config?.cacheResults === false) return null;
+    const cachedResult = await this.cache.get<T>(cacheKey);
+    if (cachedResult === null) return null;
+    return {
+      ok: true,
+      value: cachedResult,
+      metadata: {
+        provider: "cache",
+        model: "cached",
+        tokensUsed: 0,
+        latency: Date.now() - startTime,
+        cached: true,
+      },
+    };
+  }
+
+  /**
+   * The answer of a request no provider completed: transient and retryable, with the time spent
+   * since `startTime`.
+   */
+  private allProvidersFailed<T>(message: string, startTime: number): AIResponse<T> {
+    return {
+      ok: false,
+      error: {
+        code: "ALL_PROVIDERS_FAILED",
+        message,
+        provider: "none",
+        retryable: true,
+        category: "transient",
+      },
+      metadata: {
+        provider: "none",
+        model: "none",
+        tokensUsed: 0,
+        latency: Date.now() - startTime,
+        cached: false,
+      },
+    };
+  }
+
+  /**
    * @method executeTask
    * @description Answers a task from the cache when it holds the result; otherwise tries the
    *   providers in the task's preferred order, skipping one whose breaker is open, that the
@@ -235,23 +284,8 @@ export class AIOrchestrator {
     const startTime = Date.now();
     const cacheKey = this.generateCacheKey(task);
 
-    // Check cache first
-    if (config?.cacheResults !== false) {
-      const cachedResult = await this.cache.get<T>(cacheKey);
-      if (cachedResult !== null) {
-        return {
-          ok: true,
-          value: cachedResult,
-          metadata: {
-            provider: "cache",
-            model: "cached",
-            tokensUsed: 0,
-            latency: Date.now() - startTime,
-            cached: true,
-          },
-        };
-      }
-    }
+    const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
+    if (cached !== null) return cached;
 
     const providerOrder = this.getOptimalProvider(task);
     const maxRetries = config?.retryAttempts || 3;
@@ -414,24 +448,7 @@ export class AIOrchestrator {
       }
     }
 
-    // All providers failed
-    return {
-      ok: false,
-      error: {
-        code: "ALL_PROVIDERS_FAILED",
-        message: "All AI providers failed to complete the task",
-        provider: "none",
-        retryable: true,
-        category: "transient",
-      },
-      metadata: {
-        provider: "none",
-        model: "none",
-        tokensUsed: 0,
-        latency: Date.now() - startTime,
-        cached: false,
-      },
-    };
+    return this.allProvidersFailed("All AI providers failed to complete the task", startTime);
   }
 
   /**
@@ -482,22 +499,8 @@ export class AIOrchestrator {
     });
     const cacheKey = `ai:structured:${createHash("sha256").update(normalized).digest("hex")}`;
 
-    if (config?.cacheResults !== false) {
-      const cachedResult = await this.cache.get<T>(cacheKey);
-      if (cachedResult !== null) {
-        return {
-          ok: true,
-          value: cachedResult,
-          metadata: {
-            provider: "cache",
-            model: "cached",
-            tokensUsed: 0,
-            latency: Date.now() - startTime,
-            cached: true,
-          },
-        };
-      }
-    }
+    const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
+    if (cached !== null) return cached;
 
     const providerOrder = this.getOptimalProvider({
       type: "generate",
@@ -569,23 +572,10 @@ export class AIOrchestrator {
       }
     }
 
-    return {
-      ok: false,
-      error: {
-        code: "ALL_PROVIDERS_FAILED",
-        message: "All AI providers failed to complete the structured task",
-        provider: "none",
-        retryable: true,
-        category: "transient",
-      },
-      metadata: {
-        provider: "none",
-        model: "none",
-        tokensUsed: 0,
-        latency: Date.now() - startTime,
-        cached: false,
-      },
-    };
+    return this.allProvidersFailed(
+      "All AI providers failed to complete the structured task",
+      startTime
+    );
   }
 
   /**
@@ -653,24 +643,10 @@ export class AIOrchestrator {
       }
     }
 
-    return {
-      ok: false,
-      error: {
-        code: "ALL_PROVIDERS_FAILED",
-        message:
-          "All embeddings providers failed (no provider supports embeddings or all unavailable)",
-        provider: "none",
-        retryable: true,
-        category: "transient",
-      },
-      metadata: {
-        provider: "none",
-        model: "none",
-        tokensUsed: 0,
-        latency: Date.now() - startTime,
-        cached: false,
-      },
-    };
+    return this.allProvidersFailed(
+      "All embeddings providers failed (no provider supports embeddings or all unavailable)",
+      startTime
+    );
   }
 
   /**

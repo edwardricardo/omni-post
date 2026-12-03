@@ -42,6 +42,13 @@ const RemoveBodySchema = z.object({
   changerMemberId: z.string().uuid(),
 });
 
+/** The HTTP status of each code a member change can fail with; any other code answers 500. */
+const MEMBER_CHANGE_FAILURE_STATUS: Readonly<Record<string, number>> = {
+  NOT_FOUND: 404,
+  FORBIDDEN: 403,
+  VALIDATION_FAILED: 400,
+};
+
 /**
  * @class TeamRouteHandler
  * @description Route handler for team management endpoints.
@@ -122,6 +129,48 @@ class TeamRouteHandler extends BaseRouteHandler {
   }
 
   /**
+   * @method remove
+   * @description DELETE /team/:id — Deactivates a team member
+   * @param request - The request, whose params name the member and whose body names the member
+   *   who removes it
+   * @param reply - The reply the outcome is sent on
+   */
+  async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    const ctx: RouteContext = { request, reply };
+
+    const paramsValidation = await this.validateRequest<{
+      params: z.infer<typeof MemberIdParamsSchema>;
+    }>(ctx, { params: MemberIdParamsSchema });
+
+    if (!paramsValidation.ok) {
+      return this.sendError(ctx, 400, "Invalid member ID");
+    }
+
+    const bodyValidation = await this.validateRequest<{
+      body: z.infer<typeof RemoveBodySchema>;
+    }>(ctx, { body: RemoveBodySchema });
+
+    if (!bodyValidation.ok) {
+      return this.sendError(ctx, 400, "Invalid request body");
+    }
+
+    const { id } = paramsValidation.value.params;
+    const { changerMemberId } = bodyValidation.value.body;
+
+    const result = await this.removeUseCase.execute({
+      memberId: id,
+      changerMemberId,
+    });
+
+    if (!result.ok) {
+      const statusCode = MEMBER_CHANGE_FAILURE_STATUS[result.error.code] ?? 500;
+      return this.sendError(ctx, statusCode, result.error.message);
+    }
+
+    this.sendSuccess(ctx, { removed: true });
+  }
+
+  /**
    * @method updateRole
    * @description PATCH /team/:id/role — Updates a team member's role
    * @param request - The request, whose params name the member and whose body carries the new
@@ -157,63 +206,11 @@ class TeamRouteHandler extends BaseRouteHandler {
     });
 
     if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
+      const statusCode = MEMBER_CHANGE_FAILURE_STATUS[result.error.code] ?? 500;
       return this.sendError(ctx, statusCode, result.error.message);
     }
 
     this.sendSuccess(ctx, { updated: true });
-  }
-
-  /**
-   * @method remove
-   * @description DELETE /team/:id — Deactivates a team member
-   * @param request - The request, whose params name the member and whose body names the member
-   *   who removes it
-   * @param reply - The reply the outcome is sent on
-   */
-  async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsValidation = await this.validateRequest<{
-      params: z.infer<typeof MemberIdParamsSchema>;
-    }>(ctx, { params: MemberIdParamsSchema });
-
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid member ID");
-    }
-
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof RemoveBodySchema>;
-    }>(ctx, { body: RemoveBodySchema });
-
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const { id } = paramsValidation.value.params;
-    const { changerMemberId } = bodyValidation.value.body;
-
-    const result = await this.removeUseCase.execute({
-      memberId: id,
-      changerMemberId,
-    });
-
-    if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
-    }
-
-    this.sendSuccess(ctx, { removed: true });
   }
 }
 

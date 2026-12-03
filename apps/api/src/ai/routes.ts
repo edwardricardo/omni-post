@@ -95,6 +95,16 @@ const SmartAnalysisBodySchema = z.object({
   accountId: z.string().uuid().optional(),
 });
 
+/** The HTTP status of each `UseCaseError` code; any other code answers 500. */
+const USE_CASE_ERROR_STATUS: Readonly<Record<string, number>> = {
+  VALIDATION_FAILED: 400,
+  NOT_FOUND: 404,
+  FORBIDDEN: 403,
+  CONFLICT: 409,
+  NOT_IMPLEMENTED: 501,
+  INTERNAL_ERROR: 500,
+};
+
 // ============================================================================
 // Route Handler Implementation
 // ============================================================================
@@ -112,15 +122,7 @@ class AiRouteHandler extends BaseRouteHandler {
 
   /** Map a UseCaseError code to an HTTP status. */
   private mapErrorCode(code: string): number {
-    const mapping: Record<string, number> = {
-      VALIDATION_FAILED: 400,
-      NOT_FOUND: 404,
-      FORBIDDEN: 403,
-      CONFLICT: 409,
-      NOT_IMPLEMENTED: 501,
-      INTERNAL_ERROR: 500,
-    };
-    return mapping[code] ?? 500;
+    return USE_CASE_ERROR_STATUS[code] ?? 500;
   }
 
   /**
