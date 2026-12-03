@@ -1,64 +1,20 @@
 /**
- * @file paymentAdapterFactory.test.ts
- * @description Unit tests for payment adapter factory and event mapping.
+ * @file paymentAdapterEventMapping.test.ts
+ * @description Unit tests for the event mapping of the Stripe and Paddle payment adapters: each
+ *   maps its gateway's webhook event types to the billing domain events.
  * @layer infrastructure
  */
 
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { beforeEach, describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { createPaymentAdapter } from "../../../src/infrastructure/billing/paymentAdapterFactory.js";
 import { StripePaymentAdapter } from "../../../src/infrastructure/billing/StripePaymentAdapter.js";
 import { PaddlePaymentAdapter } from "../../../src/infrastructure/billing/PaddlePaymentAdapter.js";
 
-describe("createPaymentAdapter", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("returns StripePaymentAdapter when provider=stripe", () => {
-    const adapter = createPaymentAdapter({
-      provider: "stripe",
-      stripeSecretKey: "sk_test_placeholder_key_for_testing",
-      stripeWebhookSecret: "whsec_test",
-    });
-    assert.strictEqual(adapter.provider, "stripe");
-    expect(adapter).toBeInstanceOf(StripePaymentAdapter);
-  });
-
-  it("returns PaddlePaymentAdapter when provider=paddle", () => {
-    const adapter = createPaymentAdapter({
-      provider: "paddle",
-      paddleApiKey: "test_paddle_key",
-      paddleWebhookSecret: "test_secret",
-    });
-    assert.strictEqual(adapter.provider, "paddle");
-    expect(adapter).toBeInstanceOf(PaddlePaymentAdapter);
-  });
-
-  it("throws when provider=none — explicit selection required", () => {
-    expect(() => createPaymentAdapter({ provider: "none" })).toThrow(
-      /Set PAYMENT_PROVIDER to "stripe" or "paddle"/
-    );
-  });
-
-  it("throws when stripe is partially configured", () => {
-    expect(() =>
-      createPaymentAdapter({ provider: "stripe", stripeSecretKey: "sk_test_only" })
-    ).toThrow(/STRIPE_SECRET_KEY and STRIPE_WEBHOOK_SECRET/);
-  });
-
-  it("throws when paddle is partially configured", () => {
-    expect(() => createPaymentAdapter({ provider: "paddle", paddleApiKey: "key_only" })).toThrow(
-      /PADDLE_API_KEY and PADDLE_WEBHOOK_SECRET/
-    );
-  });
-});
-
 describe("StripePaymentAdapter.mapEventType", () => {
-  it("maps Stripe events to domain events", () => {
-    process.env.STRIPE_SECRET_KEY = "sk_test_xxx";
-    process.env.STRIPE_WEBHOOK_SECRET = "whsec_xxx";
-    const adapter = new StripePaymentAdapter({
+  let adapter: StripePaymentAdapter;
+
+  beforeEach(() => {
+    adapter = new StripePaymentAdapter({
       secretKey: "sk_test_xxx",
       webhookSecret: "whsec_xxx",
       prices: {
@@ -67,7 +23,9 @@ describe("StripePaymentAdapter.mapEventType", () => {
         ENTERPRISE: { monthly: "price_5", yearly: "price_6" },
       },
     });
+  });
 
+  it("maps Stripe events to domain events", () => {
     assert.strictEqual(
       adapter.mapEventType("customer.subscription.created"),
       "subscription.activated"
@@ -87,8 +45,10 @@ describe("StripePaymentAdapter.mapEventType", () => {
 });
 
 describe("PaddlePaymentAdapter.mapEventType", () => {
-  it("maps Paddle events to domain events", () => {
-    const adapter = new PaddlePaymentAdapter({
+  let adapter: PaddlePaymentAdapter;
+
+  beforeEach(() => {
+    adapter = new PaddlePaymentAdapter({
       apiKey: "test_key",
       webhookSecret: "test_secret",
       sandbox: true,
@@ -98,7 +58,9 @@ describe("PaddlePaymentAdapter.mapEventType", () => {
         ENTERPRISE: { monthly: "pri_5", yearly: "pri_6" },
       },
     });
+  });
 
+  it("maps Paddle events to domain events", () => {
     assert.strictEqual(adapter.mapEventType("subscription.activated"), "subscription.activated");
     assert.strictEqual(adapter.mapEventType("transaction.completed"), "payment.succeeded");
     assert.strictEqual(adapter.mapEventType("transaction.payment_failed"), "payment.failed");

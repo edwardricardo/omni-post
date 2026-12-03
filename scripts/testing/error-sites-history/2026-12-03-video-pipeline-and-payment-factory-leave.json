@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/infrastructure": 3,
+    "api/video": 16
+  }
+}

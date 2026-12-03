@@ -211,10 +211,6 @@ describe("env schema (apps/api/src/config/env.ts)", () => {
         /STORAGE_PROVIDER/
       );
     });
-
-    it("rejects invalid PAYMENT_PROVIDER value", async () => {
-      await expect(loadEnvWith({ PAYMENT_PROVIDER: "venmo" })).rejects.toThrow(/PAYMENT_PROVIDER/);
-    });
   });
 
   // The Spaces adapter prepends `https://`; a scheme in the value would only surface as a broken

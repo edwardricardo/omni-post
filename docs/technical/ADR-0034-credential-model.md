@@ -106,7 +106,7 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
      `identifier`/`appPassword` leave those groups, because those are T-class values (`credentialKeys.ts:60-70`).
    - **What leaves the environment, by class** (the names are the classes' current members, listed so the removal is
      checkable): the payment gateway credentials and switch (`PAYMENT_PROVIDER`, the Stripe and Paddle secret, API and
-     webhook keys); the storage credentials and switch (`STORAGE_PROVIDER`, the `S3_*` and `DO_SPACES_*` keys and
+     webhook keys; read on 2026-12-03, the switch `PAYMENT_PROVIDER` has already left the API's schema with the factory that alone read it, #1065, and an account's gateway is stored on the account); the storage credentials and switch (`STORAGE_PROVIDER`, the `S3_*` and `DO_SPACES_*` keys and
      endpoints); the email provider key and sender; the AI pool keys and default models; the analytics measurement
      secret and id; the eight `*_CLIENT_ID`/`*_CLIENT_SECRET` pairs and their `*_REDIRECT_URI` once the redirect is
      derived from the platform base URL already stored in the `PLATFORM` group. **What stays**: the P-boot class of
@@ -324,7 +324,7 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
     - **The cipher gate** (reserved as #45 by DEF-29 T-3): `createCipheriv(`/`createDecipheriv(` appear only in the
       kernel's cipher module, hard-zero elsewhere, with a floor on the module's own calls so a rename fails closed;
       named exceptions only for files already scheduled for deletion (`credentialManager.ts`, DC-4; the dead
-      `video/uploadPipeline.ts` cipher), each with its remove-when.
+      `video/uploadPipeline.ts` cipher), each with its remove-when. Read on 2026-12-03, neither file is in the tree: `credentialManager.ts` left on 2026-10-06 (`baf63e654`) and `video/uploadPipeline.ts` with #1065, so neither needs an exception.
     - **The inventory gate**: every `schema.prisma` column whose name matches the secret pattern
       (`secret|token|password|credential|apiKey|hash|digest|cipher|mfa|webhookUrl|targetUrl|privateKey|appPassword|encryptedValue`)
       must appear in the `SECRET_COLUMNS` registry (the `ENCRYPTED_COLUMNS` constant of decision 3, widened) with a class —

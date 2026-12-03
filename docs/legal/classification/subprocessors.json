@@ -181,7 +181,7 @@
       "status": "service",
       "vendor": "Paddle",
       "purpose": "Subscription billing",
-      "envToggle": "`PAYMENT_PROVIDER=paddle`, or `PADDLE_API_KEY` with `PADDLE_WEBHOOK_SECRET` for gateway switching",
+      "envToggle": "`PADDLE_API_KEY` with `PADDLE_WEBHOOK_SECRET`, for the accounts whose stored gateway is Paddle",
       "dataSent": "the billing customer's email, and subscription and plan changes",
       "productionPath": "yes",
       "note": "`PaddlePaymentAdapter` creates customers and manages subscriptions."
@@ -716,7 +716,7 @@
       "status": "service",
       "vendor": "Stripe",
       "purpose": "Subscription billing",
-      "envToggle": "`PAYMENT_PROVIDER=stripe`, or `STRIPE_SECRET_KEY` with `STRIPE_WEBHOOK_SECRET` for gateway switching",
+      "envToggle": "`STRIPE_SECRET_KEY` with `STRIPE_WEBHOOK_SECRET`, for the accounts whose stored gateway is Stripe, the default",
       "dataSent": "the billing customer's email and name, and subscription and plan changes",
       "productionPath": "yes",
       "note": "`StripePaymentAdapter` creates customers and manages subscriptions."

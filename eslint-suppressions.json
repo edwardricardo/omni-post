@@ -774,11 +774,6 @@
       "count": 4
     }
   },
-  "apps/api/src/infrastructure/billing/paymentAdapterFactory.ts": {
-    "errors/no-runtime-error": {
-      "count": 3
-    }
-  },
   "apps/api/src/infrastructure/container/Container.ts": {
     "errors/no-runtime-error": {
       "count": 2
@@ -1417,31 +1412,6 @@
   "apps/api/src/utm/utmRoutes.ts": {
     "errors/no-inline-error": {
       "count": 7
-    }
-  },
-  "apps/api/src/video/thumbnailAnalysis.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/video/thumbnailGeneration.ts": {
-    "errors/no-runtime-error": {
-      "count": 3
-    }
-  },
-  "apps/api/src/video/thumbnailTemplates.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/video/uploadPipeline.ts": {
-    "errors/no-runtime-error": {
-      "count": 3
-    }
-  },
-  "apps/api/src/video/videoProcessor.ts": {
-    "errors/no-runtime-error": {
-      "count": 8
     }
   },
   "apps/api/src/webhooks/processors/AbstractWebhookProcessor.ts": {

@@ -231,13 +231,11 @@ The three model defaults are the orchestrator's fallbacks (`apps/api/src/ai/orch
 
 ## Payment Processing
 
-| Variable           | Required | Default | Description                                   |
-| ------------------ | -------- | ------- | --------------------------------------------- |
-| `PAYMENT_PROVIDER` | No       | `none`  | Payment backend: `stripe`, `paddle` or `none` |
+The API configures each gateway whose key and webhook secret are both set, and refuses to boot when only one of the two is (`createGatewayRegistry` in `apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`). No variable selects the gateway: the gateway that bills an account is stored on the account (`Account.gatewayProvider`, Stripe by default) and changes with a checkout on the other gateway or with the customer's gateway switch.
 
 ### Stripe
 
-Used when `PAYMENT_PROVIDER=stripe`.
+Configured when `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET` are both set.
 
 | Variable                | Required     | Description                   |
 | ----------------------- | ------------ | ----------------------------- |
@@ -246,7 +244,7 @@ Used when `PAYMENT_PROVIDER=stripe`.
 
 ### Paddle
 
-Used when `PAYMENT_PROVIDER=paddle`.
+Configured when `PADDLE_API_KEY` and `PADDLE_WEBHOOK_SECRET` are both set.
 
 | Variable                | Required     | Description                   |
 | ----------------------- | ------------ | ----------------------------- |
@@ -303,14 +301,7 @@ The administration portal ([`apps/admin/lib/env.ts`](../../apps/admin/lib/env.ts
 
 ## Video Processing
 
-| Variable             | Required | Default                  | Description                       |
-| -------------------- | -------- | ------------------------ | --------------------------------- |
-| `FFMPEG_PATH`        | No       | `ffmpeg`                 | Path to ffmpeg binary             |
-| `FFPROBE_PATH`       | No       | `ffprobe`                | Path to ffprobe binary            |
-| `VIDEO_TEMP_DIR`     | No       | `/tmp/claude/video`      | Temp dir for video processing     |
-| `THUMBNAIL_TEMP_DIR` | No       | `/tmp/claude/thumbnails` | Temp dir for thumbnail generation |
-
-Ensure ffmpeg is installed on the host or in the Docker image for video features.
+No variable configures video processing. The Instagram provider runs `ffprobe` and `ffmpeg` by name, from the `PATH`, when it publishes a Reel (`packages/providers/instagram/src/mediaProcessor.ts`), and no image installs them (plan row DEF-180, `docs/product/plan/areas.md`).
 
 ---
 
@@ -424,7 +415,6 @@ S3_ACCESS_KEY_ID=AKIAXXXXXXXXXXXXXXXX
 S3_SECRET_ACCESS_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 RESEND_API_KEY=re_xxxxxxxxxxxx
 RESEND_FROM_ADDRESS=notifications@yourdomain.com
-PAYMENT_PROVIDER=stripe
 STRIPE_SECRET_KEY=sk_live_<YOUR_STRIPE_LIVE_KEY>
 STRIPE_WEBHOOK_SECRET=whsec_<YOUR_WEBHOOK_SECRET>
 LOG_LEVEL=info

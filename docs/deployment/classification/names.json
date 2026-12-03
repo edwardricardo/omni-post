@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 23,
+  "pendingBaseline": 21,
   "entries": {
     "AI_PROVIDER_REQUESTS_PER_MIN": { "status": "pending" },
     "DELETION_NAME_DIGEST_ACTIVE_VERSION": { "status": "pending" },
@@ -51,8 +51,6 @@
     "REDIS_PASSWORD": { "status": "pending" },
     "REDIS_PORT": { "status": "pending" },
     "SAGA_WAIT_POLL_MS": { "status": "pending" },
-    "SCHEMA_ONLY": { "status": "pending" },
-    "THUMBNAIL_TEMP_DIR": { "status": "pending" },
-    "VIDEO_TEMP_DIR": { "status": "pending" }
+    "SCHEMA_ONLY": { "status": "pending" }
   }
 }

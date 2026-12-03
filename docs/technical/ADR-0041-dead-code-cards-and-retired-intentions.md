@@ -369,6 +369,19 @@
    and the response cache over `CachePort` are cited, with that cache's gaps. On no card,
    `utils/schemaUtils.ts` left with #1064; the live Zod type provider does what it stood in for
    (SCHEMA-UTILS-NO-CALLER).
+   Of card C8, `apps/api/src/video/` left whole with #1065, with its twelve suites and three test
+   helpers and the variables only it read, `FFMPEG_PATH`, `FFPROBE_PATH`, `THUMBNAIL_TEMP_DIR` and
+   `VIDEO_TEMP_DIR`: the upload pipeline, its intention in STOR-9; the video processor, its
+   intention in F3-WRK-4, on which F3-API-10 draws; the thumbnail generator, its intention in
+   F3-API-12. No live code lets a Member upload a video in chunks, transcode it or get its covers,
+   so C-14 has no code behind it; the one `ffmpeg` run that production reaches is the Instagram
+   provider's, on a Reel it publishes (DEF-180). The tables `VideoProcessingJob` and
+   `VideoSegment` wait for part (e) of DC-8. Of card C11,
+   `infrastructure/billing/paymentAdapterFactory.ts` left with #1065, and with it
+   `PAYMENT_PROVIDER`, the variable only it read: the live gateway registry
+   (`infrastructure/billing/GatewayAdapterRegistry.ts`) builds the same two adapters for the
+   gateway each account stores, and BILL-5 keeps the direction: billing is to read the
+   configuration saved in Admin, and the gateway variables are to leave.
 
 ## Legal impact
 

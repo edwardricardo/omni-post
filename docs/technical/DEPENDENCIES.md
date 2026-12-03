@@ -142,7 +142,7 @@ Transactional email bodies are Handlebars templates rendered by `EmailTemplateEn
 | stripe                  | 21.0.1  | Stripe payment adapter              |
 | @paddle/paddle-node-sdk | 3.6.1   | Paddle adapter (Merchant of Record) |
 
-Both behind `IPaymentAdapter` port. Switching providers = one environment variable (`PAYMENT_PROVIDER=stripe` or `paddle`).
+Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). The gateway registry (`apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`) builds each gateway whose key and webhook secret are both set, and an account is billed by the gateway stored on it (`Account.gatewayProvider`, Stripe by default), which a checkout on the other gateway or the customer's gateway switch changes.
 
 ### Storage
 

@@ -192,7 +192,6 @@ Measured on `main` at `bad953f2`:
 - Specification: [billing-gateways.md](../features/billing-gateways.md).
 - Plan: SMELL-185 (F14), row [BILL-5](../product/PLAN.md).
 - Code: `apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`;
-  `apps/api/src/infrastructure/billing/paymentAdapterFactory.ts`;
   `apps/admin/components/settings/GatewaysTab.tsx`; `apps/admin/components/settings/constants.ts`;
   `packages/core/settings/src/SettingsService.ts` (`executeConnectionTest`);
   `packages/core/security/src/PlatformCredentialService.ts`;

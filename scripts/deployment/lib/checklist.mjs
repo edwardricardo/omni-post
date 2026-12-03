@@ -4,7 +4,7 @@
  * @description Reads `docs/deployment/DEPLOYMENT_CHECKLIST.md` for `pnpm check:deployment`: its
  *   table rows, each with the heading it sits under and the words of its code spans, and its
  *   `path:line` and `path:a-b` citations. A row names a variable when one of its code spans holds
- *   the name as a whole word, so `PAYMENT_PROVIDER=stripe` names `PAYMENT_PROVIDER` and a longer
+ *   the name as a whole word, so `STORAGE_PROVIDER=s3` names `STORAGE_PROVIDER` and a longer
  *   name that contains it does not. A citation is a code span that is a path, then a colon and a
  *   line or a range; a span that is only `:a` or `:a-b` cites the path of the citation before it
  *   on the same line. Lines inside a fenced code block are neither rows nor citations.

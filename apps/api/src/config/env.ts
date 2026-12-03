@@ -238,8 +238,8 @@ const serverSchema = {
     )
     .optional(),
 
-  // ── Payment (CONDITIONAL on PAYMENT_PROVIDER) ───────────────────────
-  PAYMENT_PROVIDER: z.enum(["stripe", "paddle", "none"]).default("none"),
+  // ── Payment gateways (CONDITIONAL — key and webhook secret together) ─
+  // The gateway registry refuses one without the other; an account's gateway is stored on it.
   STRIPE_SECRET_KEY: z.string().optional(),
   STRIPE_WEBHOOK_SECRET: z.string().optional(),
   PADDLE_API_KEY: z.string().optional(),
@@ -318,12 +318,6 @@ const serverSchema = {
   SALESFORCE_CLIENT_ID: z.string().optional(),
   SALESFORCE_REDIRECT_URI: urlString.optional(),
   SALESFORCE_SANDBOX: boolFromString.optional(),
-
-  // ── System tools (with sensible defaults) ───────────────────────────
-  FFMPEG_PATH: z.string().default("ffmpeg"),
-  FFPROBE_PATH: z.string().default("ffprobe"),
-  THUMBNAIL_TEMP_DIR: z.string().default("/tmp/claude/thumbnails"),
-  VIDEO_TEMP_DIR: z.string().default("/tmp/claude/video"),
 
   // ── Feature flags ───────────────────────────────────────────────────
   ENABLE_RATE_LIMITING: boolFromString.default(true),
