@@ -3401,7 +3401,6 @@
             "apps/api/tests/unit/ai/openai.init.test.ts",
             "apps/api/tests/unit/ai/providers/AICircuitBreaker.test.ts",
             "apps/api/tests/unit/ai/providers/AIProviderError.test.ts",
-            "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts",
             "apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts",
             "apps/api/tests/unit/ai/types.test.ts",
             "apps/api/tests/unit/aiOrchestrator.cache.test.ts",
@@ -3414,6 +3413,7 @@
             "apps/api/tests/unit/aiTypes.optimize.test.ts",
             "apps/api/tests/unit/aiTypes.schemas.test.ts",
             "apps/api/tests/unit/application/MLUseCases.test.ts",
+            "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts",
             "apps/api/tests/unit/settings/SettingsService.test.ts",
             "apps/api/tests/unit/settings/settingsSchemas.test.ts",
             "packages/core/ai/tests/unit/AiRequestService.test.ts"

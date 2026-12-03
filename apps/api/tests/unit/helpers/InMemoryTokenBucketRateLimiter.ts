@@ -1,17 +1,12 @@
 /**
  * @file InMemoryTokenBucketRateLimiter.ts
- * @description In-process token-bucket adapter for `RateLimiterPort`. Each key
- *              owns a bucket that refills continuously at
- *              `capacity / refillWindowMs` permits per millisecond, capped at
- *              `capacity`. `tryConsume` lazily refills based on elapsed
- *              wall-clock before deciding — so no background reset task is
- *              needed.
- *
- *              Scope is per-process (one bucket Map per instance). Used in
- *              tests and as a single-process fallback. For cross-pod provider
- *              quota enforcement the composition root injects
- *              `RedisTokenBucketRateLimiter` instead — callers depend only on
- *              `RateLimiterPort`.
+ * @description In-process token-bucket implementation of `RateLimiterPort` for the unit
+ *              suites. Each key owns a bucket that refills continuously at
+ *              `capacity / refillWindowMs` permits per millisecond, capped at `capacity`;
+ *              `tryConsume` refills lazily from the elapsed clock time before deciding, so no
+ *              background task is needed. Buckets live in one instance's memory. The
+ *              composition root binds `RedisTokenBucketRateLimiter` to both limiter tokens,
+ *              and this double stands in for it where a suite needs a real bucket.
  * @layer infrastructure
  */
 
@@ -47,6 +42,16 @@ export class InMemoryTokenBucketRateLimiter implements RateLimiterPort {
     this.now = options.now ?? Date.now;
   }
 
+  /**
+   * @method tryConsume
+   * @description Refills the key's bucket for the time elapsed since its last refill, then takes
+   *   `cost` permits when the bucket holds them. A new key starts with a full bucket.
+   * @param key - The bucket's key
+   * @param opts - The cost of the call (1 by default) and per-call overrides of the capacity and
+   *   the refill window
+   * @returns The decision: whether the permits were taken, the whole permits left, when the
+   *   bucket is full again, and on a denial the wait in ms until the cost is covered
+   */
   async tryConsume(key: string, opts: RateLimitOptions = {}): Promise<RateLimitDecision> {
     const cost = opts.cost ?? 1;
     const capacity = opts.capacity ?? this.defaultCapacity;

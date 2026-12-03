@@ -18,7 +18,7 @@ import {
   STANDARD_ROUTE_RULES,
   EXPENSIVE_ENDPOINT_RULES,
 } from "../../../src/security/httpRateLimitPreHandler.js";
-import { InMemoryTokenBucketRateLimiter } from "../../../src/ai/providers/InMemoryTokenBucketRateLimiter.js";
+import { InMemoryTokenBucketRateLimiter } from "../helpers/InMemoryTokenBucketRateLimiter.js";
 
 interface FakeReqOptions {
   readonly xff?: string;

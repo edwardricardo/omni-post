@@ -1,0 +1,6 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/monitoring": 2
+  }
+}

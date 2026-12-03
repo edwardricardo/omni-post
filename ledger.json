@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1293,
+      "total": 1291,
       "byShape": {
-        "test": 1038,
+        "test": 1035,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 128,
+        "helper": 129,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
-        "REWRITE": 49,
-        "KEEP": 1125,
-        "ADJUDICATE": 100,
+        "REWRITE": 50,
+        "KEEP": 1123,
+        "ADJUDICATE": 99,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1281,
+      "machine": 1279,
       "confirmed": 12,
-      "total": 1293
+      "total": 1291
     },
     "blocks": {
-      "total": 16083,
+      "total": 16029,
       "decorative": 295,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15777
+        "BEHAVIOURAL": 15723
       }
     },
     "deleted": {
@@ -99,10 +99,7 @@
       "floors": {}
     },
     "2.8.1a": {
-      "files": [
-        "apps/api/tests/unit/logger.test.ts",
-        "apps/api/tests/unit/rateLimitingDashboard.test.ts"
-      ],
+      "files": ["apps/api/tests/unit/logger.test.ts"],
       "deleted": {
         "files": 0,
         "blocks": 30
@@ -112,7 +109,6 @@
     "2.8.1b": {
       "files": [
         "apps/api/tests/unit/auditMiddleware.test.ts",
-        "apps/api/tests/unit/healthMetrics.test.ts",
         "apps/api/tests/unit/webhookHandler.stats.test.ts"
       ],
       "deleted": {
@@ -180,7 +176,6 @@
         "apps/api/tests/unit/auditService.stats.test.ts",
         "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts",
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
-        "apps/api/tests/unit/correlationMiddleware.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
         "apps/api/tests/unit/metricsMiddleware.test.ts",
         "apps/api/tests/unit/optimizedPostsRoutes.test.ts",
@@ -21645,76 +21640,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::allows up to capacity then denies",
-          "line": 13,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "83999e4035043f0321ab21e29b4d28391b62d616fa26d6a393cbe0f406f914fe"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::isolates buckets per key",
-          "line": 25,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c062bcb81b6abac90c9b44f5a956719eea4edf4e9b20c9b04ca62f6e1a3efbe4"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::refills over time using the injected clock",
-          "line": 34,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "252e6aeebbdafa6b203b4e8c3c663da3f7b5b723e1e20f108a78dc2c01cca236"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::computes retryAfterMs as time to refill the deficit",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e56adebcf974a5c18cad94f6b8bbd310e7bf068a55c930bdb304073423292214"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::supports a cost greater than one",
-          "line": 66,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1e1fa176e8b2d8383358eefe1864fc5a26d02e2f1cfbe31143ff0d752fe96ff9"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::reports remaining and a future resetAtMs",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bed8867b3852d44886b52e42a8e888e8d5d95b53d4004158e910f4287d9d3eec"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts::honors a per-call capacity override",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dac50ea294eab0f7146bf49fb2ade9367f3bf468a2bb88907248fe511436ca4a"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "InMemoryTokenBucketRateLimiter",
-        "module": "apps/api/src/ai/providers/InMemoryTokenBucketRateLimiter.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -23865,105 +23790,105 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the dashboard with its pinned payload shape",
-          "line": 565,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f19ab6a12f22610c4f2f7df351cd2c182b7dff2fe50b12bc720245dd7a1c4e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with posts included",
-          "line": 600,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06c4851479e4e0f765da5e2e0be026d957257df0401b8f3263687bd314e8870d"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::keeps credential columns out of the export's channel entries",
-          "line": 660,
+          "line": 659,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84a8ce747db428e3442f9d7e35508485ca4cd1c1bcd2ac94483712f09551afde"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the posts section when the export is asked for includePosts=false",
-          "line": 678,
+          "line": 677,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f0ad8e8506bb22f46b31e267e2ca353389b16b86a83cd587bc4731bbf331d01"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with the post section off",
-          "line": 693,
+          "line": 692,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e498d9ea773bf148fdaae04e7c22ad1f2f8ffe64617295b47bcbe22e06a14359"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the threads section when the export is asked for includeThreads=false",
-          "line": 716,
+          "line": 715,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f99927dd60cc7d69123aeffedbbcf11f1d4eb7ffa42a78010b239fd4fea5d1c8"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the analytics section when the export is asked for includeAnalytics=false",
-          "line": 740,
+          "line": 739,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5687acb381949da7bb961dbef4ed6a95f5779ac1b58a720f12d77dc741c3b866"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the three include flags are true",
-          "line": 764,
+          "line": 763,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e00ce61ce02f69da3643891e251150ca0cb4c1ccb073eb768fe025d5c33281b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the include flags are absent",
-          "line": 778,
+          "line": 777,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1bfeb9d161dbf0d0c1baa0e80c7576cfe14b745296e187759093442409df0f3"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::answers 400 when %s carries the value %j",
-          "line": 790,
+          "line": 789,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f7e340df6e3e78dff7a6d75e7ebc368b1dc68d0b19fd977a292a5bdd3389d3e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with posts included",
-          "line": 804,
+          "line": 803,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef70a10a8e3e3b55ea220322442f132cd5c8bf79f4918a306dbcd50d161b878c"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with the post section off, keeping its blank columns",
-          "line": 817,
+          "line": 816,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec85f0b2ecaeccde1d99acccf85eac49b3d2cee8362a5bae6b275d973bb70631"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the project analytics summary with its pinned payload shape",
-          "line": 833,
+          "line": 832,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31676ebbc3464e98fc13e1c1c8dd9c9fb11951c050862b9bed2396e6f724f3d4"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a project that does not exist",
-          "line": 860,
+          "line": 859,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4a382c3dda784f3ddf1e1b7db5eaee3217af91d36faa4b26d01480a5acb4e6a"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a soft-deleted project",
-          "line": 870,
+          "line": 869,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eec88b0cba9098f72aa90d450b737fbe71f93d4acf781e1efc8257a56f362cd2"
@@ -23991,56 +23916,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes byChannel false to the use case when the flag is false",
-          "line": 110,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86b2b19a12869a71dc71b1544e98a4568a991edfc0b03a78ed03b1d3b0a9a89b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes byChannel true to the use case when the flag is true",
-          "line": 119,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3c8b41beb777abfd77de77d2d4dc2a824f84f58d944a2b37fa6a41c375c9b99"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::leaves byChannel out of the use case input when the flag is absent",
-          "line": 128,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "757dc0a42344ca40a0c3eba547b1ff9f11734e860f9ca95b564aac15b536b302"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::answers 400 without running the use case when byChannel is %j",
-          "line": 136,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f06b402d2fb56cac0e7d8aee1cb4b0e035c572e076481d096f31f6d4fdc25a9e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes includeCompetitive false to the use case when the flag is false",
-          "line": 148,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0761ac69d1e558234aa4ac6a5cd0fa115c8860bdc5c14e26a35bf73c9b7f7750"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes includeCompetitive true to the use case when the flag is true",
-          "line": 160,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94e519a86d48db163f52fce94d00a949079a402bc9ce641b3c737232486b53eb"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::leaves includeCompetitive out of the use case input when the flag is absent",
-          "line": 172,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5502d364b6a64200a7460bc8b64bf3e17152307363501b706238effe1e54ca7b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::answers 400 without running the use case when includeCompetitive is %j",
-          "line": 180,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f95b650b4c4125a8250dc9423692cf938f0959694b5fb63d31f4afbe5c7fabc2"
@@ -39849,90 +39774,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/correlationMiddleware.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 9,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should generate correlation ID when not provided",
-          "line": 44,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7bf115fb2a9896677bcc6565c5486f9934774a748d69ae0ba580c100740f3f53"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should use existing correlation ID from request header",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "78c5b8241bafb84abaa5758bfa8f259da115c1b4f3515f4e97372183a1b04074"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should generate new ID if header is empty string",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0669f5f578e28faa8375bf75d29323b11e52e863fb88e5bc309f78cd4ce32e2c"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should always generate a new request ID",
-          "line": 93,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5f724565421e934e60bc969750c1553c70bc0f38215540be0df7e1ca5f4bd08c"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should generate unique request IDs for each request",
-          "line": 108,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "20fd199408a238f58e5c9cace34a0f1ee2dbd4d2b13e6c84687ef8c2c662d1b2"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should export correct correlation ID header name",
-          "line": 127,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7e327eeab5f5d81dffb7a6ea7990c1cc71d5d7453acdf7588edda20d242d5d23"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should export correct request ID header name",
-          "line": 131,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "208d5ca77ef0ac6cac03a93232410133eebe549c537cb16ccca7a0a3e1f289c2"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should return correlation ID from request",
-          "line": 159,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b374af02e7631e8c701f9e26c6ee111e2bb7cf3782287c0f981465bc740902d"
-        },
-        {
-          "id": "apps/api/tests/unit/correlationMiddleware.test.ts::should return request ID from request",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "123a9d6638054dfe518b47a1814d3687f46b92bb738b743c292d2684acaea181"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2b",
-      "subject": {
-        "stem": "correlationMiddleware",
-        "module": "apps/api/src/middleware/correlationMiddleware.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/crossPlatformDataFetcher.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -50365,230 +50206,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/healthMetrics.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 29,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should convert healthy status to 1",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "89db44ce309536462ff60c39df849bd6c3d3dd89d3207d2d4c06c1b14d764c6a"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should convert degraded status to 0.5",
-          "line": 120,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1dde0d4d20c77ca29728e4fdb0d16fae8e984dee13c7d6193ee55b3e47dcba69"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should convert unhealthy status to 0",
-          "line": 126,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44e9188d4d385d4706ad8d887cfd4338dbb75f695193d3f650defc4c63b73b4c"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle all valid health statuses",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "104e50e131a9469b090cbe0be5fe78faa13997ec9e3a506c2cc0cd217d92768f"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record healthy dependency metrics",
-          "line": 152,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "055bc4dff042da854ad502af4341ae829f80ea997cbbe9809632b97d939e7cf0"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record degraded dependency metrics",
-          "line": 166,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dd30576b7097ffbff381d9e6cbbdafa0403b1664a40c044e1b5909556e1702c6"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record unhealthy dependency metrics",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "62e667f1c68d72fbc04c9b597db2624e08096e690f77611e8ac57e713466dee4"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should increment failure counter for unhealthy status",
-          "line": 194,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2433853d2e0edf8dcc3668ffaeac3b2cf37360021dd1d1f5084c265c92b73a37"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should not increment failure counter for healthy status",
-          "line": 210,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0bc75e3c8732f7b3d19893caba7f5c517e638ca6600b847c30628af0a641e42c"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should increment critical failures for unhealthy critical dependency",
-          "line": 226,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fe804cae28d5b79f5c6c2dea917cb0a394ab242e757307a1ed5d2418bdae7f32"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should not increment critical failures for non-critical dependency",
-          "line": 242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "280e4e89f689cc53f7a6a829839b5e7d00509033f0dd5be3d6377218a3c842bb"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle multiple dependencies independently",
-          "line": 258,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "086a40bcb7759c95bf75be691b311573add7bcd74c547aabe9a14c7e6306ca04"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record healthy system status",
-          "line": 291,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2cd2613c9ecfd26e8b9329c012ce48d572be871b7300f1144cd0b7bf9872453e"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record degraded system status",
-          "line": 305,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "41b5544d70419e6b7267b2db7ad6fee3124bb5f2802499b22d4ac0d30792754f"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record unhealthy system status",
-          "line": 319,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e6f641432796fdea6452dd49dbe8c2a90826148c6e6e1f3a95610fb07ec2c36f"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should update system health on multiple calls",
-          "line": 333,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c50e6564a0f585a4704fcc2834ae0d528c560b9ade330da4a063d846d6a6cffb"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record warning alert",
-          "line": 357,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "aed8823c1957d987ca29f455b5702a4a28df1dabbb007e0df8baf02254c682a5"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record error alert",
-          "line": 373,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2ecd4dcf27c26e41f0aab88e7ff9a5b0e98ed33b589e5392243f0bf74e9828f4"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record critical alert",
-          "line": 386,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "32d40096c261dadb3472eab563e7ec47a1817c07b8cd18d13ab5c2805a394764"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record system-level alerts without dependency",
-          "line": 399,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7c01e363323a95423e13a83327aa7a9ebe44aa8190fb99940109773d13545434"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should track active alerts by severity level",
-          "line": 411,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "14532cc2c752f1cf2d63e5103260d8b4bcf175cc599aa1bd9b3abbda7110d961"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should accumulate multiple alerts of same type",
-          "line": 425,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f2b702d318c0aa0835ab1255d92a4d5ccec89bea07b8b7e868ea69ab02d61f07"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should decrement active alerts on acknowledgement",
-          "line": 450,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1f14779b4849db06b9cd191caf15d457a44cf14c1cde55a29ffa5baff103c36e"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle acknowledgement of error alerts",
-          "line": 466,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bc53492c4337bd156cd43b34758cdd6d6871ecf629ebed6bebc75e55ad0a4cc6"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle acknowledgement of critical alerts",
-          "line": 478,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "005e6792ff8ccc95e91456de79783194d9622508bb17f16fcbf26210b328a904"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle multiple acknowledgements",
-          "line": 490,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "26b54121326e46720fe0dd8500701487b18dbdccddf62fde1132d79fb5fb9c94"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should record complete health check cycle",
-          "line": 518,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "13db5b20d1e20287c29379cf0f05d4890edfcbcc107a9ac29201e126fc3d3830"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle degraded system with failing dependencies",
-          "line": 537,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "73e3a1d7090bc542cae85308d39b5661a26ca7b88d45047ccfa45bf543c6ebf1"
-        },
-        {
-          "id": "apps/api/tests/unit/healthMetrics.test.ts::should handle alert lifecycle from creation to acknowledgement",
-          "line": 556,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d60b47cac5fd9dfdb7dd3d353181c5ba8d1b8e4d9b71c973c194f6884e72393"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.1b",
-      "subject": {
-        "stem": "healthMetrics",
-        "module": "apps/api/src/health/healthMetrics.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/healthRoutes.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -50798,6 +50415,88 @@
       "subject": null,
       "duplicate": null,
       "importers": 4
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 7,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::allows up to capacity then denies",
+          "line": 13,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "83999e4035043f0321ab21e29b4d28391b62d616fa26d6a393cbe0f406f914fe"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::isolates buckets per key",
+          "line": 25,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c062bcb81b6abac90c9b44f5a956719eea4edf4e9b20c9b04ca62f6e1a3efbe4"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::refills over time using the injected clock",
+          "line": 34,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "252e6aeebbdafa6b203b4e8c3c663da3f7b5b723e1e20f108a78dc2c01cca236"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::computes retryAfterMs as time to refill the deficit",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e56adebcf974a5c18cad94f6b8bbd310e7bf068a55c930bdb304073423292214"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::supports a cost greater than one",
+          "line": 66,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1e1fa176e8b2d8383358eefe1864fc5a26d02e2f1cfbe31143ff0d752fe96ff9"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::reports remaining and a future resetAtMs",
+          "line": 73,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bed8867b3852d44886b52e42a8e888e8d5d95b53d4004158e910f4287d9d3eec"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts::honors a per-call capacity override",
+          "line": 85,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dac50ea294eab0f7146bf49fb2ade9367f3bf468a2bb88907248fe511436ca4a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/helpers/apiEnvRefusal.ts",
@@ -66046,132 +65745,6 @@
       "subject": {
         "stem": "queueRoutes",
         "module": "apps/api/src/admin/queueRoutes.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/rateLimitingDashboard.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 15,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should return dashboard metrics with default time range",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c1f5722da6c3c5eac30cfcb4e86d9984ae68cfa3dc6eabb487c72b64d2e9b0c3"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should accept 1h time range",
-          "line": 112,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "733e3b57e6addeedaf75df913f5bc5f2132c7d641763d4ae94ad49c3930bae55"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should accept 24h time range",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d308633feb118c4e1f0e9885f2a8f52894cd68892988c81351ed0ccbc5af625c"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should accept 7d time range",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c03562bbbacdcf34da90a92d8053e2fafe928cedae7e4eb24e87b4a0959d202d"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should reject invalid time range",
-          "line": 148,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "965910f9046a59928ba299ee47d805d7f19e2665377397a92c6b0286c6a7a095"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should return real-time metrics",
-          "line": 159,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ee30a5a16f3f2e92e92a4afc047e07ca4ebc730c67f14f39ccfe0f8b63ccec6d"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should return tenant-specific metrics",
-          "line": 175,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "32f3a02ef845d68f04569e45ae9ddf1df9e6749e7297c1601c706f1763ab4447"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should accept custom time range",
-          "line": 190,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0c9475ed61b54e0394f48278fca02758ab3eed4e0e04b2e82c134b50e0d6d673"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should reject invalid tenant ID format",
-          "line": 199,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ae3aab07c9b993afa69f94457ab9f2ff50ab1755757d587633a83769ee37fe08"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should return alert configuration",
-          "line": 211,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "580804e55fb8ad5344860c3ce68f638fff2d42c9beaf86d988fa267330710954"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should return emergency mode status",
-          "line": 227,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91224d1479ce4922e0c4d4ee12c75df4f1ddcea06413396c4366c32c357f1097"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should not trigger alerts when disabled",
-          "line": 243,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ab52b402134fd0557da11524c43575a1988aec2810cf0e69479eaa86706b2c6"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should check rate limiting thresholds",
-          "line": 265,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c16f348b84b47ae063dda4f38265cf55ac8d48c8e841ecd77ee1cb569a7e11a0"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should have proper default configuration",
-          "line": 276,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3bdf68b3802ff5899ea8efe3b97c6db5714559f0caafa9b9249bf47ff813b18b"
-        },
-        {
-          "id": "apps/api/tests/unit/rateLimitingDashboard.test.ts::should have reasonable threshold values",
-          "line": 282,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ff6ede1cdfacf8a0b4513cf3df2373f732de2a7c0595ac1ecaa526c2290bd6c6"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.1a",
-      "subject": {
-        "stem": "rateLimitingDashboard",
-        "module": "apps/api/src/monitoring/rateLimitingDashboard.ts",
         "imported": true
       },
       "duplicate": null,
@@ -92808,15 +92381,11 @@
           "bodyHash": "a779ded27e6f7db0f5fc0ca26beff4aa4d064c8f072ac732008956bceb234951"
         }
       ],
-      "verdict": "ADJUDICATE",
-      "basis": "subject-not-imported",
+      "verdict": "REWRITE",
+      "basis": "some-decorative",
       "status": "machine",
       "sliceId": null,
-      "subject": {
-        "stem": "templateEngine",
-        "module": "apps/api/src/lib/templates/templateEngine.ts",
-        "imported": false
-      },
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -92826,67 +92395,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 8,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/templateEngine.test.ts::re-exports the ServerTemplateEngine class and constructs independent instances",
-          "line": 22,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d1b0b851eb4fb82d02264785e8cf57a10c076bb311909df4fa9ea4f1cdbb5d4b"
-        },
-        {
           "id": "apps/api/tests/unit/templateEngine.test.ts::compiles a template into a render function",
-          "line": 36,
+          "line": 25,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08c376838663c563c808563c4448f247dd45d9fb098124efd2bf31d6ce39f223"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::renders a template with context",
-          "line": 41,
+          "line": 30,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed94396ff46c021f9e18bd8802d74234ff5cab8184fe31d2a5c8e68dcfe4defd"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::validates template syntax",
-          "line": 47,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8eeb5cec3b4cbd7add41e1bc961054262da016f546e867167b293feda6f6f855"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::sanitizes HTML content, stripping scripts",
-          "line": 52,
+          "line": 41,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c543b97be1bd822f38a4507b840448609c3844ca2d3126dc4936d45e98bb3b15"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::lists registered Handlebars helpers",
-          "line": 58,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5629760475d0b7631900f64d2688309663e31e55b857c58bb4c2bd1ddc8e1328"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::applies string, platform and combined helpers",
-          "line": 64,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ab3d9e32d4095f7951c1aed3572280391483eea4d160eb49509d027f8a35017"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::lists supported platforms including TWITTER",
-          "line": 77,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccbcb4dd0edf6952024eb1cff047a8b80a7585ac9686ab88292806e22bf0b31d"
         },
         {
           "id": "apps/api/tests/unit/templateEngine.test.ts::returns platform limits (TWITTER maxLength 280)",
-          "line": 83,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8111876bf93ab6d1716fc11cd9d088b2ff4e9c9337bcbf92245b866533b390ad"
@@ -92896,11 +92458,7 @@
       "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
-      "subject": {
-        "stem": "templateEngine",
-        "module": "apps/api/src/lib/templates/templateEngine.ts",
-        "imported": true
-      },
+      "subject": null,
       "duplicate": null,
       "importers": null
     },

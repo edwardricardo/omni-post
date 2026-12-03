@@ -13,7 +13,6 @@
 import { Redis } from "ioredis";
 import { ContentSynchronizer } from "../../../src/orchestration/ContentSynchronizer.js";
 import { ContentVersionManager } from "../../../src/content/ContentVersionManager.js";
-import { SyncScheduler } from "../../../src/content/SyncScheduler.js";
 import { SyncEngine } from "../../../src/content/SyncEngine.js";
 import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 
@@ -21,14 +20,8 @@ import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 // Prevent blocking xreadgroup BLOCK 1000 loop during tests.
 // Tests validate sync logic (channels, transactions, conflicts, metrics),
 // not the Redis stream processor loop which blocks 1s per iteration.
+// startRealtimeProcessors is protected but reachable on the prototype.
 // ---------------------------------------------------------------------------
-SyncScheduler.prototype.startRealtimeProcessors = function () {
-  // no-op: avoids setImmediate + xreadgroup blocking loop
-};
-
-// Patch SyncEngine's own startRealtimeProcessors (private, but accessible on
-// the prototype). SyncEngine does NOT delegate to SyncScheduler, so it needs
-// its own patch to prevent the infinite setImmediate + xreadgroup loop.
 (SyncEngine.prototype as any).startRealtimeProcessors = function () {
   // no-op: avoids setImmediate + xreadgroup blocking loop in tests
 };
@@ -39,15 +32,9 @@ SyncScheduler.prototype.startRealtimeProcessors = function () {
 
 export const mockPrisma = createSeedPrismaClient();
 
-// Connect the way every other integration suite does: from REDIS_URL, the
-// canonical variable `.env.test` and `.env` both carry. The previous form read
-// REDIS_HOST/REDIS_PORT, which this repo declares EMPTY and marks "# (optional)"
-// — an empty string is falsy, so it silently fell back to localhost:6379 and
-// carried no password. On any deployment whose Redis is not an unauthenticated
-// localhost (this one runs it on the infra host), `setupSyncEngineInfra` returned
-// false and every test in the batch skipped. Since run-tests.sh started failing a
-// tier-driven batch on a non-zero skip count, that surfaces as a red batch; before
-// that it printed OK over 36 tests nobody ran.
+// Connects the way every other integration suite does: from REDIS_URL, the one variable the
+// test and the development environments both carry. REDIS_HOST and REDIS_PORT are optional and
+// empty there, so a client built from them would reach an unauthenticated localhost.
 const REDIS_URL = process.env.REDIS_URL ?? "redis://localhost:6379";
 
 export const mockRedis = new Redis(REDIS_URL, {
@@ -81,10 +68,9 @@ export let testPostId: string;
 // ---------------------------------------------------------------------------
 
 /**
- * Connect to Redis and PostgreSQL, seed test data.
- * Call from `before()` in each test file.
- *
- * Returns `true` when services are available, `false` otherwise.
+ * @description Connects to Redis and PostgreSQL and seeds the account, project, post and post
+ *   content the suites read. Call from `before()` in each test file.
+ * @returns True when both services are available, false otherwise
  */
 export async function setupSyncEngineInfra(): Promise<boolean> {
   // Connect to Redis
@@ -158,15 +144,14 @@ export async function setupSyncEngineInfra(): Promise<boolean> {
 }
 
 /**
- * Remove seeded test data and close all connections.
- * Call from `after()` in each test file — only the LAST file should call this.
- *
- * Because node:test runs each file in its own process (when using
- * --test-concurrency > 1), every file gets its own module instance, so
- * each file independently owns the seeded rows and must clean them up.
+ * @description Shuts down the given engine, removes the rows `setupSyncEngineInfra` seeded and
+ *   closes the Prisma and Redis connections. Every suite of this directory calls it from its
+ *   `after()`: the runner gives each test file a node process of its own, so each file holds its
+ *   own instance of this module and removes the rows it seeded itself.
+ * @param currentSyncEngine - The engine the file built, shut down first when given
  */
 export async function teardownSyncEngineInfra(currentSyncEngine?: any): Promise<void> {
-  // Shutdown active SyncEngine to clear SyncScheduler intervals
+  // Shutting the engine down unregisters its metrics task from the background scheduler.
   if (currentSyncEngine) {
     try {
       await currentSyncEngine.shutdown();
@@ -193,13 +178,14 @@ export async function teardownSyncEngineInfra(currentSyncEngine?: any): Promise<
 }
 
 /**
- * Clear Redis sync:* keys and optionally shut down a previous engine.
- * Call from `beforeEach()` in each test file.
+ * @description Clears the Redis `sync:*` keys and shuts down a previous engine when one is
+ *   given. Call from `beforeEach()` in each test file.
+ * @param previousEngine - The engine the previous test built
  */
 export async function resetSyncEngineState(previousEngine?: any): Promise<void> {
   if (!servicesAvailable) return;
 
-  // Shutdown previous engine to clear SyncScheduler intervals
+  // Shutting the engine down unregisters its metrics task from the background scheduler.
   if (previousEngine) {
     try {
       await previousEngine.shutdown();
@@ -219,7 +205,11 @@ export async function resetSyncEngineState(previousEngine?: any): Promise<void> 
 // Test utility helpers
 // ---------------------------------------------------------------------------
 
-/** Skip a test when PostgreSQL/Redis are unavailable. Returns true if skipped. */
+/**
+ * @description Skips a test when PostgreSQL or Redis is unavailable.
+ * @param t - The node:test context of the test
+ * @returns True when the test was skipped
+ */
 export const skipIfUnavailable = (t: any): boolean => {
   if (!servicesAvailable) {
     t.skip("PostgreSQL/Redis not available");

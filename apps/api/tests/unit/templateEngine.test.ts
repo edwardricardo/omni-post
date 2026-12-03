@@ -1,31 +1,20 @@
 /**
  * @file templateEngine.test.ts
- * @description Tests the template-engine barrel re-export and the engine's
- *              BaseTemplateEngine-inherited behaviour (Handlebars compile/render,
- *              helpers, validation, sanitization, platform limits). After the
- *              prisma→DI migration the barrel re-exports the ServerTemplateEngine
- *              *class* (the module singleton was removed), so tests construct an
- *              instance. The DB-touching server methods are covered separately in
+ * @description Tests the construction of ServerTemplateEngine and the behaviour it
+ *              inherits from BaseTemplateEngine (Handlebars compile/render, helpers,
+ *              validation, sanitization, platform limits). Each test constructs its
+ *              own instance. The DB-touching server methods are covered in
  *              ServerTemplateEngine.test.ts.
  * @layer infrastructure
  */
 
 import { describe, it, expect, beforeEach } from "vitest";
 import type { PrismaClient } from "@infra/prisma";
-import { ServerTemplateEngine } from "../../src/lib/templates/templateEngine.js";
+import { ServerTemplateEngine } from "../../src/lib/templates/ServerTemplateEngine.js";
 
 // Pure (BaseTemplateEngine) methods exercised here never hit the DB, so a stub
 // prisma is sufficient.
 const stubPrisma = {} as unknown as PrismaClient;
-
-describe("templateEngine barrel re-export", () => {
-  it("re-exports the ServerTemplateEngine class and constructs independent instances", () => {
-    expect(typeof ServerTemplateEngine).toBe("function");
-    const a = new ServerTemplateEngine(stubPrisma);
-    const b = new ServerTemplateEngine(stubPrisma);
-    expect(a).not.toBe(b);
-  });
-});
 
 describe("ServerTemplateEngine — Handlebars behaviour", () => {
   let engine: ServerTemplateEngine;
