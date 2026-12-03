@@ -81,10 +81,10 @@ export class MockAIProvider implements AIProvider {
    * @returns A promise that resolves once the latency has passed.
    */
   private respondAfterLatency(): Promise<void> {
+    // The orchestrator measures each call with Date.now() and answers the measure as the response's
+    // latency. The case of aiOrchestrator.cache.test.ts that asserts on it fakes the timers and
+    // advances them by exactly this latency, so its result never depends on the host.
     // fixed-wait: latency-injection — the double stands for a model API that takes time to answer
-    // The orchestrator measures each call with Date.now(), and the sibling suites build slow and
-    // fast providers from this latency. A suite that asserts on the measured value fakes the
-    // timers and advances them by exactly the latency, so its result never depends on the host.
     return new Promise((resolve) => setTimeout(resolve, this.latency));
   }
 

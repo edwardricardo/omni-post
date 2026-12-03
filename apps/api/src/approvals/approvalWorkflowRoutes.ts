@@ -14,6 +14,8 @@ import type { CreateApprovalWorkflowUseCase } from "@core/approvals/CreateApprov
 import type { UpdateApprovalWorkflowUseCase } from "@core/approvals/UpdateApprovalWorkflowUseCase.js";
 import type { DeleteApprovalWorkflowUseCase } from "@core/approvals/DeleteApprovalWorkflowUseCase.js";
 import type { ListApprovalWorkflowsQuery } from "@core/approvals/ListApprovalWorkflowsQuery.js";
+import type { UseCaseError } from "@core/application/UseCase.js";
+import { findErrorDefinition } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -72,6 +74,8 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method list
    * @description GET /approval-workflows -- Lists all workflows for an account
+   * @param request - The request, whose query carries the account id
+   * @param reply - The reply the workflows are sent on
    */
   async list(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -98,6 +102,9 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method create
    * @description POST /approval-workflows -- Creates a new workflow
+   * @param request - The request, whose body carries the account, the name, the description, the
+   *   levels and whether the workflow is the default
+   * @param reply - The reply the creation's result is sent on, with 201
    */
   async create(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -126,12 +133,7 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
     });
 
     if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        VALIDATION_FAILED: 400,
-        CONFLICT: 409,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
+      return this.sendUseCaseFailure(ctx, result.error);
     }
 
     this.sendSuccess(ctx, result.value, 201);
@@ -140,6 +142,9 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method getById
    * @description GET /approval-workflows/:id -- Gets a workflow with levels
+   * @param request - The request, whose params name the workflow and whose query carries the
+   *   account id
+   * @param reply - The reply the workflow is sent on
    */
   async getById(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -173,6 +178,9 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method update
    * @description PATCH /approval-workflows/:id -- Updates a workflow
+   * @param request - The request, whose params name the workflow and whose body carries the
+   *   account and the fields to change
+   * @param reply - The reply the outcome is sent on
    */
   async update(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -214,13 +222,7 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
     });
 
     if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
+      return this.sendUseCaseFailure(ctx, result.error);
     }
 
     this.sendSuccess(ctx, { updated: true });
@@ -229,6 +231,9 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
   /**
    * @method remove
    * @description DELETE /approval-workflows/:id -- Deletes a workflow
+   * @param request - The request, whose params name the workflow and whose body carries the
+   *   account id
+   * @param reply - The reply the outcome is sent on
    */
   async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -258,21 +263,26 @@ class ApprovalWorkflowRouteHandler extends BaseRouteHandler {
     });
 
     if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        CONFLICT: 409,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
+      return this.sendUseCaseFailure(ctx, result.error);
     }
 
     this.sendSuccess(ctx, { deleted: true });
   }
+
+  /**
+   * Answers a use case's failure with the status the error registry gives its code (500 for a
+   * code it does not hold) and its message.
+   */
+  private sendUseCaseFailure(ctx: RouteContext, error: UseCaseError): void {
+    const status = findErrorDefinition(error.code)?.status ?? 500;
+    this.sendError(ctx, status, error.message);
+  }
 }
 
 /**
- * Fastify plugin that registers multi-level approval workflow routes
+ * @description Registers the multi-level approval workflow routes, each behind customer
+ *   authentication, with the use cases resolved from the container.
+ * @param app - The instance the routes are registered on
  */
 export const approvalWorkflowRoutes: FastifyPluginAsync = async (app) => {
   const createUseCase = app.container.resolve<CreateApprovalWorkflowUseCase>(

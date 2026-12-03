@@ -14,6 +14,8 @@ import type { InviteTeamMemberUseCase } from "@core/team/InviteTeamMemberUseCase
 import type { GetTeamMembersQuery } from "@core/team/GetTeamMembersQuery.js";
 import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
 import type { RemoveTeamMemberUseCase } from "@core/team/RemoveTeamMemberUseCase.js";
+import type { UseCaseError } from "@core/application/UseCase.js";
+import { findErrorDefinition, type Result } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -41,13 +43,6 @@ const UpdateRoleBodySchema = z.object({
 const RemoveBodySchema = z.object({
   changerMemberId: z.string().uuid(),
 });
-
-/** The HTTP status of each code a member change can fail with; any other code answers 500. */
-const MEMBER_CHANGE_FAILURE_STATUS: Readonly<Record<string, number>> = {
-  NOT_FOUND: 404,
-  FORBIDDEN: 403,
-  VALIDATION_FAILED: 400,
-};
 
 /**
  * @class TeamRouteHandler
@@ -129,48 +124,6 @@ class TeamRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method remove
-   * @description DELETE /team/:id — Deactivates a team member
-   * @param request - The request, whose params name the member and whose body names the member
-   *   who removes it
-   * @param reply - The reply the outcome is sent on
-   */
-  async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsValidation = await this.validateRequest<{
-      params: z.infer<typeof MemberIdParamsSchema>;
-    }>(ctx, { params: MemberIdParamsSchema });
-
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid member ID");
-    }
-
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof RemoveBodySchema>;
-    }>(ctx, { body: RemoveBodySchema });
-
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const { id } = paramsValidation.value.params;
-    const { changerMemberId } = bodyValidation.value.body;
-
-    const result = await this.removeUseCase.execute({
-      memberId: id,
-      changerMemberId,
-    });
-
-    if (!result.ok) {
-      const statusCode = MEMBER_CHANGE_FAILURE_STATUS[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
-    }
-
-    this.sendSuccess(ctx, { removed: true });
-  }
-
-  /**
    * @method updateRole
    * @description PATCH /team/:id/role — Updates a team member's role
    * @param request - The request, whose params name the member and whose body carries the new
@@ -179,38 +132,80 @@ class TeamRouteHandler extends BaseRouteHandler {
    */
   async updateRole(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
+    const change = await this.memberChangeRequest(ctx, UpdateRoleBodySchema);
+    if (change === null) return;
 
+    const result = await this.updateRoleUseCase.execute({
+      memberId: change.id,
+      newRoleName: change.body.newRole,
+      changerMemberId: change.body.changerMemberId,
+    });
+
+    this.answerMemberChange(ctx, result, { updated: true });
+  }
+
+  /**
+   * @method remove
+   * @description DELETE /team/:id — Deactivates a team member
+   * @param request - The request, whose params name the member and whose body names the member
+   *   who removes it
+   * @param reply - The reply the outcome is sent on
+   */
+  async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
+    const ctx: RouteContext = { request, reply };
+    const change = await this.memberChangeRequest(ctx, RemoveBodySchema);
+    if (change === null) return;
+
+    const result = await this.removeUseCase.execute({
+      memberId: change.id,
+      changerMemberId: change.body.changerMemberId,
+    });
+
+    this.answerMemberChange(ctx, result, { removed: true });
+  }
+
+  /**
+   * The member id and the body of a request that changes a member, or null once its 400 is sent.
+   * The id is checked before the body, so a request with both wrong answers "Invalid member ID".
+   */
+  private async memberChangeRequest<B>(
+    ctx: RouteContext,
+    bodySchema: z.ZodType<B>
+  ): Promise<{ id: string; body: B } | null> {
     const paramsValidation = await this.validateRequest<{
       params: z.infer<typeof MemberIdParamsSchema>;
     }>(ctx, { params: MemberIdParamsSchema });
 
     if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid member ID");
+      this.sendError(ctx, 400, "Invalid member ID");
+      return null;
     }
 
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof UpdateRoleBodySchema>;
-    }>(ctx, { body: UpdateRoleBodySchema });
+    const bodyValidation = await this.validateRequest<{ body: B }>(ctx, { body: bodySchema });
 
     if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
+      this.sendError(ctx, 400, "Invalid request body");
+      return null;
     }
 
-    const { id } = paramsValidation.value.params;
-    const { newRole, changerMemberId } = bodyValidation.value.body;
+    return { id: paramsValidation.value.params.id, body: bodyValidation.value.body };
+  }
 
-    const result = await this.updateRoleUseCase.execute({
-      memberId: id,
-      newRoleName: newRole,
-      changerMemberId,
-    });
-
+  /**
+   * Answers a member change: a failure with the status the error registry gives its code (500
+   * for a code it does not hold) and its message, a success with the given body.
+   */
+  private answerMemberChange(
+    ctx: RouteContext,
+    result: Result<void, UseCaseError>,
+    success: { updated: true } | { removed: true }
+  ): void {
     if (!result.ok) {
-      const statusCode = MEMBER_CHANGE_FAILURE_STATUS[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
+      const status = findErrorDefinition(result.error.code)?.status ?? 500;
+      return this.sendError(ctx, status, result.error.message);
     }
 
-    this.sendSuccess(ctx, { updated: true });
+    this.sendSuccess(ctx, success);
   }
 }
 

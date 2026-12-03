@@ -192,23 +192,19 @@ export interface MfaStatusResponse {
 }
 
 // ============================================================================
-// Session Management Types
+// Security & Device Fingerprinting Types
 // ============================================================================
 
 /**
  * Geographic location from IP
  */
-export interface GeographicLocation {
+interface GeographicLocation {
   city?: string;
   country?: string;
   countryCode?: string;
   lat?: number;
   lng?: number;
 }
-
-// ============================================================================
-// Security & Device Fingerprinting Types
-// ============================================================================
 
 /**
  * Device fingerprint data

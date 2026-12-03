@@ -5,6 +5,7 @@
  * Covers:
  * - Cache Management (hit, TTL expiry, skip)
  * - Rate Limiting (enforce limits, skip rate-limited providers, token tracking)
+ * - Response Metadata (the provider's measured latency)
  *
  * @file aiOrchestrator.cache.test.ts
  * @description Tests for AIOrchestrator — Cache & Rate Limiting
@@ -188,6 +189,26 @@ describe("AIOrchestrator — Cache & Metrics", () => {
 
       expect(keys.length > 0).toBeTruthy();
       expect(keys).toContain("openai");
+    });
+  });
+
+  // -------------------------------------------------------------------------
+  // Response Metadata
+  // -------------------------------------------------------------------------
+
+  describe("Response Metadata", () => {
+    it("returns the provider's latency in the response metadata", async () => {
+      // On fake timers the provider answers exactly when the clock reaches its latency, so the
+      // measured latency is that value and nothing the host's load adds to it.
+      vi.useFakeTimers();
+      const fixture = createOrchestrator({ openai: 50, perplexity: 75, gemini: 100 });
+      const messages: AIMessage[] = [{ role: "user", content: "Latency test" }];
+
+      const call = fixture.orchestrator.generateContent(messages);
+      await vi.advanceTimersByTimeAsync(50);
+      const result = await call;
+
+      expect(result.metadata.latency).toBe(50);
     });
   });
 });

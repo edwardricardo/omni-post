@@ -1,6 +1,6 @@
 /**
  * @file aiRoutes.smartanalysis.test.ts
- * @description Tests for aiRoutes - POST /ai/smart-analysis
+ * @description Tests for aiRoutes - POST /ai/smart-analysis, and that DELETE /ai/cache answers 404
  * @layer infrastructure
  */
 import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
@@ -116,6 +116,26 @@ describe("aiRoutes - POST /ai/smart-analysis", () => {
     });
 
     expect(response.statusCode).toBe(400);
+  });
+});
+
+describe("aiRoutes - DELETE /ai/cache", () => {
+  beforeAll(async () => {
+    app = await createTestApp();
+  });
+
+  beforeEach(() => {
+    setupAiServiceMocks(aiService);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  it("answers 404 to DELETE /ai/cache", async () => {
+    const response = await app.inject({ method: "DELETE", url: "/ai/cache" });
+
+    expect(response.statusCode).toBe(404);
   });
 });
 

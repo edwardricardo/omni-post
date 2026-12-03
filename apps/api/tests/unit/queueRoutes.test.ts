@@ -9,6 +9,7 @@
  *   GET  /admin/queue/stats
  *   GET  /admin/queue/jobs
  *   POST /admin/queue/jobs/:id/retry
+ * and that no route removes a job: POST /admin/queue/jobs/:id/remove answers 404.
  *
  * Routes are protected with requireAdminAuth + requirePermission(SYSTEM_MONITOR).
  * @layer infrastructure
@@ -68,8 +69,10 @@ const { PrismaRoleRepository } =
 // Publish queue double
 // ---------------------------------------------------------------------------
 
-// The one job the double holds, with a spy on the one operation the routes run on a job.
+// The one job the double holds, with a spy on the one operation the routes run on a job and one
+// on the removal no route offers, which a test holds at zero calls.
 const retry = vi.fn(async () => undefined);
+const remove = vi.fn(async () => undefined);
 const storedJob = {
   id: "job-1",
   name: "publish-post",
@@ -84,6 +87,7 @@ const storedJob = {
   stacktrace: [],
   delay: 0,
   retry,
+  remove,
 } as unknown as Job;
 
 // The publish queue the composition root builds, narrowed to the operations the routes call.
@@ -257,6 +261,22 @@ describe("queueRoutes", () => {
       expect(res.statusCode).toBe(200);
       expect(JSON.parse(res.body).data).toEqual({ retried: true, jobId: "job-1" });
       expect(retry).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  // ── POST /admin/queue/jobs/:id/remove ─────────────────────────────────
+
+  describe("POST /admin/queue/jobs/:id/remove", () => {
+    it("answers 404 to POST /admin/queue/jobs/job-1/remove and removes nothing", async () => {
+      const res = await app.inject({
+        method: "POST",
+        url: "/admin/queue/jobs/job-1/remove",
+        headers: { authorization: `Bearer ${adminToken}` },
+      });
+
+      expect(res.statusCode).toBe(404);
+      expect(publishQueue.getJob).not.toHaveBeenCalled();
+      expect(remove).not.toHaveBeenCalled();
     });
   });
 });

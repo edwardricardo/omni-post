@@ -15,6 +15,7 @@ import {
 } from "@packages/api-common";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { findErrorDefinition } from "@shared/types";
 import type { AuthenticatedUser } from "../auth/authService.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import { ThreadAnalytics } from "./threadAnalytics.js";
@@ -145,17 +146,9 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     super();
   }
 
-  /** Map a UseCaseError code to an HTTP status. */
+  /** The status the error registry gives a UseCaseError code; 500 for a code it does not hold. */
   private mapErrorCode(code: string): number {
-    const mapping: Record<string, number> = {
-      VALIDATION_FAILED: 400,
-      NOT_FOUND: 404,
-      FORBIDDEN: 403,
-      CONFLICT: 409,
-      NOT_IMPLEMENTED: 501,
-      INTERNAL_ERROR: 500,
-    };
-    return mapping[code] ?? 500;
+    return findErrorDefinition(code)?.status ?? 500;
   }
 
   /**

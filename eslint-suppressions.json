@@ -395,7 +395,7 @@
   },
   "apps/api/src/approvals/approvalWorkflowRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 11
     }
   },
   "apps/api/src/assets/assetRoutes.ts": {
@@ -1345,7 +1345,7 @@
   },
   "apps/api/src/team/teamRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 7
     }
   },
   "apps/api/src/templates/TemplateABTestHandlers.ts": {
