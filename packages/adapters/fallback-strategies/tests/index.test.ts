@@ -306,6 +306,27 @@ describe("FallbackManager.executeFallback()", () => {
         expect(value.success).toBe(false);
       }
     });
+
+    it("returns the generic degraded response, with no upload URL, when asked for the upload signature of a storage service it has no case for", async () => {
+      const result = await mgr.executeFallback(
+        { strategy: "DEGRADED_SERVICE" },
+        {
+          ...baseContext(),
+          service: "cloudinary-storage",
+          operation: "generate-upload-signature",
+        }
+      );
+
+      expect(result).toEqual({
+        ok: true,
+        value: {
+          success: false,
+          degraded: true,
+          message: "cloudinary-storage temporarily unavailable",
+          operation: "generate-upload-signature",
+        },
+      });
+    });
   });
 
   describe("FAIL_GRACEFULLY strategy", () => {

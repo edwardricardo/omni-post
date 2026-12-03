@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1281  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16082 |
+| Blocks                  | 16083 |
 | Blocks with a criterion | 295   |
 
 ## Slice 2.6a
@@ -282,7 +282,7 @@ Deleted: 0 files, 52 blocks.
 | `packages/adapters/dead-letter-queue/tests/index.test.ts`                    | test  | 22     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/external-apis/tests/circuitBreaker.test.ts`               | test  | 35     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/external-apis/tests/unit/circuitBreaker.fallback.test.ts` | test  | 16     | 0          | KEEP    | machine | behavioural     |
-| `packages/adapters/fallback-strategies/tests/index.test.ts`                  | test  | 25     | 0          | KEEP    | machine | behavioural     |
+| `packages/adapters/fallback-strategies/tests/index.test.ts`                  | test  | 26     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/consumer-adapter.test.ts`              | test  | 8      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-adapter.test.ts`                 | test  | 16     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts`           | test  | 6      | 0          | KEEP    | machine | behavioural     |

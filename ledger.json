@@ -27,7 +27,7 @@
       "total": 1293
     },
     "blocks": {
-      "total": 16082,
+      "total": 16083,
       "decorative": 295,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15776
+        "BEHAVIOURAL": 15777
       }
     },
     "deleted": {
@@ -113113,7 +113113,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/fallback-strategies/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 25,
+      "blockCount": 26,
       "blocks": [
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::is idempotent — returns the SAME instance on repeated calls",
@@ -113214,78 +113214,85 @@
           "bodyHash": "f80f0e71720a276c837c8a858f002eea3cea205ab09ca31d3049ae01b8913251"
         },
         {
+          "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns the generic degraded response, with no upload URL, when asked for the upload signature of a storage service it has no case for",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3958e8eb1f426e5f61da1ed9fdb413b54496eba2e4f73e2eb3f0fe8ee3c54dfa"
+        },
+        {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns a graceful failure response with custom message",
-          "line": 312,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45535821e237ad0a8c290db2b833cf283fcf0d6373f5588e2ccffcdfa003f991"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns a graceful failure response with default message",
-          "line": 330,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9193ece984d3005bfc7cd3ab3c88be1e3387daa3790dc4f92f42d50eaf218e42"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns alternative response when endpoint is configured",
-          "line": 344,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1b175c9f94e82cc379a8cab5410366cffef2282146c019b24b8215b51ccaaa5"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns FALLBACK_FAILED when no alternative endpoint is configured",
-          "line": 360,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "394e507e70c735f8423e179d1153a58523638e4e3f958044333b43e157e632a9"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::falls back through strategies in order until one succeeds",
-          "line": 385,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca500005a820fc47dcf687a690d69475b62ba2ad609ea25d4b9d2294d48dc2ec"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::all strategies failing propagates error correctly",
-          "line": 427,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66ed758d9b36b8539c8a79ea6ac95c25e5f07a82d2c9f02b54aa543b946e2df7"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has ANALYTICS_FALLBACK config",
-          "line": 480,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "411838bbf0cf2c4f92b8055a0508ce7fe9da9d7635550a665718706566394832"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has UPLOAD_FALLBACK config",
-          "line": 486,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d377580193b4f06adc063a7e4526a9d4a9734acaa410376838515baae68f45d"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has METADATA_FALLBACK config",
-          "line": 491,
+          "line": 512,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e75e67291c44f31b8fccd2ba0f18388a4700657cc2600f8c71e2389d3adcd3ad"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has exactly 3 pre-built strategies",
-          "line": 497,
+          "line": 518,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eca3f2bacc5533fa05713083c296780a70e1dd54f92c31a94679970e13d8696c"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::caches a response that can be retrieved as fallback",
-          "line": 518,
+          "line": 539,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e00505bdb47501987b0018eb62679f141bd7ff9c703636db7037e60873c616d2"
