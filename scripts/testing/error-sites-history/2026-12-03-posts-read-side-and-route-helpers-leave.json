@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/cqrs": 1,
+    "api/posts": 3
+  }
+}
