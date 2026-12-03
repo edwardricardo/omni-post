@@ -87,7 +87,12 @@ export class FallbackManager {
   }
 
   /**
-   * Register a static fallback response for a specific operation
+   * @method registerStaticFallback
+   * @description Registers the payload the STATIC_RESPONSE strategy returns for one
+   *   `service:operation` pair when its configuration carries no `staticResponse` of its own.
+   * @param service - Provider or service name.
+   * @param operation - Operation name.
+   * @param response - The payload returned as the fallback.
    */
   registerStaticFallback(service: string, operation: string, response: unknown): void {
     const key = `${service}:${operation}`;
@@ -96,7 +101,12 @@ export class FallbackManager {
   }
 
   /**
-   * Execute fallback strategy based on configuration
+   * @method executeFallback
+   * @description Runs the strategy `config` names for a failed call and returns its payload.
+   * @param config - The strategy and its options.
+   * @param context - The failed call: service, operation, error, attempt and tenant discriminant.
+   * @returns The fallback payload, or `FALLBACK_FAILED` when the strategy has nothing to return
+   *   or raises.
    */
   async executeFallback<T>(
     config: FallbackConfig,
@@ -344,15 +354,6 @@ export class FallbackManager {
           message: "Using local upload fallback",
         };
 
-      case "cloudinary-storage:generate-upload-signature":
-        return {
-          url: "/fallback/cloudinary-upload",
-          fields: {},
-          expiresAt: new Date(Date.now() + 900000),
-          degraded: true,
-          message: "Using fallback upload service",
-        };
-
       default:
         return {
           success: false,
@@ -379,7 +380,9 @@ export class FallbackManager {
   }
 
   /**
-   * Get fallback statistics
+   * @method getFallbackStats
+   * @description Counts the cached fallback entries in Redis and the registered static payloads.
+   * @returns Both counts; the cached count stays 0 when Redis is absent or its scan fails.
    */
   async getFallbackStats(): Promise<{
     cachedResponses: number;
@@ -404,7 +407,8 @@ export class FallbackManager {
   }
 
   /**
-   * Clear all fallback caches
+   * @method clearFallbackCache
+   * @description Deletes every `fallback:*` entry from Redis; a failure is logged, not raised.
    */
   async clearFallbackCache(): Promise<void> {
     if (this.redis) {
@@ -421,7 +425,8 @@ export class FallbackManager {
   }
 
   /**
-   * Close Redis connection
+   * @method close
+   * @description Closes the Redis connection, when there is one, and drops it.
    */
   async close(): Promise<void> {
     if (this.redis) {
@@ -434,6 +439,12 @@ export class FallbackManager {
 // Global fallback manager instance
 let globalFallbackManager: FallbackManager | null = null;
 
+/**
+ * @description Returns the process-wide FallbackManager, building it on the first call; a later
+ *   call returns that instance and ignores its `redisUrl`.
+ * @param redisUrl - Redis URL of the fallback cache; without it the manager caches nothing.
+ * @returns The process-wide FallbackManager.
+ */
 export function createFallbackManager(redisUrl?: string): FallbackManager {
   if (!globalFallbackManager) {
     globalFallbackManager = new FallbackManager(redisUrl);
@@ -441,10 +452,19 @@ export function createFallbackManager(redisUrl?: string): FallbackManager {
   return globalFallbackManager;
 }
 
+/**
+ * @description Returns the process-wide FallbackManager, or `null` until `createFallbackManager`
+ *   builds it.
+ * @returns The manager, or `null`.
+ */
 export function getFallbackManager(): FallbackManager | null {
   return globalFallbackManager;
 }
 
+/**
+ * @description Drops the process-wide FallbackManager, so the next `createFallbackManager` call
+ *   builds a new one; the dropped manager's Redis connection is left open.
+ */
 export function resetFallbackManager(): void {
   globalFallbackManager = null;
 }

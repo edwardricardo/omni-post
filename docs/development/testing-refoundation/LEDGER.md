@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1298  |
+| Files                   | 1293  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1130  |
+| KEEP                    | 1125  |
 | ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1286  |
+| Machine rows            | 1281  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16127 |
+| Blocks                  | 16082 |
 | Blocks with a criterion | 295   |
 
 ## Slice 2.6a
@@ -287,7 +287,6 @@ Deleted: 0 files, 52 blocks.
 | `packages/adapters/queue-bullmq/tests/queue-adapter.test.ts`                 | test  | 16     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts`           | test  | 6      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/resilience.test.ts`                    | test  | 27     | 0          | KEEP    | machine | behavioural     |
-| `packages/adapters/storage-cloudinary/tests/index.test.ts`                   | test  | 9      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/storage-s3/tests/index.test.ts`                           | test  | 13     | 2          | REWRITE | machine | some-decorative |
 | `packages/observability/browser-logger/tests/context.test.tsx`               | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `packages/observability/logger/tests/createLogger.test.ts`                   | test  | 3      | 0          | KEEP    | machine | behavioural     |
@@ -1255,8 +1254,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/adapters/cache-redis/tests/invalidation.test.ts`                                            | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/l1-cache.test.ts`                                                | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/redis-cache-adapter.test.ts`                                     | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts`                                          | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts`                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/cachedRepositoryAdapter.unit.test.ts`                              | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/channelRepository.decryptInput.unit.test.ts`                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/db-prisma/tests/postRepositoryLiveness.test.ts`                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -1271,9 +1268,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/adapters/external-apis/tests/unit/circuitBreakerNoEagerQueue.test.ts`                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/fallback-strategies/tests/fallbackTenantIsolation.test.ts`                         | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/queue-bullmq/tests/dead-letter-queue-adapter.test.ts`                              | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/storage-azure/tests/index.test.ts`                                                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/storage-do-spaces/tests/index.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/storage-gcs/tests/index.test.ts`                                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/storage-s3/tests/s3-operations.test.ts`                                            | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/api-common/tests/booleanQuerySchema.test.ts`                                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/api-errors/tests/ApiError.test.ts`                                                          | test             | 24     | 0          | KEEP       | machine                         | behavioural          |

@@ -21,22 +21,22 @@
       "note": "The Facebook connect step requests it because Meta makes it a prerequisite of `pages_manage_posts`; no adapter declares it and no scanned code lists Pages."
     },
     "hubspot:crm.objects.contacts.read": {
-      "status": "required",
+      "status": "unused",
       "sources": ["crm"],
       "grants": "read the portal's contacts",
-      "note": "`HubSpotAdapter.fetchContacts` reads `/crm/v3/objects/contacts` for the contact sync."
+      "note": "Requested by the HubSpot authorize route, but no code calls the HubSpot API: the CRM sync route answers 501."
     },
     "hubspot:crm.objects.contacts.write": {
       "status": "unused",
       "sources": ["crm"],
       "grants": "create, update and delete the portal's contacts",
-      "note": "Requested by the HubSpot authorize route, but `HubSpotAdapter` never writes a contact."
+      "note": "Requested by the HubSpot authorize route, but no code writes a HubSpot contact."
     },
     "hubspot:timeline": {
-      "status": "required",
+      "status": "unused",
       "sources": ["crm"],
       "grants": "create timeline events on CRM records",
-      "note": "`HubSpotAdapter.logActivity` posts to `/crm/v3/timeline/events` to log OmniPost activity."
+      "note": "Requested by the HubSpot authorize route, but no code writes a HubSpot timeline event."
     },
     "instagram:instagram_basic": {
       "status": "required",
@@ -123,16 +123,16 @@
       "note": "The Pinterest connect step reads `/v5/user_account` and `PinterestAdapter` validates credentials through it, yet the connect step does not request this scope."
     },
     "salesforce:api": {
-      "status": "required",
+      "status": "unused",
       "sources": ["crm"],
       "grants": "access the org's data through the REST API",
-      "note": "`SalesforceAdapter` reads contacts by SOQL and creates `Task` records to log OmniPost activity."
+      "note": "Requested by the Salesforce authorize route, but no code calls the org's REST API: the CRM sync route answers 501."
     },
     "salesforce:refresh_token": {
-      "status": "required",
+      "status": "unused",
       "sources": ["crm"],
       "grants": "receive a refresh token for offline access",
-      "note": "`SalesforceAdapter.refreshAccessToken` renews the access token with the refresh token this scope yields."
+      "note": "Requested by the Salesforce authorize route; the CRM connect route is written to store the refresh token it is sent and answers 401 today, because nothing sets the account it reads, and no code renews an access token."
     },
     "snapchat:snapchat-marketing-api": {
       "status": "required",

@@ -46,7 +46,6 @@ const ROUTE_START = new RegExp(REGISTRATION);
 const NOT_SCANNED = [
   "`apps/client/lib/utils/providerMapper.ts` (`getDefaultScopes`): client display metadata whose names, such as `read`, `write` and `r_liteprofile`, are not the providers' scope strings.",
   "`packages/providers/tiktok/src/apiClient.ts` (the `scopes` of its auth service): the TikTok package's internal authorization service, which no connect flow of `apps/api` calls.",
-  "`getAuthorizationUrl` of `packages/adapters/crm-hubspot/src/HubSpotAdapter.ts` and `packages/adapters/crm-salesforce/src/SalesforceAdapter.ts`: a second authorization URL per CRM that the authorize routes do not call; HubSpot's adds `crm.objects.companies.read`.",
 ];
 
 /** @typedef {import("./lib/inventory.mjs").Entry & { sources?: string[], grants?: string }} ScopeEntry */

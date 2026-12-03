@@ -2,16 +2,16 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 155,
-    "production": 95,
+    "names": 152,
+    "production": 92,
     "devOnly": 60,
     "types": 8,
     "aboveFloor": 49,
-    "underFloor": 106,
+    "underFloor": 103,
     "atZero": 12,
-    "underFloorWithSites": 94,
-    "kept": 102,
-    "remove": 4,
+    "underFloorWithSites": 91,
+    "kept": 100,
+    "remove": 3,
     "pending": 1
   },
   "names": [
@@ -152,30 +152,6 @@
       "real": null,
       "decision": null,
       "sites": null
-    },
-    {
-      "name": "@azure/storage-blob",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "packages/adapters/storage-azure/package.json",
-          "block": "dependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["packages/adapters/storage-azure/src/index.ts"]
-        },
-        "test-mock": {
-          "test": ["packages/adapters/storage-azure/tests/index.test.ts"]
-        }
-      }
     },
     {
       "name": "@emoji-mart/data",
@@ -442,30 +418,6 @@
       "sites": {
         "runtime-import": {
           "production": ["apps/client/components/templates/VersionCompareView.tsx"]
-        }
-      }
-    },
-    {
-      "name": "@google-cloud/storage",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "packages/adapters/storage-gcs/package.json",
-          "block": "dependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["packages/adapters/storage-gcs/src/index.ts"]
-        },
-        "test-mock": {
-          "test": ["packages/adapters/storage-gcs/tests/index.test.ts"]
         }
       }
     },
@@ -1350,11 +1302,6 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
@@ -1372,23 +1319,15 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "apps/client/components/templates/TipTapEditor.tsx",
-            "packages/ui/src/components/business/TipTapContentEditor.tsx"
-          ]
+          "production": ["apps/client/components/templates/TipTapEditor.tsx"]
         }
       }
     },
@@ -1464,23 +1403,15 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "apps/client/components/templates/TipTapEditor.tsx",
-            "packages/ui/src/components/business/TipTapContentEditor.tsx"
-          ]
+          "production": ["apps/client/components/templates/TipTapEditor.tsx"]
         }
       }
     },
@@ -1535,11 +1466,6 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
@@ -1557,23 +1483,15 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "apps/client/components/templates/TipTapEditor.tsx",
-            "packages/ui/src/components/business/TipTapContentEditor.tsx"
-          ]
+          "production": ["apps/client/components/templates/TipTapEditor.tsx"]
         }
       }
     },
@@ -1586,23 +1504,15 @@
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 2,
+      "real": 1,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": [
-            "apps/client/components/templates/TipTapEditor.tsx",
-            "packages/ui/src/components/business/TipTapContentEditor.tsx"
-          ]
+          "production": ["apps/client/components/templates/TipTapEditor.tsx"]
         }
       }
     },
@@ -1664,16 +1574,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/crm-hubspot/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/crm-salesforce/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/db-prisma/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -1699,22 +1599,7 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/storage-azure/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/storage-cloudinary/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/storage-do-spaces/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/storage-gcs/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },
@@ -2617,27 +2502,6 @@
       "real": null,
       "decision": null,
       "sites": null
-    },
-    {
-      "name": "cloudinary",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "packages/adapters/storage-cloudinary/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "remove",
-      "sites": {
-        "runtime-import": {
-          "production": ["packages/adapters/storage-cloudinary/src/index.ts"]
-        }
-      }
     },
     {
       "name": "clsx",
@@ -3857,11 +3721,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/storage-cloudinary/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/storage-s3/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -4430,17 +4289,7 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/storage-azure/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/storage-do-spaces/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/storage-gcs/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },
@@ -4955,16 +4804,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/crm-hubspot/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/crm-salesforce/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/db-prisma/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4990,22 +4829,7 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/adapters/storage-azure/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/storage-cloudinary/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/adapters/storage-do-spaces/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/storage-gcs/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

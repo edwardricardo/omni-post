@@ -2646,16 +2646,6 @@
       "count": 1
     }
   },
-  "packages/adapters/crm-hubspot/src/HubSpotAdapter.ts": {
-    "errors/no-runtime-error": {
-      "count": 4
-    }
-  },
-  "packages/adapters/crm-salesforce/src/SalesforceAdapter.ts": {
-    "errors/no-runtime-error": {
-      "count": 4
-    }
-  },
   "packages/adapters/db-prisma/src/AccountRepository.ts": {
     "errors/no-inline-error": {
       "count": 10
@@ -2798,32 +2788,6 @@
   "packages/adapters/queue-bullmq/tests/queue-adapter.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 8
-    }
-  },
-  "packages/adapters/storage-azure/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
-  "packages/adapters/storage-cloudinary/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    },
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "packages/adapters/storage-cloudinary/tests/index.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 7
-    }
-  },
-  "packages/adapters/storage-gcs/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    },
-    "errors/no-runtime-error": {
-      "count": 2
     }
   },
   "packages/adapters/storage-s3/src/index.ts": {

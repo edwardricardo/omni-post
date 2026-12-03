@@ -111,9 +111,6 @@
     "packages/adapters/external-apis": {
       "project": ["src/**/*.ts"]
     },
-    "packages/adapters/storage-cloudinary": {
-      "project": ["src/**/*.ts"]
-    },
     "packages/adapters/storage-s3": {
       "project": ["src/**/*.ts"]
     },

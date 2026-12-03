@@ -47,15 +47,6 @@
       "status": "library",
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
-    "@azure/storage-blob": {
-      "status": "service",
-      "vendor": "Microsoft (Azure Blob Storage)",
-      "purpose": "Media storage adapter",
-      "envToggle": "none: no app declares `@adapters/storage-azure`",
-      "dataSent": "the media files the adapter stores",
-      "productionPath": "no",
-      "note": "`@adapters/storage-azure`; no app declares that package and `createStorageAdapter` does not select it."
-    },
     "@emoji-mart/data": {
       "status": "library",
       "note": "Emoji data the picker imports from the bundle; no third-party endpoint of its own."
@@ -99,15 +90,6 @@
     "@git-diff-view/react": {
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
-    },
-    "@google-cloud/storage": {
-      "status": "service",
-      "vendor": "Google (Cloud Storage)",
-      "purpose": "Media storage adapter",
-      "envToggle": "none: no app declares `@adapters/storage-gcs`",
-      "dataSent": "the media files the adapter stores",
-      "productionPath": "no",
-      "note": "`@adapters/storage-gcs`; no app declares that package and `createStorageAdapter` does not select it."
     },
     "@google/genai": {
       "status": "service",
@@ -431,15 +413,6 @@
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
     },
-    "cloudinary": {
-      "status": "service",
-      "vendor": "Cloudinary",
-      "purpose": "Media storage adapter",
-      "envToggle": "none: no app declares `@adapters/storage-cloudinary`",
-      "dataSent": "the media files the adapter stores",
-      "productionPath": "no",
-      "note": "`@adapters/storage-cloudinary`; no app declares that package and `createStorageAdapter` does not select it."
-    },
     "clsx": {
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
@@ -530,11 +503,11 @@
       "status": "service",
       "manual": true,
       "vendor": "HubSpot",
-      "purpose": "CRM contact sync",
+      "purpose": "CRM contact sync, which is not built: the sync route answers 501",
       "envToggle": "`HUBSPOT_CLIENT_ID`, and an account connecting HubSpot",
-      "dataSent": "OAuth code and token exchanges, and contact-read requests with the account's token; the responses bring the portal's contacts in",
+      "dataSent": "nothing from the API, which calls no HubSpot endpoint; the user's browser opens HubSpot's consent screen with the client id, the redirect URI and three scopes",
       "productionPath": "yes",
-      "note": "`apps/api/src/crm/crmRoutes.ts` and `@adapters/crm-hubspot` call `https://api.hubapi.com`; its `logActivity`, which would write timeline events, has no caller."
+      "note": "The authorize route of `apps/api/src/crm/crmRoutes.ts` answers the URL of HubSpot's consent screen; no route receives the code HubSpot sends back, and no code calls `https://api.hubapi.com`. The connect route is written to store the access and refresh tokens its body carries; no portal code calls it, it answers 401 today, and nothing reads a stored token. The Product Owner classifies this entry with the plan row CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES."
     },
     "fetch:integration-webhooks": {
       "status": "service",
@@ -570,11 +543,11 @@
       "status": "service",
       "manual": true,
       "vendor": "Salesforce",
-      "purpose": "CRM contact sync",
+      "purpose": "CRM contact sync, which is not built: the sync route answers 501",
       "envToggle": "`SALESFORCE_CLIENT_ID`, and an account connecting Salesforce",
-      "dataSent": "OAuth code and token exchanges, and contact-read requests with the account's token; the responses bring the org's contacts in",
+      "dataSent": "nothing from the API, which calls no Salesforce endpoint; the user's browser opens the consent screen of the Salesforce login host with the client id, the redirect URI and two scopes",
       "productionPath": "yes",
-      "note": "`apps/api/src/crm/crmRoutes.ts` and `@adapters/crm-salesforce` call the Salesforce login and instance hosts; its `logActivity`, which would write tasks, has no caller."
+      "note": "The authorize route of `apps/api/src/crm/crmRoutes.ts` answers the URL of the consent screen of the Salesforce login host (`login.salesforce.com`, or `test.salesforce.com` with `SALESFORCE_SANDBOX`); no route receives the code Salesforce sends back, and no code calls a Salesforce instance. The connect route is written to store the access and refresh tokens its body carries; no portal code calls it, it answers 401 today, and nothing reads a stored token. The Product Owner classifies this entry with the plan row CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES."
     },
     "form-data": {
       "status": "library",
