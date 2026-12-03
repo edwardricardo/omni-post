@@ -1,6 +1,6 @@
 # Proposal: Principal-derived authority
 
-> Every number below was re-derived against the tree at `main = 57374636`, and its line citations are of that tree. The live state of each defect is its plan row: D4 is N-AUTH-1, closed by #657 (`docs/product/plan/cross-cutting.md:307`); D1 is N-AUTH-2 (`docs/product/plan/areas.md:715`); D7's ordering is N-SEC-6 (`docs/product/plan/chain.md:335`); the mechanism is N-AUTH-3 and N-SEC-3.b (`docs/product/plan/cross-cutting.md:306`, `:268`); the twin change's defects are TEAM-MUTATIONS-TAKE-THE-ACTING-MEMBER-FROM-THE-BODY, APPROVAL-ROUTES-NAME-NO-ACCOUNT, COMMENT-ROUTES-TAKE-THE-AUTHOR-FROM-THE-BODY, NOTIFICATION-CREATE-TAKES-RECIPIENT-AND-ACTOR-FROM-THE-BODY and ACTOR-ATTRIBUTION-TAKEN-FROM-THE-BODY (`docs/product/plan/areas.md:73`, `:236`, `:237`, `:74`, `:239`).
+> Every number below was re-derived against the tree at `main = 57374636`, and its line citations are of that tree. The live state of each defect is its plan row: D4 is N-AUTH-1, closed by #657 (`docs/product/plan/cross-cutting.md:307`); D1 is N-AUTH-2 (`docs/product/plan/areas.md:702`); D7's ordering is N-SEC-6 (`docs/product/plan/chain.md:329`); the mechanism is N-AUTH-3 and N-SEC-3.b (`docs/product/plan/cross-cutting.md:306`, `:268`); the twin change's defects are TEAM-MUTATIONS-TAKE-THE-ACTING-MEMBER-FROM-THE-BODY, APPROVAL-ROUTES-NAME-NO-ACCOUNT, COMMENT-ROUTES-TAKE-THE-AUTHOR-FROM-THE-BODY, NOTIFICATION-CREATE-TAKES-RECIPIENT-AND-ACTOR-FROM-THE-BODY and ACTOR-ATTRIBUTION-TAKEN-FROM-THE-BODY (`docs/product/plan/areas.md:73`, `:236`, `:237`, `:74`, `:239`).
 
 ---
 
@@ -277,7 +277,7 @@ Underneath, leg B's `tenantRoot` strategy makes this durable rather than merely 
 
 **#30 — actor identity or attribution accepted from the request. RATCHET at 13, endpoint hard-zero at the twin change.**
 
-The first twelve names of the alternation below match 6 lines (`ContentHandlers.ts:71`, `taskRoutes.ts:53`, `notificationRoutes.ts:52`, `teamRoutes.ts:27,40,44`, lines of the tree of #1066). They miss actor fields named outside them. Adding `authorId|reviewerId|editorId|deleterId|submitterId|recipientId` finds 7 more (`approvalRoutes.ts:30,37,42,47`, `notificationRoutes.ts:46`, `commentRoutes.ts:30,36`), for a **baseline of 13**, measured on `57374636` and again on `aea1c9fc6`.
+The first twelve names of the alternation below match 6 lines (`ContentHandlers.ts:71`, `taskRoutes.ts:53`, `notificationRoutes.ts:52`, `teamRoutes.ts:26,39,43`). They miss actor fields named outside them. Adding `authorId|reviewerId|editorId|deleterId|submitterId|recipientId` finds 7 more (`approvalRoutes.ts:30,37,42,47`, `notificationRoutes.ts:46`, `commentRoutes.ts:30,36`), for a **baseline of 13**, measured on `57374636` and again on `aea1c9fc6`.
 
 ```bash
 # 30. No actor/principal identity or attribution accepted from the request. A route that

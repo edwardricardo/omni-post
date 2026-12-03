@@ -194,7 +194,7 @@ Ten routes, five of them key/credential **issuance**. This is why §3 no longer 
 
 ### N6 — **AMENDED AT GATE** — `/admin/auth/password/validate` is not an oracle _(my own correction)_
 
-`adminAuthRoutes.ts:597` → `AdminAuthService.ts:340` → `PasswordService.ts:49` → `validatePasswordStrength` — a pure strength function. It verifies nothing against a stored credential. It keeps STRICT (it accepts a plaintext password unauthenticated) but is struck from the pre-auth CRITICAL argument in §5 and from R8.1's scope. The route had no caller and left the tree with #1066 on 2026-12-03, by the Maintainer's decision, so no rule is owed for it; the server still applies the policy on a change and a reset.
+`adminAuthRoutes.ts:597` → `AdminAuthService.ts:340` → `PasswordService.ts:49` → `validatePasswordStrength` — a pure strength function. It verifies nothing against a stored credential. It kept STRICT (it accepted a plaintext password unauthenticated) and was struck from the pre-auth CRITICAL argument in §5 and from R8.1's scope. The route had no caller and left the tree with #1066 on 2026-12-03, by the Maintainer's decision, so no rule is owed for it; the server still applies the policy on a change and a reset.
 
 ### N7 — **AMENDED AT GATE** — SSO logs in through `AuthServiceCore.login` with a sentinel password _(drove: L2-C4)_
 
