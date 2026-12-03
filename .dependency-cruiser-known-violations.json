@@ -722,17 +722,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/posts/optimizedPostsRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/posts/postRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",

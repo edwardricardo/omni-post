@@ -193,12 +193,4 @@ describe("PublishPostCommandHandler", () => {
       expect.objectContaining({ priority: "LOW" }),
     ]);
   });
-
-  it("should invalidate cache on success", async () => {
-    const command = buildPublishPostCommand();
-    await handler.handle(command);
-
-    const deletedKeys = ctx.redis.getDeletedKeys();
-    expect(deletedKeys.length > 0).toBeTruthy();
-  });
 });

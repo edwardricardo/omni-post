@@ -633,7 +633,7 @@
   },
   "apps/api/src/cqrs/CQRSBus.ts": {
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/crm/crmRoutes.ts": {
@@ -1205,11 +1205,6 @@
   "apps/api/src/outbox/outboxAdminRoutes.ts": {
     "errors/no-inline-error": {
       "count": 2
-    }
-  },
-  "apps/api/src/posts/optimizedPostsRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "apps/api/src/posts/postRoutes.ts": {
@@ -2097,7 +2092,7 @@
   },
   "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 9
+      "count": 3
     }
   },
   "apps/api/tests/unit/lint/architecturePolicies.test.ts": {
@@ -2118,14 +2113,6 @@
   "apps/api/tests/unit/performanceMonitor.stats.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 12
-    }
-  },
-  "apps/api/tests/unit/postsService.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 2
-    },
-    "vitest/no-conditional-expect": {
-      "count": 2
     }
   },
   "apps/api/tests/unit/providerAdapterInterface.test.ts": {

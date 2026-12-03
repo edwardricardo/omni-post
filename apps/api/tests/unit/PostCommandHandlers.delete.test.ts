@@ -144,12 +144,4 @@ describe("DeletePostCommandHandler", () => {
     expect(deletedEvent.data).toBeTruthy();
     expect(deletedEvent.data.previousStatus).toBe("DRAFT");
   });
-
-  it("should invalidate cache on success", async () => {
-    const command = buildDeletePostCommand();
-    await handler.handle(command);
-
-    const deletedKeys = ctx.redis.getDeletedKeys();
-    expect(deletedKeys.length > 0).toBeTruthy();
-  });
 });

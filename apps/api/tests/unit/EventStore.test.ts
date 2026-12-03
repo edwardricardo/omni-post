@@ -263,7 +263,6 @@ class MockPrismaClient {
 class MockRedis {
   private publishedEvents: Array<{ channel: string; payload: string }> = [];
   private shouldFailPublish = false;
-  private shouldFailPing = false;
 
   async publish(channel: string, payload: string): Promise<number> {
     if (this.shouldFailPublish) {
@@ -284,13 +283,6 @@ class MockRedis {
     return [];
   }
 
-  async ping(): Promise<string> {
-    if (this.shouldFailPing) {
-      throw new Error("Redis ping failed");
-    }
-    return "PONG";
-  }
-
   // Helper methods
   getPublishedEvents(): Array<{ channel: string; payload: string }> {
     return this.publishedEvents;
@@ -302,10 +294,6 @@ class MockRedis {
 
   setFailPublish(shouldFail: boolean): void {
     this.shouldFailPublish = shouldFail;
-  }
-
-  setFailPing(shouldFail: boolean): void {
-    this.shouldFailPing = shouldFail;
   }
 }
 
@@ -528,55 +516,6 @@ describe("EventStore - Snapshots", () => {
     mockPrisma.setFailQuery(true);
 
     await expect(eventStore.getSnapshot("post-123")).rejects.toThrow(/Query failed/);
-  });
-});
-
-describe("EventStore - Health Check", () => {
-  let eventStore: any;
-  let mockPrisma: MockPrismaClient;
-  let mockRedis: MockRedis;
-
-  beforeEach(() => {
-    mockPrisma = new MockPrismaClient();
-    mockRedis = new MockRedis();
-    eventStore = new PostgreSQLEventStore({
-      prisma: mockPrisma as any,
-      redis: mockRedis as any,
-    });
-  });
-
-  it("should report healthy status when services are available", async () => {
-    const health = await eventStore.healthCheck();
-
-    expect(health.status).toBe("healthy");
-    expect(health.details.database).toBe(true);
-    expect(health.details.redis).toBe(true);
-  });
-
-  it("should report unhealthy status when database fails", async () => {
-    mockPrisma.setFailQuery(true);
-
-    const health = await eventStore.healthCheck();
-
-    expect(health.status).toBe("unhealthy");
-    expect(health.details.database).toBe(false);
-  });
-
-  it("should report unhealthy status when Redis fails", async () => {
-    mockRedis.setFailPing(true);
-
-    const health = await eventStore.healthCheck();
-
-    expect(health.status).toBe("unhealthy");
-    expect(health.details.redis).toBe(false);
-  });
-
-  it("should include total events in health check", async () => {
-    const health = await eventStore.healthCheck();
-
-    expect(
-      "totalEvents" in health.details || health.details.totalEvents === undefined
-    ).toBeTruthy();
   });
 });
 

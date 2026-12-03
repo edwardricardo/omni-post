@@ -1,12 +1,13 @@
 /**
  * @file EventStore.ts
- * @description PostgreSQL Event Store with Redis pub/sub for real-time
- *              subscriptions. Implements event sourcing with optimistic
- *              concurrency control. Uses the typed Prisma Client wherever the
- *              query maps cleanly; falls back to `Prisma.sql` only inside the
- *              append transaction (which needs `MAX(version)` / `MAX(sequence)`
- *              aggregations + a batched `INSERT … VALUES (…)` that the Client
- *              cannot express).
+ * @description PostgreSQL event store that publishes each appended event to
+ *              Redis for real-time subscribers. Implements event sourcing with
+ *              optimistic concurrency control and one snapshot per stream.
+ *              Uses the typed Prisma Client wherever the query maps cleanly;
+ *              falls back to `Prisma.sql` inside the append transaction (which
+ *              needs `MAX(version)` / `MAX(sequence)` aggregations + a batched
+ *              `INSERT … VALUES (…)` that the Client cannot express) and in the
+ *              cleanup's `NOT IN (SELECT … LIMIT n)` delete.
  * @layer infrastructure
  */
 
@@ -59,12 +60,15 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Append events to a stream with optimistic concurrency control.
-   *
-   * Raw SQL stays here: the version + sequence calculations need `MAX()`
-   * aggregations *inside* the same transaction as the insert, and the bulk
-   * insert uses a single multi-row `INSERT … VALUES (…)` that Prisma Client
-   * cannot express atomically.
+   * @method append
+   * @description Appends events to a stream in a transaction of its own, then publishes each one
+   *   to Redis. An empty list writes nothing. More than the batch limit throws before any write; a
+   *   version conflict or a database error is logged and rethrown, and nothing is published. A
+   *   Redis failure after the commit is logged and swallowed, so the append still succeeds.
+   * @param streamId - The stream, without the store's prefix
+   * @param events - The events to append, in order
+   * @param expectedVersion - The stream version the caller expects; when given, a different
+   *   current version is a conflict
    */
   async append(
     streamId: string,
@@ -94,14 +98,18 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Append events to a stream using an externally-managed Prisma transaction.
-   * Used by callers (e.g. SagaManager) that need to atomically persist their
-   * own state + the event log within the same `$transaction`. The pub/sub
-   * broadcast does NOT happen here — callers must invoke their own
-   * post-commit broadcast (typically via `EventService.broadcastEvent`).
-   *
-   * Same concurrency-control + sequence-allocation logic as `append` —
-   * extracted so both call paths share a single SQL implementation.
+   * @method appendInTx
+   * @description Appends events to a stream inside the caller's transaction, so a caller that
+   *   persists its own state (the saga engine, through `EventService.appendEventInTx`) commits
+   *   both together. It publishes nothing: the caller broadcasts after its commit. Raw SQL is used
+   *   because the version and sequence `MAX()` reads must run in the same transaction as the
+   *   multi-row insert, which Prisma Client cannot express. An empty list writes nothing; more
+   *   than the batch limit, a version conflict or a database error throws, and nothing is caught.
+   * @param tx - The caller's open transaction
+   * @param streamId - The stream, without the store's prefix
+   * @param events - The events to append, in order
+   * @param expectedVersion - The stream version the caller expects; when given, a different
+   *   current version is a conflict
    */
   async appendInTx(
     tx: Prisma.TransactionClient,
@@ -160,7 +168,12 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Get events from a specific stream.
+   * @method getEvents
+   * @description Reads a stream's events in version order. A database error is logged and
+   *   rethrown.
+   * @param streamId - The stream, without the store's prefix
+   * @param fromVersion - The first version to return; every version when absent
+   * @returns The stream's event envelopes, oldest version first
    */
   async getEvents(streamId: string, fromVersion?: number): Promise<EventEnvelope[]> {
     const fullStreamId = `${this.streamPrefix}${streamId}`;
@@ -182,7 +195,11 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Get all events across all streams (useful for projections).
+   * @method getAllEvents
+   * @description Reads events across every stream in global sequence order, at most 1000 per
+   *   call. A database error is logged and rethrown.
+   * @param fromPosition - The first global sequence to return; the start of the log when absent
+   * @returns Up to 1000 event envelopes, lowest sequence first
    */
   async getAllEvents(fromPosition?: number): Promise<EventEnvelope[]> {
     try {
@@ -200,7 +217,12 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Get events by type (useful for analytics and monitoring).
+   * @method getEventsByType
+   * @description Reads the events of one type across every stream, newest first, at most 1000 per
+   *   call. A database error is logged and rethrown.
+   * @param eventType - The event type to read
+   * @param fromTimestamp - The earliest event time to return; no lower bound when absent
+   * @returns Up to 1000 event envelopes, most recent first
    */
   async getEventsByType(eventType: string, fromTimestamp?: Date): Promise<EventEnvelope[]> {
     try {
@@ -221,7 +243,12 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Get stream statistics.
+   * @method getStreamStats
+   * @description Counts a stream's events and reads its current version and the times of its first
+   *   and last events. A database error is logged and rethrown.
+   * @param streamId - The stream, without the store's prefix
+   * @returns The event count, the current version (0 for an empty stream) and, when the stream
+   *   holds events, the first and last event times
    */
   async getStreamStats(streamId: string): Promise<{
     eventCount: number;
@@ -252,10 +279,13 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Persist (or replace) the latest snapshot for a stream so that aggregate
-   * rehydration can skip replaying events older than `version`. Snapshot
-   * triggers are domain decisions per aggregate; this method is intentionally
-   * unopinionated about *when* to call it.
+   * @method createSnapshot
+   * @description Stores the stream's one snapshot, replacing any earlier one whatever its version,
+   *   so rehydration can skip the events up to `version`. When to snapshot is the aggregate's
+   *   decision, not this store's. A database error is logged and rethrown.
+   * @param streamId - The stream, without the store's prefix
+   * @param version - The stream version the snapshot reflects
+   * @param data - The aggregate state, stored as JSON
    */
   async createSnapshot(streamId: string, version: number, data: unknown): Promise<void> {
     const fullStreamId = `${this.streamPrefix}${streamId}`;
@@ -274,7 +304,12 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Get the latest snapshot for a stream, if any.
+   * @method getSnapshot
+   * @description Reads the stream's snapshot and parses its JSON. A database error or stored data
+   *   that is not valid JSON is logged and rethrown.
+   * @param streamId - The stream, without the store's prefix
+   * @returns The snapshot's version, parsed data and creation time, or null when the stream has
+   *   none
    */
   async getSnapshot(streamId: string): Promise<{
     version: number;
@@ -340,52 +375,14 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * Health check for the event store.
-   */
-  async healthCheck(): Promise<{
-    status: "healthy" | "unhealthy";
-    details: { database: boolean; redis: boolean; totalEvents?: number; lastEventAt?: Date };
-  }> {
-    const details: { database: boolean; redis: boolean; totalEvents?: number; lastEventAt?: Date } =
-      {
-        database: false,
-        redis: false,
-      };
-
-    try {
-      const result = await this.prisma.storedEvent.aggregate({
-        _count: { _all: true },
-        _max: { timestamp: true },
-      });
-      details.database = true;
-      details.totalEvents = result._count._all;
-      if (result._max.timestamp) {
-        details.lastEventAt = result._max.timestamp;
-      }
-    } catch (error) {
-      logger.error({ err: error }, "Database health check failed");
-    }
-
-    try {
-      await this.redis.ping();
-      details.redis = true;
-    } catch (error) {
-      logger.error({ err: error }, "Redis health check failed");
-    }
-
-    return {
-      status: details.database && details.redis ? "healthy" : "unhealthy",
-      details,
-    };
-  }
-
-  /**
-   * Clean up old events (for maintenance). Deletes rows older than
-   * `olderThan` while keeping the most recent `keepMinimumEvents` rows by
-   * sequence to guarantee at least a baseline replay window stays available.
-   *
-   * Uses raw SQL because the `NOT IN (SELECT … LIMIT n)` subquery is not
-   * expressible through Prisma Client.
+   * @method cleanup
+   * @description Deletes the events older than `olderThan`, except the `keepMinimumEvents` most
+   *   recent ones by global sequence, counted across every stream, so a replay window always
+   *   remains. Raw SQL is used because Prisma Client cannot express the `NOT IN (SELECT … LIMIT n)`
+   *   subquery. A database error is logged and rethrown.
+   * @param olderThan - Events before this time may be deleted
+   * @param keepMinimumEvents - How many of the newest events are never deleted (default 1000)
+   * @returns The number of events deleted
    */
   async cleanup(olderThan: Date, keepMinimumEvents: number = 1000): Promise<number> {
     try {

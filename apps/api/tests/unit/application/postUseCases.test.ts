@@ -164,7 +164,6 @@ function createMockQueryRepository() {
         };
       }
     ),
-    search: vi.fn<PostQueryRepository["search"]>(),
     getUpcoming: vi.fn<PostQueryRepository["getUpcoming"]>(),
     getRecentlyPublished: vi.fn<PostQueryRepository["getRecentlyPublished"]>(),
     getByIdWithThread: vi.fn<PostQueryRepository["getByIdWithThread"]>(),

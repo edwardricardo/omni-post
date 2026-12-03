@@ -1,7 +1,7 @@
 /**
  * Test Helpers for PostCommandHandlers
  *
- * Provides mock implementations of use cases, repositories, and Redis
+ * Provides mock implementations of use cases and repositories
  * for testing CQRS command handlers that delegate to Application Layer.
  *
  * @file PostCommandHandlers.test-helpers.ts
@@ -43,6 +43,14 @@ export class MockCreatePostUseCase {
   public failMessage = "Validation failed";
   public failCode = USE_CASE_ERRORS.VALIDATION_FAILED;
 
+  /**
+   * @method execute
+   * @description Records the input, then answers the failure set on the double, or a DRAFT post
+   *   with the test ids and the input's body.
+   * @param input - The input the handler passes to the use case
+   * @returns A `UseCaseError` with `failMessage` and `failCode` when `shouldFail` is set,
+   *   otherwise the created post
+   */
   async execute(input: unknown): Promise<Result<CreatePostOutput, UseCaseError>> {
     this.executeCalls.push(input);
     if (this.shouldFail) {
@@ -59,13 +67,6 @@ export class MockCreatePostUseCase {
       createdAt: now,
     });
   }
-
-  reset(): void {
-    this.executeCalls = [];
-    this.shouldFail = false;
-    this.failMessage = "Validation failed";
-    this.failCode = USE_CASE_ERRORS.VALIDATION_FAILED;
-  }
 }
 
 export class MockUpdatePostUseCase {
@@ -74,6 +75,14 @@ export class MockUpdatePostUseCase {
   public failMessage = "Post not found";
   public failCode = USE_CASE_ERRORS.NOT_FOUND;
 
+  /**
+   * @method execute
+   * @description Records the input, then answers the failure set on the double, or a DRAFT post
+   *   carrying the input's id, body and tags.
+   * @param input - The input the handler passes to the use case
+   * @returns A `UseCaseError` with `failMessage` and `failCode` when `shouldFail` is set,
+   *   otherwise the updated post
+   */
   async execute(input: unknown): Promise<Result<PostDTO, UseCaseError>> {
     this.executeCalls.push(input);
     if (this.shouldFail) {
@@ -92,13 +101,6 @@ export class MockUpdatePostUseCase {
       updatedAt: now,
     });
   }
-
-  reset(): void {
-    this.executeCalls = [];
-    this.shouldFail = false;
-    this.failMessage = "Post not found";
-    this.failCode = USE_CASE_ERRORS.NOT_FOUND;
-  }
 }
 
 export class MockDeletePostUseCase {
@@ -107,19 +109,19 @@ export class MockDeletePostUseCase {
   public failMessage = "Post not found";
   public failCode = USE_CASE_ERRORS.NOT_FOUND;
 
+  /**
+   * @method execute
+   * @description Records the input, then answers the failure set on the double, or success.
+   * @param input - The input the handler passes to the use case
+   * @returns A `UseCaseError` with `failMessage` and `failCode` when `shouldFail` is set,
+   *   otherwise an empty success
+   */
   async execute(input: unknown): Promise<Result<void, UseCaseError>> {
     this.executeCalls.push(input);
     if (this.shouldFail) {
       return err(new UseCaseError(this.failMessage, this.failCode));
     }
     return ok(undefined);
-  }
-
-  reset(): void {
-    this.executeCalls = [];
-    this.shouldFail = false;
-    this.failMessage = "Post not found";
-    this.failCode = USE_CASE_ERRORS.NOT_FOUND;
   }
 }
 
@@ -139,6 +141,15 @@ export class MockCompletePostPublishingUseCase {
   public publishedAt = new Date("2024-01-01T00:00:00.000Z");
   public unresolvedChannelIds: string[] = [];
 
+  /**
+   * @method execute
+   * @description Records the input, then answers the failure set on the double, or a PUBLISHED
+   *   promotion of the input post carrying the double's `applied`, `version`, `publishedAt` and
+   *   `unresolvedChannelIds`.
+   * @param input - The input the handler passes to the use case
+   * @returns A `UseCaseError` with `failMessage` and `failCode` when `shouldFail` is set,
+   *   otherwise the promotion
+   */
   async execute(input: unknown): Promise<Result<CompletePostPublishingOutput, UseCaseError>> {
     this.executeCalls.push(input);
     if (this.shouldFail) {
@@ -146,24 +157,12 @@ export class MockCompletePostPublishingUseCase {
     }
     return ok({
       postId: (input as Record<string, string>).postId ?? TEST_POST_ID,
-      projectId: TEST_PROJECT_ID,
       status: "PUBLISHED",
       publishedAt: this.publishedAt,
       version: this.version,
       applied: this.applied,
       unresolvedChannelIds: this.unresolvedChannelIds,
     });
-  }
-
-  reset(): void {
-    this.executeCalls = [];
-    this.shouldFail = false;
-    this.failMessage = "Promotion refused";
-    this.failCode = USE_CASE_ERRORS.NOT_IMPLEMENTED;
-    this.applied = true;
-    this.version = 1;
-    this.publishedAt = new Date("2024-01-01T00:00:00.000Z");
-    this.unresolvedChannelIds = [];
   }
 }
 
@@ -172,8 +171,11 @@ export class MockCompletePostPublishingUseCase {
 // ---------------------------------------------------------------------------
 
 /**
- * Creates a minimal mock PostAggregate-like object that satisfies the
- * properties accessed by the command handlers.
+ * @description Creates a minimal mock PostAggregate-like object that satisfies the
+ *   properties accessed by the command handlers.
+ * @param overrides - The id, project id, status, media and schedule to use instead of the
+ *   DRAFT defaults with the test ids
+ * @returns The aggregate double, with status predicates that read the chosen status
  */
 export function createMockPostAggregate(overrides?: {
   id?: string;
@@ -212,6 +214,12 @@ export class MockPostRepository {
   public shouldFail = false;
   public mockAggregate = createMockPostAggregate();
 
+  /**
+   * @method findById
+   * @description Records the call and answers the aggregate set on the double.
+   * @param _id - The post id the handler asks for
+   * @returns `mockAggregate`, or `EntityNotFoundError` when `shouldFail` is set
+   */
   async findById(_id: unknown): Promise<Result<unknown, EntityNotFoundError>> {
     this.findByIdCalls.push(_id);
     if (this.shouldFail) {
@@ -220,28 +228,40 @@ export class MockPostRepository {
     return ok(this.mockAggregate);
   }
 
+  /**
+   * @method save
+   * @description Answers success and stores nothing.
+   * @returns An empty success
+   */
   async save(): Promise<Result<void, Error>> {
     return ok(undefined);
   }
 
+  /**
+   * @method delete
+   * @description Answers success and deletes nothing.
+   * @returns An empty success
+   */
   async delete(): Promise<Result<void, EntityNotFoundError>> {
     return ok(undefined);
   }
 
+  /**
+   * @method exists
+   * @description Answers whether the post exists, which is false while `shouldFail` is set.
+   * @returns True unless `shouldFail` is set
+   */
   async exists(): Promise<boolean> {
     return !this.shouldFail;
-  }
-
-  reset(): void {
-    this.findByIdCalls = [];
-    this.shouldFail = false;
-    this.mockAggregate = createMockPostAggregate();
   }
 }
 
 /**
- * Creates a minimal mock Channel entity that satisfies the properties
- * accessed by the PublishPostCommandHandler (id.value, provider.type).
+ * @description Creates a minimal mock Channel entity that satisfies the properties
+ *   accessed by the PublishPostCommandHandler (id.value, provider.type).
+ * @param channelId - The channel id
+ * @param providerType - The provider type, which also names the channel's handle
+ * @returns A CONNECTED channel double in the test project
  */
 export function createMockChannel(channelId: string, providerType: string) {
   return {
@@ -269,6 +289,13 @@ export class MockChannelRepository {
     });
   }
 
+  /**
+   * @method findById
+   * @description Records the call and looks the channel id up among `validChannelIds`.
+   * @param channelId - The channel id value object, read through its `value`
+   * @returns A channel double with the stored provider, or `EntityNotFoundError` when the id is
+   *   not valid
+   */
   async findById(channelId: unknown): Promise<Result<unknown, EntityNotFoundError>> {
     this.findByIdCalls.push(channelId);
     // Extract string value from ChannelId value object
@@ -280,58 +307,40 @@ export class MockChannelRepository {
     return ok(createMockChannel(entry.id, entry.provider));
   }
 
+  /**
+   * @method findByProjectId
+   * @description Answers that the project has no channels.
+   * @returns An empty list
+   */
   async findByProjectId(): Promise<unknown[]> {
     return [];
   }
 
+  /**
+   * @method save
+   * @description Answers success and stores nothing.
+   * @returns An empty success
+   */
   async save(): Promise<Result<void, Error>> {
     return ok(undefined);
   }
 
+  /**
+   * @method delete
+   * @description Answers success and deletes nothing.
+   * @returns An empty success
+   */
   async delete(): Promise<Result<void, EntityNotFoundError>> {
     return ok(undefined);
   }
 
+  /**
+   * @method hardDelete
+   * @description Answers success and deletes nothing.
+   * @returns An empty success
+   */
   async hardDelete(): Promise<Result<void, EntityNotFoundError>> {
     return ok(undefined);
-  }
-
-  reset(): void {
-    this.findByIdCalls = [];
-    this.validChannelIds = new Map();
-    this.validChannelIds.set(TEST_CHANNEL_ID_1, {
-      id: TEST_CHANNEL_ID_1,
-      provider: "X",
-    });
-    this.validChannelIds.set(TEST_CHANNEL_ID_2, {
-      id: TEST_CHANNEL_ID_2,
-      provider: "INSTAGRAM",
-    });
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Mock Redis
-// ---------------------------------------------------------------------------
-
-export class MockRedis {
-  private deletedKeys: string[] = [];
-
-  async keys(_pattern: string): Promise<string[]> {
-    return [`cqrs:query:${_pattern}`];
-  }
-
-  async del(...keys: string[]): Promise<number> {
-    this.deletedKeys.push(...keys);
-    return keys.length;
-  }
-
-  getDeletedKeys(): string[] {
-    return this.deletedKeys;
-  }
-
-  reset(): void {
-    this.deletedKeys = [];
   }
 }
 
@@ -347,9 +356,14 @@ export interface TestContext {
   completePostPublishingUseCase: MockCompletePostPublishingUseCase;
   postRepository: MockPostRepository;
   channelRepository: MockChannelRepository;
-  redis: MockRedis;
 }
 
+/**
+ * @description Builds a fresh set of use case and repository doubles and the handler
+ *   configuration that wires them.
+ * @returns The configuration with each double, so a test can set an answer and read the
+ *   recorded calls
+ */
 export function createTestConfig(): TestContext {
   const createPostUseCase = new MockCreatePostUseCase();
   const updatePostUseCase = new MockUpdatePostUseCase();
@@ -357,7 +371,6 @@ export function createTestConfig(): TestContext {
   const completePostPublishingUseCase = new MockCompletePostPublishingUseCase();
   const postRepository = new MockPostRepository();
   const channelRepository = new MockChannelRepository();
-  const redis = new MockRedis();
 
   const config: PostCommandHandlersConfig = {
     createPostUseCase:
@@ -371,7 +384,6 @@ export function createTestConfig(): TestContext {
     postRepository: postRepository as unknown as PostCommandHandlersConfig["postRepository"],
     channelRepository:
       channelRepository as unknown as PostCommandHandlersConfig["channelRepository"],
-    redis: redis as unknown as PostCommandHandlersConfig["redis"],
   };
 
   return {
@@ -382,7 +394,6 @@ export function createTestConfig(): TestContext {
     completePostPublishingUseCase,
     postRepository,
     channelRepository,
-    redis,
   };
 }
 
@@ -390,6 +401,12 @@ export function createTestConfig(): TestContext {
 // Command Builders
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Builds a `post.create` command for the test post in the test project, in
+ *   English, on the first test channel.
+ * @param overrides - The command, payload and metadata fields to use instead of the defaults
+ * @returns The command
+ */
 export function buildCreatePostCommand(
   overrides?: Partial<{
     id: string;
@@ -432,17 +449,17 @@ export function buildCreatePostCommand(
 }
 
 /**
- * Builds a content-update command. There is deliberately NO `status` override:
- * the contract no longer declares that field, so a builder that could still
- * produce one would let a positive test drift back into treating the
- * content-update command as a status-transition command. The one test that
- * needs the removed shape adds the key explicitly at its own call site, where
- * it reads as the violation it is.
+ * @description Builds a `post.update` command for the test post carrying only the content
+ *   fields given. There is deliberately NO `status` override: the contract declares no such
+ *   field, so a builder that could produce one would let a positive test treat the
+ *   content-update command as a status-transition command. The one test that needs a status
+ *   key adds it explicitly at its own call site, where it reads as the violation it is.
  *
- * `data` is typed as the command's own schema type rather than widened to
- * `Record<string, unknown>`: a widened `data` would silently re-open that drift
- * for every call site at once, since any key would type-check again. The two
- * negative tests widen it themselves, each at its own line.
+ *   `data` is typed as the command's own schema type rather than widened to
+ *   `Record<string, unknown>`: a widened `data` would let any key type-check at every call
+ *   site at once. The two negative tests widen it themselves, each at its own line.
+ * @param overrides - The command, content and metadata fields to use instead of the defaults
+ * @returns The command
  */
 export function buildUpdatePostCommand(
   overrides?: Partial<{
@@ -477,6 +494,11 @@ export function buildUpdatePostCommand(
   };
 }
 
+/**
+ * @description Builds a `post.delete` command for the test post, with an empty payload.
+ * @param overrides - The command and metadata fields to use instead of the defaults
+ * @returns The command
+ */
 export function buildDeletePostCommand(
   overrides?: Partial<{
     id: string;
@@ -501,6 +523,14 @@ export function buildDeletePostCommand(
   };
 }
 
+/**
+ * @description Builds a `post.complete-publishing` command for the test post whose outcome,
+ *   by default, is one successful publication on the first test channel. Its `data` is typed
+ *   as a plain record so a test can add a key the schema refuses.
+ * @param overrides - The command fields, the channel outcomes, the expected version and the
+ *   metadata fields to use instead of the defaults
+ * @returns The command
+ */
 export function buildCompletePostPublishingCommand(
   overrides?: Partial<{
     id: string;
@@ -539,6 +569,12 @@ export function buildCompletePostPublishingCommand(
   };
 }
 
+/**
+ * @description Builds a `post.publish` command for the test post on the first test channel
+ *   at NORMAL priority.
+ * @param overrides - The command, payload and metadata fields to use instead of the defaults
+ * @returns The command
+ */
 export function buildPublishPostCommand(
   overrides?: Partial<{
     id: string;

@@ -264,66 +264,6 @@ export class PrismaPostQueryRepository implements PostQueryRepository {
   }
 
   /**
-   * @method search
-   * @description Searches posts by text within a project, as a case-insensitive contains match on PostContent title and body.
-   * @param scope - Tenant scope whose account the posts must belong to
-   * @param projectId - Project to search in
-   * @param searchText - Text matched against title and body
-   * @param pagination - Page and limit; the limit is capped at 100
-   * @returns Page of matching post read models, newest first
-   */
-  async search(
-    scope: TenantScope,
-    projectId: ProjectId,
-    searchText: string,
-    pagination?: PaginationParams
-  ): Promise<PaginatedResult<PostReadModel>> {
-    const page = pagination?.page ?? DEFAULT_PAGE;
-    const limit = Math.min(pagination?.limit ?? DEFAULT_LIMIT, MAX_LIMIT);
-    const skip = (page - 1) * limit;
-
-    const where = {
-      projectId: projectId.value,
-      accountId: scope.accountId,
-      deletedAt: null,
-      contents: {
-        some: {
-          OR: [
-            { title: { contains: searchText, mode: "insensitive" as const } },
-            { body: { contains: searchText, mode: "insensitive" as const } },
-          ],
-        },
-      },
-    };
-
-    const [posts, total] = await Promise.all([
-      this.prisma.post.findMany({
-        where,
-        include: {
-          contents: { take: 1 },
-          _count: { select: { media: true } },
-        },
-        orderBy: { createdAt: "desc" },
-        skip,
-        take: limit,
-      }),
-      this.prisma.post.count({ where }),
-    ]);
-
-    const totalPages = Math.ceil(total / limit);
-
-    return {
-      items: (posts as PostQueryRow[]).map((p) => this.toReadModel(p)),
-      total,
-      page,
-      limit,
-      totalPages,
-      hasNext: page < totalPages,
-      hasPrevious: page > 1,
-    };
-  }
-
-  /**
    * @method getUpcoming
    * @description Gets upcoming scheduled posts for a project ordered by scheduledAt ascending.
    * Returns only posts with status SCHEDULED and scheduledAt in the future.

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "p8-03-01-pagination-helpers-leave-with-the-unregistered-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns default page=1, limit=20 when no params",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::parses page and limit from string query params",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1 for negative values",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to maximum 100",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1 for negative values",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 2 with limit 20",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 5 with limit 10",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN page — parseInt returns NaN, Math.max(1, NaN) = NaN",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN limit — parseInt returns NaN",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 100 as limit",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 1 as limit",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid page and limit",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults page to 1 when not provided",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults limit to 20 when not provided",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects limit > 100",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts limit of exactly 100",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive page",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive limit",
+      "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::coerces string values to numbers"
+    ],
+    "subject": "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
+    "search": "    const totalPages = Math.ceil(total / limit);",
+    "replace": "    const totalPages = Math.floor(total / limit);",
+    "note": "`BaseRouteHandler.parsePagination` and `PaginationQuerySchema` of `@packages/api-common` had one caller, `apps/api/src/posts/optimizedPostsRoutes.ts`, a route file no composition root registered; both leave with it. The 21 deleted blocks pinned those two helpers alone. The suite reaches them through `src/lib/route-handler/index.js` and the workspace package `@packages/api-common`, neither of which the gate reads as a changed source, so the blocks are not in the behaviour-change class by import. On the new code the base body of each block fails: the base helper class calls `this.parsePagination`, which the head class no longer has, and the base body reads `PaginationQuerySchema`, which the head barrel no longer exports. The head clean run of the suite is green on the 52 blocks that stay. The verdict comes from the clean runs alone; the mutation, on `formatPaginatedResponse`, does not decide it."
+  },
+  {
+    "id": "p8-03-02-the-query-cache-key-leaves-with-the-query-half-of-the-bus",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/generateCacheKey.base64.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/generateCacheKey.base64.test.ts::returns the key the Buffer encoding produced when the data is %s",
+      "apps/api/tests/unit/generateCacheKey.base64.test.ts::returns a key with an empty hash when the data is undefined"
+    ],
+    "subject": "packages/shared/src/cqrs.ts",
+    "search": "      const detail = first ? ` (${first.field}: ${first.message})` : \"\";",
+    "replace": "      const detail = \"\";",
+    "note": "`generateCacheKey` of the shared kernel, with its helper `utf8ToBase64`, derived the key of the CQRS bus's query cache; its callers were the two `withCacheKey` helpers, which nothing called, and the query cache is gone with the query half of the bus. The whole suite pinned that function alone and leaves with it. It imports the kernel through its barrel `@shared/types` (`packages/shared/src/index.ts`), which this change does not edit, so its blocks are not in the behaviour-change class by import. On the new code the base body fails: the barrel no longer exports `generateCacheKey`. The head holds no importer of the function. The verdict comes from the clean runs alone; the mutation does not decide it."
+  }
+]

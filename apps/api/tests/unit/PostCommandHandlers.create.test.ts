@@ -170,12 +170,4 @@ describe("CreatePostCommandHandler", () => {
     expect(result.events).toBeTruthy();
     expect(result.events.some((e: { type: string }) => e.type === "user.action")).toBeTruthy();
   });
-
-  it("invalidates query caches on success", async () => {
-    const command = buildCreatePostCommand();
-    await handler.handle(command);
-
-    const deletedKeys = ctx.redis.getDeletedKeys();
-    expect(deletedKeys.length > 0).toBeTruthy();
-  });
 });

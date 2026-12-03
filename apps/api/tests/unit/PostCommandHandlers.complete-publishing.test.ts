@@ -2,9 +2,8 @@
  * @file PostCommandHandlers.complete-publishing.test.ts
  * @description Tests for CompletePostPublishingCommandHandler — the command contract (strict
  *              data, a non-empty channel set), verbatim delegation of the outcome, the single
- *              audit event that fires only on an applied promotion, cache invalidation matching
- *              the update handler, and the REAL aggregate version coming back rather than a
- *              constant.
+ *              audit event that fires only on an applied promotion, and the REAL aggregate
+ *              version coming back rather than a constant.
  * @layer infrastructure
  */
 import { describe, it, beforeEach, expect } from "vitest";
@@ -14,7 +13,6 @@ import {
   createTestConfig,
   buildCompletePostPublishingCommand,
   TEST_POST_ID,
-  TEST_PROJECT_ID,
   TEST_CHANNEL_ID_1,
   TEST_CHANNEL_ID_2,
 } from "./PostCommandHandlers.test-helpers.js";
@@ -116,7 +114,7 @@ describe("CompletePostPublishingCommandHandler", () => {
     });
   });
 
-  describe("version, events and caches", () => {
+  describe("version and events", () => {
     it("returns the REAL aggregate version the use case reported, never a constant", async () => {
       ctx.completePostPublishingUseCase.version = 37;
 
@@ -143,27 +141,6 @@ describe("CompletePostPublishingCommandHandler", () => {
       expect(result.success).toBeTruthy();
       expect(result.data.applied).toBeFalsy();
       expect(result.events?.length).toBe(0);
-    });
-
-    it("invalidates the same cache keys the update handler does", async () => {
-      ctx.completePostPublishingUseCase.applied = true;
-
-      await handler.handle(buildCompletePostPublishingCommand());
-
-      const deleted = ctx.redis.getDeletedKeys().join("|");
-      expect(deleted).toContain(`post.get:${TEST_POST_ID}`);
-      expect(deleted).toContain(`post.list:${TEST_PROJECT_ID}`);
-      expect(deleted).toContain(`post.search:${TEST_PROJECT_ID}`);
-      expect(deleted).toContain(`post.analytics:${TEST_POST_ID}`);
-      expect(deleted).toContain("dashboard:stats");
-    });
-
-    it("invalidates nothing when the promotion did not apply", async () => {
-      ctx.completePostPublishingUseCase.applied = false;
-
-      await handler.handle(buildCompletePostPublishingCommand());
-
-      expect(ctx.redis.getDeletedKeys().length).toBe(0);
     });
   });
 });

@@ -73,7 +73,6 @@ export function createLogger(name: string): Logger {
 
 // Pre-configured loggers for common use cases
 export const logger = createLogger("api");
-export const dbLogger = createLogger("database");
 export const authLogger = createLogger("auth");
 export const providerLogger = createLogger("provider");
 export const webhookLogger = createLogger("webhook");
