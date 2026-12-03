@@ -233,7 +233,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package   | Version | Purpose                                                                                                  |
 | --------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| date-fns  | 4.1.0   | Date manipulation                                                                                        |
+| date-fns  | 4.4.0   | Date manipulation                                                                                        |
 | cronstrue | 3.13.0  | Human-readable cron expressions                                                                          |
 | csv-parse | 7.0.3   | CSV parsing (bulk upload): the browser build here, the Node build in `@core/bulk-scheduling` for the API |
 
@@ -289,7 +289,7 @@ Defined ports: `IProviderAdapter`, `IPaymentAdapter`, `IEmailAdapter`, `ICrmAdap
 
 ### packages/shared
 
-Dependencies: date-fns 4.1.0, handlebars 4.7.10
+Dependencies: date-fns 4.4.0, handlebars 4.7.10
 
 Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primitives, saga types, shared enums, provider configuration.
 
