@@ -1,12 +1,12 @@
 {
-  "base": "eea02dfafc88c33a1bf7f91451c3a1a041f27d14",
+  "base": "44c2fa86aedd9d7dfcc86ea6f11282109401f60f",
   "cases": [
     {
       "blocks": [
         {
           "bodyHash": {
             "base": "63c8248d601cb578db541dcb936435b2102df10d83eb4306272b65cb0c5b5334",
-            "head": "1181b85e8a94d8aec27bb5bf82496a9b3f9afc3a70187fc0c8b643409845609a"
+            "head": "23fd2a0bc6eff2e78bbc0515bb4cb97676cb7ac54a1bfe13a624e49c2329084e"
           },
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the welcome email"
         }

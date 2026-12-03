@@ -55352,67 +55352,67 @@
           "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1181b85e8a94d8aec27bb5bf82496a9b3f9afc3a70187fc0c8b643409845609a"
+          "bodyHash": "23fd2a0bc6eff2e78bbc0515bb4cb97676cb7ac54a1bfe13a624e49c2329084e"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the team-invitation email",
-          "line": 73,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c24a32ee106d8c4d4bdda09d5474f4d115d278b32b1ee68a4f7b0f902acc082b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders APPROVAL_REQUESTED notification with the review link",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c30061b9b09d18e703971ea59a2ada64776a358d51c49baa7cd49743fb8d3507"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders POST_APPROVED notification",
-          "line": 108,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b84dcef30dd0c2e53259011eb5a2aca6f7938308ad016221c7c4f0fdbf7e63f5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders MENTION notification",
-          "line": 123,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fdddfd3e339807e2d950af09a8b385a7b26da5ac1012177bcded5f8215b6c065"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the deleted-account notice with its plain-text body",
-          "line": 138,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b54435e459966426b27a0ad893911ce06e29b78ab125c99da376a242690831be"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::returns the transport's failure for the deleted-account notice",
-          "line": 153,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1786df2f5198d4cff2c255532eca8f14bea5571467c7b4b3178f5ba4c5f4c62"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::falls back to a plain body for an unmapped notification type",
-          "line": 164,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e5d4341234b891e08d508d9a4b46d0646d09aad14e1ff467efe8af706ef0cd5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::escapes the body of an unmapped notification instead of sending it as markup",
-          "line": 179,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "531ef3bf557c16b566efd265be25db07914527cabee4f79bf055cebf7c83abb7"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::refuses to send an email whose call to action is %s",
-          "line": 201,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30fb492fcafbc77bca789d4448c13a13ae1dbec814459019eae608b7ac3bc34"
