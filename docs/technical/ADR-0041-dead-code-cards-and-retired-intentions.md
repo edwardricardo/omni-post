@@ -331,7 +331,20 @@
    `openapi-ts.config.ts`), the script `generate:api-types` and the dependency
    `@hey-api/openapi-ts` left with #1060, and a committed route table, `apps/api/route-table.json`,
    took the one use a test made of them: the intention of a typed client is in API-TYPES-1 and
-   API-TYPES-2. Of card C9, `TipTapContentEditor` left with #1061, and with it the six `@tiptap/*`
+   API-TYPES-2. Of card C4, `monitoring/rateLimitingDashboard.ts` left with #1062, its intentions
+   in AUTH-RL-1, OBS-2 and OBS-6, and so did `middleware/correlationMiddleware.ts`, its intention
+   in CORRELATION-ID-HOOKS-CONTRADICT-DECISION-2-10, where the live `request.id` serves it. Of card
+   C6, `health/healthMetrics.ts` left with #1062, its intention in OBS-1. Of card C11,
+   `content/SyncScheduler.ts` left with #1062, its intention in DC-11. Today, read on 2026-12-03:
+   the live `SyncEngine` holds the scheduler's streams, its two event handlers and its
+   content-change consumer (`content/SyncEngineImpl.ts:31-42,63-83,95-134`), though no production
+   file calls the `initialize` that starts them (`content/SyncEngineBase.ts:68-87`), and the
+   scheduler's metrics per channel have no live counterpart, a gap that DEF-179 holds
+   (`content/SyncEngineImpl.ts:438-461`). Of the same card, `InMemoryTokenBucketRateLimiter` moved
+   to the test helpers. On no card, two re-exports, `infrastructure/container/index.ts` and
+   `lib/templates/templateEngine.ts`, left with #1062, and their suites import the modules they
+   re-exported.
+   Of card C9, `TipTapContentEditor` left with #1061, and with it the six `@tiptap/*`
    declarations of `packages/ui`: its intention is in DC-9, and the live rich-text editor is the
    client's `TipTapEditor.tsx`. On no card, the storage adapters `storage-gcs` and `storage-azure`
    left with #1061, their intention in STOR-4, which writes them again; `storage-cloudinary`,
