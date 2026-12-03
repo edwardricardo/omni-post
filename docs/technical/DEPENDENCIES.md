@@ -199,7 +199,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | ------------------------------ | ------- | ----------------------------------------------------- |
 | @tanstack/react-query          | 5.108.4 | Server state management (caching, background refetch) |
 | @tanstack/react-query-devtools | 5.95.0  | DevTools for debugging queries                        |
-| zustand                        | 5.0.14  | Client state (notifications store)                    |
+| zustand                        | 5.1.0   | Client state (notifications store)                    |
 
 ### UI Components
 
