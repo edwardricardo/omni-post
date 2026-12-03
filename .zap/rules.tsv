@@ -1,0 +1,55 @@
+# Rules of the ZAP API scan in the `OWASP ZAP DAST` job of .github/workflows/security-testing.yml.
+#
+# A rule line is its id, a tab, a level (IGNORE, INFO, WARN or FAIL), a tab, the rule's name in
+# parentheses, then one more tab and the reason, which the scan prints beside the rule's alerts.
+# ZAP acts on the id and the level only (https://www.zaproxy.org/docs/docker/api-scan/,
+# "Configuration File").
+#
+# What turns the job red: an alert of risk Low, Medium or High whose rule this file does not set
+# to IGNORE or INFO. A rule no line names is WARN ("By default all alerts found by ZAP will be
+# treated as WARNings", same page); the scan exits 2 on a WARN and 1 on a FAIL, and the action
+# fails the step on both because the job sets `fail_action: true` (the function `run` of index.js
+# in zaproxy/action-api-scan v0.10.0). The job passes neither -I, which keeps a WARN from failing,
+# nor -i, which lowers every unnamed rule to INFO, and this file holds no OUTOFSCOPE line and no
+# `*`: a rule is lowered only by a line with its exact id.
+#
+# An alert of risk Informational is not judged: the API scan drops each one before any level of
+# this file applies, so no line here can lower or raise one. ZAP's scripts are cited by function,
+# because the action runs ZAP's `stable` image, a tag that moves with each release: here, the
+# function `zap_get_alerts` of docker/zap_common.py in zaproxy/zaproxy.
+#
+# The action hands this file to ZAP only while it holds at least one IGNORE line: its function
+# `run` adds `-c` only when `processLineByLine` of @zaproxy/actions-common-scans, which keeps the
+# id of each IGNORE line and nothing else, returns one. Without the file, ZAP reads none of the
+# levels written here, a FAIL line included, and runs its API-Minimal scan policy. Given the file,
+# ZAP runs every active scan rule under its Default Policy instead, and does not run an active rule
+# set to IGNORE (the function `main` of docker/zap-api-scan.py in zaproxy/zaproxy).
+#
+# A rule is lowered here only after its alert was read, with the reason it is no defect of the
+# API. A finding of the API is fixed in the API.
+
+# 10049, content cacheability: no line.
+# ZAP raises "Non-Storable Content" (https://www.zaproxy.org/docs/alerts/10049-1/) on a response
+# that a cache may not store, as this API's responses are. That is what this API wants:
+# it serves authenticated tenant JSON and answers `Cache-Control: no-store` unless a route sets
+# its own policy (apps/api/src/security/securityHeaders.ts), and the rule's own summary treats a
+# non-storable response as a performance gain missed on content that holds nothing sensitive.
+# The same id raises "Storable and Cacheable Content"
+# (https://www.zaproxy.org/docs/alerts/10049-3/), which on this API would be the leak the
+# no-store default prevents, and a line here would lower both should their risk rise. Every
+# alert of 10049 is of risk Informational, which the API scan does not judge, so neither alert
+# changes the verdict.
+
+# 90005, Fetch Metadata request headers: IGNORE.
+# The rule reads the scanner's own requests and reports that they carry no Sec-Fetch-Site,
+# Sec-Fetch-Mode, Sec-Fetch-Dest or Sec-Fetch-User header; its solution is "Ensure that
+# Sec-Fetch-Dest header is included in request headers"
+# (https://www.zaproxy.org/docs/alerts/90005-3/). A browser sets these headers on the requests it
+# sends, and they are forbidden request headers that no page can set
+# (https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Sec-Fetch-Dest); no
+# response of the API can add one to a request. The alert fires on every request ZAP sends,
+# whatever the API answers, so it says nothing about the API. Its risk is Informational, which
+# the API scan does not judge, so this line changes no verdict; it keeps the decision should the
+# rule's risk rise. It is also the file's one IGNORE line: without it the action does not hand
+# the file to ZAP, and no level written here is read.
+90005	IGNORE	(Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest or Sec-Fetch-User Header is Missing)	reads the scanner's own requests: a server cannot set a request header

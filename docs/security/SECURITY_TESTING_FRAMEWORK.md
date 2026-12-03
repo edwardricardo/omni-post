@@ -65,10 +65,10 @@ under `.github/workflows/`.
 | CodeQL                              | `security-testing.yml:77`, CodeQL (typescript, javascript) › Perform CodeQL analysis                                                                                 | PR, main, nightly         | —                                                                            |
 | Dependency advisories               | `ci.yml:693`, Security Audit › Run security audit; `production-ci.yml:38`, Security Audit › Audit dependencies                                                       | PR, main                  | `pnpm audit --audit-level moderate --json`                                   |
 | Container images (Trivy)            | `production-ci.yml:530`, Container Security › Run Trivy vulnerability scanner, for api, workers, admin and client                                                    | PR, main                  | [Container images](#container-images)                                        |
-| Node runtime in the images          | `production-ci.yml:731`, Node Runtime Advisory › Node runtime advisory, for api, workers, admin and client                                                           | PR, main                  | [Container images](#container-images)                                        |
+| Node runtime in the images          | `production-ci.yml:763`, Node Runtime Advisory › Node runtime advisory, for api, workers, admin and client                                                           | PR, main                  | [Container images](#container-images)                                        |
 | Security headers                    | `ci.yml:172`, Test Suite (shard N) › Run API tests (shard, blob reporter), which collects `tests/unit/securityHeaders.test.ts`; on a running API, the ZAP scan below | PR, main                  | `pnpm --filter @apps/api exec vitest run tests/unit/securityHeaders.test.ts` |
 | SQL injection and XSS               | `ci.yml:550`, Integration Tests › Run integration tests (live tier): the cases of `tests/security.live.test.ts`                                                      | PR, main                  | [The security suites](#the-security-suites)                                  |
-| OWASP ZAP baseline                  | `security-testing.yml:156`, OWASP ZAP DAST › Run OWASP ZAP baseline scan                                                                                             | nightly 03:00 UTC, manual | —                                                                            |
+| OWASP ZAP API scan                  | `security-testing.yml:172`, OWASP ZAP DAST › Run OWASP ZAP API scan, judged by `.zap/rules.tsv`                                                                      | nightly 03:00 UTC, manual | —                                                                            |
 | Auth, RBAC, MFA and security suites | `ci.yml:435`, Integration Tests › (services tier), `TIER=pr-integration`; `ci.yml:550` › (live tier), `TIER=live-integration`                                        | PR, main                  | [The security suites](#the-security-suites)                                  |
 | Secrets in committed files          | `audit.yml:162`, gitleaks (secrets) › Scan the PR's commits; `audit.yml:272`, secretlint (rule-based secrets) › Run secretlint                                       | PR                        | `pnpm secret:scan`                                                           |
 
@@ -118,15 +118,23 @@ docker build -f apps/api/Dockerfile -t local/api:scan .
 trivy image --severity CRITICAL,HIGH --exit-code 1 --ignorefile .trivyignore local/api:scan
 ```
 
-Each leg also writes the scan, at every severity, as a SARIF report and hands it
-to `Container Security Report (<service>)`, which uploads it to code scanning.
-No ruleset requires that job, so an upload that fails is red there and decides
+Each leg runs Trivy twice more, after the gate, and neither run can fail the
+job. The step "Trivy findings of every severity, fixed or not (log only, never
+gates)" prints a table of every finding of the image that `.trivyignore` does not
+suppress, at every severity and with or without a published fix, into the leg's
+log: that log is where a finding with no fix is read. Of a finding `.trivyignore`
+suppresses, Trivy prints no row, only one line saying that some were suppressed.
+The step "Trivy SARIF for code scanning (never gates)" writes the
+scan, at every severity but only the findings with a published fix
+(`ignore-unfixed`), as a SARIF report and hands it to
+`Container Security Report (<service>)`, which uploads it to code scanning. No
+ruleset requires that job, so an upload that fails is red there and decides
 nothing in `Container Security`. A leg of that job also goes red when its scan
 handed over no report: the build failed before the scan, or the hand-over
 itself failed.
 
-Both scan steps install Trivy through the action, so each downloads the Trivy
-binary from Trivy's GitHub release, and no ref caches it. Trivy's database is
+The three scan steps install Trivy through the action, so each downloads the
+Trivy binary from Trivy's GitHub release, and no ref caches it. Trivy's database is
 cached the way every cache of the repository is: `main` saves it and every other
 ref restores what `main` saved
 ([CI_CACHE_INTEGRITY_AUDIT.md](../reports/CI_CACHE_INTEGRITY_AUDIT.md),
@@ -350,14 +358,46 @@ intent for the SMELL-83 rewrite.
 
 ### Configuration
 
-The OWASP ZAP DAST job (`security-testing.yml:156`) runs
-`zaproxy/action-baseline@v0.15.0` against the API at `http://localhost:3000`
-with `cmd_options: "-a"` and `fail_action: true`, and sets nothing else: no
-rules file, no login and no custom scan policy. The key=value file
-`security/zap/zap-config.conf`, which described a login script, cookie sessions
-and custom policies, was in no format the action reads, was read by nothing, and
-was deleted on 2026-10-10. A versioned rules file that triages each alert is the
-open work of the plan row DEF-77 (`docs/product/plan/cross-cutting.md`).
+The OWASP ZAP DAST job (`security-testing.yml:172`) runs ZAP's API scan,
+`zaproxy/action-api-scan` at the commit of its release v0.10.0, against the API
+the job starts at `http://localhost:3000`. Before it starts the API, the job
+writes the API's OpenAPI document with `pnpm --filter @apps/api dump:openapi`,
+and the scan sends requests to every route the document lists;
+`-O http://localhost:3000` names the host, because the document's only server is
+the relative `/`. The scan sends no credentials, so on a route behind
+authentication it reaches the refusal and no further.
+
+The versioned rules file `.zap/rules.tsv` sets the level of each rule's alerts.
+An alert of risk Low, Medium or High turns the job red unless the file sets its
+rule to IGNORE or INFO: a rule the file does not name keeps ZAP's default level,
+WARN, and the job fails on a WARN as on a FAIL. So a rule stops failing the job
+only through a line that names its exact id and gives the reason, written after
+its alert was read; a finding of the API is fixed in the API. An alert of risk
+Informational is not judged: the API scan drops it before any level of the file
+applies (the function `zap_get_alerts` of `docker/zap_common.py` in
+zaproxy/zaproxy).
+
+The file reaches ZAP only while it holds at least one IGNORE line: the action's
+function `run` (`index.js` of zaproxy/action-api-scan v0.10.0) passes it with
+`-c` only when `processLineByLine` of `@zaproxy/actions-common-scans`, which
+keeps the ids of the IGNORE lines and nothing else, returns one. Given the file,
+ZAP runs every active scan rule under its Default Policy rather than its
+API-Minimal policy, and does not run an active rule set to IGNORE (the function
+`main` of `docker/zap-api-scan.py` in zaproxy/zaproxy); without it, ZAP reads
+none of the file's levels and runs API-Minimal. The ZAP scripts are cited by
+function because the action runs ZAP's `stable` image, a tag that moves with each
+release.
+
+The file ignores one rule, 90005, whose alert reports headers missing from the
+scanner's own requests. Its alerts are Informational, so the line changes no
+verdict; it is still the file's one IGNORE line, so without it the action drops
+the file and every level the file holds. The file also says why 10049, whose
+alerts are Informational too, has no line. The action opens no issue
+(`allow_issue_writing: false`): the red job is the report, and the scan's reports
+are attached to the run as the `zap_scan` artifact.
+
+The rules file and the step's inputs are the scan's whole configuration: it has
+no login script, no session handling and no scan policy file of its own.
 
 ## 📈 Security Metrics & Reporting
 

@@ -1,0 +1,95 @@
+{
+  "base": "eea02dfafc88c33a1bf7f91451c3a1a041f27d14",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "25122b58fd6ea030fc84bdc79fe6da2962ff7fcbb8ebbc41dbb1e61d0f64ac76",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::read a database that main alone saves and every other ref restores, at the directory both steps name"
+        }
+      ],
+      "id": "image-scan-database-directory-named-by-every-step",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read a database that main alone saves and every other ref restores, at the directory both steps name",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read the database's directory from the job's environment, which no step's condition can leave empty",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > restore the database before either Trivy step runs",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > run the action at a full commit, name one Trivy version and turn the action's cache off"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/imageSupply.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/imageSupply.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "aa48f8128e2c1a9399ae835203fe68fc60af2dd93af6cd6a1bb884961cffc4a2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::restore the database before either Trivy step runs"
+        }
+      ],
+      "id": "image-scan-database-restored-before-any-step",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read a database that main alone saves and every other ref restores, at the directory both steps name",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read the database's directory from the job's environment, which no step's condition can leave empty",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > restore the database before either Trivy step runs",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > run the action at a full commit, name one Trivy version and turn the action's cache off"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/imageSupply.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/imageSupply.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "5c9f151798b942aa7d2d8057bdc497abb30f9a6839901e972313085f20fe1a76",
+            "head": "e124fbd2f66ee65899c78d4450eced16ec473e39efadc30b5268c5c4ff0b24fa"
+          },
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::read the database's directory from the job's environment, which no step's condition can leave empty"
+        },
+        {
+          "bodyHash": {
+            "base": "45b1a8fb594df4ff7be184f4eca9f686c45f810c8dfb9670150ba7c0a5cd0772",
+            "head": "17ede36b03bcc8274263610564831f062a7ce84002e78c065201d18a525a79f5"
+          },
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::run the action at a full commit, name one Trivy version and turn the action's cache off"
+        }
+      ],
+      "id": "image-scan-runs-three-trivy-steps",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read a database that main alone saves and every other ref restores, at the directory both steps name",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > read the database's directory from the job's environment, which no step's condition can leave empty",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > restore the database before either Trivy step runs",
+          "apps/api/tests/unit/scripts/imageSupply.test.ts::the Trivy steps of the image scan > run the action at a full commit, name one Trivy version and turn the action's cache off"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/imageSupply.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/imageSupply.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
