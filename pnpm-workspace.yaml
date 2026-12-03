@@ -139,7 +139,7 @@ catalog:
   "@sentry/nextjs": 10.76.2
   "@t3-oss/env-core": 0.13.11
   "@t3-oss/env-nextjs": 0.13.11
-  argon2: 0.44.0
+  argon2: 0.45.2 # latest stable AND latest mature, measured 2026-12-03T04:10Z: published 2026-11-03T00:10Z, mature since 2026-11-10T00:10Z; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 0.45.0 drops Node 18 and 20 (the runtime is 26), 0.45.1 fixes the hash function's generated types and 0.45.2 the PHC parameter order (ranisalt/node-argon2#562); a hash 0.44.0 wrote verifies on 0.45.2. Its install script stays skipped (`allowBuilds`): it loads the prebuilt N-API binary it ships. Declared by apps/api and infra/prisma. Was 0.44.0
   bullmq: 5.58.9
   ioredis: 5.11.1
   date-fns: 4.1.0
