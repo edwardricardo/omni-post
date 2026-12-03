@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1293  |
+| Files                   | 1291  |
 | DELETE                  | 19    |
-| REWRITE                 | 49    |
-| KEEP                    | 1125  |
-| ADJUDICATE              | 100   |
+| REWRITE                 | 50    |
+| KEEP                    | 1123  |
+| ADJUDICATE              | 99    |
 | unmeasured              | 0     |
-| Machine rows            | 1281  |
+| Machine rows            | 1279  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16083 |
+| Blocks                  | 16029 |
 | Blocks with a criterion | 295   |
 
 ## Slice 2.6a
@@ -67,10 +67,9 @@ Deleted: 15 files, 0 blocks.
 
 Deleted: 0 files, 30 blocks.
 
-| Path                                                | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
-| --------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
-| `apps/api/tests/unit/logger.test.ts`                | test  | 13     | 0          | KEEP    | machine | behavioural |
-| `apps/api/tests/unit/rateLimitingDashboard.test.ts` | test  | 15     | 0          | KEEP    | machine | behavioural |
+| Path                                 | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
+| ------------------------------------ | ----- | ------ | ---------- | ------- | ------- | ----------- |
+| `apps/api/tests/unit/logger.test.ts` | test  | 13     | 0          | KEEP    | machine | behavioural |
 
 ## Slice 2.8.1b
 
@@ -79,7 +78,6 @@ Deleted: 0 files, 29 blocks. Floors lowered: lines from 60 to 59.9, functions fr
 | Path                                               | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
 | -------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
 | `apps/api/tests/unit/auditMiddleware.test.ts`      | test  | 18     | 0          | KEEP    | machine | behavioural |
-| `apps/api/tests/unit/healthMetrics.test.ts`        | test  | 29     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/webhookHandler.stats.test.ts` | test  | 2      | 0          | KEEP    | machine | behavioural |
 
 ## Slice 2.8.2a
@@ -117,7 +115,6 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 | `apps/api/tests/unit/auditService.stats.test.ts`                   | test  | 17     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts` | test  | 7      | 1          | REWRITE    | machine | some-decorative |
 | `apps/api/tests/unit/cacheStatsRoutes.test.ts`                     | test  | 22     | 0          | KEEP       | machine | behavioural     |
-| `apps/api/tests/unit/correlationMiddleware.test.ts`                | test  | 9      | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/healthRoutes.test.ts`                         | test  | 18     | 0          | ADJUDICATE | machine | opaque          |
 | `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 35     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/optimizedPostsRoutes.test.ts`                 | test  | 17     | 0          | KEEP       | machine | behavioural     |
@@ -570,7 +567,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/ai/perplexity.test-helpers.ts`                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/ai/providers/AICircuitBreaker.test.ts`                                           | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/AIProviderError.test.ts`                                            | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/providers/InMemoryTokenBucketRateLimiter.test.ts`                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.cache.test.ts`                                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.content.test.ts`                                                  | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
@@ -791,6 +787,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/helpers/InMemoryAuditEmitter.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/InMemoryAuditLogRepository.ts`                                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts`                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
+| `apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.test.ts`                                  | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/helpers/InMemoryTokenBucketRateLimiter.ts`                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/apiEnvRefusal.ts`                                                        | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/caseScope.test.ts`                                                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/factories.ts`                                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
@@ -1084,8 +1082,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/subscriptionRoutes.trials.test.ts`                                               | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/subscriptionSchemas.test.ts`                                                     | test             | 40     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/team/teamRoutes.test.ts`                                                         | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/templateEngine.property.test.ts`                                                 | test             | 4      | 1          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/api/tests/unit/templateEngine.test.ts`                                                          | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/templateEngine.property.test.ts`                                                 | test             | 4      | 1          | REWRITE    | machine                         | some-decorative      |
+| `apps/api/tests/unit/templateEngine.test.ts`                                                          | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/templateRoutes.actions.test.ts`                                                  | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/templateRoutes.crud.test.ts`                                                     | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/templateRoutes.env-setup.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |

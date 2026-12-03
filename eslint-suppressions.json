@@ -1187,11 +1187,6 @@
       "count": 12
     }
   },
-  "apps/api/src/monitoring/rateLimitingDashboard.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "apps/api/src/notifications/notificationRoutes.ts": {
     "errors/no-inline-error": {
       "count": 16

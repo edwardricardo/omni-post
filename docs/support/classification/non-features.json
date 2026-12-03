@@ -180,10 +180,6 @@
     "route:links/linkRoutes.ts": { "status": "pending" },
     "route:listening/listeningRoutes.ts": { "status": "pending" },
     "route:monitoring/cacheStatsRoutes.ts": { "status": "pending" },
-    "route:monitoring/rateLimitingDashboard.ts": {
-      "status": "non-feature",
-      "note": "Unwired: nothing but its own unit test imports `RateLimitingDashboard`, so its routes are never registered."
-    },
     "route:notifications/notificationRoutes.ts": { "status": "pending" },
     "route:onboarding/onboardingRoutes.ts": { "status": "pending" },
     "route:outbox/outboxAdminRoutes.ts": { "status": "pending" },

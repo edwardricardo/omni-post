@@ -50,10 +50,7 @@
       }
     },
     "2.8.1a": {
-      "files": [
-        "apps/api/tests/unit/logger.test.ts",
-        "apps/api/tests/unit/rateLimitingDashboard.test.ts"
-      ],
+      "files": ["apps/api/tests/unit/logger.test.ts"],
       "deleted": {
         "files": 0,
         "blocks": 30
@@ -62,7 +59,6 @@
     "2.8.1b": {
       "files": [
         "apps/api/tests/unit/auditMiddleware.test.ts",
-        "apps/api/tests/unit/healthMetrics.test.ts",
         "apps/api/tests/unit/webhookHandler.stats.test.ts"
       ],
       "deleted": {
@@ -130,7 +126,6 @@
         "apps/api/tests/unit/auditService.stats.test.ts",
         "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts",
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
-        "apps/api/tests/unit/correlationMiddleware.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
         "apps/api/tests/unit/metricsMiddleware.test.ts",
         "apps/api/tests/unit/optimizedPostsRoutes.test.ts",

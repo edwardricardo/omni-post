@@ -11,11 +11,11 @@
 import { describe, it, beforeEach, expect } from "vitest";
 import {
   Container,
-  TOKENS,
   getContainer,
   resetContainer,
-  createTestContainer,
-} from "../../../src/infrastructure/container/index.js";
+} from "../../../src/infrastructure/container/Container.js";
+import { TOKENS } from "../../../src/infrastructure/container/types.js";
+import { createTestContainer } from "../../../src/infrastructure/container/setup.js";
 
 describe("Container", () => {
   let container: Container;

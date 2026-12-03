@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from "vitest";
-import { InMemoryTokenBucketRateLimiter } from "../../../../src/ai/providers/InMemoryTokenBucketRateLimiter.js";
+import { InMemoryTokenBucketRateLimiter } from "./InMemoryTokenBucketRateLimiter.js";
 
 describe("InMemoryTokenBucketRateLimiter", () => {
   it("allows up to capacity then denies", async () => {

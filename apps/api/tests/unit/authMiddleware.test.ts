@@ -18,7 +18,7 @@ import {
   rateLimit,
 } from "../../src/admin/auth/adminAuthMiddleware.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
-import { InMemoryTokenBucketRateLimiter } from "../../src/ai/providers/InMemoryTokenBucketRateLimiter.js";
+import { InMemoryTokenBucketRateLimiter } from "./helpers/InMemoryTokenBucketRateLimiter.js";
 
 // Shared limiter the mock container hands back for TOKENS.HttpRateLimiter, so
 // repeated calls in a single test accumulate against the same buckets.

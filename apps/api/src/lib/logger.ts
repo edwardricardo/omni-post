@@ -73,39 +73,10 @@ export function createLogger(name: string): Logger {
 
 // Pre-configured loggers for common use cases
 export const logger = createLogger("api");
-export const httpLogger = createLogger("http");
 export const dbLogger = createLogger("database");
 export const authLogger = createLogger("auth");
 export const providerLogger = createLogger("provider");
 export const webhookLogger = createLogger("webhook");
-
-/**
- * Request context for correlation tracking
- */
-interface RequestContext {
-  correlationId: string;
-  requestId?: string;
-  userId?: string;
-  sessionId?: string;
-  path?: string;
-  method?: string;
-}
-
-/**
- * @description Creates a request-scoped child of the HTTP logger that carries the
- *              correlation ID and whichever optional request fields are present.
- * @param context - The correlation ID and the optional request identifiers to bind
- * @returns The child logger bound to the request context
- */
-export function createRequestLogger(context: RequestContext): Logger {
-  return httpLogger.child({
-    correlationId: context.correlationId,
-    ...(context.requestId && { requestId: context.requestId }),
-    ...(context.userId && { userId: context.userId }),
-    ...(context.path && { path: context.path }),
-    ...(context.method && { method: context.method }),
-  });
-}
 
 /**
  * Standard log level constants

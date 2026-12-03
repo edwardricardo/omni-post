@@ -116,7 +116,6 @@ declare module "fastify" {
       deviceId?: string;
     };
     correlationId?: string;
-    requestId?: string;
     userId?: string;
     eventMetadata?: {
       source: string;
