@@ -30,27 +30,46 @@ export class AnalyticsRouteHandler extends BaseRouteHandler {
     this.accountHandler = new AnalyticsAccountHandler(prisma);
   }
 
-  /** GET /api/admin/analytics/metrics */
+  /**
+   * @method getAnalyticsMetrics
+   * @description GET /admin/analytics/metrics. Delegates to the dashboard sub-handler, which
+   *   answers the analytics dashboard's KPIs.
+   * @param request - The request, whose query carries the optional date range and provider
+   * @param reply - The reply the KPIs are sent on
+   */
   async getAnalyticsMetrics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     return this.dashboardHandler.getAnalyticsMetrics(request, reply);
   }
 
-  /** GET /api/admin/compliance/metrics */
+  /**
+   * @method getComplianceMetrics
+   * @description GET /admin/compliance/metrics. Delegates to the dashboard sub-handler, which
+   *   answers the compliance status overview.
+   * @param request - The authenticated request; it carries no parameters
+   * @param reply - The reply the overview is sent on
+   */
   async getComplianceMetrics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     return this.dashboardHandler.getComplianceMetrics(request, reply);
   }
 
-  /** GET /api/admin/compliance/audit-logs */
+  /**
+   * @method getComplianceAuditLogs
+   * @description GET /admin/compliance/audit-logs. Delegates to the compliance sub-handler, which
+   *   answers one filtered page of audit log rows.
+   * @param request - The request, whose query carries the page, the filters and the sort
+   * @param reply - The reply the page is sent on
+   */
   async getComplianceAuditLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     return this.complianceHandler.getComplianceAuditLogs(request, reply);
   }
 
-  /** GET /api/admin/compliance/gdpr */
-  async getGdprData(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    return this.complianceHandler.getGdprData(request, reply);
-  }
-
-  /** PUT /admin/accounts/:id */
+  /**
+   * @method updateAccount
+   * @description Delegates an account settings update to the account sub-handler.
+   * @param request - The request, whose params name the account and whose body carries the
+   *   settings
+   * @param reply - The reply the outcome is sent on
+   */
   async updateAccount(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     return this.accountHandler.updateAccount(request, reply);
   }

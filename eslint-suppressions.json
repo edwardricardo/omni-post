@@ -164,7 +164,7 @@
   },
   "apps/api/src/admin/AnalyticsComplianceHandlers.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/api/src/admin/AnalyticsDashboardHandlers.ts": {
@@ -241,9 +241,6 @@
     }
   },
   "apps/api/src/admin/auth/SessionManager.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    },
     "errors/no-runtime-error": {
       "count": 1
     }
@@ -260,7 +257,7 @@
   },
   "apps/api/src/admin/auth/adminAuthRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 37
+      "count": 30
     },
     "errors/no-runtime-error": {
       "count": 1
@@ -293,7 +290,7 @@
   },
   "apps/api/src/admin/queueRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 6
     }
   },
   "apps/api/src/admin/schedulingRoutes.ts": {
@@ -373,7 +370,7 @@
   },
   "apps/api/src/ai/routes.ts": {
     "errors/no-inline-error": {
-      "count": 19
+      "count": 16
     }
   },
   "apps/api/src/analytics/analyticsIngestConsumer.ts": {
@@ -1348,7 +1345,7 @@
   },
   "apps/api/src/team/teamRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 10
     }
   },
   "apps/api/src/templates/TemplateABTestHandlers.ts": {
@@ -1654,7 +1651,7 @@
   },
   "apps/api/tests/unit/admin/adminAuthService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 19
+      "count": 17
     }
   },
   "apps/api/tests/unit/ai/agent/LangGraphAgentOrchestrationAdapter.test.ts": {
@@ -4031,11 +4028,6 @@
   "packages/core/team/src/RemoveTeamMemberUseCase.ts": {
     "errors/no-inline-error": {
       "count": 5
-    }
-  },
-  "packages/core/team/src/SearchTeamMembersQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 1
     }
   },
   "packages/core/team/src/UpdateTeamMemberRoleUseCase.ts": {

@@ -384,89 +384,12 @@ describe("dashboardRoutes Unit Tests", () => {
     });
   });
 
-  describe("GET /admin/analytics/overview", () => {
-    it("should get analytics overview as admin", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/analytics/overview",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-      const body = JSON.parse(response.body);
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-      expect(body.data).toBeTruthy();
-    });
-
-    it("should include analytics data", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/analytics/overview",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-      const body = JSON.parse(response.body);
-      expect(response.statusCode).toBe(200);
-      expect(body.data).toBeTruthy();
-      expect(typeof body.data).toBe("object");
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({ method: "GET", url: "/admin/analytics/overview" });
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("should reject with missing Bearer prefix", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/analytics/overview",
-        headers: { authorization: adminToken },
-      });
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("should handle concurrent requests correctly", async () => {
-      const requests = Array(5)
-        .fill(null)
-        .map(() =>
-          app.inject({
-            method: "GET",
-            url: "/admin/analytics/overview",
-            headers: { authorization: `Bearer ${adminToken}` },
-          })
-        );
-      const responses = await Promise.all(requests);
-      for (const response of responses) {
-        expect(response.statusCode).toBe(200);
-        const body = JSON.parse(response.body);
-        expect(body.ok).toBe(true);
-      }
-    });
-
-    it("should return same data structure across multiple calls", async () => {
-      const response1 = await app.inject({
-        method: "GET",
-        url: "/admin/analytics/overview",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-      const response2 = await app.inject({
-        method: "GET",
-        url: "/admin/analytics/overview",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-      const body1 = JSON.parse(response1.body);
-      const body2 = JSON.parse(response2.body);
-      expect(response1.statusCode).toBe(200);
-      expect(response2.statusCode).toBe(200);
-      expect(typeof body1.data).toBe(typeof body2.data);
-    });
-  });
-
   describe("Authentication and Authorization", () => {
     it("should reject all endpoints without token", async () => {
       const endpoints = [
         "/admin/dashboard/stats",
         "/admin/accounts/summary",
         "/admin/subscriptions/summary",
-        "/admin/analytics/overview",
       ];
       for (const endpoint of endpoints) {
         const response = await app.inject({ method: "GET", url: endpoint });
@@ -479,7 +402,6 @@ describe("dashboardRoutes Unit Tests", () => {
         "/admin/dashboard/stats",
         "/admin/accounts/summary",
         "/admin/subscriptions/summary",
-        "/admin/analytics/overview",
       ];
       for (const endpoint of endpoints) {
         const response = await app.inject({
@@ -496,7 +418,6 @@ describe("dashboardRoutes Unit Tests", () => {
         "/admin/dashboard/stats",
         "/admin/accounts/summary",
         "/admin/subscriptions/summary",
-        "/admin/analytics/overview",
       ];
       for (const endpoint of endpoints) {
         const response = await app.inject({

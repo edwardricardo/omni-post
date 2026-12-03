@@ -13,7 +13,6 @@ import {
   AITask,
   AIResponse,
   AITaskConfig,
-  AIUsageMetrics,
   AIMessage,
   GenerationOptions,
   ContentAnalysis,
@@ -42,11 +41,6 @@ const AI_RETRY_CAP_MS = 30000;
 
 /** Callback invoked after each successful AI request with token usage */
 type TokenUsageCallback = (provider: string, tokens: number) => Promise<void>;
-
-interface CacheHitStats {
-  hits: number;
-  misses: number;
-}
 
 /**
  * Prompt template version embedded in cache keys. Bump when prompts change to
@@ -77,16 +71,16 @@ function stableStringify(value: unknown): string {
  */
 export class AIOrchestrator {
   private providers: Map<string, AIProvider> = new Map();
-  private cacheHitStats: CacheHitStats = { hits: 0, misses: 0 };
-  private usageMetrics: Map<string, AIUsageMetrics> = new Map();
 
   /**
-   * @constructor
+   * @description Builds the orchestrator over the given providers.
    * @param providers - Pre-built provider map (use AIProviderFactory to create)
-   * @param scheduler - Registers the rate-limit-reset background task. Required.
+   * @param scheduler - The background task scheduler; the orchestrator registers no task on it
    * @param cache - Distributed cache port for AI response caching. L1+L2 tier
    *   handled by the underlying RedisCacheAdapter; cross-pod hit rate.
    * @param onTokensUsed - Optional callback invoked after each successful request
+   * @param circuitBreaker - Skips a provider whose breaker is open, when given
+   * @param rateLimiter - Skips a provider the limiter denies, when given
    */
   constructor(
     providers: Map<string, AIProvider>,
@@ -97,13 +91,18 @@ export class AIOrchestrator {
     private readonly rateLimiter?: RateLimiterPort
   ) {
     this.providers = providers;
-    this.startMetricsCollection();
   }
 
   /**
    * @method createFromEnv
-   * @description Creates an orchestrator from environment variables.
+   * @description Creates an orchestrator from environment variables: OpenAI, Perplexity and
+   *   Gemini, each when its API key is set.
    * @deprecated Use AIProviderFactory + constructor injection instead.
+   * @param scheduler - The background task scheduler handed to the orchestrator
+   * @param cache - The cache port of the AI responses
+   * @param circuitBreaker - Skips a provider whose breaker is open, when given
+   * @param rateLimiter - Skips a provider the limiter denies, when given
+   * @returns The orchestrator over the providers whose keys are configured
    */
   static createFromEnv(
     scheduler: BackgroundTaskScheduler,
@@ -171,23 +170,6 @@ export class AIOrchestrator {
     return new AIOrchestrator(providers, scheduler, cache, undefined, circuitBreaker, rateLimiter);
   }
 
-  private startMetricsCollection() {
-    // Initialize usage metrics for each provider. Rate-limit state is owned by
-    // the injected RateLimiterPort (token bucket refills lazily by elapsed
-    // time), so no reset task is registered here.
-    for (const [name] of this.providers) {
-      this.usageMetrics.set(name, {
-        provider: name,
-        tokensUsed: 0,
-        requestCount: 0,
-        successRate: 100,
-        averageLatency: 0,
-        cost: 0,
-        timestamp: new Date(),
-      });
-    }
-  }
-
   private getOptimalProvider(task: AITask): ("openai" | "perplexity" | "gemini")[] {
     // Define provider strengths for different tasks
     const providerStrengths = {
@@ -238,37 +220,17 @@ export class AIOrchestrator {
     return tags;
   }
 
-  private updateMetrics(
-    providerName: string,
-    success: boolean,
-    latency: number,
-    tokensUsed: number
-  ): void {
-    const metrics = this.usageMetrics.get(providerName);
-    if (!metrics) return;
-
-    metrics.requestCount++;
-    metrics.tokensUsed += tokensUsed;
-    metrics.averageLatency = (metrics.averageLatency + latency) / 2;
-
-    if (success) {
-      metrics.successRate = metrics.successRate * 0.9 + 100 * 0.1;
-    } else {
-      metrics.successRate = metrics.successRate * 0.9 + 0 * 0.1;
-    }
-
-    // Rough cost calculation (you'd use actual provider pricing)
-    const costPerToken = {
-      openai: 0.00003,
-      perplexity: 0.00002,
-      gemini: 0.000001,
-    };
-
-    metrics.cost +=
-      tokensUsed * (costPerToken[providerName as keyof typeof costPerToken] || 0.00003);
-    metrics.timestamp = new Date();
-  }
-
+  /**
+   * @method executeTask
+   * @description Answers a task from the cache when it holds the result; otherwise tries the
+   *   providers in the task's preferred order, skipping one whose breaker is open, that the
+   *   rate limiter denies or that is unavailable, retries a transient failure with jittered
+   *   backoff, and caches the first success with its tags.
+   * @param task - The generation, analysis, optimization, prediction or variations task
+   * @param config - Cache and retry overrides: `cacheResults`, `cacheTTL` and `retryAttempts`
+   * @returns The result with its provider metadata, or `ALL_PROVIDERS_FAILED` when no provider
+   *   succeeds
+   */
   async executeTask<T>(task: AITask, config?: Partial<AITaskConfig>): Promise<AIResponse<T>> {
     const startTime = Date.now();
     const cacheKey = this.generateCacheKey(task);
@@ -277,7 +239,6 @@ export class AIOrchestrator {
     if (config?.cacheResults !== false) {
       const cachedResult = await this.cache.get<T>(cacheKey);
       if (cachedResult !== null) {
-        this.cacheHitStats.hits++;
         return {
           ok: true,
           value: cachedResult,
@@ -290,7 +251,6 @@ export class AIOrchestrator {
           },
         };
       }
-      this.cacheHitStats.misses++;
     }
 
     const providerOrder = this.getOptimalProvider(task);
@@ -383,14 +343,13 @@ export class AIOrchestrator {
           const latency = Date.now() - taskStartTime;
           const estimatedTokens = typeof result === "string" ? result.length / 4 : 1000;
 
-          // Update metrics + circuit breaker
-          this.updateMetrics(providerName, true, latency, estimatedTokens);
           this.circuitBreaker?.recordSuccess(providerName as AIProviderName);
 
           // Cache the result. TTL canon: default 1h for stable LLM outputs;
           // override via cacheTTL only for time-sensitive tasks. Tags allow
-          // targeted invalidation (admin clearCache → invalidateByTag("ai"),
-          // model upgrade → invalidateByTag(`ai:model:${modelId}`)).
+          // targeted invalidation through the administrator's
+          // POST /cache/invalidate: `ai` drops every entry, `ai:model:<id>`
+          // the entries of one model after an upgrade.
           if (config?.cacheResults !== false) {
             const ttlMs = config?.cacheTTL ?? 3_600_000;
             const ttlSeconds = Math.max(1, Math.floor(ttlMs / 1000));
@@ -421,8 +380,6 @@ export class AIOrchestrator {
 
           return response;
         } catch (error: unknown) {
-          const latency = Date.now() - startTime;
-          this.updateMetrics(providerName, false, latency, 0);
           this.circuitBreaker?.recordFailure(providerName as AIProviderName);
 
           const isProviderError = error instanceof AIProviderError;
@@ -477,7 +434,13 @@ export class AIOrchestrator {
     };
   }
 
-  // Convenience methods for specific tasks
+  /**
+   * @method generateContent
+   * @description Runs a generation task through `executeTask`.
+   * @param messages - Conversation messages
+   * @param options - Generation options (model, tokens, temperature)
+   * @returns The generated text, or the all-failed error
+   */
   async generateContent(
     messages: AIMessage[],
     options?: GenerationOptions
@@ -522,7 +485,6 @@ export class AIOrchestrator {
     if (config?.cacheResults !== false) {
       const cachedResult = await this.cache.get<T>(cacheKey);
       if (cachedResult !== null) {
-        this.cacheHitStats.hits++;
         return {
           ok: true,
           value: cachedResult,
@@ -535,7 +497,6 @@ export class AIOrchestrator {
           },
         };
       }
-      this.cacheHitStats.misses++;
     }
 
     const providerOrder = this.getOptimalProvider({
@@ -571,8 +532,6 @@ export class AIOrchestrator {
           const latency = Date.now() - taskStartTime;
           const estimatedTokens = 1000;
 
-          this.updateMetrics(providerName, true, latency, estimatedTokens);
-
           if (config?.cacheResults !== false) {
             const ttlMs = config?.cacheTTL ?? 3_600_000;
             const ttlSeconds = Math.max(1, Math.floor(ttlMs / 1000));
@@ -600,8 +559,6 @@ export class AIOrchestrator {
             },
           };
         } catch (_error: unknown) {
-          const latency = Date.now() - startTime;
-          this.updateMetrics(providerName, false, latency, 0);
           aiLogger.error(
             { err: _error, attempt: attempt + 1, provider: providerName },
             "AI structured provider attempt failed"
@@ -676,7 +633,6 @@ export class AIOrchestrator {
         const taskStart = Date.now();
         const vectors = await provider.generateEmbeddings(texts, options);
         const latency = Date.now() - taskStart;
-        this.updateMetrics(providerName, true, latency, texts.length);
 
         return {
           ok: true,
@@ -690,7 +646,6 @@ export class AIOrchestrator {
           },
         };
       } catch (error: unknown) {
-        this.updateMetrics(providerName, false, Date.now() - startTime, 0);
         aiLogger.error(
           { err: error, provider: providerName },
           "Embeddings provider attempt failed"
@@ -718,6 +673,13 @@ export class AIOrchestrator {
     };
   }
 
+  /**
+   * @method analyzeContent
+   * @description Runs an analysis task through `executeTask`.
+   * @param content - The text to analyze
+   * @param analysisType - Sentiment, tone, readability or engagement
+   * @returns The analysis of that type, or the all-failed error
+   */
   async analyzeContent(
     content: string,
     analysisType: "sentiment" | "tone" | "readability" | "engagement"
@@ -728,6 +690,14 @@ export class AIOrchestrator {
     });
   }
 
+  /**
+   * @method optimizeContent
+   * @description Runs an optimization task through `executeTask`.
+   * @param content - The text to optimize
+   * @param platform - The platform it is optimized for
+   * @param brandVoice - The brand voice the optimization keeps, when one is set
+   * @returns The optimized text with its changes, or the all-failed error
+   */
   async optimizeContent(
     content: string,
     platform: string,
@@ -743,6 +713,14 @@ export class AIOrchestrator {
     });
   }
 
+  /**
+   * @method predictPerformance
+   * @description Runs a performance estimation task through `executeTask`.
+   * @param content - The text whose performance is estimated
+   * @param platform - The platform it would be published on
+   * @param historicalData - Past performance rows the estimate may draw on
+   * @returns The estimate, or the all-failed error
+   */
   async predictPerformance(
     content: string,
     platform: string,
@@ -758,6 +736,14 @@ export class AIOrchestrator {
     });
   }
 
+  /**
+   * @method generateVariations
+   * @description Runs a variations task through `executeTask`.
+   * @param content - The text the variations start from
+   * @param variationType - Whether the variations change the tone, the length or the audience
+   * @param count - How many variations to ask for
+   * @returns The variations, or the all-failed error
+   */
   async generateVariations(
     content: string,
     variationType: "tone" | "length" | "audience",
@@ -797,8 +783,6 @@ export class AIOrchestrator {
       }
 
       const result = await provider.generateImage(options);
-      const latency = Date.now() - startTime;
-      this.updateMetrics(name, result.ok, latency, 0);
       return result;
     }
 
@@ -819,46 +803,6 @@ export class AIOrchestrator {
         cached: false,
       },
     };
-  }
-
-  // Utility methods
-  getAvailableProviders(): string[] {
-    return Array.from(this.providers.keys());
-  }
-
-  getUsageMetrics(): Map<string, AIUsageMetrics> {
-    return new Map(this.usageMetrics);
-  }
-
-  /**
-   * Hit-rate metric for AI cache. Per-instance counter; cluster-wide cache
-   * stats are available via Prometheus metrics emitted by
-   * `RedisCacheManager.getStats()`.
-   */
-  getCacheStats(): { hitRate: number } {
-    const total = this.cacheHitStats.hits + this.cacheHitStats.misses;
-    return {
-      hitRate: total > 0 ? this.cacheHitStats.hits / total : 0,
-    };
-  }
-
-  async clearCache(): Promise<void> {
-    await this.cache.invalidateByTag("ai");
-    this.cacheHitStats = { hits: 0, misses: 0 };
-  }
-
-  async healthCheck(): Promise<Record<string, boolean>> {
-    const health: Record<string, boolean> = {};
-
-    for (const [name, provider] of this.providers) {
-      try {
-        health[name] = await provider.isAvailable();
-      } catch {
-        health[name] = false;
-      }
-    }
-
-    return health;
   }
 }
 

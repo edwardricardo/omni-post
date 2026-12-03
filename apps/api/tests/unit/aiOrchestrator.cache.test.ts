@@ -1,14 +1,13 @@
 #!/usr/bin/env tsx
 /**
- * AIOrchestrator — Cache, Rate Limiting & Metrics Tests
+ * AIOrchestrator — Cache & Rate Limiting Tests
  *
  * Covers:
- * - Cache Management (hit, TTL expiry, skip, clear, stats)
+ * - Cache Management (hit, TTL expiry, skip)
  * - Rate Limiting (enforce limits, skip rate-limited providers, token tracking)
- * - Metrics Collection (usage, success rate, cost, latency)
  *
  * @file aiOrchestrator.cache.test.ts
- * @description Tests for AIOrchestrator — Cache & Metrics
+ * @description Tests for AIOrchestrator — Cache & Rate Limiting
  * @layer infrastructure
  */
 
@@ -44,11 +43,9 @@ describe("AIOrchestrator — Cache & Metrics", () => {
   // Rebuild fixture for every test
   let orchestrator: ReturnType<typeof createOrchestrator>["orchestrator"];
   let mockOpenAI: MockAIProvider;
-  let mockPerplexity: MockAIProvider;
-  let mockGemini: MockAIProvider;
 
   beforeEach(() => {
-    ({ orchestrator, mockOpenAI, mockPerplexity, mockGemini } = createOrchestrator());
+    ({ orchestrator, mockOpenAI } = createOrchestrator());
   });
 
   afterEach(() => {
@@ -138,30 +135,6 @@ describe("AIOrchestrator — Cache & Metrics", () => {
       expect(result3.metadata.cached).toBe(false);
       expect(mockOpenAI.callCount).toBe(2);
     });
-
-    it("should clear cache on demand", async () => {
-      const messages: AIMessage[] = [{ role: "user", content: "Clear cache message" }];
-
-      // First request to populate cache
-      await orchestrator.generateContent(messages);
-
-      // Clear cache (now async — invalidateByTag against CachePort)
-      await orchestrator.clearCache();
-
-      // Second request should not be cached
-      const result = await orchestrator.generateContent(messages);
-      expect(result.ok).toBe(true);
-      expect(result.metadata.cached).toBe(false);
-    });
-
-    it("should provide cache hit-rate statistics", async () => {
-      const stats = orchestrator.getCacheStats();
-
-      // Post CachePort migration: shape is { hitRate } — `size` was dropped
-      // (per-instance Map size was misleading info in multi-pod).
-      expect(typeof stats.hitRate === "number").toBeTruthy();
-      expect(stats.hitRate >= 0 && stats.hitRate <= 1).toBeTruthy();
-    });
   });
 
   // -------------------------------------------------------------------------
@@ -215,79 +188,6 @@ describe("AIOrchestrator — Cache & Metrics", () => {
 
       expect(keys.length > 0).toBeTruthy();
       expect(keys).toContain("openai");
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Metrics Collection
-  // -------------------------------------------------------------------------
-
-  describe("Metrics Collection", () => {
-    it("should collect usage metrics", async () => {
-      const messages: AIMessage[] = [{ role: "user", content: "Metrics test" }];
-
-      await orchestrator.generateContent(messages);
-
-      const metrics = orchestrator.getUsageMetrics();
-      const openaiMetrics = metrics.get("openai");
-
-      expect(openaiMetrics).toBeTruthy();
-      expect(openaiMetrics.provider).toBe("openai");
-      expect(openaiMetrics.requestCount > 0).toBeTruthy();
-      expect(openaiMetrics.tokensUsed > 0).toBeTruthy();
-      expect(openaiMetrics.averageLatency >= 0).toBeTruthy();
-    });
-
-    it("should update success rate on failures", async () => {
-      const messages: AIMessage[] = [{ role: "user", content: "Failure test" }];
-
-      // Make OpenAI fail
-      mockOpenAI.setShouldFail(true);
-      mockPerplexity.setAvailable(false);
-      mockGemini.setAvailable(false);
-
-      await orchestrator.generateContent(messages);
-
-      const metrics = orchestrator.getUsageMetrics();
-      const openaiMetrics = metrics.get("openai");
-
-      expect(openaiMetrics).toBeTruthy();
-      expect(openaiMetrics.successRate < 100).toBeTruthy();
-    });
-
-    it("should calculate cost based on token usage", async () => {
-      const messages: AIMessage[] = [{ role: "user", content: "Cost calculation test" }];
-
-      await orchestrator.generateContent(messages);
-
-      const metrics = orchestrator.getUsageMetrics();
-      const openaiMetrics = metrics.get("openai");
-
-      expect(openaiMetrics).toBeTruthy();
-      expect(openaiMetrics.cost > 0).toBeTruthy();
-    });
-
-    it("should track latency per provider", async () => {
-      // On fake timers the provider answers exactly when the clock reaches its latency, so the
-      // measured latency is that value and nothing the host's load adds to it.
-      vi.useFakeTimers();
-      const openaiLatencyMs = 50;
-      const fixture = createOrchestrator({ openai: openaiLatencyMs, perplexity: 75, gemini: 100 });
-      const messages: AIMessage[] = [{ role: "user", content: "Latency test" }];
-
-      const startTime = Date.now();
-      const call = fixture.orchestrator.generateContent(messages);
-      await vi.advanceTimersByTimeAsync(openaiLatencyMs);
-      const result = await call;
-      const endTime = Date.now();
-
-      const metrics = fixture.orchestrator.getUsageMetrics();
-      const openaiMetrics = metrics.get("openai");
-
-      expect(result.metadata.latency).toBe(openaiLatencyMs);
-      expect(openaiMetrics).toBeTruthy();
-      expect(openaiMetrics.averageLatency > 0).toBeTruthy();
-      expect(openaiMetrics.averageLatency <= endTime - startTime).toBeTruthy();
     });
   });
 });

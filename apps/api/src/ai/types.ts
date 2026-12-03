@@ -5,8 +5,8 @@
  *   live in `@core/domain/ai/AIContracts.ts`; this module re-exports them
  *   alongside the message/options primitives from `@core/domain/ai/
  *   AiServiceContract.ts` and the image-generation port. Infrastructure-
- *   only types (provider config, rate-limit config, task config, usage
- *   metrics) remain defined locally.
+ *   only types (provider config, rate-limit config, task config) remain
+ *   defined locally.
  * @layer infrastructure
  */
 
@@ -48,16 +48,6 @@ export interface AITaskConfig {
   timeout: number;
   cacheResults: boolean;
   cacheTTL: number;
-}
-
-export interface AIUsageMetrics {
-  provider: string;
-  tokensUsed: number;
-  requestCount: number;
-  successRate: number;
-  averageLatency: number;
-  cost: number;
-  timestamp: Date;
 }
 
 export interface RateLimitConfig {

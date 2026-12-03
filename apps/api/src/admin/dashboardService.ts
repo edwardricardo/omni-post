@@ -18,7 +18,12 @@ export class DashboardService extends BaseService {
   }
 
   /**
-   * Get overall dashboard statistics
+   * @method getStats
+   * @description Counts the live accounts (all, off trial, on an unexpired trial, on a trial
+   *   that ends within three days, created today), the live projects and the subscriptions per
+   *   status, for the admin dashboard.
+   * @returns The account counts, the subscription counts per status, the project count, today's
+   *   new accounts and the time of the reading
    */
   async getStats() {
     return this.execute({ operation: "getStats" }, async () => {
@@ -158,7 +163,10 @@ export class DashboardService extends BaseService {
   }
 
   /**
-   * Get accounts summary with usage details
+   * @method getAccountsSummary
+   * @description Summarizes the 100 most recent live accounts with their plan, trial and project
+   *   usage, for the admin accounts page.
+   * @returns The account summaries and their count
    */
   async getAccountsSummary() {
     return this.execute({ operation: "getAccountsSummary" }, async () => {
@@ -186,9 +194,9 @@ export class DashboardService extends BaseService {
    * @method getAccountsForExport
    * @description Returns full AccountSummary rows for CSV export. When `ids` is
    *   provided, scope to those accounts; otherwise return up to 1000 most-recent
-   *   accounts (export ceiling — large exports should be paginated server-side
-   *   in a future iteration). Mirrors the pattern of subscription/audit exports
-   *   that route through the `exportToCSV` utility in `@packages/api-common`.
+   *   accounts, the export ceiling.
+   * @param ids - The live accounts to export; absent or empty selects the most recent
+   * @returns The account summaries, most recent first
    */
   async getAccountsForExport(ids?: string[]) {
     return this.execute({ operation: "getAccountsForExport" }, async () => {
@@ -208,7 +216,11 @@ export class DashboardService extends BaseService {
   }
 
   /**
-   * Get subscriptions summary with trial details
+   * @method getSubscriptionsSummary
+   * @description Summarizes the 50 most recent live accounts off trial and the 50 most recent on
+   *   trial with their plans, and computes the monthly revenue of the active and grandfathered
+   *   subscriptions and the conversion rate, for the admin subscriptions page.
+   * @returns The accounts off trial, the trials with their status, and the aggregated stats
    */
   async getSubscriptionsSummary() {
     return this.execute({ operation: "getSubscriptionsSummary" }, async () => {
@@ -342,57 +354,6 @@ export class DashboardService extends BaseService {
         subscriptions: subscriptionsWithDetails,
         trials,
         stats,
-      };
-    });
-  }
-
-  /**
-   * Get analytics overview
-   */
-  async getAnalyticsOverview() {
-    return this.execute({ operation: "getAnalyticsOverview" }, async () => {
-      const now = new Date();
-
-      // Get basic metrics
-      const totalUsers = await this.prisma.account.count({ where: { deletedAt: null } });
-      const activeUsers = await this.prisma.account.count({
-        where: { deletedAt: null, isOnTrial: false },
-      });
-      const newUsersToday = await this.prisma.account.count({
-        where: {
-          deletedAt: null,
-          createdAt: {
-            gte: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
-          },
-        },
-      });
-
-      // Get subscription distribution from AccountSubscription
-      const subscriptionStats = await this.prisma.accountSubscription.groupBy({
-        by: ["status"],
-        _count: { id: true },
-      });
-
-      const subscriptions: Record<string, number> = {
-        TRIALING: 0,
-        ACTIVE: 0,
-        PAST_DUE: 0,
-        CANCELED: 0,
-        GRANDFATHERED: 0,
-      };
-      subscriptionStats.forEach((stat) => {
-        subscriptions[stat.status] = stat._count.id;
-      });
-
-      const overview = {
-        totalUsers,
-        activeUsers,
-        newUsersToday,
-      };
-
-      return {
-        overview,
-        subscriptions,
       };
     });
   }

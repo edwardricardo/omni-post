@@ -14,17 +14,19 @@ import { prisma } from "@infra/prisma";
 // The real class requires an AiRequestService in its constructor, which is
 // unavailable in unit tests — we only need the method stubs for spyOn.
 const aiService = {
-  healthCheck: vi.fn(),
   generateContent: vi.fn(),
   analyzeContent: vi.fn(),
   optimizeContent: vi.fn(),
   predictPerformance: vi.fn(),
   generateVariations: vi.fn(),
   smartAnalysis: vi.fn(),
-  getMetrics: vi.fn(),
-  clearCache: vi.fn(),
 };
 
+/**
+ * @description Builds a Fastify app with the AI routes registered under `/ai` and the shared
+ *              `aiService` double bound to `TOKENS.AIService` in a route test container.
+ * @returns The app, ready for `inject`
+ */
 export async function createTestApp(): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
 
@@ -35,15 +37,6 @@ export async function createTestApp(): Promise<FastifyInstance> {
   await app.register(aiRoutes, { prefix: "/ai" });
   return app;
 }
-
-export const mockHealthCheckResponse = {
-  status: "healthy",
-  providers: {},
-  availableProviders: ["openai", "anthropic"],
-  metrics: {},
-  cache: { hits: 0, misses: 0, size: 0 },
-  timestamp: new Date().toISOString(),
-};
 
 export const mockGenerateResponse = {
   success: true,
@@ -111,46 +104,26 @@ export const mockSmartAnalysisResponse = {
   },
 };
 
-export const mockMetricsResponse = {
-  success: true,
-  metrics: {},
-  cache: { hits: 10, misses: 5, size: 100 },
-  timestamp: new Date().toISOString(),
-};
-
-export const mockClearCacheResponse = {
-  success: true,
-  message: "Cache cleared successfully",
-};
-
 /**
- * Sets up all 9 aiService mocks using test-context-scoped t.mock.method().
- * Mocks auto-restore when the test/beforeEach scope ends.
- *
- * @param t - TestContext from beforeEach or it callback
- * @param service - The aiService singleton to mock
- * @param overrides - Optional per-method mock implementations to override defaults
+ * @description Gives each of the six `aiService` doubles an implementation that resolves to its
+ *              default mock response, or to the override given for that method.
+ * @param service - The aiService double to set up
+ * @param overrides - Optional per-method implementations that replace the defaults
  */
 export function setupAiServiceMocks(
   service: typeof aiService,
   overrides?: Partial<
     Record<
-      | "healthCheck"
       | "generateContent"
       | "analyzeContent"
       | "optimizeContent"
       | "predictPerformance"
       | "generateVariations"
-      | "smartAnalysis"
-      | "getMetrics"
-      | "clearCache",
+      | "smartAnalysis",
       (...args: unknown[]) => unknown
     >
   >
 ): void {
-  service.healthCheck.mockImplementation(
-    overrides?.healthCheck ?? (async () => mockHealthCheckResponse)
-  );
   service.generateContent.mockImplementation(
     overrides?.generateContent ?? (async () => mockGenerateResponse)
   );
@@ -168,10 +141,6 @@ export function setupAiServiceMocks(
   );
   service.smartAnalysis.mockImplementation(
     overrides?.smartAnalysis ?? (async () => mockSmartAnalysisResponse)
-  );
-  service.getMetrics.mockImplementation(overrides?.getMetrics ?? (async () => mockMetricsResponse));
-  service.clearCache.mockImplementation(
-    overrides?.clearCache ?? (async () => mockClearCacheResponse)
   );
 }
 

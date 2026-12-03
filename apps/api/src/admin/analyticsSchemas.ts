@@ -23,17 +23,6 @@ export const ComplianceAuditLogsQuerySchema = z.object({
 });
 
 /**
- * Query schema for GDPR data requests
- */
-export const GdprQuerySchema = z.object({
-  accountId: IdSchema.optional(),
-  requestType: z.enum(["export", "deletion"]).optional(),
-  status: z.enum(["pending", "completed", "failed"]).optional(),
-  startDate: z.string().datetime().optional(),
-  endDate: z.string().datetime().optional(),
-});
-
-/**
  * Params schema for account ID
  */
 export const AccountIdParamsSchema = z.object({

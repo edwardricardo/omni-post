@@ -7,15 +7,12 @@
 
 import crypto from "crypto";
 import type { PrismaClient } from "@infra/prisma";
-import { ok, err, type Result } from "@shared/types";
+import type { Result } from "@shared/types";
 import type {
   DeviceFingerprint,
   TokenPair,
-  SessionInfo,
-  GeographicLocation,
   AuthErrorCode,
   AdminUserProfile,
-  SecurityEventType,
 } from "./adminAuthTypes.js";
 import { adminAuthConfig } from "./adminAuthConfig.js";
 import { TokenService } from "./TokenService.js";
@@ -182,105 +179,5 @@ export class SessionManager {
         },
       });
     }
-  }
-
-  /**
-   * @method listSessions
-   * @description Lists the administrator's active, unexpired sessions, most recently used first.
-   * @param userId - The administrator whose sessions are listed
-   * @returns The sessions, none marked as the current one: the caller marks it
-   */
-  async listSessions(userId: string): Promise<Result<SessionInfo[], AuthErrorCode>> {
-    const sessions = await this.prisma.adminSession.findMany({
-      where: {
-        userId,
-        isActive: true,
-        expiresAt: { gt: new Date() },
-      },
-      orderBy: {
-        lastActivityAt: "desc",
-      },
-      select: {
-        id: true,
-        deviceName: true,
-        deviceId: true,
-        ipAddress: true,
-        location: true,
-        lastActivityAt: true,
-        createdAt: true,
-        expiresAt: true,
-      },
-    });
-
-    const sessionInfos: SessionInfo[] = sessions.map((session) => ({
-      id: session.id,
-      deviceName: session.deviceName,
-      deviceId: session.deviceId,
-      ipAddress: session.ipAddress,
-      location: session.location as GeographicLocation | null,
-      lastActivityAt: session.lastActivityAt,
-      createdAt: session.createdAt,
-      expiresAt: session.expiresAt,
-      isCurrentSession: false, // Caller should set this based on current session
-    }));
-
-    return ok(sessionInfos);
-  }
-
-  /**
-   * @method revokeSession
-   * @description Ends one session of the administrator, storing the reason given, or
-   *   `ADMIN_SESSION_REVOKE_REASONS.USER_REVOKED` when none is, and records the revocation.
-   * @param userId - The administrator the session must belong to
-   * @param sessionId - The session to end
-   * @param reason - The reason the caller gives, stored as given
-   * @param onSecurityEvent - Receives the security event of the revocation
-   * @returns `ok(true)` once the session is ended; `INVALID_REQUEST` when the administrator holds
-   *   no session with that id
-   */
-  async revokeSession(
-    userId: string,
-    sessionId: string,
-    reason: string | undefined,
-    onSecurityEvent: (event: {
-      type: SecurityEventType;
-      userId: string;
-      details?: Record<string, unknown>;
-      success: boolean;
-      timestamp: Date;
-    }) => Promise<void>
-  ): Promise<Result<boolean, AuthErrorCode>> {
-    // Verify session belongs to user
-    const session = await this.prisma.adminSession.findFirst({
-      where: {
-        id: sessionId,
-        userId,
-      },
-    });
-
-    if (!session) {
-      return err("INVALID_REQUEST");
-    }
-
-    // Revoke session
-    await this.prisma.adminSession.update({
-      where: { id: sessionId },
-      data: {
-        isActive: false,
-        revokedAt: new Date(),
-        revokeReason: reason || ADMIN_SESSION_REVOKE_REASONS.USER_REVOKED,
-      },
-    });
-
-    // Log security event
-    await onSecurityEvent({
-      type: "SESSION_REVOKED",
-      userId,
-      details: { sessionId, reason },
-      success: true,
-      timestamp: new Date(),
-    });
-
-    return ok(true);
   }
 }

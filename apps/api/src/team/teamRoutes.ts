@@ -14,7 +14,6 @@ import type { InviteTeamMemberUseCase } from "@core/team/InviteTeamMemberUseCase
 import type { GetTeamMembersQuery } from "@core/team/GetTeamMembersQuery.js";
 import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
 import type { RemoveTeamMemberUseCase } from "@core/team/RemoveTeamMemberUseCase.js";
-import type { SearchTeamMembersQuery } from "@core/team/SearchTeamMembersQuery.js";
 
 // --- Zod Schemas ---
 
@@ -43,11 +42,6 @@ const RemoveBodySchema = z.object({
   changerMemberId: z.string().uuid(),
 });
 
-const MentionSearchQuerySchema = z.object({
-  q: z.string().max(200).default(""),
-  accountId: z.string().uuid(),
-});
-
 /**
  * @class TeamRouteHandler
  * @description Route handler for team management endpoints.
@@ -60,8 +54,7 @@ class TeamRouteHandler extends BaseRouteHandler {
     private readonly inviteUseCase: InviteTeamMemberUseCase,
     private readonly getQuery: GetTeamMembersQuery,
     private readonly updateRoleUseCase: UpdateTeamMemberRoleUseCase,
-    private readonly removeUseCase: RemoveTeamMemberUseCase,
-    private readonly searchQuery: SearchTeamMembersQuery
+    private readonly removeUseCase: RemoveTeamMemberUseCase
   ) {
     super();
   }
@@ -69,6 +62,8 @@ class TeamRouteHandler extends BaseRouteHandler {
   /**
    * @method listMembers
    * @description GET /team — Lists all team members for an account
+   * @param request - The request, whose query carries the account id
+   * @param reply - The reply the members are sent on
    */
   async listMembers(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -93,7 +88,11 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method invite
-   * @description POST /team/invite — Invites a new team member
+   * @description POST /team/invite — Invites a new team member; 409 when the e-mail is already
+   *   a member of the account
+   * @param request - The request, whose body carries the account, the e-mail, the name, and the
+   *   optional role and inviter
+   * @param reply - The reply the new member's id is sent on
    */
   async invite(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -125,6 +124,9 @@ class TeamRouteHandler extends BaseRouteHandler {
   /**
    * @method updateRole
    * @description PATCH /team/:id/role — Updates a team member's role
+   * @param request - The request, whose params name the member and whose body carries the new
+   *   role and the member who changes it
+   * @param reply - The reply the outcome is sent on
    */
   async updateRole(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -168,37 +170,11 @@ class TeamRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method mentionSearch
-   * @description GET /team/mention-search — Searches team members for @mention autocomplete
-   */
-  async mentionSearch(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateRequest<{
-      query: z.infer<typeof MentionSearchQuerySchema>;
-    }>(ctx, { query: MentionSearchQuerySchema });
-
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const { q, accountId } = validation.value.query;
-
-    const result = await this.searchQuery.execute({
-      accountId,
-      query: q,
-      limit: 10,
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, result.error.message);
-    }
-
-    this.sendSuccess(ctx, result.value);
-  }
-
-  /**
    * @method remove
    * @description DELETE /team/:id — Deactivates a team member
+   * @param request - The request, whose params name the member and whose body names the member
+   *   who removes it
+   * @param reply - The reply the outcome is sent on
    */
   async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -242,7 +218,9 @@ class TeamRouteHandler extends BaseRouteHandler {
 }
 
 /**
- * Fastify plugin that registers team management routes under /team
+ * @description Registers the team management routes under /team, each behind customer
+ *   authentication, with the use cases resolved from the container.
+ * @param app - The instance the routes are registered on
  */
 export const teamRoutes: FastifyPluginAsync = async (app) => {
   const inviteUseCase = app.container.resolve<InviteTeamMemberUseCase>(
@@ -255,15 +233,8 @@ export const teamRoutes: FastifyPluginAsync = async (app) => {
   const removeUseCase = app.container.resolve<RemoveTeamMemberUseCase>(
     TOKENS.RemoveTeamMemberUseCase
   );
-  const searchQuery = app.container.resolve<SearchTeamMembersQuery>(TOKENS.SearchTeamMembersQuery);
 
-  const handler = new TeamRouteHandler(
-    inviteUseCase,
-    getQuery,
-    updateRoleUseCase,
-    removeUseCase,
-    searchQuery
-  );
+  const handler = new TeamRouteHandler(inviteUseCase, getQuery, updateRoleUseCase, removeUseCase);
 
   app.get(
     "/team",
@@ -272,15 +243,6 @@ export const teamRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Team"], summary: "List all team members for an account" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.listMembers(request, reply)
-  );
-
-  app.get(
-    "/team/mention-search",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Team"], summary: "Search team members for @mention autocomplete" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.mentionSearch(request, reply)
   );
 
   app.post(

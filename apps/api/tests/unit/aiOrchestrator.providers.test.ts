@@ -1,13 +1,11 @@
 #!/usr/bin/env tsx
 /**
- * AIOrchestrator — Provider Management Tests
+ * AIOrchestrator — Provider Selection and Fallback Tests
  *
  * Covers:
- * - Provider Management (list, health check)
  * - Provider Selection Strategy (preferred, skip unavailable)
  * - Fallback Handling (fallback chain, all-fail, exponential backoff)
  * - Load Balancing (distribution, speed preference)
- * - Cost Optimization (cost tracking)
  *
  * @file aiOrchestrator.providers.test.ts
  * @description Tests for AIOrchestrator — Providers
@@ -51,41 +49,6 @@ describe("AIOrchestrator — Providers", () => {
 
   beforeEach(() => {
     ({ orchestrator, mockOpenAI, mockPerplexity, mockGemini } = createOrchestrator());
-  });
-
-  // -------------------------------------------------------------------------
-  // Provider Management
-  // -------------------------------------------------------------------------
-
-  describe("Provider Management", () => {
-    it("should list all available providers", async () => {
-      const providers = orchestrator.getAvailableProviders();
-
-      expect(providers.length).toBe(3);
-      expect(providers.includes("openai")).toBeTruthy();
-      expect(providers.includes("perplexity")).toBeTruthy();
-      expect(providers.includes("gemini")).toBeTruthy();
-    });
-
-    it("should check health of all providers", async () => {
-      const health = await orchestrator.healthCheck();
-
-      expect(Object.keys(health).length).toBe(3);
-      expect(health.openai).toBe(true);
-      expect(health.perplexity).toBe(true);
-      expect(health.gemini).toBe(true);
-    });
-
-    it("should detect unhealthy providers", async () => {
-      mockOpenAI.setAvailable(false);
-      mockGemini.setAvailable(false);
-
-      const health = await orchestrator.healthCheck();
-
-      expect(health.openai).toBe(false);
-      expect(health.perplexity).toBe(true);
-      expect(health.gemini).toBe(false);
-    });
   });
 
   // -------------------------------------------------------------------------
@@ -211,27 +174,6 @@ describe("AIOrchestrator — Providers", () => {
 
       // OpenAI should have been selected due to better latency
       expect(fastOpenAI.callCount > 0).toBeTruthy();
-    });
-  });
-
-  // -------------------------------------------------------------------------
-  // Cost Optimization
-  // -------------------------------------------------------------------------
-
-  describe("Cost Optimization", () => {
-    it("should prefer cost-effective providers when possible", async () => {
-      const messages: AIMessage[] = [{ role: "user", content: "Cost test" }];
-
-      await orchestrator.generateContent(messages);
-
-      const metrics = orchestrator.getUsageMetrics();
-      let totalCost = 0;
-
-      for (const [_provider, metric] of metrics) {
-        totalCost += metric.cost;
-      }
-
-      expect(totalCost > 0).toBeTruthy();
     });
   });
 });

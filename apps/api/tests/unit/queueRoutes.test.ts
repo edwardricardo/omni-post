@@ -5,12 +5,10 @@
  *              passes an in-memory double there and every answer is deterministic. Mocked
  *              Prisma backs the RBAC guard, the one consumer of the container below.
  *
- * Tests the 5 BullMQ queue management endpoints:
+ * Tests the 3 BullMQ queue management endpoints:
  *   GET  /admin/queue/stats
  *   GET  /admin/queue/jobs
- *   GET  /admin/queue/jobs/:id
  *   POST /admin/queue/jobs/:id/retry
- *   POST /admin/queue/jobs/:id/remove
  *
  * Routes are protected with requireAdminAuth + requirePermission(SYSTEM_MONITOR).
  * @layer infrastructure
@@ -70,9 +68,8 @@ const { PrismaRoleRepository } =
 // Publish queue double
 // ---------------------------------------------------------------------------
 
-// The one job the double holds, with spies on the two operations the routes run on a job.
+// The one job the double holds, with a spy on the one operation the routes run on a job.
 const retry = vi.fn(async () => undefined);
-const remove = vi.fn(async () => undefined);
 const storedJob = {
   id: "job-1",
   name: "publish-post",
@@ -86,13 +83,11 @@ const storedJob = {
   failedReason: "provider timeout",
   stacktrace: [],
   delay: 0,
-  getState: async () => "failed",
   retry,
-  remove,
 } as unknown as Job;
 
 // The publish queue the composition root builds, narrowed to the operations the routes call.
-const publishQueue: Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob" | "getJobLogs"> = {
+const publishQueue: Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob"> = {
   name: "publish",
   getJobCounts: vi.fn(async () => ({
     waiting: 2,
@@ -104,7 +99,6 @@ const publishQueue: Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob" |
   })),
   getJobs: vi.fn(async () => [storedJob]),
   getJob: vi.fn(async (id: string) => (id === storedJob.id ? storedJob : undefined)),
-  getJobLogs: vi.fn(async () => ({ logs: ["attempt 3 failed: provider timeout"], count: 1 })),
 };
 
 const DEFAULT_STATES = ["waiting", "active", "failed", "delayed", "completed"];
@@ -238,37 +232,6 @@ describe("queueRoutes", () => {
     });
   });
 
-  // ── GET /admin/queue/jobs/:id ──────────────────────────────────────────
-
-  describe("GET /admin/queue/jobs/:id", () => {
-    it("returns 404 for a job the queue does not hold", async () => {
-      const res = await app.inject({
-        method: "GET",
-        url: "/admin/queue/jobs/nonexistent-job-id-999",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(res.statusCode).toBe(404);
-      expect(JSON.parse(res.body).ok).toBe(false);
-    });
-
-    it("returns the job with its state and its logs", async () => {
-      const res = await app.inject({
-        method: "GET",
-        url: "/admin/queue/jobs/job-1",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(res.statusCode).toBe(200);
-      expect(JSON.parse(res.body).data).toMatchObject({
-        id: "job-1",
-        state: "failed",
-        logs: { logs: ["attempt 3 failed: provider timeout"], count: 1 },
-      });
-      expect(publishQueue.getJobLogs).toHaveBeenCalledWith("job-1", 0, 50);
-    });
-  });
-
   // ── POST /admin/queue/jobs/:id/retry ──────────────────────────────────
 
   describe("POST /admin/queue/jobs/:id/retry", () => {
@@ -294,34 +257,6 @@ describe("queueRoutes", () => {
       expect(res.statusCode).toBe(200);
       expect(JSON.parse(res.body).data).toEqual({ retried: true, jobId: "job-1" });
       expect(retry).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  // ── POST /admin/queue/jobs/:id/remove ─────────────────────────────────
-
-  describe("POST /admin/queue/jobs/:id/remove", () => {
-    it("returns 404 and removes nothing for a job the queue does not hold", async () => {
-      const res = await app.inject({
-        method: "POST",
-        url: "/admin/queue/jobs/nonexistent-remove-job/remove",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(res.statusCode).toBe(404);
-      expect(JSON.parse(res.body).ok).toBe(false);
-      expect(remove).not.toHaveBeenCalled();
-    });
-
-    it("removes the job the queue holds", async () => {
-      const res = await app.inject({
-        method: "POST",
-        url: "/admin/queue/jobs/job-1/remove",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(res.statusCode).toBe(200);
-      expect(JSON.parse(res.body).data).toEqual({ removed: true, jobId: "job-1" });
-      expect(remove).toHaveBeenCalledTimes(1);
     });
   });
 });

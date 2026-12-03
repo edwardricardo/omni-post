@@ -66,7 +66,8 @@ interface SmartAnalysisResult {
  * @class AIService
  * @description Orchestrates content analysis via external AI providers.
  *   Uses AiRequestService for BYOK/pool routing and rate limiting.
- *   Falls back to env-based orchestrator for admin operations (health, metrics, cache).
+ *   Falls back to an env-based orchestrator for requests without an account and for
+ *   structured generation, embeddings and images, which have no BYOK routing.
  */
 export class AIService extends BaseService {
   private adminOrchestrator: AIOrchestrator | null = null;
@@ -83,8 +84,8 @@ export class AIService extends BaseService {
 
   /**
    * @method getAdminOrchestrator
-   * @description Lazily creates an env-based orchestrator for admin operations
-   *   (health checks, metrics, cache) that don't need BYOK routing.
+   * @description Lazily creates the env-based orchestrator of the requests that don't go
+   *   through BYOK routing.
    */
   private getAdminOrchestrator(): AIOrchestrator {
     if (!this.adminOrchestrator) {
@@ -99,34 +100,13 @@ export class AIService extends BaseService {
   }
 
   /**
-   * @method healthCheck
-   * @description Returns provider health, metrics, and cache stats.
-   */
-  async healthCheck() {
-    return this.execute({ operation: "healthCheck" }, async () => {
-      const orchestrator = this.getAdminOrchestrator();
-      const health = await orchestrator.healthCheck();
-      const availableProviders = orchestrator.getAvailableProviders();
-      const usageMetrics = orchestrator.getUsageMetrics();
-      const cacheStats = orchestrator.getCacheStats();
-
-      return {
-        status: "healthy",
-        providers: health,
-        availableProviders,
-        metrics: Object.fromEntries(usageMetrics),
-        cache: cacheStats,
-        timestamp: new Date().toISOString(),
-      };
-    });
-  }
-
-  /**
    * @method generateContent
    * @description Generates content via BYOK or pool provider.
    * @param messages - Conversation messages
    * @param options - Generation options
    * @param accountId - Account for BYOK/rate-limit resolution
+   * @returns The generated content with its provider metadata; throws an external-service
+   *   `AppError` when generation fails
    */
   async generateContent(messages: Message[], options?: GenerateOptions, accountId?: string) {
     return this.execute(
@@ -240,6 +220,11 @@ export class AIService extends BaseService {
   /**
    * @method analyzeContent
    * @description Analyzes content via BYOK or pool provider.
+   * @param content - The text to analyze
+   * @param analysisType - Sentiment, tone, readability or engagement
+   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
+   * @returns The analysis with its provider metadata; throws an external-service `AppError`
+   *   when the analysis fails
    */
   async analyzeContent(content: string, analysisType: AnalysisType, accountId?: string) {
     return this.execute({ operation: "analyzeContent", metadata: { analysisType } }, async () => {
@@ -277,6 +262,12 @@ export class AIService extends BaseService {
   /**
    * @method optimizeContent
    * @description Optimizes content for a platform via BYOK or pool provider.
+   * @param content - The text to optimize
+   * @param platform - The platform it is optimized for
+   * @param brandVoice - The brand voice the optimization keeps, when one is set
+   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
+   * @returns The optimization with its provider metadata; throws an external-service `AppError`
+   *   when the optimization fails
    */
   async optimizeContent(
     content: string,
@@ -322,6 +313,12 @@ export class AIService extends BaseService {
   /**
    * @method predictPerformance
    * @description Predicts content performance via BYOK or pool provider.
+   * @param content - The text whose performance is estimated
+   * @param platform - The platform it would be published on
+   * @param historicalData - Past performance rows the estimate may draw on
+   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
+   * @returns The estimate with its provider metadata; throws an external-service `AppError`
+   *   when the estimate fails
    */
   async predictPerformance(
     content: string,
@@ -371,6 +368,12 @@ export class AIService extends BaseService {
   /**
    * @method generateVariations
    * @description Generates content variations via BYOK or pool provider.
+   * @param content - The text the variations start from
+   * @param variationType - Whether the variations change the tone, the length or the audience
+   * @param count - How many variations to ask for
+   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
+   * @returns The variations that came back as text, with their provider metadata; throws an
+   *   external-service `AppError` when generation fails
    */
   async generateVariations(
     content: string,
@@ -423,6 +426,8 @@ export class AIService extends BaseService {
    * @method generateImage
    * @description Generates an image via the admin orchestrator using OpenAI image generation.
    *   Image generation always uses pool credentials (no BYOK for images).
+   * @param options - The prompt, and the size, quality, style and number of images
+   * @returns The orchestrator's response, the image or an error
    */
   async generateImage(options: ImageGenerationOptions): Promise<AIResponse<ImageGenerationResult>> {
     return this.execute(
@@ -437,6 +442,10 @@ export class AIService extends BaseService {
   /**
    * @method smartAnalysis
    * @description Runs multiple analyses in parallel for comprehensive content insights.
+   * @param params - The content, the platform, the brand voice, which of the optimization,
+   *   prediction and variations to include, and the account for BYOK routing
+   * @returns The content and platform with each analysis that succeeded and the providers used;
+   *   an analysis that fails is left out
    */
   async smartAnalysis(params: SmartAnalysisParams): Promise<SmartAnalysisResult> {
     return this.execute(
@@ -538,35 +547,5 @@ export class AIService extends BaseService {
         return results;
       }
     );
-  }
-
-  /**
-   * @method getMetrics
-   * @description Returns usage metrics and cache stats from admin orchestrator.
-   */
-  async getMetrics() {
-    return this.execute({ operation: "getMetrics" }, async () => {
-      const orchestrator = this.getAdminOrchestrator();
-      const usageMetrics = orchestrator.getUsageMetrics();
-      const cacheStats = orchestrator.getCacheStats();
-      return {
-        success: true,
-        metrics: Object.fromEntries(usageMetrics),
-        cache: cacheStats,
-        timestamp: new Date().toISOString(),
-      };
-    });
-  }
-
-  /**
-   * @method clearCache
-   * @description Clears the admin orchestrator response cache.
-   */
-  async clearCache() {
-    return this.execute({ operation: "clearCache" }, async () => {
-      const orchestrator = this.getAdminOrchestrator();
-      await orchestrator.clearCache();
-      return { success: true, message: "Cache cleared successfully" };
-    });
   }
 }

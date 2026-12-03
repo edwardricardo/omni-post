@@ -119,47 +119,6 @@ describe("aiRoutes - POST /ai/smart-analysis", () => {
   });
 });
 
-describe("aiRoutes - DELETE /ai/cache", () => {
-  beforeAll(async () => {
-    app = await createTestApp();
-  });
-
-  beforeEach(() => {
-    setupAiServiceMocks(aiService);
-  });
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it("should clear cache successfully", async () => {
-    const response = await app.inject({
-      method: "DELETE",
-      url: "/ai/cache",
-    });
-
-    const body = JSON.parse(response.body);
-
-    expect(response.statusCode).toBe(200);
-    expect(body.ok).toBe(true);
-    expect(body.data.success).toBe(true);
-    expect(body.data.message).toBe("Cache cleared successfully");
-  });
-
-  it("should handle cache clear errors", async (_t) => {
-    vi.spyOn(aiService, "clearCache").mockImplementation(async () => {
-      throw new Error("Cache clear failed");
-    });
-
-    const response = await app.inject({
-      method: "DELETE",
-      url: "/ai/cache",
-    });
-
-    expect(response.statusCode).toBe(500);
-  });
-});
-
 describe("aiRoutes - Error Handling", () => {
   beforeAll(async () => {
     app = await createTestApp();

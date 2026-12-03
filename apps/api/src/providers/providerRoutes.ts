@@ -1,7 +1,7 @@
 /**
  * @file providerRoutes.ts
- * @description REST API endpoints for querying provider capabilities, connections,
- *              content validation, and provider metadata.
+ * @description REST API endpoints for querying the providers, their metadata and capabilities,
+ *              one provider's health, and a project's provider connections.
  * @layer infrastructure
  */
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
@@ -37,16 +37,6 @@ const GetProviderConnectionsParamsSchema = z.object({
   projectId: z.string().min(1),
 });
 
-/** Result shape for individual provider health checks */
-interface ProviderHealthResult {
-  id: string;
-  name: string;
-  status: string;
-  healthy: boolean;
-  latency?: number;
-  error?: string;
-}
-
 /**
  * Provider route handler extending BaseRouteHandler
  */
@@ -61,7 +51,9 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers - Get all providers
+   * @method getAllProviders
+   * @description GET /providers. Answers every registered provider.
+   * @param ctx - The request and the reply the providers are sent on
    */
   async getAllProviders(ctx: RouteContext): Promise<void> {
     const result = await this.providerService.getAllProviders();
@@ -69,7 +61,9 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers/active - Get active providers only
+   * @method getActiveProviders
+   * @description GET /providers/active. Answers the providers whose status is active.
+   * @param ctx - The request and the reply the providers are sent on
    */
   async getActiveProviders(ctx: RouteContext): Promise<void> {
     const result = await this.providerService.getActiveProviders();
@@ -77,7 +71,10 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers/by-capability/:capability - Get providers by capability
+   * @method getProvidersByCapability
+   * @description GET /providers/by-capability/:capability. Answers the providers that support the
+   *   capability; 400 with the valid capabilities when it is not one of them.
+   * @param ctx - The request, whose params carry the capability, and the reply
    */
   async getProvidersByCapability(ctx: RouteContext): Promise<void> {
     // Validate params
@@ -100,7 +97,9 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers/:id - Get specific provider details
+   * @method getProviderById
+   * @description GET /providers/:id. Answers the provider's details; 404 when none has that id.
+   * @param ctx - The request, whose params carry the provider id, and the reply
    */
   async getProviderById(ctx: RouteContext): Promise<void> {
     // Validate params
@@ -126,7 +125,10 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers/:id/health - Check provider health
+   * @method getProviderHealth
+   * @description GET /providers/:id/health. Runs the registry's health check of one provider and
+   *   answers it with the provider's name; 404 when the registry holds no provider with that id.
+   * @param ctx - The request, whose params carry the provider id, and the reply
    */
   async getProviderHealth(ctx: RouteContext): Promise<void> {
     // Validate params
@@ -158,56 +160,10 @@ class ProviderRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /providers/health/all - Check all providers health
-   */
-  async getAllProvidersHealth(ctx: RouteContext): Promise<void> {
-    const healthResults = await this.providerRegistry.checkAllProvidersHealth();
-
-    const summary = {
-      total: healthResults.size,
-      healthy: 0,
-      unhealthy: 0,
-      avgLatency: 0,
-    };
-
-    let totalLatency = 0;
-    let latencyCount = 0;
-
-    const results: ProviderHealthResult[] = [];
-    for (const [id, health] of healthResults) {
-      const provider = this.providerRegistry.getProvider(id);
-      if (health.healthy) {
-        summary.healthy++;
-      } else {
-        summary.unhealthy++;
-      }
-
-      if (health.latency) {
-        totalLatency += health.latency;
-        latencyCount++;
-      }
-
-      results.push({
-        id,
-        name: provider?.displayName || id,
-        status: provider?.status || "unknown",
-        ...health,
-      });
-    }
-
-    if (latencyCount > 0) {
-      summary.avgLatency = Math.round(totalLatency / latencyCount);
-    }
-
-    this.sendSuccess(ctx, {
-      summary,
-      providers: results,
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  /**
-   * GET /providers/connections/:projectId - Get provider connections for a project
+   * @method getProviderConnections
+   * @description GET /providers/connections/:projectId. Answers the project's provider
+   *   connections and their count; 500 with the error's message when reading them fails.
+   * @param ctx - The request, whose params carry the project id, and the reply
    */
   async getProviderConnections(ctx: RouteContext): Promise<void> {
     // Validate params
@@ -297,17 +253,6 @@ const providerRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request: FastifyRequest, reply: FastifyReply) => {
       await handler.getProviderHealth({ request, reply });
-    }
-  );
-
-  fastify.get(
-    "/providers/health/all",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Providers"], summary: "Check all providers health" },
-    },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      await handler.getAllProvidersHealth({ request, reply });
     }
   );
 

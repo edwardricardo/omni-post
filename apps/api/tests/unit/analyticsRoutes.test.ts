@@ -7,7 +7,6 @@
  *   GET /api/admin/analytics/metrics
  *   GET /api/admin/compliance/metrics
  *   GET /api/admin/compliance/audit-logs
- *   GET /api/admin/compliance/gdpr
  * @layer infrastructure
  */
 
@@ -369,69 +368,5 @@ describe("analyticsRoutes Unit Tests", () => {
     const body = JSON.parse(res.body);
     expect(body.ok).toBeTruthy();
     expect(Array.isArray(body.data.data)).toBeTruthy();
-  });
-
-  // ── GET /api/admin/compliance/gdpr ───────────────────────────────────────
-
-  it("should return 401 without auth for GDPR data", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/admin/compliance/gdpr",
-    });
-    expect(res.statusCode).toBe(401);
-  });
-
-  it("should return GDPR data with no query params", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/admin/compliance/gdpr",
-      headers: { authorization: `Bearer ${adminToken}` },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body);
-    expect(body.ok).toBeTruthy();
-    expect(body.data).toBeTruthy();
-    expect("summary" in body.data).toBeTruthy();
-    expect("dataSubjects" in body.data).toBeTruthy();
-    expect("generatedAt" in body.data).toBeTruthy();
-    expect(Array.isArray(body.data.dataSubjects)).toBeTruthy();
-    expect(typeof body.data.summary.totalDataSubjects === "number").toBeTruthy();
-  });
-
-  it("should return GDPR data filtered by accountId", async () => {
-    const nonExistentId = "a0000000-0000-4000-8000-000000000000";
-    const res = await app.inject({
-      method: "GET",
-      url: `/admin/compliance/gdpr?accountId=${nonExistentId}`,
-      headers: { authorization: `Bearer ${adminToken}` },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body);
-    expect(body.ok).toBeTruthy();
-    expect(body.data.dataSubjects.length).toBe(0);
-  });
-
-  it("should return GDPR data with requestType filter", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/admin/compliance/gdpr?requestType=export",
-      headers: { authorization: `Bearer ${adminToken}` },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body);
-    expect(body.ok).toBeTruthy();
-    expect(body.data.requestType).toBe("export");
-  });
-
-  it("should return GDPR data with status filter", async () => {
-    const res = await app.inject({
-      method: "GET",
-      url: "/admin/compliance/gdpr?status=pending",
-      headers: { authorization: `Bearer ${adminToken}` },
-    });
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body);
-    expect(body.ok).toBeTruthy();
-    expect(body.data.status).toBe("pending");
   });
 });

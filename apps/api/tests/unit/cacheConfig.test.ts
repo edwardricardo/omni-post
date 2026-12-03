@@ -40,13 +40,6 @@ describe("Cache Configuration - Config Constants", () => {
     expect(config.varyBy).toStrictEqual([]);
   });
 
-  it("should have provider health endpoint with shorter TTL", () => {
-    const config = CACHE_CONFIG["GET:/providers/health/all"];
-    expect(config.enabled).toBe(true);
-    expect(config.ttl).toBe(CacheTTL.SHORT);
-    expect(config.tags).toStrictEqual(["providers", "health"]);
-  });
-
   it("should have template endpoints with medium TTL", () => {
     const config = CACHE_CONFIG["GET:/templates"];
     expect(config.enabled).toBe(true);

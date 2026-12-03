@@ -1,7 +1,7 @@
 /**
  * @file setupTeamUseCases.ts
- * @description Registers approval workflow, team member, and comment use cases
- *              in the DI container. Extracted from setupUseCases.ts.
+ * @description Registers the approval workflow, team member, mention notification and comment
+ *              use cases in the DI container.
  * @layer infrastructure
  */
 import type { Container } from "./Container.js";
@@ -31,7 +31,6 @@ import {
   GetTeamMembersQuery,
   UpdateTeamMemberRoleUseCase,
   RemoveTeamMemberUseCase,
-  SearchTeamMembersQuery,
 } from "@core/team/index.js";
 import { NotifyMentionedUsersService } from "@core/mentions/index.js";
 import type { CreateNotificationUseCase } from "@core/notifications/index.js";
@@ -44,7 +43,10 @@ import {
 } from "@core/comments/index.js";
 
 /**
- * Register approval workflow, team member, and comment use cases
+ * @description Registers the approval workflow, team member, mention notification and comment
+ *   use cases as singletons, each built from the ports the container already holds.
+ * @param container - The composition root's container, with the repositories and the services
+ *   these use cases take already registered
  */
 export function setupTeamUseCases(container: Container): void {
   // Register Approval Workflow Use Cases
@@ -168,14 +170,6 @@ export function setupTeamUseCases(container: Container): void {
       new RemoveTeamMemberUseCase(
         container.resolve<CustomerUserRepository>(TOKENS.CustomerUserRepository),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
-      ),
-    true
-  );
-  container.register<SearchTeamMembersQuery>(
-    TOKENS.SearchTeamMembersQuery,
-    () =>
-      new SearchTeamMembersQuery(
-        container.resolve<CustomerUserRepository>(TOKENS.CustomerUserRepository)
       ),
     true
   );

@@ -294,7 +294,7 @@ export interface OrchestratorFixture {
 
 /**
  * @description Builds an AIOrchestrator over three fresh mock providers, an in-memory cache and
- *   a no-op scheduler, with zeroed usage metrics for each provider.
+ *   a no-op scheduler.
  * @param latencies - Each mock provider's latency, in milliseconds.
  * @param opts - The rate limiter to inject, when the test exercises throttling.
  * @returns The orchestrator and the three mock providers behind it.
@@ -320,19 +320,6 @@ export function createOrchestrator(
     undefined,
     opts.rateLimiter
   );
-
-  // Initialize usage metrics for each mock provider
-  for (const provider of ["openai", "perplexity", "gemini"]) {
-    (orchestrator as any).usageMetrics.set(provider, {
-      provider,
-      tokensUsed: 0,
-      requestCount: 0,
-      successRate: 100,
-      averageLatency: 0,
-      cost: 0,
-      timestamp: new Date(),
-    });
-  }
 
   return { orchestrator, mockOpenAI, mockPerplexity, mockGemini };
 }

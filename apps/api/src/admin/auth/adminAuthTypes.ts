@@ -196,21 +196,6 @@ export interface MfaStatusResponse {
 // ============================================================================
 
 /**
- * Active session information
- */
-export interface SessionInfo {
-  id: string;
-  deviceName: string | null;
-  deviceId: string | null;
-  ipAddress: string | null;
-  location: GeographicLocation | null;
-  lastActivityAt: Date;
-  createdAt: Date;
-  expiresAt: Date;
-  isCurrentSession: boolean;
-}
-
-/**
  * Geographic location from IP
  */
 export interface GeographicLocation {
@@ -219,14 +204,6 @@ export interface GeographicLocation {
   countryCode?: string;
   lat?: number;
   lng?: number;
-}
-
-/**
- * Session revocation request
- */
-export interface RevokeSessionRequest {
-  sessionId: string;
-  reason?: string;
 }
 
 // ============================================================================
