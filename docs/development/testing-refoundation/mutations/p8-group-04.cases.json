@@ -1,0 +1,26 @@
+[
+  {
+    "id": "p8-04-01-a-configuration-name-inside-a-source-tree-stays-in-scope",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/errorScope.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration or a generated name: the two such files the tree holds"
+    ],
+    "subject": "scripts/testing/lib/error-scope.mjs",
+    "search": "    \"**/*.d.{ts,mts,cts}\",\n",
+    "replace": "    \"**/*.d.{ts,mts,cts}\",\n    \"**/*.config.{ts,tsx,mts,cts}\",\n",
+    "note": "A file under a `src` directory stays in the scope of the `errors/` rules whatever its name: only a test suffix, a story suffix, a declaration file or a whole excluded root takes it out. The deleted block held that rule on the two files of the tree with a configuration or a generated name under a source tree, `apps/api/src/analytics/engagementPredictor.config.ts` and `apps/api/src/security/nameDigest/unicodeData.generated.ts`. The first leaves the tree with the engagement predictor, so at the head the tree holds one such file, the generated one, and the block's title and its first assertion are false of the tree. The head keeps the second assertion under the title `stays in scope with a generated name: the one such file the tree holds`, which the gate reads as an addition. The mutation adds an exclusion of every configuration-named file to the entries of kind `declaration`, a kind that applies inside a source tree too, so it takes `apps/api/src/analytics/engagementPredictor.config.ts` out of the scope and the deleted block is red at the base. At the head the kept blocks of the same suite catch it: `stays in scope under a name an outside-src entry matches, while the same name beside the source tree is excluded` expects `packages/shared/src/vitest.config.ts` in scope, and both `reaches the source of every front, its configuration beside the source tree included` and `reads test support that carries no test suffix, whatever its directory is named` expect `apps/admin/playwright.config.ts` in the scope of `errors/no-runtime-error`. The suite loads the subject with a dynamic `import()` of its absolute path, which the tool's transform hook reaches in the same process."
+  },
+  {
+    "id": "p8-04-02-a-configuration-name-under-an-application-source-tree-stays-in-scope",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/errorScope.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration or a generated name: the two such files the tree holds"
+    ],
+    "subject": "scripts/testing/lib/error-scope.mjs",
+    "search": "    \"**/*.d.{ts,mts,cts}\",\n",
+    "replace": "    \"**/*.d.{ts,mts,cts}\",\n    \"apps/*/src/**/*.config.{ts,tsx,mts,cts}\",\n",
+    "note": "The same deleted block under a narrower mutation: an exclusion of configuration names written for the applications' source trees alone. The deleted block caught it through `apps/api/src/analytics/engagementPredictor.config.ts`, which left the tree; the suite's other configuration name is under `packages/`, so without a successor this mutation would pass. The successor is the block that holds `apps/api/src/analytics/weights.config.ts`, a path of the same shape. The independent verifier of the group found the surviving mutation; this case is that mutation."
+  }
+]

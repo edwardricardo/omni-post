@@ -2025,11 +2025,6 @@
       "count": 41
     }
   },
-  "apps/api/tests/unit/engagementPredictor.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/healthRoutes.test.ts": {
     "vitest/valid-expect": {
       "count": 1
@@ -2159,24 +2154,6 @@
   "apps/api/tests/unit/providerAdapterInterface.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
-    }
-  },
-  "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/providerCapabilityManager.init.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/providerConstraintValidator.test.ts": {
-    "no-console": {
-      "count": 6
-    },
-    "vitest/no-conditional-expect": {
-      "count": 2
     }
   },
   "apps/api/tests/unit/providerRegistry.test.ts": {

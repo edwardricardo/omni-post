@@ -1,0 +1,65 @@
+{
+  "base": "90f69e849bc18c6d91c2f40136dd94aff9201176",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "aae65cfa24edd6b0839d359c0c2af2e49d5a65898daf59620e6a2930f5757d7c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration or a generated name: the two such files the tree holds"
+        }
+      ],
+      "id": "p8-04-01-a-configuration-name-inside-a-source-tree-stays-in-scope",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope under a name an outside-src entry matches, while the same name beside the source tree is excluded",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope with a configuration or a generated name: the two such files the tree holds",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::the list of errors/no-runtime-error > reaches the source of every front, its configuration beside the source tree included",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::the list of errors/no-runtime-error > reads test support that carries no test suffix, whatever its directory is named"
+        ],
+        "head": [
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope under a name an outside-src entry matches, while the same name beside the source tree is excluded",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope with a configuration name under an application's source tree",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::the list of errors/no-runtime-error > reaches the source of every front, its configuration beside the source tree included",
+          "apps/api/tests/unit/scripts/errorScope.test.ts::the list of errors/no-runtime-error > reads test support that carries no test suffix, whatever its directory is named"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/errorScope.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/errorScope.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "aae65cfa24edd6b0839d359c0c2af2e49d5a65898daf59620e6a2930f5757d7c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration or a generated name: the two such files the tree holds"
+        }
+      ],
+      "id": "p8-04-02-a-configuration-name-under-an-application-source-tree-stays-in-scope",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope with a configuration or a generated name: the two such files the tree holds"
+        ],
+        "head": [
+          "apps/api/tests/unit/scripts/errorScope.test.ts::a file under a src directory > stays in scope with a configuration name under an application's source tree"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/errorScope.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/errorScope.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -81,9 +81,12 @@ describe("the files of the scope", () => {
 });
 
 describe("a file under a src directory", () => {
-  it("stays in scope with a configuration or a generated name: the two such files the tree holds", () => {
-    expect(inScope("apps/api/src/analytics/engagementPredictor.config.ts")).toBe(true);
+  it("stays in scope with a generated name: the one such file the tree holds", () => {
     expect(inScope("apps/api/src/security/nameDigest/unicodeData.generated.ts")).toBe(true);
+  });
+
+  it("stays in scope with a configuration name under an application's source tree", () => {
+    expect(inScope("apps/api/src/analytics/weights.config.ts")).toBe(true);
   });
 
   it("stays in scope inside a tests directory, at any depth of a package", () => {
