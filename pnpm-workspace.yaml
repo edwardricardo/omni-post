@@ -336,9 +336,11 @@ overrides:
   # >=7.0.4 <7.1.0) and GHSA-w3gc-668g-rf8f (high, CVE-2026-137197, a command that is not a plain
   # program name or path, >=7.0.0 <7.1.1). The moxystudio/node-cross-spawn repository advisories
   # and release notes name 7.1.1 as the minimal version that closes the three, taken inside the
-  # maturity buffer by the Maintainer's decision. eslint 9.39.5, cross-env 10.1.0 and
-  # foreground-child 3.3.1 (`^7.0.6`) take it unaided; @hey-api/shared 0.5.0, under the root
-  # devDependency @hey-api/openapi-ts, pins 7.0.6 exactly, which is the one edge the band moves.
+  # maturity buffer by the Maintainer's decision. Its consumers, eslint 9.39.5, cross-env 10.1.0
+  # and foreground-child 3.3.1, declare `^7.0.6` and resolve to 7.1.1 without the band, and none
+  # pins below it, so the band moves no edge of the lockfile. It holds the floor while 7.1.1 is
+  # inside the 7-day maturity buffer (mature from 2026-12-05T23:09:49Z): a resolution under the
+  # per-command maturity guard would not select 7.1.1 for those ranges.
   # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `cross-spawn`.
   "cross-spawn@<7.1.1": 7.1.1
 

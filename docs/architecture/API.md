@@ -6,7 +6,7 @@ The API is built with **Fastify** and **TypeScript**, featuring a comprehensive 
 
 **Base URL**: `http://localhost:3000` (configurable via `PORT` environment variable)
 
-**Route list**: this page documents some of the routes. The complete list is the generated route table, `packages/shared/src/api-generated/types.gen.ts`, which a CI gate keeps equal to the routes the API registers.
+**Route list**: this page documents some of the routes. The complete list of paths is the generated route table, `apps/api/route-table.json`, which a CI gate keeps equal to the paths of the OpenAPI document the booted API projects. That document, with the methods of each path, is served at `/docs/json` where `API_DOCS_ENABLED` is set.
 
 ## Architecture
 

@@ -49,7 +49,7 @@ The four canon documents are loaded by the `@`-imports of `CLAUDE.md`; the compa
 | [Caching](architecture/caching.md)                                           | Why one cache port with two adapters; the HTTP response cache                                                                                            |
 | [Logging](architecture/logging.md)                                           | Logger threat model and redaction                                                                                                                        |
 | [Secrets and Environment](architecture/secrets-and-env.md)                   | Typed env modules, test environment, secret handling rationale                                                                                           |
-| [OpenAPI Migration](architecture/openapi-migration.md)                       | Route schemas to OpenAPI to the generated TypeScript types                                                                                               |
+| [OpenAPI Document](architecture/openapi-migration.md)                        | Route schemas to the OpenAPI document the API projects, and its two dumps: the ZAP scan's document and the route table                                   |
 | [Canon Research Index](architecture/CANON_RESEARCH_INDEX.md)                 | The research sources behind each canon rule                                                                                                              |
 | [Service Level Objectives](observability/SLO.md)                             | SLOs and the Prometheus queries behind them                                                                                                              |
 | [React Standards](frontend/REACT_STANDARDS.md)                               | Component code, component JSDoc, the story requirement and the map to the frontend rules                                                                 |
@@ -70,7 +70,7 @@ The four canon documents are loaded by the `@`-imports of `CLAUDE.md`; the compa
 
 ## API
 
-The route reference is generated: [`packages/shared/src/api-generated/types.gen.ts`](../packages/shared/src/api-generated/types.gen.ts) holds every registered method and path, and the running API serves the same OpenAPI document through Swagger. `docs/api/` keeps one hand-written page, the saga page below.
+The route reference is generated: [`apps/api/route-table.json`](../apps/api/route-table.json) holds the path of every route the OpenAPI document lists, and where `API_DOCS_ENABLED` is set the running API serves that document, with the methods of each path, at `/docs/json`. `docs/api/` keeps one hand-written page, the saga page below.
 
 | Document                             | What it covers                                                                                                                                                                              |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
