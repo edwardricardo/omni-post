@@ -206,7 +206,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | Package                  | Version | Purpose                                   |
 | ------------------------ | ------- | ----------------------------------------- |
 | tailwindcss              | 4.3.5   | Utility CSS framework                     |
-| lucide-react             | 1.7.0   | Icon library                              |
+| lucide-react             | 1.80.0  | Icon library                              |
 | radix-ui                 | 1.4.3   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.8.1   | Data visualization (analytics dashboards) |
