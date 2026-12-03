@@ -12,7 +12,7 @@ import { logger } from "../lib/logger.js";
 interface CQRSBusConfig {
   eventService: EventService;
   /** Logs each dispatched command at debug level. */
-  enableMetrics?: boolean;
+  logCommands?: boolean;
 }
 
 export class CQRSBusImpl implements CQRSBus {
@@ -58,7 +58,7 @@ export class CQRSBusImpl implements CQRSBus {
         };
       }
 
-      if (this.config.enableMetrics) {
+      if (this.config.logCommands) {
         logger.debug({ commandType: command.type, commandId: command.id }, "Executing command");
       }
 

@@ -342,7 +342,7 @@ export class PublishNowPromotionHarness {
 
     const cqrsBus = new CQRSBusImpl({
       eventService: this.eventService,
-      enableMetrics: false,
+      logCommands: false,
     });
     cqrsBus.registerCommandHandler(new CreatePostCommandHandler(this.handlerConfig));
     cqrsBus.registerCommandHandler(new UpdatePostCommandHandler(this.handlerConfig));

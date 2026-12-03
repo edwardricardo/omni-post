@@ -27,7 +27,7 @@
       "total": 1281
     },
     "blocks": {
-      "total": 15838,
+      "total": 15839,
       "decorative": 292,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15535
+        "BEHAVIOURAL": 15536
       }
     },
     "deleted": {
@@ -13439,53 +13439,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should prevent duplicate command handler registration",
-          "line": 22,
+          "line": 23,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9b7e47c424a424e85280045f4a73e95c71ad13589c58bab3e9e7d67dfbfc497"
         },
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::dispatches each command only to the handler of its own type when two types are registered",
-          "line": 31,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "565d55e80741febb6da9563f4aec271bc34dd4d7372849fea4cf2238c003fe0f"
         },
         {
+          "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::logs each dispatched command at debug level with its type and id when logCommands is on",
+          "line": 64,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f3f682a05ab782014c28fc43ae921fce605e3808e37af4a38e38f438dddc211"
+        },
+        {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should execute command successfully",
-          "line": 62,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06090d592582e5545bcbf8a850efb47bc4f067f39839f93b1af2f55bb0ee1772"
         },
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should return error when handler not found",
-          "line": 71,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b0af8116ef1167b918a3cc8215e922b423a77440ed5cd34d0ef9b6706f7fe494"
         },
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should handle command execution errors gracefully",
-          "line": 80,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f6e5202afa682a1e0da01fc154d9ac92c8fccfcc327d303d05edb3493edc527"
         },
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should publish events after successful command",
-          "line": 92,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7267b0b192d09ffe64325ecaa11c1d9c6bd6c8a85d4b996138ecddb4442e617"
         },
         {
           "id": "apps/api/tests/unit/CQRSBus.registration.test.ts::should not publish events if command fails",
-          "line": 104,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e69a1244b379af2375c9cd51bdfb1f0462a4a535aa9369bedf3726fff4bf07b5"

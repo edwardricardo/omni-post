@@ -753,7 +753,7 @@ async function createApp(): Promise<FastifyInstance> {
 
     sagaCQRSBus = new CQRSBusImpl({
       eventService: sagaEventService,
-      enableMetrics: true,
+      logCommands: true,
     });
 
     // Register Post command handlers on the saga's CQRSBus. The saga emits

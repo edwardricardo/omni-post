@@ -3,8 +3,9 @@
  * @description Tests for CQRSBus - Command Handler Registration
  * @layer infrastructure
  */
-import { describe, it, beforeEach, expect } from "vitest";
+import { describe, it, beforeEach, expect, vi } from "vitest";
 import { CQRSBusImpl } from "../../src/cqrs/CQRSBus.js";
+import { logger } from "../../src/lib/logger.js";
 import { MockEventService, TestCommandHandler, makeCommand } from "./CQRSBus.test-helpers.js";
 
 describe("CQRSBus - Command Handler Registration", () => {
@@ -15,7 +16,7 @@ describe("CQRSBus - Command Handler Registration", () => {
     mockEventService = new MockEventService();
     bus = new CQRSBusImpl({
       eventService: mockEventService as any,
-      enableMetrics: true,
+      logCommands: true,
     });
   });
 
@@ -50,13 +51,25 @@ describe("CQRSBus - Command Execution", () => {
   let handler: TestCommandHandler;
 
   beforeEach(() => {
+    vi.restoreAllMocks();
     mockEventService = new MockEventService();
     bus = new CQRSBusImpl({
       eventService: mockEventService as any,
-      enableMetrics: true,
+      logCommands: true,
     });
     handler = new TestCommandHandler();
     bus.registerCommandHandler(handler);
+  });
+
+  it("logs each dispatched command at debug level with its type and id when logCommands is on", async () => {
+    const debug = vi.spyOn(logger, "debug");
+
+    await bus.executeCommand(makeCommand());
+
+    expect(debug).toHaveBeenCalledWith(
+      { commandType: "test.command", commandId: "cmd-1" },
+      "Executing command"
+    );
   });
 
   it("should execute command successfully", async () => {
