@@ -119,16 +119,16 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | Context                              | At the birth | Now  |
 | ------------------------------------ | ------------ | ---- |
 | `adapters/cache-redis`               | 19           | 19   |
-| `adapters/crm-hubspot`               | 4            | 4    |
-| `adapters/crm-salesforce`            | 4            | 4    |
+| `adapters/crm-hubspot`               | 4            | 0    |
+| `adapters/crm-salesforce`            | 4            | 0    |
 | `adapters/db-prisma`                 | 68           | 64   |
 | `adapters/dead-letter-queue`         | 3            | 3    |
 | `adapters/external-apis`             | 1            | 1    |
 | `adapters/fallback-strategies`       | 10           | 10   |
 | `adapters/queue-bullmq`              | 17           | 17   |
-| `adapters/storage-azure`             | 4            | 4    |
-| `adapters/storage-cloudinary`        | 7            | 7    |
-| `adapters/storage-gcs`               | 6            | 6    |
+| `adapters/storage-azure`             | 4            | 0    |
+| `adapters/storage-cloudinary`        | 7            | 0    |
+| `adapters/storage-gcs`               | 6            | 0    |
 | `adapters/storage-s3`                | 7            | 7    |
 | `admin`                              | 41           | 41   |
 | `api/accounts`                       | 26           | 26   |
@@ -260,16 +260,17 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 78   |
 | `workers`                            | 18           | 15   |
-| **Total**                            | 4025         | 4000 |
+| **Total**                            | 4025         | 3975 |
 
 ### Rows
 
-| Row                                              | Fixed                                                           | Moved                                                                                                                                                                                                                      |
-| ------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `2026-11-20-no-inline-error-born.json`           | birth of `errors/no-inline-error`: 3492 sites                   | none                                                                                                                                                                                                                       |
-| `2026-11-29-def-29-credential-results.json`      | 4 in `adapters/db-prisma`, 3 in `workers`                       | none                                                                                                                                                                                                                       |
-| `2026-12-01-sweep-end-machinery-isolated.json`   | none                                                            | 8 from `apps/api/src/lib/errors/errorHandler.ts` to `apps/api/src/lib/errors/appErrorConverters.ts`, 3 from `apps/api/src/lib/route-handler/BaseRouteHandler.ts` to `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts` |
-| `2026-12-02-handle-result-leaves.json`           | 1 in `api/lib`                                                  | none                                                                                                                                                                                                                       |
-| `2026-12-02-no-runtime-error-born.json`          | birth of `errors/no-runtime-error`: 533 sites                   | none                                                                                                                                                                                                                       |
-| `2026-12-03-unused-error-kernel-leaves.json`     | 8 in `api/lib`, 2 in `packages/shared`, 2 in `providers/shared` | none                                                                                                                                                                                                                       |
-| `2026-12-03-unwired-security-helpers-leave.json` | 4 in `api/auth`, 1 in `api/security`                            | none                                                                                                                                                                                                                       |
+| Row                                              | Fixed                                                                                                                                                       | Moved                                                                                                                                                                                                                      |
+| ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `2026-11-20-no-inline-error-born.json`           | birth of `errors/no-inline-error`: 3492 sites                                                                                                               | none                                                                                                                                                                                                                       |
+| `2026-11-29-def-29-credential-results.json`      | 4 in `adapters/db-prisma`, 3 in `workers`                                                                                                                   | none                                                                                                                                                                                                                       |
+| `2026-12-01-sweep-end-machinery-isolated.json`   | none                                                                                                                                                        | 8 from `apps/api/src/lib/errors/errorHandler.ts` to `apps/api/src/lib/errors/appErrorConverters.ts`, 3 from `apps/api/src/lib/route-handler/BaseRouteHandler.ts` to `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts` |
+| `2026-12-02-handle-result-leaves.json`           | 1 in `api/lib`                                                                                                                                              | none                                                                                                                                                                                                                       |
+| `2026-12-02-no-runtime-error-born.json`          | birth of `errors/no-runtime-error`: 533 sites                                                                                                               | none                                                                                                                                                                                                                       |
+| `2026-12-03-unused-adapter-packages-leave.json`  | 4 in `adapters/crm-hubspot`, 4 in `adapters/crm-salesforce`, 4 in `adapters/storage-azure`, 7 in `adapters/storage-cloudinary`, 6 in `adapters/storage-gcs` | none                                                                                                                                                                                                                       |
+| `2026-12-03-unused-error-kernel-leaves.json`     | 8 in `api/lib`, 2 in `packages/shared`, 2 in `providers/shared`                                                                                             | none                                                                                                                                                                                                                       |
+| `2026-12-03-unwired-security-helpers-leave.json` | 4 in `api/auth`, 1 in `api/security`                                                                                                                        | none                                                                                                                                                                                                                       |
