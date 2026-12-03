@@ -844,13 +844,22 @@ describe("--remind, the listing of every issue of the label", () => {
 describe("validate, the id an issue's marker carries", () => {
   it.each([
     ["`-->`", "a --> b"],
+    ["`--!>`", "a --!> b"],
     ["a line break", "a\nb"],
+    ["a carriage return", "a\rb"],
   ])("returns the problem of an entry id that contains %s", (_case, id) => {
     expect(validate(one(dated({ id })), MATURITY_DAY)).toEqual([
-      `entry 0: id ${JSON.stringify(id)} contains \`-->\` or a line break, which ends the ` +
-        "marker of its issue early",
+      `entry 0: id ${JSON.stringify(id)} contains \`-->\`, \`--!>\` or a line break, which ` +
+        "ends the marker of its issue early",
     ]);
   });
+
+  it.each(["a -- b", "a -> b", "a !> b", "a --! > b"])(
+    "returns no problem for the entry id %j, which closes no comment",
+    (id) => {
+      expect(validate(one(dated({ id })), MATURITY_DAY)).toEqual([]);
+    }
+  );
 });
 
 describe("planReminders, the marker written into an issue that bears a review's title", () => {

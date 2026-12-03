@@ -27,7 +27,7 @@
       "total": 1311
     },
     "blocks": {
-      "total": 16436,
+      "total": 16437,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16125
+        "BEHAVIOURAL": 16126
       }
     },
     "deleted": {
@@ -55352,67 +55352,67 @@
           "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1181b85e8a94d8aec27bb5bf82496a9b3f9afc3a70187fc0c8b643409845609a"
+          "bodyHash": "23fd2a0bc6eff2e78bbc0515bb4cb97676cb7ac54a1bfe13a624e49c2329084e"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the team-invitation email",
-          "line": 73,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c24a32ee106d8c4d4bdda09d5474f4d115d278b32b1ee68a4f7b0f902acc082b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders APPROVAL_REQUESTED notification with the review link",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c30061b9b09d18e703971ea59a2ada64776a358d51c49baa7cd49743fb8d3507"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders POST_APPROVED notification",
-          "line": 108,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b84dcef30dd0c2e53259011eb5a2aca6f7938308ad016221c7c4f0fdbf7e63f5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders MENTION notification",
-          "line": 123,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fdddfd3e339807e2d950af09a8b385a7b26da5ac1012177bcded5f8215b6c065"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the deleted-account notice with its plain-text body",
-          "line": 138,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b54435e459966426b27a0ad893911ce06e29b78ab125c99da376a242690831be"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::returns the transport's failure for the deleted-account notice",
-          "line": 153,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1786df2f5198d4cff2c255532eca8f14bea5571467c7b4b3178f5ba4c5f4c62"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::falls back to a plain body for an unmapped notification type",
-          "line": 164,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e5d4341234b891e08d508d9a4b46d0646d09aad14e1ff467efe8af706ef0cd5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::escapes the body of an unmapped notification instead of sending it as markup",
-          "line": 179,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "531ef3bf557c16b566efd265be25db07914527cabee4f79bf055cebf7c83abb7"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::refuses to send an email whose call to action is %s",
-          "line": 201,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30fb492fcafbc77bca789d4448c13a13ae1dbec814459019eae608b7ac3bc34"
@@ -81021,7 +81021,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 53,
+      "blockCount": 54,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for the committed list and for a recorded review",
@@ -81336,60 +81336,67 @@
           "line": 845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ea4f9c0797d21fa7cbfe2b2b35aa92bea7923b6896a4303119ed59c2e651cc68"
+          "bodyHash": "af00118bd178c3a3ea076de1cfd646e1e3058fe7eb9fa197e6a335cf75c40b7e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for the entry id %j, which closes no comment",
+          "line": 857,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bab79b031743d0b73de4c2a458785c853f2218e8241c2d56293a57d0bf221a21"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the marking of an open issue with no marker that bears the title of a review not due yet",
-          "line": 857,
+          "line": 866,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ed5700445f6556cc1b00d45a784bf7f695ba1a2eb3bb46e0be502dc99820ac5"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns a reopening that writes the marker into the closed issue with no marker of a review still unrecorded",
-          "line": 872,
+          "line": 881,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfe1d9f27ae66959465df67df9ca23fe766a567a713c0e0f8c0d138bada2d2a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the reopening of the issue closed last when two closed issues belong to one review",
-          "line": 894,
+          "line": 903,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed4939402f1309f397b0b361b0418b89a26c04ef13d0cd3f8dbbd1ad80b038e"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns only the line that leaves alone an open issue of the label opened by %s",
-          "line": 909,
+          "line": 918,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c83e6a938f9efbff09c290207775cdf296ced404c82819660ef3f61acec1df6"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns an opening for a due review whose title only a person's issue bears",
-          "line": 931,
+          "line": 940,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08c9b3f8a7d2cfcd61a8832ddf4ed208eff84c51a9aab443697e500f226593a3"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::keeps open, and retitles on its due day, an issue with no marker whose entry's title is edited after a firing marked it",
-          "line": 944,
+          "line": 953,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30ac9785ed56c57106ff12579f3d341990821d727b3e7e557ff9d6298d95381"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::prints the line that leaves alone a person's open issue of the label, calling nothing past the listing",
-          "line": 973,
+          "line": 982,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "223b4f037bd5898a03eb81b8d92809d9d3d10beb0ffd34bc1970c98c748b83c5"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 and closes, comments on and opens nothing when page 2 of the listing answers %s",
-          "line": 988,
+          "line": 997,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8a986f7193b972c3ffe36ce3789e7d4f89fb964a58be988bf1aaccc06272ce3"
