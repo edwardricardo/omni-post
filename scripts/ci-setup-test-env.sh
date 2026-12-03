@@ -77,7 +77,6 @@ API_ORIGIN="http://127.0.0.1:${API_PORT}"
   echo "DELETION_NAME_DIGEST_ACTIVE_VERSION=1"
   echo "LOG_LEVEL=warn"
   echo "ENABLE_RATE_LIMITING=false"
-  echo "PAYMENT_PROVIDER=none"
   echo "STORAGE_PROVIDER=local"
 } > .env.test
 
