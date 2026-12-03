@@ -38,8 +38,12 @@ const PER_PAGE = 100;
 const MAX_PAGES = 50;
 /** The marker an opened issue's body carries; its key is the entry's id and the milestone. */
 const MARKER = /<!-- maturity-watchlist: (.+?) -->/;
-/** What ends a marker before its key does: the comment's close, or a line `MARKER` cannot cross. */
-const MARKER_BREAK = /-->|[\r\n]/;
+/**
+ * What ends a marker before its key does: either close of an HTML comment, `-->` or `--!>` (the
+ * comment end bang state of https://html.spec.whatwg.org/multipage/parsing.html#comment-end-bang-state),
+ * or a line `MARKER` cannot cross.
+ */
+const MARKER_BREAK = /--!?>|[\r\n]/;
 /**
  * The author the issue listing gives every issue the reminder opens, since the workflow's
  * `GITHUB_TOKEN` acts as this bot; an issue of the label by any other author is left alone.
@@ -215,7 +219,8 @@ function dateProblems(review, date, milestone, early, today) {
  * @description Every reason the list cannot be trusted, in entry order. Among them: a review
  *   dated after `today`, since its date is the day it was written, a review dated before its
  *   milestone unless it carries `early: { reason }` and is at most `EARLY_DAYS` early, and an id
- *   that holds `-->` or a line break, which would end its issue's marker before the key does.
+ *   that holds `-->`, `--!>` or a line break, which would end its issue's marker before the key
+ *   does.
  * @param {unknown} list - The parsed list.
  * @param {string} [today] - The day the list is read, `YYYY-MM-DD`; the current UTC day by default.
  * @returns {string[]} One message per problem; empty when the list can be trusted.
@@ -240,8 +245,8 @@ export function validate(list, today = utcToday()) {
     seen.add(id);
     if (MARKER_BREAK.test(id)) {
       problems.push(
-        `entry ${index}: id ${JSON.stringify(id)} contains \`-->\` or a line break, which ends ` +
-          "the marker of its issue early"
+        `entry ${index}: id ${JSON.stringify(id)} contains \`-->\`, \`--!>\` or a line break, ` +
+          "which ends the marker of its issue early"
       );
     }
     const dates = milestonesOf(entry);
