@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/auth": 4,
+    "api/security": 1
+  }
+}

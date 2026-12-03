@@ -113,7 +113,7 @@ AREA_TO_PATHS = {
     "use case": ["packages/core/application/"],
     "secret": ["apps/api/src/config/env.ts"],
     "env": ["apps/api/src/config/env.ts"],
-    "validation": ["apps/api/src/validation/"],
+    "validation": ["apps/api/src/security/inputValidation.ts"],
     "ddd": CORE_LAYERS,
     "domain": ["packages/core/domain/"],
     "aggregate": ["packages/core/domain/"],
