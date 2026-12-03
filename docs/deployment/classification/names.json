@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 24,
+  "pendingBaseline": 23,
   "entries": {
     "AI_PROVIDER_REQUESTS_PER_MIN": { "status": "pending" },
     "DELETION_NAME_DIGEST_ACTIVE_VERSION": { "status": "pending" },
@@ -32,7 +32,6 @@
     "HOST": { "status": "pending" },
     "LOG_CACHE_OPS": { "status": "pending" },
     "LOG_LEVEL": { "status": "pending" },
-    "MATERIALIZED_VIEW_REFRESH_INTERVAL": { "status": "pending" },
     "MAX_STREAMS_PER_ACCOUNT": { "status": "pending" },
     "NEXT_PUBLIC_API_URL": { "status": "pending" },
     "OPENAI_EMBEDDINGS_MODEL": { "status": "pending" },

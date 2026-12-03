@@ -211,9 +211,6 @@ const serverSchema = {
   TRACING_ENABLED: boolFromString.default(false),
   METRICS_PORT: portNumber.optional(),
 
-  // ── Cache ───────────────────────────────────────────────────────────
-  MATERIALIZED_VIEW_REFRESH_INTERVAL: z.coerce.number().int().positive().optional(),
-
   // ── Storage (CONDITIONAL on STORAGE_PROVIDER) ───────────────────────
   STORAGE_PROVIDER: z.enum(["s3", "local", "do-spaces"]).default("local"),
   S3_BUCKET: z.string().optional(),
