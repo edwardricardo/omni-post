@@ -360,7 +360,7 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 | eslint-plugin-jsdoc              | 65.4.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
 | @typescript-eslint/parser        | 8.74.0  | TypeScript parser for ESLint                                |
 | @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
-| prettier                         | 3.9.10  | Code formatting                                             |
+| prettier                         | 3.10.1  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
 | lint-staged                      | 17.6.2  | Pre-commit staged file linting                              |
 | knip                             | 6.48.0  | Dead code detection                                         |
