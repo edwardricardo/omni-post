@@ -1684,9 +1684,16 @@ The payload's `accountId` is required, and it is the job's one source of a
 tenant: the worker never derives a tenant from the channel. A payload that names
 none — absent, not a string, or blanks only, which only a malformed job holds,
 since a queue's data is not typed at run time — is refused with
-`CREDENTIALS_LOOKUP_SCOPE_MISSING` before its RUNNING row: an ERR `publish_log`
-row with the code, the `credentials_lookup_scope_missing` counters, no channel
-read and no provider call. BullMQ retries it only up to the job's `attempts`.
+`CREDENTIALS_LOOKUP_SCOPE_MISSING` once its post has loaded and rendered, before
+its RUNNING row: an ERR `publish_log` row with the code, the
+`credentials_lookup_scope_missing` counters, no channel read and no provider
+call. BullMQ retries it only up to the job's `attempts`. The handler checks the
+tenant after five earlier exits, and such a job that takes one ends without that
+code: an unknown provider, a prior `OK` row for its dedupe key, a soft-deleted
+post, project or account, a post that is not found or not read, and a post that
+does not render. The prior `OK` row and the soft-deleted chain end the job as a
+success; the other three fail it with an error of their own. None of the five
+reads a channel or calls a provider.
 
 **Where the mention worker's scope comes from.** Mention jobs carry `accountId`
 from two producers: `DispatchMentionSearchUseCase` (scheduled search) and
