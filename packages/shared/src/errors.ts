@@ -1,39 +1,26 @@
 /**
  * @file errors.ts
- * @description Standardized error code enum covering auth, validation, business, infrastructure,
- *              and provider failure categories for consistent, safe client-facing responses.
+ * @description Standardized error code enum covering authentication, validation, resource,
+ *              rate-limit, external-service, configuration and generic failure categories for
+ *              consistent, safe client-facing responses.
  * @layer domain
  */
 export enum ErrorCode {
-  // Authentication & Authorization
+  // Authentication
   AUTH_INVALID_CREDENTIALS = "AUTH_INVALID_CREDENTIALS",
-  AUTH_USER_NOT_FOUND = "AUTH_USER_NOT_FOUND",
-  AUTH_TOKEN_EXPIRED = "AUTH_TOKEN_EXPIRED",
-  AUTH_TOKEN_INVALID = "AUTH_TOKEN_INVALID",
-  AUTH_INSUFFICIENT_PERMISSIONS = "AUTH_INSUFFICIENT_PERMISSIONS",
-  AUTH_MFA_REQUIRED = "AUTH_MFA_REQUIRED",
-  AUTH_MFA_INVALID = "AUTH_MFA_INVALID",
 
   // Validation
   VALIDATION_ERROR = "VALIDATION_ERROR",
-  VALIDATION_MISSING_FIELD = "VALIDATION_MISSING_FIELD",
-  VALIDATION_INVALID_FORMAT = "VALIDATION_INVALID_FORMAT",
 
   // Resources
   RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND",
-  RESOURCE_ALREADY_EXISTS = "RESOURCE_ALREADY_EXISTS",
   RESOURCE_CONFLICT = "RESOURCE_CONFLICT",
 
   // Rate Limiting
   RATE_LIMIT_EXCEEDED = "RATE_LIMIT_EXCEEDED",
 
-  // Database
-  DATABASE_ERROR = "DATABASE_ERROR",
-  DATABASE_CONNECTION_FAILED = "DATABASE_CONNECTION_FAILED",
-
   // External Services
   EXTERNAL_SERVICE_ERROR = "EXTERNAL_SERVICE_ERROR",
-  PROVIDER_ERROR = "PROVIDER_ERROR",
 
   // Configuration
   CONFIGURATION_ERROR = "CONFIGURATION_ERROR",
@@ -41,7 +28,6 @@ export enum ErrorCode {
   // Generic
   INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR",
   BAD_REQUEST = "BAD_REQUEST",
-  FORBIDDEN = "FORBIDDEN",
   NOT_IMPLEMENTED = "NOT_IMPLEMENTED",
 }
 
@@ -79,6 +65,12 @@ export class AppError extends Error {
     Error.captureStackTrace(this);
   }
 
+  /**
+   * @method toJSON
+   * @description The error's serialized form: its code, message and timestamp, and its details
+   *   only when `NODE_ENV` is `development`.
+   * @returns The object `JSON.stringify` writes for this error.
+   */
   toJSON() {
     return {
       error: {
@@ -96,30 +88,69 @@ export class AppError extends Error {
    * These provide a convenient API for creating standard errors
    */
 
+  /**
+   * @method badRequest
+   * @description An operational `BAD_REQUEST` error at 400.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static badRequest(message = "Bad request", details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.BAD_REQUEST, 400, message, true, details);
   }
 
+  /**
+   * @method unauthorized
+   * @description An operational `AUTH_INVALID_CREDENTIALS` error at 401.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static unauthorized(message = "Unauthorized", details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.AUTH_INVALID_CREDENTIALS, 401, message, true, details);
   }
 
-  static forbidden(message = "Forbidden", details?: Record<string, unknown>): AppError {
-    return new AppError(ErrorCode.FORBIDDEN, 403, message, true, details);
-  }
-
+  /**
+   * @method notFound
+   * @description An operational `RESOURCE_NOT_FOUND` error at 404, whose message is
+   *   `<resource> not found`.
+   * @param resource - The name of what was not found.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static notFound(resource = "Resource", details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.RESOURCE_NOT_FOUND, 404, `${resource} not found`, true, details);
   }
 
+  /**
+   * @method conflict
+   * @description An operational `RESOURCE_CONFLICT` error at 409.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static conflict(message = "Resource conflict", details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.RESOURCE_CONFLICT, 409, message, true, details);
   }
 
+  /**
+   * @method internal
+   * @description A non-operational `INTERNAL_SERVER_ERROR` error at 500.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static internal(message = "Internal server error", details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.INTERNAL_SERVER_ERROR, 500, message, false, details);
   }
 
+  /**
+   * @method notImplemented
+   * @description An operational `NOT_IMPLEMENTED` error at 501.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static notImplemented(
     message = "Feature not yet implemented",
     details?: Record<string, unknown>
@@ -127,6 +158,13 @@ export class AppError extends Error {
     return new AppError(ErrorCode.NOT_IMPLEMENTED, 501, message, true, details);
   }
 
+  /**
+   * @method validationFailed
+   * @description An operational `VALIDATION_ERROR` error at 400.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static validationFailed(
     message = "Validation failed",
     details?: Record<string, unknown>
@@ -134,6 +172,14 @@ export class AppError extends Error {
     return new AppError(ErrorCode.VALIDATION_ERROR, 400, message, true, details);
   }
 
+  /**
+   * @method tooManyRequests
+   * @description An operational `RATE_LIMIT_EXCEEDED` error at 429, whose details carry
+   *   `retryAfter` when one is given.
+   * @param message - The error's message.
+   * @param retryAfter - The wait the caller is told to observe before trying again.
+   * @returns The error, not raised.
+   */
   static tooManyRequests(message = "Too many requests", retryAfter?: number): AppError {
     return new AppError(
       ErrorCode.RATE_LIMIT_EXCEEDED,
@@ -144,13 +190,15 @@ export class AppError extends Error {
     );
   }
 
-  static database(
-    message = "Database operation failed",
-    details?: Record<string, unknown>
-  ): AppError {
-    return new AppError(ErrorCode.DATABASE_ERROR, 500, message, true, details);
-  }
-
+  /**
+   * @method externalService
+   * @description An operational `EXTERNAL_SERVICE_ERROR` error at 502.
+   * @param service - The name of the service that failed.
+   * @param message - The error's message; when it is absent or empty it is
+   *   `External service '<service>' unavailable`.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static externalService(
     service: string,
     message?: string,
@@ -165,114 +213,14 @@ export class AppError extends Error {
     );
   }
 
+  /**
+   * @method configuration
+   * @description An operational `CONFIGURATION_ERROR` error at 500.
+   * @param message - The error's message.
+   * @param details - Context kept on the error.
+   * @returns The error, not raised.
+   */
   static configuration(message: string, details?: Record<string, unknown>): AppError {
     return new AppError(ErrorCode.CONFIGURATION_ERROR, 500, message, true, details);
   }
-}
-
-/**
- * Check if an error is an operational error (expected) vs programming error (bug)
- */
-export function isOperationalError(error: Error): boolean {
-  if (error instanceof AppError) {
-    return error.isOperational;
-  }
-  return false;
-}
-
-/**
- * Extract safe error message from unknown error
- * Never exposes stack traces, database details, or internal paths to clients
- */
-export function getSafeErrorMessage(error: unknown): string {
-  if (error instanceof AppError) {
-    return error.message;
-  }
-
-  if (error instanceof Error) {
-    // Check for Prisma errors
-    if (error.constructor.name.startsWith("Prisma")) {
-      return "Database operation failed";
-    }
-
-    // Check for validation errors
-    if (error.name === "ValidationError" || error.name === "ZodError") {
-      return "Validation failed";
-    }
-
-    // Handle Fastify native errors — safe to expose their messages as they are
-    // user-facing by design (e.g., "Body cannot be empty when content-type is
-    // set to 'application/json'")
-    if (
-      error.name === "FastifyError" &&
-      "statusCode" in error &&
-      typeof (error as Record<string, unknown>).statusCode === "number"
-    ) {
-      const statusCode = (error as Record<string, unknown>).statusCode as number;
-      if (statusCode >= 400 && statusCode < 500) {
-        return error.message;
-      }
-    }
-
-    // Generic error - don't expose details
-    return "An unexpected error occurred";
-  }
-
-  return "An unexpected error occurred";
-}
-
-/**
- * Extract error code from unknown error
- */
-export function getErrorCode(error: unknown): ErrorCode {
-  if (error instanceof AppError) {
-    return error.code;
-  }
-
-  if (error instanceof Error) {
-    // Map known error types
-    if (error.constructor.name.startsWith("Prisma")) {
-      return ErrorCode.DATABASE_ERROR;
-    }
-
-    if (error.name === "ValidationError" || error.name === "ZodError") {
-      return ErrorCode.VALIDATION_ERROR;
-    }
-
-    // Handle Fastify native errors (e.g., content-type parser, schema validation)
-    if (
-      error.name === "FastifyError" &&
-      "statusCode" in error &&
-      typeof (error as Record<string, unknown>).statusCode === "number"
-    ) {
-      const statusCode = (error as Record<string, unknown>).statusCode as number;
-      if (statusCode >= 400 && statusCode < 500) {
-        return ErrorCode.VALIDATION_ERROR;
-      }
-    }
-  }
-
-  return ErrorCode.INTERNAL_SERVER_ERROR;
-}
-
-/**
- * Get HTTP status code from unknown error
- */
-export function getStatusCode(error: unknown): number {
-  if (error instanceof AppError) {
-    return error.statusCode;
-  }
-
-  // Handle Fastify native errors (e.g., content-type parser errors)
-  // FastifyError objects carry their own statusCode property
-  if (
-    error instanceof Error &&
-    "statusCode" in error &&
-    typeof (error as Record<string, unknown>).statusCode === "number"
-  ) {
-    return (error as Record<string, unknown>).statusCode as number;
-  }
-
-  // Default to 500 for unknown errors
-  return 500;
 }

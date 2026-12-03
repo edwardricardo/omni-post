@@ -31,18 +31,14 @@ import { ProviderError } from "@providers/shared";
 import {
   COMMON_ERRORS,
   ERROR_CATEGORY,
+  ErrorCode,
   HTTP_ERRORS,
   PARAM_KIND,
   PLATFORM_ERRORS,
   RegisteredError,
 } from "@shared/types";
 import { defineErrors } from "@shared/types/error-registry/definition.js";
-import {
-  AppError,
-  ConflictError,
-  DatabaseError,
-  ErrorCode,
-} from "../../../../src/lib/errors/AppError.js";
+import { AppError, ConflictError } from "../../../../src/lib/errors/AppError.js";
 import {
   PROBLEM_MEDIA_TYPE,
   problemSchema,
@@ -158,17 +154,17 @@ describe("toProblem", () => {
 
     it("answers the registry's status and text whatever built the error, never its own sentence", () => {
       const builtTheOldWay = new UseCaseError("Post 42 of acme is gone", USE_CASE_ERRORS.NOT_FOUND);
-      const appError = AppError.forbidden("Only the owner acme may do this");
+      const appError = AppError.notImplemented("Only the owner acme may do this");
 
       const answers = [builtTheOldWay, appError].map((error) => toProblem(error, CONTEXT));
 
       expect(answers.map(({ problem }) => [problem.code, problem.status, problem.detail])).toEqual([
         ["NOT_FOUND", 404, "The requested resource was not found"],
-        ["FORBIDDEN", 403, "The caller is not allowed to do this"],
+        ["NOT_IMPLEMENTED", 501, "This operation is not available"],
       ]);
       expect(answers.map(({ source, severity }) => [source, severity])).toEqual([
         ["registered", "warn"],
-        ["registered", "warn"],
+        ["registered", "error"],
       ]);
     });
 
@@ -592,14 +588,14 @@ describe("toProblem", () => {
 
     it("hides its message at 500 or above, or when not operational, and logs both at error", () => {
       const errors = [
-        new DatabaseError("relation tenant_a.posts does not exist"),
+        AppError.configuration("relation tenant_a.posts does not exist"),
         new AppError(ErrorCode.BAD_REQUEST, 400, "stack at /srv/app.ts:12", false),
       ];
 
       const answers = errors.map((error) => toProblem(error, CONTEXT));
 
       expect(answers.map(({ problem }) => [problem.code, problem.status, problem.detail])).toEqual([
-        ["DATABASE_ERROR", 500, INTERNAL_TEXT],
+        ["CONFIGURATION_ERROR", 500, INTERNAL_TEXT],
         ["BAD_REQUEST", 400, INTERNAL_TEXT],
       ]);
       expect(answers.map(({ severity }) => severity)).toEqual(["error", "error"]);

@@ -1,6 +1,6 @@
 /**
  * @file ProviderError.test.ts
- * @description Unit tests for the structured ProviderError class — covers all six
+ * @description Unit tests for the structured ProviderError class — covers all four
  *              factory helpers, the public field surface, the error-code mapping,
  *              and the optional `details` payload behavior.
  * @layer infrastructure
@@ -11,37 +11,31 @@ import { ProviderError, ProviderErrorCode } from "../src/ProviderError.js";
 describe("ProviderError", () => {
   describe("constructor", () => {
     it("returns an Error instance", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom");
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom");
       expect(e).toBeInstanceOf(ProviderError);
       expect(e).toBeInstanceOf(Error);
       expect(e.name).toBe("ProviderError");
       expect(e.message).toBe("boom");
     });
 
-    it("populates code, statusCode, provider, isOperational, timestamp", () => {
+    it("populates code, statusCode, provider, timestamp", () => {
       const e = new ProviderError(ProviderErrorCode.BAD_REQUEST, 400, "youtube", "msg");
       expect(e.code).toBe(ProviderErrorCode.BAD_REQUEST);
       expect(e.statusCode).toBe(400);
       expect(e.provider).toBe("youtube");
-      expect(e.isOperational).toBe(true);
       expect(e.timestamp).toBeInstanceOf(Date);
     });
 
     it("leaves details undefined when not passed", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom");
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom");
       expect(e.details).toBeUndefined();
     });
 
     it("attaches details when provided", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom", false, {
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom", {
         upstream: "tiktok",
       });
       expect(e.details).toEqual({ upstream: "tiktok" });
-    });
-
-    it("preserves isOperational=false when explicitly passed", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "bug", false);
-      expect(e.isOperational).toBe(false);
     });
   });
 
@@ -54,7 +48,6 @@ describe("ProviderError", () => {
       expect(e.statusCode).toBe(502);
       expect(e.provider).toBe(provider);
       expect(e.message).toBe("API down");
-      expect(e.isOperational).toBe(true);
     });
 
     it("badRequest maps to BAD_REQUEST / 400", () => {
@@ -76,27 +69,12 @@ describe("ProviderError", () => {
       expect(e.statusCode).toBe(401);
     });
 
-    it("conflict maps to RESOURCE_CONFLICT / 409", () => {
-      const e = ProviderError.conflict(provider, "already exists");
-      expect(e.code).toBe(ProviderErrorCode.CONFLICT);
-      expect(e.statusCode).toBe(409);
-    });
-
-    it("internal maps to INTERNAL_SERVER_ERROR / 500 with isOperational=false", () => {
-      const e = ProviderError.internal(provider, "invariant violated");
-      expect(e.code).toBe(ProviderErrorCode.INTERNAL);
-      expect(e.statusCode).toBe(500);
-      expect(e.isOperational).toBe(false);
-    });
-
     it("forwards details across every factory", () => {
       const details = { traceId: "abc-123" };
       expect(ProviderError.externalService("p", "m", details).details).toEqual(details);
       expect(ProviderError.badRequest("p", "m", details).details).toEqual(details);
       expect(ProviderError.notFound("p", "Video", details).details).toEqual(details);
       expect(ProviderError.unauthorized("p", "m", details).details).toEqual(details);
-      expect(ProviderError.conflict("p", "m", details).details).toEqual(details);
-      expect(ProviderError.internal("p", "m", details).details).toEqual(details);
     });
   });
 
@@ -106,8 +84,6 @@ describe("ProviderError", () => {
       expect(ProviderErrorCode.BAD_REQUEST).toBe("BAD_REQUEST");
       expect(ProviderErrorCode.NOT_FOUND).toBe("RESOURCE_NOT_FOUND");
       expect(ProviderErrorCode.UNAUTHORIZED).toBe("AUTH_INVALID_CREDENTIALS");
-      expect(ProviderErrorCode.CONFLICT).toBe("RESOURCE_CONFLICT");
-      expect(ProviderErrorCode.INTERNAL).toBe("INTERNAL_SERVER_ERROR");
     });
   });
 });

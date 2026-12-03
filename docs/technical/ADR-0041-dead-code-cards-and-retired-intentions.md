@@ -307,6 +307,18 @@
 - Four cards (C8, C9, C11 and C12) remain undecided until their approval, and their code stays in the
   tree until then.
 
+## Amendment of 2026-12-03: code no production file uses leaves the tree
+
+1. **The rule.** By the Maintainer's decision of 2026-12-03, code that no production file uses
+   leaves the tree and is written again when it is needed, with its intention kept in a row of
+   the plan.
+2. **What no longer holds.** The clauses of this ADR that keep unreached code for a later feature
+   no longer hold.
+3. **`PasswordSchema`.** It left on 2026-12-03 with the other schemas of `packages/api-common`
+   that nothing read. Its policy, at least 8 characters, one uppercase letter and one digit, is
+   in the row N-SEC-6, which the customer password policy starts from.
+4. **The other kept items.** They leave in their own pull requests.
+
 ## Legal impact
 
 - **Personal data**: recording these decisions changes no inventory row. DC-7 removes the models

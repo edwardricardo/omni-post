@@ -18,8 +18,8 @@ import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod
 import { z } from "zod";
 import { UseCaseError } from "@core/application/UseCase.js";
 import { ProviderError } from "@providers/shared";
-import { COMMON_ERRORS, RegisteredError } from "@shared/types";
-import { AppError, ErrorCode } from "../../../../src/lib/errors/AppError.js";
+import { COMMON_ERRORS, ErrorCode, RegisteredError } from "@shared/types";
+import { AppError } from "../../../../src/lib/errors/AppError.js";
 import {
   createErrorHandler,
   createNotFoundHandler,

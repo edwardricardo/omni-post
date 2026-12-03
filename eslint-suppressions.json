@@ -1154,11 +1154,6 @@
       "count": 2
     }
   },
-  "apps/api/src/lib/errors/appErrorConverters.ts": {
-    "errors/no-inline-error": {
-      "count": 8
-    }
-  },
   "apps/api/src/lib/route-handler/LegacyReplyHelpers.ts": {
     "errors/no-inline-error": {
       "count": 2
@@ -4367,7 +4362,7 @@
   },
   "packages/providers/shared/src/ProviderError.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 5
     }
   },
   "packages/providers/shared/src/helpers.ts": {
@@ -4514,7 +4509,7 @@
   },
   "packages/shared/src/errors.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 11
     }
   },
   "packages/shared/src/saga.ts": {

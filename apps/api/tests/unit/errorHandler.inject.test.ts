@@ -15,9 +15,9 @@ import { describe, it, beforeAll, afterAll, afterEach, expect, vi } from "vitest
 import Fastify, { type FastifyInstance, type InjectOptions } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { COMMON_ERRORS, HTTP_ERRORS, RegisteredError } from "@shared/types";
+import { COMMON_ERRORS, ErrorCode, HTTP_ERRORS, RegisteredError } from "@shared/types";
 import { createErrorHandler, createNotFoundHandler } from "../../src/lib/errors/errorHandler.js";
-import { AppError, ConflictError, ErrorCode } from "../../src/lib/errors/AppError.js";
+import { AppError, ConflictError } from "../../src/lib/errors/AppError.js";
 
 const REQUEST_ID = "req-0001";
 const PROBLEM_JSON = "application/problem+json; charset=utf-8";
@@ -115,7 +115,7 @@ describe("createErrorHandler and createNotFoundHandler through Fastify inject", 
     const factories: ReadonlyArray<[string, () => AppError]> = [
       ["bad-request", () => AppError.badRequest("Bad request")],
       ["unauthorized", () => AppError.unauthorized("Unauthorized")],
-      ["forbidden", () => AppError.forbidden("Forbidden")],
+      ["not-implemented", () => AppError.notImplemented("Not implemented")],
       ["not-found", () => AppError.notFound("User")],
       ["conflict", () => AppError.conflict("Conflict")],
       ["too-many-requests", () => AppError.tooManyRequests("Rate limited", 60)],
@@ -250,7 +250,7 @@ describe("createErrorHandler and createNotFoundHandler through Fastify inject", 
   it.each([
     ["bad-request", 400, ErrorCode.BAD_REQUEST],
     ["unauthorized", 401, ErrorCode.AUTH_INVALID_CREDENTIALS],
-    ["forbidden", 403, ErrorCode.FORBIDDEN],
+    ["not-implemented", 501, ErrorCode.NOT_IMPLEMENTED],
     ["not-found", 404, ErrorCode.RESOURCE_NOT_FOUND],
     ["conflict", 409, ErrorCode.RESOURCE_CONFLICT],
     ["too-many-requests", 429, ErrorCode.RATE_LIMIT_EXCEEDED],
@@ -264,6 +264,16 @@ describe("createErrorHandler and createNotFoundHandler through Fastify inject", 
       PROBLEM_JSON,
       status,
       code,
+    ]);
+  });
+
+  it("answers an AppError whose code the registry holds with the registry's text, not its own message", async () => {
+    const answer = await answerTo({ method: "GET", url: "/factory/not-implemented" });
+
+    expect([answer.status, answer.body.code, answer.body.detail]).toEqual([
+      501,
+      "NOT_IMPLEMENTED",
+      "This operation is not available",
     ]);
   });
 

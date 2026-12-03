@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 280,
+  "count": 277,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/admin/i18n/navigation.ts::getPathname",
@@ -132,9 +132,6 @@
     "types::apps/api/src/infrastructure/container/index.ts::ServiceFactory",
     "types::apps/api/src/infrastructure/container/index.ts::Token",
     "types::apps/api/src/lib/logger.ts::LoggerOptions",
-    "types::apps/api/src/lib/route-handler/index.ts::OAuthErrorResponse",
-    "types::apps/api/src/lib/route-handler/index.ts::ValidationOptions",
-    "types::apps/api/src/lib/route-handler/index.ts::WebhookVerificationOptions",
     "types::apps/api/src/orchestration/sync/types.ts::SyncDependencies",
     "types::apps/api/src/providers/providerAdapter.interface.ts::AnalyticsMetrics",
     "types::apps/api/src/providers/providerAdapter.interface.ts::ConnectionConfig",

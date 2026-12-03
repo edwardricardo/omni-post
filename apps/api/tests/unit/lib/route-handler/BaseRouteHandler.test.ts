@@ -3,7 +3,6 @@
  *
  * Tests:
  * - OAuth error handling (status and retryable mapping per error code)
- * - Webhook signature verification (constant-time comparison)
  * - Enhanced Zod validation helpers
  *
  * @file BaseRouteHandler.test.ts
@@ -15,20 +14,7 @@ import { describe, it, beforeEach, expect } from "vitest";
 import { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../../../../src/lib/route-handler/index.js";
-import {
-  IdSchema,
-  PaginationQuerySchema,
-  IsoDateSchema,
-  OptionalIsoDateSchema,
-  EmailSchema,
-  NonEmptyStringSchema,
-  UrlSchema,
-  PositiveIntSchema,
-  ProviderSchema,
-  PostStatusSchema,
-  PasswordSchema,
-  UserRoleSchema,
-} from "@packages/api-common";
+import { IdSchema, PaginationQuerySchema } from "@packages/api-common";
 
 /**
  * Concrete implementation for testing
@@ -39,19 +25,6 @@ class TestRouteHandler extends BaseRouteHandler {
   // Expose protected methods for testing
   public testHandleOAuthError(ctx: RouteContext, error: unknown, context: any) {
     return this.handleOAuthError(ctx, error, context);
-  }
-
-  public testVerifyWebhookSignature(
-    payload: string,
-    signature: string,
-    secret: string,
-    options?: any
-  ) {
-    return this.verifyWebhookSignature(payload, signature, secret, options);
-  }
-
-  public testConstantTimeCompare(a: string, b: string) {
-    return this.constantTimeCompare(a, b);
   }
 
   public testValidateBody<T>(ctx: RouteContext, schema: z.ZodSchema<T>) {
@@ -290,85 +263,6 @@ describe("BaseRouteHandler - OAuth Error Handling", { concurrency: 1 }, () => {
     });
 
     expect(result.retryable).toBe(true);
-  });
-});
-
-describe("BaseRouteHandler - Webhook Signature Verification", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-  });
-
-  it("should reject mismatched signatures", () => {
-    const payload = '{"event":"test"}';
-    const secret = "secret";
-    const wrongSignature = "wrong-signature";
-
-    const result = handler.testVerifyWebhookSignature(payload, wrongSignature, secret);
-
-    expect(result).toBe(false);
-  });
-
-  it("should use SHA-256 and hex by default", () => {
-    const payload = "test";
-    const secret = "secret";
-    const signature = "invalid";
-
-    const result = handler.testVerifyWebhookSignature(payload, signature, secret);
-
-    expect(result).toBe(false); // Invalid signature
-  });
-});
-
-describe("BaseRouteHandler - Constant Time Comparison", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-  });
-
-  it("should return true for identical strings", () => {
-    const result = handler.testConstantTimeCompare("test123", "test123");
-    expect(result).toBe(true);
-  });
-
-  it("should return false for different strings", () => {
-    const result = handler.testConstantTimeCompare("test123", "test456");
-    expect(result).toBe(false);
-  });
-
-  it("should return false for different lengths", () => {
-    const result = handler.testConstantTimeCompare("short", "longer-string");
-    expect(result).toBe(false);
-  });
-
-  it("should handle empty strings", () => {
-    const result = handler.testConstantTimeCompare("", "");
-    expect(result).toBe(true);
-  });
-
-  it("should handle unicode characters", () => {
-    const result = handler.testConstantTimeCompare("hello🚀", "hello🚀");
-    expect(result).toBe(true);
-  });
-
-  it("should be timing-safe (constant time)", () => {
-    // Test that comparison time doesn't vary based on where strings differ
-    const base = "a".repeat(1000);
-    const diffStart = "b" + "a".repeat(999);
-    const diffEnd = "a".repeat(999) + "b";
-
-    const start1 = Date.now();
-    handler.testConstantTimeCompare(base, diffStart);
-    const time1 = Date.now() - start1;
-
-    const start2 = Date.now();
-    handler.testConstantTimeCompare(base, diffEnd);
-    const time2 = Date.now() - start2;
-
-    // Times should be similar (within 10ms) for constant-time comparison
-    expect(Math.abs(time1 - time2)).toBeLessThan(10);
   });
 });
 
@@ -813,132 +707,6 @@ describe("Zod Schemas — validation logic", { concurrency: 1 }, () => {
         expect(typeof result.data.page).toBe("number");
         expect(typeof result.data.limit).toBe("number");
       }
-    });
-  });
-
-  describe("IsoDateSchema", () => {
-    it("accepts valid ISO datetime", () => {
-      expect(IsoDateSchema.safeParse("2025-01-15T10:30:00Z").success).toBe(true);
-    });
-
-    it("rejects non-ISO date string", () => {
-      expect(IsoDateSchema.safeParse("January 15, 2025").success).toBe(false);
-    });
-
-    it("rejects empty string", () => {
-      expect(IsoDateSchema.safeParse("").success).toBe(false);
-    });
-  });
-
-  describe("OptionalIsoDateSchema", () => {
-    it("accepts undefined", () => {
-      expect(OptionalIsoDateSchema.safeParse(undefined).success).toBe(true);
-    });
-
-    it("accepts valid ISO datetime", () => {
-      expect(OptionalIsoDateSchema.safeParse("2025-01-15T10:30:00Z").success).toBe(true);
-    });
-  });
-
-  describe("EmailSchema", () => {
-    it("accepts valid email", () => {
-      expect(EmailSchema.safeParse("user@example.com").success).toBe(true);
-    });
-
-    it("rejects invalid email", () => {
-      expect(EmailSchema.safeParse("not-an-email").success).toBe(false);
-    });
-  });
-
-  describe("NonEmptyStringSchema", () => {
-    it("accepts non-empty string", () => {
-      expect(NonEmptyStringSchema.safeParse("hello").success).toBe(true);
-    });
-
-    it("rejects empty string", () => {
-      expect(NonEmptyStringSchema.safeParse("").success).toBe(false);
-    });
-  });
-
-  describe("UrlSchema", () => {
-    it("accepts valid URL", () => {
-      expect(UrlSchema.safeParse("https://example.com").success).toBe(true);
-    });
-
-    it("rejects non-URL string", () => {
-      expect(UrlSchema.safeParse("not-a-url").success).toBe(false);
-    });
-  });
-
-  describe("PositiveIntSchema", () => {
-    it("accepts positive integer", () => {
-      expect(PositiveIntSchema.safeParse(42).success).toBe(true);
-    });
-
-    it("rejects zero", () => {
-      expect(PositiveIntSchema.safeParse(0).success).toBe(false);
-    });
-
-    it("rejects negative integer", () => {
-      expect(PositiveIntSchema.safeParse(-1).success).toBe(false);
-    });
-
-    it("rejects float", () => {
-      expect(PositiveIntSchema.safeParse(1.5).success).toBe(false);
-    });
-  });
-
-  describe("ProviderSchema", () => {
-    it("accepts all valid provider values", () => {
-      for (const val of ["X", "INSTAGRAM", "FACEBOOK", "YOUTUBE", "TIKTOK"]) {
-        expect(ProviderSchema.safeParse(val).success).toBe(true);
-      }
-    });
-
-    it("rejects invalid provider value", () => {
-      expect(ProviderSchema.safeParse("TWITTER").success).toBe(false);
-    });
-  });
-
-  describe("PostStatusSchema", () => {
-    it("accepts all valid status values", () => {
-      for (const val of ["DRAFT", "SCHEDULED", "PUBLISHED", "FAILED"]) {
-        expect(PostStatusSchema.safeParse(val).success).toBe(true);
-      }
-    });
-
-    it("rejects invalid status value", () => {
-      expect(PostStatusSchema.safeParse("PENDING").success).toBe(false);
-    });
-  });
-
-  describe("PasswordSchema", () => {
-    it("accepts valid password", () => {
-      expect(PasswordSchema.safeParse("Abc12345").success).toBe(true);
-    });
-
-    it("rejects password shorter than 8 chars", () => {
-      expect(PasswordSchema.safeParse("Ab1").success).toBe(false);
-    });
-
-    it("rejects password without uppercase", () => {
-      expect(PasswordSchema.safeParse("abcdefg1").success).toBe(false);
-    });
-
-    it("rejects password without number", () => {
-      expect(PasswordSchema.safeParse("Abcdefgh").success).toBe(false);
-    });
-  });
-
-  describe("UserRoleSchema", () => {
-    it("accepts all valid role values", () => {
-      for (const val of ["ADMIN", "USER", "MODERATOR"]) {
-        expect(UserRoleSchema.safeParse(val).success).toBe(true);
-      }
-    });
-
-    it("rejects invalid role value", () => {
-      expect(UserRoleSchema.safeParse("SUPERADMIN").success).toBe(false);
     });
   });
 });
