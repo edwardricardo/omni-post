@@ -217,17 +217,17 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.33.1  | Rich text editor framework |
-| @tiptap/react                     | 3.33.1  | React integration          |
-| @tiptap/pm                        | 3.33.1  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.33.1  | Basic editor features      |
-| @tiptap/extension-character-count | 3.33.1  | Character counting         |
-| @tiptap/extension-color           | 3.33.1  | Text color                 |
-| @tiptap/extension-highlight       | 3.33.1  | Text highlighting          |
-| @tiptap/extension-link            | 3.33.1  | Link handling              |
-| @tiptap/extension-placeholder     | 3.33.1  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.33.1  | Text styling               |
-| @tiptap/extension-typography      | 3.33.1  | Smart typography           |
+| @tiptap/core                      | 3.35.0  | Rich text editor framework |
+| @tiptap/react                     | 3.35.0  | React integration          |
+| @tiptap/pm                        | 3.35.0  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.0  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.0  | Character counting         |
+| @tiptap/extension-color           | 3.35.0  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.0  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.0  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.0  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.0  | Text styling               |
+| @tiptap/extension-typography      | 3.35.0  | Smart typography           |
 
 ### Utilities
 
