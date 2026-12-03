@@ -188,7 +188,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package    | Version | Purpose                                         |
 | ---------- | ------- | ----------------------------------------------- |
-| next       | 16.4.5  | React framework (App Router, server components) |
+| next       | 16.4.6  | React framework (App Router, server components) |
 | react      | 19.3.1  | UI library                                      |
 | react-dom  | 19.3.1  | DOM rendering                                   |
 | typescript | 6.0.3   | Language                                        |
@@ -241,7 +241,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 ## Frontend — Owner Portal (apps/admin)
 
-Same core stack as apps/client (Next.js 16.4.5, React 19.3.1, Tailwind, Recharts). 13 pages focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, webhooks, executive dashboard.
+Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts). 13 pages focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, webhooks, executive dashboard.
 
 ---
 
