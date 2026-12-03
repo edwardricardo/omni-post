@@ -34,7 +34,7 @@
     "clsx": "2.1.1",
     "date-fns": "catalog:",
     "lucide-react": "catalog:",
-    "radix-ui": "1.4.3",
+    "radix-ui": "1.8.1",
     "tailwind-merge": "2.6.0"
   },
   "devDependencies": {

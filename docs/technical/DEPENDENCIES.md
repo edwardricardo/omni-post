@@ -207,7 +207,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | ------------------------ | ------- | ----------------------------------------- |
 | tailwindcss              | 4.3.5   | Utility CSS framework                     |
 | lucide-react             | 1.80.0  | Icon library                              |
-| radix-ui                 | 1.4.3   | Accessible component primitives           |
+| radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
@@ -297,7 +297,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes TipTap content editor and emoji picker.
 
-Built with: radix-ui 1.4.3, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
+Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
 
 ---
 
