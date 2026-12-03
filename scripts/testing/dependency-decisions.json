@@ -34,18 +34,18 @@
     "@tiptap/core": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.30.5) of every @tiptap extension the editors use; the family moves atomically.",
+      "utility": "Exact peer (3.35.0) of every @tiptap extension the editors use; the family moves atomically.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client and packages/ui."
+      "note": "Declared in apps/client."
     },
     "@tiptap/pm": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.30.5) of every @tiptap extension; the ProseMirror layer the editors run on.",
+      "utility": "Exact peer (3.35.0) of every @tiptap extension; the ProseMirror layer the editors run on.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client and packages/ui."
+      "note": "Declared in apps/client."
     },
     "vite": {
       "status": "kept",
@@ -119,22 +119,6 @@
       "decidedOn": "2026-10-25",
       "note": "Plan row STOR-5 (signed read in the port and in each adapter, ADR-0028 decision 4: a presigned GetObject on S3 and Spaces) wires it; the unreferenced binding stays until then. Declared in packages/adapters/storage-s3 (dependencies)."
     },
-    "@azure/storage-blob": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "Builds the Azure Blob storage adapter (packages/adapters/storage-azure, 6 files, 298 lines); no workspace declares the package and createStorageAdapter never selects it, so nothing runs it today.",
-      "replacement": "None: the adapter is the Azure implementation STOR-4 makes selectable.",
-      "decidedOn": "2026-10-25",
-      "note": "Plan row STOR-4 (credential modes and GCS/Azure selectable, ADR-0028) wires it and STOR-10 extends UploadTicket and verifyUpload to it; unreachable until then. The legal subprocessors classification already records it as unused. Declared in packages/adapters/storage-azure (dependencies)."
-    },
-    "@google-cloud/storage": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "Builds the GCS storage adapter (packages/adapters/storage-gcs, 6 files, 329 lines); no workspace declares the package and createStorageAdapter never selects it, so nothing runs it today.",
-      "replacement": "None: the adapter is the GCS implementation STOR-4 makes selectable.",
-      "decidedOn": "2026-10-25",
-      "note": "Plan row STOR-4 (credential modes and GCS/Azure selectable, ADR-0028) wires it and STOR-10 extends UploadTicket and verifyUpload to it; unreachable until then. Declared in packages/adapters/storage-gcs (dependencies)."
-    },
     "@googleapis/youtubeanalytics": {
       "status": "kept",
       "grounds": "planned",
@@ -142,14 +126,6 @@
       "replacement": "None: the Analytics API is the source F2-API-12 types.",
       "decidedOn": "2026-10-25",
       "note": "Plan row F2-API-12 (typed fetchAnalytics contract on ProviderAdapter and the analytics model) wires it; the Product Owner's decision of 2026-10-25. Declared in packages/providers/youtube (dependencies)."
-    },
-    "cloudinary": {
-      "status": "remove",
-      "utility": "None today: the Cloudinary adapter (packages/adapters/storage-cloudinary, 4 files, 729 lines) is declared by no workspace package and never selected by createStorageAdapter.",
-      "replacement": "S3, DigitalOcean Spaces and the local adapter stay; STOR-1 deletes the Cloudinary package with every reference (ADR-0028).",
-      "decidedOn": "2026-10-25",
-      "note": "Plan row STOR-1. Declared in packages/adapters/storage-cloudinary (dependencies).",
-      "slice": "STOR-1"
     },
     "ws": {
       "status": "remove",
@@ -437,7 +413,7 @@
       "utility": "Editor extension (character count) of the client template editor, TipTapEditor.tsx, loaded with next/dynamic from TemplateEditorCanvas.",
       "replacement": "None: an extension of the editor the client template editor runs on; it leaves only with that editor.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client, packages/ui (dependencies). Its packages/ui site, TipTapContentEditor.tsx, has no importer, story or test, and packages/ui's six @tiptap declarations exist only for it: they wait on plan rows C9/DC-9 (the Product Owner's go-ahead); the client template editor is the live site."
+      "note": "Declared in apps/client (dependencies)."
     },
     "@tiptap/extension-color": {
       "status": "kept",
@@ -469,7 +445,7 @@
       "utility": "Editor extension (placeholder) of the client template editor, TipTapEditor.tsx, loaded with next/dynamic from TemplateEditorCanvas.",
       "replacement": "None: an extension of the editor the client template editor runs on; it leaves only with that editor.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client, packages/ui (dependencies). Its packages/ui site, TipTapContentEditor.tsx, has no importer, story or test, and packages/ui's six @tiptap declarations exist only for it: they wait on plan rows C9/DC-9 (the Product Owner's go-ahead); the client template editor is the live site."
+      "note": "Declared in apps/client (dependencies)."
     },
     "@tiptap/extension-text-style": {
       "status": "kept",
@@ -493,7 +469,7 @@
       "utility": "useEditor and EditorContent in the client template editor, TipTapEditor.tsx, loaded with next/dynamic from TemplateEditorCanvas.",
       "replacement": "None: the editor's React binding (useEditor, EditorContent).",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client, packages/ui (dependencies). Its packages/ui site, TipTapContentEditor.tsx, has no importer, story or test, and packages/ui's six @tiptap declarations exist only for it: they wait on plan rows C9/DC-9 (the Product Owner's go-ahead); the client template editor is the live site."
+      "note": "Declared in apps/client (dependencies)."
     },
     "@tiptap/starter-kit": {
       "status": "kept",
@@ -501,7 +477,7 @@
       "utility": "The base extensions of the client template editor, TipTapEditor.tsx, loaded with next/dynamic from TemplateEditorCanvas.",
       "replacement": "None: the editor's base extensions.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in apps/client, packages/ui (dependencies). Its packages/ui site, TipTapContentEditor.tsx, has no importer, story or test, and packages/ui's six @tiptap declarations exist only for it: they wait on plan rows C9/DC-9 (the Product Owner's go-ahead); the client template editor is the live site."
+      "note": "Declared in apps/client (dependencies)."
     },
     "argon2": {
       "status": "kept",

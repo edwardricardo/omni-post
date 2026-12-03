@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/crm-hubspot": 4,
+    "adapters/crm-salesforce": 4,
+    "adapters/storage-azure": 4,
+    "adapters/storage-cloudinary": 7,
+    "adapters/storage-gcs": 6
+  }
+}

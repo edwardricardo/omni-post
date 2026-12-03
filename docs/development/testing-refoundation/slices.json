@@ -337,7 +337,6 @@
         "packages/adapters/queue-bullmq/tests/queue-adapter.test.ts",
         "packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts",
         "packages/adapters/queue-bullmq/tests/resilience.test.ts",
-        "packages/adapters/storage-cloudinary/tests/index.test.ts",
         "packages/adapters/storage-s3/tests/index.test.ts",
         "packages/observability/browser-logger/tests/context.test.tsx",
         "packages/observability/logger/tests/createLogger.test.ts"

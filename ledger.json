@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1298,
+      "total": 1293,
       "byShape": {
-        "test": 1043,
+        "test": 1038,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1130,
+        "KEEP": 1125,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1286,
+      "machine": 1281,
       "confirmed": 12,
-      "total": 1298
+      "total": 1293
     },
     "blocks": {
-      "total": 16127,
+      "total": 16083,
       "decorative": 295,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15821
+        "BEHAVIOURAL": 15777
       }
     },
     "deleted": {
@@ -391,7 +391,6 @@
         "packages/adapters/queue-bullmq/tests/queue-adapter.test.ts",
         "packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts",
         "packages/adapters/queue-bullmq/tests/resilience.test.ts",
-        "packages/adapters/storage-cloudinary/tests/index.test.ts",
         "packages/adapters/storage-s3/tests/index.test.ts",
         "packages/observability/browser-logger/tests/context.test.tsx",
         "packages/observability/logger/tests/createLogger.test.ts"
@@ -110890,223 +110889,6 @@
       "importers": null
     },
     {
-      "path": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/adapters/crm-hubspot/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 13,
-      "blocks": [
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::is HUBSPOT",
-          "line": 25,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8a63888fcaa6646dbafe93a9c5ee3a7ee8b23d9f400781aa26275d52da336d4c"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::returns URL with correct client_id",
-          "line": 31,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e349b829f2add69a40deb2d4d7edb8988969ee3e0665420f4055fac61c1b2741"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::includes state parameter",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c305ad47b2c6578aba2522f2e7ad8d42303aa9fc8b990ddbd4443bfc8fc678d3"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::includes required scopes",
-          "line": 41,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "11f8f0cbf1aad6f14a31e588e38053c8efba7e18651568b310037b31b4921454"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::encodes redirect_uri",
-          "line": 47,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "58d9e5771a95187d58bcda3789b922d5a391f9d772ade9e6290a60ae3a8d27b3"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::starts with HubSpot OAuth URL",
-          "line": 52,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "46c4fe115f9301652c9614f218b5254c1331d9d570857901b1c44f2d155f1d5b"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::returns tokens on success",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8fa07da22c59d85d8c9f202d85e542f8a092c99a91c78792e9f443ca4697ea94"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::throws on failed exchange",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5e42bd7e948a65c142f20b2df632ce3dc396b95887820fbf849b8401fcda2e36"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::maps HubSpot response to CrmContact[]",
-          "line": 93,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91b6d75f7236def9381981b112c28ff238e440910a580e0c9da7352545ed80cf"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::returns hasMore=false on last page",
-          "line": 126,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "805016062a468b59177c1cbd51c12655c82429794f03fdd09407a1ba5d75b141"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::passes cursor as after param",
-          "line": 142,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e31915792496ee26b3d87ef79c6b24ea9db676c4c0c2e9a9f7f6b4af7d5aa677"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::posts to timeline events endpoint",
-          "line": 158,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ef4017eefec93d4b28ca83c1dc4706c78f505dd33f57d407c859730e70254384"
-        },
-        {
-          "id": "packages/adapters/crm-hubspot/tests/HubSpotAdapter.test.ts::throws on API error",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "239baf6a0f8b06132604273af2f67bcf6a4e34ace3756c118ae0e702c0f2a024"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "HubSpotAdapter",
-        "module": "packages/adapters/crm-hubspot/src/HubSpotAdapter.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/adapters/crm-salesforce/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 12,
-      "blocks": [
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::is SALESFORCE",
-          "line": 24,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f9aaaeac3c021985746117f31ff14cafdd53b6644ad30953be94cd723e72c03b"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::uses login.salesforce.com for production",
-          "line": 30,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2e0f60c3885a5b8acbfe27aea5b192a7d87afa70c4aa82520be4f16fdd6fc001"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::uses test.salesforce.com for sandbox",
-          "line": 35,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "acf93e43789708e5539e856c3c7a939d6b7f3eae67d55a3eec40048598cc0171"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::includes client_id",
-          "line": 41,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e86765ee7199a06f7f293ba919fcd7bcda293e1d183096e551e36e12087ebdd3"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::includes state parameter",
-          "line": 46,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b6537ce61439224cf99c1551eb374d92ce886183f934a80d413c23433a288b5e"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::includes api+refresh_token scope",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "06045689d189dcb1781a258322ab9565cc2f0deb247e81e5a4374251a11f682d"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::returns tokens with instanceUrl",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "602b5e85e28b2581816c6c9cce1413da3898f98b8cbda7b97d6716d060a347a5"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::throws on failed exchange",
-          "line": 80,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d4e959ad1ba6fda2073553a81d44e716ecd3f87b7a673d99a273e58508a57774"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::maps Salesforce SOQL response to CrmContact[]",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "39c0bc0b1af073b0f372f59a93f8ff0c180428aab1e1f8b1c110cc4581531ba0"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::uses nextRecordsUrl for pagination",
-          "line": 131,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9ca311b4f9e567b15063dd8fc08bb8149ff3953e05178336ec092f95dd6d9183"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::creates Task record in Salesforce",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0fd5ab6b4849c3493a2bbe28856de5c30501588997a0e7bac87bd64ea59272a9"
-        },
-        {
-          "id": "packages/adapters/crm-salesforce/tests/SalesforceAdapter.test.ts::uses instanceUrl for API endpoint",
-          "line": 169,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "08d74d5164bb7132a16cf0055e5aaee5a8d6c493b3346f4bac5fe3f2faf7ede4"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "SalesforceAdapter",
-        "module": "packages/adapters/crm-salesforce/src/SalesforceAdapter.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "packages/adapters/db-prisma/tests/cachedRepositoryAdapter.unit.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -113331,7 +113113,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/fallback-strategies/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 25,
+      "blockCount": 26,
       "blocks": [
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::is idempotent — returns the SAME instance on repeated calls",
@@ -113432,78 +113214,85 @@
           "bodyHash": "f80f0e71720a276c837c8a858f002eea3cea205ab09ca31d3049ae01b8913251"
         },
         {
+          "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns the generic degraded response, with no upload URL, when asked for the upload signature of a storage service it has no case for",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3958e8eb1f426e5f61da1ed9fdb413b54496eba2e4f73e2eb3f0fe8ee3c54dfa"
+        },
+        {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns a graceful failure response with custom message",
-          "line": 312,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45535821e237ad0a8c290db2b833cf283fcf0d6373f5588e2ccffcdfa003f991"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns a graceful failure response with default message",
-          "line": 330,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9193ece984d3005bfc7cd3ab3c88be1e3387daa3790dc4f92f42d50eaf218e42"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns alternative response when endpoint is configured",
-          "line": 344,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1b175c9f94e82cc379a8cab5410366cffef2282146c019b24b8215b51ccaaa5"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::returns FALLBACK_FAILED when no alternative endpoint is configured",
-          "line": 360,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "394e507e70c735f8423e179d1153a58523638e4e3f958044333b43e157e632a9"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::falls back through strategies in order until one succeeds",
-          "line": 385,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca500005a820fc47dcf687a690d69475b62ba2ad609ea25d4b9d2294d48dc2ec"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::all strategies failing propagates error correctly",
-          "line": 427,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66ed758d9b36b8539c8a79ea6ac95c25e5f07a82d2c9f02b54aa543b946e2df7"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has ANALYTICS_FALLBACK config",
-          "line": 480,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "411838bbf0cf2c4f92b8055a0508ce7fe9da9d7635550a665718706566394832"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has UPLOAD_FALLBACK config",
-          "line": 486,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d377580193b4f06adc063a7e4526a9d4a9734acaa410376838515baae68f45d"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has METADATA_FALLBACK config",
-          "line": 491,
+          "line": 512,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e75e67291c44f31b8fccd2ba0f18388a4700657cc2600f8c71e2389d3adcd3ad"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::has exactly 3 pre-built strategies",
-          "line": 497,
+          "line": 518,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eca3f2bacc5533fa05713083c296780a70e1dd54f92c31a94679970e13d8696c"
         },
         {
           "id": "packages/adapters/fallback-strategies/tests/index.test.ts::caches a response that can be retrieved as fallback",
-          "line": 518,
+          "line": 539,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e00505bdb47501987b0018eb62679f141bd7ff9c703636db7037e60873c616d2"
@@ -114082,139 +113871,6 @@
       "importers": null
     },
     {
-      "path": "packages/adapters/storage-azure/tests/index.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/adapters/storage-azure/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "packages/adapters/storage-azure/tests/index.test.ts::builds a shared-key credential and the account blob endpoint from the config",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6a1fead56c3e1db09a3030c9dcbab79adf767c55ee33ee673e8421baa4843e03"
-        },
-        {
-          "id": "packages/adapters/storage-azure/tests/index.test.ts::returns a SAS URL granting create and write on the blob when the type is allowed",
-          "line": 69,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5608e3c4168c4722ee4f025a1cab24444b4ff4592cfba9709bf515674d657181"
-        },
-        {
-          "id": "packages/adapters/storage-azure/tests/index.test.ts::returns INVALID_TYPE without signing when the content type is not allowed",
-          "line": 89,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5dc55eb158eaf5189ed2037bf46b0fcd32482eb743fee6231d8912617bf008f7"
-        },
-        {
-          "id": "packages/adapters/storage-azure/tests/index.test.ts::returns NOT_FOUND when the SDK reports a missing blob",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b3a45d7c9f6221651c78f7234b66bb98388316a156f60ae2b6020a181a064bfa"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "index",
-        "module": "packages/adapters/storage-azure/src/index.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/adapters/storage-cloudinary/tests/index.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/adapters/storage-cloudinary/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 9,
-      "blocks": [
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::rejects disallowed content type: ${contentType}",
-          "line": 75,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5ef805871d27b26bda85fd4dafe57e4d1d794f69bd40c0633aad95ce5452df95"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::rejects files exceeding 100MB",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2bdadff25a8a901cb1ba85693c138a2e963801c73e40601ba60bfa6a2afcd061"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::returns NOT_FOUND for URL without version path",
-          "line": 122,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9b2dad77efcb0823f8b69339bd738bf02902da3d32b8bb1568736742eed13e92"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::returns NOT_FOUND for URL missing /v{digits}/ segment",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a6f5326e4816ced7c3a07caa50f75faa6ac5104ae64f06ed87439768c00e1f77"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::returns error for URL with valid Cloudinary path (API unreachable)",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6ae58c63fd3a2271067eda48470414bfde0091c2695930592bad827a70c71cd9"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::getSignedUploadUrl delegates to generateUploadSignature",
-          "line": 166,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "749e125d2144cbeeb8ffb92b212f4d632be4e78742b7ecb09593d4706b03f46f"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::getSignedUploadUrl passes sizeBytes when provided",
-          "line": 179,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d9d25bde8e7e5c9ef5c2f2a6eb9bc0eeb59d82a563a8f3762b705aee501dcf99"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::getMetadata delegates to getMediaMetadata",
-          "line": 193,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0eb096a2d743fb34448e2633d489ab12059e17cf79e3773e4b73919be2956c47"
-        },
-        {
-          "id": "packages/adapters/storage-cloudinary/tests/index.test.ts::creates independent adapter instances",
-          "line": 209,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "65ddd76400cd4d954deabb76321f73803a57f65cddad25ae6a2e9a8594faeb13"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.6b",
-      "subject": {
-        "stem": "index",
-        "module": "packages/adapters/external-apis/src/index.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "packages/adapters/storage-do-spaces/tests/index.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -114244,76 +113900,6 @@
       "subject": {
         "stem": "index",
         "module": "packages/adapters/external-apis/src/index.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/adapters/storage-gcs/tests/index.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/adapters/storage-gcs/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::passes only the project id when no key is configured, so ADC resolves credentials",
-          "line": 45,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c648c10eb9dcea661ec112b303c22e9672d176388b05e44bd319a2402723e8bb"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::maps keyFilePath to the SDK keyFilename option",
-          "line": 52,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1aac06cb33aa40da2c523ea7ba38646be88cbd900150bc3400bee981015a163c"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::decodes a base64 service-account key into the SDK credentials option",
-          "line": 61,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c298734dac774a3ac87ce3eb8b92116aab50d89ce2cef5c66cc2eca063b93960"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::throws at construction when keyJson is not a service-account key",
-          "line": 70,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f451f8841227621a37e82a00ce54843823bec20b1458aec5d32894929020aa2c"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::returns a v4 write URL bound to the content type when the type is allowed",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4c642788eb45a125fc262af1f7e62defb22cd4aea5fbd1a7be9faae1655387f7"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::returns INVALID_TYPE without calling the SDK when the content type is not allowed",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8f609e7c494ab5ddff1a8cb7736108785a9bb55e2501331a233ffa10aa9eedf"
-        },
-        {
-          "id": "packages/adapters/storage-gcs/tests/index.test.ts::returns NOT_FOUND when the SDK reports a missing object",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "162420cbec8e68a4418056b2c5487d9ccbb36df20d41dd0315e43d080ae79223"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "index",
-        "module": "packages/adapters/storage-gcs/src/index.ts",
         "imported": true
       },
       "duplicate": null,

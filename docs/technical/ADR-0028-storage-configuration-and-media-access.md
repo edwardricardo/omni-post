@@ -71,7 +71,7 @@ measured on `main` at `bad953f2` show how far the code is from that:
    DigitalOcean Spaces stays keys-only: it has no workload identity. There is **no environment
    fallback** in either mode, per the security canon. Signed reads without a key use the IAM
    `signBlob` permission on GCS (`iam.serviceAccounts.signBlob`) and a user-delegation SAS on Azure
-   (`getUserDelegationKey`); the Azure adapter gains `DefaultAzureCredential`. The probe (point 6)
+   (`getUserDelegationKey`); the Azure adapter uses `DefaultAzureCredential`. The probe (point 6)
    validates the chosen mode.
 
 4. **Customer media lives in private buckets and is read through short-lived signed URLs**
@@ -190,7 +190,7 @@ measured on `main` at `bad953f2` show how far the code is from that:
   `packages/ports/src/StoragePort.ts`; `packages/providers/instagram/src/apiClient.ts:470-479`, `:500`;
   `packages/providers/instagram/src/mediaProcessor.ts:277`, `:397`, `:495`;
   `packages/monitoring/health-checks/src/checkers/storage.ts`;
-  `packages/monitoring/health-checks/src/tenantHealth.ts`; `packages/adapters/storage-cloudinary/`;
+  `packages/monitoring/health-checks/src/tenantHealth.ts`;
   `apps/admin/components/settings/constants.ts`; `apps/api/src/settings/settingsSchemas.ts`;
   `packages/core/settings/src/SettingsService.ts`.
 - Canon: `docs/security/SECURITY_CANON.md` §Secrets and Environment (no fallbacks);

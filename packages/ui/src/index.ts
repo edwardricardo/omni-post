@@ -44,8 +44,6 @@ export * from "./components/business/ChannelMultiSelect";
 export * from "./components/business/ContentVersioning";
 export * from "./components/business/ContentEditorCore";
 export { EmojiPickerButton } from "./components/business/EmojiPickerButton";
-// TipTapContentEditor NOT re-exported: pulls @tiptap/* into every consumer.
-// Import via subpath "@packages/ui/components/business/TipTapContentEditor" + next/dynamic.
 export * from "./components/business/ValidationContentEditor";
 
 // Utils

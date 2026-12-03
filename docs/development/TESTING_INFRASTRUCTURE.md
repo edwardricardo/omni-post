@@ -109,7 +109,7 @@ A Vitest-collected test loads no `child_process`: a spawned child's start-up cos
 
 832 + 78 + 9 + 23 = 942. The `apps/api` split: 577 vitest files under `tests/unit` and `tests/eval`, and 98 `node:test` files, of which 78 are named by `run-tests.sh` and 20 are not (M: `fd -g '*.test.ts' tests -E /unit -E /eval` from `apps/api`, each path checked with `rg -qF` against `scripts/run-tests.sh`, the same method fitness #30 uses). `pnpm-workspace.yaml` does not list `security/` or `performance/`.
 
-**Packages with no test config: 11 of 97**, and 10 of them have no test file at all (M, `scope.mjs`): `packages/ui`, `packages/ports`, `packages/shared`, `packages/monitoring/health-checks`, `infra/prisma`, `packages/observability/opentelemetry`, the three storage adapters `storage-azure`, `storage-gcs`, `storage-do-spaces`, and `packages/vitest-shared`. The eleventh is `packages/providers/_template` (one scaffold file). Re-measured on 2026-10-04 (`fd` for `vitest.config.*` and `*.test.ts` in each of the eleven): 7 of 97 remain. The three storage adapters gained a config and a suite each that day (`workstream/storage-adapters-wiring`, `workstream/storage-do-spaces-selection`), and `packages/vitest-shared` already carries a config and 2 test files; six of the seven have no test file at all, and `_template` keeps its one scaffold file. Their source-file counts, from the plan: `ui` 49 components consumed by both portals, `ports` 24, `shared` 17, `health-checks` 10, `infra/prisma` 7, `opentelemetry` 4. `turbo run test` only schedules packages that declare a `test` task, so none of these produce a signal of any colour.
+**Packages with no test config: 11 of 97**, and 10 of them have no test file at all (M, `scope.mjs`): `packages/ui`, `packages/ports`, `packages/shared`, `packages/monitoring/health-checks`, `infra/prisma`, `packages/observability/opentelemetry`, the three storage adapters `storage-azure`, `storage-gcs`, `storage-do-spaces`, and `packages/vitest-shared`. The eleventh is `packages/providers/_template` (one scaffold file). Re-measured on 2026-10-04 (`fd` for `vitest.config.*` and `*.test.ts` in each of the eleven): 7 of 97 remain. The three storage adapters gained a config and a suite each that day (`workstream/storage-adapters-wiring`, `workstream/storage-do-spaces-selection`), and `packages/vitest-shared` already carries a config and 2 test files; six of the seven have no test file at all, and `_template` keeps its one scaffold file. Their source-file counts, from the plan: `ui` 49 components consumed by both portals, `ports` 24, `shared` 17, `health-checks` 10, `infra/prisma` 7, `opentelemetry` 4. `turbo run test` only schedules packages that declare a `test` task, so none of these produce a signal of any colour. On 2026-12-03 `storage-azure` and `storage-gcs` left the tree with their suites (#1061).
 
 **Density.** `packages/core/domain` has 183 source files (M, `fd -e ts . packages/core/domain/src`) and 4 test files (R). 50 packages have exactly one collected test file (R, and `scope.mjs` agrees); the plan recorded 45, and the difference was not reconciled.
 
@@ -189,7 +189,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@adapters/storage-s3`                | 2          | 47    | 1.3                 |                         |
 | `@core/accounts`                      | 3          | 43    | 1.9                 |                         |
 | `@observability/background-scheduler` | 2          | 39    | 0.3                 |                         |
-| `@adapters/storage-cloudinary`        | 1          | 39    | 1.1                 |                         |
+| `@adapters/storage-cloudinary`        | 1          | 39    | 1.1                 | left the tree, #1061    |
 | `@adapters/fallback-strategies`       | 2          | 36    | 1.6                 |                         |
 | `@core/customer-auth`                 | 3          | 35    | 0.9                 |                         |
 | `@observability/browser-logger`       | 3          | 34    | 0.7                 |                         |
@@ -204,8 +204,8 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@monitoring/circuit-breaker`         | 1          | 14    | 0.8                 |                         |
 | `@core/billing`                       | 2          | 14    | 0.8                 |                         |
 | `@core/recurring`                     | 2          | 13    | 0.9                 |                         |
-| `@adapters/crm-hubspot`               | 1          | 13    | 0.1                 |                         |
-| `@adapters/crm-salesforce`            | 1          | 12    | 0.1                 |                         |
+| `@adapters/crm-hubspot`               | 1          | 13    | 0.1                 | left the tree, #1061    |
+| `@adapters/crm-salesforce`            | 1          | 12    | 0.1                 | left the tree, #1061    |
 | `@packages/api-common`                | 1          | 10    | 0.1                 |                         |
 | `@core/campaigns`                     | 2          | 10    | 0.9                 |                         |
 | `@core/apiKeys`                       | 1          | 10    | 0.8                 |                         |
