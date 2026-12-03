@@ -54,6 +54,12 @@ export const DEFAULT_DATABASE_RETRY_OPTIONS: DatabaseRetryOptions = {
   ],
 };
 
+/**
+ * @description Wraps a database operation in a circuit breaker that logs each change of its state.
+ * @param operation - The database operation the breaker guards
+ * @param options - Overrides of `DEFAULT_DATABASE_RESILIENCE_OPTIONS`
+ * @returns The breaker; its `fire` runs the operation
+ */
 export function createDatabaseCircuitBreaker<T extends unknown[], R>(
   operation: (...args: T) => Promise<R>,
   options: Partial<DatabaseResilienceOptions> = {}
@@ -88,10 +94,16 @@ export function createDatabaseCircuitBreaker<T extends unknown[], R>(
   return breaker;
 }
 
+/**
+ * @description Whether a database failure is transient: its code, name or message names one of
+ *   the retryable codes of `DEFAULT_DATABASE_RETRY_OPTIONS`.
+ * @param error - The value the database operation raised
+ * @returns True when running the operation again may succeed
+ */
 export function isDatabaseErrorRetryable(error: unknown): boolean {
   if (!error) return false;
 
-  const errObj = error && typeof error === "object" ? (error as Record<string, unknown>) : null;
+  const errObj = typeof error === "object" ? (error as Record<string, unknown>) : null;
   const errorCode =
     (errObj && "code" in errObj ? String(errObj.code) : "") ||
     (errObj && "name" in errObj ? String(errObj.name) : "") ||
@@ -103,6 +115,13 @@ export function isDatabaseErrorRetryable(error: unknown): boolean {
   );
 }
 
+/**
+ * @description Runs a database operation and retries a transient failure, with exponential
+ *   backoff and jitter, up to `maxRetries` more times.
+ * @param operation - The database operation to run
+ * @param options - Overrides of `DEFAULT_DATABASE_RETRY_OPTIONS`
+ * @returns The operation's result; a failure that is not transient, or the last one, is raised
+ */
 export async function withDatabaseRetry<T>(
   operation: () => Promise<T>,
   options: Partial<DatabaseRetryOptions> = {}
@@ -192,6 +211,12 @@ export class DatabaseMetricsCollector {
   private responseTimes: number[] = [];
   private maxResponseTimeHistory = 200;
 
+  /**
+   * @method setupCircuitBreakerMetrics
+   * @description Counts the breaker's successes, failures, rejections and timeouts, records
+   *   their latencies and follows its state, in this collector's metrics.
+   * @param breaker - The breaker to observe
+   */
   setupCircuitBreakerMetrics(breaker: CircuitBreaker<unknown[], unknown>): void {
     breaker.on("success", (_result: unknown, latencyTime: number) => {
       this.metrics.totalOperations++;
@@ -261,6 +286,11 @@ export class DatabaseMetricsCollector {
       this.responseTimes.reduce((sum, time) => sum + time, 0) / this.responseTimes.length;
   }
 
+  /**
+   * @method updateConnectionHealth
+   * @description Records the outcome of a connection check; an unhealthy one counts as an error.
+   * @param isHealthy - Whether the check succeeded
+   */
   updateConnectionHealth(isHealthy: boolean): void {
     this.metrics.connectionHealth.isHealthy = isHealthy;
     this.metrics.connectionHealth.lastCheck = new Date();
@@ -270,6 +300,11 @@ export class DatabaseMetricsCollector {
     }
   }
 
+  /**
+   * @method getMetrics
+   * @description A snapshot of the metrics collected so far.
+   * @returns The metrics, in objects the collector does not change afterwards
+   */
   getMetrics(): DatabaseHealthMetrics {
     return {
       ...this.metrics,
@@ -278,6 +313,11 @@ export class DatabaseMetricsCollector {
     };
   }
 
+  /**
+   * @method reset
+   * @description Sets every metric back to its initial value and empties the response-time
+   *   history.
+   */
   reset(): void {
     this.metrics = {
       circuitBreakerState: "CLOSED",
@@ -300,7 +340,11 @@ export class DatabaseMetricsCollector {
   }
 }
 
-// Database connection monitoring
+/**
+ * @description Checks that the database answers a trivial query; a failure is logged.
+ * @param prisma - A client that runs a raw query
+ * @returns True when the query succeeded
+ */
 export async function checkDatabaseConnection(prisma: {
   $queryRaw: (query: TemplateStringsArray) => Promise<unknown>;
 }): Promise<boolean> {
@@ -313,7 +357,10 @@ export async function checkDatabaseConnection(prisma: {
   }
 }
 
-// Connection pooling helper
+/**
+ * @description The connection pool settings, read from the environment or their defaults.
+ * @returns The connection limit, the pool timeout and the idle timeout
+ */
 export function getDatabaseConnectionConfig() {
   return {
     connectionLimit: parseInt(process.env.DATABASE_CONNECTION_LIMIT || "10"),

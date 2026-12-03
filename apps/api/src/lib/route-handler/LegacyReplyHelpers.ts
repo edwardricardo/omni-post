@@ -39,7 +39,7 @@ export abstract class LegacyReplyHelpers {
     ctx.reply.code(statusCode).send({
       ok: false,
       error: message,
-      ...(details && typeof details === "object" && details !== null ? { details } : {}),
+      ...(details && typeof details === "object" ? { details } : {}),
     });
   }
 

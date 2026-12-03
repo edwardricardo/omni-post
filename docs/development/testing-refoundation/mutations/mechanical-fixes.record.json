@@ -1,0 +1,55 @@
+{
+  "base": "eea02dfafc88c33a1bf7f91451c3a1a041f27d14",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "63c8248d601cb578db541dcb936435b2102df10d83eb4306272b65cb0c5b5334",
+            "head": "1181b85e8a94d8aec27bb5bf82496a9b3f9afc3a70187fc0c8b643409845609a"
+          },
+          "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the welcome email"
+        }
+      ],
+      "id": "mechanical-fixes-01-welcome-link-path",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::TransactionalEmailAdapter > renders + sends the welcome email"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts"],
+        "head": ["apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts"]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e9ba57732304d0fc4ef55fad167ab7a3bb910a54ac5341aa942d39d7bc218e66",
+            "head": "635ec6342afee857b739a71a058ebfbeec9fbfe422ff0b394d055545120bf8b1"
+          },
+          "id": "packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts::returns ok with a newly generated code when account has no existing code"
+        }
+      ],
+      "id": "mechanical-fixes-02-referral-share-path",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts::GetOrCreateReferralCodeUseCase > new code created > returns ok with a newly generated code when account has no existing code"
+        ]
+      },
+      "scope": {
+        "base": ["packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts"],
+        "head": ["packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts"]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

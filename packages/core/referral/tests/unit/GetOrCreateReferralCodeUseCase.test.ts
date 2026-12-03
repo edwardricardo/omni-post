@@ -60,7 +60,7 @@ describe("GetOrCreateReferralCodeUseCase", () => {
 
       assert.ok(result.ok);
       assert.ok(typeof result.value.code === "string" && result.value.code.length > 0);
-      assert.ok(result.value.shareUrl.startsWith(CLIENT_URL));
+      assert.strictEqual(result.value.shareUrl, `${CLIENT_URL}/register?ref=${result.value.code}`);
       assert.strictEqual(result.value.usageCount, 0);
       assert.strictEqual(result.value.conversions, 0);
     });

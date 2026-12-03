@@ -300,11 +300,10 @@ function isAnyMatcher(value) {
 }
 
 /**
- * @param {ts.Expression | undefined} value
+ * @param {ts.Expression} value
  * @returns {boolean} Whether the value is a DOM element looked up by selector or by a role alone.
  */
 function isElementLookup(value) {
-  if (value === undefined) return false;
   let node = unwrap(value);
   if (ts.isElementAccessExpression(node)) node = unwrap(node.expression);
   if (!ts.isCallExpression(node)) return false;

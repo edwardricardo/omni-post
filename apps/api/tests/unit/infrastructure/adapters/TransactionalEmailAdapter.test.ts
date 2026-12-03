@@ -67,7 +67,7 @@ describe("TransactionalEmailAdapter", () => {
     const call = emailPort.send.mock.calls[0]?.[0];
     assert.deepStrictEqual(call?.to, ["john@test.com"]);
     assert.match(call?.subject ?? "", /Welcome/i);
-    assert.ok((call?.html ?? "").includes("https://app.test.io"));
+    assert.ok((call?.html ?? "").includes("https://app.test.io/dashboard"));
   });
 
   it("renders + sends the team-invitation email", async () => {

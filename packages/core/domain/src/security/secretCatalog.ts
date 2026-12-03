@@ -63,10 +63,12 @@ export interface SecretEntry {
 }
 
 /**
- * Every secret tracked for rotation. Order is stable for UI display.
+ * Every secret tracked for rotation. The entries are grouped and ordered as the
+ * sections of `docs/security/SECRETS.md`, which describe how each group rotates.
+ * Order is stable for UI display.
  */
 export const SECRETS_CATALOG: readonly SecretEntry[] = [
-  // §3 — Master keys
+  // Master keys
   {
     name: "PLATFORM_ENCRYPTION_KEY",
     category: "KEK",
@@ -78,7 +80,7 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
     description: "AES-256-GCM master key for ProviderConnection token columns",
   },
 
-  // §3a — Keyed-MAC rings
+  // Keyed-MAC rings
   // Deliberately its OWN grouping rather than an entry under master keys: a KEK
   // WRAPS key material and rotates by re-wrapping what it protected, while this
   // ring AUTHENTICATES names and can never re-wrap anything — the plaintext it
@@ -93,21 +95,21 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
       "HMAC-SHA-256 key ring for DeletionRecord name digests (append-only; entries are never deleted — digests never re-wrap)",
   },
 
-  // §4.1 — Database
+  // Database
   {
     name: "DATABASE_URL",
     category: "DB_PASSWORD",
     description: "PostgreSQL connection string with embedded role password",
   },
 
-  // §4.2 — Redis
+  // Redis
   {
     name: "REDIS_PASSWORD",
     category: "REDIS_PASSWORD",
     description: "Redis ACL password (when ACL enabled)",
   },
 
-  // §4.3 — Auth / sessions
+  // Auth / sessions
   {
     name: "JWT_ACCESS_SECRET",
     category: "JWT",
@@ -139,7 +141,7 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
     description: "Signed-cookie integrity secret",
   },
 
-  // §4.4 — Storage (S3)
+  // Storage (S3)
   {
     name: "S3_ACCESS_KEY_ID",
     category: "S3_CREDENTIAL",
@@ -151,26 +153,26 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
     description: "S3 / MinIO secret access key",
   },
 
-  // §5.1 — AI providers
+  // AI providers
   { name: "OPENAI_API_KEY", category: "AI_API_KEY", description: "OpenAI GPT API key" },
   { name: "PERPLEXITY_API_KEY", category: "AI_API_KEY", description: "Perplexity API key" },
   { name: "GEMINI_API_KEY", category: "AI_API_KEY", description: "Google Gemini API key" },
 
-  // §5.2 — Email
+  // Email
   {
     name: "RESEND_API_KEY",
     category: "EMAIL_API_KEY",
     description: "Resend transactional email API key",
   },
 
-  // §5.3 — Analytics
+  // Analytics
   {
     name: "GA4_API_SECRET",
     category: "ANALYTICS_API_KEY",
     description: "GA4 Measurement Protocol API secret",
   },
 
-  // §5.4 — Payment
+  // Payment
   {
     name: "STRIPE_SECRET_KEY",
     category: "PAYMENT_API_KEY",
@@ -192,7 +194,7 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
     description: "Paddle webhook signature verification secret",
   },
 
-  // §5.5 — Provider OAuth client secrets
+  // Provider OAuth client secrets
   {
     name: "FACEBOOK_CLIENT_SECRET",
     category: "OAUTH_PROVIDER",

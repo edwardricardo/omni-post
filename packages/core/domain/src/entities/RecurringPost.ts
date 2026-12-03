@@ -64,6 +64,8 @@ export class CronExpression {
   /**
    * @method fromStringUnsafe
    * @description Reconstitutes a CronExpression from persistence without validation.
+   * @param expression - The cron expression as it was stored
+   * @returns The CronExpression holding that string unchanged
    */
   static fromStringUnsafe(expression: string): CronExpression {
     return new CronExpression(expression);
@@ -73,6 +75,12 @@ export class CronExpression {
     return this._value;
   }
 
+  /**
+   * @method equals
+   * @description Compares two cron expressions by value.
+   * @param other - The expression to compare with
+   * @returns True when both hold the same expression string
+   */
   equals(other: CronExpression): boolean {
     return this._value === other._value;
   }
@@ -223,7 +231,12 @@ export class RecurringPost extends Entity<RecurringPostId> {
 
   /**
    * @method create
-   * @description Factory method for creating a new RecurringPost entity.
+   * @description Factory method for creating a new RecurringPost entity, active, with no
+   *   occurrence yet and its next run computed from the cron expression.
+   * @param props - Creation parameters
+   * @returns Result containing the entity, or an InvalidValueError when the name or the
+   *   template post id is empty, no channel is given, the end date is not after the start
+   *   date or the occurrence limit is not positive
    */
   static create(props: RecurringPostCreateProps): Result<RecurringPost, DomainError> {
     if (!props.name || props.name.trim().length === 0) {
@@ -289,7 +302,7 @@ export class RecurringPost extends Entity<RecurringPostId> {
         ...(props.maxOccurrences !== undefined && { maxOccurrences: props.maxOccurrences }),
         occurrenceCount: 0,
         isActive: true,
-        ...(nextScheduledAt !== undefined && { nextScheduledAt }),
+        nextScheduledAt,
         channels: [...props.channels],
         contentVariation: variation,
       })
@@ -299,6 +312,8 @@ export class RecurringPost extends Entity<RecurringPostId> {
   /**
    * @method fromPersistence
    * @description Reconstitutes a RecurringPost from stored data.
+   * @param props - Persistence properties
+   * @returns The RecurringPost those properties describe
    */
   static fromPersistence(props: RecurringPostProps): RecurringPost {
     return new RecurringPost(props);
@@ -365,6 +380,8 @@ export class RecurringPost extends Entity<RecurringPostId> {
   /**
    * @method activate
    * @description Activates the recurring schedule. Recomputes the next occurrence.
+   * @returns Ok, or an InvalidValueError when the occurrence limit is reached or the end
+   *   date has passed
    */
   activate(): Result<void, DomainError> {
     if (this.hasReachedLimit()) {
@@ -413,6 +430,7 @@ export class RecurringPost extends Entity<RecurringPostId> {
    * @method hasReachedLimit
    * @description Returns true if the occurrence count has reached maxOccurrences,
    *   or if the current time is past the endDate.
+   * @returns Whether the schedule may create no further occurrence
    */
   hasReachedLimit(): boolean {
     if (this._maxOccurrences !== undefined && this._occurrenceCount >= this._maxOccurrences) {
@@ -426,7 +444,11 @@ export class RecurringPost extends Entity<RecurringPostId> {
 
   /**
    * @method updateDetails
-   * @description Updates mutable fields of the recurring post.
+   * @description Updates mutable fields of the recurring post. A new cron expression
+   *   recomputes the next occurrence.
+   * @param updates - The fields to change; an absent field keeps its value
+   * @returns Ok, or an InvalidValueError when the name is blank or the content variation
+   *   is not one of EXACT, ROTATED or AI_GENERATED
    */
   updateDetails(updates: {
     name?: string;
@@ -488,6 +510,12 @@ export class RecurringPost extends Entity<RecurringPostId> {
     return ok(undefined);
   }
 
+  /**
+   * @method toJSON
+   * @description The recurring post as a plain object, its dates as ISO strings. The
+   *   owning account id is left out.
+   * @returns The serializable view of the recurring post
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.value,

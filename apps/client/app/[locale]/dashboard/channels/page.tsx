@@ -155,7 +155,7 @@ function ChannelsPageContent() {
           <ConnectProviderDialog
             provider={connectingProvider}
             projectId={projectId}
-            open={connectingProvider !== null}
+            open
             onClose={() => setConnectingProvider(null)}
             onConnected={() => refetchChannels()}
           />
