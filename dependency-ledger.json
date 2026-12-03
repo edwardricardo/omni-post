@@ -4062,10 +4062,8 @@
             "apps/api/src/billing/billingWebhookRoutes.ts",
             "apps/api/src/billing/clientBillingRoutes.ts",
             "apps/api/src/billing/gatewaySwitchSchemas.ts",
-            "apps/api/src/config/env.ts",
             "apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts",
             "apps/api/src/infrastructure/billing/StripePaymentAdapter.ts",
-            "apps/api/src/infrastructure/billing/paymentAdapterFactory.ts",
             "apps/client/app/[locale]/dashboard/settings/billing/components/GatewaySection.tsx",
             "apps/client/app/[locale]/dashboard/settings/billing/components/GatewaySelector.tsx",
             "apps/client/app/[locale]/dashboard/settings/billing/page.tsx",
@@ -4076,7 +4074,6 @@
             "packages/providers/facebook/src/features/shop.types.ts"
           ],
           "test": [
-            "apps/api/tests/unit/application/paymentAdapterFactory.test.ts",
             "apps/api/tests/unit/billing/GatewayBillingService.test.ts",
             "apps/api/tests/unit/billing/billingWebhookIdempotency.test.ts",
             "apps/api/tests/unit/billing/clientBillingReturnAddress.test.ts",

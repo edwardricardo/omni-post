@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1281,
+      "total": 1266,
       "byShape": {
-        "test": 1027,
+        "test": 1015,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 128,
+        "helper": 125,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1114,
+        "KEEP": 1099,
         "ADJUDICATE": 99,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1269,
+      "machine": 1254,
       "confirmed": 12,
-      "total": 1281
+      "total": 1266
     },
     "blocks": {
-      "total": 15839,
+      "total": 15727,
       "decorative": 292,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15536
+        "BEHAVIOURAL": 15424
       }
     },
     "deleted": {
@@ -220,12 +220,10 @@
       "files": [
         "apps/api/tests/unit/templateAnalytics.test.ts",
         "apps/api/tests/unit/templateService.crud.test.ts",
-        "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts",
         "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts",
         "apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts",
         "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts",
         "apps/api/tests/unit/unitOfWork.useCases.test.ts",
-        "apps/api/tests/unit/videoProcessor.features.test.ts",
         "apps/api/tests/unit/webhookHandler.errors.test.ts",
         "apps/api/tests/unit/webhookHandler.init.test.ts",
         "apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts",
@@ -29117,53 +29115,18 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::returns StripePaymentAdapter when provider=stripe",
-          "line": 18,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e63a095a7c6c16cb2a132ddea64e263e997f3dbd3fe2b4d8d47351ed024cce5e"
-        },
-        {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::returns PaddlePaymentAdapter when provider=paddle",
-          "line": 28,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1f8d5c97bab649e0646b507fa81cb2c8eda7c1036a26226903fe02acf4338444"
-        },
-        {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::throws when provider=none — explicit selection required",
-          "line": 38,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "efc248b78e1ecd75211d309777b892fe61d4dc43e6c19df7c0af30ef62f5c1ae"
-        },
-        {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::throws when stripe is partially configured",
-          "line": 44,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b59ff661454703dae6db614e53fe634fa1e8a5fa2121d9d9936286dd14d99bf1"
-        },
-        {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::throws when paddle is partially configured",
-          "line": 50,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "80b5ac4eade4b0aec6fd2b6b8f5f47b44e5aa88eb23ae86e20408dc20bedb744"
-        },
-        {
           "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::maps Stripe events to domain events",
-          "line": 58,
+          "line": 14,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e86095bf18d92bffdede41cc8632d1273f0e5d4e0f2dcb476d630e2c630069cb"
         },
         {
           "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::maps Paddle events to domain events",
-          "line": 90,
+          "line": 46,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e41fe22619e31d686c62791ffef18db9d96e660e01fb5bad969e8cfa3cb84989"
@@ -29173,11 +29136,7 @@
       "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
-      "subject": {
-        "stem": "paymentAdapterFactory",
-        "module": "apps/api/src/infrastructure/billing/paymentAdapterFactory.ts",
-        "imported": true
-      },
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -37751,7 +37710,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 37,
+      "blockCount": 36,
       "blocks": [
         {
           "id": "apps/api/tests/unit/config/env.test.ts::loads when all required keys present and ≥32 chars",
@@ -37908,106 +37867,99 @@
           "bodyHash": "5ffdee3a637cb4f11166c92a8d147031424fd81578e4f7898bf9fe623caca5e6"
         },
         {
-          "id": "apps/api/tests/unit/config/env.test.ts::rejects invalid PAYMENT_PROVIDER value",
-          "line": 215,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "38f8868e6bf6172b61c8b23310120dccb981b4078cecf01a666d3ce76e0479af"
-        },
-        {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects %j, naming the bare-host shape it expects",
-          "line": 223,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efb27ba73b42e1800dd9bb2482ca73629860c3315727ffd8413d9a6d41399fb1"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::accepts a bare host",
-          "line": 236,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62b496e5e4b6eb8ace499b9d2afe20322d50b5cff5475d9e42d47c9d4bad8259"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::defaults to socket-only when nothing is configured",
-          "line": 248,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4e81067ecdf8fc53aefa08d5b58f2e1635ba98bd943b1d6c012461a423c5618"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::accepts trusted-ranges when ranges are configured",
-          "line": 253,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03644203b7689547504e484c2ef45043527dd3d6664e7c7e6afe5f76fc9cfb96"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when trusted-ranges is selected with no ranges",
-          "line": 262,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1375ac43784e8ef6189b340fea577c76e4d3cda9c21af01e2dbf2838b8dc7dd"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when trusted-ranges is selected with an empty range list",
-          "line": 268,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b14ca575de2f8cd3ddcd33e10e2ef07c2d33da0e51d3d183c6858a7e0d20e6d"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on a malformed CIDR and names the offending entry",
-          "line": 274,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9bab033990714dd985cfaa1d5dae83fc804fd421a8dcf972278b5430e7d1d83"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on a hostname — proxy trust is by address, never by name",
-          "line": 283,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92dd05b836291c997a84990bb4a59de361749f4ccd2d2bc9f39202f8da176bfd"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot on socket-only paired with ranges that would never be consulted",
-          "line": 292,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "608f26acfb73cb6b37abd77d74ce8e08a0006a6e4ecacd9b530ad6099faebe17"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::rejects an unknown mode rather than falling back to a default",
-          "line": 298,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61d453f614bec0450abf5366cbbf4fd70639ebed3b50912503d7d5daa7b1611c"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::REFUSES to boot when the removed TRUSTED_PROXY_HOP_COUNT is still set",
-          "line": 304,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22f113a9935b1f03b9644592394cbfbb78c75a7bbe000f39b53abf611da5293f"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::still refuses when the removed variable is set to its old safe default of 0",
-          "line": 313,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9d7299a801056973329a74e7d2c010471e3321ebceea20859cfbe7b2964b13b"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::includes 'Refusing to boot' phrase to flag intentional fail-fast",
-          "line": 321,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66a0f9f139b19a05ca33d924012220b255cb38e6b35436a2c10b45d3e997391f"
         },
         {
           "id": "apps/api/tests/unit/config/env.test.ts::references the architecture doc for guidance",
-          "line": 327,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffd12b1c23a9e62ead92f40d0e33e9e52830cc515263ca22c35d14a04974ccaa"
@@ -92072,295 +92024,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts::should detect scene changes",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fd5568226d3f63474ad07456572788cb41cdcaa2c9fc3d693aa50d98bccb44de"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts::should calculate quality scores for frames",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9f3548f211ff976738dfe6e81d50007e25efe175cdec3a1f5642f8466b76772e"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts::should return stub color analysis (Future: real image analysis)",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c36056663111b2748dece84f5a364ca7f19e9ab01b419be2705315e51f3262c4"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.analysis.test.ts::should return stub motion analysis (Future: real frame comparison)",
-          "line": 151,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "953f5a4c1f6d811b3180edfe6792ccab8a31e8a4c01c416ffc156909aa79e28e"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2d",
-      "subject": {
-        "stem": "thumbnailGenerator",
-        "module": "apps/api/src/video/thumbnailGenerator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/thumbnailGenerator.multiple.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.multiple.test.ts::should generate multiple thumbnails at specific positions",
-          "line": 28,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4e23f522da1a25569d0d4dcca550e0c9651ba3e4864caf50e4f9caaaa93c9fe7"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.multiple.test.ts::should generate evenly distributed thumbnails by count",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8608dc9976de0638850e2bc580d0fdf5e3d9235e13dcabd4632f9c1900177eb1"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.multiple.test.ts::should handle single thumbnail request",
-          "line": 89,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "87d8eb04119a8dbc528b51c2a2468ca2286a4249a2ad83eb4934cbde8531ccb3"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "thumbnailGenerator",
-        "module": "apps/api/src/video/thumbnailGenerator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/thumbnailGenerator.single.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 8,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should generate thumbnail with basic options",
-          "line": 28,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "29a1002db0f654d5b0bf7c2afe44f82695c8387e3ef4fa477193155fdc4139c2"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should generate PNG thumbnail",
-          "line": 61,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "71518d26321bd67f8447279a78323f02037033b3f4c9bfa5b9863ba9ee44ceb5"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should generate WebP thumbnail",
-          "line": 84,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4cb84dc2b69102c96e724a6217044bc7d52085ec0f5b418e493ba1dd0f77073d"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should apply brightness filter",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "027426301ffb7924f9ad4593749d4a4222dbb98def6fcacf66566746a1fe1d3d"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should apply multiple filters",
-          "line": 131,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5b7a6333043806383accc25c5120e68e699e7228de61002171ed878ff73e2bee"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should handle ffmpeg failure",
-          "line": 161,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d6c1326389885867b5216b246b535965a417b8f560141558836cce78efdff79"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should calculate file checksum",
-          "line": 178,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f9153484cbc9e09658a9fc54f58cae9905d4fad4aad21f66ac174314f857cc5"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.single.test.ts::should record processing time",
-          "line": 201,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "add3b2aee7eb00800ec178b822f1055c36662dbfe69c93bedafc91ab55093d05"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "thumbnailGenerator",
-        "module": "apps/api/src/video/thumbnailGenerator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 12,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should list available templates",
-          "line": 30,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b249abe5389db083e43ec77f99cd5f90cd10e62380e738647113abc74f4b83a"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should include YouTube standard template",
-          "line": 48,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ad335dae64b9676b78abd595fcbf7b9b976fc98fe3af0189863a81c23400ce35"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should include Instagram Story template",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fe5124081723ed3e9bf6eb08293b145f83fee38f62538329565a7396fb8d19bf"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should apply template successfully",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9f5b480616e183a5b0d0e0170303c0343a64347df03752538ea732f7d2886b17"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should apply template with custom options",
-          "line": 86,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "edadd056273a8c6cc88288192674ef0723db8c2430bf68f24aba4559e9fc643e"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should throw error for unknown template",
-          "line": 105,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6a64fb2a8bcb41d1212fefdf4b5e3f5cf93531609fb0ace6c325c19f196a102b"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should generate A/B test variations",
-          "line": 122,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a4a69658a7d5c03e9504604b9ae4707b732d928707d3c70a2b8f3a47f94da52"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should use custom timestamps for A/B test",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4152f8857645a9ad0ae5e60a605845a38a92218e446d8d9cff1e139027c00f27"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should apply custom filter variations",
-          "line": 193,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "78b19d948cab20632b996d2ee703c74a636d33b7d31a8d84c9354a91d5bd5c0f"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should handle zero timestamp",
-          "line": 237,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "073429a89ad6db646239d1c08246e919506a300118656429bfa6824b748a19fc"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should handle very high quality setting",
-          "line": 258,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "14fc23bed454baa5c220ac45173b60003f9af88174b22d5c477253e02629c68f"
-        },
-        {
-          "id": "apps/api/tests/unit/thumbnailGenerator.templates.test.ts::should handle small resolution",
-          "line": 278,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9440275251e5870d3cb4f83536d657a12618c642f79694576fde03f82dfa314d"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "thumbnailGenerator",
-        "module": "apps/api/src/video/thumbnailGenerator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/thumbnailGenerator.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 4
-    },
-    {
       "path": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -93156,358 +92819,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/uploadPipeline.destinations.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 4,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.destinations.test.ts::should upload to S3 destination",
-          "line": 23,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3be8c462c9b8974561aef773b0901dba3607ee57a1aac0bdce2e75e526f22ed2"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.destinations.test.ts::should upload to Google Cloud Storage",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bad053157b6016ac92d7a9600f8ff214a2c89a96bb508ce0777ea1403e18ba76"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.destinations.test.ts::should upload to Azure Blob Storage",
-          "line": 72,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "730582b7e8b52a8e7b601dd9e2c933c595565fa51ea6e81cd068ab68552ee1f1"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.destinations.test.ts::should upload to YouTube",
-          "line": 96,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bfbb88d07d181cd43324acca9089d7b1913510ccbf956d64cda14fe2f9f1c3ac"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "uploadPipeline",
-        "module": "apps/api/src/video/uploadPipeline.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/uploadPipeline.features.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 9,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should calculate progress percentage correctly",
-          "line": 26,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9c338ad04dd652791ea6a69e8eaa711fb312752bb9b4892173bcbc276e6d7080"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should provide upload speed and ETA",
-          "line": 50,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "99b7782658b8ea3151f321c31675950f93fbd4eed984bfb86a0a9c35e0c7def7"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should support encryption option",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b27813237307b3313d211b5038c1ea0c6835c640a5ff7867236dd310590fb4aa"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should support compression option",
-          "line": 111,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "72571da615650b7af96f5b6629fa59c97d7af7277148162ae3d69be03e80243a"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should support webhook configuration",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "74ca3b05b56d9b630973ae61c1911819f275f808eec1f67500a0890da0602431"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should handle very small files",
-          "line": 193,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "221dc5c18375b34049c649f304aa97f16e7f501314f4bf9b140d1ca1b0696ea6"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should handle files exactly divisible by chunk size",
-          "line": 200,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02384725bc85a8bbcf896cfe5dabc7c3780dd4c3d27b28251a4eae0fca3ab888"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should handle single chunk upload",
-          "line": 211,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "933710197604bd00cac182984ce904ab44a74cf1b90aeeecd3053513f4511e86"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.features.test.ts::should handle unknown file extension",
-          "line": 231,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a46f61acd8cdf18a73e4eac0206688cd02318c83542f2868b2785735a3b2a38d"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "uploadPipeline",
-        "module": "apps/api/src/video/uploadPipeline.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 6,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should cancel active upload session",
-          "line": 23,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4f9891f51e9a7ef84cba37573ef95c9fa1b8e077980b8d84284f0c5ee227e2d5"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should return false when cancelling non-existent session",
-          "line": 38,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a0f02a41a4c30d68f2ab5ddb005fe6d330ae33032bec9e3f5969369b051585f2"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should cleanup old completed sessions",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "78c48aaaec097eef00b8f175dd4ab6333765c2dccac1b5aec60ac33b0bc22edb"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should not cleanup active sessions",
-          "line": 76,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f78d9e0fbf40bf19b9e67455affb76138b3888c95d51cc3323a8431e33efee9c"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should initialize chunks with zero retries",
-          "line": 103,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "495b7d15b41318ddcbdac26a55b82c408fb472cb251d75166e03eaf685c453e2"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.lifecycle.test.ts::should track chunk upload status",
-          "line": 116,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a6d370e32fc12bea9134151ae53db80be2e636faca4ac8dc095115808b6180f8"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "uploadPipeline",
-        "module": "apps/api/src/video/uploadPipeline.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/uploadPipeline.sessions.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 6,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should create upload session with default chunk size",
-          "line": 24,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7912e6b36cb56870e80518d804dcee0dd17079af441102b4673e5e1192f5461d"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should create upload session with custom chunk size",
-          "line": 45,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "94f5a010dfa997d94695dc20f42e1baa99f46c1d867cd2e3c39bcaa6b9655a4c"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should calculate chunk boundaries correctly",
-          "line": 61,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7f5ac7052cb2fc18faacab60fb3e76fa58775c406d4f585ad42b0aa1f29b6c54"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should get upload session by ID",
-          "line": 83,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c34957493f289377b8d2d4add5d013a1b7af75c6c324a10098fabe7a5715cce9"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should return undefined for non-existent session",
-          "line": 93,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f6ce55b7daa121bf091d0b13f461edfb4494fcbb5fb30176282216cc115be4e"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.sessions.test.ts::should list all upload sessions",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3f7ca291b0462fc8e3403d953f5a4efb304754426655ade833422b7cf5ea9c1e"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "uploadPipeline",
-        "module": "apps/api/src/video/uploadPipeline.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/uploadPipeline.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 5
-    },
-    {
-      "path": "apps/api/tests/unit/uploadPipeline.upload.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 8,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should upload small file to local storage",
-          "line": 35,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b46b1d8d63050590b7c6b1e1bf0bbf93052f4d96a7531e7b2a9442f4a78ab0b"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should track upload progress",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "af1fcd604b9ea00bcdec555ce8e635af5170bcbd6d2f125eeb1e68aa0b1e47f9"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should upload with checksum validation",
-          "line": 88,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "28c20e171f420f364759c37e38266776b5617ab56c242bbb6cee963d682b9a24"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should handle upload with custom retry settings",
-          "line": 112,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "04902586c465ce4437035b27198c0fb7cab09b40cdcf5b545fe1d2762ad5a180"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should detect correct MIME type from extension",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3fb4e2ce089bfd4b668e1a62fb3483cef91e918c8c1c8781ba63eaf4f9403b0d"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should resume partially uploaded file",
-          "line": 171,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "05733f194ef29ab5dd3756d0e3133acfe57364f18e22e5875738b07b4108f49e"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should return completed session if already finished",
-          "line": 217,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "816b3fdcbe251dbe845ec1cb182fb34ee8088ee15f5556c2eaf77f02c9119ea3"
-        },
-        {
-          "id": "apps/api/tests/unit/uploadPipeline.upload.test.ts::should throw error if resuming non-existent session",
-          "line": 232,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4c8a82be8f42b37921d284a7460d4815af8007e3d4f86651218cab0b24f3bc4b"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "uploadPipeline",
-        "module": "apps/api/src/video/uploadPipeline.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -93565,407 +92876,6 @@
       "subject": null,
       "duplicate": null,
       "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 13,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with h265 video codec",
-          "line": 65,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d88117fa5c8167676bafcdef812067b7c8366fb1a706a285c124c81eec594d8b"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with vp9 video codec",
-          "line": 80,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cf20434785e896d8f650ce0d08630d6c529035635737ffb6cc1a5b97e97dd605"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with av1 video codec",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "32fa94dc5bf5353d60a793d6930d2672149597b78ef15c7f4335210e131a1260"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with mp3 audio codec",
-          "line": 126,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "18121f5acc9712cba77f56851b14d75c4b150723e98c3df4771ccae4263a3f72"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with opus audio codec",
-          "line": 141,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "719d09d21b2cbb9d4b0cbb1671746fcf8e33de08f7b73640fa898781217e5722"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with 1440p resolution",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b94257485c60984a80e724aed0fb0e2a60cd012d853fbc87de78ae941f7d1e3"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with 4k resolution",
-          "line": 187,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "14decee0cd04bb56eea8b71f1a4b9a71ffa52985c56567dd519563f7ce574186"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::processes successfully with low quality preset",
-          "line": 218,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "53bfbd07bb83fa9edbec3c17e23215f6df2612d932dd177a6a67bb062fa950b2"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::applies watermark at position '${position}' and completes successfully",
-          "line": 257,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f11a5042da60fa12b958380678afc8caa5b6718f1a0175d8546b837e8399f977"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::calls onProgress callback multiple times during processing",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3d7981b295da57e5779e2b644263c601c7c49f8fe7347fb98d1640978bad3235"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::warns about duration but still processes YouTube Shorts preset when duration > 60s",
-          "line": 342,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "80659d26f096d86958235975dfb61d2c9d93efbbd21b24dcfe7786cbfbd8b7e7"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::throws and sets status to failed when ffmpeg exits with non-zero code",
-          "line": 387,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0a878c15ccfb9409879a36124d5425e7463797929372fd04269ae431d2237f9e"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts::throws when ffprobe exits with non-zero code",
-          "line": 405,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c17d3eef2661781ede98aa344f159876705fa727648c48f4f3f76fdb5412dc03"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "videoProcessor",
-        "module": "apps/api/src/video/videoProcessor.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/videoProcessor.features.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 16,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should optimize for YouTube",
-          "line": 29,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "58ee1089ba9423eead16da61b47ab5fcd50c8eff0546548872a28462fcc27047"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should optimize for YouTube Shorts",
-          "line": 62,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "879d77942af9478c45ce49a39440c4a26aace825a1e56d474a48c8412bb3461f"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should optimize for live streaming",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "36d07dd262f28cf2adb0eadae93c622d3eeb55d54c4d09a3909546d40d416bc5"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should apply brightness filter",
-          "line": 141,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3e38141c82e972c670e7d4a0bc51188eb66eeddbee40f81c22aaee66470396c2"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should apply multiple filters",
-          "line": 174,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8489f1670175f174aad74f09f4b9ece39a8fbfbd5d2b4d33341d8009dd2b6b19"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should list available presets",
-          "line": 224,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bba8d358478f346d8139ed6c947234c8f7b311a79b44570240857d7eaac157c1"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should include YouTube 1080p preset",
-          "line": 238,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4e8877022ec2e87dd26a163d7cb08f7c8031cf8f954da6a0e850e6fdb9964f58"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should apply preset successfully",
-          "line": 248,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e1165a4720c99627db92051daf3c2b011eced351a256ee853624f8cca4ae3e1a"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should apply preset with custom options",
-          "line": 276,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "51175e2d902b08e4f71158d39985c11897564b2f105c8e94363442bb0f4c52cd"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should throw error for unknown preset",
-          "line": 308,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ee9dbc964a9cc8db5d38be7c8241b3deb9e4ccacb4996a3ae7e59a2797187297"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should warn about file size exceeding preset limit",
-          "line": 314,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8e48054a4cf30221a30d6e4a4b1524a47adc5f7beac7cc76ded8d8015bafd5d0"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should support job cancellation",
-          "line": 361,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f93313594bca1b97c12b320c74eccc324d7efe009e53f9c405df770745d08e38"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should handle very short videos",
-          "line": 379,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fde49aecc9c327c57966d60dd18f72848a4d112f2e59cf6c0c33fe5109e81571"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should handle videos with zero or missing FPS",
-          "line": 405,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "03520eeced03f2c0678b0366e3da717cb50ead6e79f75a171e12238cdb232926"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should handle malformed JSON from ffprobe",
-          "line": 430,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7beb9542828ff7c98653cb354e16970c683f12be99fb54066116f38519c5431"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.features.test.ts::should handle missing output file after processing",
-          "line": 440,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a59e8cf42856fb4712b063eb271b53996a23dc2c4d32e7270e0cb9845f1937b7"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2d",
-      "subject": {
-        "stem": "videoProcessor",
-        "module": "apps/api/src/video/videoProcessor.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 17,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should extract video metadata successfully",
-          "line": 35,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e3374295f764ce248b2ece742f63347bd7d86df0063b58b5c94da94bc181e7de"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should handle video without audio stream",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7aef570cd7fda7f285e68ade16923656da0c8504edd5ef61978fa67e456aee0"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should parse fractional frame rates correctly",
-          "line": 108,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bf94cb5a4a82265e6588e14a077e155c9caef03f9c4f7770a0278719fb61b921"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should calculate aspect ratio correctly",
-          "line": 133,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6be9e7df609ac1c00abc3e46dbd2d19fa368989f4be9ce68755d0e115d92ba5e"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should handle ffprobe errors",
-          "line": 164,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0fed948dba8dfce2e654f5c6cf6b30def7dfa05050dc1de768a940a0b907cdf"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should handle missing video stream",
-          "line": 174,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a298d69aba49064ee64fe04d0e69b89cf03841628cfac9ddd5a7bad57b0ab0d5"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should process video with basic options",
-          "line": 209,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02d53dbe0e8764b3a2df1de77dd302fa8aff4c020d844d8728df37f524a462d1"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should track processing progress",
-          "line": 252,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c364dee1845c2cb8ec7f4157d6554b8f320fe8f03390205cb5b6e443410d7885"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should handle processing errors",
-          "line": 296,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a20789cea2de3745cab08e2215bcace03aa66d62fb7c6c525e438fc669ec6ce6"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support H.264 codec",
-          "line": 343,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dc7ecfb5850ae17c3cd79f0be7bed1b19bcd7536a6cf19c9b6d2ee1ffed1f977"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support H.265/HEVC codec",
-          "line": 374,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a78d764150a2db3bd1d48b591e12ddaf1acb4da15b0d73763e2fd1bccaa9e87d"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support VP9 codec",
-          "line": 405,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bd0cb26bb2611590565ce60d116c12a1ad516bb1f6da166e8221f26b89b0f522"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support different audio codecs",
-          "line": 436,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9de2fe88c4a08ff25f86de2c6ffcba2417253aa428713a70602214ca7e686c4a"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support different resolutions",
-          "line": 484,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "15c7500da0ed1f484d4a30d384fc3483172f95ae1549efce3a529bb3f79d03c2"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support different quality presets",
-          "line": 524,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "486b75cec8e1472dfba7ce287b3beb3640c9250d6145bbeae60df3ccef95365d"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support custom bitrate",
-          "line": 558,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5c008a4c90221c901aea62f5591931af86c4280f47d02d685c0c466876b49a83"
-        },
-        {
-          "id": "apps/api/tests/unit/videoProcessor.metadata-processing.test.ts::should support custom FPS",
-          "line": 589,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6872c78abbdf4d98d988f981ace13976fba7aa98bbc1ed7a57763c717b377797"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "videoProcessor",
-        "module": "apps/api/src/video/videoProcessor.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/videoProcessor.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/webhookDashboardRoutes.test.ts",

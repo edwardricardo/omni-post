@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1281  |
+| Files                   | 1266  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1114  |
+| KEEP                    | 1099  |
 | ADJUDICATE              | 99    |
 | unmeasured              | 0     |
-| Machine rows            | 1269  |
+| Machine rows            | 1254  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15839 |
+| Blocks                  | 15727 |
 | Blocks with a criterion | 292   |
 
 ## Slice 2.6a
@@ -145,11 +145,9 @@ Deleted: 1 file, 65 blocks. Floors lowered: lines from 59.8 to 59.7, branches fr
 | -------------------------------------------------------------------- | ----- | ------ | ---------- | ---------- | ------- | -------------------- |
 | `apps/api/tests/unit/templateAnalytics.test.ts`                      | test  | 3      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/templateService.crud.test.ts`                   | test  | 18     | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/thumbnailGenerator.analysis.test.ts`            | test  | 4      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/trendAnalysisService.init-trending.test.ts`     | test  | 5      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts` | test  | 2      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/unitOfWork.useCases.test.ts`                    | test  | 3      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/videoProcessor.features.test.ts`                | test  | 16     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/webhookHandler.errors.test.ts`                  | test  | 6      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/webhookHandler.init.test.ts`                    | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts`    | test  | 17     | 0          | ADJUDICATE | machine | subject-not-imported |
@@ -630,7 +628,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/notifyMentionedUsers.test.ts`                                        | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/oidcUseCases.test.ts`                                                | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/optimizeContent.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/paymentAdapterFactory.test.ts`                                       | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/application/paymentAdapterFactory.test.ts`                                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/postUseCases.test.ts`                                                | test             | 45     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/posts/ArchivePostsBatchUseCase.test.ts`                              | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts`                            | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
@@ -706,7 +704,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/comments/commentRoutes.test.ts`                                                  | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/compliance/DataRetentionService.test.ts`                                         | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/coverageThresholds.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/config/env.test.ts`                                                              | test             | 37     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/config/env.test.ts`                                                              | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/envRefusal.test.ts`                                                       | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/nameDigestRing.test.ts`                                                   | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/config/publicAddresses.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
@@ -1084,26 +1082,13 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/testUtils.publishConsumers.test.ts`                                              | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/threadAnalytics.test.ts`                                                         | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/threadAnalyticsPorts.test.ts`                                                    | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/thumbnailGenerator.multiple.test.ts`                                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/thumbnailGenerator.single.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/thumbnailGenerator.templates.test.ts`                                            | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/thumbnailGenerator.test-helpers.ts`                                              | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/trendAnalysisService.test-helpers.ts`                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/trendRoutes.test.ts`                                                             | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/trends/trendRadarRoutes.test.ts`                                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/trialManagementService.test.ts`                                                  | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/typeUtils.test.ts`                                                               | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/unifiedMfaService.test.ts`                                                       | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/uploadPipeline.destinations.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/uploadPipeline.features.test.ts`                                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/uploadPipeline.lifecycle.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/uploadPipeline.sessions.test.ts`                                                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/uploadPipeline.test-helpers.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/uploadPipeline.upload.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/usage/usageRoutesOwnership.test.ts`                                              | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/videoProcessor.codecs-watermark.test.ts`                                         | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/videoProcessor.metadata-processing.test.ts`                                      | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/videoProcessor.test-helpers.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/webhookDashboardRoutes.test.ts`                                                  | test             | 41     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/webhookDashboardService.test.ts`                                                 | test             | 37     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/webhookHandler.processing.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
