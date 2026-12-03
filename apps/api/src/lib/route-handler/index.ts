@@ -7,10 +7,4 @@
  * @layer infrastructure
  */
 export { BaseRouteHandler } from "./BaseRouteHandler.js";
-export type {
-  RouteContext,
-  ValidationOptions,
-  OAuthErrorContext,
-  OAuthErrorResponse,
-  WebhookVerificationOptions,
-} from "./BaseRouteHandler.js";
+export type { RouteContext, OAuthErrorContext } from "./BaseRouteHandler.js";

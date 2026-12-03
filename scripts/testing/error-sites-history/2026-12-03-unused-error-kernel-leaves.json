@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/lib": 8,
+    "packages/shared": 2,
+    "providers/shared": 2
+  }
+}

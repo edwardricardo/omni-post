@@ -11,16 +11,12 @@ import type { Result } from "@shared/types";
 import { createLogger } from "../logger.js";
 import { LegacyReplyHelpers } from "./LegacyReplyHelpers.js";
 import type { RouteContext } from "./routeContext.js";
-import {
-  verifyWebhookSignature as verifyWebhookSignatureCore,
-  constantTimeCompare as constantTimeCompareCore,
-} from "@packages/api-common";
 
 const logger = createLogger("base-route-handler");
 
 export type { RouteContext } from "./routeContext.js";
 
-export interface ValidationOptions {
+interface ValidationOptions {
   body?: ZodSchema;
   params?: ZodSchema;
   query?: ZodSchema;
@@ -39,21 +35,13 @@ export interface OAuthErrorContext {
 /**
  * OAuth error response structure
  */
-export interface OAuthErrorResponse {
+interface OAuthErrorResponse {
   statusCode: number;
   error: string;
   details?: string;
   retryable: boolean;
   metadata?: Record<string, unknown>;
 }
-
-/**
- * Webhook signature verification options — sourced from the framework-neutral
- * helper in `@packages/api-common` so consumers may import the type from
- * either side without duplication.
- */
-export type { WebhookVerificationOptions } from "@packages/api-common";
-import type { WebhookVerificationOptions } from "@packages/api-common";
 
 /**
  * Abstract base class for route handlers
@@ -303,44 +291,6 @@ export abstract class BaseRouteHandler extends LegacyReplyHelpers {
     }
 
     return "unknown_error";
-  }
-
-  /**
-   * Verify webhook signature using HMAC
-   *
-   * Performs constant-time comparison to prevent timing attacks.
-   * Supports multiple algorithms (SHA-256, SHA-1) and encodings (hex, base64).
-   *
-   * Provider-specific implementations:
-   * - X (Twitter): HMAC-SHA256, base64 or hex, header: x-signature
-   * - Instagram/Facebook: HMAC-SHA256, hex, header: x-hub-signature-256, prefix: sha256=
-   * - TikTok: HMAC-SHA256, hex (to be implemented)
-   * - YouTube: HMAC-SHA256, hex (to be implemented)
-   */
-  protected verifyWebhookSignature(
-    payload: string,
-    signature: string,
-    secret: string,
-    options?: WebhookVerificationOptions
-  ): boolean {
-    return verifyWebhookSignatureCore(payload, signature, secret, {
-      ...options,
-      onError: (error) => {
-        // Crypto / encoding errors are reported through the framework-specific
-        // logger here. The core helper has no Fastify dependency, so the leak
-        // (the previous `{} as FastifyRequest` cast) is gone.
-        logger.error({ error, route: "webhookSignature" }, "Webhook signature verification failed");
-      },
-    });
-  }
-
-  /**
-   * Constant-time string comparison to prevent timing attacks
-   *
-   * Thin wrapper around the framework-neutral helper in `./webhookSignature`.
-   */
-  protected constantTimeCompare(a: string, b: string): boolean {
-    return constantTimeCompareCore(a, b);
   }
 
   /**
