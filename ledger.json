@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1266,
+      "total": 1267,
       "byShape": {
-        "test": 1015,
+        "test": 1016,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1099,
+        "KEEP": 1100,
         "ADJUDICATE": 99,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1254,
+      "machine": 1255,
       "confirmed": 12,
-      "total": 1266
+      "total": 1267
     },
     "blocks": {
-      "total": 15685,
+      "total": 15695,
       "decorative": 286,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15388
+        "BEHAVIOURAL": 15398
       }
     },
     "deleted": {
@@ -20882,49 +20882,56 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 6,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should cache successful results",
-          "line": 60,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34240575ed3e1ee6479e5629b53644ade9c6b246c47cdb8db8a494345801d312"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should respect cache TTL",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5c585a3e2746fb864967daef2c36a9f7cb275b7d0338767ccf3cca0b7785b44"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip cache when disabled",
-          "line": 111,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7d5442b2e6a7c046ab132a376450aa1e037b9ddf2a4806cd871e7ea369ab1b3"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should enforce request rate limits",
-          "line": 145,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c118001355ff05fcfbdd26828b8b2dfb0f3c381ed0833177af48452a3a5567c"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::should skip providers the injected rate limiter denies",
-          "line": 158,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3330ab3cca88dc50725186be24b3015b201a3d5387914a81755e8cd082f380cd"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::consults the injected rate limiter before calling a provider",
-          "line": 176,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ebf45c7101d3d0cc778b8634078ff6d556e3a34dcb8e4e8bd31b269b56ea3a3b"
+        },
+        {
+          "id": "apps/api/tests/unit/aiOrchestrator.cache.test.ts::returns the provider's latency in the response metadata",
+          "line": 200,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "166c0cb9d765e607fd306bf435652c89fff767774e357ebb15b0136ff681de72"
         }
       ],
       "verdict": "KEEP",
@@ -21382,7 +21389,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should run smart analysis successfully",
@@ -21427,43 +21434,50 @@
           "bodyHash": "44a3fd4391faf0aff3cb5072578a3f57d8e466b4eacc2c9254b5b3b576ba80bd"
         },
         {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should return 500 for unexpected service errors",
+          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::answers 404 to DELETE /ai/cache",
           "line": 135,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8feede6e7d9a1ae6164cdc3a51617dc29685f1294fe59022c146a4b1e7349dd6"
+        },
+        {
+          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should return 500 for unexpected service errors",
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ba027a554b43edc9ba551182f0025f7d223365aa379808ae4d2517691856f76"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle malformed JSON gracefully",
-          "line": 153,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b71bb0e25db31906d890d867f8d334adb9e3f0ceaeb2aa64ef02c9c8daff17f3"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should reject requests with invalid content-type",
-          "line": 166,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a09ffe9659c260057d902e3808cd2a85b8adce21f1f05c1c9e01f7237454adf"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle very long content strings",
-          "line": 193,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f87a8b8e4ff7f266bf1b3fac292ebc181254f9a2228f79a333eadb665b38ad6f"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle special characters in content",
-          "line": 207,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0156b5cd60c9e3e4a1f86958eae29f59bc0fef3cf91671a17aa424ecf2a54513"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle unicode characters",
-          "line": 220,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78c0898c4c3e4e192b43287e853fe38b7a059efc39e7d3492b66e89d7deca0bf"
@@ -31911,6 +31925,76 @@
       "subject": {
         "stem": "approvalRoutes",
         "module": "apps/api/src/approvals/approvalRoutes.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 7,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 201 with the creation's result when the use case succeeds",
+          "line": 124,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e0eb561b0aae0c62dbe2cedaee3b0fece8c12e9fe93e4957da80c4bdd60ab464"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure",
+          "line": 138,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aad026458acf2876c1e57f68168c817cd6e72a4e20874284cf9550be64cfdbc5"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 200 with updated true when the use case succeeds",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2d50359f264ece8c00ec80dbd2442c37a219b59158ed154474d4cbe970056939"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure #2",
+          "line": 178,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "46aa6f843ee3bd814d22cb359afc4b7d9716eb74c459d497bf569cd70481cf26"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 200 with deleted true when the use case succeeds",
+          "line": 200,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7b6ba7b5ae2b451868e84391b5dd880f61452b4dad14c4523a07f13e6327064a"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers the registry's status for a %s failure #3",
+          "line": 218,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bed1cb56ac176e63a2ce574456d0fafb816e20e87150b98f664dddb6a9fd342a"
+        },
+        {
+          "id": "apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts::answers 401 to %s %s without a token and runs no use case",
+          "line": 240,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "47b29f0fa921107c8328282f77fcbff7fec1d20ee063fa1a8a67cf1cbd00c127"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "approvalWorkflowRoutes",
+        "module": "apps/api/src/approvals/approvalWorkflowRoutes.ts",
         "imported": true
       },
       "duplicate": null,
@@ -63828,63 +63912,70 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 401 without auth",
-          "line": 154,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3d6779e51c2ace6cd4a854ccaa37aa9c31d4768bc9c4dc88bed745c7ce1041b"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns the publish queue's counts with the success rate over finished jobs",
-          "line": 159,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42a9d2f93941a82e77d2ded7d3c2e2aaa6ff83e90ac308fea07bd931e28f5b77"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::lists the first page of jobs in the default states",
-          "line": 182,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbd3a13a94f61b0ef0fc74dd056b3389ca1ed1f9c807fe43ad12eb75f42646cb"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the valid requested states only",
-          "line": 200,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef2c19b983b2121c1a111fcd11d89b446ef872f2e11bfd8c267b7a690b50d73"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the requested page bounds",
-          "line": 211,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b751a2bea2e54f7986c401b0654bd258ab9d2ba7f0c433c444701c0bfc98dc5"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 400 for invalid start parameter",
-          "line": 222,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f68c3c3c37d7cac9ba7a8594088e1d83ca1661b08bd5c008af924f96c5997145"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns 404 and retries nothing for a job the queue does not hold",
-          "line": 238,
+          "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b660bc97034aff937225ef8a62f756f86b816d791d74f23b8117daed2da9b34"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::retries the job the queue holds",
-          "line": 250,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c17c216eb5604b6ec5bf3b1e42cdf74f9b09c435a9d351a94cefc0c4e1eb7d4"
+        },
+        {
+          "id": "apps/api/tests/unit/queueRoutes.test.ts::answers 404 to POST /admin/queue/jobs/job-1/remove and removes nothing",
+          "line": 270,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c7fec334d65f2ee636cd4722d69532f20c04bd006045662f08f7e8c1e19fc878"
         }
       ],
       "verdict": "KEEP",

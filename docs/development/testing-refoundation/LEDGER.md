@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1266  |
+| Files                   | 1267  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1099  |
+| KEEP                    | 1100  |
 | ADJUDICATE              | 99    |
 | unmeasured              | 0     |
-| Machine rows            | 1254  |
+| Machine rows            | 1255  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15685 |
+| Blocks                  | 15695 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -557,12 +557,12 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/ai/providers/AICircuitBreaker.test.ts`                                           | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/AIProviderError.test.ts`                                            | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiOrchestrator.cache.test.ts`                                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiOrchestrator.cache.test.ts`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.content.test.ts`                                                  | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.helpers.ts`                                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/aiRoutes.generate.test.ts`                                                       | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiRoutes.predict.test.ts`                                                        | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiRoutes.smartanalysis.test.ts`                                                  | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiRoutes.smartanalysis.test.ts`                                                  | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiRoutes.test-helpers.ts`                                                        | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/aiTypes.optimize.test.ts`                                                        | test             | 24     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiTypes.schemas.test.ts`                                                         | test             | 35     | 0          | KEEP       | machine                         | behavioural          |
@@ -659,6 +659,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts`                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/webhooks/WebhookSubscriptionRotationRepository.test.ts`              | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/api/tests/unit/approvals/approvalRoutes.test.ts`                                                | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts`                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/architecture.test.ts`                                                            | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/audit/auditService.logCredentialDecrypt.test.ts`                                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auditRoutes.test.ts`                                                             | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
@@ -926,7 +927,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/postRoutes.test.ts`                                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerName.guard.test.ts`                                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerOAuth.tokenexchange.test.ts`                                             | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/queueRoutes.test.ts`                                                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/queueRoutes.test.ts`                                                             | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacMiddleware.test.ts`                                                          | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacRoutes.test.ts`                                                              | test             | 38     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacService.test.ts`                                                             | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
