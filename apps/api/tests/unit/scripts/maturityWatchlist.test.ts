@@ -6,9 +6,17 @@
  *   milestone unless it carries an early reason and is at most 2 days early. `dueToday` returns
  *   every unrecorded review on or past its milestone with the days it is overdue, counting an early
  *   review as recorded, and `--check`, the CI step, exits 1 naming every problem of a list
- *   written to a scratch file and every review more than 3 days overdue. `--remind` plans one issue
- *   action per due review, reopening the issue of a review still unrecorded after a closing; an
- *   injected fetch stands in for the GitHub API, answering each route and recording every call.
+ *   written to a scratch file and every review more than 3 days overdue, and an entry id that would
+ *   cut an issue's marker short. `--remind` acts only on the issues the workflow's bot opened: it
+ *   plans one issue action per due review, reopening the issue of a review still unrecorded after a
+ *   closing, writes a review's marker into an open issue that bears its title and carries none, and
+ *   closes, saying only what is true, an open issue that belongs to no review of the list; an issue
+ *   another author opened gets one line that says it was left alone. An issue belongs to the review
+ *   its body's marker names, or, with no marker, to the review whose title it bears; it is found
+ *   page by page whatever its last update, and a listing that fails on any page acts on nothing. An
+ *   injected fetch stands in for the GitHub API, answering each route and recording every call; one
+ *   fake answers the issue listing as GitHub does, by state, `since` and page, and another keeps
+ *   what a run writes so the next run reads it.
  * @layer infrastructure
  */
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -21,7 +29,18 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 type Entry = Record<string, unknown>;
 type List = { entries: Entry[] };
 type Outcome = { exitCode: number; messages: string[] };
-type Issue = { number: number; title: string; state: string; closed_at: string | null };
+/** An issue's author as the listing gives it. */
+type Author = { login: string; type: string };
+type Issue = {
+  number: number;
+  title: string;
+  state: string;
+  closed_at: string | null;
+  body?: string | null;
+  user?: Author | null;
+};
+/** An issue as GitHub lists it, with the fields the listing filters on and the body it carries. */
+type ListedIssue = Issue & { body: string | null; updated_at: string };
 type Routes = Record<string, { status: number; body?: unknown }>;
 type Fetch = (url: string, init: { method: string; body?: string }) => Promise<Response>;
 type Io = { env?: Record<string, string>; file?: string; fetchImpl?: Fetch };
@@ -41,9 +60,8 @@ const { validate, dueToday, planReminders, runCli, runRemind } = watchlist;
 const TITLE = "Maturity review due: left-pad@1.3.1 (7-day)";
 const FINAL_TITLE = "Maturity review due: left-pad@1.3.1 (14-day)";
 const ENV = { GITHUB_TOKEN: "token", GITHUB_REPOSITORY: "o/r" };
-/** The query the reminder lists with when the earliest due review is the 7-day one. */
-const LIST_QUERY =
-  "GET /issues?labels=maturity-review&state=all&since=2026-10-09T00:00:00Z&per_page=100";
+/** The first page of the reminder's listing: every issue of the label, whatever its last update. */
+const LIST_QUERY = "GET /issues?labels=maturity-review&state=all&per_page=100&page=1";
 
 const pkg = (overrides: Entry = {}): Entry => ({
   kind: "package",
@@ -72,8 +90,18 @@ const BOTH_REVIEWED = {
   ...review("2026-10-09"),
   final: { date: "2026-10-16", outcome: "clean", note: "" },
 };
+/** The author the listing gives every issue the reminder opens: the workflow's bot. */
+const BOT: Author = { login: "github-actions[bot]", type: "Bot" };
+/** A person's account, the author of an issue of the label the reminder did not open. */
+const PERSON: Author = { login: "octocat", type: "User" };
+/** An issue body that carries the marker of the review `key`: the entry's id and the milestone. */
+const marked = (key: string) => `Opened by the reminder.\n\n<!-- maturity-watchlist: ${key} -->`;
+/** The reminder's own issue of the fixture's 7-day review, carrying that review's marker. */
 const issueIn = (state: string, closedAt: string | null = null): Issue[] => [
-  { number: 7, title: TITLE, state, closed_at: closedAt },
+  {
+    ...{ number: 7, title: TITLE, state, closed_at: closedAt },
+    ...{ body: marked("left-pad@1.3.1 maturity"), user: BOT },
+  },
 ];
 const CLOSED_EARLIER = issueIn("closed", "2026-10-09T14:00:00Z");
 
@@ -110,6 +138,80 @@ const remindOn = (today: string, routes: Routes) =>
   runRemind(["--remind", "--today", today], { env: ENV, file, fetchImpl: github(routes) });
 const remind = (routes: Routes) => remindOn("2026-10-09", routes);
 const check = (today: string) => runCli(["--check", "--today", today], { file });
+/**
+ * An open issue of the fixture's 7-day review as the listing returns it, opened by the reminder
+ * with no marker and last updated that day.
+ */
+const listedIssue = (overrides: Partial<ListedIssue> = {}): ListedIssue => ({
+  number: 7,
+  title: TITLE,
+  state: "open",
+  closed_at: null,
+  body: null,
+  user: BOT,
+  updated_at: "2026-10-09T13:00:00Z",
+  ...overrides,
+});
+/**
+ * Answers `GET /issues` as GitHub does for the parameters the reminder may send (`state`, `since`,
+ * `per_page`, `page`) over `issues`, in the order given, and every other route as `github` does.
+ */
+const githubListing =
+  (issues: ListedIssue[], routes: Routes = {}): Fetch =>
+  async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    if (init.method !== "GET" || !pathname.endsWith("/issues")) return github(routes)(url, init);
+    calls.push(`GET ${url.replace("https://api.github.com/repos/o/r", "")}`);
+    const state = searchParams.get("state") ?? "open";
+    const since = searchParams.get("since") ?? "";
+    const perPage = Number(searchParams.get("per_page") ?? "30");
+    const page = Number(searchParams.get("page") ?? "1");
+    const kept = issues.filter(
+      (issue) => (state === "all" || issue.state === state) && issue.updated_at >= since
+    );
+    const body = JSON.stringify(kept.slice((page - 1) * perPage, page * perPage));
+    return new Response(body, { status: 200 });
+  };
+const remindListing = (today: string, issues: ListedIssue[], routes: Routes = {}) =>
+  runRemind(["--remind", "--today", today], {
+    env: ENV,
+    file,
+    fetchImpl: githubListing(issues, routes),
+  });
+/**
+ * A repository that keeps what the reminder writes: an edit of issue N sets the fields it sends on
+ * that issue of `issues`, so the next run lists them, and every route answers as `githubListing`
+ * does over `issues` and `routes`.
+ */
+const githubKeeping =
+  (issues: ListedIssue[], routes: Routes): Fetch =>
+  async (url, init) => {
+    const patched = /\/issues\/(\d+)$/.exec(new URL(url).pathname);
+    const issue = issues.find(({ number }) => number === Number(patched?.[1]));
+    if (init.method === "PATCH" && issue) Object.assign(issue, JSON.parse(init.body ?? "{}"));
+    return githubListing(issues, routes)(url, init);
+  };
+/**
+ * Answers page 1 of the listing with `firstPage` and page 2 with `reply`, recording both, and every
+ * other route as `github` does over `routes`.
+ */
+const listingFailingOnPage2 =
+  (firstPage: ListedIssue[], reply: { status: number; body?: unknown }, routes: Routes): Fetch =>
+  async (url, init) => {
+    const { pathname, searchParams } = new URL(url);
+    if (init.method !== "GET" || !pathname.endsWith("/issues")) return github(routes)(url, init);
+    calls.push(`GET ${url.replace("https://api.github.com/repos/o/r", "")}`);
+    const answer = searchParams.get("page") === "1" ? { status: 200, body: firstPage } : reply;
+    return new Response(JSON.stringify(answer.body ?? {}), { status: answer.status });
+  };
+/** Closed issues of the reminder whose titles name no review of the fixture: pages to read past. */
+const closedFillers = (count: number): ListedIssue[] =>
+  Array.from({ length: count }, (_, index) =>
+    listedIssue({
+      ...{ number: 100 + index, title: `Maturity review due: pad-${index}@1.0.0 (7-day)` },
+      ...{ state: "closed", closed_at: "2026-10-01T00:00:00Z" },
+    })
+  );
 
 describe("validate", () => {
   it("returns no problem for the committed list and for a recorded review", () => {
@@ -436,11 +538,11 @@ describe("--remind", () => {
     expect(calls).toEqual([]);
   });
 
-  it("exits 0 calling no API on a day with no review due", async () => {
+  it("exits 0 after the listing alone on a day with no review due and no issue to close", async () => {
     const outcome = await remindOn("2026-10-08", listed([]));
 
     expect(outcome).toEqual({ exitCode: 0, messages: [] });
-    expect(calls).toEqual([]);
+    expect(calls).toEqual([LIST_QUERY]);
   });
 
   it("creates the missing label, then opens the issue carrying it", async () => {
@@ -457,7 +559,7 @@ describe("--remind", () => {
     ]);
   });
 
-  it("lists the issues updated since the earliest due review, not since today", async () => {
+  it("lists every issue of the label with no since on a day two reviews are due", async () => {
     const outcome = await remindOn("2026-10-16", {
       ...listed([]),
       "GET /labels/maturity-review": { status: 200 },
@@ -503,11 +605,418 @@ describe("--remind", () => {
 
   it.each([
     ["an error status", { status: 500, body: "boom" }, 'GET /issues answered 500: "boom"'],
-    ["a full page it cannot see past", { status: 200, body: Array(100).fill({}) }, "a full page"],
+    ["a page that holds no list", { status: 200, body: {} }, "GET /issues: no list"],
+    [
+      "a full page on every page it may read",
+      { status: 200, body: Array(100).fill({}) },
+      "GET /issues: more than 50 pages of 100 issues",
+    ],
   ])("exits 1 when the API answers %s", async (_case, reply, cause) => {
     const outcome = await remind({ "GET /issues": reply });
 
     expect(outcome.exitCode).toBe(1);
     expect(outcome.messages.join("\n")).toContain(cause);
   });
+});
+
+describe("planReminders, the issue that belongs to a review", () => {
+  it("closes an open issue whose title names no review of the list, saying only that no review bears its title and no marker names one", () => {
+    const orphan = listedIssue({
+      number: 866,
+      title: "Maturity review due: path-scurry@3.0.0 (14-day)",
+    });
+
+    const actions = planReminders(one(pkg()), "2026-10-08", [orphan]);
+
+    expect(actions).toEqual([
+      {
+        action: "close",
+        title: "Maturity review due: path-scurry@3.0.0 (14-day)",
+        number: 866,
+        body:
+          "Closed on 2026-10-08: no review of `scripts/testing/maturity-watchlist.json` bears " +
+          "this title, and this issue carries no marker that names one.",
+        patch: { state: "closed" },
+      },
+    ]);
+  });
+
+  it("closes an open issue whose marker names a review no entry of the list has, saying only that no entry has that review", () => {
+    const orphan = listedIssue({
+      number: 12,
+      title: "Maturity review due: right-pad@2.0.0 (7-day)",
+      body: marked("right-pad@2.0.0 maturity"),
+    });
+
+    const actions = planReminders(one(pkg()), "2026-10-08", [orphan]);
+
+    expect(actions).toEqual([
+      {
+        action: "close",
+        title: "Maturity review due: right-pad@2.0.0 (7-day)",
+        number: 12,
+        body:
+          "Closed on 2026-10-08: no entry of `scripts/testing/maturity-watchlist.json` has the " +
+          "review `right-pad@2.0.0 maturity` that this issue's marker names.",
+        patch: { state: "closed" },
+      },
+    ]);
+  });
+
+  it("keeps one issue for a retitled entry, commenting on its marked issue under the new title", () => {
+    const issue = listedIssue({ number: 9, title: "Node 26", body: marked("node-26 due") });
+
+    const actions = planReminders(one(dated({ title: "Node 26 LTS" })), "2026-10-28", [issue]);
+
+    expect(actions).toEqual([
+      {
+        action: "comment",
+        title: "Node 26 LTS",
+        number: 9,
+        body: "Still open on 2026-10-28.",
+        patch: { title: "Node 26 LTS" },
+      },
+    ]);
+  });
+
+  it("reopens the marked issue of a retitled entry under the new title", () => {
+    const issue = listedIssue({
+      ...{ number: 9, title: "Node 26", body: marked("node-26 due") },
+      ...{ state: "closed", closed_at: "2026-10-28T15:00:00Z" },
+    });
+
+    const actions = planReminders(one(dated({ title: "Node 26 LTS" })), "2026-10-29", [issue]);
+
+    expect(actions).toMatchObject([
+      {
+        action: "reopen",
+        title: "Node 26 LTS",
+        number: 9,
+        patch: { state: "open", title: "Node 26 LTS" },
+      },
+    ]);
+  });
+
+  it("marks and comments on the open issue with no marker that bears a due review's title, not on a closed one with that title", () => {
+    const title = "Storybook 11 stable?";
+    const entry = dated({ id: "storybook-11-dep0205", title, due: "2026-12-01" });
+    const closedOne = listedIssue({
+      ...{ number: 967, title, state: "closed" },
+      closed_at: "2026-12-03T00:54:05Z",
+    });
+    const openOne = listedIssue({ number: 1018, title });
+
+    const actions = planReminders(one(entry), "2026-12-04", [closedOne, openOne]);
+
+    expect(actions).toEqual([
+      {
+        action: "mark",
+        title,
+        number: 1018,
+        patch: { body: "<!-- maturity-watchlist: storybook-11-dep0205 due -->" },
+      },
+      {
+        action: "comment",
+        title,
+        number: 1018,
+        body: "Still open on 2026-12-04; due 2026-12-01, 3 days overdue.",
+      },
+    ]);
+  });
+
+  it("marks, and does not close, an open issue with no marker that bears the title of a review not due yet", () => {
+    const fourteenDay = listedIssue({ number: 8, title: FINAL_TITLE });
+
+    const actions = planReminders(one(pkg()), "2026-10-09", [fourteenDay]);
+
+    expect(actions.map(({ action, number }) => [action, number])).toEqual([
+      ["mark", 8],
+      ["open", undefined],
+    ]);
+  });
+
+  it("ties an issue by its marker, never by a title another review of the list bears", () => {
+    const finalIssue = listedIssue({
+      number: 8,
+      title: TITLE,
+      body: marked("left-pad@1.3.1 final"),
+    });
+
+    const actions = planReminders(one(pkg()), "2026-10-09", [finalIssue]);
+
+    expect(actions.map(({ action, number }) => [action, number])).toEqual([["open", undefined]]);
+  });
+
+  it("writes into the opened issue the marker that ties it to its review", () => {
+    const body = String(planReminders(one(pkg()), "2026-10-09", [])[0]?.body);
+
+    expect(body).toContain("\n\n<!-- maturity-watchlist: left-pad@1.3.1 maturity -->");
+  });
+});
+
+describe("--remind, the listing of every issue of the label", () => {
+  it("comments on the open issue of a review whose due date moved past the issue's last update, and opens no second one", async () => {
+    const title = "Storybook 11 stable?";
+    const moved = dated({ id: "storybook-11-dep0205", title, due: "2026-12-01" });
+    writeFileSync(file, JSON.stringify({ entries: [moved] }));
+    const opened = listedIssue({
+      ...{ number: 967, title, body: marked("storybook-11-dep0205 due") },
+      updated_at: "2026-11-25T02:37:10Z",
+    });
+
+    const outcome = await remindListing("2026-12-01", [opened], {
+      "GET /labels/maturity-review": { status: 200 },
+      "POST /issues": CREATED,
+      "POST /issues/967/comments": CREATED,
+    });
+
+    expect(outcome).toEqual({ exitCode: 0, messages: [`comment #967: ${title}`] });
+  });
+
+  it("reads the listing page by page and comments on an open issue past the first 100", async () => {
+    const issue = listedIssue({ body: marked("left-pad@1.3.1 maturity") });
+
+    const outcome = await remindListing("2026-10-09", [...closedFillers(150), issue], {
+      "POST /issues/7/comments": CREATED,
+    });
+
+    expect(outcome).toEqual({ exitCode: 0, messages: [`comment #7: ${TITLE}`] });
+    expect(calls.slice(0, 3)).toEqual([
+      LIST_QUERY,
+      "GET /issues?labels=maturity-review&state=all&per_page=100&page=2",
+      "POST /issues/7/comments",
+    ]);
+  });
+
+  it("closes an open issue no review of the list owns on a day no review is due, closing it before it comments", async () => {
+    const title = "Maturity review due: path-scurry@3.0.0 (14-day)";
+
+    const outcome = await remindListing("2026-10-08", [listedIssue({ number: 866, title })], {
+      "POST /issues/866/comments": CREATED,
+      "PATCH /issues/866": { status: 200 },
+    });
+
+    expect(outcome).toEqual({ exitCode: 0, messages: [`close #866: ${title}`] });
+    expect(calls).toEqual([LIST_QUERY, "PATCH /issues/866", "POST /issues/866/comments"]);
+  });
+
+  it("exits 1 and posts no closing comment when the request that closes the issue fails", async () => {
+    const title = "Maturity review due: path-scurry@3.0.0 (14-day)";
+
+    const outcome = await remindListing("2026-10-08", [listedIssue({ number: 866, title })], {
+      "POST /issues/866/comments": CREATED,
+      "PATCH /issues/866": { status: 502, body: "Bad Gateway" },
+    });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(calls).toEqual([LIST_QUERY, "PATCH /issues/866"]);
+  });
+
+  it("exits 1 with the issue already closed when its closing comment fails", async () => {
+    const title = "Maturity review due: path-scurry@3.0.0 (14-day)";
+
+    const outcome = await remindListing("2026-10-08", [listedIssue({ number: 866, title })], {
+      "POST /issues/866/comments": { status: 502, body: "Bad Gateway" },
+      "PATCH /issues/866": { status: 200 },
+    });
+
+    expect(outcome.exitCode).toBe(1);
+    expect(calls).toEqual([LIST_QUERY, "PATCH /issues/866", "POST /issues/866/comments"]);
+  });
+
+  it("renames the issue of a retitled entry before it comments on it", async () => {
+    writeFileSync(file, JSON.stringify({ entries: [dated({ title: "Node 26 LTS" })] }));
+    const issue = listedIssue({
+      ...{ number: 9, title: "Node 26", body: marked("node-26 due") },
+      updated_at: "2026-10-28T13:00:00Z",
+    });
+
+    const outcome = await remindListing("2026-10-28", [issue], {
+      "PATCH /issues/9": { status: 200 },
+      "POST /issues/9/comments": CREATED,
+    });
+
+    expect(outcome).toEqual({ exitCode: 0, messages: ["comment #9: Node 26 LTS"] });
+    expect(calls).toEqual([LIST_QUERY, "PATCH /issues/9", "POST /issues/9/comments"]);
+  });
+});
+
+describe("validate, the id an issue's marker carries", () => {
+  it.each([
+    ["`-->`", "a --> b"],
+    ["a line break", "a\nb"],
+  ])("returns the problem of an entry id that contains %s", (_case, id) => {
+    expect(validate(one(dated({ id })), MATURITY_DAY)).toEqual([
+      `entry 0: id ${JSON.stringify(id)} contains \`-->\` or a line break, which ends the ` +
+        "marker of its issue early",
+    ]);
+  });
+});
+
+describe("planReminders, the marker written into an issue that bears a review's title", () => {
+  it("returns the marking of an open issue with no marker that bears the title of a review not due yet", () => {
+    const fourteenDay = listedIssue({ number: 8, title: FINAL_TITLE, body: "Due soon." });
+
+    const actions = planReminders(one(pkg()), "2026-10-08", [fourteenDay]);
+
+    expect(actions).toEqual([
+      {
+        action: "mark",
+        title: FINAL_TITLE,
+        number: 8,
+        patch: { body: "Due soon.\n\n<!-- maturity-watchlist: left-pad@1.3.1 final -->" },
+      },
+    ]);
+  });
+
+  it("returns a reopening that writes the marker into the closed issue with no marker of a review still unrecorded", () => {
+    const closed = listedIssue({
+      ...{ body: "Due soon.", state: "closed" },
+      closed_at: "2026-10-09T14:00:00Z",
+    });
+
+    const actions = planReminders(one(pkg()), "2026-10-11", [closed]);
+
+    expect(actions).toMatchObject([
+      {
+        action: "reopen",
+        number: 7,
+        patch: {
+          state: "open",
+          body: "Due soon.\n\n<!-- maturity-watchlist: left-pad@1.3.1 maturity -->",
+        },
+      },
+    ]);
+  });
+});
+
+describe("planReminders, the issue a review acts on", () => {
+  it("returns the reopening of the issue closed last when two closed issues belong to one review", () => {
+    const closedIssue = (number: number, closedAt: string) =>
+      listedIssue({
+        ...{ number, body: marked("left-pad@1.3.1 maturity") },
+        ...{ state: "closed", closed_at: closedAt },
+      });
+    const issues = [closedIssue(9, "2026-10-09T18:00:00Z"), closedIssue(5, "2026-10-10T09:00:00Z")];
+
+    const actions = planReminders(one(pkg()), "2026-10-11", issues);
+
+    expect(actions.map(({ action, number }) => [action, number])).toEqual([["reopen", 5]]);
+  });
+});
+
+describe("planReminders, an issue of the label the reminder did not open", () => {
+  it.each([
+    ["a person", PERSON, "octocat"],
+    ["another bot", { login: "dependabot[bot]", type: "Bot" }, "dependabot[bot]"],
+    ["an author the listing does not name", null, "an unnamed author"],
+  ])(
+    "returns only the line that leaves alone an open issue of the label opened by %s",
+    (_case, user, author) => {
+      const theirs = listedIssue({ number: 50, title: "Watch our own releases", user });
+
+      const actions = planReminders(one(pkg()), "2026-10-08", [theirs]);
+
+      expect(actions).toEqual([
+        {
+          action: "leave",
+          title: "Watch our own releases",
+          number: 50,
+          why: `opened by ${author}, not by the reminder, so it is left alone`,
+        },
+      ]);
+    }
+  );
+
+  it("returns an opening for a due review whose title only a person's issue bears", () => {
+    const theirs = listedIssue({ number: 50, title: TITLE, user: PERSON });
+
+    const actions = planReminders(one(pkg()), "2026-10-09", [theirs]);
+
+    expect(actions.map(({ action, number }) => [action, number])).toEqual([
+      ["leave", 50],
+      ["open", undefined],
+    ]);
+  });
+});
+
+describe("--remind, the issues the reminder acts on", () => {
+  it("keeps open, and retitles on its due day, an issue with no marker whose entry's title is edited after a firing marked it", async () => {
+    const title = "Storybook 11 stable?";
+    const edited = "Storybook 11 stable? Move the Storybook family";
+    const listing = (entryTitle: string) =>
+      JSON.stringify({
+        entries: [dated({ id: "storybook-11-dep0205", title: entryTitle, due: "2026-12-08" })],
+      });
+    const issue = listedIssue({ number: 1018, title, body: "Due 2026-12-08." });
+    const fetchImpl = githubKeeping([issue], {
+      "PATCH /issues/1018": { status: 200 },
+      "POST /issues/1018/comments": CREATED,
+    });
+    const fire = (today: string) =>
+      runRemind(["--remind", "--today", today], { env: ENV, file, fetchImpl });
+    writeFileSync(file, listing(title));
+
+    const marking = await fire("2026-12-04");
+    writeFileSync(file, listing(edited));
+    const beforeDue = await fire("2026-12-05");
+    const onDue = await fire("2026-12-08");
+
+    expect([marking, beforeDue, onDue]).toEqual([
+      { exitCode: 0, messages: [`mark #1018: ${title}`] },
+      { exitCode: 0, messages: [] },
+      { exitCode: 0, messages: [`comment #1018: ${edited}`] },
+    ]);
+    expect([issue.state, issue.title]).toEqual(["open", edited]);
+  });
+
+  it("prints the line that leaves alone a person's open issue of the label, calling nothing past the listing", async () => {
+    const theirs = listedIssue({ number: 50, title: "Watch our own releases", user: PERSON });
+
+    const outcome = await remindListing("2026-10-08", [theirs]);
+
+    expect(outcome).toEqual({
+      exitCode: 0,
+      messages: [
+        "leave #50: Watch our own releases (opened by octocat, not by the reminder, so it is " +
+          "left alone)",
+      ],
+    });
+    expect(calls).toEqual([LIST_QUERY]);
+  });
+
+  it.each([
+    ["an error status", { status: 502, body: "Bad Gateway" }],
+    ["a reply that holds no list", { status: 200, body: { message: "Server Error" } }],
+    ["a rate limit", { status: 403, body: { message: "API rate limit exceeded" } }],
+    ["a secondary rate limit", { status: 429, body: { message: "secondary rate limit" } }],
+  ])(
+    "exits 1 and closes, comments on and opens nothing when page 2 of the listing answers %s",
+    async (_case, reply) => {
+      const firstPage = [
+        ...closedFillers(98),
+        listedIssue({ body: marked("left-pad@1.3.1 maturity") }),
+        listedIssue({ number: 866, title: "Maturity review due: path-scurry@3.0.0 (14-day)" }),
+      ];
+      const fetchImpl = listingFailingOnPage2(firstPage, reply, {
+        "GET /labels/maturity-review": { status: 200 },
+        "POST /issues": CREATED,
+        "POST /issues/7/comments": CREATED,
+        "POST /issues/866/comments": CREATED,
+        "PATCH /issues/866": { status: 200 },
+      });
+
+      const outcome = await runRemind(["--remind", "--today", "2026-10-16"], {
+        env: ENV,
+        file,
+        fetchImpl,
+      });
+
+      expect(outcome.exitCode).toBe(1);
+      expect(calls).toEqual([
+        LIST_QUERY,
+        "GET /issues?labels=maturity-review&state=all&per_page=100&page=2",
+      ]);
+    }
+  );
 });

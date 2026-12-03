@@ -1,12 +1,19 @@
 name: Maturity Reminder
 
-# Opens one issue per maturity watchlist review due today (a package version that entered inside
-# the 7-day maturity buffer, reviewed 7 and 14 days after publication, or a dated milestone) and
-# comments on it at the day's later firings while it stays open. Closing the issue, once the outcome
-# is recorded in scripts/testing/maturity-watchlist.json, cancels the rest of that day. A review
-# still unrecorded after its day stays due: the reminder comments on its open issue every day,
-# reopens one closed on an earlier day, and skips one closed today. Three firings a day, 13:00,
-# 17:00 and 21:00 UTC. Pinned by apps/api/tests/unit/scripts/maturityWatchlist.test.ts.
+# Keeps one issue per maturity watchlist review (a package version that entered inside the 7-day
+# maturity buffer, reviewed 7 and 14 days after publication, or a dated milestone) under the label
+# maturity-review, which belongs to this reminder. Every firing, a day with nothing due included,
+# lists every issue of the label, open and closed, and acts only on the issues the workflow's bot
+# opened: an issue of the label any other author opened is left alone, with one line in the run's
+# output. It opens the issue of a review due today, with a marker in its body that names the
+# review, and comments on it at the day's later firings while it stays open. Closing the issue,
+# once the outcome is recorded in scripts/testing/maturity-watchlist.json, cancels the rest of that
+# day. A review still unrecorded after its day stays due: the reminder comments on its open issue
+# every day, reopens one closed on an earlier day, and skips one closed today. It writes the
+# review's marker into an issue that bears the review's title and carries none, retitles the issue
+# of a review whose entry was retitled, and closes, with a comment that states why, an open issue it
+# opened that no review of the list names. Three firings a day, 13:00, 17:00 and 21:00 UTC. Pinned
+# by apps/api/tests/unit/scripts/maturityWatchlist.test.ts.
 
 on:
   schedule:
@@ -23,7 +30,7 @@ permissions:
 
 jobs:
   remind:
-    name: Open or comment on today's maturity reviews
+    name: Keep one issue per maturity review on the reminder's label
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

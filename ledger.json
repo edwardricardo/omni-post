@@ -27,7 +27,7 @@
       "total": 1311
     },
     "blocks": {
-      "total": 16405,
+      "total": 16428,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16094
+        "BEHAVIOURAL": 16117
       }
     },
     "deleted": {
@@ -80965,217 +80965,378 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 30,
+      "blockCount": 53,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for the committed list and for a recorded review",
-          "line": 115,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c462aa675960c5991b30b32775a03f2d5ad8a517288b5ad21cc40c6216ac0b21"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns a problem for %s",
-          "line": 122,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2dc98e8532e1d8b754b2a1ef0b3a29e2ca7c60d48ce1cf6e3d4f2318d72e6dd"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for a review recorded %s early with its reason",
-          "line": 180,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28cbf3f456f099fb0b175b16814880b9f19c9e62a1494f372e1394fc395f0966"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns only the date problem for an early review dated after the day it runs",
-          "line": 187,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b1b3fdaad67f8b5d012df5276d776e1718114c8b63f769244d1920aa6c7369d"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::measures the day it runs from the real UTC date when no today is given",
-          "line": 195,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffa5cc9a5745c4c31c743dab3de9669352f2f2f1b570be3dc1c0b8e95162c553"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns a problem for an impossible today",
-          "line": 201,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f00d2cf18cf42c0fcd2c4931ef93280493fd2f6e3b34af890aa130a2f99b2645"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns %s",
-          "line": 207,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7967bbc386b6ea74952f456eea588360fd06ed5f60d88cf26d3da7d91686a6a1"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 0 on a valid list whose reviews are at most 3 days overdue",
-          "line": 257,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "598022d1cc5000a00707baf1aca7c52611b3b48d3c15c7fd5d179138730a659c"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming a review 4 days overdue",
-          "line": 264,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba1695618369a7c307436ee753aed67835173014c426c740eb1c8ddcd845df75"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming every review more than 3 days overdue, and no recorded one",
-          "line": 273,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7691d8412f2298ef6c5bd4e432716eb19b92ef4a85bea88bb8899026f2d42b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::measures the overdue days from the real UTC date without --today",
-          "line": 286,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7219ff9d98114b9b4543b193f1cb296e2437ddfa72ed120227e99d32a1d720f"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming a review dated after --today",
-          "line": 297,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "401d3a43d77aba42389f9de9e467f3e74dc5fdd51b21e3a7f08e435099383100"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming a review dated after the real UTC date without --today",
-          "line": 306,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fddc7ab51fdd749051cbb213f69a44ca23eaaebbc0a62084c3105206733a3958"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming each problem of an invalid list",
-          "line": 315,
+          "line": 417,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92e088344ecf60ad0f9d4d1c3f65a968e7d2c089c125171169b93b97f4fa55dc"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 on %s",
-          "line": 324,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3dc45a0a7678ff0ddd7350746e2d0a832b85b80e3c36caab10e206ca600abd9"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::%s",
-          "line": 338,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f42e9ab3cc41b6cb98b4891471f4d8b2cfc240d4f9f8c0a304d44581c81ec0a"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::plans nothing %s, even with the issue open",
-          "line": 372,
+          "line": 474,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c006f0c41913d38248b62b085cff09b443308836235d06f194857bcf74979f84"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::tells in the opened issue how to record the review and close it, and no lateness",
-          "line": 379,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74b21a61314968a6ee0a52bfda1c958e9d6838603a0abb9f20951e2baa47a8b3"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::names the milestone date and the days overdue in an issue opened late",
-          "line": 386,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc2429efdc734e5ae673f7e3bb1941496511b3a6786d086454c6e5192cde2e29"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::tells in the reopened issue how long the review went unrecorded and how to record it",
-          "line": 392,
+          "line": 494,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3e689961f51f064a256adb0c8291f51509628b93d725021cd90ec40e45de3a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 on %s, calling no API",
-          "line": 401,
+          "line": 503,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcb46ed26c1e67942e7b2665dac7b105c74f9d1275677b08d89550638f559286"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::prints %s in a dry run, calling no API",
-          "line": 414,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d258348dfb772829ccdfcfc39ffbc202e6b43aae3f96f8768d68281dcc9b5e22"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 naming a review dated after --today, calling no API",
-          "line": 427,
+          "line": 529,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1369c1b9286cbfdeae196a44073dbf3a3dc3fe910105cf75005548118371ec45"
         },
         {
-          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 0 calling no API on a day with no review due",
-          "line": 439,
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 0 after the listing alone on a day with no review due and no issue to close",
+          "line": 541,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e17ac07f837ab349e9a7f08270586582712cca34a6f6f628f7ae900b8bbcd8d3"
+          "bodyHash": "1071c17311fbf1ad2334b2b9ca19cdf2a609ea98ccf98db7444f5f4a5f561b91"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::creates the missing label, then opens the issue carrying it",
-          "line": 446,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8835cbb4111d5814f0d02e1f09a5d70d1df2faee87d6c2dfb4455a2b74af34c"
         },
         {
-          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::lists the issues updated since the earliest due review, not since today",
-          "line": 460,
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::lists every issue of the label with no since on a day two reviews are due",
+          "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5f49e83ee39fbfca0d102145eb1b6736bcba69db97f8fc3e2c64c852d80245e"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::comments on the open issue, ignoring a pull request with the same title",
-          "line": 471,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "373709b6b46a97eb58bc398851be4fa2478861803f810662759ae4c179efcdee"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::calls nothing past the list for an issue closed earlier the same day",
-          "line": 483,
+          "line": 585,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "003580516475c93bd709e9177ebde9681bcd3dfa6479971a87366d017e0b9d06"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::reopens the issue closed on an earlier day, then comments on it",
-          "line": 490,
+          "line": 592,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0062a5c7817f048cd17a726658412d598585af4df941e2293056943eb633c112"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 when the API answers %s",
-          "line": 504,
+          "line": 606,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f006b7224e343562daf64f312027d233960e58a7356d3e0473f0abfe25779dfb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::closes an open issue whose title names no review of the list, saying only that no review bears its title and no marker names one",
+          "line": 623,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "04531ee22a31048ca2efad1f981fce64c02608a357f7fe3fafffb11071c94cc4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::closes an open issue whose marker names a review no entry of the list has, saying only that no entry has that review",
+          "line": 644,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eca7c634d76d1eed97e4a8afee63defebec6b0549f3f853ab79dae164c775a9d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::keeps one issue for a retitled entry, commenting on its marked issue under the new title",
+          "line": 666,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6a1e49524a6aeff7200d23d07b4d9a9e962b7462106acb75acc21e00bf7b7078"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::reopens the marked issue of a retitled entry under the new title",
+          "line": 682,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0a161af5cf20f3d76d7a69b2d550d4c14de6a0de086102354656a51ce555e71e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::marks and comments on the open issue with no marker that bears a due review's title, not on a closed one with that title",
+          "line": 700,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "589a5cba1c9fe1e92d30be01749c5987a90ad2891e307427448ef64276a2dc88"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::marks, and does not close, an open issue with no marker that bears the title of a review not due yet",
+          "line": 727,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1755fe5af9d4df687aada9cf6753ccf06fb1cee4af31122c6e14a6fb8a91443"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::ties an issue by its marker, never by a title another review of the list bears",
+          "line": 738,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "74d799e1bd87b785b0b974562abbe9c2bca5fdbbb83e509899d31e70aefafad9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::writes into the opened issue the marker that ties it to its review",
+          "line": 750,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d31abf458f36548035218a3054686d8c863b5cbb7e3720f883464259b597df73"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::comments on the open issue of a review whose due date moved past the issue's last update, and opens no second one",
+          "line": 758,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "17d3846a268cb1635baf03205221d47bfaa9aa47902d3c3974797002bdd666bd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::reads the listing page by page and comments on an open issue past the first 100",
+          "line": 776,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a374a6b3b5e52c7c0d2e0abb718c045c03a5a50a7d14ae61b5f75020a6f57790"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::closes an open issue no review of the list owns on a day no review is due, closing it before it comments",
+          "line": 791,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b5e6882994e8d96bcdddc247e2f21819840ba849f04e5d5ddb7815e13aa45716"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 and posts no closing comment when the request that closes the issue fails",
+          "line": 803,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d26dd062f535d3af87bc1dba4de6110a754017e7e7047144259710db9ef42710"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 with the issue already closed when its closing comment fails",
+          "line": 815,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f3674be9a43bb89e02bebd3dedc4e1a9c9ede2033eb3f329d204b2094ac575e4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::renames the issue of a retitled entry before it comments on it",
+          "line": 827,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dc56c2bf4ce397a32bcf0bd2c4cb2326dfb09b4135c274ad0f603d8a2a7b0fb4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the problem of an entry id that contains %s",
+          "line": 845,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ea4f9c0797d21fa7cbfe2b2b35aa92bea7923b6896a4303119ed59c2e651cc68"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the marking of an open issue with no marker that bears the title of a review not due yet",
+          "line": 857,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ed5700445f6556cc1b00d45a784bf7f695ba1a2eb3bb46e0be502dc99820ac5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns a reopening that writes the marker into the closed issue with no marker of a review still unrecorded",
+          "line": 872,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dfe1d9f27ae66959465df67df9ca23fe766a567a713c0e0f8c0d138bada2d2a0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the reopening of the issue closed last when two closed issues belong to one review",
+          "line": 894,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4ed4939402f1309f397b0b361b0418b89a26c04ef13d0cd3f8dbbd1ad80b038e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns only the line that leaves alone an open issue of the label opened by %s",
+          "line": 909,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2c83e6a938f9efbff09c290207775cdf296ced404c82819660ef3f61acec1df6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns an opening for a due review whose title only a person's issue bears",
+          "line": 931,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "08c9b3f8a7d2cfcd61a8832ddf4ed208eff84c51a9aab443697e500f226593a3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::keeps open, and retitles on its due day, an issue with no marker whose entry's title is edited after a firing marked it",
+          "line": 944,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b30ac9785ed56c57106ff12579f3d341990821d727b3e7e557ff9d6298d95381"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::prints the line that leaves alone a person's open issue of the label, calling nothing past the listing",
+          "line": 973,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "223b4f037bd5898a03eb81b8d92809d9d3d10beb0ffd34bc1970c98c748b83c5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 and closes, comments on and opens nothing when page 2 of the listing answers %s",
+          "line": 988,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b8a986f7193b972c3ffe36ce3789e7d4f89fb964a58be988bf1aaccc06272ce3"
         }
       ],
       "verdict": "ADJUDICATE",
