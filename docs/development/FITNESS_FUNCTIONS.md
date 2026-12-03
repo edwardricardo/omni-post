@@ -1114,8 +1114,8 @@ echo "$COUNT"   # expect 0
 # `PrismaUnitOfWork` lives at `packages/adapters/db-prisma/src/unitofwork/` since the Post
 # persistence adapters were relocated there. The `/saga/sagaTenant\.ts:` term is INERT —
 # measured: `apps/api/src/saga/sagaTenant.ts` holds ZERO `.$transaction(` calls (its two
-# primitives open THROUGH `withGucBoundTransaction`), so the floor of 3 is carried by TWO
-# files: `PrismaUnitOfWork.ts` once and `db-prisma/src/ChannelRepository.ts` twice. The term
+# primitives open THROUGH `withGucBoundTransaction`), so the floor of 2 is carried by TWO
+# files: `PrismaUnitOfWork.ts` once and `db-prisma/src/ChannelRepository.ts` once. The term
 # stays listed until its deletion is authorised, and it is named here so a reader does not
 # trust a list that is one-third fiction.
 #
@@ -1134,8 +1134,8 @@ tx_calls() {
     grep -vE "^[^:]+:[0-9]+:[[:space:]]*(\*|//)"
 }
 SEAM_HITS=$(tx_calls | grep -cE "$TX_SEAMS" || true)
-if [ "${SEAM_HITS:-0}" -lt 3 ]; then
-  echo "fitness #40 scope error: the named seams hold ${SEAM_HITS:-0} \`.\$transaction(\` calls against a floor of 3 — the method was renamed, a seam moved, or the scan stopped matching. Failing closed rather than reporting a clean zero over code it never read."
+if [ "${SEAM_HITS:-0}" -lt 2 ]; then
+  echo "fitness #40 scope error: the named seams hold ${SEAM_HITS:-0} \`.\$transaction(\` calls against a floor of 2 — the method was renamed, a seam moved, or the scan stopped matching. Failing closed rather than reporting a clean zero over code it never read."
   exit 1
 fi
 COUNT=$(tx_calls | grep -vE "$TX_SEAMS" | grep -c . || true)
