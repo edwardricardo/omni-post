@@ -10,9 +10,6 @@
       "name": "@faker-js/faker"
     },
     {
-      "name": "@hey-api/openapi-ts"
-    },
-    {
       "name": "@playwright/test"
     },
     {

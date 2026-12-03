@@ -3,7 +3,7 @@
  * @description Serves the OpenAPI document that `@fastify/swagger` builds, only where a
  *              deployment opts in: as JSON at `/docs/json` and as YAML at
  *              `/docs/openapi.yaml`. Both routes are hidden from the document, so the
- *              document, and the API types generated from it, are the same whether it
+ *              document, and the route table generated from it, are the same whether it
  *              is served or not. No interactive reference page is served: the API's
  *              CSP (`script-src 'self'`) blocks the inline script such a page boots
  *              with, so a viewer reads the document from these routes instead.

@@ -8,7 +8,6 @@
     "**/reports/mutation/**",
     "**/.next/**",
     "**/generated/**",
-    "**/api-generated/**",
     "**/*.generated.ts",
     "**/tests/**",
     "**/*.test.ts",

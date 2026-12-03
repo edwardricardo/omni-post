@@ -27,7 +27,7 @@
       "total": 1298
     },
     "blocks": {
-      "total": 16126,
+      "total": 16127,
       "decorative": 295,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15820
+        "BEHAVIOURAL": 15821
       }
     },
     "deleted": {
@@ -19798,7 +19798,7 @@
           "bodyHash": "e44a01e482f47801ddf026b96c7d6eb05794d6215382f1435c65860dec564d79"
         },
         {
-          "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::declares its body in the OpenAPI document the generated API types are made from: the e-mail and both passwords required, the second factor's code optional",
+          "id": "apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts::declares its body in the OpenAPI document the API publishes: the e-mail and both passwords required, the second factor's code optional",
           "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
@@ -74944,7 +74944,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 28,
+      "blockCount": 29,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::names the four TypeScript extensions, so no source file leaves the scope by its extension",
@@ -75035,109 +75035,116 @@
           "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e8b768b7f8bd24c83bdd66cf0607037a4a4462c471f7e3abd895898a2d229334"
+          "bodyHash": "2093761e92d0ff2dcd5e39e08825cdfa14e492756f58537686e78b7e70325bc8"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::excludes the test code, the tooling and the fronts beside the source trees",
-          "line": 167,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "19560dcbaf9d1c992f68cacc35f6308abdef4d76aad54caecfee58d32b9deaee"
+          "bodyHash": "e8e384f63e1b3345fc584aaeeb370c770631cd8a358c6bcb3ecff7ba9658cbb7"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::write out every option, the one file that writes the error body included, and are frozen",
-          "line": 182,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d63d3617081cf6146540963441fd063b3eab27364b1cdf4466236231ae81f64b"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::holds every entry of errors/no-inline-error but the fronts, the same entries in the same order",
-          "line": 226,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8da3c5a5e7fd6ea212d2db579b1c67b4c5d79c5759735e258ef8faa7caefb176"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reaches the backend exactly where errors/no-inline-error does",
-          "line": 250,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "01459a4849669f64362783706a8be19cc9da08667ee186a1bb86ae41e574b907"
+          "bodyHash": "869710b7bbb553fcf2eb19b003cb42daa64055f7f6c5f166c8afedbd601a409e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves out a TypeScript script of the root scripts directory, in both rules' scopes",
+          "line": 277,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13e4f732156fe5f50818318214b2488fcd1bdd570ab7772554034726e911a248"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reaches the source of every front, its configuration beside the source tree included",
-          "line": 281,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c84c4b9cea30d649412a6666ab2db67539436621155ffa2f1689161e2ea6c64"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves out the fronts' tests, stories, end-to-end suites and Storybook configuration",
-          "line": 291,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c9e3511ff3c508479187c4bf508bdc7b9daa8bbad4ea56816f880306044192f"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::takes a story out by its suffix, never a directory named stories",
-          "line": 301,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "091ae32917deb2d71fe74dfc8036fec2bc33d8bd23fb5367b3fca38ed1b25dc8"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::keeps a backend file named like a story in scope: stories leave it only in the fronts that hold them",
-          "line": 311,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91c29f9bf8fb4be67801c884cfef93c82600c2be4e6b8b26f2a219b0d4d0d534"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads test support that carries no test suffix, whatever its directory is named",
-          "line": 318,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ae9a01072e844173d56001dd6248a3598d7cc15063d9d63bc5847ffef160fcf"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::hold the runtime's own classes, the very list errors/no-inline-error holds, frozen",
-          "line": 326,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b4dae187c654b6323a22bacf22bc5e02e4f6fa4c64e0bd71f542c3141aac0da"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::excludes a story under a src directory, as a test suffix does, and nothing else",
-          "line": 343,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81f2b37d11ee47be955bd9696df5db39e373805f0d3d12d1f19bfd48acbc10ae"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::are node:path alone, by its exact specifier, frozen",
-          "line": 356,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b80ded9d85b62ac214f5baed2cf0d9253631c2cc5075f587fb6faa75cb7bdd86"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads a globstar as zero or more segments, dot segments included",
-          "line": 363,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25f8841434b7e1a682b84e095e0fdbf4eb3177a75c432368d8f222e1c5fcc03f"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads a star as one segment and a brace as its alternatives",
-          "line": 373,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78681ecd7fae0fdaeb7c9d4364c8d0941e1b3bef819dd3f3ddafb38c19ff6ffc"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::refuses a glob in a syntax it does not read, rather than matching it as text",
-          "line": 381,
+          "line": 384,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9060241bf776de05367114bad1a45b7a18ec1a0d3fc466bef57278a925f7a2e"
@@ -86552,22 +86559,22 @@
       "blockCount": 3,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts::returns a non-empty table of route patterns from the generated API types",
-          "line": 86,
+          "id": "apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts::returns a non-empty table of route patterns from the committed route table",
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7eafd0f122b9ddf055bf34a4d580cda130638b981005bbb3a6a8ef07316766e8"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts::returns at least one registered route selected by rule %s",
-          "line": 92,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8889f2a393a9d2774da2a0884a5c4e445930657109833b6f34ec8c8cad723647"
         },
         {
           "id": "apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts::returns no earlier rule taking every route selected by rule %s",
-          "line": 96,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6359fc9f12c024484f1037f3d4ee55c4416bd2e3e4ac364049476d0d562b48c"

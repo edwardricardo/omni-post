@@ -207,14 +207,6 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client (devDependencies). Moved to devDependencies on 2026-10-25 (deps-remove-2)."
     },
-    "@hey-api/openapi-ts": {
-      "status": "kept",
-      "grounds": "tool",
-      "utility": "The openapi-ts CLI runs over openapi-ts.config.ts from scripts/generate-api-types.ts (pnpm generate:api-types), the ci.yml API-types drift gate, and writes packages/shared/src/api-generated/types.gen.ts.",
-      "replacement": "None: the gate measures drift between the OpenAPI spec and that file.",
-      "decidedOn": "2026-10-25",
-      "note": "Declared in the root manifest (devDependencies). types.gen.ts is imported by no app or package: one unit test reads it as a route table (httpRateLimitRuleCoverage.test.ts) and docs name it; booked as a finding."
-    },
     "@anthropic-ai/sdk": {
       "status": "kept",
       "grounds": "single-adapter",
@@ -290,8 +282,8 @@
     "@fastify/swagger": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "Dynamic import registered in every boot (index.ts:233): builds the OpenAPI document that pnpm generate:api-types dumps and that registerApiReference serves.",
-      "replacement": "None: the generated API types and the CI drift gate read this document.",
+      "utility": "Dynamic import registered in every boot (index.ts:275): builds the OpenAPI document that registerApiReference serves, that pnpm --filter @apps/api dump:openapi writes for the ZAP job, and whose paths pnpm generate:route-table writes to apps/api/route-table.json.",
+      "replacement": "None: the ZAP job scans this document and the CI route-table drift gate reads its paths.",
       "decidedOn": "2026-10-26",
       "note": "Declared in apps/api (dependencies). The document is built in every deployment and served only when API_DOCS_ENABLED is set (lib/apiReference.ts, default false), at /docs/json and /docs/openapi.yaml by two routes hidden from it; @scalar/fastify-api-reference, which served it until 2026-10-27, left (DEF-144)."
     },

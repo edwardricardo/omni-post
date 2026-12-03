@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 156,
+    "names": 155,
     "production": 95,
-    "devOnly": 61,
+    "devOnly": 60,
     "types": 8,
     "aboveFloor": 49,
-    "underFloor": 107,
+    "underFloor": 106,
     "atZero": 12,
-    "underFloorWithSites": 95,
-    "kept": 103,
+    "underFloorWithSites": 94,
+    "kept": 102,
     "remove": 4,
     "pending": 1
   },
@@ -534,27 +534,6 @@
             "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts",
             "packages/providers/youtube/tests/YouTubeUpdateSemantics.test.ts"
           ]
-        }
-      }
-    },
-    {
-      "name": "@hey-api/openapi-ts",
-      "scope": "dev-only",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "package.json",
-          "block": "devDependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": ["openapi-ts"],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "config": ["openapi-ts.config.ts"]
         }
       }
     },

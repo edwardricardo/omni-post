@@ -19,7 +19,7 @@
     "format": "prettier -w .",
     "format:check": "prettier -c .",
     "typecheck": "turbo run typecheck",
-    "generate:api-types": "tsx scripts/generate-api-types.ts",
+    "generate:route-table": "pnpm --filter @apps/api dump:routes && prettier --write apps/api/route-table.json",
     "typecheck:apps": "pnpm --filter @apps/api --filter @apps/admin --filter @apps/client --filter @apps/workers typecheck",
     "build": "turbo run build",
     "dev:api": "pnpm --filter @apps/api dev",
@@ -84,7 +84,6 @@
   "devDependencies": {
     "@eslint/js": "9.39.5",
     "@formatjs/icu-messageformat-parser": "3.5.18",
-    "@hey-api/openapi-ts": "0.99.0",
     "@packages/eslint-plugin-errors": "workspace:*",
     "@packages/eslint-plugin-testing": "workspace:*",
     "@size-limit/preset-small-lib": "14.3.0",
