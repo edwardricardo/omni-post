@@ -388,13 +388,41 @@ none of the file's levels and runs API-Minimal. The ZAP scripts are cited by
 function because the action runs ZAP's `stable` image, a tag that moves with each
 release.
 
-The file ignores one rule, 90005, whose alert reports headers missing from the
-scanner's own requests. Its alerts are Informational, so the line changes no
-verdict; it is still the file's one IGNORE line, so without it the action drops
-the file and every level the file holds. The file also says why 10049, whose
-alerts are Informational too, has no line. The action opens no issue
-(`allow_issue_writing: false`): the red job is the report, and the scan's reports
-are attached to the run as the `zap_scan` artifact.
+The file sets two rules aside, each by IGNORE after its alert was read:
+
+- **90005**: its alert reports headers missing from the scanner's own requests.
+  Its alerts are Informational, so the line changes no verdict. It is one of the
+  file's two IGNORE lines, and the action drops the file, and every level the file
+  holds, only when neither is left.
+- **10106**, HTTP Only Site (risk Medium): the job scans the API on the runner's
+  loopback over plain HTTP, and the API process listens there with no TLS
+  (`createServer` of `apps/api/src/index.ts` hands Fastify no `https` option), so
+  the alert reads the address the job scans. The line lowers the rule for every
+  scan that reads the file, whatever address it scans.
+
+The file also says why 10049, whose alerts are Informational too, has no line.
+The action opens no issue (`allow_issue_writing: false`): the red job is the
+report, and the scan's reports are attached to the run as the `zap_scan`
+artifact.
+
+The first run of the scan, run 47052284657 on 2026-12-03, wrote a document of 419
+paths; ZAP imported 556 URLs and scanned 3,738, and the job ended red on two
+alerts of risk Low or higher: HTTP Only Site [10106] on `GET /`, set aside above,
+and a server error [100000] on `GET /health/detailed`, which answered 503. Every
+other alert of its report was Informational.
+
+The cause of the 503 is inferred from the code and the run's log, not observed.
+The log shows `GET /health/ready` and `GET /health/detailed` arriving one
+millisecond apart and the message "Redis connection failed", which the Redis
+health checker gives every failure; the error's own text is not in the log. The
+code shows that both routes run that checker on one client, and that the checker
+named its test key by the millisecond read after its PING: two checks whose key
+fell in the same millisecond shared one key, so one check's delete could land
+before the other's read, which then failed and reported Redis unhealthy.
+`apps/api/tests/unit/health/redisHealthChecker.test.ts` runs that interleaving,
+on one client and on two. The checker writes a key of its own for each check
+(`packages/monitoring/health-checks/src/checkers/redis.ts`), and no line sets the
+server error aside: an error the API answers is fixed in the API.
 
 The rules file and the step's inputs are the scan's whole configuration: it has
 no login script, no session handling and no scan policy file of its own.
