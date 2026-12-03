@@ -331,7 +331,15 @@
    `openapi-ts.config.ts`), the script `generate:api-types` and the dependency
    `@hey-api/openapi-ts` left with #1060, and a committed route table, `apps/api/route-table.json`,
    took the one use a test made of them: the intention of a typed client is in API-TYPES-1 and
-   API-TYPES-2.
+   API-TYPES-2. Of card C9, `TipTapContentEditor` left with #1061, and with it the six `@tiptap/*`
+   declarations of `packages/ui`: its intention is in DC-9, and the live rich-text editor is the
+   client's `TipTapEditor.tsx`. On no card, the storage adapters `storage-gcs` and `storage-azure`
+   left with #1061, their intention in STOR-4, which writes them again; `storage-cloudinary`,
+   whose removal ADR-0028 decided, left with them and closed STOR-1; and the dependencies
+   `@google-cloud/storage`, `@azure/storage-blob` and `cloudinary` went with their packages. On no
+   card either, the CRM adapters `crm-hubspot` and `crm-salesforce` left with #1061, their
+   intention in CRM-ADAPTERS-WIRE; the scopes the CRM authorize routes still request and the tokens
+   the connect route is written to store are in CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
 
 ## Legal impact
 

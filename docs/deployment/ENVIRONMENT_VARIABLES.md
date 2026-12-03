@@ -188,7 +188,7 @@ DO_SPACES_ENDPOINT=nyc3.digitaloceanspaces.com
 
 ### Azure Blob Storage and Google Cloud Storage
 
-Not selectable. `packages/adapters/storage-azure` and `packages/adapters/storage-gcs` hold adapters, but no app declares them, `createStorageAdapter` builds only the S3 and DigitalOcean Spaces adapters, and the API's schema accepts only `s3`, `local` and `do-spaces`: `STORAGE_PROVIDER=azure` or `gcs` stops the API at boot.
+Not available. The tree holds no adapter for either: `createStorageAdapter` builds only the S3 and DigitalOcean Spaces adapters and the local one, and the API's schema accepts only `s3`, `local` and `do-spaces`, so `STORAGE_PROVIDER=azure` or `gcs` stops the API at boot. The plan row STOR-4 (`docs/product/plan/areas.md`) writes both adapters.
 
 ### Instagram Provider (AWS S3)
 

@@ -155,7 +155,6 @@ search of 79 lines, spot-checked here):
   (upload-size enforcement per provider and the `UploadTicket` contract).
 - Specification: [media-storage.md](../features/media-storage.md).
 - Code: `packages/adapters/storage-s3/src/index.ts:37`, `:94-95`, `:110`;
-  `packages/adapters/storage-gcs/src/index.ts:60`; `packages/adapters/storage-azure/src/index.ts:33`;
   `packages/shared/src/providers/providerConfig.ts`;
   `packages/core/domain/src/value-objects/MediaAttachment.ts`.
 - Canon: `docs/observability/LOGGING_CANON.md` §Background Tasks; `CLAUDE.md` fitness #11.

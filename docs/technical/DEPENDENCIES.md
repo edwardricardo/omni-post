@@ -146,12 +146,11 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 ### Storage
 
-| Package                       | Version  | Purpose                     |
-| ----------------------------- | -------- | --------------------------- |
-| @aws-sdk/client-s3            | 3.1091.0 | S3-compatible storage       |
-| @aws-sdk/s3-presigned-post    | 3.1091.0 | Direct upload presigning    |
-| @aws-sdk/s3-request-presigner | 3.1091.0 | Download URL presigning     |
-| cloudinary                    | 2.10.0   | Alternative storage adapter |
+| Package                       | Version  | Purpose                  |
+| ----------------------------- | -------- | ------------------------ |
+| @aws-sdk/client-s3            | 3.1091.0 | S3-compatible storage    |
+| @aws-sdk/s3-presigned-post    | 3.1091.0 | Direct upload presigning |
+| @aws-sdk/s3-request-presigner | 3.1091.0 | Download URL presigning  |
 
 ### Validation
 
@@ -294,7 +293,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 ### packages/ui
 
-Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes TipTap content editor and emoji picker.
+Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes the content editor `ContentEditorCore`, a plain-text editor with per-network validation that the client's post editor wraps, and the emoji picker; the rich-text TipTap editor is the client's own (`apps/client/components/templates/TipTapEditor.tsx`).
 
 Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
 
