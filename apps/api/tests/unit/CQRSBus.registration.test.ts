@@ -27,6 +27,21 @@ describe("CQRSBus - Command Handler Registration", () => {
 
     expect(() => bus.registerCommandHandler(handler2)).toThrow(/already registered/);
   });
+
+  it("dispatches each command only to the handler of its own type when two types are registered", async () => {
+    const first = new TestCommandHandler();
+    const second = new TestCommandHandler("test.other");
+    bus.registerCommandHandler(first);
+    bus.registerCommandHandler(second);
+
+    const firstResult = await bus.executeCommand(makeCommand());
+    const secondResult = await bus.executeCommand(makeCommand({ id: "cmd-2", type: "test.other" }));
+
+    expect(firstResult.success).toBe(true);
+    expect(secondResult.success).toBe(true);
+    expect(first.callCount).toBe(1);
+    expect(second.callCount).toBe(1);
+  });
 });
 
 describe("CQRSBus - Command Execution", () => {

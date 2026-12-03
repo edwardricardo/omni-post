@@ -20,10 +20,15 @@ export class MockEventService {
 }
 
 export class TestCommandHandler implements CommandHandler {
-  readonly commandType = "test.command";
   public callCount = 0;
   public shouldFail = false;
   public shouldGenerateEvents = false;
+
+  /**
+   * @description Builds a handler of the given command type.
+   * @param commandType - The type the bus routes to this handler; `test.command` by default
+   */
+  constructor(readonly commandType: string = "test.command") {}
 
   /**
    * @method handle
