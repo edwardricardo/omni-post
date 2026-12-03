@@ -116,7 +116,7 @@ GET /health/detailed
 }
 ```
 
-A dependency entry also carries `details` when its check returns some.
+A dependency entry also carries `details` when its check returns some. The `providers` entry runs the health check of every registered provider (`apps/api/src/health/healthRoutes.ts:84`).
 
 #### Metrics Endpoint
 
@@ -799,32 +799,6 @@ Requires the `BILLING_MANAGE` permission. `billingCycle` is `monthly` (the defau
 
 **Response**: `{ ok: true, data: { subscription, message: "Trial converted to paid subscription successfully", timestamp } }`. An unknown account answers 404, and an account that is not on a trial 409.
 
-## Provider System
-
-### Provider Health Check
-
-```http
-GET /providers/health/all
-Authorization: Bearer <jwt-token>
-```
-
-**Response**:
-
-```json
-{
-  "ok": true,
-  "data": {
-    "summary": { "total": 1, "healthy": 1, "unhealthy": 0, "avgLatency": 120 },
-    "providers": [
-      { "id": "x", "name": "X", "status": "<status>", "healthy": true, "latency": 120 }
-    ],
-    "timestamp": "2026-11-14T10:30:00.000Z"
-  }
-}
-```
-
-Each entry of `providers` is the provider's `id`, `name` and `status` followed by the fields its health check returns.
-
 ## AI & Content Generation
 
 ### AI Content Generation
@@ -953,7 +927,7 @@ The API registers no WebSocket route. Real-time delivery uses Server-Sent Events
 - A handler built on `BaseRouteHandler` validates the body, the path parameters and the query string with Zod schemas, and answers 400 when they fail (`apps/api/src/lib/route-handler/BaseRouteHandler.ts`)
 - Database access goes through Prisma
 - The server template engine's `sanitize` method runs DOMPurify over HTML content (`apps/api/src/lib/templates/ServerTemplateEngine.ts:190`)
-- A state-changing request (any method but `GET`, `HEAD` or `OPTIONS`) to a path under `/admin/` must carry an `X-CSRF-Token` header equal to the CSRF token of the caller's most recent active admin session: a missing token answers 403 with code `CSRF_MISSING`, and a wrong one 403 with `CSRF_INVALID`. The admin login, required password change, refresh, password-reset and password-validation paths are exempt, and no path outside `/admin/` is checked (`apps/api/src/security/csrfMiddleware.ts`, registered at `apps/api/src/index.ts:514-516`)
+- A state-changing request (any method but `GET`, `HEAD` or `OPTIONS`) to a path under `/admin/` must carry an `X-CSRF-Token` header equal to the CSRF token of the caller's most recent active admin session: a missing token answers 403 with code `CSRF_MISSING`, and a wrong one 403 with `CSRF_INVALID`. The admin login, required password change, refresh and password-reset paths are exempt, and no path outside `/admin/` is checked (`apps/api/src/security/csrfMiddleware.ts`, registered at `apps/api/src/index.ts:514-516`)
 
 ### Security Headers
 

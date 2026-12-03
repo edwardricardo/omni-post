@@ -38,7 +38,7 @@
      (DEF-181, DEF-182 and others). The adapter port reads analytics, comments and mentions, and
      never the account's own publications (`packages/ports/src/ProviderAdapter.ts:108-226`).
    - The chain has already decided the backbone: "a per-Channel record inside the Post is the only
-     truth, and the post's status is derived from it" (`docs/product/plan/chain.md:566`, decided on
+     truth, and the post's status is derived from it" (`docs/product/plan/chain.md:574`, decided on
      2026-09-16 and confirmed on 2026-11-10).
 3. **The research.** Four research passes on 2026-11-29, and a fifth that looked up the one
    compared product the first had missed, read primary sources only: the networks'
@@ -118,7 +118,7 @@ per network when the feature that uses it opens.
 ### 4. One content piece, its publications per Channel
 
 - The content piece is the `Post`. Each per-Channel record the chain decided
-  (`docs/product/plan/chain.md:566`) is one of its publications: the original's own, or a copy.
+  (`docs/product/plan/chain.md:574`) is one of its publications: the original's own, or a copy.
   The piece holds one original and its linked publications, and the post's status stays derived
   from them.
 - Where the piece was born is an attribute of the piece: omni-post, or a network and the address

@@ -194,7 +194,7 @@ Ten routes, five of them key/credential **issuance**. This is why §3 no longer 
 
 ### N6 — **AMENDED AT GATE** — `/admin/auth/password/validate` is not an oracle _(my own correction)_
 
-`adminAuthRoutes.ts:597` → `AdminAuthService.ts:340` → `PasswordService.ts:49` → `validatePasswordStrength` — a pure strength function. It verifies nothing against a stored credential. It keeps STRICT (it accepts a plaintext password unauthenticated) but is struck from the pre-auth CRITICAL argument in §5 and from R8.1's scope.
+`adminAuthRoutes.ts:597` → `AdminAuthService.ts:340` → `PasswordService.ts:49` → `validatePasswordStrength` — a pure strength function. It verifies nothing against a stored credential. It keeps STRICT (it accepts a plaintext password unauthenticated) but is struck from the pre-auth CRITICAL argument in §5 and from R8.1's scope. The route had no caller and left the tree with #1066 on 2026-12-03, by the Maintainer's decision, so no rule is owed for it; the server still applies the policy on a change and a reset.
 
 ### N7 — **AMENDED AT GATE** — SSO logs in through `AuthServiceCore.login` with a sentinel password _(drove: L2-C4)_
 
@@ -460,7 +460,7 @@ The adapter sets it in its catch, **stops logging `key`**, and stops owning the 
 
 **Customer side:** rows for `/auth/customer/register` (`REGISTRATION`), `/auth/customer/request-password-reset` (`RECOVERY_REQUEST`), `/auth/customer/reset-password` (AUTH), an **explicit** row for `/auth/customer/login/mfa` (**landed in C2 as a preservation row, not C5** — see §8), and `/auth/mfa/{status,setup,verify-setup,disable,regenerate-backup-codes}`. Four inert blocks deleted.
 
-**Admin side:** rows for `/admin/auth/refresh` (`adminAuthRoutes.ts:570`, today 100/min with no preHandler — customer is _ahead_ of admin here), `/admin/auth/password/validate` (`STRICT`), `/admin/auth/password/change` (AUTH), all four `/admin/auth/mfa/*`, both force-disables (`SENSITIVE_AUTHED`). M3 folded in. `resolveClientIp` on the brute-force key. Three inert blocks deleted.
+**Admin side:** rows for `/admin/auth/refresh` (`adminAuthRoutes.ts:570`, today 100/min with no preHandler — customer is _ahead_ of admin here), `/admin/auth/password/validate` (`STRICT`; the route left the tree with #1066 on 2026-12-03, so the row is owed no more), `/admin/auth/password/change` (AUTH), all four `/admin/auth/mfa/*`, both force-disables (`SENSITIVE_AUTHED`). M3 folded in. `resolveClientIp` on the brute-force key. Three inert blocks deleted.
 
 **Credential surface additions — AMENDED AT GATE** _(drove: L3-C1)_: exact rows for `POST|DELETE /zapier/keys[/:id]`, `POST|DELETE /make/keys[/:id]` (`SENSITIVE_AUTHED`), `/admin/users/:id/password-reset` (`RECOVERY_REQUEST`), `/admin/accounts/:accountId/reset-password` (`RECOVERY_REQUEST`), `/admin/accounts/:accountId/revoke-sessions` (`SENSITIVE_AUTHED`), `/admin/oidc/configurations/:accountId/replace-client-secret` (`SENSITIVE_AUTHED`). The last two lift those patterns out of the `/admin/accounts/` family, which layer 3 forbids over credential-classified patterns — resolving the contradiction the third reviewer flagged.
 

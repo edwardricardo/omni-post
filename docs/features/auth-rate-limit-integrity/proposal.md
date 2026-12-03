@@ -147,7 +147,7 @@ Parity is **bidirectional and interleaved** today — which is itself the eviden
 
 **Lands on the customer side:** rules for register / request-password-reset / reset-password / `/auth/mfa/*` (W5); the key fix (W1); deletion of four inert blocks (W3).
 
-**Lands on the admin side:** rules for `/admin/auth/refresh`, `/admin/auth/password/validate`, `/admin/auth/password/change`, all four `/admin/auth/mfa/*`, both force-disables (W5); M3 folded into the table (W2); `resolveClientIp` on the brute-force key (W7); deletion of three inert blocks (W3); the brute-force port on `/auth/login` (W7/§8 F1).
+**Lands on the admin side:** rules for `/admin/auth/refresh`, `/admin/auth/password/validate` (a route that left the tree with #1066 on 2026-12-03, so no rule is owed for it), `/admin/auth/password/change`, all four `/admin/auth/mfa/*`, both force-disables (W5); M3 folded into the table (W2); `resolveClientIp` on the brute-force key (W7); deletion of three inert blocks (W3); the brute-force port on `/auth/login` (W7/§8 F1).
 
 **Asymmetries justified as essential:**
 

@@ -173,7 +173,7 @@ Unless the ideal customer profile changes, the product builds none of these and 
 | F-16 | A post is scheduled and published later                                           | PARTIAL | 3              | open   | —         |
 | F-17 | The result is visible                                                             | PARTIAL | 1              | open   | —         |
 | F-18 | A Channel of a Platform that connects by authorization is connected and publishes | PARTIAL | 2              | open   | —         |
-| F-19 | The platform runs in its hosting for the pilots                                   | MISSING | 3              | open   | —         |
+| F-19 | The platform runs in its hosting for the pilots (prerequisite: GDPR-PROCESS)      | MISSING | 3              | open   | —         |
 
 The order of the Platforms: Bluesky proves the chain first, then X (F-18), Facebook, YouTube, Instagram, TikTok,
 and then, by rising complexity, Telegram, LinkedIn, Threads, Pinterest, Snapchat. YouTube is the first that
