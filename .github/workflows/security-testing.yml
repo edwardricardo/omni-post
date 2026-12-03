@@ -80,7 +80,8 @@ jobs:
           category: /language:${{ matrix.language }}
 
   # ──────────────────────────────────────────────────────────────────────
-  # 2. OWASP ZAP DAST — runtime scan against the spun-up API.
+  # 2. OWASP ZAP DAST — ZAP's API scan of the spun-up API, over every route
+  #    of the API's own OpenAPI document, judged by .zap/rules.tsv.
   #    Gated to schedule + manual dispatch only (45-min runs are too heavy
   #    for every push). Once a staging URL is available the target should
   #    move from local API spin-up to that URL.
@@ -130,6 +131,21 @@ jobs:
           export ADMIN_PASSWORD
           pnpm --filter @infra/prisma run seed
 
+      - name: Write the API's OpenAPI document for the scan
+        # The scan sends requests to every route of the document the API's own
+        # routes project (apps/api/scripts/dump-openapi-spec.ts), which a crawl
+        # from `/` never reaches. `dump:openapi` hands Node
+        # `--env-file=../../.env`, and Node exits when that file is missing; the
+        # values come from the job's env and from `.env.test`, which the API's
+        # env module loads under NODE_ENV=test, so an empty file is enough. The
+        # action mounts only the workspace into ZAP's container, at /zap/wrk, so
+        # the document is copied into it.
+        run: |
+          set -euo pipefail
+          : > .env
+          pnpm --filter @apps/api dump:openapi
+          cp /tmp/omnipost-openapi.json zap-openapi.json
+
       - name: Start API in background
         run: |
           pnpm --filter @apps/api dev:test > "$RUNNER_TEMP/api.log" 2>&1 &
@@ -153,16 +169,42 @@ jobs:
             exit 1
           fi
 
-      - name: Run OWASP ZAP baseline scan
-        uses: zaproxy/action-baseline@v0.15.0
+      - name: Run OWASP ZAP API scan
+        # A scanner action runs at the commit of a release, never a tag a
+        # compromise could rewrite (GHSA-69fq-xp46-6x23 did so to another
+        # scanner's tags).
+        uses: zaproxy/action-api-scan@5158fe4d9d8fcc75ea204db81317cce7f9e5453d # v0.10.0
         with:
-          target: "http://localhost:3000"
-          cmd_options: "-a"
+          # A target that is no URL is a file under /zap/wrk, the workspace the
+          # action mounts ("local file or URL",
+          # https://github.com/zaproxy/action-api-scan/blob/v0.10.0/README.md).
+          target: zap-openapi.json
+          format: openapi
+          # Why each rule it lowers is lowered is written beside its line. The
+          # action hands ZAP the file only while it holds an IGNORE line, and
+          # ZAP, given the file, runs every active scan rule rather than its
+          # API-Minimal policy; the file's header names where each is read.
+          rules_file_name: .zap/rules.tsv
+          # -a adds ZAP's alpha passive rules. -O names the host, because the
+          # document's only server is the relative "/" and a definition read
+          # from a file needs a scheme and an authority to send a request
+          # (https://www.zaproxy.org/docs/desktop/addons/openapi-support/,
+          # "Target URL Format"; https://www.zaproxy.org/docs/docker/api-scan/).
+          cmd_options: "-a -O http://localhost:3000"
           # A scan that cannot fail the job is a scan nobody has to read. The
-          # findings this turns red are the work list; they are answered by
-          # fixing the finding, never by adding a suppression file that hides
-          # it before anyone has looked at it.
+          # step fails when the scan exits 1 (a FAIL) or 2 (a WARN), and on 3,
+          # a scan that could not run, whatever `fail_action` holds
+          # (https://github.com/zaproxy/action-api-scan/blob/v0.10.0/index.js).
+          # An alert of risk Low or higher is a WARN unless its rule's line in
+          # the rules file, written after the alert was read, sets another
+          # level; an alert of risk Informational fails nothing, because the
+          # API scan drops it before any level applies. A finding is answered
+          # by a fix in the API.
           fail_action: true
+          # The red job is the report. The issue the action would open needs
+          # `issues: write`, which this workflow does not grant
+          # (https://github.com/zaproxy/action-api-scan/blob/v0.10.0/README.md).
+          allow_issue_writing: false
 
       - name: Dump API log and stop the API
         if: always()

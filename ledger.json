@@ -27,7 +27,7 @@
       "total": 1311
     },
     "blocks": {
-      "total": 16429,
+      "total": 16437,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16118
+        "BEHAVIOURAL": 16126
       }
     },
     "deleted": {
@@ -78799,161 +78799,217 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 22,
+      "blockCount": 30,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::is named on line 1 of every image's Dockerfile by an exact version and its digest, the same in all four",
-          "line": 454,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e085c93864485c5b25c97b552ffc89101efc8ac6e3d699fe97bc7819d4ae3fb7"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::are started by no services block in any job of %s",
-          "line": 468,
+          "line": 530,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8698ca3ca5b170dd25bc71e8fc3da30249c266e78a743bb513d4ca45b97142d"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::are started in $workflow job $job by the shared action, with that job's images and credentials",
-          "line": 476,
+          "line": 538,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9733b79af8ddbc3c228ee58f8d8ad3ef02806668d4c3fc831519281fe390979c"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::are followed in $workflow job $job, as its last step, by the shared step that prints their logs when the job failed or was cancelled",
-          "line": 486,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "240bd94d151e3b9c13d837bca84e1d7ea78c32fcb3bd86c3b85a58d13b58490b"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::pull both images with the routine and run each container with its port, --pull never, the password from the environment and its health check",
-          "line": 498,
+          "line": 560,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "841990c68d70f78285851a0f167d316e7f60304a1a61cb2523dae78fabd83c3c"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::print the log of each container the start action runs",
-          "line": 516,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f62a482f36a87471d58c82c5c98de0935d3ad2e578c15541bfcdb7270cdc1354"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::wait, in the start action, until both containers are healthy and then exit 0",
-          "line": 527,
+          "line": 589,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1211d6a143d2e576b2b304e60d6d9a4d0f824b510ea36de88325858c29897820"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::fail, in the start action's wait, with exit 1, the container's log and the ::error line when $name",
-          "line": 538,
+          "line": 600,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50e4f602af6e1219745d58001de97450103fa544aa12410a1ecb02ce60272ee8"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::wait 120 s at most and poll every 2 s when the environment sets neither, which no workflow or action does",
-          "line": 577,
+          "line": 639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0249d205c40438293a59e66cb18c84820468faf3121b42282d1daf91407a6ecc"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::run the action at a full commit, name one Trivy version and turn the action's cache off",
-          "line": 599,
+          "line": 661,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "45b1a8fb594df4ff7be184f4eca9f686c45f810c8dfb9670150ba7c0a5cd0772"
+          "bodyHash": "17ede36b03bcc8274263610564831f062a7ce84002e78c065201d18a525a79f5"
         },
         {
-          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::read a database that main alone saves and every other ref restores, at the directory both steps name",
-          "line": 616,
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::read a database that main alone saves and every other ref restores, at the directory every Trivy step names",
+          "line": 680,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "25122b58fd6ea030fc84bdc79fe6da2962ff7fcbb8ebbc41dbb1e61d0f64ac76"
+          "bodyHash": "891ba300c68e114875473fceff1c6e9209ddb6e4dcddae775ddef0dad42aed03"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::read the database's directory from the job's environment, which no step's condition can leave empty",
-          "line": 636,
+          "line": 700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5c9f151798b942aa7d2d8057bdc497abb30f9a6839901e972313085f20fe1a76"
+          "bodyHash": "e124fbd2f66ee65899c78d4450eced16ec473e39efadc30b5268c5c4ff0b24fa"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::keep the database's directory out of the context the scan job builds its images from",
-          "line": 650,
+          "line": 714,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca11de46a8c44fc8c20ead241afb07a5be2f2b07b4b60350033b13c01203a599"
         },
         {
-          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::restore the database before either Trivy step runs",
-          "line": 671,
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::restore the database before any Trivy step runs",
+          "line": 735,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aa48f8128e2c1a9399ae835203fe68fc60af2dd93af6cd6a1bb884961cffc4a2"
+          "bodyHash": "4a38647aefa62058684f76fc513c9fecf4b808538ebc5650be0ab265fdd8b9f5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::run in order the gate, the log and the SARIF, one step each",
+          "line": 751,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ec3be6a95d31a610e9f262435883319e3b7454c37e715ffd1c7efd423ce90d92"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::run one action pin over the image the build loaded",
+          "line": 755,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9f4a2ef25c4dbb0669588a7a70bd7a8054142f617db57219c3818feb255da8d9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::the gate fails the job on a CRITICAL or HIGH finding, unconditioned, and takes no other input",
+          "line": 772,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6731a816a18138288b390c2fa9699d67628d9f8d490a07b138efc647e146781f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::the log step prints every finding .trivyignore does not suppress, of every severity and fixed or not, whenever the SARIF step runs, and cannot fail the job",
+          "line": 788,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2cdd190851e1497e8563e1d0b3eea827caddda425bdfe3c95da753bd3e5d9aba"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::the SARIF step leaves out the findings with no published fix and keeps every severity",
+          "line": 806,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1177ecda3987e1143bb369999ff4784e8223195ad3cb242eb998366f6f7d8904"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::hands the SARIF over in a step that never gates and runs whenever the SARIF step runs",
-          "line": 687,
+          "line": 816,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72f1e347f292844002ec9add03abcab0b16a5a740fa0add5148fbdbbb9137494"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::downloads the report under the name the scan hands it over with and uploads it under the category of the scan job's analysis",
-          "line": 696,
+          "line": 825,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb1773cd4fe444088a5f7c375c228dcf46651d29d3d1692487306d6b1245dde9"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::runs in a job no ruleset requires, after the scan and whatever its verdict, while the scan keeps its required contexts",
-          "line": 711,
+          "line": 840,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20b79bd9198a3fa16363b7daabd362226282c5be9743513ee6461b9669b205d5"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::runs over the same services as the scan job's matrix",
-          "line": 724,
+          "line": 853,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "704541a4a28a2a5595dc8e3dc5e018ba4f5fce597442f1fee696500834f9d4a5"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::holds security-events: write and nothing else, a permission the scan job does not hold",
-          "line": 731,
+          "line": 860,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "790b49178689b7798fffe28b005d78027d9ce32fcad2b30004c948e298347dde"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::pulls the images Compose names for Postgres and Redis with the routine, before the start",
-          "line": 743,
+          "line": 872,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d35831ff306453c2fcf9a515387c8eddb8d0f991ef3e6e2ed2ed01d6aaef86f1"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::runs the routine with a mirror that cannot answer and requires Docker Hub, then with no source that can answer and requires the exit that names the image",
-          "line": 769,
+          "line": 898,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f4386b4de2c04d2d1457bba2c709c8341bbd40c0a3586e5ba2873348e5ac7b36"
         },
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::each start with set -euo pipefail",
-          "line": 792,
+          "line": 921,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "808ecb452e886335a371ffea07b35d797b7b2bcce64a5edfcd6558dab700a4e1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::runs the action at a full commit, fails the step on a WARN or a FAIL, opens no issue, reads the rules file and names the API's host",
+          "line": 936,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "32cf40162a50c63a9183af6f5f120855dd79c7a4732d9a2caf0816e9db6b9d08"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file a step of the job copies into the workspace",
+          "line": 953,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4cb10df07f18d972744c027a52dcc59538b49f9e439c17321835299e8820fe7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file",
+          "line": 966,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bb460238bb416f1158bd3db66b1bcac348ba780b8deeeb2f8ce2f01b4383c8cf"
         }
       ],
       "verdict": "KEEP",

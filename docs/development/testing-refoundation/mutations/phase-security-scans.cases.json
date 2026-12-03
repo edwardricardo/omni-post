@@ -1,0 +1,39 @@
+[
+  {
+    "id": "image-scan-runs-three-trivy-steps",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/scripts/imageSupply.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/imageSupply.test.ts::run the action at a full commit, name one Trivy version and turn the action's cache off",
+      "apps/api/tests/unit/scripts/imageSupply.test.ts::read the database's directory from the job's environment, which no step's condition can leave empty"
+    ],
+    "subject": ".github/workflows/production-ci.yml",
+    "search": "ignore-unfixed: \"true\"",
+    "replace": "ignore-unfixed: \"false\"",
+    "note": "The image scan of `production-ci.yml` runs Trivy three times: the gate, a step that prints into the log every finding `.trivyignore` does not suppress and cannot fail the job, and the SARIF, which now leaves out the findings with no published fix. Both blocks keep their titles and hold the same claim over three steps where their base bodies counted two: the base body of the first expects two pins and two `[version, \"false\"]` pairs, the base body of the second two `cache-dir` values read from the job's environment, so both fail on the three-step workflow. The suite reads the workflow with `readFileSync`, which this tool's in-memory mutation does not reach, so the search and replace of this case (the upload losing its filter, which the new block `the SARIF step leaves out the findings with no published fix and keeps every severity` fails on) are never applied: the verdict comes from the clean runs alone, the base clean run red on listed blocks only and the head clean run green. The filter's red was measured apart, by running the head suite over the workflow of the base commit: the four rewritten blocks and four of the five new ones fail there, and the gate's block passes, as the unchanged gate must."
+  },
+  {
+    "id": "image-scan-database-directory-named-by-every-step",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/imageSupply.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/imageSupply.test.ts::read a database that main alone saves and every other ref restores, at the directory both steps name"
+    ],
+    "subject": ".github/workflows/production-ci.yml",
+    "search": "ignore-unfixed: \"true\"",
+    "replace": "ignore-unfixed: \"false\"",
+    "note": "The block's title said `both steps`; the head holds the same claim under the title `read a database that main alone saves and every other ref restores, at the directory every Trivy step names`, whose body expects three `cache-dir` values where the base body expected two, so the base block fails on the three-step workflow. The gate reads the renamed title as an addition. The verdict comes from the clean runs alone, as the rewrite case of this file over the same test says: the base clean run is red on listed blocks only and the head clean run is green; the mutation is never applied, because the suite reads the workflow with `readFileSync`."
+  },
+  {
+    "id": "image-scan-database-restored-before-any-step",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/imageSupply.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/imageSupply.test.ts::restore the database before either Trivy step runs"
+    ],
+    "subject": ".github/workflows/production-ci.yml",
+    "search": "ignore-unfixed: \"true\"",
+    "replace": "ignore-unfixed: \"false\"",
+    "note": "The block's title said `either Trivy step`; the head holds the same claim under the title `restore the database before any Trivy step runs`, whose body expects three scanning steps where the base body expected two, so the base block fails on the three-step workflow. The gate reads the renamed title as an addition. The verdict comes from the clean runs alone, as the rewrite case of this file over the same test says: the base clean run is red on listed blocks only and the head clean run is green; the mutation is never applied, because the suite reads the workflow with `readFileSync`."
+  }
+]

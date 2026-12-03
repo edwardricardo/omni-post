@@ -4,7 +4,7 @@
  *   repository's files state it: the Dockerfile frontend each image's line 1 names, how the jobs
  *   start their Postgres and Redis and show their logs, how the image scan runs Trivy and caches
  *   its database, where its report reaches code scanning, and the run that shows the pull's
- *   fallback.
+ *   fallback; and how the scheduled ZAP API scan, which reads no image, is judged.
  *
  *   - Line 1 of every image's Dockerfile names the frontend by an exact version and its digest,
  *     the same in all four, so the digest decides which bytes build an image.
@@ -17,11 +17,14 @@
  *     under the shell GitHub gives a `bash` step and against a stand-in for `docker`, with a bound
  *     and a pause small enough that no case waits; another case reads the defaults, 120 s and
  *     2 s, which no workflow overrides.
- *   - Both Trivy steps run the action at a full commit with its version in a trailing comment,
- *     name the Trivy version and turn the action's own cache off. They read the scanner's database
- *     from a directory the job's environment names, which `.dockerignore` keeps out of the build
- *     context, restored before either step runs, saved by `main` alone and restored read-only on
- *     every other ref.
+ *   - The three Trivy steps run the action at one full commit with its version in a trailing
+ *     comment, over the image the build loaded, name one Trivy version and turn the action's own
+ *     cache off. The gate fails the job on a CRITICAL or HIGH finding and takes no other input; the
+ *     step after it prints every finding `.trivyignore` does not suppress, of every severity and
+ *     fixed or not, into the log and cannot fail the job; the SARIF leaves out the findings with
+ *     no published fix. They read the scanner's database from a directory the job's environment
+ *     names, which `.dockerignore` keeps out of the build context, restored before any of them
+ *     runs, saved by `main` alone and restored read-only on every other ref.
  *   - The SARIF is handed over by a step that never gates, downloaded under the name it was
  *     handed over with and uploaded under the category of the scan job's analysis, by a job no
  *     ruleset requires that runs over the scan's services whatever its verdict was. That job holds
@@ -31,6 +34,10 @@
  *   - The fallback job runs the routine with a mirror that cannot answer, then with no source
  *     that can.
  *   - Every script these files add starts with `set -euo pipefail`.
+ *   - The ZAP API scan of the security workflow runs its action at a full commit, fails the step
+ *     on a WARN or a FAIL, opens no issue, reads `.zap/rules.tsv` and sends its requests to the
+ *     API the job starts. Each rule line of that file names one exact id, a level and a reason, and
+ *     the file holds at least one IGNORE line: the action hands ZAP the file only then.
  *
  *   The files are read when the suite runs, by the reader of `workflowYaml.test-helpers.ts`; the
  *   required contexts come from `.github/rulesets/main.json`.
@@ -97,6 +104,38 @@ const SCANNER_DB_DIR_VALUE = "${{ github.workspace }}/.cache/trivy";
 const PINNED_FRONTEND = /^# syntax=docker\/dockerfile:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}$/;
 /** The Trivy action at a full commit, with the release it is in as the trailing comment. */
 const PINNED_TRIVY_ACTION = /^aquasecurity\/trivy-action@[0-9a-f]{40} # v\d+\.\d+\.\d+$/;
+/** What the `uses` of every Trivy step starts with. */
+const TRIVY_ACTION = "aquasecurity/trivy-action@";
+/** A Trivy release, as the `version` input names it. */
+const TRIVY_VERSION = /^v\d+\.\d+\.\d+$/;
+/** The `id` of the step that gates the image, by which later steps read its outcome. */
+const GATE_ID = "gate";
+/** The image every Trivy step reads: the tag the build loads for its service. */
+const SCANNED_IMAGE = "local/${{ matrix.service }}:scan";
+/** Every severity Trivy reports, as its `--severity` flag lists them. */
+const EVERY_SEVERITY = "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL";
+/** The ignore file every Trivy step hands the action. */
+const TRIVY_IGNORE_FILE = ".trivyignore";
+/** What each Trivy step of the scan job is for, in the order the job runs them. */
+const TRIVY_ROLES = ["gate", "log", "sarif"];
+
+/** The job of the security workflow that runs the ZAP API scan. */
+const DAST_JOB = "dast-owasp-zap";
+/** What the `uses` of every ZAP action starts with, the baseline scan's included. */
+const ZAP_ACTIONS = "zaproxy/";
+/** The ZAP API scan action at a full commit, with its release as the trailing comment. */
+const PINNED_ZAP_ACTION = /^zaproxy\/action-api-scan@[0-9a-f]{40} # v\d+\.\d+\.\d+$/;
+/** The rules file the scan is judged by. */
+const ZAP_RULES = ".zap/rules.tsv";
+/** The levels a rule line may hold; OUTOFSCOPE, which drops alerts by a URL pattern, is not one. */
+const ZAP_LEVELS = ["IGNORE", "INFO", "WARN", "FAIL"];
+/**
+ * The scan options that would soften the verdict: -I keeps a WARN from failing, -i lowers every
+ * rule the file does not name to INFO, and -S skips the active scan.
+ */
+const SOFTENING_OPTIONS = ["-I", "-i", "-S"];
+/** The host the scan sends its requests to: the API the job starts. */
+const API_HOST = "http://localhost:3000";
 
 /** What one job hands the shared action: the images and the Postgres credentials. */
 interface ServiceInputs {
@@ -309,6 +348,29 @@ function sarifSteps(): { sarif: Mapping; handOver: Mapping } {
   expect(sarif).toHaveLength(1);
   expect(handOver).toHaveLength(1);
   return { sarif: sarif[0] ?? new Map(), handOver: handOver[0] ?? new Map() };
+}
+
+/** The scan job's Trivy steps, in the order the job runs them. */
+const trivySteps = (): Mapping[] => stepsUsing(stepsOf(PRODUCTION_CI, SCAN_JOB), TRIVY_ACTION);
+
+/**
+ * @description What a Trivy step of the scan job is for, read from its id and its inputs: the
+ *   gate by its id, the SARIF by its format, and the log by the file it does not write.
+ * @param step - A Trivy step of the scan job.
+ * @returns `gate`, `sarif` or `log`, and `other` for a step that is none of them.
+ */
+function roleOf(step: Mapping): string {
+  const inputs = scalarsOf(step, "with");
+  if (scalarOf(step, "id") === GATE_ID) return "gate";
+  if (inputs.format === "sarif") return "sarif";
+  return inputs.output === undefined ? "log" : "other";
+}
+
+/** The one Trivy step of the scan job that plays `role`. */
+function trivyStepFor(role: string): Mapping {
+  const playing = trivySteps().filter((step) => roleOf(step) === role);
+  expect(playing).toHaveLength(1);
+  return playing[0] ?? new Map();
 }
 
 /** A one-key matrix's key and values, as its flow sequence lists them. */
@@ -601,8 +663,9 @@ describe("the Trivy steps of the image scan", () => {
     const inputs = trivy.map((step) => scalarsOf(step, "with"));
     const version = inputs[0]?.version;
 
-    expect(trivy).toHaveLength(2);
+    expect(trivy).toHaveLength(3);
     expect(trivy.map((step) => step.get("uses")?.inline)).toEqual([
+      expect.stringMatching(PINNED_TRIVY_ACTION),
       expect.stringMatching(PINNED_TRIVY_ACTION),
       expect.stringMatching(PINNED_TRIVY_ACTION),
     ]);
@@ -610,10 +673,11 @@ describe("the Trivy steps of the image scan", () => {
     expect(inputs.map((input) => [input.version, input.cache])).toEqual([
       [version, "false"],
       [version, "false"],
+      [version, "false"],
     ]);
   });
 
-  it("read a database that main alone saves and every other ref restores, at the directory both steps name", () => {
+  it("read a database that main alone saves and every other ref restores, at the directory every Trivy step names", () => {
     const steps = stepsOf(PRODUCTION_CI, SCAN_JOB);
     const directories = stepsUsing(steps, "aquasecurity/trivy-action@").map(
       (step) => scalarsOf(step, "with")["cache-dir"]
@@ -625,7 +689,7 @@ describe("the Trivy steps of the image scan", () => {
     const restoring = atDirectory("actions/cache/restore@");
 
     expect(directory).not.toBe("");
-    expect(directories).toEqual([directory, directory]);
+    expect(directories).toEqual([directory, directory, directory]);
     expect(saving.map((step) => scalarOf(step, "if"))).toEqual([MAIN_ONLY]);
     expect(restoring.map((step) => scalarOf(step, "if"))).toEqual([NOT_MAIN]);
     expect(scalarsOf(restoring[0] ?? new Map(), "with")).toEqual(
@@ -644,7 +708,7 @@ describe("the Trivy steps of the image scan", () => {
       stepsUsing(steps, "aquasecurity/trivy-action@").map(
         (step) => scalarsOf(step, "with")["cache-dir"]
       )
-    ).toEqual([fromEnvironment, fromEnvironment]);
+    ).toEqual([fromEnvironment, fromEnvironment, fromEnvironment]);
   });
 
   it("keep the database's directory out of the context the scan job builds its images from", () => {
@@ -668,7 +732,7 @@ describe("the Trivy steps of the image scan", () => {
     expect(patterns.filter((pattern) => pattern.startsWith("!") && covers(pattern))).toEqual([]);
   });
 
-  it("restore the database before either Trivy step runs", () => {
+  it("restore the database before any Trivy step runs", () => {
     const steps = stepsOf(PRODUCTION_CI, SCAN_JOB);
     const indexOf = (prefix: string): number[] =>
       steps.flatMap((step, index) =>
@@ -678,8 +742,73 @@ describe("the Trivy steps of the image scan", () => {
     const scanning = indexOf("aquasecurity/trivy-action@");
 
     expect(caching).toHaveLength(2);
-    expect(scanning).toHaveLength(2);
+    expect(scanning).toHaveLength(3);
     expect(Math.max(...caching)).toBeLessThan(Math.min(...scanning));
+  });
+});
+
+describe("what each Trivy step of the image scan is for", () => {
+  it("run in order the gate, the log and the SARIF, one step each", () => {
+    expect(trivySteps().map(roleOf)).toEqual(TRIVY_ROLES);
+  });
+
+  it("run one action pin over the image the build loaded", () => {
+    const steps = trivySteps();
+    const pins = steps.map((step) => step.get("uses")?.inline);
+    const build = stepsOf(PRODUCTION_CI, SCAN_JOB).filter(
+      (step) => scalarOf(step, "id") === "build"
+    );
+    const built = scalarsOf(build[0] ?? new Map(), "with");
+
+    expect(pins).toEqual(TRIVY_ROLES.map(() => pins[0]));
+    expect(pins[0]).toMatch(PINNED_TRIVY_ACTION);
+    expect(steps.map((step) => scalarsOf(step, "with")["image-ref"])).toEqual(
+      TRIVY_ROLES.map(() => SCANNED_IMAGE)
+    );
+    expect(built.load).toBe("true");
+    expect(built.tags?.split("\n")).toContain(SCANNED_IMAGE);
+  });
+
+  it("the gate fails the job on a CRITICAL or HIGH finding, unconditioned, and takes no other input", () => {
+    const gate = trivyStepFor("gate");
+
+    expect([...gate.keys()]).toEqual(["name", "id", "uses", "with"]);
+    expect(scalarsOf(gate, "with")).toEqual({
+      "image-ref": SCANNED_IMAGE,
+      format: "table",
+      severity: "CRITICAL,HIGH",
+      "exit-code": "1",
+      trivyignores: TRIVY_IGNORE_FILE,
+      version: expect.stringMatching(TRIVY_VERSION),
+      cache: "false",
+      "cache-dir": `\${{ env.${SCANNER_DB_DIR} }}`,
+    });
+  });
+
+  it("the log step prints every finding .trivyignore does not suppress, of every severity and fixed or not, whenever the SARIF step runs, and cannot fail the job", () => {
+    const log = trivyStepFor("log");
+
+    expect(scalarOf(log, "if")).toBe(AFTER_THE_BUILD);
+    expect(scalarOf(log, "continue-on-error")).toBe("true");
+    expect(scalarsOf(log, "with")).toEqual({
+      "image-ref": SCANNED_IMAGE,
+      format: "table",
+      severity: EVERY_SEVERITY,
+      "ignore-unfixed": "false",
+      "exit-code": "0",
+      trivyignores: TRIVY_IGNORE_FILE,
+      version: expect.stringMatching(TRIVY_VERSION),
+      cache: "false",
+      "cache-dir": `\${{ env.${SCANNER_DB_DIR} }}`,
+    });
+  });
+
+  it("the SARIF step leaves out the findings with no published fix and keeps every severity", () => {
+    const inputs = scalarsOf(trivyStepFor("sarif"), "with");
+
+    expect(inputs["ignore-unfixed"]).toBe("true");
+    expect(inputs["exit-code"]).toBe("0");
+    expect([inputs.severity, inputs["limit-severities-for-sarif"]]).toEqual([undefined, undefined]);
   });
 });
 
@@ -800,5 +929,54 @@ describe("the scripts of the image supply", () => {
 
     expect(scripts).toHaveLength(7);
     expect(scripts.map((step) => commandsOf(step)[0])).toEqual(scripts.map(() => STRICT_SHELL));
+  });
+});
+
+describe("the ZAP API scan of the security workflow", () => {
+  it("runs the action at a full commit, fails the step on a WARN or a FAIL, opens no issue, reads the rules file and names the API's host", () => {
+    const scans = stepsUsing(stepsOf(SECURITY_TESTING, DAST_JOB), ZAP_ACTIONS);
+    const inputs = scalarsOf(scans[0] ?? new Map(), "with");
+    const options = (inputs.cmd_options ?? "").split(/\s+/);
+    const host = options.indexOf("-O");
+
+    expect(scans).toHaveLength(1);
+    expect(scans[0]?.get("uses")?.inline).toMatch(PINNED_ZAP_ACTION);
+    expect([inputs.fail_action, inputs.allow_issue_writing, inputs.rules_file_name]).toEqual([
+      "true",
+      "false",
+      ZAP_RULES,
+    ]);
+    expect(options.filter((option) => SOFTENING_OPTIONS.includes(option))).toEqual([]);
+    expect(options.slice(host, host + 2)).toEqual(["-O", API_HOST]);
+  });
+
+  it("scans, as an OpenAPI document, the one file a step of the job copies into the workspace", () => {
+    const steps = stepsOf(SECURITY_TESTING, DAST_JOB);
+    const inputs = scalarsOf(stepsUsing(steps, ZAP_ACTIONS)[0] ?? new Map(), "with");
+    const copied = steps
+      .flatMap((step) => commandsOf(step))
+      .filter((command) => command.startsWith("cp "))
+      .map((command) => command.split(/\s+/).at(-1));
+
+    expect(inputs.format).toBe("openapi");
+    expect(copied).toEqual([inputs.target]);
+    expect(inputs.target).toMatch(/^[\w.-]+\.json$/);
+  });
+
+  it("lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file", () => {
+    const rules = textOf(ZAP_RULES)
+      .split("\n")
+      .filter((line) => line.trim() !== "" && !line.startsWith("#"))
+      .map((line) => line.split("\t"));
+    const malformed = rules.filter(
+      ([id, level, name, reason]) =>
+        !/^\d+$/.test(id ?? "") ||
+        !ZAP_LEVELS.includes(level ?? "") ||
+        !(name ?? "").startsWith("(") ||
+        (reason ?? "").trim() === ""
+    );
+
+    expect(malformed).toEqual([]);
+    expect(rules.filter(([, level]) => level === "IGNORE").length).toBeGreaterThan(0);
   });
 });

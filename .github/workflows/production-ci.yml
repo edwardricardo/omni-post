@@ -542,10 +542,41 @@ jobs:
           cache: "false"
           cache-dir: ${{ env.SCANNER_DB_DIR }}
 
-      # The SARIF is for the Security tab, NOT for gating, so it keeps the
-      # action's default breadth on purpose: every severity, so MEDIUM and LOW
-      # stay visible there. `exit-code: 0` because the gate above already
-      # decided.
+      # Every finding of the image, of every severity, with or without a published fix, printed
+      # into this log: the SARIF below leaves out what has no fix, and this step is where a reader
+      # finds those. It never decides the job: `exit-code: 0`, and the gate above already did.
+      # `continue-on-error`, because the action can fail for reasons that are no finding (it
+      # downloads the Trivy binary from Trivy's release and may update the database), and a
+      # required check must not turn red because a print could not run. Same condition as the
+      # SARIF step below, for the reasons given there. Trivy reads `.trivyignore` from the working
+      # directory unless told otherwise (`--ignorefile`, default ".trivyignore", in Trivy v0.76.2's
+      # `trivy image` reference), so the input names it as the other two steps do; the log says
+      # when a finding was suppressed, and the audit record holds each such decision.
+      - name: Trivy findings of every severity, fixed or not (log only, never gates)
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        continue-on-error: true
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: local/${{ matrix.service }}:scan
+          format: "table"
+          # Every severity Trivy reports (`--severity`, Trivy v0.76.2's `trivy image` reference).
+          severity: "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
+          ignore-unfixed: "false"
+          exit-code: "0"
+          trivyignores: .trivyignore
+          version: v0.76.2
+          cache: "false"
+          cache-dir: ${{ env.SCANNER_DB_DIR }}
+
+      # The SARIF is for the Security tab, NOT for gating. It keeps every severity
+      # but only the findings with a published fix, because an alert nobody can
+      # fix is work for no one: `ignore-unfixed` ("Ignore unpatched/unfixed
+      # vulnerabilities", the action's README at this commit) sets Trivy's
+      # `--ignore-unfixed`, which "displays 'fixed' vulnerabilities only"
+      # (https://trivy.dev/docs/v0.76/guide/configuration/filtering/). The action's
+      # SARIF branch drops only the severity filter, so this one still applies.
+      # The findings it leaves out are printed by the step above. `exit-code: 0`
+      # because the gate above already decided.
       #
       # Conditioned on the BUILD, not on `always()`: a build failure leaves no
       # image, so `always()` would run this against a tag that does not exist,
@@ -568,6 +599,7 @@ jobs:
           image-ref: local/${{ matrix.service }}:scan
           format: "sarif"
           output: "trivy-results-${{ matrix.service }}.sarif"
+          ignore-unfixed: "true"
           exit-code: "0"
           trivyignores: .trivyignore
           version: v0.76.2
