@@ -121,7 +121,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/cache-redis`               | 19           | 19   |
 | `adapters/crm-hubspot`               | 4            | 0    |
 | `adapters/crm-salesforce`            | 4            | 0    |
-| `adapters/db-prisma`                 | 68           | 64   |
+| `adapters/db-prisma`                 | 68           | 63   |
 | `adapters/dead-letter-queue`         | 3            | 3    |
 | `adapters/external-apis`             | 1            | 1    |
 | `adapters/fallback-strategies`       | 10           | 10   |
@@ -259,8 +259,8 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/tiktok`                   | 52           | 52   |
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 78   |
-| `workers`                            | 18           | 15   |
-| **Total**                            | 4025         | 3973 |
+| `workers`                            | 18           | 14   |
+| **Total**                            | 4025         | 3971 |
 
 ### Rows
 
@@ -271,6 +271,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-01-sweep-end-machinery-isolated.json`       | none                                                                                                                                                        | 8 from `apps/api/src/lib/errors/errorHandler.ts` to `apps/api/src/lib/errors/appErrorConverters.ts`, 3 from `apps/api/src/lib/route-handler/BaseRouteHandler.ts` to `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts` |
 | `2026-12-02-handle-result-leaves.json`               | 1 in `api/lib`                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-02-no-runtime-error-born.json`              | birth of `errors/no-runtime-error`: 533 sites                                                                                                               | none                                                                                                                                                                                                                       |
+| `2026-12-03-publish-tenant-required.json`            | 1 in `adapters/db-prisma`, 1 in `workers`                                                                                                                   | none                                                                                                                                                                                                                       |
 | `2026-12-03-unmounted-monitoring-modules-leave.json` | 2 in `api/monitoring`                                                                                                                                       | none                                                                                                                                                                                                                       |
 | `2026-12-03-unused-adapter-packages-leave.json`      | 4 in `adapters/crm-hubspot`, 4 in `adapters/crm-salesforce`, 4 in `adapters/storage-azure`, 7 in `adapters/storage-cloudinary`, 6 in `adapters/storage-gcs` | none                                                                                                                                                                                                                       |
 | `2026-12-03-unused-error-kernel-leaves.json`         | 8 in `api/lib`, 2 in `packages/shared`, 2 in `providers/shared`                                                                                             | none                                                                                                                                                                                                                       |
