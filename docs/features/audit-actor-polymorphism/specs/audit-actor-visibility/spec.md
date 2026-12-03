@@ -1,5 +1,7 @@
 # Audit Actor Visibility — Delta Spec (audit-actor-polymorphism / A2)
 
+**Amended**: 2026-12-03 — `apps/api/src/security/auditLogger.ts` left the tree with #1059 because no production file imported it; of the readers this spec names, the statistics of `AuditService` remain, and a requirement that names `AuditLogger.getStatistics` has no subject. What still applies of the tasks that named the removed file, task 8.3 and the part of task 8.1 that names its suite, is for the Maintainer to rule.
+
 > New capability for change `audit-actor-polymorphism`. Capability: **customer
 > actors are surfaced everywhere admin actors are read today — logs, stats /
 > top-actors, the CSV export, the API response shape, and the `apps/admin`

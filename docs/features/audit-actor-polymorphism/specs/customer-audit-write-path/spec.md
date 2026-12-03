@@ -1,5 +1,7 @@
 # Customer Audit Write Path — Delta Spec (audit-actor-polymorphism / A1)
 
+**Amended**: 2026-12-03 — `apps/api/src/security/auditLogger.ts` left the tree with #1059 because no production file imported it; of the two direct writers this spec names, `AuditService.log` remains, and a requirement that names `AuditLogger.log` has no subject. What still applies of the tasks that named the removed file, task 8.3 and the part of task 8.1 that names its suite, is for the Maintainer to rule.
+
 > New capability for change `audit-actor-polymorphism`. Capability: **a customer
 > actor can be written to `AuditLog` end-to-end — through the port input/DTO, both
 > repository adapters, and `AuditableService` — and a customer-actor row can be

@@ -5,6 +5,10 @@
 - **Decision-makers**: Maintainer
 - **Consulted**: —
 - **Informed**: —
+- **Amended**: 2026-12-03 — `apps/api/src/security/auditLogger.ts`, whose `AuditLogger.log`
+  §Decision and §Risks and Mitigations name among the create paths outside the port, left the
+  tree with #1059: no production file imported it. Of the two direct writers §Decision names,
+  `AuditService.log` remains; the other create paths §Risks and Mitigations names remain too.
 
 ## Context
 

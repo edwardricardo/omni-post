@@ -1,5 +1,7 @@
 # Proposal: Audit Actor Polymorphism
 
+**Amended**: 2026-12-03 — `apps/api/src/security/auditLogger.ts`, the second direct writer this change edited (`AuditLogger.log`), left the tree with #1059 because no production file imported it; of the two direct writers this proposal names, `AuditService.log` remains. What still applies of the tasks that named the removed file, task 8.3 and the part of task 8.1 that names its suite, is for the Maintainer to rule.
+
 ## Intent
 
 Customer-actor audit rows are silently dropped. `AuditLog.userId` carries an FK to `AdminUser` only (`infra/prisma/schema.prisma:251`), so when `MfaService.audit()` (`apps/api/src/admin/auth/MfaService.ts:387-398`) writes a customer subject id as `userId`, the insert violates the FK and `AuditableService.writeAuditLog`'s catch (`apps/api/src/services/AuditableService.ts:297-306`) logs the error and drops the row — the security evidence is lost. An audit record that cannot attribute the action to its actor violates OWASP Logging Cheat Sheet / NIST SP 800-92 attribution guidance. The gap becomes production-visible the moment `mfa-consolidation` PR2 routes customer MFA subjects into audit writes; today readers also infer "system action" from `userId == null`, which a second actor FK would make ambiguous without an explicit discriminator.

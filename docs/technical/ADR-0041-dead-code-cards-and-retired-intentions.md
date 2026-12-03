@@ -319,7 +319,14 @@
    in the row N-SEC-6, which the customer password policy starts from.
 4. **The other kept items.** They leave in their own pull requests. Of card C11, the engagement
    predictor (`analytics/engagementPredictor*.ts` and the types module only they imported),
-   `providerConstraintValidator.ts` and `providerCapabilityManager.ts` left with #1057.
+   `providerConstraintValidator.ts` and `providerCapabilityManager.ts` left with #1057. Of card
+   C4, `security/auditLogger.ts` left with #1059, its intentions in DEF-30, AUTH-OBS-1 and GDPR-3,
+   and so did `security/fileUploadValidator.ts`, which this record kept for STOR-9: its intention
+   is in STOR-9 and its dimension cap in STOR-8. Of card C3, `validation/secureSchemas.ts` left
+   whole with #1059, `SecurityValidatedSchemas.password` included, and with it the dependency
+   `validator`: its password policy is in the row N-SEC-6 and its restricted URLs in SEC-SSRF-1.
+   `auth/oauth/OAuthTokenRefresher.ts`, on no card, left with #1059 too, its intention in
+   OAUTH-REFRESH-UNWIRED.
 
 ## Legal impact
 
