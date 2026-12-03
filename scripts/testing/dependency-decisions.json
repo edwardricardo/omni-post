@@ -282,7 +282,7 @@
     "@fastify/swagger": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "Dynamic import registered in every boot (index.ts:275): builds the OpenAPI document that registerApiReference serves, that pnpm --filter @apps/api dump:openapi writes for the ZAP job, and whose paths pnpm generate:route-table writes to apps/api/route-table.json.",
+      "utility": "Dynamic import registered in every boot (createApp of apps/api/src/index.ts): builds the OpenAPI document that registerApiReference serves, that pnpm --filter @apps/api dump:openapi writes for the ZAP job, and whose paths pnpm generate:route-table writes to apps/api/route-table.json.",
       "replacement": "None: the ZAP job scans this document and the CI route-table drift gate reads its paths.",
       "decidedOn": "2026-10-26",
       "note": "Declared in apps/api (dependencies). The document is built in every deployment and served only when API_DOCS_ENABLED is set (lib/apiReference.ts, default false), at /docs/json and /docs/openapi.yaml by two routes hidden from it; @scalar/fastify-api-reference, which served it until 2026-10-27, left (DEF-144)."
