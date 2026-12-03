@@ -120,7 +120,7 @@ export function createPostRepository(
         // this post already names is still live. The projection is two boolean-shaped columns
         // and nothing else — no tenant data crosses — and the caller has already authorized
         // the job by post id. A tenant scope is not available here to narrow it further: the
-        // publish handler resolves the job's account only after this read.
+        // publish handler takes the job's tenant from its payload only after this read returns.
         //
         // DELIBERATE soft-delete-sweep exception: this read is a two-column projection whose
         // ONLY consumer is the liveness classification below, so the `deletedAt` values are the

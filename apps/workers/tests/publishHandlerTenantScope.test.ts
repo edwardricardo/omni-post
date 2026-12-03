@@ -4,7 +4,7 @@
  *   `accountId` is the job's one source of a tenant: the credential lookup is confined to it, and
  *   a payload that names none, which only a malformed job holds since a queue's data is not typed
  *   at run time, is refused with `CREDENTIALS_LOOKUP_SCOPE_MISSING` before its RUNNING row, with
- *   no channel read and no provider called.
+ *   no channel read and no provider called, and the saga a refused job names hears of the failure.
  *   And, once the scope is known, what a job does when its credential lookup
  *   fails, on the single-post path and on the thread path alike: an unreadable
  *   envelope and a failed lookup reject with the registered error after a row
@@ -23,7 +23,12 @@ import {
   type RenderedContent,
 } from "@shared/types";
 import { PublishHandler } from "../src/publishHandler.js";
-import type { PublishJobInput, PublishProvider, PublishRepo } from "../src/publishHandlerTypes.js";
+import type {
+  PublishJobInput,
+  PublishProvider,
+  PublishRepo,
+  SagaNotifier,
+} from "../src/publishHandlerTypes.js";
 import type { WorkerMetrics } from "../src/metrics/workerMetrics.js";
 import {
   createMockProvider,
@@ -39,6 +44,7 @@ import {
 const CHANNEL_ID = "ch-1";
 const POST_ID = "post-001";
 const PAYLOAD_ACCOUNT_ID = "acct-payload";
+const SAGA_ID = "saga-001";
 
 interface LoggedCall {
   context: Record<string, unknown>;
@@ -60,6 +66,27 @@ function createRecordingLogger(): {
     }),
   } as unknown as pino.Logger;
   return { logger, warns };
+}
+
+/** A message the handler published to the saga orchestrator, its body parsed as the saga reads it. */
+interface SagaNotification {
+  channel: string;
+  event: unknown;
+}
+
+/** Saga notifier double that records every message, in order, on the channel it was sent to. */
+function createRecordingSagaNotifier(): {
+  notifier: SagaNotifier;
+  notifications: SagaNotification[];
+} {
+  const notifications: SagaNotification[] = [];
+  const notifier: SagaNotifier = {
+    publish: async (channel, message) => {
+      notifications.push({ channel, event: JSON.parse(message) as unknown });
+      return 1;
+    },
+  };
+  return { notifier, notifications };
 }
 
 /** Publish-log rows the handler wrote, in order. */
@@ -367,16 +394,17 @@ function arrangeFailedLookup(
  * A handler, built from the suites' `createTestDeps`, whose credential lookup succeeds for a post
  * the provider renders as a single post, or as `rendered` when it is given, with every repository
  * member the handler reads, every publish-log row it writes, every thread it creates, every
- * credential lookup and every provider call recorded. The repository is read through a proxy, so a
- * lookup of any member, one this suite never names included, lands in `repoReads`. When
- * `failureRowWrite` is given, the write of the ERR row raises it, as the database does when it is
- * down.
+ * credential lookup, every provider call and every saga notification recorded. The repository is
+ * read through a proxy, so a lookup of any member, one this suite never names included, lands in
+ * `repoReads`. When `failureRowWrite` is given, the write of the ERR row raises it, as the database
+ * does when it is down.
  */
 function arrangePublishJob(
   options: { readonly rendered?: RenderedContent; readonly failureRowWrite?: Error } = {}
 ) {
   const { rendered, failureRowWrite } = options;
   const { logger, warns } = createRecordingLogger();
+  const saga = createRecordingSagaNotifier();
   const recording = createRecordingRepo();
   const repoReads: string[] = [];
   const createThread = vi.fn(recording.repo.createThread);
@@ -425,12 +453,14 @@ function arrangePublishJob(
       },
       workerMetrics,
       logger,
+      notifyRedis: saga.notifier,
     })
   );
   return {
     handler,
     logger,
     warns,
+    sagaNotifications: saga.notifications,
     logs: recording.logs,
     repoReads,
     createThread,
@@ -464,6 +494,14 @@ const UNSCOPED_PAYLOADS: ReadonlyArray<{ shape: string; payload: PublishJobInput
       postId: POST_ID,
       channelId: CHANNEL_ID,
       accountId: 42,
+    } as unknown as PublishJobInput["payload"],
+  },
+  {
+    shape: "holds a null accountId",
+    payload: {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      accountId: null,
     } as unknown as PublishJobInput["payload"],
   },
 ];
@@ -586,6 +624,43 @@ describe("PublishHandler — publish job tenant scope", () => {
     expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
       failureCountersAfterFailedLookup("thread", SCOPE_MISSING_TRAIL)
     );
+  });
+
+  it("notifies the saga of publish.job.failed carrying the sentence the registry holds for CREDENTIALS_LOOKUP_SCOPE_MISSING, after the row with that code, when a job that carries a sagaId names no tenant", async () => {
+    const arranged = arrangePublishJob();
+    const payload = {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      sagaId: SAGA_ID,
+    } as unknown as PublishJobInput["payload"];
+
+    await expect(
+      arranged.handler.handleJob({ payload, dedupeKey: "dk-unscoped-saga" })
+    ).rejects.toMatchObject({ name: "RegisteredError", code: SCOPE_MISSING.code });
+
+    expect(arranged.sagaNotifications).toStrictEqual([
+      {
+        channel: "saga:events",
+        event: {
+          type: "publish.job.failed",
+          data: {
+            postId: POST_ID,
+            channelId: CHANNEL_ID,
+            provider: "x",
+            error: SCOPE_MISSING.message,
+          },
+          metadata: { sagaId: SAGA_ID },
+        },
+      },
+    ]);
+    expect(arranged.logs).toEqual([
+      {
+        status: "ERR",
+        payload: { error: SCOPE_MISSING.code, correlationId: expect.any(String) },
+      },
+    ]);
+    expect(arranged.resolveCalls).toStrictEqual([]);
+    expect(arranged.publish).not.toHaveBeenCalled();
   });
 
   it("rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written", async () => {

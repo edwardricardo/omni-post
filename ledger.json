@@ -27,7 +27,7 @@
       "total": 1291
     },
     "blocks": {
-      "total": 16025,
+      "total": 16026,
       "decorative": 295,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15719
+        "BEHAVIOURAL": 15720
       }
     },
     "deleted": {
@@ -107900,95 +107900,102 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 14,
       "blocks": [
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::confines the credential lookup to the payload's accountId, publishes once with the credentials it resolved and writes RUNNING then OK, when the payload names its tenant",
-          "line": 476,
+          "line": 514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d7622887f01b48337dc054c535dacf35852a347862d23cf5cfc70b3e30744b5"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload $shape",
-          "line": 516,
+          "line": 554,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6df1994f9478a1a05612a11f2ca8cc885f75586f2f717fef016aafad6a409a1f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type thread, creating no thread and calling no provider, when the payload holds no accountId",
-          "line": 559,
+          "line": 597,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c46f20ff2988d3ce2535a600da2521aede947d7bc91b092aacfd445fde29399"
         },
         {
+          "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::notifies the saga of publish.job.failed carrying the sentence the registry holds for CREDENTIALS_LOOKUP_SCOPE_MISSING, after the row with that code, when a job that carries a sagaId names no tenant",
+          "line": 629,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dd08bd95cb92e6f5041562f399ccd1557cee191a6d5bc6ddd76ae059313dd984"
+        },
+        {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written",
-          "line": 591,
+          "line": 666,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ae4bccd5083c1640e2f17dc53e9fa80670e654134a47af5230da6f4dbc1171f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_UNREADABLE after a row with its key version and the credentials_unreadable metrics, calling no provider, when the stored envelope is unreadable",
-          "line": 622,
+          "line": 697,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "236bbf898cea529e0c6a1c426d7e6960e6e910835af43238cfb6eace9c8ca2cf"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with CREDENTIALS_LOOKUP_SCOPE_MISSING after a row with its code and the credentials_lookup_scope_missing metrics, which say no retry passes, calling no provider, when the lookup named no tenant",
-          "line": 658,
+          "line": 733,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9c8e7ee15af38e772c2c3a2c4cab557453b1717db71d4a320d5df6c92292822"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with the failure itself after a row with its code and the credentials_lookup_failed metrics, calling no provider, when the lookup fails with $code",
-          "line": 694,
+          "line": 769,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "015fe6df4ba52e99ddb3a9d96d15c5793e599ae3ea635d87a6dc02e03ae3b207"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path rejects with AUTH after an AUTH row and the auth_error metrics, calling no provider, when the lookup fails with $code",
-          "line": 735,
+          "line": 810,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "381a01750fc88b292b502e7dc88b4ef815dabf7ac1848e6f82fa6a9f420840a8"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path rejects as the single-post path does, after its tweets are recorded, with the same row and metrics under content_type thread, calling no provider, when the lookup fails with $code",
-          "line": 808,
+          "line": 883,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9191d4796d86b64f972e1008417e03f7ed489531a1b112999916d21b5a95aa5b"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends the thread, publish and provider-request timers it started, so worker_threads_in_progress is back where it was, when the lookup fails with $code",
-          "line": 845,
+          "line": 920,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd9fb595adf1d3c26c1c40c7c3219a7248ffe897f423cae722b6c85927cafc14"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the thread path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 876,
+          "line": 951,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00c86f71dcb4d886b6eb06eea044608b88c844563c5f563243b24606002dcb5d"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends the publish and provider-request timers it started when the lookup fails with $code",
-          "line": 908,
+          "line": 983,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4875590c20c67e83f56e6c7964c185ee5a17059dfe49c0f40395b7be2a1d5f0f"
         },
         {
           "id": "apps/workers/tests/publishHandlerTenantScope.test.ts::on the single-post path ends every timer it started and calls no provider, rejecting with the write's own error, when the failure row of a failed lookup cannot be written",
-          "line": 934,
+          "line": 1009,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15e1ca10f8a64af2b34b541b301f9966952163eecae11920d4c9a69a40ff3a7b"
