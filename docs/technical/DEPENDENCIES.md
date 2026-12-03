@@ -171,7 +171,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | @opentelemetry/auto-instrumentations-node | 0.77.0  | HTTP, fs, ioredis and other auto-instrumentations |
 | @opentelemetry/exporter-prometheus        | 0.219.0 | Prometheus metrics export                         |
 | @opentelemetry/exporter-trace-otlp-http   | 0.219.0 | OTLP trace export                                 |
-| pino                                      | 10.3.1  | High-performance structured logging               |
+| pino                                      | 10.4.0  | High-performance structured logging               |
 | prom-client                               | 15.1.3  | Prometheus metrics client                         |
 
 ### Resilience
