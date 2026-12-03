@@ -44,7 +44,7 @@
 
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
-| fastify                   | 5.12.6  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
+| fastify                   | 5.12.8  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
 | fastify-plugin            | 5.0.1   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 6.1.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.0.2  | Cookie handling         | httpOnly cookies for auth sessions                            |
@@ -79,7 +79,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | Package              | Version | Purpose                          |
 | -------------------- | ------- | -------------------------------- |
 | jsonwebtoken         | 9.0.2   | JWT signing/verification         |
-| argon2               | 0.44.0  | Password hashing (argon2id)      |
+| argon2               | 0.45.2  | Password hashing (argon2id)      |
 | @node-saml/node-saml | 5.1.0   | SAML 2.0 SSO                     |
 | openid-client        | 6.8.2   | OpenID Connect (PKCE)            |
 | otplib               | 12.0.1  | TOTP MFA                         |
@@ -159,7 +159,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | -------------------- | -------- | ------------------------------------------------- |
 | zod                  | 4.6.5    | Schema validation — TypeScript-native, composable |
 | validator            | 13.15.35 | String validation utilities                       |
-| isomorphic-dompurify | 4.7.0    | HTML sanitization                                 |
+| isomorphic-dompurify | 4.9.0    | HTML sanitization                                 |
 
 ### Observability
 
@@ -171,7 +171,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 | @opentelemetry/auto-instrumentations-node | 0.77.0  | HTTP, fs, ioredis and other auto-instrumentations |
 | @opentelemetry/exporter-prometheus        | 0.219.0 | Prometheus metrics export                         |
 | @opentelemetry/exporter-trace-otlp-http   | 0.219.0 | OTLP trace export                                 |
-| pino                                      | 10.3.1  | High-performance structured logging               |
+| pino                                      | 10.4.0  | High-performance structured logging               |
 | prom-client                               | 15.1.3  | Prometheus metrics client                         |
 
 ### Resilience
@@ -188,7 +188,7 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package    | Version | Purpose                                         |
 | ---------- | ------- | ----------------------------------------------- |
-| next       | 16.4.5  | React framework (App Router, server components) |
+| next       | 16.4.6  | React framework (App Router, server components) |
 | react      | 19.3.1  | UI library                                      |
 | react-dom  | 19.3.1  | DOM rendering                                   |
 | typescript | 6.0.3   | Language                                        |
@@ -197,19 +197,19 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package                        | Version | Purpose                                               |
 | ------------------------------ | ------- | ----------------------------------------------------- |
-| @tanstack/react-query          | 5.101.0 | Server state management (caching, background refetch) |
+| @tanstack/react-query          | 5.108.4 | Server state management (caching, background refetch) |
 | @tanstack/react-query-devtools | 5.95.0  | DevTools for debugging queries                        |
-| zustand                        | 5.0.14  | Client state (notifications store)                    |
+| zustand                        | 5.1.0   | Client state (notifications store)                    |
 
 ### UI Components
 
 | Package                  | Version | Purpose                                   |
 | ------------------------ | ------- | ----------------------------------------- |
-| tailwindcss              | 4.3.3   | Utility CSS framework                     |
-| lucide-react             | 1.7.0   | Icon library                              |
-| radix-ui                 | 1.4.3   | Accessible component primitives           |
+| tailwindcss              | 4.3.5   | Utility CSS framework                     |
+| lucide-react             | 1.80.0  | Icon library                              |
+| radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
-| recharts                 | 3.8.1   | Data visualization (analytics dashboards) |
+| recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
 | fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
 
@@ -217,31 +217,31 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.33.1  | Rich text editor framework |
-| @tiptap/react                     | 3.33.1  | React integration          |
-| @tiptap/pm                        | 3.33.1  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.33.1  | Basic editor features      |
-| @tiptap/extension-character-count | 3.33.1  | Character counting         |
-| @tiptap/extension-color           | 3.33.1  | Text color                 |
-| @tiptap/extension-highlight       | 3.33.1  | Text highlighting          |
-| @tiptap/extension-link            | 3.33.1  | Link handling              |
-| @tiptap/extension-placeholder     | 3.33.1  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.33.1  | Text styling               |
-| @tiptap/extension-typography      | 3.33.1  | Smart typography           |
+| @tiptap/core                      | 3.35.0  | Rich text editor framework |
+| @tiptap/react                     | 3.35.0  | React integration          |
+| @tiptap/pm                        | 3.35.0  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.0  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.0  | Character counting         |
+| @tiptap/extension-color           | 3.35.0  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.0  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.0  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.0  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.0  | Text styling               |
+| @tiptap/extension-typography      | 3.35.0  | Smart typography           |
 
 ### Utilities
 
 | Package   | Version | Purpose                                                                                                  |
 | --------- | ------- | -------------------------------------------------------------------------------------------------------- |
-| date-fns  | 4.1.0   | Date manipulation                                                                                        |
+| date-fns  | 4.4.0   | Date manipulation                                                                                        |
 | cronstrue | 3.13.0  | Human-readable cron expressions                                                                          |
-| csv-parse | 7.0.2   | CSV parsing (bulk upload): the browser build here, the Node build in `@core/bulk-scheduling` for the API |
+| csv-parse | 7.0.3   | CSV parsing (bulk upload): the browser build here, the Node build in `@core/bulk-scheduling` for the API |
 
 ---
 
 ## Frontend — Owner Portal (apps/admin)
 
-Same core stack as apps/client (Next.js 16.4.5, React 19.3.1, Tailwind, Recharts). 13 pages focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, webhooks, executive dashboard.
+Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts). 13 pages focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, webhooks, executive dashboard.
 
 ---
 
@@ -269,8 +269,8 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 | X (Twitter) | twitter-api-v2 1.27.0                                                                       | Publish, analytics, inbox, threads           |
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
-| YouTube     | @googleapis/youtube 40.0.2, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
-| TikTok      | axios 1.20.0                                                                                | Publish, analytics, hashtag discovery        |
+| YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
+| TikTok      | axios 1.21.1                                                                                | Publish, analytics, hashtag discovery        |
 | LinkedIn    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | Pinterest   | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Snapchat    | Direct API (fetch)                                                                          | Publish, analytics                           |
@@ -289,7 +289,7 @@ Defined ports: `IProviderAdapter`, `IPaymentAdapter`, `IEmailAdapter`, `ICrmAdap
 
 ### packages/shared
 
-Dependencies: date-fns 4.1.0, handlebars 4.7.10
+Dependencies: date-fns 4.4.0, handlebars 4.7.10
 
 Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primitives, saga types, shared enums, provider configuration.
 
@@ -297,7 +297,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes TipTap content editor and emoji picker.
 
-Built with: radix-ui 1.4.3, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
+Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
 
 ---
 
@@ -312,7 +312,7 @@ Built with: radix-ui 1.4.3, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/react    | 16.3.3  | Component testing                    |
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 7.0.1   | Custom matchers                      |
-| jsdom                     | 31.0.0  | Browser environment simulation       |
+| jsdom                     | 31.0.1  | Browser environment simulation       |
 | @playwright/test          | 1.65.1  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |

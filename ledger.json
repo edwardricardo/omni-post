@@ -2,42 +2,42 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1311,
+      "total": 1305,
       "byShape": {
-        "test": 1054,
+        "test": 1049,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 130,
+        "helper": 129,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
-        "REWRITE": 54,
-        "KEEP": 1138,
+        "REWRITE": 50,
+        "KEEP": 1136,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1299,
+      "machine": 1293,
       "confirmed": 12,
-      "total": 1311
+      "total": 1305
     },
     "blocks": {
-      "total": 16437,
-      "decorative": 300,
+      "total": 16368,
+      "decorative": 296,
       "byClass": {
         "EMPTY": 6,
         "TAUTOLOGY-ONLY": 0,
-        "EXISTENCE-ONLY": 45,
-        "CONDITIONAL-ONLY": 144,
+        "EXISTENCE-ONLY": 44,
+        "CONDITIONAL-ONLY": 141,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16126
+        "BEHAVIOURAL": 16061
       }
     },
     "deleted": {
@@ -209,10 +209,6 @@
         "apps/api/tests/unit/postsService.test.ts",
         "apps/api/tests/unit/projectRoutes.test.ts",
         "apps/api/tests/unit/providerAdapterInterface.test.ts",
-        "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts",
-        "apps/api/tests/unit/providerCapabilityManager.init.test.ts",
-        "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts",
-        "apps/api/tests/unit/providerConstraintValidator.test.ts",
         "apps/api/tests/unit/providerOAuth.initiation.test.ts",
         "apps/api/tests/unit/providerRegistry.test.ts",
         "apps/api/tests/unit/providerService.test.ts",
@@ -50108,146 +50104,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/engagementPredictor.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 17,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::initializes successfully",
-          "line": 25,
-          "blockClass": "EXISTENCE-ONLY",
-          "criteria": ["a"],
-          "bodyHash": "33916c99ebb5e00f16e0c73441874f3965b387b5e22f09f945f6709885646dea"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Twitter optimal length is 120 characters",
-          "line": 32,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c0e39c83a440d10b84c298303bf0d41e4a91a8f982fa50bec6e9f1bb1a5ec8a3"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Instagram optimal length is 150 characters",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8dea1c076bc0b0476f9f2cf394f00183408142939547c08e58f831d8c4db001"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::LinkedIn optimal length is 300 characters",
-          "line": 40,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e49f46aa65594910ffbe45b8f11a24f8983696d88c53c414eade4ba7623939ae"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Twitter prefers 2 hashtags",
-          "line": 46,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "06e9e17ba4c33c21ea6dc13e7c02252575f0048121413eb59ad6b87c1b314719"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Instagram prefers 8 hashtags",
-          "line": 50,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3484b45b6f70d64166c5e11704c9a469c2fbe24f14d8a39534275df47064f146"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::LinkedIn prefers 5 hashtags",
-          "line": 54,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b98a3c62284625eceeee324eec7a5ddbb635663534d630e66d3f015567c10b1a"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Twitter has 4 peak hours",
-          "line": 60,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8d859007ef197272fd8391b68c6df275551f85675bc3f379520e564c60ce0e5a"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::Instagram has more peak hours than Twitter",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d7cf681039f87f52e7b5bf5a29342efa54dd1ebe80414ec9d4a29788b22254b7"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::video content has high multiplier on TikTok",
-          "line": 80,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6a669ff10724cb5eef60ca70d0fc7168eaa16fd7de0366f318d7f9b87aeefe19"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::reel content performs best on Instagram",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3f346ad4d2180e410fcdd584792ad376aee6c4b3f1321a65bc2a2ae85bd89256"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::text content performs relatively better on LinkedIn",
-          "line": 90,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b587d83513fe3a327076f9c508b43d3976958d87940619bd358cd0e8ec40d83"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::model weights are properly configured",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "776f42ae46ec5b7fe52959c7e18b8417f7658d6e370ad82ab3daa558adcf1c07"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::hashtag usage has positive weight",
-          "line": 105,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ff30a24990d862fa64d46845f2b6afe48a50aa242c791842e5c829702f8465b6"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::timing factors have meaningful weights",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0ebed50d429aed0273d866a812488c88d35a323b0f2c83405e042f2b4bf3372"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::getDayName returns correct day names",
-          "line": 118,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fd7cb718e63a0f3a06bc4602ab29ee1cf4b785b4392488648e494ba9afe83580"
-        },
-        {
-          "id": "apps/api/tests/unit/engagementPredictor.test.ts::getMonthName returns correct month names",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0eb71ad79cdd078173535025d781dbbb0bda757698bae1370a66a527d6a3ad05"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "engagementPredictor",
-        "module": "apps/api/src/analytics/engagementPredictor.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/errorHandler.inject.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -65920,477 +65776,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should return single provider combinations",
-          "line": 19,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cbc5c7ed96ba2a60b8a9b48c5a87836ab5e710e713d640ec0ebdee03ff21d68a"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should return multi-provider combinations",
-          "line": 33,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3d0e1fe5e1f02afc272b9c0030525206cdb46af5f72230a6a57acc4165b0f965"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should respect maxProviders limit",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91d1cf6f0e8db9722f31888865589acf05e150b70f6a31b5ad3ca83cef49dc51"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should handle empty capability query",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0fa16eadf11e4d191c8ac52b6eb938d5f78592cb2eee5cc5af380b9acbb008eb"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should handle provider with all capabilities disabled",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2ad1eb562c6de239f30970183ba20a5def8942a66c3ac02b604c71b657486797"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should handle provider status in scoring",
-          "line": 128,
-          "blockClass": "CONDITIONAL-ONLY",
-          "criteria": ["d"],
-          "bodyHash": "1d5704a0c3b027313403ba1196dc468108d3224b9a9bcd44e8e22354693857df"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.combinations.test.ts::should handle validation errors gracefully",
-          "line": 152,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ce724c787d6750970366fbf52ff8a3928017428cad35a03bdd98248f0bf8fec7"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
-      "status": "machine",
-      "sliceId": "2.8.2c",
-      "subject": {
-        "stem": "providerCapabilityManager",
-        "module": "apps/api/src/providers/providerCapabilityManager.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/providerCapabilityManager.init.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 9,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should initialize with empty providers",
-          "line": 17,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0e34db7ad67ba76bbd30f33c4cf66091228900e4bd224ccd6a743f3757fe8aa9"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should initialize with providers",
-          "line": 24,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "18ee40c144dfae07993bedf42c23e0f18c12aa79b5ed095ddf481270a30bb7b7"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should register a provider",
-          "line": 32,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6c3ce01ba43030c04fc07545dcce3e07dd035e84e52e06fa09d5ee8402648ca2"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should unregister a provider",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9b6755ccbd84523cf5c8dad8fd05cee12c506cce7de3176178cde71f9549a913"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should return providers with specific capability",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5e9928df9fb56c5f5300ae3848c1bda7b8ab144e40e4edf37eea276c762b6c37"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should return scored providers for query",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8d55b7b3177587ec37fcfa4ff52caf5141dd01bfdbd1283450c604a36e4f725b"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should exclude providers missing required capabilities",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6373401147e668d9127b17e345c26015455a4ef44332860fe4a6dc35044b0770"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should handle character limit constraints",
-          "line": 102,
-          "blockClass": "CONDITIONAL-ONLY",
-          "criteria": ["d"],
-          "bodyHash": "2fd99f9c1d52ddd8715ed0b4e43f5f3488a82a2c6882cbdbed08249f9b2bd198"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.init.test.ts::should handle media requirements",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "07ce8d1eca150ef006ba8c96cc2a8f1df2b13a68b3dc46138de79c437622a560"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
-      "status": "machine",
-      "sliceId": "2.8.2c",
-      "subject": {
-        "stem": "providerCapabilityManager",
-        "module": "apps/api/src/providers/providerCapabilityManager.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 12,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should return matrix of capabilities",
-          "line": 16,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bb29af36f40809be8c57a398cfbcdd0b1501e4a61e08250e5118b6dee8b72e1c"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should return correct provider count",
-          "line": 34,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d9d76aa08454b48004ed720e2a5f35fb9aaac00465406696356134753b552b0"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should calculate averages correctly",
-          "line": 42,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6670ba8b70e8a7ede32d190ea358fe734f627811938fb253dd19575cb92b62d5"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should identify most supported capabilities",
-          "line": 55,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "99abf862f1a290a5ade0e365c28bf9d14b8b07b0baaff0df5e3f69daf8a9ddd1"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should identify least supported capabilities",
-          "line": 64,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "898cc12ae08f66f31954d527fe4e98f0c0acf1a4e3b4e227914eab52a9b3b4d9"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should validate content for all providers",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "05942d3480de231fbaf616d1bb4bde845984b5e51396d759abdc3ef2ab2cf70e"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should detect character limit violations",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f5f4395515fd03198ccb675acf8e47d99a3e6d462553a6ad53f0c4f1c680231b"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should detect media requirements",
-          "line": 109,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "567deda05334876198adec3b9ac3230117834204304ac3c34ae7534ac7ccd756"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should provide adaptation suggestions",
-          "line": 126,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "90daecbce13f8ed13afcf8a6557bfbffb5b368246d94954bc746e56aa0062955"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should filter by target providers",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "35f2ffcbe5e25a575a427ebf3f03b8769259bbb0748459a22e51ad14fe20cc51"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should include reach estimates",
-          "line": 159,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02e8a2648548fa8085556417f369bab71bf708d734286424b5d4b31d58049f60"
-        },
-        {
-          "id": "apps/api/tests/unit/providerCapabilityManager.matrix.test.ts::should include optimal timing",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3800d2dcc5a75491cca3f086578951997ef320f0026e590bbd62576cbd93331e"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2c",
-      "subject": {
-        "stem": "providerCapabilityManager",
-        "module": "apps/api/src/providers/providerCapabilityManager.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/providerCapabilityManager.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 3
-    },
-    {
-      "path": "apps/api/tests/unit/providerConstraintValidator.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 25,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should pass validation for short valid content",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "adbf56887d43984972964b5e04d3817ec53b7d56a67bb5e37764411c0b4eb865"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation for content exceeding character limit",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a0266a0e2e756d00f7d9c7446a98ed4ff82e03a31fbeeb970be304ff7042f24c"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should include character limit error message",
-          "line": 168,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "42efb823f1befa1e366dd94b5862549a8e8e10b5e2dfdfd4fe6962c39743fc0b"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should provide suggestions for character limit violation",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2fa61009177ec5d3b44fa286060d51984932d16ce67d627128a892799db1d417"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should pass long content for Instagram with higher limit",
-          "line": 187,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "38e8d93edb8fde226aaad821b8298d44feddbb673327fc09add7c714189b3750"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should pass validation for content with valid media count",
-          "line": 200,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "69b19b85a9a55fe1d4ea225f99579055393a11dd6485de1e131749296a38b00a"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation for excessive media count",
-          "line": 207,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bcc911187c01b2e55ac6efb2719047312f913bd944b72399764332274e286499"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation for unsupported media type",
-          "line": 214,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5264542e7307b2daa267d433ac764f190d7a73135b27a9ef65f1b739bd9dd148"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should include unsupported media type in error message",
-          "line": 221,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c19392a5a0b5f86f8943f8438a87233034133c754c58bf6ce1d98f0195d3c7df"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should warn about video duration exceeding limit",
-          "line": 233,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5681f853074f1ed7729708019ba9382fc65200d776bed7adbe6337d051907895"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation for content requiring threading on non-threading provider",
-          "line": 253,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f1927b118a1d3235e4e0c7c62ab6e65ada7dd555e881da0a5ffcb14d427b36fc"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation for scheduled post on provider without scheduling",
-          "line": 273,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d8042e5984191a6759a505cfbb309836a16508d81c16b94016a1ee77a8ef3ef5"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should pass validation for scheduled post on provider with scheduling",
-          "line": 284,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7c4a863c8486eb83c72fcbc383daf85110db15ee90155cd63381f902be4f6dd8"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should execute custom rule during validation",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f92a7af90e0781a5353cfe6b68932a6d0ad7b1b6257722b3f3e1f08d6a028f66"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should fail validation when custom rule returns invalid",
-          "line": 320,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d8b1f9f550cba518b1c4c6e3e259e23d1415fd99d0a66d08a971527f38dec3d"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should return validation summary for each provider",
-          "line": 346,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "01a7a1390967a3e59b27465b3df06ed8ceeb1651debce6ff4609ffacdac50b56"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should sort summaries by score in descending order",
-          "line": 354,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "593c038fd5e3c762f79b6111a4585a0a562d9fd54d9251f91171e9ed62c79b59"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should include score in validation summary",
-          "line": 362,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7d7fdf633ede4397749e7b1b9dd132a9d906aff9b6bc9d209741b5bdcc628407"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should include estimated effort in summary",
-          "line": 371,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "83d546d93c40e2ec533357faf066ac1182173bd1ecfcd2e44d4a12e40c0d1d71"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should select best provider based on content constraints",
-          "line": 385,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "22f41d90852ce66f1ac21c4c3087fc994c7e57d53148e1ecf1e6ebb6ac706756"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should return null when no provider meets minimum score",
-          "line": 393,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ac7193505b86fc7fc9203cc86231b865b7db61c80a2fac5da1ffef1e46b881f4"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should handle very problematic content",
-          "line": 402,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bad96ded4520e08b47bdc1f5bf3ada549611e46b4de4b6e3d55b72f835f7e48e"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should provide adaptations for content requiring changes",
-          "line": 427,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c0b2748dca8042e92efc93ed4f6bf36185bb8a0cbdfed6aba7678886a903e02d"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should not provide adaptations for valid content",
-          "line": 434,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "878af82d97a44289c4ef312970db3e998c82d121fbabe138e15225173a9b3ccc"
-        },
-        {
-          "id": "apps/api/tests/unit/providerConstraintValidator.test.ts::should include preview in adaptation when available",
-          "line": 441,
-          "blockClass": "CONDITIONAL-ONLY",
-          "criteria": ["d"],
-          "bodyHash": "a3e99a969ee14bb959c7172e6437112c3bdb40f1e727f436f6c8eb00d1e14e49"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
-      "status": "machine",
-      "sliceId": "2.8.2c",
-      "subject": {
-        "stem": "providerConstraintValidator",
-        "module": "apps/api/src/providers/providerConstraintValidator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/providerName.guard.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -76069,7 +75454,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 27,
+      "blockCount": 28,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::names the four TypeScript extensions, so no source file leaves the scope by its extension",
@@ -76086,176 +75471,183 @@
           "bodyHash": "6539ce5bb6b8a8d8187194b87600ef37e32b0e9b54234dfcec0b254eabd834b5"
         },
         {
-          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration or a generated name: the two such files the tree holds",
+          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a generated name: the one such file the tree holds",
           "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aae65cfa24edd6b0839d359c0c2af2e49d5a65898daf59620e6a2930f5757d7c"
+          "bodyHash": "146c3fb6ed44423aa440d0a9fc940e570fcb113e10aaddff2dc31723cfefd8fa"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope with a configuration name under an application's source tree",
+          "line": 88,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7c7e5711d0026ed0367a26d656607aa0ed158165f4ed224c8e5b04a41ac9b6d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope inside a tests directory, at any depth of a package",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b5b1201a0778746ce95a570c44d82ec616a05492d8da42a5e39abefe39e494c"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::stays in scope under a name an outside-src entry matches, while the same name beside the source tree is excluded",
-          "line": 95,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50c737d79214ba88237c1015ca2091604359d57c48a4a93f87f20161132164ec"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves the scope by a test suffix of any of the four extensions",
-          "line": 102,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48ed9d445296feb2cdf2e5bd3df61895afceee14077eaec75bc8911153fd1568"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves the scope as a declaration file of any of the three declaration extensions",
-          "line": 109,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a76a86866020a88dcea13fb98686836648e5c53408c4c610cfad3129b956262"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves the scope when its whole root is excluded",
-          "line": 115,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c99431c60b741e140813aa9cedc79fd2c63be83287842f4263c0cd3d0f470c32"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::never excludes a file under a src directory, whatever its glob matches",
-          "line": 122,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c80cdc00ebf47ec8cdbf2cc8390b911f59824191ca6f65c104c7464b1a98d79"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads a src directory at any depth, and never a file merely named src",
-          "line": 133,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d33c6e7885c86562d3bc7e8b394e394de3fe122edad2adafde1e1d9ac776962"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::is one of the two rules' lists, each frozen, with frozen entries of a known kind and a reason",
-          "line": 142,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d69de08c0c0df3b8831c2450ef0dfc8fc87afe7917864a1a39ee007af76049cb"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::excludes no file for being generated and no e2e directory by its name",
-          "line": 156,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8b768b7f8bd24c83bdd66cf0607037a4a4462c471f7e3abd895898a2d229334"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::excludes the test code, the tooling and the fronts beside the source trees",
-          "line": 164,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19560dcbaf9d1c992f68cacc35f6308abdef4d76aad54caecfee58d32b9deaee"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::write out every option, the one file that writes the error body included, and are frozen",
-          "line": 179,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d63d3617081cf6146540963441fd063b3eab27364b1cdf4466236231ae81f64b"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::holds every entry of errors/no-inline-error but the fronts, the same entries in the same order",
-          "line": 223,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8da3c5a5e7fd6ea212d2db579b1c67b4c5d79c5759735e258ef8faa7caefb176"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reaches the backend exactly where errors/no-inline-error does",
-          "line": 247,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01459a4849669f64362783706a8be19cc9da08667ee186a1bb86ae41e574b907"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reaches the source of every front, its configuration beside the source tree included",
-          "line": 278,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c84c4b9cea30d649412a6666ab2db67539436621155ffa2f1689161e2ea6c64"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::leaves out the fronts' tests, stories, end-to-end suites and Storybook configuration",
-          "line": 288,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c9e3511ff3c508479187c4bf508bdc7b9daa8bbad4ea56816f880306044192f"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::takes a story out by its suffix, never a directory named stories",
-          "line": 298,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "091ae32917deb2d71fe74dfc8036fec2bc33d8bd23fb5367b3fca38ed1b25dc8"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::keeps a backend file named like a story in scope: stories leave it only in the fronts that hold them",
-          "line": 308,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91c29f9bf8fb4be67801c884cfef93c82600c2be4e6b8b26f2a219b0d4d0d534"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads test support that carries no test suffix, whatever its directory is named",
-          "line": 315,
+          "line": 318,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ae9a01072e844173d56001dd6248a3598d7cc15063d9d63bc5847ffef160fcf"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::hold the runtime's own classes, the very list errors/no-inline-error holds, frozen",
-          "line": 323,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b4dae187c654b6323a22bacf22bc5e02e4f6fa4c64e0bd71f542c3141aac0da"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::excludes a story under a src directory, as a test suffix does, and nothing else",
-          "line": 340,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81f2b37d11ee47be955bd9696df5db39e373805f0d3d12d1f19bfd48acbc10ae"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::are node:path alone, by its exact specifier, frozen",
-          "line": 353,
+          "line": 356,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b80ded9d85b62ac214f5baed2cf0d9253631c2cc5075f587fb6faa75cb7bdd86"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads a globstar as zero or more segments, dot segments included",
-          "line": 360,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25f8841434b7e1a682b84e095e0fdbf4eb3177a75c432368d8f222e1c5fcc03f"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::reads a star as one segment and a brace as its alternatives",
-          "line": 370,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78681ecd7fae0fdaeb7c9d4364c8d0941e1b3bef819dd3f3ddafb38c19ff6ffc"
         },
         {
           "id": "apps/api/tests/unit/scripts/errorScope.test.ts::refuses a glob in a syntax it does not read, rather than matching it as text",
-          "line": 378,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9060241bf776de05367114bad1a45b7a18ec1a0d3fc466bef57278a925f7a2e"

@@ -6,16 +6,16 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1311  |
+| Files                   | 1305  |
 | DELETE                  | 19    |
-| REWRITE                 | 54    |
-| KEEP                    | 1138  |
+| REWRITE                 | 50    |
+| KEEP                    | 1136  |
 | ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1299  |
+| Machine rows            | 1293  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16437 |
-| Blocks with a criterion | 300   |
+| Blocks                  | 16368 |
+| Blocks with a criterion | 296   |
 
 ## Slice 2.6a
 
@@ -129,25 +129,21 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 
 Deleted: 0 files, 47 blocks. Floors lowered: statements from 59.3 to 59.2.
 
-| Path                                                                 | Shape | Blocks | Decorative | Verdict | Status  | Basis           |
-| -------------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
-| `apps/api/tests/unit/performanceMonitor.stats.test.ts`               | test  | 13     | 6          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/postsService.test.ts`                           | test  | 24     | 3          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/projectRoutes.test.ts`                          | test  | 66     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerAdapterInterface.test.ts`               | test  | 32     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerCapabilityManager.combinations.test.ts` | test  | 7      | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/providerCapabilityManager.init.test.ts`         | test  | 9      | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/providerCapabilityManager.matrix.test.ts`       | test  | 12     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerConstraintValidator.test.ts`            | test  | 25     | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/providerOAuth.initiation.test.ts`               | test  | 11     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerRegistry.test.ts`                       | test  | 29     | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/providerService.test.ts`                        | test  | 28     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/roiCalculator.test.ts`                          | test  | 19     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/sagaIntegration.init.test.ts`                   | test  | 5      | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/sagaIntegration.monitoring.test.ts`             | test  | 6      | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/sagaIntegration.routes.test.ts`                 | test  | 15     | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/secureSchemas.query.test.ts`                    | test  | 37     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/securityHeaders.test.ts`                        | test  | 44     | 0          | KEEP    | machine | behavioural     |
+| Path                                                     | Shape | Blocks | Decorative | Verdict | Status  | Basis           |
+| -------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
+| `apps/api/tests/unit/performanceMonitor.stats.test.ts`   | test  | 13     | 6          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/postsService.test.ts`               | test  | 24     | 3          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/projectRoutes.test.ts`              | test  | 66     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/providerAdapterInterface.test.ts`   | test  | 32     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/providerOAuth.initiation.test.ts`   | test  | 11     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/providerRegistry.test.ts`           | test  | 29     | 1          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/providerService.test.ts`            | test  | 28     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/roiCalculator.test.ts`              | test  | 19     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/sagaIntegration.init.test.ts`       | test  | 5      | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/sagaIntegration.monitoring.test.ts` | test  | 6      | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/sagaIntegration.routes.test.ts`     | test  | 15     | 1          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/secureSchemas.query.test.ts`        | test  | 37     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/securityHeaders.test.ts`            | test  | 44     | 0          | KEEP    | machine | behavioural     |
 
 ## Slice 2.8.2d
 
@@ -787,7 +783,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/domain/security/rotationStatusRules.test.ts`                                     | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/value-objects.approval-status.test.ts`                                    | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/domain/value-objects.fixtures.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/engagementPredictor.test.ts`                                                     | test             | 17     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/errorHandler.inject.test.ts`                                                     | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/errorHandler.test.ts`                                                            | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/generateCacheKey.base64.test.ts`                                                 | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
@@ -949,7 +944,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/performanceMonitor.test-helpers.ts`                                              | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/postRoutes.listFlags.test.ts`                                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/postRoutes.test.ts`                                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/providerCapabilityManager.test-helpers.ts`                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/providerName.guard.test.ts`                                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerOAuth.tokenexchange.test.ts`                                             | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/queueRoutes.test.ts`                                                             | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
@@ -1006,7 +1000,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                        | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorReferencePage.test.ts`                                              | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorRegistryGate.test.ts`                                               | test             | 97     | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 28     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 132    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |

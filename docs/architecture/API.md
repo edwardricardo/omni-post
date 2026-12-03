@@ -12,11 +12,11 @@ The API is built with **Fastify** and **TypeScript**, featuring a comprehensive 
 
 ### Technology Stack
 
-- **Framework**: Fastify 5.12.6 with ZodTypeProvider for type safety, in TypeScript 6.0.3
+- **Framework**: Fastify 5.12.8 with ZodTypeProvider for type safety, in TypeScript 6.0.3
 - **Authentication**: JWT with refresh tokens, MFA (TOTP), RBAC
 - **Database**: PostgreSQL with Prisma 7.10.1 ORM (centralized via `@infra/prisma` with `prisma.config.ts`)
 - **Queue System**: BullMQ 5.58.9 with Redis (ioredis 5.11.1)
-- **Monitoring**: Prometheus metrics, Pino 10.3.1 structured logging
+- **Monitoring**: Prometheus metrics, Pino 10.4.0 structured logging
 - **Circuit Breakers**: Opossum, failing fast on writes
 - **Rate Limiting**: Token bucket per client IP and route
 - **Caching**: Redis-based response caching with TTL management

@@ -317,7 +317,9 @@
 3. **`PasswordSchema`.** It left on 2026-12-03 with the other schemas of `packages/api-common`
    that nothing read. Its policy, at least 8 characters, one uppercase letter and one digit, is
    in the row N-SEC-6, which the customer password policy starts from.
-4. **The other kept items.** They leave in their own pull requests.
+4. **The other kept items.** They leave in their own pull requests. Of card C11, the engagement
+   predictor (`analytics/engagementPredictor*.ts` and the types module only they imported),
+   `providerConstraintValidator.ts` and `providerCapabilityManager.ts` left with #1057.
 
 ## Legal impact
 

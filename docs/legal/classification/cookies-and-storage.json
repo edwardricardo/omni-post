@@ -6,7 +6,7 @@
       "status": "functional",
       "manual": true,
       "lifetime": "session",
-      "note": "The locale of the admin request; next-intl 4.13.0 sets it from `apps/admin/proxy.ts` (`createMiddleware(routing)`) when the request's locale differs from the cookie or from Accept-Language, and reads it to choose the locale of a path without one."
+      "note": "The locale of the admin request; next-intl 4.16.2 sets it from `apps/admin/proxy.ts` (`createMiddleware(routing)`) when the request's locale differs from the cookie or from Accept-Language, and reads it to choose the locale of a path without one."
     },
     "admin:cookie:admin-csrf": {
       "status": "essential",
@@ -42,7 +42,7 @@
       "status": "functional",
       "manual": true,
       "lifetime": "session",
-      "note": "The locale of the customer request; next-intl 4.13.0 sets it from `apps/client/proxy.ts` (`createMiddleware(routing)`) and from its router when `LanguageSwitcher` changes the locale, and reads it to choose the locale of a path without one."
+      "note": "The locale of the customer request; next-intl 4.16.2 sets it from `apps/client/proxy.ts` (`createMiddleware(routing)`) and from its router when `LanguageSwitcher` changes the locale, and reads it to choose the locale of a path without one."
     },
     "client:cookie:customer-refresh": {
       "status": "essential",
