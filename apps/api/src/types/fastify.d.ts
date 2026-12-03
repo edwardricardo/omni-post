@@ -116,16 +116,6 @@ declare module "fastify" {
       deviceId?: string;
     };
     correlationId?: string;
-    userId?: string;
-    eventMetadata?: {
-      source: string;
-      traceId: string;
-      userAgent?: string;
-      ipAddress?: string;
-      userId?: string;
-      sessionId?: string;
-      sagaId?: string;
-    };
     session?: {
       id: string;
       [key: string]: unknown;

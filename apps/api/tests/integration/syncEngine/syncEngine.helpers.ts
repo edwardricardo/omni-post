@@ -144,10 +144,10 @@ export async function setupSyncEngineInfra(): Promise<boolean> {
 }
 
 /**
- * @description Removes the seeded test data and closes all connections. Call from `after()` in
- *   each test file — only the LAST file should call this. Because node:test runs each file in its
- *   own process (when using --test-concurrency > 1), every file gets its own module instance, so
- *   each file independently owns the seeded rows and must clean them up.
+ * @description Shuts down the given engine, removes the rows `setupSyncEngineInfra` seeded and
+ *   closes the Prisma and Redis connections. Every suite of this directory calls it from its
+ *   `after()`: the runner gives each test file a node process of its own, so each file holds its
+ *   own instance of this module and removes the rows it seeded itself.
  * @param currentSyncEngine - The engine the file built, shut down first when given
  */
 export async function teardownSyncEngineInfra(currentSyncEngine?: any): Promise<void> {
