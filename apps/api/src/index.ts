@@ -753,9 +753,7 @@ async function createApp(): Promise<FastifyInstance> {
 
     sagaCQRSBus = new CQRSBusImpl({
       eventService: sagaEventService,
-      redis,
-      enableMetrics: true,
-      enableQueryCache: false,
+      logCommands: true,
     });
 
     // Register Post command handlers on the saga's CQRSBus. The saga emits
@@ -771,7 +769,6 @@ async function createApp(): Promise<FastifyInstance> {
       completePostPublishingUseCase: container.resolve(TOKENS.CompletePostPublishingUseCase),
       postRepository: container.resolve(TOKENS.PostRepository),
       channelRepository: container.resolve(TOKENS.ChannelRepository),
-      redis,
     }).forEach((handler) => sagaCQRSBus!.registerCommandHandler(handler));
 
     // Semantic lock backend (Azure saga §15-20). Reuses the saga's redis

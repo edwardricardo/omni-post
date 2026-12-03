@@ -1,7 +1,7 @@
 /**
  * @file EventService.ts
  * @description High-level event service orchestrating Event Store, Publisher, and Handlers
- *              with publishing, persistence, replay, and health monitoring capabilities.
+ *              with publishing, persistence and replay capabilities.
  * @layer infrastructure
  */
 
@@ -347,53 +347,6 @@ export class EventService extends BaseService {
       async () => {
         const envelopes = await this.eventStore.getEventsByType(eventType, fromTimestamp);
         return envelopes.map((envelope) => envelope.event);
-      }
-    );
-  }
-
-  /**
-   * @method healthCheck
-   * @description Reports the service's health: healthy only when it is initialized and both the
-   *   EventStore and the publisher report healthy.
-   * @returns Result with the status and its details (initialization flag, EventStore and publisher
-   *   details, handler count), or the error message when a probe fails
-   */
-  async healthCheck(): Promise<
-    Result<
-      {
-        status: "healthy" | "unhealthy";
-        details: {
-          initialized: boolean;
-          eventStore: unknown;
-          publisher: unknown;
-          handlersCount: number;
-        };
-      },
-      string
-    >
-  > {
-    return this.executeWithErrorHandling(
-      {
-        operation: "healthCheck",
-      },
-      async () => {
-        const eventStoreHealth = await this.eventStore.healthCheck();
-        const publisherHealth = await this.publisher.healthCheck();
-
-        return {
-          status:
-            this.isInitialized &&
-            eventStoreHealth.status === "healthy" &&
-            publisherHealth.status === "healthy"
-              ? ("healthy" as const)
-              : ("unhealthy" as const),
-          details: {
-            initialized: this.isInitialized,
-            eventStore: eventStoreHealth.details,
-            publisher: publisherHealth.details,
-            handlersCount: this.handlers.size,
-          },
-        };
       }
     );
   }

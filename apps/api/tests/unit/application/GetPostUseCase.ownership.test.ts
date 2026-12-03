@@ -55,7 +55,6 @@ function createMockQueryRepository(): PostQueryRepository {
     getByIdWithThread: vi.fn(async (id: PostId) => err(new EntityNotFoundError("Post", id.value))),
     listByProject: vi.fn(async () => emptyPage()),
     listGlobal: vi.fn(async () => emptyPage()),
-    search: vi.fn(async () => emptyPage()),
     getUpcoming: vi.fn(async () => []),
     getRecentlyPublished: vi.fn(async () => []),
   } as unknown as PostQueryRepository;

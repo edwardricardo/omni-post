@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 184,
+  "pendingBaseline": 183,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -183,7 +183,6 @@
     "route:notifications/notificationRoutes.ts": { "status": "pending" },
     "route:onboarding/onboardingRoutes.ts": { "status": "pending" },
     "route:outbox/outboxAdminRoutes.ts": { "status": "pending" },
-    "route:posts/optimizedPostsRoutes.ts": { "status": "pending" },
     "route:posts/postRoutes.ts": { "status": "pending" },
     "route:projects/crisisRoutes.ts": { "status": "pending" },
     "route:projects/projectRoutes.ts": { "status": "pending" },

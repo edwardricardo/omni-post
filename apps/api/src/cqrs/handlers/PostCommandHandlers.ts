@@ -1,6 +1,6 @@
 /**
  * @file PostCommandHandlers.ts
- * @description CQRS command handlers for Post aggregate operations (create, update, publish) that delegate to application use cases and handle schema validation, cache invalidation, and integration events.
+ * @description CQRS command handlers for Post aggregate operations (create, update, publish, complete publishing, delete) that delegate to application use cases and handle schema validation and integration events.
  * @layer infrastructure
  */
 
@@ -30,8 +30,6 @@ import {
   type PostRepository,
   type ChannelRepository,
 } from "@core/domain/index.js";
-import { invalidateQueryCache } from "../CQRSBus.js";
-import type { Redis } from "ioredis";
 import { createLogger } from "../../lib/logger.js";
 
 const log = createLogger("cqrs:post-commands");
@@ -47,7 +45,6 @@ export interface PostCommandHandlersConfig {
   completePostPublishingUseCase: CompletePostPublishingUseCase;
   postRepository: PostRepository;
   channelRepository: ChannelRepository;
-  redis: Redis;
 }
 
 // ---------------------------------------------------------------------------
@@ -92,7 +89,7 @@ export class CreatePostCommandHandler implements CommandHandler<
   /**
    * @method handle
    * @description Validates the create-post command, delegates creation to the use case, then returns the new post's ID
-   * at version 0 together with the `POST_CREATED` and `CREATE_POST` events, after invalidating the project's list, search and stats caches.
+   * at version 0 together with the `POST_CREATED` and `CREATE_POST` events.
    * Failures, including thrown errors, come back as an unsuccessful result instead of propagating.
    * @param command - Raw CQRS command, validated against the create-post schema
    * @returns A successful result with the post ID and version 0, or an unsuccessful result carrying the validation or use-case error
@@ -163,9 +160,6 @@ export class CreatePostCommandHandler implements CommandHandler<
         ),
       ];
 
-      // 5. Invalidate caches
-      await this.invalidateCaches(data.projectId);
-
       return {
         success: true,
         // version: 0 — every freshly-created Post starts at version 0 (the
@@ -185,14 +179,6 @@ export class CreatePostCommandHandler implements CommandHandler<
       };
     }
   }
-
-  private async invalidateCaches(projectId: string): Promise<void> {
-    await invalidateQueryCache(this.config.redis, [
-      `post.list:${projectId}`,
-      `post.search:${projectId}`,
-      "dashboard:stats",
-    ]);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -210,7 +196,7 @@ export class UpdatePostCommandHandler implements CommandHandler<
   /**
    * @method handle
    * @description Validates the update-post command and delegates the change of body, title and tags to the use case, forwarding the caller's expected version when supplied.
-   * Emits `POST_UPDATED` and `UPDATE_POST` events and invalidates the post's caches only when at least one of those fields was provided;
+   * Emits `POST_UPDATED` and `UPDATE_POST` events only when at least one of those fields was provided;
    * `mediaIds` is logged as unsupported and ignored. Failures, including thrown errors, come back as an unsuccessful result.
    * @param command - Raw CQRS command, validated against the update-post schema
    * @returns A successful result with a fixed version of 2, or an unsuccessful result carrying the validation or use-case error
@@ -304,9 +290,6 @@ export class UpdatePostCommandHandler implements CommandHandler<
           }
         );
         events.push(userActionEvent);
-
-        // Invalidate caches
-        await this.invalidateCaches(updatedPost.projectId, aggregateId);
       }
 
       return {
@@ -321,16 +304,6 @@ export class UpdatePostCommandHandler implements CommandHandler<
         error: error instanceof Error ? error.message : "Unknown error occurred",
       };
     }
-  }
-
-  private async invalidateCaches(projectId: string, postId: string): Promise<void> {
-    await invalidateQueryCache(this.config.redis, [
-      `post.get:${postId}`,
-      `post.list:${projectId}`,
-      `post.search:${projectId}`,
-      `post.analytics:${postId}`,
-      "dashboard:stats",
-    ]);
   }
 }
 
@@ -349,7 +322,7 @@ export class PublishPostCommandHandler implements CommandHandler<
   /**
    * @method handle
    * @description Validates the publish-post command, loads the post, and refuses an unknown, malformed or already published post or an unresolvable channel.
-   * For each requested channel it emits a `POST_SCHEDULED` event with a generated job ID, plus a `PUBLISH_POST` user-action event, and invalidates the post's caches.
+   * For each requested channel it emits a `POST_SCHEDULED` event with a generated job ID, plus a `PUBLISH_POST` user-action event.
    * It enqueues no job and changes no post state itself; thrown errors come back as an unsuccessful result.
    * @param command - Raw CQRS command, validated against the publish-post schema
    * @returns A successful result with the generated job IDs, or an unsuccessful result carrying the reason it was refused
@@ -456,9 +429,6 @@ export class PublishPostCommandHandler implements CommandHandler<
       );
       events.push(userActionEvent);
 
-      // 8. Invalidate caches
-      await this.invalidateCaches(post.projectId.value, aggregateId);
-
       return {
         success: true,
         data: { jobIds },
@@ -484,15 +454,6 @@ export class PublishPostCommandHandler implements CommandHandler<
     };
     return durations[provider] || 10000;
   }
-
-  private async invalidateCaches(projectId: string, postId: string): Promise<void> {
-    await invalidateQueryCache(this.config.redis, [
-      `post.get:${postId}`,
-      `post.list:${projectId}`,
-      `post.search:${projectId}`,
-      "dashboard:stats",
-    ]);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -516,7 +477,7 @@ export class CompletePostPublishingCommandHandler implements CommandHandler<
   /**
    * @method handle
    * @description Validates the command and passes the per-channel publish outcome verbatim to the use case, which decides the post's promotion.
-   * A `COMPLETE_POST_PUBLISHING` event is emitted and the caches are invalidated only when the promotion was applied;
+   * A `COMPLETE_POST_PUBLISHING` event is emitted only when the promotion was applied;
    * channels the promotion could not resolve to a provider are logged as a warning. Failures, including thrown errors, come back as an unsuccessful result.
    * @param command - Raw CQRS command, validated against the complete-publishing schema
    * @returns A successful result with the post ID, the persisted version and whether the promotion was applied, or an unsuccessful result carrying the error
@@ -592,8 +553,6 @@ export class CompletePostPublishingCommandHandler implements CommandHandler<
             }
           )
         );
-
-        await this.invalidateCaches(promotion.projectId, aggregateId);
       }
 
       return {
@@ -615,16 +574,6 @@ export class CompletePostPublishingCommandHandler implements CommandHandler<
       };
     }
   }
-
-  private async invalidateCaches(projectId: string, postId: string): Promise<void> {
-    await invalidateQueryCache(this.config.redis, [
-      `post.get:${postId}`,
-      `post.list:${projectId}`,
-      `post.search:${projectId}`,
-      `post.analytics:${postId}`,
-      "dashboard:stats",
-    ]);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -639,7 +588,7 @@ export class DeletePostCommandHandler implements CommandHandler<Command, { delet
   /**
    * @method handle
    * @description Loads the post to capture its previous status, media count and schedule, then deletes it through the use case as the system caller of the publishing saga's compensation.
-   * On success it emits `POST_DELETED` and `DELETE_POST` events and invalidates the post's caches;
+   * On success it emits `POST_DELETED` and `DELETE_POST` events;
    * an unknown or malformed ID and use-case failures come back as an unsuccessful result.
    * @param command - CQRS command whose aggregate ID is the post to delete
    * @returns A successful result with `deleted: true`, or an unsuccessful result carrying the error
@@ -713,9 +662,6 @@ export class DeletePostCommandHandler implements CommandHandler<Command, { delet
       );
       events.push(userActionEvent);
 
-      // 4. Invalidate caches
-      await this.invalidateCaches(projectId, aggregateId);
-
       return {
         success: true,
         data: { deleted: true },
@@ -729,15 +675,6 @@ export class DeletePostCommandHandler implements CommandHandler<Command, { delet
       };
     }
   }
-
-  private async invalidateCaches(projectId: string, postId: string): Promise<void> {
-    await invalidateQueryCache(this.config.redis, [
-      `post.get:${postId}`,
-      `post.list:${projectId}`,
-      `post.search:${projectId}`,
-      "dashboard:stats",
-    ]);
-  }
 }
 
 // ---------------------------------------------------------------------------
@@ -746,7 +683,7 @@ export class DeletePostCommandHandler implements CommandHandler<Command, { delet
 
 /**
  * @description Builds the five post command handlers (create, update, publish, complete publishing, delete), all sharing one configuration.
- * @param config - Use cases, repositories and Redis client the handlers depend on
+ * @param config - Use cases and repositories the handlers depend on
  * @returns The handlers, ready to register on the command bus
  */
 export function createPostCommandHandlers(

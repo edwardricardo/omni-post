@@ -9,7 +9,7 @@
  */
 
 // Common Zod schemas (framework-neutral)
-export { IdSchema, PaginationQuerySchema, BooleanQuerySchema } from "./schemas.js";
+export { IdSchema, BooleanQuerySchema } from "./schemas.js";
 
 // CSV Export utility — pure RFC 4180 serializer; canonical home is the shared
 // kernel (cross-cutting: API + workers + frontend). Re-exported here for the

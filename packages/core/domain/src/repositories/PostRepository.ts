@@ -278,16 +278,6 @@ export interface PostQueryRepository {
   ): Promise<PaginatedResult<PostReadModel>>;
 
   /**
-   * Search posts by text within a project, inside an explicit tenant scope.
-   */
-  search(
-    scope: TenantScope,
-    projectId: ProjectId,
-    searchText: string,
-    pagination?: PaginationParams
-  ): Promise<PaginatedResult<PostReadModel>>;
-
-  /**
    * Get upcoming scheduled posts for a project, inside an explicit tenant scope.
    */
   getUpcoming(scope: TenantScope, projectId: ProjectId, limit?: number): Promise<PostReadModel[]>;

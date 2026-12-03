@@ -201,7 +201,6 @@ export const ALLOWLIST = Object.freeze([
   ].map((file) => ({ path: file, exempt: SPANISH_ONLY, reason: I18N_FIXTURE })),
   ...[
     "apps/api/tests/integration/deletionRecordDegradation.integration.test.ts",
-    "apps/api/tests/unit/generateCacheKey.base64.test.ts",
     "apps/api/tests/unit/retention/DeletionRecordDegrader.test.ts",
     "apps/api/tests/unit/security/EncryptionService.test.ts",
     "apps/api/tests/unit/webhooks/facebookWebhookProcessor.signature-feed.test.ts",

@@ -63,7 +63,6 @@ vi.mock("../../../src/lib/logger.js", async (importOriginal) => {
   return {
     ...original,
     logger: noopLogger,
-    dbLogger: noopLogger,
     authLogger: noopLogger,
     providerLogger: noopLogger,
     webhookLogger: noopLogger,

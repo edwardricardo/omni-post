@@ -227,9 +227,7 @@ describe("Saga compensation recovery (MERGE-BLOCKING)", { concurrency: 1 }, () =
 
     const cqrsBus = new CQRSBusImpl({
       eventService,
-      redis,
-      enableMetrics: false,
-      enableQueryCache: false,
+      logCommands: false,
     });
 
     const integration = new SagaIntegration({

@@ -91,15 +91,6 @@ function createMockQueryRepository(): PostQueryRepository {
       hasNext: false,
       hasPrevious: false,
     })),
-    search: vi.fn(async () => ({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    })),
     getUpcoming: vi.fn(async () => []),
     getRecentlyPublished: vi.fn(async () => []),
   };

@@ -177,17 +177,6 @@ describe("UpdatePostCommandHandler", () => {
     expect(result.events.some((e: { type: string }) => e.type === "user.action")).toBeTruthy();
   });
 
-  it("should invalidate cache after successful update with changes", async () => {
-    const command = buildUpdatePostCommand({
-      title: "Updated Title",
-    });
-
-    await handler.handle(command);
-
-    const deletedKeys = ctx.redis.getDeletedKeys();
-    expect(deletedKeys.length > 0).toBeTruthy();
-  });
-
   it("should not generate events when no content fields are provided", async () => {
     // data is empty object (no title, body, or tags)
     const command = buildUpdatePostCommand({});

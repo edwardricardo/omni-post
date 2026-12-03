@@ -69,17 +69,15 @@ import { createRedisConnection } from "../../lib/redis.js";
 import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 // Future: GeoAnalyticsService — deleted (100% fake geographic distribution)
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
-import { createPostsService } from "../../posts/postsService.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
 import { DlqArchivalService } from "@core/webhooks/DlqArchivalService.js";
 import { PrismaWebhookDeadLetterArchivalRepository } from "../repositories/PrismaWebhookDeadLetterArchivalRepository.js";
 import type { WebhookDeadLetterArchivalPort } from "@core/domain/repositories/WebhookDeadLetterArchivalPort.js";
-import { DatabaseOptimizer } from "../../database/DatabaseOptimizer.js";
 import { RedisCacheManager, RedisCacheAdapter, createCacheManager } from "@adapters/cache-redis";
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
-import { dbLogger, createLogger } from "../../lib/logger.js";
+import { createLogger } from "../../lib/logger.js";
 import type { IntegrationEventPublisher } from "../integration-events/IntegrationEventPort.js";
 import { EventSchemaRegistry } from "../integration-events/EventSchemaRegistry.js";
 import { EncryptionService } from "../../security/EncryptionService.js";
@@ -798,25 +796,6 @@ export function setupServices(
     true
   );
   // Future: GeoAnalyticsService — deleted (100% fake geographic distribution)
-
-  // Register PostsService — shares the application-wide RedisCacheManager
-  // singleton (prefix `api:`) instead of opening a second pool. Cache keys
-  // built inside the service are namespaced via the `dashboard:posts:` /
-  // `posts:total:` segments embedded in the key strings themselves, so the
-  // singleton's global `api:` prefix layers cleanly without collisions.
-  container.register(
-    TOKENS.PostsService,
-    () => {
-      const dbOptimizer = new DatabaseOptimizer(
-        container.resolve(TOKENS.PrismaClient),
-        dbLogger,
-        container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler)
-      );
-      const cacheManager = container.resolve<RedisCacheManager>(TOKENS.RedisCacheManager);
-      return createPostsService(dbOptimizer, cacheManager);
-    },
-    true
-  );
 
   // Register NotificationBroadcaster
   container.register<NotificationBroadcaster>(

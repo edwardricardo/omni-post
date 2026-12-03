@@ -241,7 +241,6 @@ export class PublishNowPromotionHarness {
       completePostPublishingUseCase: this.promotionUseCase,
       postRepository: this.postRepository,
       channelRepository: this.channelRepository,
-      redis: this.redis,
     };
   }
 
@@ -343,9 +342,7 @@ export class PublishNowPromotionHarness {
 
     const cqrsBus = new CQRSBusImpl({
       eventService: this.eventService,
-      redis: this.redis,
-      enableMetrics: false,
-      enableQueryCache: false,
+      logCommands: false,
     });
     cqrsBus.registerCommandHandler(new CreatePostCommandHandler(this.handlerConfig));
     cqrsBus.registerCommandHandler(new UpdatePostCommandHandler(this.handlerConfig));

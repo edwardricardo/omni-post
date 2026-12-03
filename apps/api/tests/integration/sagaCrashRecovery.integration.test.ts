@@ -372,9 +372,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
 
     const cqrsBus = new CQRSBusImpl({
       eventService,
-      redis,
-      enableMetrics: false,
-      enableQueryCache: false,
+      logCommands: false,
     });
     cqrsBus.registerCommandHandler(recordingHandler(new CreatePostCommandHandler(handlerConfig)));
     cqrsBus.registerCommandHandler(recordingHandler(new UpdatePostCommandHandler(handlerConfig)));
@@ -926,7 +924,6 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
       ),
       postRepository,
       channelRepository,
-      redis,
     };
   }, TIMING);
 

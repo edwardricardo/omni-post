@@ -341,66 +341,6 @@ describe("PrismaPostQueryRepository", () => {
     });
   });
 
-  // ── search ────────────────────────────────────────────────────────────────────
-
-  describe("search", () => {
-    it("searches in title and body (case-insensitive)", async () => {
-      prisma.post.count.mockImplementation(async () => 1);
-
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      await repo.search(scope, projectId, "hello");
-
-      const findManyArgs = prisma.post.findMany.mock.calls[0]?.[0] as {
-        where: {
-          contents: {
-            some: {
-              OR: Array<{
-                title?: { contains: string; mode: string };
-                body?: { contains: string; mode: string };
-              }>;
-            };
-          };
-        };
-      };
-
-      const orConditions = findManyArgs?.where?.contents?.some?.OR;
-      expect(Array.isArray(orConditions)).toBeTruthy();
-      expect(orConditions.length).toBe(2);
-
-      const titleCond = orConditions.find((c) => c.title);
-      const bodyCond = orConditions.find((c) => c.body);
-      expect(titleCond?.title?.contains).toBe("hello");
-      expect(titleCond?.title?.mode).toBe("insensitive");
-      expect(bodyCond?.body?.contains).toBe("hello");
-      expect(bodyCond?.body?.mode).toBe("insensitive");
-    });
-
-    it("returns paginated results", async () => {
-      prisma.post.count.mockImplementation(async () => 2);
-      prisma.post.findMany.mockImplementation(async () => [baseRow(), baseRow()]);
-
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      const result = await repo.search(scope, projectId, "world", { page: 1, limit: 10 });
-
-      expect(result.items.length).toBe(2);
-      expect(result.total).toBe(2);
-    });
-
-    it("returns empty result for no matches", async () => {
-      prisma.post.count.mockImplementation(async () => 0);
-      prisma.post.findMany.mockImplementation(async () => []);
-
-      const projectId = ProjectId.fromStringUnsafe(PROJECT_ID);
-      const result = await repo.search(scope, projectId, "nonexistent");
-
-      expect(result.items.length).toBe(0);
-      expect(result.total).toBe(0);
-      expect(result.totalPages).toBe(0);
-      expect(result.hasNext).toBe(false);
-      expect(result.hasPrevious).toBe(false);
-    });
-  });
-
   // ── getUpcoming ───────────────────────────────────────────────────────────────
 
   describe("getUpcoming", () => {

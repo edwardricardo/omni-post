@@ -14,7 +14,7 @@ import { describe, it, beforeEach, expect } from "vitest";
 import { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../../../../src/lib/route-handler/index.js";
-import { IdSchema, PaginationQuerySchema } from "@packages/api-common";
+import { IdSchema } from "@packages/api-common";
 
 /**
  * Concrete implementation for testing
@@ -37,10 +37,6 @@ class TestRouteHandler extends BaseRouteHandler {
 
   public testValidateParams<T>(ctx: RouteContext, schema: z.ZodSchema<T>) {
     return this.validateParams(ctx, schema);
-  }
-
-  public testParsePagination(query: any) {
-    return this.parsePagination(query);
   }
 
   public testFormatPaginatedResponse<T>(data: T[], total: number, page: number, limit: number) {
@@ -372,90 +368,6 @@ describe("BaseRouteHandler - Enhanced Validation", { concurrency: 1 }, () => {
 });
 
 // ============================================================================
-// Pagination
-// ============================================================================
-
-describe("BaseRouteHandler - parsePagination", { concurrency: 1 }, () => {
-  let handler: TestRouteHandler;
-
-  beforeEach(() => {
-    handler = new TestRouteHandler();
-  });
-
-  it("returns default page=1, limit=20 when no params", () => {
-    const result = handler.testParsePagination({});
-    expect(result.page).toBe(1);
-    expect(result.limit).toBe(20);
-    expect(result.offset).toBe(0);
-  });
-
-  it("parses page and limit from string query params", () => {
-    const result = handler.testParsePagination({ page: "3", limit: "50" });
-    expect(result.page).toBe(3);
-    expect(result.limit).toBe(50);
-    expect(result.offset).toBe(100); // (3-1) * 50
-  });
-
-  it("clamps page to minimum 1", () => {
-    const result = handler.testParsePagination({ page: "0" });
-    expect(result.page).toBe(1);
-    expect(result.offset).toBe(0);
-  });
-
-  it("clamps page to minimum 1 for negative values", () => {
-    const result = handler.testParsePagination({ page: "-5" });
-    expect(result.page).toBe(1);
-  });
-
-  it("clamps limit to maximum 100", () => {
-    const result = handler.testParsePagination({ limit: "200" });
-    expect(result.limit).toBe(100);
-  });
-
-  it("clamps limit to minimum 1", () => {
-    const result = handler.testParsePagination({ limit: "0" });
-    expect(result.limit).toBe(1);
-  });
-
-  it("clamps limit to minimum 1 for negative values", () => {
-    const result = handler.testParsePagination({ limit: "-10" });
-    expect(result.limit).toBe(1);
-  });
-
-  it("calculates correct offset for page 2 with limit 20", () => {
-    const result = handler.testParsePagination({ page: "2", limit: "20" });
-    expect(result.offset).toBe(20);
-  });
-
-  it("calculates correct offset for page 5 with limit 10", () => {
-    const result = handler.testParsePagination({ page: "5", limit: "10" });
-    expect(result.offset).toBe(40);
-  });
-
-  it("handles NaN page — parseInt returns NaN, Math.max(1, NaN) = NaN", () => {
-    const result = handler.testParsePagination({ page: "abc" });
-    // Math.max(1, NaN) = NaN in JavaScript — this is actual behavior
-    expect(Number.isNaN(result.page)).toBe(true);
-  });
-
-  it("handles NaN limit — parseInt returns NaN", () => {
-    const result = handler.testParsePagination({ limit: "xyz" });
-    // Math.min(100, Math.max(1, NaN)) = NaN in JavaScript
-    expect(Number.isNaN(result.limit)).toBe(true);
-  });
-
-  it("accepts exactly 100 as limit", () => {
-    const result = handler.testParsePagination({ limit: "100" });
-    expect(result.limit).toBe(100);
-  });
-
-  it("accepts exactly 1 as limit", () => {
-    const result = handler.testParsePagination({ limit: "1" });
-    expect(result.limit).toBe(1);
-  });
-});
-
-// ============================================================================
 // formatPaginatedResponse
 // ============================================================================
 
@@ -651,62 +563,6 @@ describe("Zod Schemas — validation logic", { concurrency: 1 }, () => {
 
     it("rejects empty string", () => {
       expect(IdSchema.safeParse("").success).toBe(false);
-    });
-  });
-
-  describe("PaginationQuerySchema", () => {
-    it("accepts valid page and limit", () => {
-      const result = PaginationQuerySchema.safeParse({ page: "3", limit: "50" });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.page).toBe(3);
-        expect(result.data.limit).toBe(50);
-      }
-    });
-
-    it("defaults page to 1 when not provided", () => {
-      const result = PaginationQuerySchema.safeParse({});
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.page).toBe(1);
-      }
-    });
-
-    it("defaults limit to 20 when not provided", () => {
-      const result = PaginationQuerySchema.safeParse({});
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(result.data.limit).toBe(20);
-      }
-    });
-
-    it("rejects limit > 100", () => {
-      const result = PaginationQuerySchema.safeParse({ limit: "101" });
-      expect(result.success).toBe(false);
-    });
-
-    it("accepts limit of exactly 100", () => {
-      const result = PaginationQuerySchema.safeParse({ limit: "100" });
-      expect(result.success).toBe(true);
-    });
-
-    it("rejects non-positive page", () => {
-      const result = PaginationQuerySchema.safeParse({ page: "0" });
-      expect(result.success).toBe(false);
-    });
-
-    it("rejects non-positive limit", () => {
-      const result = PaginationQuerySchema.safeParse({ limit: "0" });
-      expect(result.success).toBe(false);
-    });
-
-    it("coerces string values to numbers", () => {
-      const result = PaginationQuerySchema.safeParse({ page: "5", limit: "25" });
-      expect(result.success).toBe(true);
-      if (result.success) {
-        expect(typeof result.data.page).toBe("number");
-        expect(typeof result.data.limit).toBe("number");
-      }
     });
   });
 });

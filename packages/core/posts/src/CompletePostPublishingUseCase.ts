@@ -51,13 +51,6 @@ export interface CompletePostPublishingInput {
 /** Output DTO. `applied` is false when the post was already published. */
 export interface CompletePostPublishingOutput {
   postId: string;
-  /**
-   * The owning project. Carried out of the transaction because the caller's
-   * cache invalidation is keyed by it, and the aggregate already holds it — a
-   * second read after the commit would buy the same value at the price of
-   * another query that can fail.
-   */
-  projectId: string;
   status: "PUBLISHED";
   publishedAt: Date;
   version: number;
@@ -277,7 +270,6 @@ export class CompletePostPublishingUseCase implements UseCase<
 
     return ok({
       postId: post.id.value,
-      projectId: post.projectId.value,
       status: "PUBLISHED",
       publishedAt,
       version: post.version,
@@ -306,7 +298,6 @@ export class CompletePostPublishingUseCase implements UseCase<
     }
     return ok({
       postId: post.id.value,
-      projectId: post.projectId.value,
       status: "PUBLISHED",
       publishedAt,
       version: post.version,

@@ -353,6 +353,22 @@
    card either, the CRM adapters `crm-hubspot` and `crm-salesforce` left with #1061, their
    intention in CRM-ADAPTERS-WIRE; the scopes the CRM authorize routes still request and the tokens
    the connect route is written to store are in CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
+   Of card C11, `posts/optimizedPostsRoutes.ts` left with #1064, and with it what only it reached:
+   `posts/postsService.ts`, `database/DatabaseOptimizer.ts`, the token `PostsService`,
+   `BaseRouteHandler.parsePagination` and `PaginationQuerySchema` of
+   `packages/api-common/src/schemas.ts`. Their intentions are in DC-11: the live `GET /posts`
+   serves the post list and its paging, and the row names as gaps the account's figures by status,
+   a warm-up by account and the database optimization, whose SQL functions and views no migration
+   defined. Of card C5, the query half of the CQRS bus left with #1064: the three handler files,
+   `registerQueryHandler`, `executeQuery` and the query cache, `withCacheKey` (one in
+   `apps/api/src/cqrs/CQRSBus.ts`, one in `packages/shared/src/cqrs.ts`), `generateCacheKey`,
+   `invalidateQueryCache` and the five `invalidateCaches` calls of
+   `apps/api/src/cqrs/PostCommandHandlers.ts`, with
+   `PostQueryRepository.search`, which only a handler of that half called. Its intention is in
+   DC-5, where the live routes that call the `@core` queries, the text search of `listByProject`
+   and the response cache over `CachePort` are cited, with that cache's gaps. On no card,
+   `utils/schemaUtils.ts` left with #1064; the live Zod type provider does what it stood in for
+   (SCHEMA-UTILS-NO-CALLER).
 
 ## Legal impact
 

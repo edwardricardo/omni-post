@@ -1,0 +1,229 @@
+{
+  "base": "a625626b51a26179b122660dd3407770fa82d074",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fee06009bfd25993575c1faa5ad50871d56e343f29742a761e9a8217be08d06f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 1 as limit"
+        },
+        {
+          "bodyHash": {
+            "base": "143d0e19235aac59c7559c1c560463b0682c34433c40fd491a2d7ccc95ee2dc6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts exactly 100 as limit"
+        },
+        {
+          "bodyHash": {
+            "base": "9b09526b0ef56ae984a32ded2d2c7b621fdc845cd8ba0e9c090257b8a6bb9508",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts limit of exactly 100"
+        },
+        {
+          "bodyHash": {
+            "base": "78e135ca7f3f8e9868432f900970abb26191276b769d8fda193ae29c5685596d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::accepts valid page and limit"
+        },
+        {
+          "bodyHash": {
+            "base": "4c6ae23df4bbfd4829572e57c0420485fd3fb47aa750bf98a8866e5f4485c5aa",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 2 with limit 20"
+        },
+        {
+          "bodyHash": {
+            "base": "fe7c448b4ff3b608cac64ac626fcfb809a6509c10d6267374820aa00254cd87c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::calculates correct offset for page 5 with limit 10"
+        },
+        {
+          "bodyHash": {
+            "base": "78abc141790ace66424ce2e1a853de698d4aaec6f0693de1afa8ccdc4ec7800d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to maximum 100"
+        },
+        {
+          "bodyHash": {
+            "base": "05bf738c104950c4e59cb4bfd9ac375a3f505a06cb23e59ae48461fb6ee4151b",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1"
+        },
+        {
+          "bodyHash": {
+            "base": "9ae3018831388bde8146ba9d9bc2ce22ab48f946cd9b0153ccdb7f4b209538d4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps limit to minimum 1 for negative values"
+        },
+        {
+          "bodyHash": {
+            "base": "1c113eebcb6818b527d0dc49ad4a60edc2e813c4b24067030f588b4b9e0da000",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1"
+        },
+        {
+          "bodyHash": {
+            "base": "d9518ce3bce2800d2ad805e665e5180c6879372fe74355e9b38ac08e8e279b6e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::clamps page to minimum 1 for negative values"
+        },
+        {
+          "bodyHash": {
+            "base": "ba1336914ba0fdff7b6873f96964ba8d48885c9abbc0644c7f54ed2ec7044fb3",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::coerces string values to numbers"
+        },
+        {
+          "bodyHash": {
+            "base": "ffdaec0e6ca2be4d2817193921d373bac5132216d86046b1c7592c4541a8c954",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults limit to 20 when not provided"
+        },
+        {
+          "bodyHash": {
+            "base": "95726a129bf5006669fb53014027fb11a7fbb692316dcf8553a028993cae65c4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::defaults page to 1 when not provided"
+        },
+        {
+          "bodyHash": {
+            "base": "f1a7f30860300856e1f5d0c05231cb51f4c79bfa2ee3141c220ec67a2f54d5a5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN limit — parseInt returns NaN"
+        },
+        {
+          "bodyHash": {
+            "base": "379ee641686c7fc560db73d61e49e5e2ee36f4c8a4a52c1400a696ac254d30b2",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::handles NaN page — parseInt returns NaN, Math.max(1, NaN) = NaN"
+        },
+        {
+          "bodyHash": {
+            "base": "0b23668108e59a18c6f46f1ea8a62f517deff822dc8f377ee0098302b4b05f51",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::parses page and limit from string query params"
+        },
+        {
+          "bodyHash": {
+            "base": "5832ab4d27537fe4c7d32678eda8b0d2571c191d827a9133ec8d5f533a57d95e",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects limit > 100"
+        },
+        {
+          "bodyHash": {
+            "base": "90363ecf65d9d5324e62a0ad5a99f8e8fbccb602026593f1f8e23fc08835d3a5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive limit"
+        },
+        {
+          "bodyHash": {
+            "base": "361c6247abcb7cfa10add6c29e27285fc7bfe1ed073b4657089223b2c801fa73",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::rejects non-positive page"
+        },
+        {
+          "bodyHash": {
+            "base": "41f8bc53be37672b4c1bf3b084e27f977314e61de64076a0d31300097b390371",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::returns default page=1, limit=20 when no params"
+        }
+      ],
+      "id": "p8-03-01-pagination-helpers-leave-with-the-unregistered-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > accepts exactly 1 as limit",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > accepts exactly 100 as limit",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > calculates correct offset for page 2 with limit 20",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > calculates correct offset for page 5 with limit 10",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > clamps limit to maximum 100",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > clamps limit to minimum 1",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > clamps limit to minimum 1 for negative values",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > clamps page to minimum 1",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > clamps page to minimum 1 for negative values",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > handles NaN limit — parseInt returns NaN",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > handles NaN page — parseInt returns NaN, Math.max(1, NaN) = NaN",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > parses page and limit from string query params",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::BaseRouteHandler - parsePagination > returns default page=1, limit=20 when no params",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > accepts limit of exactly 100",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > accepts valid page and limit",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > coerces string values to numbers",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > defaults limit to 20 when not provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > defaults page to 1 when not provided",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > rejects limit > 100",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > rejects non-positive limit",
+          "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts::Zod Schemas — validation logic > PaginationQuerySchema > rejects non-positive page"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts"],
+        "head": ["apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2a2b0ddfe55eeb668e909426c256e163366fc09134aabee445457bfc002926aa",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/generateCacheKey.base64.test.ts::returns a key with an empty hash when the data is undefined"
+        },
+        {
+          "bodyHash": {
+            "base": "93be4e03ea04c9ae1958da2203f18747f5b4ffe79abfa4c46b236ff0ac198c31",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/generateCacheKey.base64.test.ts::returns the key the Buffer encoding produced when the data is %s"
+        }
+      ],
+      "id": "p8-03-02-the-query-cache-key-leaves-with-the-query-half-of-the-bus",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns a key with an empty hash when the data is undefined",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is a lone surrogate",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is a string longer than 64 KiB",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is an astral code point",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is an empty object",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is an empty string",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is multi-byte UTF-8",
+          "apps/api/tests/unit/generateCacheKey.base64.test.ts::generateCacheKey > returns the key the Buffer encoding produced when the data is plain ASCII"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/generateCacheKey.base64.test.ts"],
+        "head": []
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

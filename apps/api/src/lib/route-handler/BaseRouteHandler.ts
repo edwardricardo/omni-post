@@ -336,21 +336,6 @@ export abstract class BaseRouteHandler extends LegacyReplyHelpers {
   }
 
   /**
-   * Parse pagination params
-   */
-  protected parsePagination(query: Record<string, unknown>): {
-    page: number;
-    limit: number;
-    offset: number;
-  } {
-    const page = Math.max(1, parseInt(String(query.page || "1"), 10));
-    const limit = Math.min(100, Math.max(1, parseInt(String(query.limit || "20"), 10)));
-    const offset = (page - 1) * limit;
-
-    return { page, limit, offset };
-  }
-
-  /**
    * Format paginated response
    */
   protected formatPaginatedResponse<T>(

@@ -87,9 +87,7 @@
     "2.8.2a": {
       "files": [
         "apps/api/tests/unit/AppError.test.ts",
-        "apps/api/tests/unit/CQRSBus.monitoring.test.ts",
         "apps/api/tests/unit/ContentVersionManager.create.test.ts",
-        "apps/api/tests/unit/DatabaseOptimizer.test.ts",
         "apps/api/tests/unit/EventPublisher.test.ts",
         "apps/api/tests/unit/EventService.test.ts",
         "apps/api/tests/unit/EventStore.test.ts",
@@ -97,8 +95,6 @@
         "apps/api/tests/unit/PostCommandHandlers.complete-publishing.test.ts",
         "apps/api/tests/unit/PostCommandHandlers.publish.test.ts",
         "apps/api/tests/unit/PostCommandHandlers.update.test.ts",
-        "apps/api/tests/unit/PostQueryHandlers.get-list.test.ts",
-        "apps/api/tests/unit/PostQueryHandlers.search-analytics.test.ts",
         "apps/api/tests/unit/activityFeedService.test.ts",
         "apps/api/tests/unit/aiOrchestrator.providers.test.ts"
       ],
@@ -128,7 +124,6 @@
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
         "apps/api/tests/unit/metricsMiddleware.test.ts",
-        "apps/api/tests/unit/optimizedPostsRoutes.test.ts",
         "apps/api/tests/unit/performanceMonitor.init.test.ts"
       ],
       "deleted": {
@@ -149,7 +144,6 @@
     "2.8.2c": {
       "files": [
         "apps/api/tests/unit/performanceMonitor.stats.test.ts",
-        "apps/api/tests/unit/postsService.test.ts",
         "apps/api/tests/unit/projectRoutes.test.ts",
         "apps/api/tests/unit/providerAdapterInterface.test.ts",
         "apps/api/tests/unit/providerOAuth.initiation.test.ts",
