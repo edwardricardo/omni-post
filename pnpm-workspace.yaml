@@ -168,9 +168,13 @@ catalog:
   "@vitest/browser": 4.1.12
   "@vitest/browser-playwright": 4.1.12
   "@vitest/coverage-v8": 4.1.12
-  # Storybook family (atomic). 10.6.7 since 2026-11-17: `latest`, published 2026-11-10 between
-  # 11:30Z and 11:36Z, mature since 2026-11-17T11:36Z, taken in the weekly dependency window
-  # (ADR-0036). 10.6.4 to 10.6.7 are patch releases: 10.6.4 skips the TypeScript loader hook under
+  # Storybook family (atomic). 10.6.9 since 2026-12-03: the newest mature 10.x, published
+  # 2026-11-25 between 07:41Z and 07:53Z, mature since 2026-12-02T07:53Z, taken in the weekly
+  # dependency window (ADR-0036); 10.6.10 (2026-12-01) is younger than 7 days, and no 11.x is
+  # mature (maturity watchlist, entry storybook-11-dep0205). 10.6.8 writes the full bundler graph to
+  # Builder-Vite's preview-stats.json and speeds up the manager's story preloading; 10.6.9 detects
+  # more renderers in the telemetry. 10.6.7 before it, since 2026-11-17, taken in the weekly window.
+  # 10.6.4 to 10.6.7 are patch releases: 10.6.4 skips the TypeScript loader hook under
   # Jest, 10.6.5 leaves folders prefixed with `__` out of production compilation, 10.6.6 adds a
   # group of visual-regression-testing packages to the ecosystem telemetry, and 10.6.7 lets init
   # take prerelease community frameworks and publishes the MCP composition schema a hosted
@@ -183,9 +187,9 @@ catalog:
   # GHSA-px85-f4q5-jh77 (high; DEPENDENCY_AUDIT_RECORD CVE-floor row `storybook`). 10.6.1 before it, since 2026-10-06 (hold bump), and 10.6.0 since 2026-10-02
   # (slice 0.11); the family moves as one. Since 2026-10-05 (slice 0.22) @apps/client runs on
   # @storybook/nextjs-vite, and @storybook/addon-vitest runs its stories as vitest browser tests;
-  # OSV lists nothing for the family at 10.6.7.
-  # @storybook/nextjs-vite@10.6.7 peers next "^14.1.0 || ^15.0.0 || ^16.0.0" (repo 16.4.5), vite
-  # ^5 to ^8 (8.3.7) and react/react-dom up to ^19 (19.2.7); @storybook/addon-vitest@10.6.7 peers
+  # OSV lists nothing for the family at 10.6.9.
+  # @storybook/nextjs-vite@10.6.9 peers next "^14.1.0 || ^15.0.0 || ^16.0.0" (repo 16.4.5), vite
+  # ^5 to ^8 (8.3.7) and react/react-dom up to ^19 (19.3.1); @storybook/addon-vitest@10.6.9 peers
   # vitest, @vitest/browser and @vitest/browser-playwright ^4 or ^5, all optional (4.1.12 here).
   # The admin Storybook left on 2026-10-06 with its webpack framework @storybook/nextjs: it had no
   # stories and its build exited 1 with SB_BUILDER-WEBPACK5_0002 at 10.4.6 and at 10.6.0
@@ -196,12 +200,12 @@ catalog:
   # storybook, the framework and the addons; since 2026-10-06 (slice 0.22) @packages/ui declares
   # storybook and @storybook/react for the stories colocated with its components, which the client
   # Storybook runs. @storybook/react has that one declarer and is a catalog member anyway, because
-  # the family moves as one; 10.6.7 peers react/react-dom up to ^19 (19.2.7) and storybook ^10.6.7.
-  storybook: 10.6.7
-  "@storybook/addon-a11y": 10.6.7
-  "@storybook/addon-vitest": 10.6.7
-  "@storybook/nextjs-vite": 10.6.7
-  "@storybook/react": 10.6.7
+  # the family moves as one; 10.6.9 peers react/react-dom up to ^19 (19.3.1) and storybook ^10.6.9.
+  storybook: 10.6.9
+  "@storybook/addon-a11y": 10.6.9
+  "@storybook/addon-vitest": 10.6.9
+  "@storybook/nextjs-vite": 10.6.9
+  "@storybook/react": 10.6.9
   "@types/opossum": 8.1.9
 
 catalogs:
