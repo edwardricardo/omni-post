@@ -362,7 +362,7 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 | @typescript-eslint/eslint-plugin | 8.72.2  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.9.10  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.6.0  | Pre-commit staged file linting                              |
+| lint-staged                      | 17.6.2  | Pre-commit staged file linting                              |
 | knip                             | 6.48.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
