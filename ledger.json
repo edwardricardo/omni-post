@@ -27,7 +27,7 @@
       "total": 1311
     },
     "blocks": {
-      "total": 16428,
+      "total": 16429,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16117
+        "BEHAVIOURAL": 16118
       }
     },
     "deleted": {
@@ -80965,7 +80965,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 53,
+      "blockCount": 54,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for the committed list and for a recorded review",
@@ -81280,60 +81280,67 @@
           "line": 845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ea4f9c0797d21fa7cbfe2b2b35aa92bea7923b6896a4303119ed59c2e651cc68"
+          "bodyHash": "af00118bd178c3a3ea076de1cfd646e1e3058fe7eb9fa197e6a335cf75c40b7e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns no problem for the entry id %j, which closes no comment",
+          "line": 857,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bab79b031743d0b73de4c2a458785c853f2218e8241c2d56293a57d0bf221a21"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the marking of an open issue with no marker that bears the title of a review not due yet",
-          "line": 857,
+          "line": 866,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ed5700445f6556cc1b00d45a784bf7f695ba1a2eb3bb46e0be502dc99820ac5"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns a reopening that writes the marker into the closed issue with no marker of a review still unrecorded",
-          "line": 872,
+          "line": 881,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfe1d9f27ae66959465df67df9ca23fe766a567a713c0e0f8c0d138bada2d2a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns the reopening of the issue closed last when two closed issues belong to one review",
-          "line": 894,
+          "line": 903,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ed4939402f1309f397b0b361b0418b89a26c04ef13d0cd3f8dbbd1ad80b038e"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns only the line that leaves alone an open issue of the label opened by %s",
-          "line": 909,
+          "line": 918,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c83e6a938f9efbff09c290207775cdf296ced404c82819660ef3f61acec1df6"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::returns an opening for a due review whose title only a person's issue bears",
-          "line": 931,
+          "line": 940,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08c9b3f8a7d2cfcd61a8832ddf4ed208eff84c51a9aab443697e500f226593a3"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::keeps open, and retitles on its due day, an issue with no marker whose entry's title is edited after a firing marked it",
-          "line": 944,
+          "line": 953,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30ac9785ed56c57106ff12579f3d341990821d727b3e7e557ff9d6298d95381"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::prints the line that leaves alone a person's open issue of the label, calling nothing past the listing",
-          "line": 973,
+          "line": 982,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "223b4f037bd5898a03eb81b8d92809d9d3d10beb0ffd34bc1970c98c748b83c5"
         },
         {
           "id": "apps/api/tests/unit/scripts/maturityWatchlist.test.ts::exits 1 and closes, comments on and opens nothing when page 2 of the listing answers %s",
-          "line": 988,
+          "line": 997,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8a986f7193b972c3ffe36ce3789e7d4f89fb964a58be988bf1aaccc06272ce3"
