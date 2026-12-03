@@ -29110,7 +29110,7 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts",
+      "path": "apps/api/tests/unit/application/paymentAdapterEventMapping.test.ts",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
@@ -29118,18 +29118,18 @@
       "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::maps Stripe events to domain events",
-          "line": 14,
+          "id": "apps/api/tests/unit/application/paymentAdapterEventMapping.test.ts::maps Stripe events to domain events",
+          "line": 28,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e86095bf18d92bffdede41cc8632d1273f0e5d4e0f2dcb476d630e2c630069cb"
+          "bodyHash": "f7a587612b9f2b8259d1d310fd42d920187fb95bd71e4d91e174b19803b42cef"
         },
         {
-          "id": "apps/api/tests/unit/application/paymentAdapterFactory.test.ts::maps Paddle events to domain events",
-          "line": 46,
+          "id": "apps/api/tests/unit/application/paymentAdapterEventMapping.test.ts::maps Paddle events to domain events",
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e41fe22619e31d686c62791ffef18db9d96e660e01fb5bad969e8cfa3cb84989"
+          "bodyHash": "c79117eab405717d07f231beb553d3815db7dfe92f721f08ffeb68e1d6ed18c7"
         }
       ],
       "verdict": "KEEP",

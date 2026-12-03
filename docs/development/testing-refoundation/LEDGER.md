@@ -628,7 +628,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/notifyMentionedUsers.test.ts`                                        | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/oidcUseCases.test.ts`                                                | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/optimizeContent.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/paymentAdapterFactory.test.ts`                                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/application/paymentAdapterEventMapping.test.ts`                                  | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/postUseCases.test.ts`                                                | test             | 45     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/posts/ArchivePostsBatchUseCase.test.ts`                              | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts`                            | test             | 9      | 0          | KEEP       | machine                         | behavioural          |

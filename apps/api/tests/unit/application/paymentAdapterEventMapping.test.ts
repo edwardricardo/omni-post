@@ -1,20 +1,20 @@
 /**
- * @file paymentAdapterFactory.test.ts
+ * @file paymentAdapterEventMapping.test.ts
  * @description Unit tests for the event mapping of the Stripe and Paddle payment adapters: each
  *   maps its gateway's webhook event types to the billing domain events.
  * @layer infrastructure
  */
 
-import { describe, it } from "vitest";
+import { beforeEach, describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { StripePaymentAdapter } from "../../../src/infrastructure/billing/StripePaymentAdapter.js";
 import { PaddlePaymentAdapter } from "../../../src/infrastructure/billing/PaddlePaymentAdapter.js";
 
 describe("StripePaymentAdapter.mapEventType", () => {
-  it("maps Stripe events to domain events", () => {
-    process.env.STRIPE_SECRET_KEY = "sk_test_xxx";
-    process.env.STRIPE_WEBHOOK_SECRET = "whsec_xxx";
-    const adapter = new StripePaymentAdapter({
+  let adapter: StripePaymentAdapter;
+
+  beforeEach(() => {
+    adapter = new StripePaymentAdapter({
       secretKey: "sk_test_xxx",
       webhookSecret: "whsec_xxx",
       prices: {
@@ -23,7 +23,9 @@ describe("StripePaymentAdapter.mapEventType", () => {
         ENTERPRISE: { monthly: "price_5", yearly: "price_6" },
       },
     });
+  });
 
+  it("maps Stripe events to domain events", () => {
     assert.strictEqual(
       adapter.mapEventType("customer.subscription.created"),
       "subscription.activated"
@@ -43,8 +45,10 @@ describe("StripePaymentAdapter.mapEventType", () => {
 });
 
 describe("PaddlePaymentAdapter.mapEventType", () => {
-  it("maps Paddle events to domain events", () => {
-    const adapter = new PaddlePaymentAdapter({
+  let adapter: PaddlePaymentAdapter;
+
+  beforeEach(() => {
+    adapter = new PaddlePaymentAdapter({
       apiKey: "test_key",
       webhookSecret: "test_secret",
       sandbox: true,
@@ -54,7 +58,9 @@ describe("PaddlePaymentAdapter.mapEventType", () => {
         ENTERPRISE: { monthly: "pri_5", yearly: "pri_6" },
       },
     });
+  });
 
+  it("maps Paddle events to domain events", () => {
     assert.strictEqual(adapter.mapEventType("subscription.activated"), "subscription.activated");
     assert.strictEqual(adapter.mapEventType("transaction.completed"), "payment.succeeded");
     assert.strictEqual(adapter.mapEventType("transaction.payment_failed"), "payment.failed");
