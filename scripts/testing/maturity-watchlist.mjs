@@ -9,9 +9,15 @@
  *   when it carries `early: { reason }`: the exception and its reason stay in the list itself. An
  *   early review counts as recorded, and the entry's later milestone stays due. `--check`, the CI
  *   step, exits 0 on a valid list whose reviews are at most 3 days overdue, or 1 naming each cause.
- *   `--remind`, the scheduled workflow, opens one issue per due review, or comments on it while it
+ *   `--remind`, the scheduled workflow, lists every issue of its label whatever its last update and
+ *   acts only on the ones the workflow's bot opened: an issue any other author opened is left alone,
+ *   with one line in the run's output. It opens one issue per due review, or comments on it while it
  *   stays open; closing it cancels the rest of that day, and a review still unrecorded on a later
- *   day reopens the same issue. `--dry-run` calls no API, so it plans as if no issue existed;
+ *   day reopens the same issue. An issue belongs to the review its body's marker names (the entry's
+ *   id and the milestone), so it follows a retitled entry and takes the new title; an issue with no
+ *   marker belongs to the review whose title it bears, and gets that review's marker at the firing
+ *   that finds it open or reopens it. An open issue that belongs to no review of the list is closed
+ *   with a comment that states why. `--dry-run` calls no API, so it plans as if no issue existed;
  *   `--today YYYY-MM-DD` replaces the UTC date in both modes, including the day reviews are
  *   measured against.
  * @layer infrastructure
@@ -23,6 +29,26 @@ import { parseArgs } from "node:util";
 const LIST_FILE = fileURLToPath(new URL("./maturity-watchlist.json", import.meta.url));
 const DAY_MS = 86_400_000;
 const LABEL = "maturity-review";
+/** Issues per page of the listing, the most GitHub returns in one page. */
+const PER_PAGE = 100;
+/**
+ * Pages the listing reads before it refuses: far above the label's issues, so a listing that
+ * reaches it is one the API never ends, and the run fails naming it instead of looping.
+ */
+const MAX_PAGES = 50;
+/** The marker an opened issue's body carries; its key is the entry's id and the milestone. */
+const MARKER = /<!-- maturity-watchlist: (.+?) -->/;
+/**
+ * What ends a marker before its key does: either close of an HTML comment, `-->` or `--!>` (the
+ * comment end bang state of https://html.spec.whatwg.org/multipage/parsing.html#comment-end-bang-state),
+ * or a line `MARKER` cannot cross.
+ */
+const MARKER_BREAK = /--!?>|[\r\n]/;
+/**
+ * The author the issue listing gives every issue the reminder opens, since the workflow's
+ * `GITHUB_TOKEN` acts as this bot; an issue of the label by any other author is left alone.
+ */
+const REMINDER_AUTHOR = { login: "github-actions[bot]", type: "Bot" };
 const USAGE =
   "usage: node scripts/testing/maturity-watchlist.mjs --check [--today YYYY-MM-DD] | " +
   "--remind [--dry-run] [--today YYYY-MM-DD]";
@@ -47,9 +73,15 @@ const OUTCOMES = ["clean", "flagged"];
  *   id: string, title: string, due: string, refs: string[], reviews: Record<string, Review> }} Entry
  * @typedef {{ entries: Entry[] }} List
  * @typedef {{ entry: Entry, milestone: string, date: string, overdueDays: number }} Due
- * @typedef {{ number: number, title: string, state: string, closed_at: string | null }} Issue
- * @typedef {{ action: string, title: string, number?: number, body?: string }} Action
+ * @typedef {{ login: string, type: string }} Author
+ * @typedef {{ number: number, title: string, state: string, closed_at: string | null,
+ *   body?: string | null, user?: Author | null }} Issue
+ * @typedef {{ action: string, title: string, number?: number, body?: string,
+ *   patch?: Record<string, string>, why?: string }} Action
+ * @typedef {{ key: string, title: string }} ReviewTie What ties an issue to one review: the key
+ *   its marker names, or, for an issue with no marker, its exact title.
  * @typedef {{ exitCode: number, messages: string[] }} Outcome
+ * @typedef {(method: string, path: string, body?: object, absentOk?: boolean) => Promise<Response>} Call
  */
 
 /** @type {(v: unknown) => v is string} */
@@ -97,6 +129,62 @@ const idOf = (entry) => (entry.kind === "package" ? `${entry.name}@${entry.versi
 /** @type {(entry: Entry) => Record<string, string | undefined>} */
 const milestonesOf = ({ kind, due, milestones }) =>
   kind === "date" ? { due } : { maturity: milestones.maturity, final: milestones.final };
+/** The key of one review: the entry's id, which a new title leaves alone, and the milestone. */
+/** @type {(entry: Entry, milestone: string) => string} */
+const keyOf = (entry, milestone) => `${idOf(entry)} ${milestone}`;
+/** @type {(entry: Entry, milestone: string) => string} */
+const titleOf = (entry, milestone) =>
+  entry.kind === "date"
+    ? entry.title
+    : `Maturity review due: ${idOf(entry)} (${MILESTONE_DAYS[milestone]}-day)`;
+/** @type {(key: string) => string} */
+const markerOf = (key) => `<!-- maturity-watchlist: ${key} -->`;
+/** The key an issue's marker names, or `undefined` for an issue whose body carries none. */
+/** @type {(issue: Issue) => string | undefined} */
+const markedKey = ({ body }) => (typeof body === "string" ? MARKER.exec(body)?.[1] : undefined);
+/**
+ * @description An issue's body with a review's marker written after what it holds.
+ * @param {Issue} issue - The issue, whose body may be empty.
+ * @param {string} key - The review's key, which the marker names.
+ * @returns {string} The body the issue takes.
+ */
+const bodyMarked = (issue, key) =>
+  text(issue.body) ? `${issue.body}\n\n${markerOf(key)}` : markerOf(key);
+/**
+ * @description Whether the reminder opened an issue: the listing gives its author the workflow
+ *   bot's login and type alike. An issue with no author is not the reminder's.
+ * @param {Issue} issue - An issue of the label.
+ * @returns {boolean} True only for an issue the workflow's bot opened.
+ */
+const openedByReminder = (issue) =>
+  issue.user?.login === REMINDER_AUTHOR.login && issue.user.type === REMINDER_AUTHOR.type;
+/**
+ * @description Every review of the list, due or not, with what ties an issue to it.
+ * @param {List} list - A list `validate` accepts.
+ * @returns {ReviewTie[]} One per review, in entry order.
+ */
+const reviewsOf = (list) =>
+  list.entries.flatMap((entry) =>
+    Object.keys(milestonesOf(entry)).map((milestone) => ({
+      key: keyOf(entry, milestone),
+      title: titleOf(entry, milestone),
+    }))
+  );
+/**
+ * Whether an issue belongs to a review: by its marker's key, or, when it carries no marker, by
+ * its exact title. A marker decides alone, so a title another review takes never moves an issue.
+ * @type {(issue: Issue, key: string, title: string) => boolean}
+ */
+const belongsTo = (issue, key, title) => {
+  const marked = markedKey(issue);
+  return marked === undefined ? issue.title === title : marked === key;
+};
+/** Orders a review's issues so the one it acts on is first: an open one, else the one closed last. */
+/** @type {(a: Issue, b: Issue) => number} */
+const actedOnFirst = (a, b) =>
+  Number(b.state === "open") - Number(a.state === "open") ||
+  (b.closed_at ?? "").localeCompare(a.closed_at ?? "") ||
+  b.number - a.number;
 
 /**
  * The problems of a well-formed review's date: after `today`, before its milestone without an early
@@ -129,8 +217,10 @@ function dateProblems(review, date, milestone, early, today) {
 /**
  * @method validate
  * @description Every reason the list cannot be trusted, in entry order. Among them: a review
- *   dated after `today`, since its date is the day it was written, and a review dated before its
- *   milestone unless it carries `early: { reason }` and is at most `EARLY_DAYS` early.
+ *   dated after `today`, since its date is the day it was written, a review dated before its
+ *   milestone unless it carries `early: { reason }` and is at most `EARLY_DAYS` early, and an id
+ *   that holds `-->`, `--!>` or a line break, which would end its issue's marker before the key
+ *   does.
  * @param {unknown} list - The parsed list.
  * @param {string} [today] - The day the list is read, `YYYY-MM-DD`; the current UTC day by default.
  * @returns {string[]} One message per problem; empty when the list can be trusted.
@@ -153,6 +243,12 @@ export function validate(list, today = utcToday()) {
     const id = idOf(entry);
     if (seen.has(id)) problems.push(`entry ${index}: duplicate id ${id}`);
     seen.add(id);
+    if (MARKER_BREAK.test(id)) {
+      problems.push(
+        `entry ${index}: id ${JSON.stringify(id)} contains \`-->\`, \`--!>\` or a line break, ` +
+          "which ends the marker of its issue early"
+      );
+    }
     const dates = milestonesOf(entry);
     for (const [key, days] of entry.kind === "package" ? Object.entries(MILESTONE_DAYS) : []) {
       const derived = addDays(entry.published, days);
@@ -194,16 +290,94 @@ export const dueToday = (list, today) =>
   );
 
 /**
- * One action per due review: open its issue, comment while it is open, skip it when it was closed
- * today, and reopen it when it was closed on an earlier day while the review is still unrecorded.
- * @type {(list: List, today: string, issues: Issue[]) => Action[]}
+ * @description The closing of every open issue that belongs to no review of the list, due or not,
+ *   with a comment that states only what holds when it closes: no review bears its title and no
+ *   marker names one, or no entry has the review its marker names.
+ * @param {ReviewTie[]} reviews - Every review of the list.
+ * @param {string} today - The day of the firing, `YYYY-MM-DD`.
+ * @param {Issue[]} issues - The issues the reminder opened.
+ * @returns {Action[]} One closing per orphan, with the comment that says why.
+ */
+function closingsOf(reviews, today, issues) {
+  return issues
+    .filter(
+      (issue) =>
+        issue.state === "open" && !reviews.some(({ key, title }) => belongsTo(issue, key, title))
+    )
+    .map((issue) => {
+      const key = markedKey(issue);
+      const why =
+        key === undefined
+          ? "no review of `scripts/testing/maturity-watchlist.json` bears this title, and this " +
+            "issue carries no marker that names one"
+          : `no entry of \`scripts/testing/maturity-watchlist.json\` has the review \`${key}\` ` +
+            "that this issue's marker names";
+      const body = `Closed on ${today}: ${why}.`;
+      return {
+        action: "close",
+        title: issue.title,
+        number: issue.number,
+        body,
+        patch: { state: "closed" },
+      };
+    });
+}
+
+/**
+ * @description The marking of every open issue that carries no marker and bears the title of a
+ *   review of the list, due or not: its body gets that review's marker, so a later title of the
+ *   entry keeps it that review's issue instead of an orphan. Two reviews with one title give it
+ *   the first one's.
+ * @param {ReviewTie[]} reviews - Every review of the list.
+ * @param {Issue[]} issues - The issues the reminder opened.
+ * @returns {Action[]} One `mark` per such issue, which sets its body to the marked one.
+ */
+const markingsOf = (reviews, issues) =>
+  issues.flatMap((issue) => {
+    const review = reviews.find(({ title }) => title === issue.title);
+    if (issue.state !== "open" || markedKey(issue) !== undefined || !review) return [];
+    const patch = { body: bodyMarked(issue, review.key) };
+    return [{ action: "mark", title: issue.title, number: issue.number, patch }];
+  });
+
+/**
+ * @description One line per issue of the label the reminder did not open, which it never acts on.
+ * @param {Issue[]} issues - The issues of the label another author opened.
+ * @returns {Action[]} One `leave` per issue, which calls nothing, with the reason it prints.
+ */
+const leavesOf = (issues) =>
+  issues.map(({ title, number, user }) => {
+    const author = user?.login ?? "an unnamed author";
+    const why = `opened by ${author}, not by the reminder, so it is left alone`;
+    return { action: "leave", title, number, why };
+  });
+
+/**
+ * @method planReminders
+ * @description The actions of one firing, on the issues the reminder opened and no other. First a
+ *   `leave` line for each issue of the label another author opened; then the marking of each open
+ *   issue with no marker that bears a review's title; then one action per due review: open its
+ *   issue, comment while it is open, skip it when it was closed today, and reopen it when it was
+ *   closed on an earlier day while the review is still unrecorded; last, the closing of every open
+ *   issue that belongs to no review of the list. A review acts on its open issue, else on the one
+ *   closed last; an issue that bears an earlier title of its entry takes the current one, and a
+ *   reopened issue with no marker gets the review's. An action's `body` is the comment it posts, or
+ *   the body of the issue it opens, which carries the review's marker; its `patch` is the fields
+ *   it sets on the issue, and `why` is the reason printed beside a `leave` line.
+ * @param {List} list - A list `validate` accepts.
+ * @param {string} today - The day of the firing, `YYYY-MM-DD`.
+ * @param {Issue[]} issues - Every issue of the label, open and closed, with its author.
+ * @returns {Action[]} The actions in the order the firing runs them.
  */
 export function planReminders(list, today, issues) {
-  return dueToday(list, today).map(({ entry, milestone, date, overdueDays }) => {
+  const own = issues.filter(openedByReminder);
+  const reviews = reviewsOf(list);
+  const reminders = dueToday(list, today).map(({ entry, milestone, date, overdueDays }) => {
     const id = idOf(entry);
-    const days = MILESTONE_DAYS[milestone];
-    const title = entry.kind === "date" ? entry.title : `Maturity review due: ${id} (${days}-day)`;
-    const issue = issues.find((candidate) => candidate.title === title);
+    const key = keyOf(entry, milestone);
+    const title = titleOf(entry, milestone);
+    const issue = own.filter((candidate) => belongsTo(candidate, key, title)).sort(actedOnFirst)[0];
+    const retitled = issue !== undefined && issue.title !== title;
     const close =
       `Record the outcome under \`reviews.${milestone}\` in \`scripts/testing/maturity-watchlist.json\`, ` +
       "then close this issue: closing it cancels the day's later reminders, and the issue reopens " +
@@ -215,6 +389,7 @@ export function planReminders(list, today, issues) {
         title,
         number: issue.number,
         body: `Still open on ${today}${late}.`,
+        ...(retitled && { patch: { title } }),
       };
     }
     if (issue && issue.closed_at?.slice(0, 10) === today) {
@@ -224,7 +399,11 @@ export function planReminders(list, today, issues) {
       const body =
         `Reopened on ${today}: the review is still not recorded ${daysText(overdueDays)} after ` +
         `its milestone, ${date}.\n\n${close}`;
-      return { action: "reopen", title, number: issue.number, body };
+      /** @type {Record<string, string>} */
+      const patch = { state: "open" };
+      if (retitled) patch.title = title;
+      if (markedKey(issue) === undefined) patch.body = bodyMarked(issue, key);
+      return { action: "reopen", title, number: issue.number, body, patch };
     }
     const facts =
       entry.kind === "date"
@@ -237,17 +416,61 @@ export function planReminders(list, today, issues) {
       overdueDays > 0
         ? `\n\nThis review was due ${date} and is ${daysText(overdueDays)} overdue.`
         : "";
-    return { action: "open", title, body: `${facts}${late}\n\n${close}` };
+    return { action: "open", title, body: `${facts}${late}\n\n${close}\n\n${markerOf(key)}` };
   });
+  return [
+    ...leavesOf(issues.filter((issue) => !openedByReminder(issue))),
+    ...markingsOf(reviews, own),
+    ...reminders,
+    ...closingsOf(reviews, today, own),
+  ];
 }
 
 /**
- * Lists the labelled issues, creates the label before the first issue needs it, and runs each
- * planned action, logging it as it completes.
- * @type {(list: List, today: string, env: NodeJS.ProcessEnv, fetchImpl: typeof fetch, log: string[]) => Promise<void>}
+ * @description Every issue of the label, open and closed, with its author, read page by page with
+ *   no `since`: an issue is found whatever its last update, so a review whose milestone moved past
+ *   it still finds its issue. A page that fails throws before any action, so no partial listing
+ *   acts.
+ * @param {Call} call - The run's one way to the GitHub API.
+ * @returns {Promise<Issue[]>} The issues, pull requests left out.
+ */
+async function listIssues(call) {
+  /** @type {Issue[]} */
+  const issues = [];
+  for (let page = 1; page <= MAX_PAGES; page += 1) {
+    const query = `labels=${LABEL}&state=all&per_page=${PER_PAGE}&page=${page}`;
+    const listed = await (await call("GET", `/issues?${query}`)).json();
+    if (!Array.isArray(listed)) throw new Error("GET /issues: no list");
+    const kept = listed.filter((issue) => record(issue) && !issue.pull_request);
+    for (const { number, title, state, closed_at, body, user } of kept) {
+      const { login, type } = fieldsOf(user);
+      issues.push({
+        ...{ number, title, state },
+        closed_at: typeof closed_at === "string" ? closed_at : null,
+        body: typeof body === "string" ? body : null,
+        user: text(login) && text(type) ? { login, type } : null,
+      });
+    }
+    if (listed.length < PER_PAGE) return issues;
+  }
+  throw new Error(`GET /issues: more than ${MAX_PAGES} pages of ${PER_PAGE} issues`);
+}
+
+/**
+ * @description Lists every issue of the label, creates the label before the first issue needs it,
+ *   and runs each planned action, logging it as it completes, with the reason of a `leave` line,
+ *   which calls nothing. Every action that changes an issue sends that change before its comment,
+ *   so a comment never states a closing, a reopening or a title the issue does not have: a
+ *   closing whose request fails posts no comment and is planned again at the next firing.
+ * @param {List} list - A list `validate` accepts.
+ * @param {string} today - The day of the firing, `YYYY-MM-DD`.
+ * @param {NodeJS.ProcessEnv} env - Holds `GITHUB_TOKEN` and `GITHUB_REPOSITORY`.
+ * @param {typeof fetch} fetchImpl - The fetch every request goes through.
+ * @param {string[]} log - Receives one line per action completed.
+ * @returns {Promise<void>} Settles once every action ran; rejects on the first failed request.
  */
 async function remind(list, today, env, fetchImpl, log) {
-  /** @type {(method: string, path: string, body?: object, absentOk?: boolean) => Promise<Response>} */
+  /** @type {Call} */
   const call = async (method, path, body, absentOk = false) => {
     const authorization = `Bearer ${env.GITHUB_TOKEN}`;
     const headers = { accept: "application/vnd.github+json", authorization };
@@ -257,36 +480,17 @@ async function remind(list, today, env, fetchImpl, log) {
     const route = `${method} ${path.split("?")[0]}`;
     throw new Error(`${route} answered ${response.status}: ${await response.text()}`);
   };
-  // A review's issue is opened on its milestone day at the earliest, so an issue untouched since the
-  // earliest milestone among the due reviews belongs to none of them. Listing since `today` would
-  // miss the issue of a review that is overdue and open a second one.
-  const since = dueToday(list, today)
-    .map(({ date }) => date)
-    .reduce((earliest, date) => (date < earliest ? date : earliest), today);
-  const query = `labels=${LABEL}&state=all&since=${since}T00:00:00Z&per_page=100`;
-  const page = await (await call("GET", `/issues?${query}`)).json();
-  if (!Array.isArray(page) || page.length === 100) {
-    throw new Error("GET /issues: no list, or a full page");
-  }
-  /** @type {Issue[]} */
-  const issues = page
-    .filter((issue) => record(issue) && !issue.pull_request)
-    .map(({ number, title, state, closed_at }) => ({
-      ...{ number, title, state },
-      closed_at: typeof closed_at === "string" ? closed_at : null,
-    }));
-  const actions = planReminders(list, today, issues);
+  const actions = planReminders(list, today, await listIssues(call));
   if (actions.some(({ action }) => action === "open")) {
     const label = await call("GET", `/labels/${LABEL}`, undefined, true);
     if (label.status === 404) await call("POST", "/labels", { name: LABEL, color: "fbca04" });
   }
-  for (const { action, title, number, body } of actions) {
+  for (const { action, title, number, body, patch, why } of actions) {
+    const comment = () => call("POST", `/issues/${number}/comments`, { body });
     if (action === "open") await call("POST", "/issues", { title, body, labels: [LABEL] });
-    if (action === "reopen") await call("PATCH", `/issues/${number}`, { state: "open" });
-    if (action === "comment" || action === "reopen") {
-      await call("POST", `/issues/${number}/comments`, { body });
-    }
-    log.push(`${action}${number ? ` #${number}` : ""}: ${title}`);
+    if (patch) await call("PATCH", `/issues/${number}`, patch);
+    if (action === "comment" || action === "reopen" || action === "close") await comment();
+    log.push(`${action}${number ? ` #${number}` : ""}: ${title}${why ? ` (${why})` : ""}`);
   }
 }
 
@@ -347,8 +551,10 @@ export function runCli(argv, { file = LIST_FILE } = {}) {
 
 /**
  * Runs the reminder on a list valid on the day it runs (`--today`, or the UTC date), refusing any
- * other before a call. The list file, the environment and fetch are injectable, so the suite
- * drives every path without the repository's list or the GitHub API.
+ * other before a call. It lists the issues on every run, a day with no review due among them, so
+ * an issue whose entry left the list is closed without waiting for another review. The list
+ * file, the environment and fetch are injectable, so the suite drives every path without the
+ * repository's list or the GitHub API.
  * @type {(argv: string[], io?: { env?: NodeJS.ProcessEnv, file?: string, fetchImpl?: typeof fetch }) => Promise<Outcome>}
  */
 export async function runRemind(argv, io = {}) {
@@ -369,7 +575,7 @@ export async function runRemind(argv, io = {}) {
   /** @type {string[]} */
   const log = [];
   try {
-    if (dueToday(list, today).length > 0) await remind(list, today, env, fetchImpl, log);
+    await remind(list, today, env, fetchImpl, log);
     return { exitCode: 0, messages: log };
   } catch (error) {
     return { exitCode: 1, messages: [...log, `GitHub API: ${reason(error)}`] };

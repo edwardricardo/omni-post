@@ -531,13 +531,19 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    built. A tag name is not evidence of what is inside.
 2. **Re-pinning the digest** → prefer letting Dependabot find the digest. Pin by
    hand only to move generations, or to take Dependabot's digest into all four
-   services at once (item 3), and say why here.
-3. **A base re-pin reaches all four services in one change.** Dependabot opens
-   one pull request per service directory, and each stays red until the other
-   three images move too, because every image is scanned in every run. Take the
-   four digests together in one change, verify the new digest's
-   `var/lib/dpkg/status.d` and its Trivy result first, and close the Dependabot
-   pull requests as superseded.
+   services at once when its pull requests move fewer than four (item 3), and
+   say why here.
+3. **A base re-pin reaches all four services in one change.**
+   `.github/dependabot.yml` has one Docker entry over the four service
+   directories, with a group by dependency name (`group-by: dependency-name`).
+   GitHub's options reference documents that grouping as one pull request per
+   dependency update across the directories, and as separate pull requests when
+   the directories hold incompatible version constraints for that dependency.
+   A pull request that moves the digest in fewer than four Dockerfiles stays red
+   until the other images move too, because every image is scanned in every
+   run. When one does, take the four digests together in one change, verify the
+   new digest's `var/lib/dpkg/status.d` and its Trivy result first, and close
+   the Dependabot pull requests as superseded.
 4. **A base CVE with no fix in the current generation** → the choice is wait,
    move generation, or accept. Accepting goes through
    `docs/security/DEPENDENCY_AUDIT_RECORD.md` §"Audited audit-ignores" and its projection
