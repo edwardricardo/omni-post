@@ -9,7 +9,7 @@
 
 import { type Result, ok, err } from "@shared/types";
 import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
-import { normalizeEmail } from "../value-objects/EmailAddress.js";
+import { MAX_EMAIL_ADDRESS_LENGTH, normalizeEmail } from "../value-objects/EmailAddress.js";
 
 /**
  * Properties required to construct a CustomerUser.
@@ -160,11 +160,21 @@ export class CustomerUser {
    * @description Factory method: validates email + name + accountId, returns Result.
    *   Does NOT hash the password (application layer's responsibility).
    *   roleId/roleName/roleLevel/permissions must be resolved by the caller from
-   *   the CustomerRole DB row before constructing the entity.
+   *   the CustomerRole DB row before constructing the entity. The address's length
+   *   is checked before its shape, so the pattern never runs over a longer input.
+   * @param input - The user's identity, address, names, password hash, role snapshot and
+   *   optional invitation
+   * @returns The active, unverified user, or an InvalidValueError when the trimmed address is
+   *   empty, longer than `MAX_EMAIL_ADDRESS_LENGTH` or not shaped as an address, or a name,
+   *   the account id or the role id is empty
    */
   static create(input: CreateCustomerUserInput): Result<CustomerUser, InvalidValueError> {
     const trimmedEmail = (input.email || "").trim();
-    if (!trimmedEmail || !EMAIL_REGEX.test(trimmedEmail)) {
+    if (
+      !trimmedEmail ||
+      trimmedEmail.length > MAX_EMAIL_ADDRESS_LENGTH ||
+      !EMAIL_REGEX.test(trimmedEmail)
+    ) {
       return err(new InvalidValueError("email", input.email, "Invalid email address"));
     }
 
@@ -215,6 +225,8 @@ export class CustomerUser {
   /**
    * @method reconstitute
    * @description Re-creates a CustomerUser from persisted data (no validation).
+   * @param props - The stored properties
+   * @returns The user those properties describe
    */
   static reconstitute(props: CustomerUserProps): CustomerUser {
     return new CustomerUser(props);
@@ -322,6 +334,7 @@ export class CustomerUser {
    * @description Returns true if this user's role grants the permission.
    *   O(1) check against the snapshot Set; no DB round-trip.
    * @param permission - resource:action string (e.g. "post:edit")
+   * @returns True when the role's snapshot holds the permission
    */
   hasPermission(permission: string): boolean {
     return this._permissions.has(permission);
@@ -334,6 +347,7 @@ export class CustomerUser {
    *   user's role: the changer must outrank both the target's current role and
    *   the role being assigned.
    * @param targetLevel - the level of the role being managed
+   * @returns True when this user's level is strictly greater than the target's
    */
   canManageRoleLevel(targetLevel: number): boolean {
     return this._roleLevel > targetLevel;
@@ -350,6 +364,12 @@ export class CustomerUser {
    *
    *   The caller (use case) is responsible for refreshing the permissions
    *   snapshot from the new role's CustomerRolePermission rows.
+   * @param newRoleId - The id of the role assigned
+   * @param newRoleName - The name of the role assigned
+   * @param newRoleLevel - The level of the role assigned
+   * @param newPermissions - The permissions of the role assigned
+   * @param changerRoleLevel - The level of the user making the change
+   * @returns Ok, or an InvariantViolationError when the changer does not outrank both roles
    */
   updateRole(
     newRoleId: string,
@@ -400,6 +420,7 @@ export class CustomerUser {
    * @method deactivate
    * @description Marks the user as inactive (soft disable). OWNERs cannot be
    *   deactivated to prevent locking out the account.
+   * @returns Ok, or an InvariantViolationError when the user is the account's owner
    */
   deactivate(): Result<void, InvariantViolationError> {
     if (this.isOwner) {
@@ -423,6 +444,9 @@ export class CustomerUser {
    * @method updateName
    * @description Updates the user's first and last names. Trims whitespace and
    *   rejects empty values.
+   * @param firstName - The new first name
+   * @param lastName - The new last name
+   * @returns Ok, or an InvalidValueError when either name is empty once trimmed
    */
   updateName(firstName: string, lastName: string): Result<void, InvalidValueError> {
     const trimmedFirst = firstName.trim();
@@ -443,6 +467,8 @@ export class CustomerUser {
    * @method setInviteToken
    * @description Sets an invitation token and its expiry (used when re-issuing
    *   an invitation that has already expired).
+   * @param token - The invitation token
+   * @param expiry - When the token stops being accepted
    */
   setInviteToken(token: string, expiry: Date): void {
     this._inviteToken = token;
@@ -455,6 +481,9 @@ export class CustomerUser {
    * @description Marks the invitation as accepted: clears the invite token,
    *   sets the password hash, marks email as verified. Called when a pending
    *   invitee completes signup.
+   * @param passwordHash - The hash of the password the invitee chose
+   * @returns Ok, or an InvariantViolationError when no invitation is pending or the hash is
+   *   empty
    */
   acceptInvitation(passwordHash: string): Result<void, InvariantViolationError> {
     if (this._inviteToken === undefined) {
@@ -474,6 +503,8 @@ export class CustomerUser {
   /**
    * @method setResetToken
    * @description Sets a password reset token with expiry.
+   * @param token - The reset token
+   * @param expiresAt - When the token stops being accepted
    */
   setResetToken(token: string, expiresAt: Date): void {
     this._resetToken = token;
@@ -494,6 +525,7 @@ export class CustomerUser {
   /**
    * @method isResetTokenExpired
    * @description Returns true if the current reset token is expired or missing.
+   * @returns Whether no reset token is usable now
    */
   isResetTokenExpired(): boolean {
     if (!this._resetToken || !this._resetTokenExpiry) {
@@ -506,6 +538,7 @@ export class CustomerUser {
    * @method toJSON
    * @description Returns a safe public representation. NEVER includes passwordHash,
    *   mfaSecret, emailVerifyToken, inviteToken, or resetToken.
+   * @returns The user's public view
    */
   toJSON(): CustomerUserPublicDto {
     return {

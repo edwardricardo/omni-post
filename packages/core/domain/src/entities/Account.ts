@@ -7,7 +7,7 @@
 import { type Result, ok, err } from "@shared/types";
 import { Entity, type EntityProps } from "./Entity.js";
 import { AccountId } from "../value-objects/EntityId.js";
-import { normalizeEmail } from "../value-objects/EmailAddress.js";
+import { MAX_EMAIL_ADDRESS_LENGTH, normalizeEmail } from "../value-objects/EmailAddress.js";
 import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
 
 /**
@@ -179,7 +179,13 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Factory method to create a new Account
+   * @method create
+   * @description Factory method to create a new Account, on a trial of `trialDays` days (14
+   *   when absent), with its address normalized and its name trimmed.
+   * @param input - The address, the name and the optional tier, trial length, timezone, locale
+   *   and slug
+   * @returns The account, or an InvalidValueError when the address is longer than
+   *   `MAX_EMAIL_ADDRESS_LENGTH` or not shaped as an address, or the name is empty
    */
   static create(input: CreateAccountInput): Result<Account, InvalidValueError> {
     // Validate email
@@ -212,7 +218,11 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Reconstruct an Account from persistence
+   * @method reconstitute
+   * @description Reconstruct an Account from persistence, without validation.
+   * @param id - The account's id
+   * @param props - The stored properties and the account's project count
+   * @returns The account those properties describe
    */
   static reconstitute(id: AccountId, props: AccountProps & { projectCount?: number }): Account {
     const account = new Account(id, props);
@@ -221,11 +231,12 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Validate email format
+   * Validate email length and format. The length is checked first, so the pattern never runs
+   * over an input longer than an address can be.
    */
   private static isValidEmail(email: string): boolean {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return emailRegex.test(email);
+    return email.length <= MAX_EMAIL_ADDRESS_LENGTH && emailRegex.test(email);
   }
 
   // Getters
@@ -358,7 +369,10 @@ export class Account extends Entity<AccountId> {
   // Domain behavior
 
   /**
-   * Update account name
+   * @method updateName
+   * @description Update account name, trimmed.
+   * @param newName - The new name
+   * @returns Ok, or an InvalidValueError when the name is empty
    */
   updateName(newName: string): Result<void, InvalidValueError> {
     if (!newName || newName.trim().length === 0) {
@@ -372,7 +386,11 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Update email address
+   * @method updateEmail
+   * @description Update email address, stored normalized.
+   * @param newEmail - The new address
+   * @returns Ok, or an InvalidValueError when the address is longer than
+   *   `MAX_EMAIL_ADDRESS_LENGTH` or not shaped as an address
    */
   updateEmail(newEmail: string): Result<void, InvalidValueError> {
     if (!newEmail || !Account.isValidEmail(newEmail)) {
@@ -386,7 +404,10 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * End trial and convert to paid subscription
+   * @method convertToPaid
+   * @description End trial and convert to paid subscription.
+   * @param stripeCustomerId - The customer's id at Stripe
+   * @param stripeSubscriptionId - The subscription's id at Stripe
    */
   convertToPaid(stripeCustomerId: string, stripeSubscriptionId: string): void {
     this._isOnTrial = false;
@@ -396,7 +417,11 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Extend trial period
+   * @method extendTrial
+   * @description Extend trial period from its current end, or from now when it has none.
+   * @param additionalDays - The days to add
+   * @returns Ok, or an InvariantViolationError when the account is paid or the days are not
+   *   positive
    */
   extendTrial(additionalDays: number): Result<void, InvariantViolationError> {
     if (!this._isOnTrial) {
@@ -416,7 +441,9 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Toggle auto-renewal
+   * @method setAutoRenewal
+   * @description Toggle auto-renewal.
+   * @param enabled - Whether the subscription renews by itself
    */
   setAutoRenewal(enabled: boolean): void {
     this._autoRenewal = enabled;
@@ -424,7 +451,9 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Change billing cycle
+   * @method setBillingCycle
+   * @description Change billing cycle.
+   * @param cycle - The new billing cycle
    */
   setBillingCycle(cycle: BillingCycleValue): void {
     this._billingCycle = cycle;
@@ -432,9 +461,12 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Begin a trial period of the given duration. The next billing date is only
-   * recorded when auto-renewal is enabled and a date is supplied; otherwise the
-   * existing next billing date is left untouched.
+   * @method startTrial
+   * @description Begin a trial period of the given duration. The next billing date is only
+   *   recorded when auto-renewal is enabled and a date is supplied; otherwise the
+   *   existing next billing date is left untouched.
+   * @param params - The trial's length in days, the auto-renewal flag, the billing cycle and
+   *   the optional next billing date
    */
   startTrial(params: {
     trialDurationDays: number;
@@ -454,8 +486,9 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * End the current trial, disabling auto-renewal and clearing the scheduled
-   * next billing date.
+   * @method endTrial
+   * @description End the current trial, disabling auto-renewal and clearing the scheduled
+   *   next billing date.
    */
   endTrial(): void {
     this._isOnTrial = false;
@@ -466,9 +499,11 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Convert an active trial into a paid subscription with auto-renewal enabled
-   * and the first billing dates recorded. Distinct from {@link convertToPaid},
-   * which records Stripe identifiers.
+   * @method convertTrialToPaid
+   * @description Convert an active trial into a paid subscription with auto-renewal enabled
+   *   and the first billing dates recorded. Distinct from {@link convertToPaid},
+   *   which records Stripe identifiers.
+   * @param params - The billing cycle and the last and next billing dates
    */
   convertTrialToPaid(params: {
     billingCycle: BillingCycleValue;
@@ -484,8 +519,10 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Record an automatic renewal after a trial expires, advancing the billing
-   * dates and clearing the trial flag.
+   * @method recordRenewal
+   * @description Record an automatic renewal after a trial expires, advancing the billing
+   *   dates and clearing the trial flag.
+   * @param params - The last and next billing dates
    */
   recordRenewal(params: { lastBillingDate: Date; nextBillingDate: Date }): void {
     this._isOnTrial = false;
@@ -495,7 +532,10 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Increment project count (called when project is created)
+   * @method incrementProjectCount
+   * @description Increment project count (called when project is created).
+   * @returns Ok, or an InvariantViolationError when the account already holds its maximum
+   *   number of projects
    */
   incrementProjectCount(): Result<void, InvariantViolationError> {
     if (!this.canCreateProject) {
@@ -510,7 +550,9 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Decrement project count (called when project is deleted)
+   * @method decrementProjectCount
+   * @description Decrement project count (called when project is deleted); it never goes
+   *   below zero.
    */
   decrementProjectCount(): void {
     if (this._projectCount > 0) {
@@ -519,8 +561,11 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Set the account slug (URL-friendly identifier).
-   * Must be lowercase, numbers, and hyphens only, between 3 and 30 characters.
+   * @method setSlug
+   * @description Set the account slug (URL-friendly identifier).
+   *   Must be lowercase, numbers, and hyphens only, between 3 and 30 characters.
+   * @param slug - The new slug
+   * @returns Ok, or an InvalidValueError when the slug's length or characters are refused
    */
   setSlug(slug: string): Result<void, InvalidValueError> {
     const slugRegex = /^[a-z0-9][a-z0-9-]*[a-z0-9]$/;
@@ -543,26 +588,42 @@ export class Account extends Entity<AccountId> {
   }
 
   /**
-   * Check if a new team member can be added given the current count.
+   * @method canAddTeamMember
+   * @description Check if a new team member can be added given the current count.
+   * @param currentCount - The account's members today
+   * @returns True when the count is below the account's limit
    */
   canAddTeamMember(currentCount: number): boolean {
     return currentCount < this._maxTeamMembers;
   }
 
   /**
-   * Check if additional storage can be added given the current and additional bytes.
+   * @method canAddStorage
+   * @description Check if additional storage can be added given the current and additional bytes.
+   * @param currentBytes - The bytes the account stores today
+   * @param additionalBytes - The bytes to add
+   * @returns True when the total stays within the account's limit
    */
   canAddStorage(currentBytes: bigint, additionalBytes: bigint): boolean {
     return currentBytes + additionalBytes <= this._maxStorageBytes;
   }
 
   /**
-   * Check if a new recurring post can be added given the current count.
+   * @method canAddRecurringPost
+   * @description Check if a new recurring post can be added given the current count.
+   * @param currentCount - The account's recurring posts today
+   * @returns True when the count is below the account's limit
    */
   canAddRecurringPost(currentCount: number): boolean {
     return currentCount < this._maxRecurringPosts;
   }
 
+  /**
+   * @method toJSON
+   * @description The account as a plain object, its dates as ISO strings and its storage limit
+   *   as a decimal string.
+   * @returns The serializable view of the account
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),
