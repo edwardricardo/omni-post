@@ -950,6 +950,19 @@ describe("the ZAP API scan of the security workflow", () => {
     expect(options.slice(host, host + 2)).toEqual(["-O", API_HOST]);
   });
 
+  it("scans, as an OpenAPI document, the one file a step of the job copies into the workspace", () => {
+    const steps = stepsOf(SECURITY_TESTING, DAST_JOB);
+    const inputs = scalarsOf(stepsUsing(steps, ZAP_ACTIONS)[0] ?? new Map(), "with");
+    const copied = steps
+      .flatMap((step) => commandsOf(step))
+      .filter((command) => command.startsWith("cp "))
+      .map((command) => command.split(/\s+/).at(-1));
+
+    expect(inputs.format).toBe("openapi");
+    expect(copied).toEqual([inputs.target]);
+    expect(inputs.target).toMatch(/^[\w.-]+\.json$/);
+  });
+
   it("lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file", () => {
     const rules = textOf(ZAP_RULES)
       .split("\n")

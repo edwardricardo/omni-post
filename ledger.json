@@ -27,7 +27,7 @@
       "total": 1311
     },
     "blocks": {
-      "total": 16435,
+      "total": 16436,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16124
+        "BEHAVIOURAL": 16125
       }
     },
     "deleted": {
@@ -78799,7 +78799,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 30,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::is named on line 1 of every image's Dockerfile by an exact version and its digest, the same in all four",
@@ -78998,8 +78998,15 @@
           "bodyHash": "32cf40162a50c63a9183af6f5f120855dd79c7a4732d9a2caf0816e9db6b9d08"
         },
         {
-          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file",
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::scans, as an OpenAPI document, the one file a step of the job copies into the workspace",
           "line": 953,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4cb10df07f18d972744c027a52dcc59538b49f9e439c17321835299e8820fe7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/imageSupply.test.ts::lowers a rule only by its exact id with a level and a reason, and holds the IGNORE line without which the action does not hand ZAP the file",
+          "line": 966,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb460238bb416f1158bd3db66b1bcac348ba780b8deeeb2f8ce2f01b4383c8cf"
