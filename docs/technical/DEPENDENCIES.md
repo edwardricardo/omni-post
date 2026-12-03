@@ -155,11 +155,10 @@ Both behind `IPaymentAdapter` port. Switching providers = one environment variab
 
 ### Validation
 
-| Package              | Version  | Purpose                                           |
-| -------------------- | -------- | ------------------------------------------------- |
-| zod                  | 4.6.5    | Schema validation — TypeScript-native, composable |
-| validator            | 13.15.35 | String validation utilities                       |
-| isomorphic-dompurify | 4.9.0    | HTML sanitization                                 |
+| Package              | Version | Purpose                                           |
+| -------------------- | ------- | ------------------------------------------------- |
+| zod                  | 4.6.5   | Schema validation — TypeScript-native, composable |
+| isomorphic-dompurify | 4.9.0   | HTML sanitization                                 |
 
 ### Observability
 

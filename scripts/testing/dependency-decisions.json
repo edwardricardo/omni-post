@@ -151,14 +151,6 @@
       "note": "Plan row STOR-1. Declared in packages/adapters/storage-cloudinary (dependencies).",
       "slice": "STOR-1"
     },
-    "validator": {
-      "status": "remove",
-      "utility": "isEmail, isUUID and isIP inside SecurityValidatedSchemas (apps/api/src/validation/secureSchemas.ts), a file with no importer but its three tests.",
-      "replacement": "Zod's own string validators where a schema needs them. DC-3 deletes secureSchemas.ts except SecurityValidatedSchemas.password, kept verbatim for N-SEC-6 and free of validator, and the validator-using tests except the password cases; the catalog entry, the override and the DEPENDENCY_AUDIT_RECORD floor row leave with the package.",
-      "decidedOn": "2026-10-25",
-      "note": "Plan rows DC-3 and DC-4 name validator and @types/validator as leaving once both are in main; DC-4 group (a) is in main since 2026-10-06 (#436, enhancedValidator.ts gone in f83000c3) while its other modules are still tracked, so the last import leaves with DC-3. Declared in apps/api (dependencies).",
-      "slice": "DC-3"
-    },
     "ws": {
       "status": "remove",
       "utility": "WebSocket.WebSocket.OPEN and its types in the WebSocket half of RealtimeWebhookBroadcaster, which the API loads at boot; addConnection, the only way a socket enters it, has no caller outside its tests, so that half never holds a socket.",
@@ -182,14 +174,6 @@
       "replacement": "None: the ICU MessageFormat parser the i18n check is built on.",
       "decidedOn": "2026-10-25",
       "note": "Declared in the root (devDependencies) as the literal 3.5.18 since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. 3.5.18 is the newest version the tree holds as one copy: intl-messageformat pins this parser exactly, and use-intl declares intl-messageformat ^11.1.0, whose newest release, 11.2.15, pins 3.5.18 (measured 2026-10-15)."
-    },
-    "@types/validator": {
-      "status": "remove",
-      "utility": "Types of validator at its one site, secureSchemas.ts.",
-      "replacement": "None: it follows validator.",
-      "decidedOn": "2026-10-25",
-      "note": "Follows validator into DC-3. Declared in apps/api (devDependencies).",
-      "slice": "DC-3"
     },
     "@types/ws": {
       "status": "remove",

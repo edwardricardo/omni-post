@@ -1,5 +1,7 @@
 # Design: Audit Actor Polymorphism
 
+**Amended**: 2026-12-03 — `apps/api/src/security/auditLogger.ts`, the second direct writer this change edited (`AuditLogger.log`), left the tree with #1059 because no production file imported it; of the two direct writers this design has derive `actorType` internally, `AuditService.log` remains. What still applies of the tasks that named the removed file, task 8.3 and the part of task 8.1 that names its suite, is for the Maintainer to rule.
+
 Additive exclusive arc (Approach A, proposal-decided): `AuditLog` gains a `customerUserId` FK to `CustomerUser`, an `actorType` discriminator, and a database CHECK so a row can never carry two actor FKs. The write seam on `AuditableService` becomes a first-class `AuditActor` discriminated union so an invalid actor combination is unrepresentable at the type level — the compile-time mirror of the DB exclusive arc. Two chained PRs `stacked-to-main`: **A1** (schema + write path + DSAR + ADR-0020, blocks `mfa-consolidation` PR2) and **A2** (visibility/read path).
 
 ## Technical Approach
