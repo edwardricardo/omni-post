@@ -19,7 +19,7 @@
     "format": "prettier -w .",
     "format:check": "prettier -c .",
     "typecheck": "turbo run typecheck",
-    "generate:route-table": "pnpm --filter @apps/api dump:routes && prettier --write apps/api/route-table.json",
+    "generate:route-table": "pnpm --filter @apps/api --fail-if-no-match dump:routes && prettier --write apps/api/route-table.json",
     "typecheck:apps": "pnpm --filter @apps/api --filter @apps/admin --filter @apps/client --filter @apps/workers typecheck",
     "build": "turbo run build",
     "dev:api": "pnpm --filter @apps/api dev",

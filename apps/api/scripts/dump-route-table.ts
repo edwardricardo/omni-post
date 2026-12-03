@@ -7,7 +7,9 @@
  *   it from the booted app and fails when it differs from the committed copy.
  *
  *   Run it as `pnpm generate:route-table` at the repository root, which runs
- *   `pnpm --filter @apps/api dump:routes` and formats the file with Prettier, as it is committed.
+ *   `pnpm --filter @apps/api --fail-if-no-match dump:routes` and formats the file with Prettier,
+ *   as it is committed. A filter that matches no package fails the command, so the gate never
+ *   compares the committed table with itself.
  *   Precondition: PostgreSQL and Redis up (`pnpm db:up` locally; the services of the test job in
  *   CI), because the boot connects as the API does.
  * @layer infrastructure
