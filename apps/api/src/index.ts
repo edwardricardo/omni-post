@@ -269,9 +269,9 @@ async function createApp(): Promise<FastifyInstance> {
   // Register OpenAPI documentation (before routes so schemas are captured).
   // `transform: jsonSchemaTransform` converts Zod schemas to OpenAPI 3.0
   // JSON Schema before the swagger plugin emits them; without it the spec
-  // contains raw `{ def: ... }` from Zod 4 and downstream generators
-  // (hey-api, openapi-typescript) emit `{[key:string]: unknown}` instead of
-  // the real types.
+  // contains raw `{ def: ... }` from Zod 4, and a client generator that
+  // reads the document emits `{[key:string]: unknown}` instead of the
+  // real types.
   const fastifySwagger = await import("@fastify/swagger");
   await typedApp.register(fastifySwagger.default, {
     transform: jsonSchemaTransform,
@@ -285,7 +285,7 @@ async function createApp(): Promise<FastifyInstance> {
       },
       servers: [{ url: "/", description: "The origin that served this document" }],
       components: {
-        // The body of every failure the error handler answers, for the generated client.
+        // The body of every failure the error handler answers, named once for the document's readers.
         schemas: { Problem: PROBLEM_OPENAPI_SCHEMA },
         securitySchemes: {
           bearerAuth: {

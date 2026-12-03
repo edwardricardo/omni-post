@@ -161,7 +161,6 @@ describe("the list of errors/no-inline-error", () => {
 
     expect(globs.filter((glob) => glob.includes("generated"))).toEqual([]);
     expect(globs.filter((glob) => glob.includes("e2e"))).toEqual([]);
-    expect(inScope("packages/shared/src/api-generated/index.ts")).toBe(true);
   });
 
   it("excludes the test code, the tooling and the fronts beside the source trees", () => {
@@ -172,7 +171,6 @@ describe("the list of errors/no-inline-error", () => {
     expect(inScope("apps/workers/vitest.config.ts")).toBe(false);
     expect(inScope("packages/adapters/cache-redis/vitest.config.ts")).toBe(false);
     expect(inScope("security/tests/headers.ts")).toBe(false);
-    expect(inScope("scripts/generate-api-types.ts")).toBe(false);
     expect(inScope("apps/client/app/page.tsx")).toBe(false);
     expect(inScope("apps/admin/.storybook/main.ts")).toBe(false);
   });
@@ -258,7 +256,6 @@ describe("the list of errors/no-runtime-error", () => {
       "apps/api/tests/unit/x.ts",
       "apps/api/scripts/dump-openapi-spec.ts",
       "eslint.config.ts",
-      "scripts/generate-api-types.ts",
       "packages/eslint-plugin-errors/src/index.ts",
     ];
 
@@ -274,8 +271,14 @@ describe("the list of errors/no-runtime-error", () => {
       false,
       false,
       false,
-      false,
     ]);
+  });
+
+  it("leaves out a TypeScript script of the root scripts directory, in both rules' scopes", () => {
+    expect(inScope("scripts/testing/x.ts")).toBe(false);
+    expect(inRuntimeScope("scripts/testing/x.ts")).toBe(false);
+    expect(exclusionOf("scripts/x.ts", LIST)?.glob).toBe("scripts/**");
+    expect(exclusionOf("scripts/x.ts", RUNTIME_LIST)?.glob).toBe("scripts/**");
   });
 
   it("reaches the source of every front, its configuration beside the source tree included", () => {

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1286  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16126 |
+| Blocks                  | 16127 |
 | Blocks with a criterion | 295   |
 
 ## Slice 2.6a
@@ -995,7 +995,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                        | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorReferencePage.test.ts`                                              | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorRegistryGate.test.ts`                                               | test             | 97     | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 28     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/errorScope.test.ts`                                                      | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 132    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |

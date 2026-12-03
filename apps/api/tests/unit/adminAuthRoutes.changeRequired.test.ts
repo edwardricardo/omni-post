@@ -285,7 +285,7 @@ describe("POST /admin/auth/password/change-required", () => {
 });
 
 describe("POST /admin/auth/password/change-required in the published contract", () => {
-  it("declares its body in the OpenAPI document the generated API types are made from: the e-mail and both passwords required, the second factor's code optional", async () => {
+  it("declares its body in the OpenAPI document the API publishes: the e-mail and both passwords required, the second factor's code optional", async () => {
     const app = Fastify({ logger: false });
     app.setValidatorCompiler(validatorCompiler);
     app.setSerializerCompiler(serializerCompiler);

@@ -6,10 +6,10 @@
  *              rule. A rule that fails either check caps nothing while it reads
  *              as protection.
  *
- *              The route table is the committed OpenAPI projection of
- *              `createApp()` (`packages/shared/src/api-generated/types.gen.ts`),
- *              which the API-types drift gate in CI regenerates from the booted
- *              app and compares with the committed copy. Booting the app here
+ *              The route table is the committed projection of the OpenAPI
+ *              document of `createApp()` (`apps/api/route-table.json`), which the
+ *              route-table drift gate in CI regenerates from the booted app and
+ *              compares with the committed copy. Booting the app here
  *              is not hermetic: building it opens Redis connections and
  *              schedules a database probe. The projection omits the routes the
  *              OpenAPI spec hides (the API reference under `/docs`), so a rule
@@ -19,10 +19,8 @@
  */
 
 import { readFileSync } from "node:fs";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, it, expect } from "vitest";
-import { findMonorepoRoot } from "@packages/vitest-shared";
+import { ROUTE_TABLE_PATH } from "../../../scripts/lib/openApiDocument.js";
 import {
   EXPENSIVE_ENDPOINT_RULES,
   RateLimitConfigs,
@@ -34,26 +32,23 @@ import {
 /** The rules in the order `createApp()` hands them to the preHandler. */
 const RULES: readonly HttpRateLimitRule[] = [...STANDARD_ROUTE_RULES, ...EXPENSIVE_ENDPOINT_RULES];
 
-const GENERATED_API_TYPES = path.join(
-  findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url))),
-  "packages/shared/src/api-generated/types.gen.ts"
-);
-
 /**
- * @function readUrlDeclarations
- * @description Reads every operation's `url` from the generated API types, and
- *   counts every line that declares a `url` in any shape, so a change in the
- *   generator's output shows up as a parsed count below the declared one rather
- *   than as a shorter route table that makes live rules read as dead.
- * @returns The parsed `url` values and the number of `url` declarations.
+ * @function readRouteTable
+ * @description Reads the committed route table and counts every entry it holds in any shape, so
+ *   a table that is not an array of path strings shows up as a parsed count below the declared one
+ *   rather than as a shorter route table that makes live rules read as dead.
+ * @returns The entries that are path strings and the number of entries the table declares.
  */
-function readUrlDeclarations(): { readonly parsed: readonly string[]; readonly declared: number } {
-  const source = readFileSync(GENERATED_API_TYPES, "utf8");
-  const parsed = [...source.matchAll(/^\s*url: "([^"]+)";$/gm)].map((match) => match[1] ?? "");
-  return { parsed, declared: source.match(/^\s*url\b/gm)?.length ?? 0 };
+function readRouteTable(): { readonly parsed: readonly string[]; readonly declared: number } {
+  const table: unknown = JSON.parse(readFileSync(ROUTE_TABLE_PATH, "utf8"));
+  const entries: readonly unknown[] = Array.isArray(table) ? table : [];
+  return {
+    parsed: entries.filter((entry): entry is string => typeof entry === "string"),
+    declared: entries.length,
+  };
 }
 
-const URLS = readUrlDeclarations();
+const URLS = readRouteTable();
 
 /**
  * Each OpenAPI `{name}` parameter rewritten to the `:name` form Fastify reports in
@@ -83,7 +78,7 @@ function rulesShadowing(rule: HttpRateLimitRule): readonly string[] {
 const CASES: ReadonlyArray<[string, HttpRateLimitRule]> = RULES.map((rule) => [label(rule), rule]);
 
 describe("HTTP rate-limit rules against the registered routes", () => {
-  it("returns a non-empty table of route patterns from the generated API types", () => {
+  it("returns a non-empty table of route patterns from the committed route table", () => {
     expect(URLS.parsed).toHaveLength(URLS.declared);
     expect(ROUTES.length).toBeGreaterThan(0);
     expect(ROUTES.filter((route) => !route.startsWith("/"))).toEqual([]);

@@ -205,11 +205,11 @@ jobs:
           retention-days: 14
           if-no-files-found: error
 
-      - name: Regenerate API types (OpenAPI drift gate)
+      - name: Regenerate the route table (route-table drift gate)
         # Runs on a single shard only; the gate is independent of test sharding
         # and re-running it on every shard would duplicate the full Fastify boot.
         if: matrix.shard == 1
-        # dump:openapi boots the FULL Fastify app (Zod env validation + DI
+        # dump:routes boots the FULL Fastify app (Zod env validation + DI
         # construction, incl. base64-256-bit encryption keys), so it needs a
         # complete valid env. Seed .env from the committed test template (which
         # holds valid test secrets/keys) and override only the infra URLs at the
@@ -221,18 +221,18 @@ jobs:
           REDIS_URL: redis://localhost:6379
         run: |
           cp .env.test.example .env
-          pnpm generate:api-types
+          pnpm generate:route-table
 
-      - name: Verify no API-types drift
+      - name: Fail when the committed route table differs from the booted API
         if: matrix.shard == 1
         run: |
-          if ! git diff --quiet -- packages/shared/src/api-generated/; then
-            echo "::error title=API types out of sync::Generated OpenAPI types differ from committed copy."
-            echo "::error::Run 'pnpm generate:api-types' locally and commit the result."
-            git diff --stat -- packages/shared/src/api-generated/
+          if ! git diff --quiet -- apps/api/route-table.json; then
+            echo "::error title=Route table out of sync::The paths the booted API projects differ from apps/api/route-table.json."
+            echo "::error::Run 'pnpm generate:route-table' locally and commit the result."
+            git diff -- apps/api/route-table.json
             exit 1
           fi
-          echo "API types are in sync with the OpenAPI spec."
+          echo "The route table matches the paths the booted API projects."
 
       - name: Print the Postgres and Redis logs (the job failed or was cancelled)
         if: failure() || cancelled()

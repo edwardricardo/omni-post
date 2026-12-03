@@ -2148,7 +2148,7 @@ pnpm check:ledger   # expect exit 0 and:
 # both, the gate and its suite, and every `migration.sql` under infra/prisma/migrations. A new
 # exemption is a reviewed edit of the allowlist, with its reason. The generated records (ledger.json,
 # LEDGER.md, probes.json, dependency-ledger.json, the generated legal and support pages,
-# eslint-suppressions.json, the generated API types, the Unicode fold table, pnpm-lock.yaml) are
+# eslint-suppressions.json, the Unicode fold table, pnpm-lock.yaml) are
 # excluded from both counters because a generator writes them, each entry naming its generator;
 # the exclusion is structural, so it holds while a record counts zero and a record is never counted
 # twice. `--write` rewrites the baseline from the tree, or deletes it once every count is zero and

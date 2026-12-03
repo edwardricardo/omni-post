@@ -326,7 +326,12 @@
    whole with #1059, `SecurityValidatedSchemas.password` included, and with it the dependency
    `validator`: its password policy is in the row N-SEC-6 and its restricted URLs in SEC-SSRF-1.
    `auth/oauth/OAuthTokenRefresher.ts`, on no card, left with #1059 too, its intention in
-   OAUTH-REFRESH-UNWIRED.
+   OAUTH-REFRESH-UNWIRED. On no card either, the generated API types
+   (`packages/shared/src/api-generated/`), their generator (`scripts/generate-api-types.ts` with
+   `openapi-ts.config.ts`), the script `generate:api-types` and the dependency
+   `@hey-api/openapi-ts` left with #1060, and a committed route table, `apps/api/route-table.json`,
+   took the one use a test made of them: the intention of a typed client is in API-TYPES-1 and
+   API-TYPES-2.
 
 ## Legal impact
 

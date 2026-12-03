@@ -136,10 +136,6 @@
       "productionPath": "yes",
       "note": "The YouTube provider package's analytics client."
     },
-    "@hey-api/openapi-ts": {
-      "status": "library",
-      "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
-    },
     "@langchain/core": {
       "status": "library",
       "note": "In-process orchestration of the AI agent graph. Its LangSmith tracing ships runs only when `LANGSMITH_TRACING` or `LANGCHAIN_TRACING_V2` is set, and `apps/api/src/config/env.ts` declares neither."

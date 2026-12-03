@@ -1,36 +1,36 @@
-# OpenAPI Auto-Gen Migration Guide
+# The OpenAPI Document of the API
 
-> Workstream: §3.1 of the normalization roadmap ([its last version](https://github.com/edwardricardo/omni-post/blob/3758be3ee3d4274bcc01582b437080732f50d11d/docs/architecture/NORMALIZATION_ROADMAP.md); Phase A1 closed). The
-> open work is in the plan ([cross-cutting.md](../product/plan/cross-cutting.md)): rows API-TYPES-1 (§3.1.b, the route schemas) and API-TYPES-2
-> (§3.1.c, the typed clients).
+> The open work is in the plan ([cross-cutting.md](../product/plan/cross-cutting.md)): API-TYPES-1 (every route
+> declares its schemas) and API-TYPES-2 (typed clients in the portals).
 
 ## Summary
 
-The Fastify backend (`apps/api`) emits an OpenAPI 3.0 spec through `@fastify/swagger`. The spec is transformed into canonical TypeScript types through `@hey-api/openapi-ts` and consumed by admin/client as importable types.
-
-**Current pipeline:**
+The Fastify backend (`apps/api`) emits an OpenAPI 3.0 document through `@fastify/swagger`, built from the route schemas. Two scripts boot `createApp()` in memory and dump what the document holds; they share that boot, `apps/api/scripts/lib/openApiDocument.ts`.
 
 ```
 Route schema (Zod)
     ↓
 fastify-type-provider-zod (jsonSchemaTransform)
     ↓
-@fastify/swagger spec (OpenAPI 3.0 / JSON Schema)
-    ↓
-apps/api/scripts/dump-openapi-spec.ts  →  /tmp/omnipost-openapi.json
-    ↓
-@hey-api/openapi-ts (openapi-ts.config.ts)
-    ↓
-packages/shared/src/api-generated/{types.gen.ts, index.ts}
+@fastify/swagger document (OpenAPI 3.0 / JSON Schema)
+    ├── apps/api/scripts/dump-openapi-spec.ts  →  /tmp/omnipost-openapi.json
+    └── apps/api/scripts/dump-route-table.ts   →  apps/api/route-table.json
 ```
 
-**Command to regenerate:** `pnpm generate:api-types`
+| Dump                                                              | Command                                                         | Read by                                                                                                                               |
+| ----------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| The whole document                                                | `pnpm --filter @apps/api dump:openapi`                          | The ZAP API scan of `.github/workflows/security-testing.yml`, which sends requests to every route the document lists                  |
+| The route table: the document's path templates, each once, sorted | `pnpm generate:route-table` (runs `dump:routes`, then Prettier) | `apps/api/tests/unit/security/httpRateLimitRuleCoverage.test.ts`, which holds every HTTP rate-limit rule to a route the API registers |
 
-Requires: PostgreSQL + Redis up (because `createApp()` connects). In CI, the test job's services provide them.
+The route table is committed. The test job of `.github/workflows/ci.yml` regenerates it from the booted API ("Regenerate the route table") and fails when it differs from the committed copy ("Fail when the committed route table differs from the booted API"); after a change of routes, run `pnpm generate:route-table` and commit the result.
+
+Requires: PostgreSQL and Redis up, because `createApp()` connects on its normal path (`pnpm db:up` locally; the test job's services in CI). Both scripts run with `SCHEMA_ONLY=true`, which leaves out the saga services that hold long-lived connections, so the script can exit once the document is read. The Redis timeouts the boot may log are benign: the document is read before they matter.
+
+Where `API_DOCS_ENABLED` is set, the running API also serves the document at `/docs/json` and `/docs/openapi.yaml` (`apps/api/src/lib/apiReference.ts`); both routes are hidden from the document, so it is the same whether it is served or not.
 
 ## Critical configuration (canon)
 
-`fastify-type-provider-zod` v6+ requires THREE wirings — without all three, the spec emits raw Zod (`{ def: ... }`) and the generated types are `{[key:string]: unknown}`:
+`fastify-type-provider-zod` v6+ requires THREE wirings — without all three, the document holds raw Zod (`{ def: ... }`) instead of JSON Schema, and every schema reads as `{[key:string]: unknown}` to a consumer of the document:
 
 ```typescript
 // apps/api/src/index.ts
@@ -46,14 +46,14 @@ typedApp.setValidatorCompiler(validatorCompiler); // 1️⃣
 typedApp.setSerializerCompiler(serializerCompiler); // 2️⃣
 
 await typedApp.register(fastifySwagger.default, {
-  transform: jsonSchemaTransform, // 3️⃣ — without this the spec comes out wrong
+  transform: jsonSchemaTransform, // 3️⃣ — without this the document comes out wrong
   openapi: {/* ... */},
 });
 ```
 
-## Recipe for migrating a route to a Zod schema
+## Recipe for giving a route its Zod schemas
 
-**Before** (the current status quo of ~342 routes):
+**Before** (a route that validates by hand and declares no schema):
 
 ```typescript
 const ProjectIdParamsSchema = z.object({ projectId: z.string().uuid() });
@@ -72,7 +72,7 @@ fastify.get(
 );
 ```
 
-**After** (post-§3.1.b migration):
+**After** (the route declares its params and responses, so the document describes them):
 
 ```typescript
 const ProjectIdParamsSchema = z.object({ projectId: z.string().uuid() });
@@ -103,63 +103,4 @@ fastify.get(
 );
 ```
 
-Migrating one route takes ~5-15 min. The 342 remaining routes → §3.1.b (~50-60h total).
-
-## Consumption from the frontend (admin/client)
-
-The fetch client is not a separate package: the standalone `@hey-api/client-fetch` was removed on
-2026-10-03 (decision D35 in the Decisions log of the [testing refoundation tracker](https://github.com/edwardricardo/omni-post/blob/a72e052577f4c74903de2e7b48487daa85658c7f/docs/development/TESTING_REFOUNDATION.md#decisions-log), which left the tree on 2026-11-11), because npm deprecates it as
-bundled inside `@hey-api/openapi-ts` since 0.73. The bundled plugin carries the same name: adding
-`"@hey-api/client-fetch"` to `plugins` in `openapi-ts.config.ts` generates `client/` (which exports
-`createClient`) and `client.gen.ts` next to `types.gen.ts` — measured against openapi-ts 0.97.3 on
-2026-10-03. Pattern, once that plugin is enabled:
-
-```typescript
-// apps/admin/lib/api/typed-client.ts (NEW — §3.1.b)
-import { createClient } from "@shared/api-generated/client";
-import type { GetHealthData, GetHealthResponses } from "@shared/api-generated";
-
-export const apiClient = createClient({
-  baseUrl: "/api",
-  credentials: "include",
-});
-
-// Typed call:
-const { data, error } = await apiClient.get<GetHealthResponses>({ url: "/health" });
-// `data.status` is: 'healthy' | 'degraded' | 'unhealthy' — type-narrowed.
-```
-
-Phase A1 does NOT wire admin/client yet — the wireup is §3.1.b once more routes are migrated (the 3 health endpoints are not consumed by the admin/client UI).
-
-## Phase A1 (DONE) vs Phase B / §3.1.b (PENDING)
-
-### Phase A1 — railroad + 3 endpoints
-
-✅ **DONE:**
-
-- `@hey-api/openapi-ts` v0.99.0 installed (pinned exact). It replaced 0.97.3 on 2026-10-04; from the same spec, 0.97.3 and 0.99.0 generate byte-identical types. `@hey-api/client-fetch` v0.13.1 was installed beside it
-  and removed on 2026-10-03 (decision D35): deprecated, and bundled inside openapi-ts since 0.73.
-- `openapi-ts.config.ts` at the repo root.
-- `scripts/generate-api-types.ts` + `apps/api/scripts/dump-openapi-spec.ts`.
-- `pnpm generate:api-types` script in the root package.json.
-- `jsonSchemaTransform` added to the swagger plugin (the root cause of "empty types").
-- `js-yaml` override removed (it forced v3 when modern consumers want v4).
-- 3 health routes (`/health`, `/health/live`, `/health/ready`) migrated with complete Zod response schemas.
-- `packages/shared/src/api-generated/{types.gen.ts, index.ts}` committed (414 typed paths, 3 with real response schemas, the rest with a `{[key:string]: unknown}` response awaiting migration).
-- Stop hook compliance: the generator post-processes with `@file/@layer` JSDoc headers so they survive regenerations.
-
-### Phase B / §3.1.b — PENDING
-
-⏭ **Backlog:**
-
-- Migrate the ~342 remaining routes to complete Zod schemas (params, query, body, response). Progressive work, one route file at a time.
-- Wire admin `apps/admin/lib/api/typed-client.ts` + ≥1 typed call.
-- Wire client `apps/client/lib/api/typed-client.ts` + ≥2 typed calls.
-- Drift gate in CI: a step in `.github/workflows/ci.yml` that runs `pnpm generate:api-types` + fails if `git diff` shows changes in `packages/shared/src/api-generated/`. Blocked in this session by `omnipost-allow sensitive-edit` token intermittency — 10 LOC follow-up.
-
-## Known caveats
-
-- **Generator boot time**: ~80s because `createApp()` initializes Redis, BullMQ, Prisma, OTel, etc. No real DB writes are needed; the Redis runtime errors (timeouts) in the log are benign — the spec is dumped BEFORE those timeouts matter.
-- **NODE_ENV=test recommended** when running locally, to skip non-critical inits.
-- **The generator runs in CI** as the OpenAPI drift gate of `.github/workflows/ci.yml` ("Regenerate API types", then "Verify no API-types drift"), which fails when the committed output differs from a regeneration.
-- **The generated files carry `@file/@layer` JSDoc** (post-processed by the script). Do NOT edit by hand. A regeneration overwrites them.
+API-TYPES-1 holds the routes that declare no response schema yet. No portal consumes the document and no code generator reads it; API-TYPES-2 holds the typed clients.

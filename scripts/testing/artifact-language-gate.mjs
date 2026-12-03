@@ -301,14 +301,6 @@ export const GENERATED = new Map([
   ],
   ["eslint-suppressions.json", "eslint's --suppress-all, which copies the path of each file"],
   [
-    "packages/shared/src/api-generated/index.ts",
-    "scripts/generate-api-types.ts, which copies its header and the route schemas",
-  ],
-  [
-    "packages/shared/src/api-generated/types.gen.ts",
-    "scripts/generate-api-types.ts, which copies its header and the route schemas",
-  ],
-  [
     "apps/api/src/security/nameDigest/unicodeData.generated.ts",
     "apps/api/scripts/generate-unicode-fold-table.ts, which copies its comments",
   ],

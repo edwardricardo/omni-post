@@ -37,8 +37,8 @@
  *   `packages/ui/src/storybook/index.tsx`): an exclusion by a directory's name would be one more
  *   way out of the scope by naming.
  *
- *   No entry excludes a file for being generated: the generated contract and data hold nothing a
- *   rule reports. No entry of `errors/no-inline-error` excludes an `e2e` directory by its name,
+ *   No entry excludes a file for being generated: the generated data holds nothing a rule
+ *   reports. No entry of `errors/no-inline-error` excludes an `e2e` directory by its name,
  *   since its end-to-end suites live under an excluded `tests` directory or an excluded front.
  *
  *   THE GLOBS are read by one matcher, `matchesGlob`, with the semantics ESLint's own matcher
@@ -109,7 +109,6 @@ const BESIDE_THE_SOURCE = Object.freeze([
   ...entries(EXCLUSION_KIND.OUTSIDE_SRC, TOOLING_BESIDE, [
     "eslint.config.ts",
     "eslint.jsdoc.config.ts",
-    "openapi-ts.config.ts",
     "apps/*/vitest*.config.ts",
     "packages/**/vitest*.config.ts",
     "apps/api/scripts/**",
