@@ -3473,6 +3473,8 @@
             "apps/api/tests/unit/ai/msw/aiWireServer.ts",
             "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts",
             "apps/api/tests/unit/auth/providerOAuthX.pilot.test.ts",
+            "apps/client/app/[locale]/dashboard/channels/page.test.tsx",
+            "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx",
             "apps/client/tests/integration/ListeningPage.test.tsx",
             "apps/client/tests/integration/TrendsPage.test.tsx",
             "apps/client/tests/integration/authApiErrorBody.test.ts",

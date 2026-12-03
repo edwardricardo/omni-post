@@ -114,7 +114,7 @@ function filterEntries(
         continue;
       }
 
-      if (typeof value === "object" && value !== null && "contains" in (value as any)) {
+      if (typeof value === "object" && "contains" in (value as any)) {
         const filter = value as { contains: string; mode?: string };
         const entryVal = String(entry[key] ?? "");
         if (filter.mode === "insensitive") {
@@ -125,7 +125,7 @@ function filterEntries(
         continue;
       }
 
-      if (typeof value === "object" && value !== null && "not" in (value as any)) {
+      if (typeof value === "object" && "not" in (value as any)) {
         const notVal = (value as { not: unknown }).not;
         if (entry[key] === notVal) return false;
         continue;

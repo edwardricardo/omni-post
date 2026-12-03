@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1308,
+      "total": 1311,
       "byShape": {
-        "test": 1051,
+        "test": 1054,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 54,
-        "KEEP": 1135,
+        "KEEP": 1138,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1296,
+      "machine": 1299,
       "confirmed": 12,
-      "total": 1308
+      "total": 1311
     },
     "blocks": {
-      "total": 16393,
+      "total": 16405,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16082
+        "BEHAVIOURAL": 16094
       }
     },
     "deleted": {
@@ -55352,67 +55352,67 @@
           "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "63c8248d601cb578db541dcb936435b2102df10d83eb4306272b65cb0c5b5334"
+          "bodyHash": "23fd2a0bc6eff2e78bbc0515bb4cb97676cb7ac54a1bfe13a624e49c2329084e"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the team-invitation email",
-          "line": 73,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c24a32ee106d8c4d4bdda09d5474f4d115d278b32b1ee68a4f7b0f902acc082b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders APPROVAL_REQUESTED notification with the review link",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c30061b9b09d18e703971ea59a2ada64776a358d51c49baa7cd49743fb8d3507"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders POST_APPROVED notification",
-          "line": 108,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b84dcef30dd0c2e53259011eb5a2aca6f7938308ad016221c7c4f0fdbf7e63f5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders MENTION notification",
-          "line": 123,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fdddfd3e339807e2d950af09a8b385a7b26da5ac1012177bcded5f8215b6c065"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the deleted-account notice with its plain-text body",
-          "line": 138,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b54435e459966426b27a0ad893911ce06e29b78ab125c99da376a242690831be"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::returns the transport's failure for the deleted-account notice",
-          "line": 153,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1786df2f5198d4cff2c255532eca8f14bea5571467c7b4b3178f5ba4c5f4c62"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::falls back to a plain body for an unmapped notification type",
-          "line": 164,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e5d4341234b891e08d508d9a4b46d0646d09aad14e1ff467efe8af706ef0cd5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::escapes the body of an unmapped notification instead of sending it as markup",
-          "line": 179,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "531ef3bf557c16b566efd265be25db07914527cabee4f79bf055cebf7c83abb7"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::refuses to send an email whose call to action is %s",
-          "line": 201,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30fb492fcafbc77bca789d4448c13a13ae1dbec814459019eae608b7ac3bc34"
@@ -103114,6 +103114,83 @@
       "importers": null
     },
     {
+      "path": "apps/client/app/[locale]/dashboard/channels/page.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/client/app/[locale]/dashboard/channels/page.test.tsx::shows no connect dialog while no provider is being connected",
+          "line": 82,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c78e22d7fec1a1fd499ebfe26b25dc1d0c0b1b3ec0e92f1f71d0bcf82f18205d"
+        },
+        {
+          "id": "apps/client/app/[locale]/dashboard/channels/page.test.tsx::opens the dialog of the provider chosen, and closes it when the connection is cancelled",
+          "line": 90,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "854e56c2b06fbe9ac8ba57902eb1e24aa896bfbc02cc2f93db236fa41fb720ea"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "page",
+        "module": "apps/client/app/[locale]/dashboard/channels/page.tsx",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx::requests the webhook configurations of the active project",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c2bbb859e6fac71f97460dc90f15c475b3ce9a667f15cff7ac950f5ca760065c"
+        },
+        {
+          "id": "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx::sends no request that names an empty project while the provider resolves the project",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fb26b364b836b72d96ffbc5e6fb2594f5c5ba646e13c6fafd895d505850cb3c1"
+        },
+        {
+          "id": "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx::shows the integrations title and subtitle from the settings catalog",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "742d56e881037342ddb4e7e839924aa634c980cac4daaf061cf24dae4ca7364a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "page",
+        "module": "apps/client/app/[locale]/dashboard/settings/integrations/page.tsx",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/client/app/actions/auth.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -109030,7 +109107,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 15
+      "importers": 17
     },
     {
       "path": "apps/client/tests/mocks/handlers/index.ts",
@@ -109126,7 +109203,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 11
+      "importers": 13
     },
     {
       "path": "apps/client/tests/unit/api/health.test.ts",
@@ -120101,6 +120178,72 @@
       "importers": null
     },
     {
+      "path": "packages/core/domain/tests/unit/EmailAddressLength.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/core/domain/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 7,
+      "blocks": [
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::returns InvalidValueError on email when the address is one character over the bound",
+          "line": 92,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8c91b7fb6081ba76a9f3ac936958c531ae29791bebedf26549fa6f673d795f30"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::creates the account when the address is exactly at the bound",
+          "line": 96,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "49a997fdf5e52c077e69d757b71e3a8705501511890213c51dac6939437018bd"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::returns InvalidValueError on email when the address is one character over the bound #2",
+          "line": 105,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aaeafc51704a5965962279b646702e319fd5668e4e52f8361aa3823fc5bc4e4f"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::changes the address when the new one is exactly at the bound",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c53aed1c8e24892eca65a685a7d8fb34fa2f6270ba013ae1a79049255cad4267"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::returns InvalidValueError on email when the address is one character over the bound #3",
+          "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b61d35f60a93c4f6ccf4f78229e94b480cb8dddb5b2c374ddfd59914a3201c8f"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::creates the user when the address is exactly at the bound",
+          "line": 127,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9dfe27be59d60b9e6247a66aeb49151e76afc0d3f356c10e372cd244ab60840f"
+        },
+        {
+          "id": "packages/core/domain/tests/unit/EmailAddressLength.test.ts::is refused by every entry point within the time a bounded check takes",
+          "line": 137,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "024230ac401237fc7de164e26836e809da0c29544ca8a9b146d67b12e6d186dd"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/core/domain/tests/unit/ScheduledTime.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -122125,7 +122268,7 @@
           "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e9ba57732304d0fc4ef55fad167ab7a3bb910a54ac5341aa942d39d7bc218e66"
+          "bodyHash": "635ec6342afee857b739a71a058ebfbeec9fbfe422ff0b394d055545120bf8b1"
         },
         {
           "id": "packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts::includes the code as a ref query param in the shareUrl",

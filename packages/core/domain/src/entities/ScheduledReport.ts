@@ -139,7 +139,7 @@ export class ScheduledReport extends Entity<ScheduledReportId> {
         recipients: [...props.recipients],
         filters: props.filters ? { ...props.filters } : {},
         isActive: true,
-        ...(nextRunAt !== undefined && { nextRunAt }),
+        nextRunAt,
       })
     );
   }
@@ -242,6 +242,12 @@ export class ScheduledReport extends Entity<ScheduledReportId> {
     this.markUpdated();
   }
 
+  /**
+   * @method toJSON
+   * @description The report as a plain object, its run times as ISO strings. The owning
+   *   account id is left out.
+   * @returns The serializable view of the report
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.value,

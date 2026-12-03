@@ -886,7 +886,7 @@ async function start() {
     const outboxRelay = app.container!.resolve<OutboxRelay>(TOKENS.OutboxRelay);
     const outboxCleaner = app.container!.resolve<OutboxCleaner>(TOKENS.OutboxCleaner);
 
-    // Bridge: outbox-dispatched domain events → customer integration delivery
+    // Outbox-dispatched domain events → customer integration delivery
     // (Zapier/Make/Slack/Salesforce via IntegrationSubscription.targetUrl).
     // Without this wire the relay claims and silently discards every event.
     const integrationDeliveryHandler = app.container!.resolve<IntegrationEventDeliveryHandler>(
@@ -897,7 +897,7 @@ async function start() {
       eventDispatcher.register(eventType, integrationDeliveryHandler);
     }
 
-    // Bridge: SocialMessageReceived domain event → TRIAGE_INBOX BullMQ job.
+    // SocialMessageReceived domain event → TRIAGE_INBOX BullMQ job.
     // The handler reads {messageId, accountId} from the outbox-reconstructed
     // payload and enqueues triage classification. Idempotent via dedupeKey.
     const triageDispatchHandler = app.container!.resolve<TriageDispatchEventHandler>(

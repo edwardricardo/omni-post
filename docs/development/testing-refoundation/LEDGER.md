@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1308  |
+| Files                   | 1311  |
 | DELETE                  | 19    |
 | REWRITE                 | 54    |
-| KEEP                    | 1135  |
+| KEEP                    | 1138  |
 | ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1296  |
+| Machine rows            | 1299  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16393 |
+| Blocks                  | 16405 |
 | Blocks with a criterion | 300   |
 
 ## Slice 2.6a
@@ -1160,6 +1160,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/webhooks/webhookSignatureVerification.test-helpers.ts`                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/webhooks/xWebhookProcessor.test.ts`                                              | test             | 32     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/webhooks/youtubeWebhookProcessor.test.ts`                                        | test             | 30     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/app/[locale]/dashboard/channels/page.test.tsx`                                           | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx`                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/actions/auth.test.ts`                                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/api/backend/[...path]/route.test.ts`                                                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts`               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -1321,6 +1323,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/core/customer-auth/tests/unit/LoginCustomerUseCase.test.ts`                                 | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/customer-auth/tests/unit/challengeBinding.test.ts`                                     | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/domain/tests/unit/EmailAddress.test.ts`                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/core/domain/tests/unit/EmailAddressLength.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/domain/tests/unit/UTMParameters.test.ts`                                               | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/domain/tests/unit/value-objects.property.test.ts`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/embeddings/tests/unit/EmbeddingService.test.ts`                                        | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

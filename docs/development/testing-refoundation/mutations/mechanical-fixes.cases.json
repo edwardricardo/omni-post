@@ -1,0 +1,26 @@
+[
+  {
+    "id": "mechanical-fixes-01-welcome-link-path",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/adapters/TransactionalEmailAdapter.test.ts::renders + sends the welcome email"
+    ],
+    "subject": "apps/api/src/infrastructure/adapters/TransactionalEmailAdapter.ts",
+    "search": "await welcomeEmail(data),",
+    "replace": "await welcomeEmail({ ...data, onboardingUrl: new URL(data.onboardingUrl).origin }),",
+    "note": "The rewritten block asks the welcome email for the whole onboarding link, where its base form asked only for its origin. An adapter that sends a new customer to the site's root instead of the onboarding page renders a link that still starts with the origin, so the base block stays green on it, and the rewritten block is red."
+  },
+  {
+    "id": "mechanical-fixes-02-referral-share-path",
+    "kind": "rewrite",
+    "test": "packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts",
+    "blocks": [
+      "packages/core/referral/tests/unit/GetOrCreateReferralCodeUseCase.test.ts::returns ok with a newly generated code when account has no existing code"
+    ],
+    "subject": "packages/core/referral/src/GetOrCreateReferralCodeUseCase.ts",
+    "search": "shareUrl: `${this.clientUrl}/register?ref=${code}`,",
+    "replace": "shareUrl: `${this.clientUrl}/signup?ref=${code}`,",
+    "note": "The rewritten block compares the share link of a new code with the whole registration address, where its base form asked only that the link start with the client portal's origin. A use case that shares a new code on a page the portal does not serve still starts with the origin, so the base block stays green on it, and the rewritten block is red."
+  }
+]
