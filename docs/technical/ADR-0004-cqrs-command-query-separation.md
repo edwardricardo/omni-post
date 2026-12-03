@@ -139,6 +139,23 @@ contexts to a single repository.
 | DTO shape duplication                       | Shared primitive types in `@shared/types`; DTO assembly stays in the query adapter, not in domain.                                |
 | CQRSBus becomes a god object                | Bus only dispatches by name; handler logic lives in dedicated `*UseCase` / `*Query` classes. No business logic in the bus itself. |
 
+## Amendment of 2026-12-03: the bus dispatches commands only
+
+No query handler was ever registered on the bus, and its query half left the
+tree with #1064, under the amendment of the same day to ADR-0041 (what no
+production file uses leaves): `registerQueryHandler`, `executeQuery`, the query
+cache and its key, and the query types of `@shared/types`. The sentence of
+§CQRSBus that a single bus dispatches both Commands and Queries by name stays
+above as the decision it was. What the tree holds since:
+
+- The bus dispatches Commands: the publishing saga's handlers are registered on
+  it in `apps/api/src/index.ts` and executed through
+  `apps/api/src/saga/SagaIntegration.ts`.
+- A Query is a use case that reads from a `*QueryRepository` port and is called
+  from its route, as §Queries states; it goes through no bus.
+
+The rules of §Commands and §Queries are unchanged.
+
 ## References
 
 - Greg Young, "CQRS Documents" — http://cqrs.files.wordpress.com/2010/11/cqrs_documents.pdf

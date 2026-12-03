@@ -1744,15 +1744,15 @@ exception and an ADR.
 > requires the CALL form `.$executeRaw(`, so the **tagged-template** form
 > ``prisma.$executeRaw`...` `` — the form Prisma's own docs favour, and the one
 > `tenantGuc.ts` and `PrismaUnitOfWork` use — never matches. Seven live statements
-> in `apps/api/src` are invisible to the check today. All seven were read and are
-> benign: four maintenance statements in `DatabaseOptimizer` (`ANALYZE`, a
-> materialized-view refresh, connection-pool stats — no tenant table, no user
-> input), a `SELECT 1` health probe in `SagaManagerLifecycle`, and the two
+> in `apps/api/src` were invisible to the check, three since #1064. All seven were read and were
+> benign: four maintenance statements in `DatabaseOptimizer` (`ANALYZE`, a materialized-view
+> refresh, connection-pool stats — no tenant table, no user input; the file left the tree
+> with #1064 on 2026-12-03), a `SELECT 1` health probe in `SagaManagerLifecycle`, and the two
 > `PrismaUnitOfWork` `set_config` calls that are already a listed exception. So
 > this is a **false-negative class, not a live gap** — but it means #23 cannot be
 > read as proof that no unguarded raw query exists. Escalated below; the fix is a
 > coordinated edit of the regex in `CLAUDE.md` AND `.github/workflows/fitness.yml`
-> (they must stay byte-identical) plus a documented baseline for the seven hits.
+> (they must stay byte-identical) plus a documented baseline for the hits that remain.
 
 **Enforcement:** the MERGE-BLOCKING two-tenant regression
 `apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts` drives the real
