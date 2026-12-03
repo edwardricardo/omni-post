@@ -417,7 +417,6 @@ catalogs:
       version: 0.219.0
 
 overrides:
-  validator: 13.15.35
   uuid: 14.0.3
   zod: 4.6.7
   '@opentelemetry/instrumentation-cassandra-driver@<0.66.0': 0.66.0
@@ -999,9 +998,6 @@ importers:
       uuid:
         specifier: 14.0.3
         version: 14.0.3
-      validator:
-        specifier: 13.15.35
-        version: 13.15.35
       ws:
         specifier: 'catalog:'
         version: 8.23.0(bufferutil@4.1.0)(utf-8-validate@5.0.10)
@@ -1030,9 +1026,6 @@ importers:
       '@types/qrcode':
         specifier: 1.5.5
         version: 1.5.5
-      '@types/validator':
-        specifier: 13.15.3
-        version: 13.15.3
       '@types/ws':
         specifier: 8.18.1
         version: 8.18.1
@@ -8564,9 +8557,6 @@ packages:
   '@types/use-sync-external-store@0.0.6':
     resolution: {integrity: sha512-zFDAD+tlpf2r4asuHEj0XH6pY6i0g5NeAHPn+15wk3BV6JA69eERFXC1gyGThDkVa1zCyKr5jox1+2LbV/AMLg==}
 
-  '@types/validator@13.15.3':
-    resolution: {integrity: sha512-7bcUmDyS6PN3EuD9SlGGOxM77F8WLVsrwkxyWxKnxzmXoequ6c7741QBrANq6htVRGOITJ7z72mTP6Z4XyuG+Q==}
-
   '@types/ws@8.18.1':
     resolution: {integrity: sha512-ThVF6DCVhA8kUGy+aazFQ4kXQ7E1Ty7A3ypFOe0IcJV8O/M511G99AW24irKrW56Wt44yG9+ij8FaqoBGkuBXg==}
 
@@ -12459,10 +12449,6 @@ packages:
     peerDependenciesMeta:
       typescript:
         optional: true
-
-  validator@13.15.35:
-    resolution: {integrity: sha512-TQ5pAGhd5whStmqWvYF4OjQROlmv9SMFVt37qoCBdqRffuuklWYQlCNnEs2ZaIBD1kZRNnikiZOS1eqgkar0iw==}
-    engines: {node: '>= 0.10'}
 
   version-range@4.15.0:
     resolution: {integrity: sha512-Ck0EJbAGxHwprkzFO966t4/5QkRuzh+/I1RxhLgUKKwEn+Cd8NwM60mE3AqBZg5gYODoXW0EFsQvbZjRlvdqbg==}
@@ -17417,8 +17403,6 @@ snapshots:
 
   '@types/use-sync-external-store@0.0.6': {}
 
-  '@types/validator@13.15.3': {}
-
   '@types/ws@8.18.1':
     dependencies:
       '@types/node': 26.6.11
@@ -21814,8 +21798,6 @@ snapshots:
   valibot@1.4.2(typescript@6.0.3):
     optionalDependencies:
       typescript: 6.0.3
-
-  validator@13.15.35: {}
 
   version-range@4.15.0: {}
 

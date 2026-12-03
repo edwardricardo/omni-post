@@ -2,42 +2,42 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1306,
+      "total": 1298,
       "byShape": {
-        "test": 1050,
+        "test": 1043,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 129,
+        "helper": 128,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
-        "REWRITE": 50,
-        "KEEP": 1137,
+        "REWRITE": 49,
+        "KEEP": 1130,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1294,
+      "machine": 1286,
       "confirmed": 12,
-      "total": 1306
+      "total": 1298
     },
     "blocks": {
-      "total": 16379,
-      "decorative": 296,
+      "total": 16126,
+      "decorative": 295,
       "byClass": {
-        "EMPTY": 6,
+        "EMPTY": 5,
         "TAUTOLOGY-ONLY": 0,
         "EXISTENCE-ONLY": 44,
         "CONDITIONAL-ONLY": 141,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16072
+        "BEHAVIOURAL": 15820
       }
     },
     "deleted": {
@@ -176,13 +176,11 @@
         "apps/api/tests/unit/aiService.test.ts",
         "apps/api/tests/unit/apiMetrics.http.test.ts",
         "apps/api/tests/unit/approvalWorkflowUseCases.test.ts",
-        "apps/api/tests/unit/auditLogger.test.ts",
         "apps/api/tests/unit/auditService.query.test.ts",
         "apps/api/tests/unit/auditService.stats.test.ts",
         "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts",
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
         "apps/api/tests/unit/correlationMiddleware.test.ts",
-        "apps/api/tests/unit/fileUploadValidator.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
         "apps/api/tests/unit/metricsMiddleware.test.ts",
         "apps/api/tests/unit/optimizedPostsRoutes.test.ts",
@@ -216,7 +214,6 @@
         "apps/api/tests/unit/sagaIntegration.init.test.ts",
         "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
         "apps/api/tests/unit/sagaIntegration.routes.test.ts",
-        "apps/api/tests/unit/secureSchemas.query.test.ts",
         "apps/api/tests/unit/securityHeaders.test.ts"
       ],
       "deleted": {
@@ -318,7 +315,6 @@
         "apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts",
         "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
         "apps/api/tests/unit/security/EncryptionService.test.ts",
-        "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts",
         "apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts",
         "apps/api/tests/unit/webhooks/snapchatWebhookProcessor.test.ts"
       ],
@@ -33442,286 +33438,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/auditLogger.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 37,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log basic audit event",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "873375b251296513f9eb1b5f7194554cdfe2026e7ab41df009526d1bf1dc5403"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should enrich event with request data",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dd89be5624560613d765e2084570e74ce9dfe8e1b77992eeadcc70702449abf8"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::records the socket peer, not a spoofed X-Forwarded-For entry",
-          "line": 179,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3dbaad01410c523935913a0fe824c9cf2aeeb71e4501262782b92542651a29a9"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::ignores a standalone X-Real-IP header (untrusted)",
-          "line": 198,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "018633c313f2bbac94e0eaf733dae0ac3393883120d3ba4e32085b530f6b04a7"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::ignores a standalone CF-Connecting-IP header (untrusted)",
-          "line": 214,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1316b337039aa9fc6668e986d55c3bbe2c2c9f250afdffd9c89309d2835ca74c"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log authentication event with logAuth",
-          "line": 236,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "452745debb482a06a57ab73e3b38fb828c5b10d2ec1c38487680e0a2b69ad6ab"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log failed login with medium severity",
-          "line": 248,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ccb9f9c59afdbfcd6eb2463a53318a5d006e931738576771f54e3521e9c9fdf2"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log data change with logDataChange",
-          "line": 260,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea43c159a801e83afd3685ee02cb8f2393c60baa7e420b903163864ee6d145de"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log DELETE with medium severity",
-          "line": 279,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "28a329db37ddc7c9c8299621ed44041c6ec7c55c75b48a33162e0b1dd9494de1"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log security event with logSecurity",
-          "line": 287,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cee8c3f526b2107e30e8b864950bbf0ff8839ec64b47cb1a3d9e6d4defad6215"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log admin action with logAdmin",
-          "line": 303,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "498e2491e3917db81de3fbfa96a4955b578752506b6cd76abcf239a8defddde5"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log system event with logSystem",
-          "line": 320,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a0f69fb9f1db09ab2863df40473cc2ca11a929d15f48133693f1040e7c2f5a0e"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should log billing event with logBilling",
-          "line": 329,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "eef55b8fb286413fef512ba2b9c71742535eaadfb841cd59a960669d890e5d23"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should mask password fields",
-          "line": 353,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d09f520640edf565427de6520ed0d99ac8d42ef26b2a88d036375f375019e435"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should mask token fields",
-          "line": 374,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3bb33847b09fbbc79e82d85de2e12a1f82e49e54958e4d6a674478444c3747a9"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should mask secret fields",
-          "line": 395,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9189f3842eacc73c2d3da3f0303a9c0a7c62aa7e8ba35673af1fc5c8e81ccb4c"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should mask nested sensitive fields",
-          "line": 416,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5ea15cbd5e074b0c70e294c3ff6ed00003d5519db9afa364fb7378e9bb4dfe03"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should handle short sensitive values",
-          "line": 437,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b8ac209223642e0f2212e34eb6beabe757509aa6a484195aa6f36091719fdf0a"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should query logs by action",
-          "line": 459,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8135f50078192ab4714de5191e566f9cd00ef0927e3b780b8b02d5c8e6e35816"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should query logs by success status",
-          "line": 470,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1584573fe64f43c33337e20ce2254800b45debe4384e2613ac6ece0578d9320d"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should have HIGH_SECURITY config",
-          "line": 494,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "057eeac244543fba02a0c6267b2354552cda0066ca8549c06f63ac47ac2f566b"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should have PRODUCTION config",
-          "line": 500,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "282cd19f814dfc9cd1f7bc02e4e756804f9783e0651b824cf7e956be46a41cbc"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should have DEVELOPMENT config",
-          "line": 506,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "024bbc38e0b30ac40063255c97026ce05ba00ee389e544a71b289edd9c414f31"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should handle database errors gracefully",
-          "line": 518,
-          "blockClass": "EMPTY",
-          "criteria": ["a"],
-          "bodyHash": "2ccc06d6450ab3a33132f59fb0e2574308ef2ce540aa74bbb224e6da4eb2fa92"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::should return zero statistics on error",
-          "line": 549,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bd1aee6d73c4b8808a9281f14db327e1967a0357e74a5c7857e0ac02f02fb366"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::populates userId from req.auth.user.id (admin tier)",
-          "line": 563,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3274293592a552660c4f1102d209bf5b4b3540dd205d5c3059333995c11df7b4"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::populates userId from req.user.id (regular tier) when no admin auth",
-          "line": 592,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4bcf9ac1dadb80bd355f6e94925bc879254f6bf2fb7f27c65202c78c3465b3a6"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::prefers req.auth.user.id over req.user.id when both present",
-          "line": 613,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c2c276d6355e316494b64506190eb682a6803699b08de2ec64d51afcbcd28749"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::leaves userId undefined when neither auth context is populated",
-          "line": 652,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "68f0dd5e295b3f3a0adca42c9acefac0218c10894f5dd51ca9c8bf7409f6b370"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::explicit event.userId overrides extracted userId",
-          "line": 662,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d0df7f4dd9fa099bd4d6e8186cb5ed3bd7016156cf7d2b0086a9212476cf36c"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::derives actorType ADMIN when userId is present",
-          "line": 697,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1e17eaa69f3dcc325eca5b2096c1e138c36d362f5fdb79f9ce13fe48dd55fcbb"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::derives actorType CUSTOMER when customerUserId is present",
-          "line": 704,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2a206ab49da15973a3ef10b44489114d3f9245f4549077b2d9ac3f161e93c270"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::derives actorType SYSTEM when no actor is present",
-          "line": 712,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d4395fb6f98d4433fee9d17929b345e77fe7a39634b001e7ba97dad4d25e1fb1"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::derivation-wins: an actor FK overrides a conflicting explicit actorType (ADMIN)",
-          "line": 718,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d1fcfcf6051a1e6de95bca21bf9d30a6d8459bffcb9ff10af36bff98a3d903ef"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::derivation-wins: an actor FK overrides a conflicting explicit actorType (CUSTOMER)",
-          "line": 734,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "156adc181c814f05ab578c582922f6b68d7e92ada6ecdc106f2f4d95f473dc1a"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::honors an explicit actorType only when neither FK is present",
-          "line": 746,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6a13cca9575f56d591ad02fc743f53b76123e3e9656753d2e6fc204c898e736b"
-        },
-        {
-          "id": "apps/api/tests/unit/auditLogger.test.ts::drops customerUserId, keeps the ADMIN userId, and warns when both actor FKs are supplied",
-          "line": 758,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8f7360fab522d3dc015dd8586d344c4bfcf8df2a67a39601ddcec25f8c880cc6"
-        }
-      ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
-      "status": "machine",
-      "sliceId": "2.8.2b",
-      "subject": {
-        "stem": "auditLogger",
-        "module": "apps/api/src/security/auditLogger.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/auditMiddleware.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -35044,58 +34760,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d9c280832b48c8e60761d9150ed3805506acfeab7628b6e5d60d1844654c664"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts::rotates the refresh token when the provider returns a new one",
-          "line": 56,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "214427556b1f3c3950d336ad2964e58ce65070c24647bdf477f10e8916fe9b36"
-        },
-        {
-          "id": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts::keeps the existing refresh token when the provider returns none",
-          "line": 78,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b718590c847452e54fb38d28bcf9c27be30f0f4fce0b89adcdb0749fe8554b0"
-        },
-        {
-          "id": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts::flags the channel for reauth and errs when the provider rejects the refresh",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "144e63253e88c72d0643d9af6cc6b4dfbde1b315bbe848670d9f94f7f67104bd"
-        },
-        {
-          "id": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts::flags for reauth without calling the provider when no refresh token is stored",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "58297ca10a0f36f56ba57f5791edcf19986992bf32e6c6928cfcd30db5a32cd8"
-        },
-        {
-          "id": "apps/api/tests/unit/auth/oauthTokenRefresher.test.ts::flags for reauth without calling the provider when the stored refresh token is not a string",
-          "line": 112,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b059cb33db6239d4b92f5a3b02ed99dd72fd898ca7aa3594eae8b2e172a81363"
         }
       ],
       "verdict": "KEEP",
@@ -50286,251 +49950,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/fileUploadValidator.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 32,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should throw error when metrics not provided to factory",
-          "line": 116,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dc7f57f67f6689b46408181aaf8bfc0e57e32dc33bc154d2673bfd8b38cadbd1"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should pass validation for valid JPEG file",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "eb0ca1679f34da9355b798e72354db3f679cc8e5c05419415006be0b65d2a6fa"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect file exceeding size limit",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "18762689b59094788807632dc8306dc99bf19dc9151ae750eb57937c71d0db50"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should reject empty files",
-          "line": 150,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b53338c62f3f1348419fb71eea4c6e2c62505c737a08218d3bab76e90d6a8609"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect invalid file extension",
-          "line": 161,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "734cbc609e7da9bc2495f236f8fa6f5c2ae5bd255b523d68ef57edb8684750c9"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect invalid MIME type",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70dbdb6f3b8816b74c946599d3769d81d3fd64814954093f31c17bc625c949a7"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should validate PNG magic number",
-          "line": 184,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0d1b17358917acd9039aeaf161d9afc8ec15545f2a6de44da2274bf289688872"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect magic number mismatch",
-          "line": 195,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a08a6926eaf197e686197fd1a25ba83c9b3c4bd7ac556916546c99c9a3186879"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect executable files by magic number",
-          "line": 205,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4839f58877e4c368caf55f361dd3a885ec9c46026bc50fa1926c1720de2d8a80"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should validate GIF magic number",
-          "line": 219,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "af66f6034289083ba91a85731f7e6caa6e0fe60cb6bac762e749ab8f9a6567f6"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect embedded script tags",
-          "line": 231,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7265816f1e3046e1fedeae0f22fa00b09de9970dc09d7a86d5619bac4716bf8e"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect PHP code in content",
-          "line": 242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ea4f6f46c48a8f0569c96f299f4f6f2e19dc9d4ae9d5626911d0ec5e9551e04"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect null bytes in text files",
-          "line": 252,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f852c2bf29a6b4b9f09990113743be3445f7d4807c3b7f006be7fec981912643"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect high entropy content",
-          "line": 262,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "17bce8a8a3b3612d2c3a24a0e2e623daf73970f1d59673c8c16e733b4de9987e"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should skip content analysis when disabled",
-          "line": 276,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6ae083d94fbf3375802f71dbaba978c3cb70f47a261086d61d20df04dfbcac20"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect oversized EXIF metadata",
-          "line": 288,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5b101d949ef32cc9483f3fba7322ed0b44ef8516adea9bd7cd489ca7dee3ce59"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should pass validation for normal metadata size",
-          "line": 302,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bdf9a9c59b6bd35a8de6ffe977557face917923f09268ba8b3aabccaf8442cf0"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should skip metadata validation when disabled",
-          "line": 315,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "53ea79399dc12f1cc5cd92cd16905b9e568bed948302e92de15752570a25d4de"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should extract PNG dimensions",
-          "line": 330,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "80d8e730b612edad8e53ea9fbf44c9a7da17e9e152fab9be3229c21612fbf238"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect image dimensions exceeding limit",
-          "line": 342,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5698b4b3c66dfb665139818d6bd438001bd28dc433865ace64b47110bbf2fb31"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should detect invalid image dimensions",
-          "line": 352,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d438c84e628407b341eb3e3e76a0392c3e273d64336edb00e325edcbb290ee06"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should extract JPEG dimensions",
-          "line": 368,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a27466d53a811bbe4d8341591dd0752e877a8da90d321fe92b3cf0a8c51ba065"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should pass clean file through malware scan",
-          "line": 387,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fd2412e45a70972bff609c99708ce4c84e7f4ded2bf9ce3922337ca62a23d48b"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should not trigger malware detection for clean hash",
-          "line": 398,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b37b246c0583b0c5251ab7ab19e4013d458dec9c3ebc0d8e46f7ed71954816af"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should skip scanning when disabled",
-          "line": 409,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "85f7f3e0eb2099df16550494abb13e66a9fdbdd4b0940eab3a9b847dae06740b"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should generate SHA-256 hash",
-          "line": 421,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ae5194b144f41719d0acf60a55de32240685372d820dd03c52b5e0dad6f465d1"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should provide complete file info",
-          "line": 431,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6471be546be55f23f48e6e1431f94fb8d6e03d5ef7603e2330ff7e40813e423b"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should assign low risk to valid files",
-          "line": 446,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f44c6de652d264e4a021dfd056edf97523a7c2f9a1bb56bba12195974190d0e"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should escalate risk with multiple threats",
-          "line": 456,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "858b449538d935f41e62ad91035f419b688e0352fce82a378ed35d7526116129"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should handle corrupt files gracefully",
-          "line": 475,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "52484d6386dd2bec42935e81833bed98338512a49a9c5c973e3b84255ec826ca"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should work with validateUploadedFile wrapper",
-          "line": 490,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "79a70c20dc1758cc0cd95fb853d48a2f8cd8aea8f66a5aa6fe83aa00d237b38c"
-        },
-        {
-          "id": "apps/api/tests/unit/fileUploadValidator.test.ts::should register content parser and hook",
-          "line": 507,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1121a55baeb477f17705776262df2b0d0f5d3c36fcf5a383fd3c63de67edb69f"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2b",
-      "subject": {
-        "stem": "fileUploadValidator",
-        "module": "apps/api/src/security/fileUploadValidator.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/generateCacheKey.base64.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -51511,7 +50930,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 42
+      "importers": 41
     },
     {
       "path": "apps/api/tests/unit/helpers/prismaKnownRequestErrors.ts",
@@ -51798,22 +51217,6 @@
       "subject": null,
       "duplicate": null,
       "importers": 21
-    },
-    {
-      "path": "apps/api/tests/unit/inMemoryRedis.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 1
     },
     {
       "path": "apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts",
@@ -86067,762 +85470,6 @@
       "importers": 2
     },
     {
-      "path": "apps/api/tests/unit/secureSchemas.basic.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 31,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept valid email addresses",
-          "line": 10,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7cf045af0c329582e3c002f8af1998d09758b33455e50babb9c4eda5026e0d33"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject invalid email formats",
-          "line": 24,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5a5c99a69ca9e002fdf1918317663aac4b29099abb09bc35a7e32437915f645d"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should block emails with XSS attempts",
-          "line": 40,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "59d574bc895ca84e91caba1688e29c4e439bc6d35031a74448f0e1a0d3a10e06"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should normalize email addresses",
-          "line": 55,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f7a306c3e731a2c919dac5ea70edfbc1ffc46dc66dc8a37c90eab7a62443407b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should enforce length limits",
-          "line": 61,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "068326d4d637bf7b7c2c3dfb3b00f11b93c0b80c401370bab39012f2a34b0ad5"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept strong passwords",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7826d019c346bcd03005c1557f203dcf4c37240dd19dc960ceee42ee6305fdb9"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords without uppercase letters",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a96b28593218ea53d50cf5519b5ff0a7f975436adc5e4b3392a76ee8ed1f1380"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords without lowercase letters",
-          "line": 90,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b9f806fbbd2f94611174277baf2ffef245ae1941c21e91565769bda0f930b902"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords without numbers",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1dcad239dc2e9c0a2f644891d81074d870c6d063ee29908785f08abb89a8592b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords without special characters",
-          "line": 100,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "46d5c82a288572ac82b2b1b8ae4d683914eb890ca47d5b1669ed12a6efcec2e8"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords shorter than 12 characters",
-          "line": 105,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ccc05971af7f286b3dd01a544fe17c5ff984fed5a5e6ac304016a844f7405a2e"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject passwords longer than 128 characters",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "27bb3bce89d351fe282957b3baa47eb751ed684b342e09321e7672e659f8b761"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject common weak patterns",
-          "line": 116,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ac7f6b54f0d86fecf362fc6f20813ee284a8e06a2c42372ae71a12232c844733"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept valid usernames",
-          "line": 133,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f218c8a6d9311c2f3443b9ad2201ef5110d2ddf29b727a8aa5d6ad2138944f42"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject usernames with invalid characters",
-          "line": 142,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f0402835d6b282e51cd81a590a2ccf744537ef150c0be952ef1982aa76f37fc5"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject reserved system usernames",
-          "line": 158,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "689aff634e7296d6722901db0b46599ba77c28bc782aae28ea0549b447d583eb"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should enforce length limits #2",
-          "line": 177,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "906d443d3c05952382178ee8f65cca39a497fb169f52e1189460bcfff1327e88"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept valid UUIDs",
-          "line": 187,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "65dedd49386c8da07397a85a62a80b864355446dfbfc0aef456853d435f1e400"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject invalid UUID formats",
-          "line": 200,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ba7140d09fcf06a10bb7fb0cc4ebea205b1588ce052936d8c21abd0c40f77387"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept valid HTTP/HTTPS URLs",
-          "line": 217,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6bc5fdcbab8b24fe94df17581cda7a9b24fd1cfcf44e454707dbf392070943a6"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject URLs with blocked protocols",
-          "line": 231,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0bdc5580e41f000be14e6f482a585c766b3402fe7ae536e0bb077c1e6ec5893e"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject localhost URLs",
-          "line": 245,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d764a45650ef4ac1a0c1e91658777b92893b4c32671fb61cb9c01074bd1d740b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept IP addresses (current behavior - may need enhancement)",
-          "line": 255,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4586ed3c4d52234d9f68649aabcb6849f513d7545243dcadab06f1191d8070b8"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should enforce maximum URL length",
-          "line": 260,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e31819305e84ad26fe6b1a495aa23be17e7e9de7df33e4ada2f12e9ed7c852b7"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept safe file paths",
-          "line": 268,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a47c416851b3e283c867952de100c47b7be416a5cfdcaa9c02a919ba7ad18b76"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject path traversal attempts",
-          "line": 277,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a0bb79bc409811af65ac0ea1e5519d23c1782a84f59c74cfc26b50975fa59a72"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should enforce length limits #3",
-          "line": 295,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "857493d105782ae5f6341d5acbb80cbebcf740b171acd923848cc6c283d43274"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should accept safe filenames",
-          "line": 303,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4fa47cc3ca24cafa02fc798baec26cf89174f4f9bfcfb7275b8c22341168ac2b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject filenames starting with dot",
-          "line": 312,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f2c47ff110c84b4e7402e8928561b63f89c8008feee922bc92a0c3fac790f35c"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject filenames with special characters",
-          "line": 317,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "622fa41bdc6a00b166d9f5868fbb0ea4c12915b366fcec78e99c5182de55a2dd"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.basic.test.ts::should reject dangerous file extensions",
-          "line": 326,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fec9fc6ed40aadc6093466a9c661f5bab158d633ef944ab48a5dc06225f2fe19"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "secureSchemas",
-        "module": "apps/api/src/validation/secureSchemas.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/secureSchemas.query.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 37,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept safe search queries",
-          "line": 15,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a2467ce7a96e9ac233d672e010184fe107fd3c607342aca8a00f4b9e0ec37de"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject SQL injection attempts",
-          "line": 24,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "00e0e6499456b43d0a2edca3d113343821b0250f403b8a3efea1453bd4485ba4"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should allow quotes in search without SQL keywords",
-          "line": 40,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "99b5da65ab733231d2065cdfe0bd751afd2937eaedcb171117dc3eb661503ed6"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should enforce length limits",
-          "line": 53,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cbc15374fc8e8d7fa589de679ba90aaaac77be6b2eba6699aa1c6475094680fe"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept whitelisted sort fields",
-          "line": 61,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6915e999d52fada211283f7ed737d3f0ab94c74f36b997cfec3e54d468bb298b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject non-whitelisted fields",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bb6267d032b4a48879b1bfb260de9471141220893884935d59edacdbf2ef540c"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject SQL injection in field names",
-          "line": 88,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e81380562dab62120242ab899b15f75bf0b7eb7cc928a503415ddfc31c50d003"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid sort orders",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "769433735fbdb4811c7491218274862ea2586356e4c33064606c4bc16cc8d2d8"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject invalid sort orders",
-          "line": 108,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c9e10dd90afe7cfffdfe8b94a58a99c072ad408d7321031cb1130dd693cf1800"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid pagination parameters",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "138cfe8480d2d33b31aab5bb055be648aca449f44677025537b31e677fbb1258"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject page numbers below 1",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e9ec7f4171f6c6c602fa5cc48ce8fbef544a2dfbd6afbdb617bfd74c88145a99"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject page numbers above 1000",
-          "line": 137,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "95be380627a49fde0f73f6a699958973daee93a340c80a2c41b5e98452809367"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject limit below 1",
-          "line": 142,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4ef3045de0f26f2eff33ae4f70369c519aecdfd3b0fc7a197b08dd989488fedb"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject limit above 100",
-          "line": 147,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0cd1206d5a14e07f7fdbe300887eaabf1297213b977f0527dfba6afaa8a30ecb"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should apply default values",
-          "line": 152,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d1c4c0fc6a58457cdf0ae56c3a4914e0133b5a505ef4cd779175e400671a2593"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid ISO date strings",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "79afe83c1ce89a07dd84056f3f79a1b88b8043074284cc6314852e150a75943e"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject invalid ISO date strings",
-          "line": 169,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1350423ab01e9dd91d84649c88fde9b33358c620f307ba2c288e374472e7b386"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept future dates",
-          "line": 186,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cb9f38a648b050fe75dbea2907af5c207aa94aadfc38d16e1e98d1d195bdcfeb"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject past dates",
-          "line": 192,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e0bf9353af22d77b98569b084ee3e602e4f08338892789af7d9187300f0b95c1"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject current date/time",
-          "line": 198,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2289db40cc1f713244c8e25954e5e1718a6fc75b0b0291a10eb341b623a5f9f7"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid file upload metadata",
-          "line": 206,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "671c0cc506fff2a0a9a6ae924616584eddd9af42188e8f818112a9ae277b9a74"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject files exceeding size limit",
-          "line": 218,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a54815684f4300c240117f9ee76936dc063b74327898de329ad7885a6fc0a0b2"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject invalid MIME types",
-          "line": 229,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "53d08223c186271d86dd4232c1c9bda775897b3afbcec82379e529b562c29a16"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid image metadata",
-          "line": 242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9a813baa4c86c3554dc0ea9fd90db1d758a85011cf8bf531e0296afe21c3c341"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject images exceeding dimension limits",
-          "line": 253,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f49c5ffc0c8b6df47484196526c3f77bf76fdd424d83903cec646f9bb2daff93"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject unsupported image formats",
-          "line": 264,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2fbb003601d8e6da1099c584593f42b31cb2f82b724b19a6eae593945f3066be"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid registration data",
-          "line": 277,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2c180f986684657e27516b9a088250172daa0f30a22a38e5caf00a1a46bf05ff"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject weak passwords",
-          "line": 289,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70e99989b68bfb7c59c8732a7cdfde6631884de5b0175d49d8136051cf3c779f"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid login credentials",
-          "line": 302,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4e4603f648b51afe35b3a5c2f86b766283aac337da37009ff559a7fe21ed6de0"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept login without MFA token",
-          "line": 313,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "20952599f9ccc32b85dfc0d19b69404da74f01fb1f0cd69ebf061533712bda8f"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should reject invalid MFA token format",
-          "line": 323,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d8bb17e6aee32fe717e827f895eb65dc879ccfc065b64d0efeb0d2122b3a2eb2"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should accept valid post creation data",
-          "line": 336,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8c5a9bcb5fe3eee138f3bc6fb4c8d0545485f98e3144f2c4519b3f8f8512abf3"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should enforce maximum media URL limit",
-          "line": 350,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ece424764409fbdf2d3759c9916a7d4103b8e72b24c7cb3a47f91e43beb81cf0"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::should enforce maximum hashtag limit",
-          "line": 360,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "86631fa1937e48ef9e7a8839da2593d3cb46bf1fac6fdd78b83a55366e3782c6"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::validateRequestData should return success for valid data",
-          "line": 372,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "61af2d7d17eacc9b7cd54d0632e93261e4472ba19a3ce12bdd0feb8480bc59e0"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::validateRequestData should return errors for invalid data",
-          "line": 380,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f80ad3734d7b705098481c5f50cff4f8eb24b6c704cb9e07f8be1e6a7eb4b4db"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.query.test.ts::createRouteValidation should create a validation function",
-          "line": 388,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b2257fc9b9206c238e9a4ed4d3ba701566f1ca659b75d38a85152da48eab5d57"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2c",
-      "subject": {
-        "stem": "secureSchemas",
-        "module": "apps/api/src/validation/secureSchemas.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/secureSchemas.social.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 31,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept safe post content",
-          "line": 10,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "71402639a5d7fb5fc7ae03216d8cd2f5c107518b4056f875284292d58b2c024b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject content with script tags",
-          "line": 23,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2e5691b7598a7e10b675bdb7ab23d7310d720e3ae1292c3b107350a49d026a24"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject content with iframe tags",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9cb245b9aedbb1eace63b0529d06095e2b842fa71fe3aaf102acaf32af35b85c"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject content with event handlers",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "22d50521558d008772026bf1c1e639c8cf587f7df87af07fef43d0ac17d3c655"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept some HTML with event handlers (limitation)",
-          "line": 53,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "16f3c6b309f60cb780fad2c9e7e35b61a12ab9eee9db16ce19cf2155d2877979"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject content with javascript protocol",
-          "line": 60,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f4801d657e61617d34e165aa8e7794ac980ff50b43ece06a8325f81d4b319296"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should enforce length limits",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4b6c1b339be793bf3e5bdd2180cafb4df84e9a5a342208f6298b3499001f6c8d"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept safe post titles",
-          "line": 75,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6bfdb58eac2fc5a65b8d82586798b0de31d1317ae0a28601f248e02c2dfc8fb7"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject titles with HTML tags",
-          "line": 84,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "00f5d6268511280c0e9d5c31c37ebd2cb6fe1dca76f9ae4b61fd1f159afcf9d3"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should enforce maximum length",
-          "line": 93,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e87c0a1509ae93af7f3334e0bd577110d2aad902d2733e11db98e7222aa538ae"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid hashtags",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "69f0aaf415a2caec149c873cf0573558baed6c820df7460e94fc092a01db8d5b"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject hashtags without # prefix",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "50b85da7c8db3ca57112d7b001a2a95ce40efeb15a8fb980e6e24aee2b25d9c4"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject hashtags with special characters",
-          "line": 115,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2c3218f10641582fc73a393541d299a0e715e664bd5170f5d9414c0af06c1a16"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should enforce length limits #2",
-          "line": 124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "69b60b13ba632a3834674bf20b75be940f3f7dcdfcce7b00076e9c39cfed883a"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept HTTPS media URLs",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2c68f1ecdeaf38d688d680d05f6cde0b2756cb0b9bf812cb494598c03c6dc050"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject HTTP media URLs",
-          "line": 144,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "17e9f71dad2482d74adb569821f4e80c820e728fd1cabb34cf67c89169fa5b64"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid channel IDs",
-          "line": 151,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "06377fb0d66eaa3a8b4b1993313bbac52308b7a8a5167d83c04ef391e6abc685"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject channel IDs with invalid characters",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "753d28b764a96dfae96d338f5345495745225154deff6934ca12a2e013844386"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid provider names",
-          "line": 171,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e7fe6627bd2556e9a8b0f8b98be911bf7464ebeafdd37164516d9370a41386c6"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject unsupported provider names",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cfd115ba764813007d94c7c6d8300113b0f684cbd15840707cacc12c65ef2afd"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid OAuth tokens",
-          "line": 191,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c1aca62ffe39a6916d232a877bdf25de8ff57468ebc367b23579bdca4c7d1b4a"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject tokens with invalid characters",
-          "line": 204,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7fd5c85d3d83627cf63421b9a2c39cccbc1d438a32be02275dbfd9cad43d33d5"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should enforce minimum length",
-          "line": 213,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "579aad63a9f0294dac2f399b711966c3bcf64e24b495dd66db4114a5d59385e8"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid user roles",
-          "line": 221,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e34e9b0f380e34c09797d2ec2b728c5f5f10952d4dcf53b6a367fddcad473dba"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject invalid user roles",
-          "line": 230,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "97d6b76d04a5f8cc33b2ea44c32232c534d6cff047c37b90c1ae764d5cd35e73"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid tenant tiers",
-          "line": 241,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "33dcbdc3e961aa7708dc467b7bfecaa500189ed6213cd5067d4ace4e1502b7d7"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject invalid tenant tiers",
-          "line": 250,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9649da6707d5b1bd9ead353d267d8ac2ae484c267b96a4bdb4286932226a5579"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid IPv4 addresses",
-          "line": 261,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f1005da544c9e9105c083cce3837705e7df5ded570040c6331f8450fc075b411"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should accept valid IPv6 addresses",
-          "line": 270,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9e3252bd3006d1b120ecbec18bfcca1c7d7aea10f5ca8e3afd9d63d343621c7f"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject invalid IP addresses",
-          "line": 279,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f627722c4320feb5869db8621724dc2238ebe100be269a83bc60e1bee7a9aeb"
-        },
-        {
-          "id": "apps/api/tests/unit/secureSchemas.social.test.ts::should reject phone numbers due to schema regex bug",
-          "line": 294,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2014186b94915bd74351d9e2bae1517cf5323e1671dd37f6f1c4b6a06df89fe"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "secureSchemas",
-        "module": "apps/api/src/validation/secureSchemas.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -87688,587 +86335,6 @@
       "subject": {
         "stem": "decryptAuditContext",
         "module": "apps/api/src/security/decryptAuditContext.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 80,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::accepts file at exactly maxFileSize",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3626ceaf2713995ae82f631ac6d0be7d49f7c5d10c84c5fddf779fac11444b95"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects file at maxFileSize + 1",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "96c52c835e69cdaadefe0f6ac86c0785b5d58c829be16535e531e3f6aaa42bc1"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::accepts file of size 1 (not empty, not too large)",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8f09add49a92037e067652382554c57530480bb05f1a6e7a7f1d1386e7cf120f"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::uses default maxFileSize of 10MB",
-          "line": 136,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dc39fbc2c052fb8f4861d8b46d0c6b2e74e453262e7fd436e738797bad4ec7aa"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::returns early with EMPTY_FILE and isValid=false",
-          "line": 153,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2a75475e1e7644e865a36baaf9171473809fd25a018cc320b9038985f6324449"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::accepts ${ext} extension",
-          "line": 187,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "426712fdccbca5adfa94255672b17d427812b3dc0a865fd6dabfb1092cb84b5b"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects .exe extension",
-          "line": 198,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7ea35354c81d8e782a2a9522eb4b684faa45cd67a542ece242c1cdcb12651970"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects .bat extension",
-          "line": 209,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b685271055fd3f7b26fdf3539750dd619652310b7d85fd3c96f0383d852db9c8"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::extracts extension from last dot in filename",
-          "line": 219,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "51d43c6ecd9eae9614ab9aec2264f1c7de0ae5eb769be3f7b959cab97c1a3a71"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::accepts ${mime}",
-          "line": 249,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9bde4a11b43f6370756b00e7b4eba60f56f88ffb3507ed9c94f1cc11c89d11a9"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects application/x-executable",
-          "line": 260,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "275215214e81ec8975e60219def458a6cdf64c616084f92b65c5ac568fb576f3"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects application/x-msdownload",
-          "line": 271,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d3d93abd3b251f0206b45a1edec64b4d7bb6382be0f1ab101e719e5ef7213602"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects ${name} executable signature",
-          "line": 295,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "11c1a0ca594b672d014124004ecb2b9e65b4dcac2951c38b1f7e467d31242a51"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does not flag non-executable magic number",
-          "line": 309,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "971a62a77bb1fa33e99e6e624ae70815cb648aa65d7c35e773fc274a86b19228"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates JPEG magic bytes FFD8FF against .jpg extension",
-          "line": 329,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8aea7e907ed8eaacc99b011f85232c447229e54cb76f403872335d19bbe6d2a2"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates PNG magic bytes 89504E47 against .png extension",
-          "line": 343,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "657912898314d3a144b8995049417cfe4177c06cc9321c492400e513326dc432"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates GIF87a magic bytes",
-          "line": 356,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "924c3bee407b58146c974f672ad0483805767366c758688ff7c5a9bfe408374f"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates GIF89a magic bytes",
-          "line": 370,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9f81516a2b1f840d26be2c35130a512c2a00d8359d086c2d5a3ec14832d39061"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates WebP magic bytes (RIFF)",
-          "line": 383,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e7519535f38438498b0920fe7b580f923f2788a48e30e803f69a0776289e916f"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates PDF magic bytes",
-          "line": 396,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d6f9251b4be403d41578a3f9a6cbd305a33942e0c6980c0b7640edebe8075fbb"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates ZIP magic bytes (504B0304)",
-          "line": 409,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7d040aa4e4f66106373b587fca617dc3d95a3849850a1e56bcf843c0810588c6"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates MP3 magic bytes (ID3 = 494433)",
-          "line": 422,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7044473ae97db354378c2b2c4b7772263d338dc5b673fdb7187ff0c7d7bf468"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::validates MP3 magic bytes (FFFB sync word)",
-          "line": 435,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "605fd1647711854d10e88d2d80fa249bd97637b6724a8384aa4eeb8916ee50d3"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects mismatch when JPEG bytes are in .png file",
-          "line": 448,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0637309f44ed41fd8f04dc17320a2b2a9cbdf140608172d43cc2de31c391368a"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::skips signature check for unknown extension (no mismatch)",
-          "line": 461,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d85e18007282f56df052a657dcc97d29141f95324b58bbc442619b6d0fb741fb"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::skips magic number validation when disabled",
-          "line": 474,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7a327ee67604c0d298e2dec967b6d2d4e8d4456fcc9b631d097161a23c220f26"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects <script> in content",
-          "line": 495,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6bbc4991a8ebabc7017fe3f0050360de076a0d3b3e8fdd2bd748cec89b2fe73e"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects javascript: in content",
-          "line": 509,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6f0e3c432d75835de3f15d0f5906608817cbe9d1b40a72cb9b463ec874a17c88"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects vbscript: in content",
-          "line": 522,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c0ce3ea721603ef59437e9d3b88850e72f831a573756bf21e0e8a17679a2fa04"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects data:text/html in content",
-          "line": 535,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b9eec83ff3be96668de50b732111cdd459337fea2e3b2f8a3aeb92562ca96838"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects on-event handler pattern in content",
-          "line": 548,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3c7474264db9cc62482ded452749a6fc1f5544f4ded5e5b73ae36a68b36c2d2e"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects ASP/JSP code (<% %>)",
-          "line": 561,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4ae4d0920cce4749cffad7bd7685bb8932d48f82af46936d8de48e81800cdbd1"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects PHP code (<?php ?>)",
-          "line": 574,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e203bdb5b3ff7ecb47d3e179e5368732f77fbbe57eb8b7295543c61bdd30e4b9"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects eval() in content",
-          "line": 587,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "521b9d3d3c9d19a0692856caacb5f43b06055df46de8ae1dcaf7cd1bd58208ec"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects exec() in content",
-          "line": 600,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "94a2dfb9af129b9db9692724b0e1fba8557a0811245007697b0cef54ed40f120"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects null bytes in text/plain content",
-          "line": 613,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bc6132391d5c7aed6e9a52e2a43ff16d73d842dc79d117a1219785b401fdd19d"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT flag null bytes in image/ MIME type",
-          "line": 626,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0a170e402f8c507ccd902b1392f54ec3bc4e3dd9ab870cedaac69b688ec2e5b2"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT flag null bytes in video/ MIME type",
-          "line": 640,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2936f92cd3f338a6abdc0c3fda44f0608f51b3cbf4f8f018ad32ee22431d5173"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::analyzes only first 10KB of content",
-          "line": 654,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7f56c13e418e4d7a26fe14f2071fa5e77a1a192a8863922b23888119a7f0eb87"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::flags high entropy content (> 7.5)",
-          "line": 677,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a02454d55c63aba44225571579e84afa2b0264a587b61e81707fbae5b9973753"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT flag low entropy content (<= 7.5)",
-          "line": 691,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "af1ce79be5e1bd08ef6017ab75c9cc1c35ef9d68e40c77d523a21bb827828bc0"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects oversized EXIF when > 50% of file",
-          "line": 710,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1253b9e496bd55572199bc453b4410caa5c3d2fb723e56b5406c149f2e4282fb"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT flag Exif when <= 50% of file",
-          "line": 728,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c81f0a52a37a5a47d6d5ad0fe8cd8976607f10d3ac5f7ae92fcabb1e7fb6aa5d"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::skips metadata check for non-image MIME type",
-          "line": 743,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a9da07cda957ee6a9682d58ca0e5c26b06c4f1f5887573aad8ee66305fdb41a"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::handles file without Exif marker",
-          "line": 756,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "79cffdaf9bd7ce39c10d26ff334f116a0601bbb2d0429953383abb487da7c1c4"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::accepts image at exactly maxImageDimension",
-          "line": 775,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5ff7d0a2096d39efaf7ba694d27806666056e7c4883d8cfa83f82ff1cc682c45"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects image with width at maxImageDimension + 1",
-          "line": 789,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ffe248e634007c6e6888de5190be7eff9e6fe510caa9ce838a9c90ee6474ac4"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects image with height at maxImageDimension + 1",
-          "line": 802,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f7c8d6a0d812d6840ace0b97da4215014f62a7a64ff63ed4fe05e6c29b65dd9e"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects zero width in PNG",
-          "line": 815,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0aee546ec37ac3bd0b323865b7f3588502a075962a64318062784dec9e7bba36"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects zero height in PNG",
-          "line": 825,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "87ad22044106e5aae0f15b176349280b14785f62b043a4b936359629c24b96c5"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::detects both zero width and height",
-          "line": 835,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "93f2d300b7c62ba60e28641a27193e4d73bf282063ffdd244111c2eb31b52702"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::extracts JPEG dimensions from SOF0 marker (0xFFC0)",
-          "line": 851,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c724ffb557de176282fe2b0145c4936350620a9dd32f408ee4293c5ff0d3436e"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::extracts JPEG dimensions from SOF2 marker (0xFFC2)",
-          "line": 861,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b7f9ce05b7e3e8b11ac51cac0f5dc83c7fe3b0f4d948c7c933154b504362cfbf"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::rejects JPEG with dimensions exceeding limit",
-          "line": 879,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f17a0773b18956a26f2d0552d3222147da531f47e215126b38cd0ba98ed75a91"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::handles JPEG without SOF marker (no dimensions)",
-          "line": 892,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "124cb9c536cc2e4385dc206b628bc54427e294f28bbec3b499644c6a61d46285"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::skips image dimension check for text/plain",
-          "line": 908,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "33a88335ef6cab7450ebeff01eee609d470992f499077ee35b8ef298d4adbdc0"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::returns scanResults when virus scanning is enabled",
-          "line": 926,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "36ab91fb2554345ca1e8de2d6e92b4b04514004e79413fbb0bbb55ee6d69504a"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT include scanResults when virus scanning is disabled",
-          "line": 942,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2c31a06ffd92f3b20e7d2ce47c9482e6286c94f3b7a0cabfd76cbc92efe09843"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does not include signature field for clean files",
-          "line": 955,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9a82636bf945e3306f2a605508e8f0f39ee7060965be20499c5de1a425b3d8ee"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::escalates risk from low to medium (FILE_TOO_LARGE)",
-          "line": 975,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d7fee77c627e863f88e008971fa7b032e389da120f7a0d82f03c752f7751e3f3"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::escalates risk from medium to high (INVALID_EXTENSION)",
-          "line": 985,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea38453bab6b862b72538e58e69cde00bc5ca95b9cb3e0063bab469ccc249d8b"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::risk is overwritten by later direct assignments (steps 1-3 do not use getMaxRisk)",
-          "line": 996,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8d81d6a6908efdd38be0ed8642d58ef0a165cd2122af16eef97859ab2d5bcc3"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does not downgrade risk level",
-          "line": 1008,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fa1bbca7970489106c065d4087b437bc8127898a9d62011aa892d915a5e876f0"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::records validation duration on every call",
-          "line": 1025,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "52df58ff0b7d4115d6101e4971e6022ac9e45c3f29fac7e8ec252fbac17b66d6"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::increments security threat counter when threats found",
-          "line": 1037,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7d0fae7ed822f707addf08db9ed76d86bd0b0f9b78e4fccb9712eb8521378074"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::does NOT increment threat counter for clean file",
-          "line": 1050,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9de9d107bcf3ec5cf06beb1905ad7948dd1f383eddac14e40d389f2448b65818"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::returns isValid=true when threats array is empty",
-          "line": 1066,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a8c08dcd58965f3b7768bb693d94508af3047151510dff24855eb2f07275d7c"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::returns isValid=false when threats array has entries",
-          "line": 1077,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e32c5e2bb715ce2642f107a6afdf357c50fbc743c9254f613a36e680310d0e54"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::populates originalName from parameter",
-          "line": 1094,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0fae6b50e668ec2e9f7d464fc6b87ddf8aba3cda5ecd4cc6a462b5edb5aca22d"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::populates size from buffer length",
-          "line": 1104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fe2a7dcc2a0f426e0bde9ee7114c4b4346b272d5bc369a9b70302d304c38aaf5"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::populates mimeType from parameter",
-          "line": 1114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bee08d5af5e92ea6671b3bc918a9b2d24d9bc53da351299881d70a78389196e8"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::extracts lowercase extension",
-          "line": 1124,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c85a7964110f3e00d286e0d0ace2edde823deb953dfa89a3b6a70dadfc8a5164"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::generates sha256 hash of 64 hex chars",
-          "line": 1134,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "573dd0cbda0609877505ed248f73aa14f84846212c33e7e79a937da98226cdd9"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::delegates to validateFile with correct arguments",
-          "line": 1150,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "60a6bf9691422748561dafe9c8761d7d64340a02cb022a142f954b613aac63d6"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::throws when metrics is undefined",
-          "line": 1172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2217d43bcad12e19052e8a87c34a9c7048fecb93ffa131911b2e58884de11f06"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::throws when metrics is null",
-          "line": 1178,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91d652df7f4f47aa1765bd67f0026589ccac1da810dadcc02ae4c1f8646ae141"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::creates validator with empty config",
-          "line": 1184,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "28673c9c615492c8af082cda53a4fed6d0de52c8553b31a4bc2914668994894f"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::registers multipart/form-data content parser",
-          "line": 1206,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c7c2c3c04595a11491c6099cec7970ae41f84fc64a39ba797b77d752ef4e6eb3"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::registers preHandler hook",
-          "line": 1224,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "75360597e5b5b7d2fa0ece9a1f660d5c416548d2ac02af9c126949749610b8a5"
-        },
-        {
-          "id": "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts::preHandler hook skips non-multipart requests",
-          "line": 1242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dec64481bd5e6cc797f615a7051465f69fac6f93d8b5548a715dc0a2490327bf"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.4",
-      "subject": {
-        "stem": "fileUploadValidator",
-        "module": "apps/api/src/security/fileUploadValidator.ts",
         "imported": true
       },
       "duplicate": null,
@@ -96877,119 +94943,119 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::runs the full MFA lifecycle for the subject",
-          "line": 164,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cab57688d49e82a3d1b45a8d281893bd29cd1b86da8a0e0aa4129deeb616f27"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::setup issues a TOTP secret and hashed backup codes returned once",
-          "line": 189,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13e45c764e415064e00e6c0116c8a7487f246045de4c928fa736885c9792dc1b"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::logs in with a valid unused backup code and marks it single-use",
-          "line": 209,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "caa84106109c1bd2aa42487025f35595bc52b2892096ae99698383e2c0cef246"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::rejects an unknown backup code",
-          "line": 226,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad4b7a73a056a04658a944642d0e429611f95fb1d3ab129f9102a6f0286c2263"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::regenerate invalidates old codes and issues working new ones",
-          "line": 233,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bec5ed75d4ee66b54758390489111632fb5d6f1f544480603aa3dd095e8d6b28"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::adminForceDisable clears MFA and audits the ACTING ADMIN as actor (subject is the resource), no secret",
-          "line": 249,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1252005d758044af5b600579924437228b5d51511784e068ac1a3c8fe3949e2"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::status reports enrollment without leaking secret material",
-          "line": 274,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9bbedc93efe7f05d794f2509e83d35347456601f3a6350039a1131e5bdd7edda"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::verifies a current TOTP and rejects an invalid one",
-          "line": 290,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c36498fb60b92380330fcda05138cc003b91d67da943fb92782b23136cee636c"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::rejects a backup code as INVALID_TOKEN (never success) when the claim is refused by a lost write",
-          "line": 300,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "034186a8a35f33af4dca146eb453734c9ff1e9a1322156920ab6d1d44389155a"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::alarms and increments the metric on a refusal that never reached a write",
-          "line": 321,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66bc9d6063fe43a6dbed783c5cb97b82b8c2653912ed76b80b99aadfa4993c81"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::emits the reuse event with no secret material in its payload",
-          "line": 344,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b77fe616aaca36b603938da525793a98a66562520af2cbb952a755c86c72c42"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::audits a remaining count read back from post-claim state, not from the deciding read",
-          "line": 364,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e71ecb82a38e6e32d55399e529f2ad0c3e3782e50ee1e2485d6cefa14374c75"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::keeps the single-use verdict when the used-index filter is neutered in the harness",
-          "line": 388,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b122c4a884254f735ec4aa8d26a85a0abf4ca00c638bf8afdef5dc42a540e33"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::returns USER_NOT_FOUND for an unknown subject",
-          "line": 406,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d4d253c0fac61c04cc4b18b1849336a63aca5e38de9d99660077b5d68892416"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::never logs the TOTP secret or a backup code across the lifecycle",
-          "line": 412,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fce98b51048f320bec855b0cf88a99c3cb037a60ffd0e90cee1d4492e2e878c6"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::a self-service customer operation still audits as the customer actor (not the admin)",
-          "line": 425,
+          "line": 424,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "279c9172e8454092550980946bcfac6627d2f441cd407f3c298e4c62aa2d5a5f"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::logs no secret material on the error path when the repository write throws mid-operation",
-          "line": 438,
+          "line": 437,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eadc2756fb03575c371a9bc54e5902906ce9cc6a04198bd833ffa895b7ff876d"

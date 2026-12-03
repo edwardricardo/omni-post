@@ -113,8 +113,7 @@ function makeHarness(options: HarnessOptions = {}): Harness {
   const audit = new InMemoryAuditLogRepository();
   const securityThreatsInc = vi.fn();
   // Shaped like the live collector the composition root injects
-  // (`metrics.metrics.securityThreats.inc`), per the RedisBruteForceAdapter and
-  // fileUploadValidator precedents.
+  // (`metrics.metrics.securityThreats.inc`), per the RedisBruteForceAdapter precedent.
   const metrics = {
     metrics: { securityThreats: { inc: securityThreatsInc } },
   } as unknown as ApiMetrics;

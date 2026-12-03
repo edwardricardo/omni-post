@@ -471,11 +471,6 @@
       "count": 21
     }
   },
-  "apps/api/src/auth/oauth/OAuthTokenRefresher.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
   "apps/api/src/auth/oauth/oauthFlow.ts": {
     "errors/no-inline-error": {
       "count": 4
@@ -1303,11 +1298,6 @@
       "count": 2
     }
   },
-  "apps/api/src/security/fileUploadValidator.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/security/httpRateLimitPreHandler.ts": {
     "errors/no-inline-error": {
       "count": 1
@@ -1887,14 +1877,6 @@
       "count": 2
     }
   },
-  "apps/api/tests/unit/auditLogger.test.ts": {
-    "testing/no-empty-test": {
-      "count": 1
-    },
-    "vitest/expect-expect": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/auditService.query.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 1
@@ -2216,11 +2198,6 @@
   },
   "apps/api/tests/unit/scripts/architectureBaseline.test.ts": {
     "vitest/no-standalone-expect": {
-      "count": 2
-    }
-  },
-  "apps/api/tests/unit/secureSchemas.query.test.ts": {
-    "vitest/no-conditional-expect": {
       "count": 2
     }
   },

@@ -126,13 +126,11 @@
         "apps/api/tests/unit/aiService.test.ts",
         "apps/api/tests/unit/apiMetrics.http.test.ts",
         "apps/api/tests/unit/approvalWorkflowUseCases.test.ts",
-        "apps/api/tests/unit/auditLogger.test.ts",
         "apps/api/tests/unit/auditService.query.test.ts",
         "apps/api/tests/unit/auditService.stats.test.ts",
         "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts",
         "apps/api/tests/unit/cacheStatsRoutes.test.ts",
         "apps/api/tests/unit/correlationMiddleware.test.ts",
-        "apps/api/tests/unit/fileUploadValidator.test.ts",
         "apps/api/tests/unit/healthRoutes.test.ts",
         "apps/api/tests/unit/metricsMiddleware.test.ts",
         "apps/api/tests/unit/optimizedPostsRoutes.test.ts",
@@ -166,7 +164,6 @@
         "apps/api/tests/unit/sagaIntegration.init.test.ts",
         "apps/api/tests/unit/sagaIntegration.monitoring.test.ts",
         "apps/api/tests/unit/sagaIntegration.routes.test.ts",
-        "apps/api/tests/unit/secureSchemas.query.test.ts",
         "apps/api/tests/unit/securityHeaders.test.ts"
       ],
       "deleted": {
@@ -266,7 +263,6 @@
         "apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts",
         "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
         "apps/api/tests/unit/security/EncryptionService.test.ts",
-        "apps/api/tests/unit/security/fileUploadValidator.mutations.test.ts",
         "apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts",
         "apps/api/tests/unit/webhooks/snapchatWebhookProcessor.test.ts"
       ],

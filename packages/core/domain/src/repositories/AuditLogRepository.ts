@@ -23,8 +23,8 @@ export const AUDIT_ACTOR_TYPE = {
 export type AuditActorType = (typeof AUDIT_ACTOR_TYPE)[keyof typeof AUDIT_ACTOR_TYPE];
 
 /**
- * Derive the actor discriminator from the actor FKs, ALWAYS winning over an
- * explicit `actorType` when an FK is present: `userId` → `ADMIN`,
+ * @description Derive the actor discriminator from the actor FKs, ALWAYS winning
+ * over an explicit `actorType` when an FK is present: `userId` → `ADMIN`,
  * `customerUserId` → `CUSTOMER`. An explicit `actorType` is honored ONLY when
  * neither FK is set (e.g. an explicit `SYSTEM` on a system row — redundant
  * but harmless). Derivation-wins makes a mislabeled row (an explicit
@@ -33,7 +33,7 @@ export type AuditActorType = (typeof AUDIT_ACTOR_TYPE)[keyof typeof AUDIT_ACTOR_
  * database exclusive-arc CHECK. Technology-free pure function: the single
  * source of truth for every direct writer that bypasses the compiler-forced
  * `actorType` on `AuditLogCreateInput` — via an `as Parameters<>` cast
- * (`AuditService.log`, `AuditLogger.log`) or a raw create payload (`emitAudit`).
+ * (`AuditService.log`) or a raw create payload (`emitAudit`).
  *
  * @method deriveActorType
  * @param fields - Candidate actor FK(s) and/or an explicit `actorType`
@@ -51,8 +51,8 @@ export function deriveActorType(fields: {
 }
 
 /**
- * Normalize a direct writer's actor input into a single, arc-safe shape that can
- * never carry both FKs at once. This is the write-side complement to the database
+ * @description Normalize a direct writer's actor input into a single, arc-safe shape
+ * that can never carry both FKs at once. This is the write-side complement to the database
  * exclusive-arc CHECK (`num_nonnulls(userId, customerUserId) <= 1`): rather than
  * let a caller that mistakenly forwards both FKs reach the constraint — where each
  * writer's non-rethrowing catch would silently DROP the audit row — the invalid
