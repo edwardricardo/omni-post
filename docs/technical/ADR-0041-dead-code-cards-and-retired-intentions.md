@@ -360,8 +360,10 @@
    serves the post list and its paging, and the row names as gaps the account's figures by status,
    a warm-up by account and the database optimization, whose SQL functions and views no migration
    defined. Of card C5, the query half of the CQRS bus left with #1064: the three handler files,
-   `registerQueryHandler`, `executeQuery` and the query cache, both `withCacheKey`,
-   `generateCacheKey`, `invalidateQueryCache` and the 5 `invalidateCaches`, with
+   `registerQueryHandler`, `executeQuery` and the query cache, `withCacheKey` (one in
+   `apps/api/src/cqrs/CQRSBus.ts`, one in `packages/shared/src/cqrs.ts`), `generateCacheKey`,
+   `invalidateQueryCache` and the five `invalidateCaches` calls of
+   `apps/api/src/cqrs/PostCommandHandlers.ts`, with
    `PostQueryRepository.search`, which only a handler of that half called. Its intention is in
    DC-5, where the live routes that call the `@core` queries, the text search of `listByProject`
    and the response cache over `CachePort` are cited, with that cache's gaps. On no card,

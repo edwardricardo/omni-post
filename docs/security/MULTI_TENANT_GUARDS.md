@@ -1752,7 +1752,17 @@ exception and an ADR.
 > this is a **false-negative class, not a live gap** — but it means #23 cannot be
 > read as proof that no unguarded raw query exists. Escalated below; the fix is a
 > coordinated edit of the regex in `CLAUDE.md` AND `.github/workflows/fitness.yml`
-> (they must stay byte-identical) plus a documented baseline for the hits that remain. Read on 2026-12-03, after #1064: two statements of the tagged-template form remain in `apps/api/src` (`saga/SagaManagerLifecycle.ts:1130` and `infrastructure/container/firstAdministratorProcess.ts:33`, the second not among the seven), the `set_config` call of `PrismaUnitOfWork` lives in `packages/adapters/db-prisma`, and the generic form `$queryRaw<T>(` escapes the regex too (`infrastructure/outbox/OutboxClaimService.ts:77`, and nine like it).
+> (they must stay byte-identical) plus a documented baseline for the hits that remain.
+>
+> Read on 2026-12-03, after #1064, and a narrower verdict: the verdict above covers
+> the seven statements read then, and no other. Two statements of the
+> tagged-template form remain in `apps/api/src`, both `SELECT 1` probes
+> (`saga/SagaManagerLifecycle.ts:1130`, one of the seven, and
+> `infrastructure/container/firstAdministratorProcess.ts:33`, which is not). The
+> generic form `$queryRaw<T>(` escapes the regex too: nine statements, the first
+> at `infrastructure/outbox/OutboxClaimService.ts:77`, and NONE of them was read
+> for tenant scope in this pass. The `set_config` call of `PrismaUnitOfWork` now
+> lives in `packages/adapters/db-prisma`. The repair of the regex is N-AUTH-3's.
 
 **Enforcement:** the MERGE-BLOCKING two-tenant regression
 `apps/api/tests/integration/publishWorkerTenantIsolation.integration.test.ts` drives the real
