@@ -303,7 +303,9 @@ task's error without its `taskId` or `err`.
   `bullmq` import (`apps/api/src/admin/queueRoutes.ts:9,20-25`); the route imports neither
   `QUEUE_NAMES` nor the queue adapter. The construction moved from the route unchanged; the plan
   row DEF-25 ([areas.md](../product/plan/areas.md)) queues what it drops from `REDIS_URL` and its overlap with the registry's
-  adapter for the same queue.
+  adapter for the same queue. On 2026-12-03 `getJobLogs` left the type with the route that read
+  one job and its logs (#1066), and the type reads
+  `Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob">` (`apps/api/src/admin/queueRoutes.ts:20`).
 - **R6** (`PR v-e1`): `cacheStatsRoutes` receives a `CacheAdminPort`
   (`packages/ports/src/CacheAdminPort.ts:47`), the six operations the routes call, each returning a
   `Result`. The root passes the `RedisCacheManager`, which satisfies the port structurally; the
