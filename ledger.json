@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1305,
+      "total": 1306,
       "byShape": {
-        "test": 1049,
+        "test": 1050,
         "integration-test": 94,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 50,
-        "KEEP": 1136,
+        "KEEP": 1137,
         "ADJUDICATE": 100,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1293,
+      "machine": 1294,
       "confirmed": 12,
-      "total": 1305
+      "total": 1306
     },
     "blocks": {
-      "total": 16368,
+      "total": 16378,
       "decorative": 296,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16061
+        "BEHAVIOURAL": 16071
       }
     },
     "deleted": {
@@ -50825,6 +50825,93 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d819aff76960512de11a4e2bee02ede75e17fa36d6f6044075ef9f40282672f2"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/health/redisHealthChecker.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 10,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns healthy for both checks when two checks of one millisecond interleave and the first deletes its key before the second reads",
+          "line": 134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "109e3b31e1c589050dc7dfd829e8d972efb66fcd861e3764a103c4b1254aff6d"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns unhealthy with the message Redis connection failed when PING does not answer PONG",
+          "line": 149,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "066ec15f76b65f6bdd9acc0b2a3803aa0f62b856c4ea960a139331226e86894b"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns unhealthy when the test key reads back another value",
+          "line": 160,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "08232ff12778c008a05ef676813db14141fc1db65b803e2ff6a43fcf39852681"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns healthy with the latency, memory, client count and version in its details when every command answers",
+          "line": 171,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e480ba9180690246582bc3fa330a2dea3a571157003a5b1a81b06ff318362290"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns degraded when memory use is above 90 % of maxmemory",
+          "line": 189,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a3bfdf88438fe8761dbe3ce0a682bf966ee588b9a2c9bb00fc0814bc8ec7806"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns with the store empty when a check deletes the one key it wrote",
+          "line": 202,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aaafc0b39d5fb27e0ddf27cf8835c53f98ae12434bb8b3027a177d17e6ae6a53"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns after writing its test key under the health_check: prefix with a 10 s expiry",
+          "line": 213,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dc488b4b218205e833ae066f6fc81ff40e278ae4800c9880c9478274dced5262"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns degraded with the message Redis response time elevated when the check takes over one second",
+          "line": 227,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5e40e80745c3a386b11c95449f8c13c5a12a47aff228396fc26a59388dbfc3d2"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns unhealthy with the error's message and class and nothing else when a command rejects",
+          "line": 246,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "01aff52e57c7349015b12e06c4f69cf922cdac98dda9b9989f162f997517f993"
+        },
+        {
+          "id": "apps/api/tests/unit/health/redisHealthChecker.test.ts::returns healthy for both checks when two checkers on one Redis interleave and the first deletes its key before the second reads",
+          "line": 265,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "744a541ec5bf7e9b1cd01461631e4fcf750edec76c2d037f9bd78d2c347618a9"
         }
       ],
       "verdict": "KEEP",

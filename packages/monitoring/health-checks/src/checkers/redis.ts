@@ -1,16 +1,36 @@
 /**
  * @file redis.ts
- * @description Health checker for Redis connectivity — issues PING and reports latency, plus
- *              cache manager statistics when available.
+ * @description Health checkers for Redis: `RedisHealthChecker` pings the server, writes, reads
+ *              and deletes a short-lived test key, and grades memory use and latency;
+ *              `CacheHealthChecker` reports the cache manager's health and statistics.
  * @layer infrastructure
  */
+import { randomUUID } from "node:crypto";
 import type { HealthChecker, HealthCheckResult } from "../types.js";
 import type { RedisCacheManager } from "@adapters/cache-redis";
-import type { Redis } from "ioredis";
+
+/** The commands of a Redis client that `RedisHealthChecker.check` sends, and nothing else. */
+interface RedisHealthClient {
+  ping(): Promise<string>;
+  set(key: string, value: string, expiryMode: "EX", seconds: number): Promise<unknown>;
+  get(key: string): Promise<string | null>;
+  del(key: string): Promise<number>;
+  info(): Promise<string>;
+}
 
 export class RedisHealthChecker implements HealthChecker {
-  constructor(private redis: Redis) {}
+  constructor(private readonly redis: RedisHealthClient) {}
 
+  /**
+   * @method check
+   * @description Pings Redis, writes a test key no other check shares, under the `health_check:`
+   *              prefix with a 10 s expiry, reads it back and deletes it, then reads INFO and
+   *              grades the server's memory use and the check's latency.
+   * @returns `healthy` with the latency, memory, client count and version in its details;
+   *          `degraded` when memory use is above 90 % of `maxmemory` or the latency is above one
+   *          second; `unhealthy` with the error's message and type when a command fails, the ping
+   *          does not answer PONG or the key reads back another value.
+   */
   async check(): Promise<HealthCheckResult> {
     const startTime = Date.now();
 
@@ -21,8 +41,10 @@ export class RedisHealthChecker implements HealthChecker {
         throw new Error("Redis ping failed");
       }
 
-      // Test read/write operations
-      const testKey = `health_check:${Date.now()}`;
+      // Test read/write operations. Checks run concurrently, in one process and in every pod
+      // against one Redis, so each writes a key of its own: on a shared key one check's DEL can
+      // land before another's GET.
+      const testKey = `health_check:${randomUUID()}`;
       const testValue = "health_check_value";
 
       await this.redis.set(testKey, testValue, "EX", 10);
@@ -114,6 +136,14 @@ export class RedisHealthChecker implements HealthChecker {
 export class CacheHealthChecker implements HealthChecker {
   constructor(private cacheManager: RedisCacheManager) {}
 
+  /**
+   * @method check
+   * @description Asks the cache manager for its own health verdict and, when it gives one, for
+   *              its statistics.
+   * @returns The manager's status with its latency and, when the statistics answer, the hit
+   *          rate, the key count and the memory use in its details; `unhealthy` when the
+   *          manager's check fails or raises.
+   */
   async check(): Promise<HealthCheckResult> {
     const startTime = Date.now();
 

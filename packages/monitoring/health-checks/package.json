@@ -27,7 +27,6 @@
     "@observability/background-scheduler": "workspace:*",
     "@ports/core": "workspace:*",
     "@shared/types": "workspace:*",
-    "ioredis": "catalog:",
     "pino": "catalog:",
     "prom-client": "catalog:"
   },
