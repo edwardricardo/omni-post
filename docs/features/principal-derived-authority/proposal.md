@@ -277,7 +277,7 @@ Underneath, leg B's `tenantRoot` strategy makes this durable rather than merely 
 
 **#30 — actor identity or attribution accepted from the request. RATCHET at 13, endpoint hard-zero at the twin change.**
 
-The first twelve names of the alternation below match 6 lines (`ContentHandlers.ts:71`, `taskRoutes.ts:53`, `notificationRoutes.ts:52`, `teamRoutes.ts:26,39,43`). They miss actor fields named outside them. Adding `authorId|reviewerId|editorId|deleterId|submitterId|recipientId` finds 7 more (`approvalRoutes.ts:30,37,42,47`, `notificationRoutes.ts:46`, `commentRoutes.ts:30,36`), for a **baseline of 13**, measured on `57374636` and again on `aea1c9fc6`.
+The first twelve names of the alternation below match 6 lines (`ContentHandlers.ts:71`, `taskRoutes.ts:53`, `notificationRoutes.ts:52`, `teamRoutes.ts:27,40,44`, lines of the tree of #1066). They miss actor fields named outside them. Adding `authorId|reviewerId|editorId|deleterId|submitterId|recipientId` finds 7 more (`approvalRoutes.ts:30,37,42,47`, `notificationRoutes.ts:46`, `commentRoutes.ts:30,36`), for a **baseline of 13**, measured on `57374636` and again on `aea1c9fc6`.
 
 ```bash
 # 30. No actor/principal identity or attribution accepted from the request. A route that
