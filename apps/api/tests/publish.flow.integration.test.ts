@@ -68,11 +68,6 @@ function createPublishRepoFromCtx(ctx: TestContext): PublishRepo {
     getPostById: async (id: string) => {
       return (await repo.getPostById(id)) as Result<CanonicalPost, string>;
     },
-    // Tenant owner lookup — the handler calls it whenever a job payload omits
-    // `accountId`, so the flow repo must expose the real one.
-    getChannelOwnerAccountId: async (id: string) => {
-      return (await repo.getChannelOwnerAccountId(id)) as Result<string | null, string>;
-    },
     // Thread methods — stubbed for single-post flow
     createThread: async () =>
       ({

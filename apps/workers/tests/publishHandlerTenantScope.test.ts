@@ -1,19 +1,10 @@
 /**
  * @file publishHandlerTenantScope.test.ts
- * @description Unit tests for how a publish job acquires its tenant scope.
- *   Four branches, each with a distinct operational meaning:
- *     - the payload carries `accountId` (steady state) — no owner lookup, and
- *       the provenance counter records `payload`;
- *     - the payload omits it (job enqueued before the field existed) — the
- *       deploy-compat owner fallback resolves it, logs a WARN and records
- *       `fallback`, so "remove the fallback once no pre-deploy jobs remain" is
- *       actually verifiable;
- *     - the channel is gone — a TERMINAL condition that must still leave the
- *       same audit trail every other publish failure leaves (an ERR
- *       `publish_log` row + a publish error metric);
- *     - the owner lookup itself failed (transient DB fault) — must NOT be
- *       reported as an auth failure, or a database blip is escalated to
- *       operators as a credential problem.
+ * @description Unit tests for how a publish job acquires its tenant scope. The payload's
+ *   `accountId` is the job's one source of a tenant: the credential lookup is confined to it, and
+ *   a payload that names none, which only a malformed job holds since a queue's data is not typed
+ *   at run time, is refused with `CREDENTIALS_LOOKUP_SCOPE_MISSING` before its RUNNING row, with
+ *   no channel read and no provider called, and the saga a refused job names hears of the failure.
  *   And, once the scope is known, what a job does when its credential lookup
  *   fails, on the single-post path and on the thread path alike: an unreadable
  *   envelope and a failed lookup reject with the registered error after a row
@@ -30,18 +21,18 @@ import {
   RegisteredError,
   err,
   type RenderedContent,
-  type Result,
 } from "@shared/types";
 import { PublishHandler } from "../src/publishHandler.js";
-import type { PublishProvider, PublishRepo } from "../src/publishHandlerTypes.js";
+import type {
+  PublishJobInput,
+  PublishProvider,
+  PublishRepo,
+  SagaNotifier,
+} from "../src/publishHandlerTypes.js";
 import type { WorkerMetrics } from "../src/metrics/workerMetrics.js";
 import {
   createMockProvider,
   createMockRepo,
-  createMockProviderRegistry,
-  createMockInstrumentation,
-  createMockDatabaseInstrumentation,
-  createMockBusinessKPITracker,
   createTestDeps,
   createTestPublishReceipt,
   createTestRenderedPost,
@@ -52,8 +43,8 @@ import {
 
 const CHANNEL_ID = "ch-1";
 const POST_ID = "post-001";
-const OWNER_ACCOUNT_ID = "acct-owner";
 const PAYLOAD_ACCOUNT_ID = "acct-payload";
+const SAGA_ID = "saga-001";
 
 interface LoggedCall {
   context: Record<string, unknown>;
@@ -77,56 +68,47 @@ function createRecordingLogger(): {
   return { logger, warns };
 }
 
+/** A message the handler published to the saga orchestrator, its body parsed as the saga reads it. */
+interface SagaNotification {
+  channel: string;
+  event: unknown;
+}
+
+/** Saga notifier double that records every message, in order, on the channel it was sent to. */
+function createRecordingSagaNotifier(): {
+  notifier: SagaNotifier;
+  notifications: SagaNotification[];
+} {
+  const notifications: SagaNotification[] = [];
+  const notifier: SagaNotifier = {
+    publish: async (channel, message) => {
+      notifications.push({ channel, event: JSON.parse(message) as unknown });
+      return 1;
+    },
+  };
+  return { notifier, notifications };
+}
+
 /** Publish-log rows the handler wrote, in order. */
 interface LoggedPublish {
   status: string;
   payload: Record<string, unknown>;
 }
 
-function createRecordingRepo(ownerResult: Result<string | null, string>): {
+function createRecordingRepo(): {
   repo: PublishRepo;
   logs: LoggedPublish[];
-  ownerLookups: string[];
 } {
   const base = createMockRepo();
   const logs: LoggedPublish[] = [];
-  const ownerLookups: string[] = [];
   const repo: PublishRepo = {
     ...base,
     logPublish: async (input) => {
       logs.push({ status: input.status, payload: input.payload });
       return { ok: true, value: {} };
     },
-    getChannelOwnerAccountId: async (channelId) => {
-      ownerLookups.push(channelId);
-      return ownerResult;
-    },
   };
-  return { repo, logs, ownerLookups };
-}
-
-/** Credentials the provider actually received, keyed by resolve() call. */
-function buildHandler(
-  repo: PublishRepo,
-  logger: pino.Logger,
-  workerMetrics: WorkerMetrics,
-  resolveCalls: Array<{ channelId: string; accountId: string }>
-): PublishHandler {
-  return new PublishHandler({
-    repo,
-    providerRegistry: createMockProviderRegistry(),
-    credentialResolver: {
-      resolve: async (channelId: string, accountId: string) => {
-        resolveCalls.push({ channelId, accountId });
-        return { ok: true, value: { accessToken: "test-token" } };
-      },
-    },
-    workerMetrics,
-    logger,
-    instrumentation: createMockInstrumentation(),
-    databaseInstrumentation: createMockDatabaseInstrumentation(),
-    businessKPITracker: createMockBusinessKPITracker(),
-  });
+  return { repo, logs };
 }
 
 async function readCounter(
@@ -352,7 +334,7 @@ function arrangeFailedLookup(
   failureRowWrite?: Error
 ) {
   const { logger } = createRecordingLogger();
-  const recording = createRecordingRepo({ ok: true, value: OWNER_ACCOUNT_ID });
+  const recording = createRecordingRepo();
   const repo = {
     ...recording.repo,
     logPublish: async (input: Parameters<PublishRepo["logPublish"]>[0]) => {
@@ -408,105 +390,297 @@ function arrangeFailedLookup(
   };
 }
 
-describe("PublishHandler — publish job tenant scope", () => {
-  let workerMetrics: WorkerMetrics;
-  let resolveCalls: Array<{ channelId: string; accountId: string }>;
+/**
+ * A handler, built from the suites' `createTestDeps`, whose credential lookup succeeds for a post
+ * the provider renders as a single post, or as `rendered` when it is given, with every repository
+ * member the handler reads, every publish-log row it writes, every thread it creates, every
+ * credential lookup, every provider call and every saga notification recorded. The repository is
+ * read through a proxy, so a lookup of any member, one this suite never names included, lands in
+ * `repoReads`. When `failureRowWrite` is given, the write of the ERR row raises it, as the database
+ * does when it is down.
+ */
+function arrangePublishJob(
+  options: { readonly rendered?: RenderedContent; readonly failureRowWrite?: Error } = {}
+) {
+  const { rendered, failureRowWrite } = options;
+  const { logger, warns } = createRecordingLogger();
+  const saga = createRecordingSagaNotifier();
+  const recording = createRecordingRepo();
+  const repoReads: string[] = [];
+  const createThread = vi.fn(recording.repo.createThread);
+  const writing: PublishRepo = {
+    ...recording.repo,
+    logPublish: async (input) => {
+      if (failureRowWrite !== undefined && input.status === "ERR") {
+        throw failureRowWrite;
+      }
+      return recording.repo.logPublish(input);
+    },
+    createThread,
+  };
+  const repo = new Proxy(writing, {
+    get(target, member) {
+      repoReads.push(String(member));
+      return Reflect.get(target, member);
+    },
+  });
+  const publish = vi.fn<PublishProvider["publish"]>(async () => ({
+    ok: true,
+    value: createTestPublishReceipt(),
+  }));
+  const publishThread = vi.fn<NonNullable<PublishProvider["publishThread"]>>(async () => ({
+    ok: true,
+    value: createTestThreadReceipt(),
+  }));
+  const resolveCalls: Array<{ channelId: string; accountId: string }> = [];
+  const workerMetrics = createTestWorkerMetrics();
+  const handler = new PublishHandler(
+    createTestDeps({
+      repo,
+      providerRegistry: {
+        x: {
+          ...createMockProvider(),
+          ...(rendered !== undefined && { render: () => ({ ok: true, value: rendered }) }),
+          publish,
+          publishThread,
+        },
+      },
+      credentialResolver: {
+        resolve: async (channelId: string, accountId: string) => {
+          resolveCalls.push({ channelId, accountId });
+          return { ok: true, value: { accessToken: "test-token" } };
+        },
+      },
+      workerMetrics,
+      logger,
+      notifyRedis: saga.notifier,
+    })
+  );
+  return {
+    handler,
+    logger,
+    warns,
+    sagaNotifications: saga.notifications,
+    logs: recording.logs,
+    repoReads,
+    createThread,
+    publish,
+    publishThread,
+    resolveCalls,
+    workerMetrics,
+  };
+}
 
+/**
+ * Payloads that name no tenant, as a queue whose data is not typed at run time can deliver them;
+ * the declared type is set aside on purpose, because it is what such a payload breaks.
+ */
+const UNSCOPED_PAYLOADS: ReadonlyArray<{ shape: string; payload: PublishJobInput["payload"] }> = [
+  {
+    shape: "holds no accountId",
+    payload: { postId: POST_ID, channelId: CHANNEL_ID } as unknown as PublishJobInput["payload"],
+  },
+  {
+    shape: "holds an empty accountId",
+    payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: "" },
+  },
+  {
+    shape: "holds an accountId of blanks only",
+    payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: "   " },
+  },
+  {
+    shape: "holds an accountId that is not a string",
+    payload: {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      accountId: 42,
+    } as unknown as PublishJobInput["payload"],
+  },
+  {
+    shape: "holds a null accountId",
+    payload: {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      accountId: null,
+    } as unknown as PublishJobInput["payload"],
+  },
+];
+
+describe("PublishHandler — publish job tenant scope", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    workerMetrics = createTestWorkerMetrics();
-    resolveCalls = [];
   });
 
-  describe("payload carries the tenant", () => {
-    it("uses it directly, never consults the owner fallback, and records source=payload", async () => {
-      const { logger, warns } = createRecordingLogger();
-      const { repo, ownerLookups } = createRecordingRepo({ ok: true, value: OWNER_ACCOUNT_ID });
+  it("confines the credential lookup to the payload's accountId, publishes once with the credentials it resolved and writes RUNNING then OK, when the payload names its tenant", async () => {
+    const arranged = arrangePublishJob();
 
-      await buildHandler(repo, logger, workerMetrics, resolveCalls).handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
-        dedupeKey: "dk-payload",
+    await arranged.handler.handleJob({
+      payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+      dedupeKey: "dk-payload",
+    });
+
+    expect(arranged.resolveCalls).toStrictEqual([
+      { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+    ]);
+    expect(arranged.publish.mock.calls).toEqual([
+      [
+        { channelId: CHANNEL_ID, post: createTestRenderedPost(), dedupeKey: "dk-payload" },
+        { accessToken: "test-token" },
+      ],
+    ]);
+    expect(arranged.logs).toEqual([
+      {
+        status: "RUNNING",
+        payload: {
+          contentType: "single",
+          needsThreading: false,
+          correlationId: expect.any(String),
+        },
+      },
+      {
+        status: "OK",
+        payload: { ...createTestPublishReceipt(), correlationId: expect.any(String) },
+      },
+    ]);
+    expect(arranged.repoReads).toStrictEqual([
+      "getLogByDedupeKey",
+      "getPostById",
+      "logPublish",
+      "logPublish",
+    ]);
+    expect(arranged.warns).toStrictEqual([]);
+  });
+
+  it.each(UNSCOPED_PAYLOADS)(
+    "refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload $shape",
+    async ({ payload }) => {
+      const arranged = arrangePublishJob();
+
+      await expect(
+        arranged.handler.handleJob({ payload, dedupeKey: "dk-unscoped" })
+      ).rejects.toMatchObject({
+        name: "RegisteredError",
+        code: SCOPE_MISSING.code,
+        message: SCOPE_MISSING.message,
       });
 
-      expect(resolveCalls).toStrictEqual([
-        { channelId: CHANNEL_ID, accountId: PAYLOAD_ACCOUNT_ID },
+      expect(arranged.logs).toEqual([
+        {
+          status: "ERR",
+          payload: { error: SCOPE_MISSING.code, correlationId: expect.any(String) },
+        },
       ]);
-      expect(ownerLookups).toStrictEqual([]);
-      expect(warns).toStrictEqual([]);
+      expect(arranged.repoReads).toStrictEqual(["getLogByDedupeKey", "getPostById", "logPublish"]);
+      expect(arranged.resolveCalls).toStrictEqual([]);
+      expect(arranged.publish).not.toHaveBeenCalled();
+      expect(arranged.publishThread).not.toHaveBeenCalled();
+      expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+        failureCountersAfterFailedLookup("single", SCOPE_MISSING_TRAIL)
+      );
       expect(
-        await readCounter(workerMetrics, "worker_publish_job_account_id_source_total")
-      ).toEqual([{ labels: { source: "payload" }, value: 1 }]);
+        await readCounter(arranged.workerMetrics, "worker_correlation_requests_active")
+      ).toEqual([{ labels: {}, value: 0 }]);
+      expect(vi.mocked(arranged.logger.error).mock.calls).toEqual([
+        [
+          {
+            err: expect.objectContaining({ code: SCOPE_MISSING.code }),
+            dedupeKey: "dk-unscoped",
+            provider: "x",
+            channelId: CHANNEL_ID,
+          },
+          "Worker job error",
+        ],
+      ]);
+    }
+  );
+
+  it("refuses a thread post with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics under content_type thread, creating no thread and calling no provider, when the payload holds no accountId", async () => {
+    const arranged = arrangePublishJob({
+      rendered: { type: "thread", content: createTestThreadPlan() },
     });
+    const payload = {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+    } as unknown as PublishJobInput["payload"];
+
+    await expect(
+      arranged.handler.handleJob({ payload, dedupeKey: "dk-unscoped-thread" })
+    ).rejects.toMatchObject({
+      name: "RegisteredError",
+      code: SCOPE_MISSING.code,
+      message: SCOPE_MISSING.message,
+    });
+
+    expect(arranged.logs).toEqual([
+      {
+        status: "ERR",
+        payload: { error: SCOPE_MISSING.code, correlationId: expect.any(String) },
+      },
+    ]);
+    expect(arranged.resolveCalls).toStrictEqual([]);
+    expect(arranged.createThread).not.toHaveBeenCalled();
+    expect(arranged.publishThread).not.toHaveBeenCalled();
+    expect(arranged.publish).not.toHaveBeenCalled();
+    expect(await readFailureCounters(arranged.workerMetrics)).toEqual(
+      failureCountersAfterFailedLookup("thread", SCOPE_MISSING_TRAIL)
+    );
   });
 
-  describe("legacy payload without a tenant", () => {
-    it("resolves the channel owner, WARNs, and records source=fallback", async () => {
-      const { logger, warns } = createRecordingLogger();
-      const { repo, ownerLookups } = createRecordingRepo({ ok: true, value: OWNER_ACCOUNT_ID });
+  it("notifies the saga of publish.job.failed carrying the sentence the registry holds for CREDENTIALS_LOOKUP_SCOPE_MISSING, after the row with that code, when a job that carries a sagaId names no tenant", async () => {
+    const arranged = arrangePublishJob();
+    const payload = {
+      postId: POST_ID,
+      channelId: CHANNEL_ID,
+      sagaId: SAGA_ID,
+    } as unknown as PublishJobInput["payload"];
 
-      await buildHandler(repo, logger, workerMetrics, resolveCalls).handleJob({
-        payload: { postId: POST_ID, channelId: CHANNEL_ID },
-        dedupeKey: "dk-legacy",
-      });
+    await expect(
+      arranged.handler.handleJob({ payload, dedupeKey: "dk-unscoped-saga" })
+    ).rejects.toMatchObject({ name: "RegisteredError", code: SCOPE_MISSING.code });
 
-      expect(ownerLookups).toStrictEqual([CHANNEL_ID]);
-      expect(resolveCalls).toStrictEqual([{ channelId: CHANNEL_ID, accountId: OWNER_ACCOUNT_ID }]);
-      // Without this WARN the fallback's removal condition is unobservable.
-      expect(warns.length).toBe(1);
-      expect(warns[0]?.context).toMatchObject({ channelId: CHANNEL_ID });
-      expect(
-        await readCounter(workerMetrics, "worker_publish_job_account_id_source_total")
-      ).toEqual([{ labels: { source: "fallback" }, value: 1 }]);
-    });
+    expect(arranged.sagaNotifications).toStrictEqual([
+      {
+        channel: "saga:events",
+        event: {
+          type: "publish.job.failed",
+          data: {
+            postId: POST_ID,
+            channelId: CHANNEL_ID,
+            provider: "x",
+            error: SCOPE_MISSING.message,
+          },
+          metadata: { sagaId: SAGA_ID },
+        },
+      },
+    ]);
+    expect(arranged.logs).toEqual([
+      {
+        status: "ERR",
+        payload: { error: SCOPE_MISSING.code, correlationId: expect.any(String) },
+      },
+    ]);
+    expect(arranged.resolveCalls).toStrictEqual([]);
+    expect(arranged.publish).not.toHaveBeenCalled();
   });
 
-  describe("channel gone between enqueue and run", () => {
-    it("fails terminally with an ERR publish_log row and a channel_not_found error metric", async () => {
-      const { logger } = createRecordingLogger();
-      const { repo, logs } = createRecordingRepo({ ok: true, value: null });
+  it("rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written", async () => {
+    const rowWriteFailure = new Error("Connection terminated unexpectedly");
+    const arranged = arrangePublishJob({ failureRowWrite: rowWriteFailure });
 
-      await expect(
-        buildHandler(repo, logger, workerMetrics, resolveCalls).handleJob({
-          payload: { postId: POST_ID, channelId: CHANNEL_ID },
-          dedupeKey: "dk-missing",
-        })
-      ).rejects.toThrow(/CHANNEL_NOT_FOUND/);
+    await expect(
+      arranged.handler.handleJob({
+        payload: { postId: POST_ID, channelId: CHANNEL_ID, accountId: "" },
+        dedupeKey: "dk-unscoped-row-write",
+      })
+    ).rejects.toBe(rowWriteFailure);
 
-      // The failure happens before the RUNNING log, so without an explicit
-      // audit row the post would silently never publish.
-      const errLogs = logs.filter((entry) => entry.status === "ERR");
-      expect(errLogs.length).toBe(1);
-      expect(errLogs[0]?.payload).toMatchObject({ error: "CHANNEL_NOT_FOUND" });
-
-      const publishErrors = await readCounter(workerMetrics, "worker_publish_errors_total");
-      expect(publishErrors.length).toBe(1);
-      expect(publishErrors[0]?.labels).toMatchObject({ error_type: "channel_not_found" });
-      expect(resolveCalls).toStrictEqual([]);
-    });
-  });
-
-  describe("owner lookup fails with a database fault", () => {
-    it("does NOT report AUTH and records an infrastructure error metric", async () => {
-      const { logger } = createRecordingLogger();
-      const { repo, logs } = createRecordingRepo({ ok: false, error: "DATABASE_ERROR" });
-
-      await expect(
-        buildHandler(repo, logger, workerMetrics, resolveCalls).handleJob({
-          payload: { postId: POST_ID, channelId: CHANNEL_ID },
-          dedupeKey: "dk-dberr",
-        })
-      ).rejects.toThrow(/TENANT_SCOPE_LOOKUP_FAILED/);
-
-      // A transient DB blip reported as "auth_error" sends operators to rotate
-      // credentials for a problem that has nothing to do with credentials.
-      const errLogs = logs.filter((entry) => entry.status === "ERR");
-      expect(errLogs.length).toBe(1);
-      expect(errLogs[0]?.payload.error).not.toBe("AUTH");
-
-      const publishErrors = await readCounter(workerMetrics, "worker_publish_errors_total");
-      expect(publishErrors.length).toBe(1);
-      expect(publishErrors[0]?.labels).toMatchObject({ error_type: "database_error" });
-    });
+    expect(await readCounter(arranged.workerMetrics, "worker_correlation_requests_active")).toEqual(
+      [{ labels: {}, value: 0 }]
+    );
+    expect(arranged.logs).toStrictEqual([]);
+    expect(arranged.resolveCalls).toStrictEqual([]);
+    expect(arranged.publish).not.toHaveBeenCalled();
+    expect(arranged.publishThread).not.toHaveBeenCalled();
   });
 });
 

@@ -70,12 +70,15 @@ export class PrismaMentionRepository implements MentionRepository {
    *   `save` treats the resulting P2002 as success, so the ingest would report a mention id that
    *   was never persisted.
    *
-   *   Residual, named rather than hidden: unlike the `getChannelOwnerAccountId` precedent this
-   *   projection is not narrow — it reconstitutes the whole aggregate, so another tenant's row
-   *   is materialised in memory for the duration of the check. Its one consumer
-   *   (`IngestMentionUseCase`) reads only `existing.id` and returns `isNew: false`. Narrowing it
-   *   changes the port's return type and the dedup contract with it, which is a behaviour change
-   *   that needs its own test rather than a quiet edit inside a wiring conversion.
+   *   Residual, named rather than hidden: this projection is not narrow — it reconstitutes the
+   *   whole aggregate, so another tenant's row is materialised in memory for the duration of the
+   *   check. Its one consumer (`IngestMentionUseCase`) reads only `existing.id` and returns
+   *   `isNew: false`. Narrowing it changes the port's return type and the dedup contract with it,
+   *   which is a behaviour change that needs its own test rather than a quiet edit inside a
+   *   wiring conversion.
+   * @param provider - The provider the mention was ingested from.
+   * @param externalId - The provider's own identifier of the mention.
+   * @returns The mention any tenant already holds for that pair, or null when none does.
    */
   async findByProviderExternalId(
     provider: ProviderType,
@@ -102,6 +105,9 @@ export class PrismaMentionRepository implements MentionRepository {
    *   discovery and gets no bypass. `Mention` is RLS-covered, and the policy's WITH CHECK arm
    *   refuses an insert whose `accountId` disagrees with the bound scope, which is what makes
    *   the binding a second enforcement of the tenant rather than a formality.
+   * @param mention - The ingested mention, carrying its own account.
+   * @returns Nothing on success, an existing mention included; the error when the insert failed
+   *          for any other reason.
    */
   async save(mention: MentionAggregate): Promise<Result<void, Error>> {
     try {

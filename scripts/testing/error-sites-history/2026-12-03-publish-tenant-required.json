@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/db-prisma": 1,
+    "workers": 1
+  }
+}

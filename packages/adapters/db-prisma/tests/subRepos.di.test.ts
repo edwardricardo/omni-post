@@ -54,7 +54,6 @@ function makeTrackedMockClient() {
   const postMediaCreate = vi.fn().mockResolvedValue({ id: "m-1" });
 
   const channelFindMany = vi.fn().mockResolvedValue([]);
-  const channelFindUnique = vi.fn().mockResolvedValue(null);
   const transactionExecuteRaw = vi.fn().mockResolvedValue(1);
 
   // Every repo that runs inside `$transaction` sees the SAME fake transaction
@@ -87,7 +86,7 @@ function makeTrackedMockClient() {
           alt: null,
         }),
       },
-      channel: { findMany: channelFindMany, findUnique: channelFindUnique },
+      channel: { findMany: channelFindMany },
       project: { findMany: projectFindMany, create: projectCreate },
       account: { findUnique: accountFindUnique },
     };
@@ -180,7 +179,7 @@ function makeTrackedMockClient() {
       findMany: postFindMany,
     },
     postMedia: { create: postMediaCreate },
-    channel: { findMany: channelFindMany, findUnique: channelFindUnique },
+    channel: { findMany: channelFindMany },
     publishLog: {
       upsert: publishLogUpsert,
       findUnique: publishLogFindUnique,
@@ -220,7 +219,6 @@ function makeTrackedMockClient() {
       runTransaction,
       transactionExecuteRaw,
       channelFindMany,
-      channelFindUnique,
       publishLogUpsert,
       publishLogFindUnique,
       publishLogFindMany,
@@ -348,19 +346,6 @@ describe("sub-repo DI contract — injected client threading", () => {
       });
     });
 
-    it("getChannelOwnerAccountId — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      spies.channelFindUnique.mockResolvedValueOnce({ accountId: "acc-1" });
-      const repo = createChannelRepository({}, client);
-
-      const result = await repo.getChannelOwnerAccountId("ch-1");
-
-      assert.ok(result.ok, "getChannelOwnerAccountId should succeed");
-      assert.strictEqual(result.value, "acc-1");
-      expect(spies.channelFindUnique).toHaveBeenCalledTimes(1);
-      expect(spies.transactionExecuteRaw).toHaveBeenCalledTimes(1);
-    });
-
     it("getChannelsByIds — rejects a blank tenant scope without querying", async () => {
       const { client, spies } = makeTrackedMockClient();
       const repo = createChannelRepository({}, client);
@@ -379,31 +364,6 @@ describe("sub-repo DI contract — injected client threading", () => {
       expect(spies.runTransaction).not.toHaveBeenCalled();
     });
 
-    it("getChannelOwnerAccountId — resolves no owner for a blank channelId without querying", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createChannelRepository({}, client);
-
-      const result = await repo.getChannelOwnerAccountId("");
-
-      assert.ok(result.ok, "a malformed job id is a terminal no-owner outcome, not a DB fault");
-      assert.strictEqual(result.value, null);
-      expect(spies.channelFindUnique).not.toHaveBeenCalled();
-      expect(spies.runTransaction).not.toHaveBeenCalled();
-    });
-
-    it("getChannelOwnerAccountId — still answers the DATABASE_ERROR string when its query raises", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      spies.channelFindUnique.mockRejectedValueOnce(
-        new Error("Connection terminated unexpectedly")
-      );
-      const repo = createChannelRepository({}, client);
-
-      const result = await repo.getChannelOwnerAccountId("ch-1");
-
-      assert.deepStrictEqual(result, { ok: false, error: "DATABASE_ERROR" });
-      expect(spies.channelFindUnique).toHaveBeenCalledTimes(1);
-    });
-
     it("getChannelsByIds — rejects a tenant scope of blanks only without querying", async () => {
       const { client, spies } = makeTrackedMockClient();
       const repo = createChannelRepository({}, client);
@@ -415,17 +375,6 @@ describe("sub-repo DI contract — injected client threading", () => {
       expect(spies.runTransaction).not.toHaveBeenCalled();
       expect(spies.transactionExecuteRaw).not.toHaveBeenCalled();
       expect(spies.channelFindMany).not.toHaveBeenCalled();
-    });
-
-    it("getChannelOwnerAccountId — resolves no owner for a channelId of blanks only without querying", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createChannelRepository({}, client);
-
-      const result = await repo.getChannelOwnerAccountId("   ");
-
-      assert.deepStrictEqual(result, { ok: true, value: null });
-      expect(spies.runTransaction).not.toHaveBeenCalled();
-      expect(spies.channelFindUnique).not.toHaveBeenCalled();
     });
   });
 

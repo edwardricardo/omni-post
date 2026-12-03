@@ -12,6 +12,7 @@ import { PublishHandler } from "../src/publishHandler.js";
 import type { PublishHandlerDeps, PublishJobInput } from "../src/publishHandler.js";
 
 describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
+  const ACCOUNT_ID = "account-edge-001";
   let deps: PublishHandlerDeps;
   let handler: PublishHandler;
 
@@ -29,6 +30,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "nonexistent",
         },
       };
@@ -47,6 +49,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "nonexistent",
         },
       };
@@ -75,6 +78,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "nonexistent",
           sagaId: "saga-001",
         },
@@ -108,6 +112,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "x",
         },
       };
@@ -150,6 +155,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "x",
         },
       };
@@ -178,6 +184,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-001",
           channelId: "ch-001",
+          accountId: ACCOUNT_ID,
           provider: "x",
         },
       };
@@ -213,6 +220,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-ig",
           channelId: "ch-ig",
+          accountId: ACCOUNT_ID,
           provider: "instagram",
         },
       };
@@ -221,6 +229,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
         payload: {
           postId: "post-x",
           channelId: "ch-x",
+          accountId: ACCOUNT_ID,
           provider: "x",
         },
       };
@@ -263,10 +272,10 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
       handler = new PublishHandler(deps);
 
       await handler.handleJob({
-        payload: { postId: "p1", channelId: "c1", provider: "instagram" },
+        payload: { postId: "p1", channelId: "c1", accountId: ACCOUNT_ID, provider: "instagram" },
       });
       await handler.handleJob({
-        payload: { postId: "p2", channelId: "c2", provider: "x" },
+        payload: { postId: "p2", channelId: "c2", accountId: ACCOUNT_ID, provider: "x" },
       });
 
       const publishOk = await deps.workerMetrics.metrics.publishOk.get();
@@ -299,7 +308,7 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
       };
 
       await handler.handleJob({
-        payload: { postId: "p1", channelId: "c1", provider: "x" },
+        payload: { postId: "p1", channelId: "c1", accountId: ACCOUNT_ID, provider: "x" },
       });
 
       assert.strictEqual(publishCalled, false, "provider.publish should not be called");

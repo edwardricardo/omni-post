@@ -34,6 +34,11 @@ import type {
 
 const NOW = new Date("2026-03-02T12:00:00Z");
 
+/**
+ * @description Builds a canonical post: `post-001` of `project-001`, in Spanish, with a body.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The post.
+ */
 export function createTestPost(overrides?: Partial<CanonicalPost>): CanonicalPost {
   return {
     id: "post-001",
@@ -44,6 +49,11 @@ export function createTestPost(overrides?: Partial<CanonicalPost>): CanonicalPos
   };
 }
 
+/**
+ * @description Builds a thread record: `thread-001` of `post-001`, AUTO strategy, no tweets.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The thread.
+ */
 export function createTestThread(overrides?: Partial<Thread>): Thread {
   return {
     id: "thread-001",
@@ -56,6 +66,11 @@ export function createTestThread(overrides?: Partial<Thread>): Thread {
   };
 }
 
+/**
+ * @description Builds a tweet record: `tweet-001`, first of `thread-001`, still PENDING.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The tweet.
+ */
 export function createTestTweet(overrides?: Partial<Tweet>): Tweet {
   return {
     id: "tweet-001",
@@ -69,6 +84,11 @@ export function createTestTweet(overrides?: Partial<Tweet>): Tweet {
   };
 }
 
+/**
+ * @description Builds a thread plan of two tweets, AUTO strategy, that needs threading.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The plan.
+ */
 export function createTestThreadPlan(overrides?: Partial<ThreadPlan>): ThreadPlan {
   return {
     strategy: "AUTO",
@@ -83,6 +103,11 @@ export function createTestThreadPlan(overrides?: Partial<ThreadPlan>): ThreadPla
   };
 }
 
+/**
+ * @description Builds a rendered single post with a body.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The rendered post.
+ */
 export function createTestRenderedPost(overrides?: Partial<RenderedPost>): RenderedPost {
   return {
     body: "Rendered post body",
@@ -90,6 +115,11 @@ export function createTestRenderedPost(overrides?: Partial<RenderedPost>): Rende
   };
 }
 
+/**
+ * @description Builds the receipt a provider answers for a published post on X.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The receipt.
+ */
 export function createTestPublishReceipt(overrides?: Partial<PublishReceipt>): PublishReceipt {
   return {
     providerPostId: "x-post-12345",
@@ -99,6 +129,11 @@ export function createTestPublishReceipt(overrides?: Partial<PublishReceipt>): P
   };
 }
 
+/**
+ * @description Builds the receipt a provider answers for a published thread of two tweets.
+ * @param overrides - Fields that replace the defaults.
+ * @returns The receipt.
+ */
 export function createTestThreadReceipt(overrides?: Partial<ThreadReceipt>): ThreadReceipt {
   return {
     threadId: "thread-001",
@@ -123,6 +158,11 @@ export function createTestThreadReceipt(overrides?: Partial<ThreadReceipt>): Thr
 
 // ---------- Mock Factories ----------
 
+/**
+ * @description Builds a publish repository whose every method succeeds: no prior log, the test
+ *              post, the test thread with no tweets, and the test tweet for each write.
+ * @returns The repository.
+ */
 export function createMockRepo(): PublishRepo {
   return {
     logPublish: async () => ({ ok: true, value: {} }) as Result<unknown, string>,
@@ -130,8 +170,6 @@ export function createMockRepo(): PublishRepo {
       ({ ok: true, value: null }) as Result<{ status: string } | null, string>,
     getPostById: async () =>
       ({ ok: true, value: createTestPost() }) as Result<CanonicalPost, string>,
-    getChannelOwnerAccountId: async () =>
-      ({ ok: true, value: "account-test" }) as Result<string | null, string>,
     createThread: async () => ({ ok: true, value: createTestThread() }) as Result<Thread, string>,
     getThreadByPostId: async () =>
       ({ ok: true, value: createTestThread() }) as Result<Thread | null, string>,
@@ -141,6 +179,11 @@ export function createMockRepo(): PublishRepo {
   };
 }
 
+/**
+ * @description Builds a provider that renders every post as a single post and publishes posts
+ *              and threads with the test receipts.
+ * @returns The provider.
+ */
 export function createMockProvider(): PublishProvider {
   return {
     publish: async () =>
@@ -164,6 +207,11 @@ export function createMockProvider(): PublishProvider {
   };
 }
 
+/**
+ * @description Builds a publishing instrumentation that runs each instrumented function with a
+ *              span that records nothing.
+ * @returns The instrumentation.
+ */
 export function createMockInstrumentation(): PublishInstrumentation {
   return {
     instrumentPublishing: async (
@@ -187,6 +235,10 @@ export function createMockInstrumentation(): PublishInstrumentation {
   };
 }
 
+/**
+ * @description Builds a database instrumentation that runs each query as given.
+ * @returns The instrumentation.
+ */
 export function createMockDatabaseInstrumentation(): DatabaseInstrumentation {
   return {
     instrumentQuery: async (_operation: string, _table: string, fn: () => Promise<unknown>) => {
@@ -195,19 +247,28 @@ export function createMockDatabaseInstrumentation(): DatabaseInstrumentation {
   };
 }
 
+/**
+ * @description Builds a business KPI tracker that records nothing.
+ * @returns The tracker.
+ */
 export function createMockBusinessKPITracker(): BusinessKPITracker {
   return {
     trackContentPublication: () => {},
   };
 }
 
+/**
+ * @description Builds a pino logger at the silent level.
+ * @returns The logger.
+ */
 export function createSilentLogger(): pino.Logger {
   return pino({ level: "silent" });
 }
 
 /**
- * Creates a fresh WorkerMetrics instance with an isolated registry.
- * Each test gets its own registry to avoid metric name collisions.
+ * @description Creates a fresh WorkerMetrics instance with an isolated registry.
+ *              Each test gets its own registry to avoid metric name collisions.
+ * @returns The metrics, over a registry of their own.
  */
 export function createTestWorkerMetrics(): WorkerMetrics {
   const registry = new client.Registry();
@@ -215,9 +276,10 @@ export function createTestWorkerMetrics(): WorkerMetrics {
 }
 
 /**
- * Creates a provider registry with the mock provider registered under "x".
- * Tests that need to override individual provider methods can do so via
- * `deps.providerRegistry.x`.
+ * @description Creates a provider registry with the mock provider registered under "x".
+ *              Tests that need to override individual provider methods can do so via
+ *              `deps.providerRegistry.x`.
+ * @returns The registry.
  */
 export function createMockProviderRegistry(): Record<string, PublishProvider> {
   return {
@@ -226,7 +288,10 @@ export function createMockProviderRegistry(): Record<string, PublishProvider> {
 }
 
 /**
- * Creates a complete set of mock dependencies for PublishHandler.
+ * @description Creates a complete set of mock dependencies for PublishHandler. Its credential
+ *              resolver answers the same test token for every channel and tenant.
+ * @param overrides - Dependencies that replace the defaults.
+ * @returns The dependencies.
  */
 export function createTestDeps(overrides?: Partial<PublishHandlerDeps>): PublishHandlerDeps {
   return {

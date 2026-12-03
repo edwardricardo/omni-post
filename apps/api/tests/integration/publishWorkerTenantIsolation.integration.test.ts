@@ -21,9 +21,10 @@
  *       provider is never invoked, NOTHING is decrypted (the decrypt callback
  *       is never entered), no plaintext reaches the error log, and the victim
  *       channel's reauth state is untouched;
- *     - legacy payload without `accountId`: the owner lookup resolves the
- *       channel's tenant and the publish proceeds — the deploy-compat path for
- *       jobs enqueued before the payload carried the tenant;
+ *     - payload that names no tenant: the job is refused with
+ *       `CREDENTIALS_LOOKUP_SCOPE_MISSING`, its one publish log row is the ERR
+ *       row with that code, the provider is never invoked, nothing is decrypted
+ *       and no channel of either tenant changes;
  *     - reauth recorder: a foreign tenant flips no flag and emits no outbox
  *       event, while the owner flips both;
  *     - key versions: a row written under version 1 decrypts once the workers
@@ -64,7 +65,10 @@ import { CredentialResolver } from "../../../../apps/workers/src/services/Creden
 import { ChannelAuthFailureRecorder } from "../../../../apps/workers/src/services/ChannelAuthFailureRecorder.js";
 import { PublishHandler } from "../../../../apps/workers/src/publishHandler.js";
 import { resolveMentionCredentials } from "../../../../apps/workers/src/mentionIngestWorker.js";
-import type { PublishProvider } from "../../../../apps/workers/src/publishHandlerTypes.js";
+import type {
+  PublishJobInput,
+  PublishProvider,
+} from "../../../../apps/workers/src/publishHandlerTypes.js";
 import {
   createMockProvider,
   createMockInstrumentation,
@@ -329,22 +333,54 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       assert.strictEqual(victim.authFailedAt, null);
     });
 
-    it("resolves the owner for a legacy payload that carries no accountId", async () => {
+    it("refuses a job whose payload names no tenant with one ERR row carrying CREDENTIALS_LOOKUP_SCOPE_MISSING, decrypting nothing and changing no channel of either tenant", async () => {
       providerCredentials = [];
-      const dedupeKey = `${TAG}-legacy`;
+      const decryptionsBefore = decryptions;
+      const dedupeKey = `${TAG}-unscoped`;
+      const scopeMissing = CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING.code;
 
-      await buildHandler().handleJob({
-        payload: { postId, channelId: tenantA.channelId },
-        dedupeKey,
-      });
-
-      assert.deepStrictEqual(
-        providerCredentials,
-        [{ accessToken: tenantA.token }],
-        "the owner lookup must supply the tenant a legacy payload omits"
+      await assert.rejects(
+        buildHandler().handleJob({
+          // A queue's data is not typed at run time: this is the job a malformed payload makes.
+          payload: {
+            postId,
+            channelId: tenantA.channelId,
+          } as unknown as PublishJobInput["payload"],
+          dedupeKey,
+        }),
+        { name: "RegisteredError", code: scopeMissing }
       );
-      const okLog = await base.publishLog.findFirst({ where: { dedupeKey, status: "OK" } });
-      assert.ok(okLog, "a legacy job must still publish and log OK");
+
+      assert.deepStrictEqual(providerCredentials, [], "the provider must never be invoked");
+      assert.strictEqual(
+        decryptions,
+        decryptionsBefore,
+        "no credential envelope may be read for a job that names no tenant"
+      );
+
+      const rows = await base.publishLog.findMany({ where: { dedupeKey } });
+      assert.deepStrictEqual(
+        rows.map((row) => ({
+          status: row.status,
+          channelId: row.channelId,
+          error: (row.payload as { error?: string }).error,
+        })),
+        [{ status: "ERR", channelId: tenantA.channelId, error: scopeMissing }],
+        "the refusal writes its ERR row and no RUNNING row"
+      );
+
+      const channels = await base.channel.findMany({
+        where: { id: { in: [tenantA.channelId, tenantB.channelId] } },
+        select: { needsReauth: true, authFailedAt: true },
+      });
+      assert.deepStrictEqual(
+        channels,
+        [
+          { needsReauth: false, authFailedAt: null },
+          { needsReauth: false, authFailedAt: null },
+        ],
+        "no channel of either tenant changes"
+      );
     });
   });
 

@@ -935,10 +935,7 @@ node scripts/testing/coverage-floor-gate.mjs   # expect exit 0 and:
 # and it constructs the Account / Project / Post / Channel / Thread
 # repositories in that package (UNUSED_CODE_INVENTORY.md marks only cached.ts
 # and its neighbours delete-recommended; it records the 7 repo factories as
-# CONSUMED). Their unfiltered reads are live — 12 at the original measurement,
-# 11 once the publish-worker liveness gate marked its deliberate read —
-# including ChannelRepository.ts `getChannelOwnerAccountId`, an OWNERSHIP read
-# of exactly the getProjectAccess shape that motivated this gate. So a blanket
+# CONSUMED). Their unfiltered reads are live, 9 of them. So a blanket
 # exclusion was not a scope decision, it was live B-READS held invisible by a
 # false sentence. Sweeping them changes publish-worker and health-route
 # behaviour and needs its own tests, so it is owned as SMELL-87 rather than
@@ -992,7 +989,7 @@ SCHEMA=infra/prisma/schema.prisma
 SWEPT="account channel post project"
 UNSWEPT="conversationNote customerUser mediaAsset postComment task template"
 DBPRISMA=packages/adapters/db-prisma
-DBPRISMA_BASELINE=11
+DBPRISMA_BASELINE=9
 for d in apps/api/src apps/workers/src packages "$DBPRISMA"; do
   [ -d "$d" ] || { echo "fitness #38 scope error: '$d' does not exist — the read scan would silently skip it. If $DBPRISMA was deleted, delete its ratchet here and in fitness.yml in the same change; a baseline naming an absent directory is a gate measuring nothing."; exit 1; }
 done
@@ -1117,8 +1114,8 @@ echo "$COUNT"   # expect 0
 # `PrismaUnitOfWork` lives at `packages/adapters/db-prisma/src/unitofwork/` since the Post
 # persistence adapters were relocated there. The `/saga/sagaTenant\.ts:` term is INERT —
 # measured: `apps/api/src/saga/sagaTenant.ts` holds ZERO `.$transaction(` calls (its two
-# primitives open THROUGH `withGucBoundTransaction`), so the floor of 3 is carried by TWO
-# files: `PrismaUnitOfWork.ts` once and `db-prisma/src/ChannelRepository.ts` twice. The term
+# primitives open THROUGH `withGucBoundTransaction`), so the floor of 2 is carried by TWO
+# files: `PrismaUnitOfWork.ts` once and `db-prisma/src/ChannelRepository.ts` once. The term
 # stays listed until its deletion is authorised, and it is named here so a reader does not
 # trust a list that is one-third fiction.
 #
@@ -1137,8 +1134,8 @@ tx_calls() {
     grep -vE "^[^:]+:[0-9]+:[[:space:]]*(\*|//)"
 }
 SEAM_HITS=$(tx_calls | grep -cE "$TX_SEAMS" || true)
-if [ "${SEAM_HITS:-0}" -lt 3 ]; then
-  echo "fitness #40 scope error: the named seams hold ${SEAM_HITS:-0} \`.\$transaction(\` calls against a floor of 3 — the method was renamed, a seam moved, or the scan stopped matching. Failing closed rather than reporting a clean zero over code it never read."
+if [ "${SEAM_HITS:-0}" -lt 2 ]; then
+  echo "fitness #40 scope error: the named seams hold ${SEAM_HITS:-0} \`.\$transaction(\` calls against a floor of 2 — the method was renamed, a seam moved, or the scan stopped matching. Failing closed rather than reporting a clean zero over code it never read."
   exit 1
 fi
 COUNT=$(tx_calls | grep -vE "$TX_SEAMS" | grep -c . || true)
