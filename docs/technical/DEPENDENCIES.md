@@ -313,7 +313,7 @@ Built with: radix-ui 1.4.3, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 7.0.1   | Custom matchers                      |
 | jsdom                     | 31.0.0  | Browser environment simulation       |
-| @playwright/test          | 1.65.0  | E2E testing                          |
+| @playwright/test          | 1.65.1  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.10.2  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |
