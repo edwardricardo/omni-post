@@ -19,8 +19,6 @@ export enum ProviderErrorCode {
   NOT_FOUND = "RESOURCE_NOT_FOUND",
   /** The OAuth token is invalid, expired, or revoked. */
   UNAUTHORIZED = "AUTH_INVALID_CREDENTIALS",
-  /** Internal invariant violation -- should not reach the client. */
-  INTERNAL = "INTERNAL_SERVER_ERROR",
 }
 
 /**

@@ -27,7 +27,7 @@
       "total": 1308
     },
     "blocks": {
-      "total": 16392,
+      "total": 16393,
       "decorative": 300,
       "byClass": {
         "EMPTY": 6,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 16081
+        "BEHAVIOURAL": 16082
       }
     },
     "deleted": {
@@ -50253,7 +50253,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::answers a registered internal code with INTERNAL_ERROR at 500",
@@ -50305,64 +50305,71 @@
           "bodyHash": "7614b2d934fdaf6bfc19176a6c0aa463773674e2d3421f0377c019e5d0f91215"
         },
         {
-          "id": "apps/api/tests/unit/errorHandler.inject.test.ts::keeps the failure status any other value carries, with INTERNAL_ERROR's code and text",
+          "id": "apps/api/tests/unit/errorHandler.inject.test.ts::answers an AppError whose code the registry holds with the registry's text, not its own message",
           "line": 270,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7f60909669767e0b4bcb05e97504addac5d738490725af2f9fa097ff8bf8a979"
+        },
+        {
+          "id": "apps/api/tests/unit/errorHandler.inject.test.ts::keeps the failure status any other value carries, with INTERNAL_ERROR's code and text",
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1c2083a3fbb5a3ee37ea0c3d1580df74adae468f9ab0737af87a2d8f2e3867c"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::answers anything else with INTERNAL_ERROR at 500, and hides its message and its path",
-          "line": 278,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f944ac7a848220b80aedd3d1c613585c6bb237955c5309ab3a72fc1794ebf83"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::hides the stack trace from the body",
-          "line": 287,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d4fdd8c693b222e8cb415881997b4c137591b363039b14dd3a25e6a394d5509"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::hides a Prisma error's code and meta under NODE_ENV=%s",
-          "line": 295,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16b1dfcabd4b8b6281411a849e2a2ca2c9665fd7b21739406cffe7f59431cc5c"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::sends no member of an AppError's details under NODE_ENV=%s",
-          "line": 307,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74edcbb33bc081c64d7c1fea619b21889109c8d6ba1ef27d4afa2014a0f80502"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::sends a raised failure's problem as it is when the route's response schema for that status describes another body",
-          "line": 320,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7495e56dd59074333dc21b06e6b3effef3a3ad502691b523f436d4e4c6e14b66"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::stamps a failure raised after the hook that sets the correlation id with it, and one raised before with the request id",
-          "line": 333,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ae8015a4efd35655cb3946f0263f886201e4221452e159ee57d131c701d3640"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::leaves a successful response untouched",
-          "line": 353,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13a2877a7acbb979e36e23c2f4d80bb39837435da0b03d8f353f4b5b77991196"
         },
         {
           "id": "apps/api/tests/unit/errorHandler.inject.test.ts::leaves a prefixed route that exists untouched",
-          "line": 361,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76e1073232b2dbc8806d1a1e76b69aea9b547a9d957595647dc0170598dce527"
@@ -129200,7 +129207,7 @@
           "line": 13,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "377a0bba46f4451608718d86a7db73a0f381240ba5343b8a05d3041fe9ba7217"
+          "bodyHash": "364070a1d8c0ba0ff7214df73d4b94d9b291f6a160e5e4a5879cffffde4feb26"
         },
         {
           "id": "packages/providers/shared/tests/ProviderError.test.ts::populates code, statusCode, provider, timestamp",
@@ -129214,14 +129221,14 @@
           "line": 29,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f71f4b9d78c8dccbdf6fa3a21d93ff42eedc56fb83f02e683275c291cd0e09f7"
+          "bodyHash": "d6b3a656dd661561d3bc963cf06a8f5469242f53a712f15fb68f7d47c6141323"
         },
         {
           "id": "packages/providers/shared/tests/ProviderError.test.ts::attaches details when provided",
           "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "53ae32036e12c5a4f004b8ee8e1f7525ce6e6877a6ccdaf971b80fce3a1c0ed2"
+          "bodyHash": "8470d6a3a956936c07a926c38e15eb704582972f7aaefa554e6a4e3394b295c3"
         },
         {
           "id": "packages/providers/shared/tests/ProviderError.test.ts::externalService maps to EXTERNAL_SERVICE_ERROR / 502",
@@ -129263,7 +129270,7 @@
           "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e8ccfcd189152739cac364f7afeacbe84c8b13a4b314ef84cfbc806902f66f5c"
+          "bodyHash": "ca0e29ae85a05c4ea4f0bc2e8b03b4c1721b63f10e90af02fcdf1d3e04c6d7ed"
         }
       ],
       "verdict": "KEEP",

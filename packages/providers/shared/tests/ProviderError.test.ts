@@ -11,7 +11,7 @@ import { ProviderError, ProviderErrorCode } from "../src/ProviderError.js";
 describe("ProviderError", () => {
   describe("constructor", () => {
     it("returns an Error instance", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom");
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom");
       expect(e).toBeInstanceOf(ProviderError);
       expect(e).toBeInstanceOf(Error);
       expect(e.name).toBe("ProviderError");
@@ -27,12 +27,12 @@ describe("ProviderError", () => {
     });
 
     it("leaves details undefined when not passed", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom");
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom");
       expect(e.details).toBeUndefined();
     });
 
     it("attaches details when provided", () => {
-      const e = new ProviderError(ProviderErrorCode.INTERNAL, 500, "x", "boom", {
+      const e = new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, "x", "boom", {
         upstream: "tiktok",
       });
       expect(e.details).toEqual({ upstream: "tiktok" });
@@ -84,7 +84,6 @@ describe("ProviderError", () => {
       expect(ProviderErrorCode.BAD_REQUEST).toBe("BAD_REQUEST");
       expect(ProviderErrorCode.NOT_FOUND).toBe("RESOURCE_NOT_FOUND");
       expect(ProviderErrorCode.UNAUTHORIZED).toBe("AUTH_INVALID_CREDENTIALS");
-      expect(ProviderErrorCode.INTERNAL).toBe("INTERNAL_SERVER_ERROR");
     });
   });
 });

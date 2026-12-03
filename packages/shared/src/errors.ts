@@ -194,7 +194,7 @@ export class AppError extends Error {
    * @method externalService
    * @description An operational `EXTERNAL_SERVICE_ERROR` error at 502.
    * @param service - The name of the service that failed.
-   * @param message - The error's message; without one it is
+   * @param message - The error's message; when it is absent or empty it is
    *   `External service '<service>' unavailable`.
    * @param details - Context kept on the error.
    * @returns The error, not raised.

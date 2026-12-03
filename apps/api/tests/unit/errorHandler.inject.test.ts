@@ -267,6 +267,16 @@ describe("createErrorHandler and createNotFoundHandler through Fastify inject", 
     ]);
   });
 
+  it("answers an AppError whose code the registry holds with the registry's text, not its own message", async () => {
+    const answer = await answerTo({ method: "GET", url: "/factory/not-implemented" });
+
+    expect([answer.status, answer.body.code, answer.body.detail]).toEqual([
+      501,
+      "NOT_IMPLEMENTED",
+      "This operation is not available",
+    ]);
+  });
+
   it("keeps the failure status any other value carries, with INTERNAL_ERROR's code and text", async () => {
     expect(await answerTo({ method: "GET", url: "/status-carrier" })).toEqual({
       status: 503,
