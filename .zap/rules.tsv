@@ -60,5 +60,8 @@
 # loopback, http://localhost:3000, and the API process listens there with no TLS: `createServer`
 # of apps/api/src/index.ts hands Fastify no `https` option. The alert therefore reads the address
 # the job scans, not a route or an answer of the API. The line lowers the rule for every scan
-# that reads this file, whatever address it scans. Its risk is Medium.
+# that reads this file, whatever address it scans. Its risk is Medium. The job's one target is
+# that loopback address, and a case of the workflow's suite holds it there
+# (apps/api/tests/unit/scripts/imageSupply.test.ts, the case of the ZAP action's inputs): a scan
+# of another address changes that case first, and this line is read again with it.
 10106	IGNORE	(HTTP Only Site)	the job scans the API over plain HTTP on the runner's loopback
