@@ -50,6 +50,18 @@
 # response of the API can add one to a request. The alert fires on every request ZAP sends,
 # whatever the API answers, so it says nothing about the API. Its risk is Informational, which
 # the API scan does not judge, so this line changes no verdict; it keeps the decision should the
-# rule's risk rise. It is also the file's one IGNORE line: without it the action does not hand
-# the file to ZAP, and no level written here is read.
+# rule's risk rise. It is also one of the file's two IGNORE lines: the action hands the file to
+# ZAP while at least one of them is left.
 90005	IGNORE	(Sec-Fetch-Site, Sec-Fetch-Mode, Sec-Fetch-Dest or Sec-Fetch-User Header is Missing)	reads the scanner's own requests: a server cannot set a request header
+
+# 10106, HTTP Only Site: IGNORE.
+# The rule reports that "The site is only served under HTTP and not HTTPS"
+# (https://www.zaproxy.org/docs/alerts/10106/). The job scans the API it starts on the runner's
+# loopback, http://localhost:3000, and the API process listens there with no TLS: `createServer`
+# of apps/api/src/index.ts hands Fastify no `https` option. The alert therefore reads the address
+# the job scans, not a route or an answer of the API. The line lowers the rule for every scan
+# that reads this file, whatever address it scans. Its risk is Medium. The job's one target is
+# that loopback address, and a case of the workflow's suite holds it there
+# (apps/api/tests/unit/scripts/imageSupply.test.ts, the case of the ZAP action's inputs): a scan
+# of another address changes that case first, and this line is read again with it.
+10106	IGNORE	(HTTP Only Site)	the job scans the API over plain HTTP on the runner's loopback

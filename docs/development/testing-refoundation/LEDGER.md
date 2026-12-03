@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1305  |
+| Files                   | 1306  |
 | DELETE                  | 19    |
 | REWRITE                 | 50    |
-| KEEP                    | 1136  |
+| KEEP                    | 1137  |
 | ADJUDICATE              | 100   |
 | unmeasured              | 0     |
-| Machine rows            | 1293  |
+| Machine rows            | 1294  |
 | Confirmed rows          | 12    |
-| Blocks                  | 16368 |
+| Blocks                  | 16379 |
 | Blocks with a criterion | 296   |
 
 ## Slice 2.6a
@@ -791,6 +791,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/health/healthCheckManager.test.ts`                                               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/health/healthRoutesReadiness.test.ts`                                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/health/queueHealthChecker.test.ts`                                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/health/redisHealthChecker.test.ts`                                               | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/health/usableStatus.test.ts`                                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/InMemoryAdminUserRepository.ts`                                          | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/InMemoryAuditEmitter.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
@@ -1007,7 +1008,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                       | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                       | test             | 48     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/i18nLint.test.ts`                                                        | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/imageSupply.test.ts`                                                     | test             | 30     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/imageSupply.test.ts`                                                     | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/instructionContextGate.test.ts`                                          | test             | 91     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/jscpdBaselineGate.test.ts`                                               | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/jsdocRules.test.ts`                                                      | test             | 11     | 0          | KEEP       | machine                         | behavioural          |

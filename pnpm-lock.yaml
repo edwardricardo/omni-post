@@ -3246,9 +3246,6 @@ importers:
       '@shared/types':
         specifier: workspace:*
         version: link:../../shared
-      ioredis:
-        specifier: 'catalog:'
-        version: 5.11.1(supports-color@10.2.2)
       pino:
         specifier: 'catalog:'
         version: 10.4.0

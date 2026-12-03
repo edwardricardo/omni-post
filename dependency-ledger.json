@@ -3221,11 +3221,6 @@
           "manifest": "packages/adapters/queue-bullmq/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/monitoring/health-checks/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],

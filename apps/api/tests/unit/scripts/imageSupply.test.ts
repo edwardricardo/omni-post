@@ -37,7 +37,8 @@
  *   - The ZAP API scan of the security workflow runs its action at a full commit, fails the step
  *     on a WARN or a FAIL, opens no issue, reads `.zap/rules.tsv` and sends its requests to the
  *     API the job starts. Each rule line of that file names one exact id, a level and a reason, and
- *     the file holds at least one IGNORE line: the action hands ZAP the file only then.
+ *     the file holds at least one IGNORE line: the action hands ZAP the file only then. It ignores
+ *     Fetch Metadata [90005] and HTTP Only Site [10106] and names no other rule.
  *
  *   The files are read when the suite runs, by the reader of `workflowYaml.test-helpers.ts`; the
  *   required contexts come from `.github/rulesets/main.json`.
@@ -978,5 +979,17 @@ describe("the ZAP API scan of the security workflow", () => {
 
     expect(malformed).toEqual([]);
     expect(rules.filter(([, level]) => level === "IGNORE").length).toBeGreaterThan(0);
+  });
+
+  it("ignores Fetch Metadata [90005] and HTTP Only Site [10106] and names no other rule", () => {
+    const levels = textOf(ZAP_RULES)
+      .split("\n")
+      .filter((line) => line.trim() !== "" && !line.startsWith("#"))
+      .map((line) => line.split("\t").slice(0, 2));
+
+    expect(levels).toEqual([
+      ["90005", "IGNORE"],
+      ["10106", "IGNORE"],
+    ]);
   });
 });
