@@ -12,6 +12,6 @@
     "subject": "packages/adapters/db-prisma/src/ChannelRepository.ts",
     "search": "where: { id: { in: ids }, accountId },",
     "replace": "where: { id: { in: ids } },",
-    "note": "The four deleted blocks held the channel owner lookup, which leaves the repository with the publish handler's tenant fallback: the payload's accountId is now a publish job's one source of a tenant. Their subject no longer exists, so the base blocks fail on the head's repository and no mutation of it can be caught or lost; the mutation, which drops the tenant predicate of the lookup that stays, is the one a kept block of the same suite is red on."
+    "note": "The four deleted blocks held the channel owner lookup, which leaves the repository with the publish handler's tenant fallback: the payload's accountId is now a publish job's one source of a tenant. Their subject no longer exists, so the base blocks fail on the head's repository and no mutation of it can be caught or lost; the mutation drops the tenant predicate of the lookup that stays, which a kept block of the same suite asserts (`packages/adapters/db-prisma/tests/subRepos.di.test.ts:345`, read by the unit's verifier; this record does not measure it)."
   }
 ]

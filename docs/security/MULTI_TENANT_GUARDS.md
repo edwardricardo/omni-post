@@ -1642,7 +1642,9 @@ pooled connection. It is the worker-side mirror of the `set_config` seam
 `PrismaUnitOfWork.executeInTransaction` owns for API transactions, and it accepts
 the `'__system__'` sentinel only for flows canonically authorized as cross-tenant.
 `SYSTEM_TENANT_SCOPE` is exported from `tenantGuc.ts` so the sentinel has one
-definition.
+definition. Two worker reads bind it: the liveness read of a post's project and
+account in `PostRepository.getPostById`, and the lookup of a mention by provider
+and external id across tenants in `MentionRepository.findByProviderExternalId`.
 
 | Worker call site                                     | Scope source                                      | Enforcement                                                                                                                                                                  |
 | ---------------------------------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1685,15 +1687,29 @@ tenant: the worker never derives a tenant from the channel. A payload that names
 none — absent, not a string, or blanks only, which only a malformed job holds,
 since a queue's data is not typed at run time — is refused with
 `CREDENTIALS_LOOKUP_SCOPE_MISSING` once its post has loaded and rendered, before
-its RUNNING row: an ERR `publish_log` row with the code, the
-`credentials_lookup_scope_missing` counters, no channel read and no provider
-call. BullMQ retries it only up to the job's `attempts`. The handler checks the
-tenant after five earlier exits, and such a job that takes one ends without that
-code: an unknown provider, a prior `OK` row for its dedupe key, a soft-deleted
-post, project or account, a post that is not found or not read, and a post that
-does not render. The prior `OK` row and the soft-deleted chain end the job as a
-success; the other three fail it with an error of their own. None of the five
-reads a channel or calls a provider.
+its RUNNING row. The refusal writes an ERR `publish_log` row with the code and
+moves three counters: `worker_publish_errors_total` and
+`worker_errors_by_type_total`, both under the error type
+`credentials_lookup_scope_missing`, and `omnipost_posts_publish_failed_total`.
+It reads no channel and calls no provider.
+
+No retry can pass such a job, yet it rejects like any failed job, so the queue
+runs it again while attempts remain. Each attempt rewrites the job's one
+`publish_log` row, which is keyed by its dedupe key, and moves the three
+counters once more: one such job leaves one row, and its counters count
+attempts, not jobs.
+
+The handler checks the tenant after five earlier exits. A job that names no
+tenant and takes one of them ends without that code:
+
+- an unknown provider: the job fails with an error of its own;
+- a prior `OK` row for its dedupe key: the job ends as a success;
+- a soft-deleted post, project or account: the job ends as a success;
+- a post that is not found or cannot be read: the job fails with an error of its
+  own;
+- a post that does not render: the job fails with an error of its own.
+
+None of the five reads a channel or calls a provider.
 
 **Where the mention worker's scope comes from.** Mention jobs carry `accountId`
 from two producers: `DispatchMentionSearchUseCase` (scheduled search) and
