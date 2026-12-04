@@ -2,7 +2,8 @@
 
 - **Status**: Accepted
 - **Date**: 2026-10-06 (the register and the answers Q1 to Q5, recorded in #433); 2026-10-07 (the
-  method shared with the legal register, and `EXCEPTIONS.md` retired)
+  method shared with the legal register, and `EXCEPTIONS.md` retired); 2026-12-04 (Q3 to Q5
+  amended: the product documents and the claims register leave the flow)
 - **Decision-makers**: Product Owner and Maintainer, held by one person ([GOVERNANCE.md](../GOVERNANCE.md)): the
   Product Owner for the register and the answers Q1 to Q4, the Maintainer for the thresholds of Q5
   and the gates
@@ -50,17 +51,27 @@
 3. **Q2 — the operator-only pieces.** The three pieces only an operator sees — queues, outbox and
    system health — enter the register with their own page, and the runbooks keep the per-alert
    procedures and link to them.
-4. **Q3 — product documents.** The docs role corrects every product document without the Product
-   Owner's approval, because during construction they are reference material, and the final wording
-   of those that speak for the company is adjusted at the end.
-5. **Q4 — the claims register's scope.**
-   [`IMPLEMENTATION_PLAN_ES.md`](https://github.com/edwardricardo/omni-post/blob/2ec1562180ebf61835140dc4f81e70db3d646b89/docs/archive/IMPLEMENTATION_PLAN_ES.md)
-   was archived in `docs/archive/` (deleted from the tree on 2026-10-17) and stays out of the claims
-   register, which covers seven documents.
+4. **Q3 — product documents.** The register does not cover the product documents, and the docs
+   role does not correct them: they are written again from the plan when it is needed, in English
+   only, and no register, gate or other construction document is tied to them. Amended on
+   2026-12-04 by the Maintainer's decision of that day, quoted in translation: "The official
+   documents go in English only; if we later need a version in Spanish, it is asked for when it is
+   needed; none of these documents, in any of its versions, must be tied to any construction
+   document, meaning hooks, gates, memory, ADRs and the like." The Product Owner decided the same
+   day that the claims register and its gate close (SUP-5 and SUP-6 of the plan) and that the
+   product documents are kept true by being written again, with no register and no gate. Until then
+   the docs role corrected every product document without the Product Owner's approval, because
+   during construction they were reference material, and the final wording of those that speak for
+   the company was to be adjusted at the end.
+5. **Q4 — the claims register's scope.** There is no claims register. Amended on 2026-12-04 with
+   Q3: until then the register was to cover seven documents, and
+   [`IMPLEMENTATION_PLAN_ES.md`](https://github.com/edwardricardo/omni-post/blob/2ec1562180ebf61835140dc4f81e70db3d646b89/docs/archive/IMPLEMENTATION_PLAN_ES.md),
+   archived in `docs/archive/` (deleted from the tree on 2026-10-17), stayed out of it.
 6. **Q5 — thresholds.** A page fails with 5 commits on its `paths` after its stamp, or at 90 days,
-   and warns from the first commit, or at 60 days. A product document's header fails at 60 days, or
-   when it predates the last change of the plan rows it cites. The numbers are reviewed three
-   months after the gates land, with the measured trigger counts.
+   and warns from the first commit, or at 60 days. The numbers are reviewed three months after the
+   gates land, with the measured trigger counts. Amended on 2026-12-04 with Q3: the threshold of a
+   product document's header, which failed at 60 days or when it predated the last change of the
+   plan rows it cited, left with the claims gate.
 7. **The method of the legal register** (2026-10-07). This flow follows the method of ADR-0042:
    work closed before the documentation gates existed owes its legal facts and its support page as
    open rows of the plan, and each closed item is read once and, in that same read, gets its
@@ -76,9 +87,12 @@
 1. **One source per truth.** A translation is a derivative, never a second source (Q1), and a support
    page links to the runbook, the specification or the endpoint reference instead of repeating it
    (decision 1).
-2. **Product documents are reference material while the product is built** (Q3), so they are
-   corrected without waiting for an approval, and the wording that speaks for the company is adjusted
-   once, at the end.
+2. **The product documents are not tied to the construction** (Q3): by the Maintainer's rule of
+   2026-12-04, no hook, gate, ADR or memory note depends on them, so they are kept true by being
+   written again from the plan, not by a register that a gate holds to the code. Amended on
+   2026-12-04 with Q3: until then the reason was that product documents are reference material while
+   the product is built, so they were corrected without waiting for an approval, and the wording that
+   speaks for the company was to be adjusted once, at the end.
 3. **The thresholds answer to measurement** (Q5): they are reviewed three months after the gates
    land, with the counts of how often they fired.
 4. **One read per closed item** (decision 7), shared with the legal register.
@@ -89,7 +103,10 @@ None recorded: the plan records the answers, not the options weighed. What each 
 
 - Q1 excludes a translation as a second source;
 - Q2 excludes documenting the operator-only pieces in the runbooks alone;
-- Q3 excludes an approval for each correction of a product document;
+- Q3 excludes a claims register and a gate over the product documents; the Product Owner's
+  decision of 2026-12-04 did not take the claims register kept as a plain list, nor the register
+  and its gate left open. Amended on 2026-12-04: until then Q3 excluded an approval for each
+  correction of a product document;
 - decision 8 retires the table of dated exceptions, `EXCEPTIONS.md`.
 
 ## Consequences

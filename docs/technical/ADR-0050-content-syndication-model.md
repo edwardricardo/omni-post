@@ -27,7 +27,7 @@
      way and recorded with this decision.
    - The chain goes one way: a post is written in omni-post (F-14) and published to Channels (F-15,
      F-16).
-   - Repurposing is promised (`docs/product/MARKETING_EN.md:49-51`, "Autonomous Post Repurposing")
+   - Repurposing is promised by the marketing text ("Autonomous Post Repurposing")
      and read in the plan as AI-07 PARTIAL, AI-08 DEAD and SMELL-3, but its source must be an
      omni-post post: `RepurposeProposal.sourcePostId` (`infra/prisma/schema.prisma:3431-3451`, the
      relation at `:3446`). `Post` has no field that says it was born outside omni-post
@@ -246,8 +246,10 @@ SY-01 takes the several Channels that F-15 and F-16 leave for later.
 - `docs/features/provider-capabilities.md` declares Bluesky without video, against the research,
   and its Threading row needs a reading of what the project means by threading: plan item
   PROVIDER-CAPABILITIES-CONTRADICTS-RESEARCH.
-- The marketing and investor documents promise "autonomous" repurposing in the words this record
-  avoids: plan item MARKETING-PROMISES-REPURPOSING-WORDING.
+- The marketing and investor documents promised "autonomous" repurposing in the words this record
+  avoids: plan item MARKETING-PROMISES-REPURPOSING-WORDING. Amended on 2026-12-04: those documents
+  left the tree by the Product Owner's decision of 2026-12-03, and the plan item closed with them
+  (read on 2026-12-04 in the change and the plan).
 - Each new feature's level of need comes from the plan's rule over the competitor research, counted
   against the ten compared products: SY-01 Mandatory (10 of 10, a core job), SY-02 Interesting (2), SY-04
   Interesting (1), SY-05 Nice to have (4). By D7, SY-03 takes the level of its part offered by 4 of

@@ -134,12 +134,10 @@ The route reference is generated: [`apps/api/route-table.json`](../apps/api/rout
 
 ## Product and plan
 
-| Document                                                                    | What it covers                                                           |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [Plan](product/PLAN.md)                                                     | The plan: every feature in dependency order, and where each old row went |
-| Investor brief ([EN](product/INVESTOR_EN.md), [ES](product/INVESTOR_ES.md)) | Investor overview                                                        |
-| Marketing ([EN](product/MARKETING_EN.md), [ES](product/MARKETING_ES.md))    | Marketing copy                                                           |
-| [Audit Methodology](audits/AUDIT_METHODOLOGY.md)                            | Method of the full-repository audits                                     |
+| Document                                         | What it covers                                                           |
+| ------------------------------------------------ | ------------------------------------------------------------------------ |
+| [Plan](product/PLAN.md)                          | The plan: every feature in dependency order, and where each old row went |
+| [Audit Methodology](audits/AUDIT_METHODOLOGY.md) | Method of the full-repository audits                                     |
 
 ## Reports
 

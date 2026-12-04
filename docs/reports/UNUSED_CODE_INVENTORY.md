@@ -411,7 +411,7 @@ Only three methods are externally unreachable: `getEndpointStats:303`, `getRecen
 **Where:** the feature matrix the plan absorbed, its section on the capabilities in the code that were not on the competitors' list, the rows "Git-like template versioning", "Native A/B testing", "Instagram Stories as a project", "Video processing/segmentation" and "Transactional Saga / Outbox, idempotent consumers", and the section's conclusion
 **Class:** DANGEROUS · **Intent:** LEGACY
 
-Not code — and worth including because it is where this whole class of error becomes externally visible. That section is titled _"Capabilities in the code that were NOT on the competitors' list"_ and its conclusion recommends putting the findings into **`INVESTOR_ES.md`**.
+Not code — and worth including because it is where this whole class of error becomes externally visible. That section is titled _"Capabilities in the code that were NOT on the competitors' list"_ and its conclusion recommends putting the findings into the Spanish investor document.
 
 **What it actually does.** Several rows cite `schema.prisma` line numbers as their sole evidence — the audit that produced them counted tables, not code paths. Verified zero-writer rows among them: Git-like template versioning, native A/B testing, Instagram Stories as a project, video processing/segmentation. The row then titled "Transactional Saga / Outbox / **Inbox**" cited `SagaInstance` and `OutboxEvent` — both live — while the word "Inbox" had no support at all; `c9dede09` renamed it, and its English name is now "Transactional Saga / Outbox, idempotent consumers".
 
@@ -421,7 +421,7 @@ Not code — and worth including because it is where this whole class of error b
 
 **The fix.** **PRODUCT-OWNER-DECIDES — correct the doc before it reaches a deck.** Split the evidence column into "table exists" vs "code path exists"; that single change reclassifies the affected rows. Two of the five promoted items need to come off the list until their write path exists.
 
-**Closed by the Product Owner's decision of 2026-11-27.** The document it asks to correct is archived as it stands and nothing references it, so that correction is no longer wanted. The two capabilities it names, Git-like template versioning and native A/B testing, appear in neither `docs/product/INVESTOR_EN.md` nor `docs/product/INVESTOR_ES.md` on 2026-11-27.
+**Closed by the Product Owner's decision of 2026-11-27.** The document it asks to correct is archived as it stands and nothing references it, so that correction is no longer wanted. The two capabilities it names, Git-like template versioning and native A/B testing, appear in neither the English nor the Spanish investor document on 2026-11-27.
 
 ---
 

@@ -22,10 +22,9 @@ counts. Measured on `main` at `bad953f2`, the word means three different things:
 - **A connected social account.** The client's pricing slider is labelled "Social accounts", from 1
   to 20 (`apps/client/app/[locale]/dashboard/settings/billing/components/CustomPlanTab.tsx:82-91`).
   In the schema this is a `Channel`.
-- **An agency's client.** The investor document's "multi-account pricing uses a multiplier that
-  decreases with scale, incentivizing agencies to consolidate all clients on the platform"
-  (`docs/product/INVESTOR_EN.md:261`, §Provider-Based Pricing). In the schema this is closest to a
-  `Project`.
+- **An agency's client.** The investor document of that day: its "multi-account pricing uses a
+  multiplier that decreases with scale, incentivizing agencies to consolidate all clients on the
+  platform". In the schema this is closest to a `Project`.
 
 `AccountPricingTier`, the multiplier itself, could mean any of them, and the read-only explorer that
 mapped the plan model listed it as undetermined (research

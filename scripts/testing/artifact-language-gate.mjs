@@ -19,11 +19,11 @@
  *   Once every count is zero the file is deleted, and without it the gate requires zero.
  *   `--write` rewrites it from the tree, or deletes it at zero.
  *
- *   EXEMPTIONS. `ALLOWLIST` names a file, one line of a file, a file with the English twin that
- *   must be tracked beside it, or a rule over paths, with the counters it exempts and the reason.
- *   An entry fails when its file or its twin is not tracked, when its rule matches no tracked
- *   file, when its line rule matches other than exactly one line of its file, and when it exempts
- *   no counted line today, so a fixed text or a moved line cannot leave an inert exemption behind.
+ *   EXEMPTIONS. `ALLOWLIST` names a file, one line of a file, or a rule over paths, with the
+ *   counters it exempts and the reason. An entry fails when its file is not tracked, when its rule
+ *   matches no tracked file, when its line rule matches other than exactly one line of its file,
+ *   and when it exempts no counted line today, so a fixed text or a moved line cannot leave an
+ *   inert exemption behind.
  *   A new exemption is a reviewed edit of the list, with its reason. `GENERATED` names the
  *   records a generator writes, excluded from both counters because a generator writes them,
  *   whatever their sources hold; the exclusion is structural, so it holds while a record counts
@@ -64,7 +64,6 @@ import { fileURLToPath } from "node:url";
  * @property {string} [path] The tracked path it names, exactly.
  * @property {RegExp} [pattern] The rule over tracked paths it names instead.
  * @property {RegExp} [line] The one line of `path` it exempts; without it, the whole file.
- * @property {string} [twin] The English document that must be tracked for `path` to be exempt.
  * @property {readonly Counter[]} exempt The counters it exempts.
  * @property {string} reason Why the file holds what the counters would count.
  */
@@ -252,12 +251,6 @@ export const ALLOWLIST = Object.freeze([
       "a migration is immutable once applied: Prisma stores its checksum and refuses an edit; " +
       "the rule cannot tell an applied one from a new one, so it exempts every one",
   },
-  ...["INVESTOR", "MARKETING"].map((name) => ({
-    path: `docs/product/${name}_ES.md`,
-    twin: `docs/product/${name}_EN.md`,
-    exempt: SPANISH_ONLY,
-    reason: "a Spanish edition of the English document beside it, which is the official text",
-  })),
 ]);
 
 /**
@@ -349,18 +342,12 @@ function trackedFiles(root) {
  */
 
 /**
- * @description The allowlist entries that cover a file: those naming it or a rule matching it,
- *   whose English twin, when they name one, is tracked.
+ * @description The allowlist entries that cover a file: those naming it or a rule matching it.
  * @param {string} file A tracked path.
- * @param {ReadonlySet<string>} tracked Every tracked path.
  * @returns {AllowEntry[]} The covering entries.
  */
-function entriesFor(file, tracked) {
-  return ALLOWLIST.filter(
-    (entry) =>
-      (entry.path === file || (entry.pattern?.test(file) ?? false)) &&
-      (entry.twin === undefined || tracked.has(entry.twin))
-  );
+function entriesFor(file) {
+  return ALLOWLIST.filter((entry) => entry.path === file || (entry.pattern?.test(file) ?? false));
 }
 
 /**
@@ -374,11 +361,11 @@ function labelOf(entry) {
 }
 
 /**
- * @description Names every exemption that cannot stand: a file or a twin git does not track, a
- *   rule that matches no tracked file, a line rule that does not match exactly one line of its
- *   file, and an entry that exempts no counted line, so a fixed text cannot leave an inert
- *   exemption behind. A generated record is refused only when git does not track it: its
- *   exclusion is structural and holds while it counts zero.
+ * @description Names every exemption that cannot stand: a file git does not track, a rule that
+ *   matches no tracked file, a line rule that does not match exactly one line of its file, and an
+ *   entry that exempts no counted line, so a fixed text cannot leave an inert exemption behind. A
+ *   generated record is refused only when git does not track it: its exclusion is structural and
+ *   holds while it counts zero.
  * @param {ReadonlySet<string>} tracked Every tracked path.
  * @param {Usage} usage What the exemptions did over the tree.
  * @returns {string[]} One message per entry that cannot stand.
@@ -386,15 +373,12 @@ function labelOf(entry) {
 function exemptionProblems(tracked, usage) {
   const files = [...tracked];
   const allowlist = ALLOWLIST.flatMap((entry) => {
-    const { path: file, pattern, twin, line } = entry;
+    const { path: file, pattern, line } = entry;
     if (file !== undefined && !tracked.has(file)) {
       return [`allowlist: ${file} is not tracked: delete its entry`];
     }
     if (pattern !== undefined && !files.some((candidate) => pattern.test(candidate))) {
       return [`allowlist: ${String(pattern)} matches no tracked file: delete its entry`];
-    }
-    if (twin !== undefined && !tracked.has(twin)) {
-      return [`allowlist: ${file}: its English twin ${twin} is not tracked`];
     }
     const matched = usage.lineMatches.get(entry) ?? 0;
     if (line !== undefined && matched !== 1) {
@@ -460,7 +444,6 @@ function countText(text, entries, usage) {
  *   count anything, and the exemptions' usage.
  */
 function countTree(root, files) {
-  const tracked = new Set(files);
   /** @type {Map<string, Count>} */
   const counts = new Map();
   /** @type {Usage} */
@@ -475,7 +458,7 @@ function countTree(root, files) {
       return { error: `${file} is tracked but could not be read: ${messageOf(error)}` };
     }
     if (bytes.subarray(0, 8000).includes(0)) continue;
-    const count = countText(bytes.toString("utf8"), entriesFor(file, tracked), usage);
+    const count = countText(bytes.toString("utf8"), entriesFor(file), usage);
     if (count.spanish.length + count.mentions > 0) counts.set(file, count);
   }
   return { counts, usage };

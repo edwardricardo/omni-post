@@ -35,12 +35,10 @@
 ## Decision
 
 1. **Language.** English is the only language of every tracked artifact: code, comments,
-   configuration, CI, documentation and plans. Four classes are exempt, and no others:
+   configuration, CI, documentation and plans. Three classes are exempt, and no others:
    - product locale data (`apps/admin/messages/es.json`, `apps/client/messages/es.json`, the i18n
      fixtures, a language's name written in that language, and test fixtures whose subject is
      non-English text);
-   - a document with an English twin (`docs/product/INVESTOR_ES.md` beside `INVESTOR_EN.md`,
-     `docs/product/MARKETING_ES.md` beside `MARKETING_EN.md`);
    - immutable or third-party content, such as an applied Prisma migration, whose checksum Prisma
      verifies (for example a Spanish comment in
      `infra/prisma/migrations/20260505050405_templateanalytics_revenuegenerated_decimal/migration.sql`),
@@ -49,6 +47,16 @@
      `.claude/hooks-py/pre_edit_tripwire_blocker.py` and its mirror in the tripwire table of
      CLAUDE.md, which must name the Spanish words it detects, or the artifact-language gate and
      its suite, which name the words they count.
+
+   Amended on 2026-12-04 by the Maintainer's decision of that day, quoted in translation: "The
+   official documents go in English only; if we later need a version in Spanish, it is asked for
+   when it is needed; none of these documents, in any of its versions, must be tied to any
+   construction document, meaning hooks, gates, memory, ADRs and the like." A fourth class, a
+   document with an English twin, left whole: its only members were the Spanish editions of the
+   two product documents, which left the tree with their English editions by the Product Owner's
+   decision of 2026-12-03, and the gate's allowlist lost the mechanism that exempted a file while
+   a companion file was tracked (read on 2026-12-04 in the change and in the gate's allowlist at
+   commit `fe03cea2e`).
 
    Two kinds of file are left out of the count without being exempt: a generated record is
    counted at its source, never a second time; and a file holding a recorded defect carries that
