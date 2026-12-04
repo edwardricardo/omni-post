@@ -33224,12 +33224,12 @@
   "summary": {
     "BEHAVIOURAL": {
       "GREEN": 34,
-      "LOAD-ERROR": 183,
-      "RED": 453,
-      "conclusive": 487,
-      "greenRate": 0.0698,
+      "LOAD-ERROR": 179,
+      "RED": 452,
+      "conclusive": 486,
+      "greenRate": 0.07,
       "lintRule": false,
-      "probes": 670
+      "probes": 665
     },
     "CONDITIONAL-ONLY": {
       "GREEN": 0,
@@ -33243,20 +33243,20 @@
     "EXISTENCE-ONLY": {
       "GREEN": 8,
       "LOAD-ERROR": 9,
-      "RED": 34,
-      "conclusive": 42,
-      "greenRate": 0.1905,
+      "RED": 32,
+      "conclusive": 40,
+      "greenRate": 0.2,
       "lintRule": false,
-      "probes": 51
+      "probes": 49
     },
     "TITLE-CONTRADICTION": {
       "GREEN": 6,
       "LOAD-ERROR": 6,
-      "RED": 16,
-      "conclusive": 22,
-      "greenRate": 0.2727,
+      "RED": 15,
+      "conclusive": 21,
+      "greenRate": 0.2857,
       "lintRule": false,
-      "probes": 28
+      "probes": 27
     }
   },
   "version": 1
