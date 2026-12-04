@@ -55,9 +55,11 @@ Codebase has only **2** `withSystemContext`/`enterTenantContext` wrappers total 
   (`findActiveChannels`), `MassForceReauthByProviderUseCase`, admin dashboards, `accountRoutes` cascade
   delete, saga command-executor + RereadCheck (recovery-scheduler / Redis `saga:events` resume),
   RecurrenceScheduler tick, public link redirect.
-- **Class B — per-tenant flows resolving identity from an external key (resolve-then-enter):** 8 Channel
-  webhook processors (by `providerAccountId`), the in-process analytics/inbox consumers, bulk-schedule
-  worker; Post webhook processors, integration routes (`zapierRoutes`/`makeRoutes`, API-key auth).
+- **Class B — per-tenant flows resolving identity from an external key (resolve-then-enter):** the in-process
+  analytics/inbox consumers, bulk-schedule worker; integration routes (`zapierRoutes`/`makeRoutes`, API-key
+  auth). The 8 Channel webhook processors (by `providerAccountId`) and the Post webhook processors this class
+  also held left the tree on 2026-12-04 with the inbound webhook pipeline; its rebuild (`WEBHOOK-INGEST`)
+  resolves the tenant the same way.
 - **Class C — context-less CREATE paths → populate `accountId` explicitly:** Channel OAuth-callback create;
   Post recurrence clone, approve-variant, saga create-draft (mapper omits `accountId`).
 - **Class D — the guarded/unguarded adapter + RLS trap (sharpest):** `apps/workers` uses the UNGUARDED

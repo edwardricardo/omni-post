@@ -378,10 +378,10 @@ upgrade on next login.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
-| Model.field                       | Generation                        | Use                                   | Notes                                      |
-| --------------------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------ |
-| `WebhookSubscription.secretKey`   | `randomBytes(32).toString('hex')` | HMAC-SHA256 over webhook body         | Verified in webhook processors             |
-| `WebhookSubscription.verifyToken` | `randomBytes(16).toString('hex')` | Provider-specific origin verification | Used by Facebook / Instagram webhook setup |
+| Model.field                       | Generation                        | Use                                   | Notes                                    |
+| --------------------------------- | --------------------------------- | ------------------------------------- | ---------------------------------------- |
+| `WebhookSubscription.secretKey`   | `randomBytes(32).toString('hex')` | HMAC-SHA256 over webhook body         | Verified by no code (see WEBHOOK-INGEST) |
+| `WebhookSubscription.verifyToken` | `randomBytes(16).toString('hex')` | Provider-specific origin verification | Checked by no code (see WEBHOOK-INGEST)  |
 
 Shared secrets — omni-post generates, the provider stores. Rotation
 procedure: regenerate locally, push to provider via their API or UI,

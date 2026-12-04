@@ -1,7 +1,7 @@
 {
   "auditMetadata": {
     "auditDate": "2025-09-29",
-    "totalRoutes": 18,
+    "totalRoutes": 16,
     "auditedBy": "fastify-backend-developer",
     "purpose": "Comprehensive analysis for BaseRouteHandler pattern migration"
   },
@@ -165,56 +165,6 @@
       "migrationEffort": "3-4 hours",
       "priority": 2,
       "notes": "WELL-STRUCTURED. Good example of proper error handling. CSV generation could be extracted to utility. Service layer properly separated."
-    },
-    {
-      "file": "/apps/api/src/webhooks/webhookHandler.ts",
-      "lines": 657,
-      "structure": "class-based with route registration function",
-      "errorPatterns": 10,
-      "validationApproach": "custom validation with provider-specific logic",
-      "authChecks": "none (webhook verification via signatures)",
-      "externalDeps": [
-        "prisma",
-        "crypto",
-        "WebhookProcessor interface",
-        "RealtimeWebhookBroadcaster"
-      ],
-      "specialPatterns": [
-        "Universal webhook handler for all providers",
-        "Signature verification per provider",
-        "Duplicate event detection",
-        "Retry logic with exponential backoff",
-        "Dead letter queue management",
-        "Event normalization",
-        "Real-time broadcasting via Redis",
-        "Facebook webhook verification challenge"
-      ],
-      "complexityScore": 10,
-      "migrationEffort": "12-15 hours",
-      "priority": 1,
-      "notes": "EXTREMELY COMPLEX. Critical system infrastructure. Provider-specific webhook processors. Requires extensive error handling for each provider. State management across retries. Should be migrated after provider OAuth routes."
-    },
-    {
-      "file": "/apps/api/src/webhooks/webhookManager.ts",
-      "lines": 634,
-      "structure": "class-based WebhookManager with route registration",
-      "errorPatterns": 5,
-      "validationApproach": "Zod schemas for webhook subscriptions",
-      "authChecks": "authenticateMiddleware, requireAdmin",
-      "externalDeps": ["prisma", "Redis", "WebhookJobProcessor", "crypto"],
-      "specialPatterns": [
-        "Webhook subscription CRUD",
-        "Secret key generation for verification",
-        "Platform-specific setup instructions",
-        "BullMQ job queue integration",
-        "Statistics by provider",
-        "Cleanup and maintenance operations",
-        "Manual retry functionality"
-      ],
-      "complexityScore": 7,
-      "migrationEffort": "6-8 hours",
-      "priority": 2,
-      "notes": "Depends on webhookHandler. Complex queue integration. Setup instructions generation is provider-specific. Cleanup logic needs careful testing."
     },
     {
       "file": "/apps/api/src/webhooks/webhookDashboardRoutes.ts",
@@ -434,7 +384,7 @@
     {
       "enhancement": "OAuth error handling helpers",
       "reason": "providerOAuth.ts and webhookHandler.ts have unique OAuth flow error patterns across 5+ providers",
-      "files": ["providerOAuth.ts", "webhookHandler.ts"],
+      "files": ["providerOAuth.ts"],
       "priority": "critical",
       "details": "Need provider-specific error mappers for token exchange, refresh, signature verification failures"
     },
@@ -451,13 +401,6 @@
       "files": ["most routes"],
       "priority": "high",
       "details": "validateBody, validateQuery, validateParams methods with automatic 400 responses and formatted errors"
-    },
-    {
-      "enhancement": "Provider-specific webhook verification",
-      "reason": "webhookHandler has different signature verification per provider",
-      "files": ["webhookHandler.ts", "webhookManager.ts"],
-      "priority": "high",
-      "details": "Webhook signature verification helpers for each provider (HMAC-SHA256, custom headers, etc.)"
     },
     {
       "enhancement": "CSV export utility",
@@ -502,7 +445,7 @@
     "priority1_critical_complex": {
       "description": "Most complex, highest impact, blocking other migrations",
       "estimatedEffort": "22-27 hours",
-      "files": ["providerOAuth.ts", "webhookHandler.ts"],
+      "files": ["providerOAuth.ts"],
       "reasoning": "OAuth flows are critical infrastructure used by all provider integrations. Webhook system is complex event-driven architecture. Both have many provider-specific error patterns."
     },
     "priority2_high_value": {
@@ -514,7 +457,6 @@
         "subscriptionRoutes.ts",
         "mfaRoutes.ts",
         "rbacRoutes.ts",
-        "webhookManager.ts",
         "webhookDashboardRoutes.ts"
       ],
       "reasoning": "These files have good structure with Zod schemas and service layers. Can be migrated in parallel after BaseRouteHandler enhancements are complete."
@@ -572,7 +514,7 @@
       "description": "Migrate OAuth and webhook infrastructure",
       "estimatedEffort": "22-27 hours",
       "dependencies": ["phase1_foundation"],
-      "files": ["providerOAuth.ts", "webhookHandler.ts"],
+      "files": ["providerOAuth.ts"],
       "risks": [
         "OAuth flows are in production - zero downtime required",
         "Webhook retry logic must be preserved exactly",
@@ -594,7 +536,6 @@
         "subscriptionRoutes.ts",
         "mfaRoutes.ts",
         "rbacRoutes.ts",
-        "webhookManager.ts",
         "webhookDashboardRoutes.ts"
       ],
       "approach": "Can be done by multiple developers in parallel since they're well-structured"
