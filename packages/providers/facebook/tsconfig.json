@@ -17,19 +17,6 @@
       "@core/application/*": ["../../core/application/src/*"]
     }
   },
-  "include": [
-    "src/index.ts",
-    "src/apiClient.ts",
-    "src/FacebookAdapter.ts",
-    "src/FacebookProviderHelper.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.test.ts",
-    "**/*.test.tsx",
-    "src/features/**/*",
-    "src/media/**/*",
-    "src/analytics/**/*"
-  ]
+  "include": ["src/index.ts", "src/apiClient.ts", "src/FacebookAdapter.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx", "src/features/**/*"]
 }

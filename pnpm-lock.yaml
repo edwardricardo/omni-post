@@ -3400,9 +3400,6 @@ importers:
       '@adapters/external-apis':
         specifier: workspace:*
         version: link:../../adapters/external-apis
-      '@adapters/queue-bullmq':
-        specifier: workspace:*
-        version: link:../../adapters/queue-bullmq
       '@adapters/storage-s3':
         specifier: workspace:*
         version: link:../../adapters/storage-s3
