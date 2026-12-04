@@ -14,8 +14,9 @@
 - Each context is a separate pnpm workspace package with its own
   `package.json`, `tsconfig.json` and source files under `src/`. A consumer
   imports a file through the package's `./*` export
-  (`@core/<context>/<File>.js`). A context keeps a `src/index.ts` barrel with
-  a `.` entry only where a consumer imports the bare package name.
+  (`@core/<context>/<File>.js`). Some contexts also keep a `src/index.ts`
+  barrel, which their consumers import as `@core/<context>/index.js` or, for
+  `auth` and `threading`, by the bare package name.
 - **A context may import only from**:
   - `@core/domain` (shared kernel — entities, value-objects, repository ports)
   - `@core/embeddings` (shared kernel — ML embedding generation)
