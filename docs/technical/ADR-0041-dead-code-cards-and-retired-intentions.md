@@ -440,6 +440,12 @@
      template engine's module declares and exports, three of them with different members
      (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which nothing ran
      (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
+   - **Among the core use cases nothing resolves, the content calendar.**
+     `packages/core/ai/src/GenerateContentCalendarUseCase.ts` left on 2026-12-04 with its suite and
+     its container token, which no container ever bound, after the Product Owner decided on
+     2026-12-03 that it is not the base of the AI content calendar: its intention, and the scope
+     that decision gave the feature, are in AI-CALENDAR-CLOSED-LOOP. The report-sharing use cases
+     and the notification e-mail service of the same card stay, by the plan's fit.
 
 ## Legal impact
 
