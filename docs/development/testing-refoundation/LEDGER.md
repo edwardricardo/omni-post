@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1246  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15564 |
+| Blocks                  | 15565 |
 | Blocks with a criterion | 284   |
 
 ## Slice 2.6a
@@ -959,7 +959,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/sagaRetryRecovery.test.ts`                                                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/schedulingRoutes.test.ts`                                                        | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/architectureBaseline.test.ts`                                            | test             | 6      | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/artifactLanguageGate.test.ts`                                            | test             | 28     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/artifactLanguageGate.test.ts`                                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                    | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryState.test.ts`                                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryStatic.test.ts`                                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

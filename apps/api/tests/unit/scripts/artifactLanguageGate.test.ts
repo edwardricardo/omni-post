@@ -312,16 +312,19 @@ describe("allowlist and generated records", () => {
     ]);
   });
 
-  it("counts a Spanish document beside an English one of the same name: no entry names a companion file", () => {
+  it("holds no allowlist entry with a field beyond its file, rule or line, its counters and its reason", () => {
+    const extra = ALLOWLIST.flatMap((entry) =>
+      Object.keys(entry).filter((key) => !ENTRY_FIELDS.has(key))
+    );
+
+    expect(extra).toEqual([]);
+  });
+
+  it("counts a Spanish document beside an English document of the same name", () => {
     write(EDITION, `${SPANISH_LINE}\n`);
     write(EDITION_ENGLISH);
 
-    const outcome = scan();
-
-    expect(
-      ALLOWLIST.flatMap((entry) => Object.keys(entry).filter((key) => !ENTRY_FIELDS.has(key)))
-    ).toEqual([]);
-    expect(outcome).toEqual({
+    expect(scan()).toEqual({
       exitCode: 1,
       messages: [newDebt(EDITION, "spanish", 1, "line 1")],
     });
