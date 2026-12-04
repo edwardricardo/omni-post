@@ -445,8 +445,8 @@
      its container token, which no container ever bound, after the Product Owner decided on
      2026-12-03 that it is not the base of the AI content calendar: its intention, and the scope
      that decision gave the feature, are in AI-CALENDAR-CLOSED-LOOP. The report-sharing use cases
-     and the notification e-mail service, which the same search found resolved by nothing, stay
-     by the plan's fit.
+     and the notification e-mail service, which nothing resolves (searched on 2026-12-04), stay by
+     the plan's fit.
 
 ## Legal impact
 
