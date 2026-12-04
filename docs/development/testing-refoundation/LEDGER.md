@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1250  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15609 |
+| Blocks                  | 15611 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -369,7 +369,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/hooks/useSubscriptionMutations.test.tsx`                                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useWebhooks.test.tsx`                                                    | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/instrumentation.test.ts`                                                       | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx`                                         | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx`                                         | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx`                                    | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/outboxPage.test.tsx`                                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/proxy.test.ts`                                                                 | test             | 12     | 0          | KEEP       | machine                         | behavioural          |

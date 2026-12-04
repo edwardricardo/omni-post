@@ -79,6 +79,13 @@ export function OutboxDeadLetterPanel({
     return Number.isNaN(date.getTime()) ? MISSING_DATE : format.relativeTime(date, now);
   };
 
+  const emptyState = (
+    <div className="py-6 text-center text-[var(--text-secondary)]">
+      <Archive aria-hidden="true" className="mx-auto mb-3 h-10 w-10 text-[var(--text-tertiary)]" />
+      <p className="text-sm">{t("empty")}</p>
+    </div>
+  );
+
   return (
     <section
       aria-labelledby={headingId}
@@ -97,87 +104,86 @@ export function OutboxDeadLetterPanel({
           <div className="flex h-32 items-center justify-center">
             <LoadingSpinner size="md" label={t("loading")} />
           </div>
-        ) : !data || data.items.length === 0 ? (
-          <div className="py-6 text-center text-[var(--text-secondary)]">
-            <Archive
-              aria-hidden="true"
-              className="mx-auto mb-3 h-10 w-10 text-[var(--text-tertiary)]"
-            />
-            <p className="text-sm">{t("empty")}</p>
-          </div>
+        ) : !data ? (
+          emptyState
         ) : (
           <>
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[var(--border-subtle)]">
-                  {COLUMNS.map((column) => (
-                    <th key={column} scope="col" className={HEADER_CELL}>
-                      {t(`table.${column}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.items.map((item) => (
-                  <tr
-                    key={item.id}
-                    className="border-b border-[var(--border-subtle)] last:border-0"
-                  >
-                    <td className="px-3 py-2 text-[var(--text-secondary)]">
-                      {relativeDate(item.firstFailedAt)}
-                    </td>
-                    <td className="px-3 py-2 text-[var(--text-secondary)]">
-                      {relativeDate(item.archivedAt)}
-                    </td>
-                    <td className="px-3 py-2">{item.eventType}</td>
-                    <td className="px-3 py-2">
-                      <span
-                        className="font-mono text-xs text-[var(--text-secondary)]"
-                        title={item.aggregateId}
-                      >
-                        {item.aggregateId.slice(0, 12)}...
-                      </span>
-                    </td>
-                    <td className="px-3 py-2">
-                      <span
-                        className="block max-w-xs truncate text-[var(--error)]"
-                        title={item.failureReason}
-                      >
-                        {item.failureReason}
-                      </span>
-                    </td>
-                    <td className="px-3 py-2">
-                      <Badge variant={item.retryCount >= 5 ? "error" : "warning"}>
-                        {item.retryCount}
-                      </Badge>
-                    </td>
-                    <td className="px-3 py-2">
-                      <div className="flex items-center space-x-2">
-                        <ActionButton
-                          variant="secondary"
-                          size="sm"
-                          aria-label={t("retry")}
-                          onClick={() => onRetry(item.id)}
-                          disabled={isRetrying}
-                        >
-                          <RotateCcw aria-hidden="true" className="h-4 w-4" />
-                        </ActionButton>
-                        <ActionButton
-                          variant="secondary"
-                          size="sm"
-                          onClick={() => onResolve(item.id)}
-                          disabled={isResolving}
-                        >
-                          {t("resolve")}
-                        </ActionButton>
-                      </div>
-                    </td>
+            {data.items.length === 0 ? (
+              emptyState
+            ) : (
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-[var(--border-subtle)]">
+                    {COLUMNS.map((column) => (
+                      <th key={column} scope="col" className={HEADER_CELL}>
+                        {t(`table.${column}`)}
+                      </th>
+                    ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.items.map((item) => (
+                    <tr
+                      key={item.id}
+                      className="border-b border-[var(--border-subtle)] last:border-0"
+                    >
+                      <td className="px-3 py-2 text-[var(--text-secondary)]">
+                        {relativeDate(item.firstFailedAt)}
+                      </td>
+                      <td className="px-3 py-2 text-[var(--text-secondary)]">
+                        {relativeDate(item.archivedAt)}
+                      </td>
+                      <td className="px-3 py-2">{item.eventType}</td>
+                      <td className="px-3 py-2">
+                        <span
+                          className="font-mono text-xs text-[var(--text-secondary)]"
+                          title={item.aggregateId}
+                        >
+                          {item.aggregateId.slice(0, 12)}...
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <span
+                          className="block max-w-xs truncate text-[var(--error)]"
+                          title={item.failureReason}
+                        >
+                          {item.failureReason}
+                        </span>
+                      </td>
+                      <td className="px-3 py-2">
+                        <Badge variant={item.retryCount >= 5 ? "error" : "warning"}>
+                          {item.retryCount}
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-2">
+                        <div className="flex items-center space-x-2">
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            aria-label={t("retry")}
+                            onClick={() => onRetry(item.id)}
+                            disabled={isRetrying}
+                          >
+                            <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                          </ActionButton>
+                          <ActionButton
+                            variant="secondary"
+                            size="sm"
+                            onClick={() => onResolve(item.id)}
+                            disabled={isResolving}
+                          >
+                            {t("resolve")}
+                          </ActionButton>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
 
-            {data.total > data.limit && (
+            {/* A page beyond the first keeps its controls when it holds no entry, so the reader can go back. */}
+            {(data.total > data.limit || page > 1) && (
               <div className="mt-4 flex items-center justify-end space-x-2">
                 <ActionButton
                   variant="secondary"

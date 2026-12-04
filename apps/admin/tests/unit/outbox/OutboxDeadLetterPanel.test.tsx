@@ -257,6 +257,22 @@ describe("OutboxDeadLetterPanel pagination", () => {
     expect(screen.getByRole("button", { name: EN.nextPage })).toBeDisabled();
     expect(screen.getByRole("button", { name: EN.previousPage })).toBeEnabled();
   });
+
+  it("keeps the previous-page action when a page beyond the first holds no entry", () => {
+    renderPanel(makeProps({ data: makePage({ items: [], total: 20, page: 2 }), page: 2 }));
+
+    expect(screen.getByText(EN.empty)).toBeVisible();
+    expect(screen.getByRole("button", { name: EN.previousPage })).toBeEnabled();
+    expect(screen.getByRole("button", { name: EN.nextPage })).toBeDisabled();
+  });
+
+  it("shows no page action when the first page holds no entry", () => {
+    renderPanel(makeProps({ data: makePage({ items: [], total: 0 }) }));
+
+    expect(screen.getByText(EN.empty)).toBeVisible();
+    expect(screen.queryByRole("button", { name: EN.previousPage })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: EN.nextPage })).not.toBeInTheDocument();
+  });
 });
 
 /** The relative-time wording the Spanish interface must show, taken from the platform and not typed here. */
