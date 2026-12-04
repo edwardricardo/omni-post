@@ -49,6 +49,13 @@ const MOVED_TO = "pkg/tests/b.test.ts";
 const SOURCE = "pkg/src/sub.ts";
 const SCRIPT_TEST = "apps/api/tests/unit/scripts/gate.test.ts";
 const SCRIPT = "scripts/testing/record-coverage-gate.mjs";
+const BASE_CONFIG = "tsconfig.base.json";
+const ADMIN_CONFIG = "apps/admin/tsconfig.json";
+const CLIENT_CONFIG = "apps/client/tsconfig.json";
+const ADMIN_TEST = "apps/admin/tests/unit/hooks/useLibrary.test.tsx";
+const ADMIN_SUBJECT = "apps/admin/hooks/api/useLibrary.ts";
+const CLIENT_TEST = "apps/client/tests/unit/hooks/useLibrary.test.tsx";
+const API_TEST = "apps/api/tests/unit/useLibrary.test.ts";
 const ONE = `${TEST}::one`;
 const TWO = `${TEST}::two`;
 const H1 = "1".repeat(64);
@@ -626,7 +633,87 @@ describe("record-coverage-gate: exclusions", () => {
   });
 });
 
+/** A portal's own config as both portals write it: `@/*` maps into the portal's own directory. */
+const PORTAL_CONFIG = `${JSON.stringify({
+  extends: "../../tsconfig.base.json",
+  compilerOptions: { paths: { "@/*": ["./*"] } },
+})}\n`;
+const PORTAL_CONFIGS: Tree = { [ADMIN_CONFIG]: PORTAL_CONFIG, [CLIENT_CONFIG]: PORTAL_CONFIG };
+
+/**
+ * Plants a test whose base text imports the administrator portal's subject by `@/`, then a head
+ * that deletes the test's block `two` and applies `head`; `configs` are the portal configs both
+ * sides hold.
+ */
+const plantPortalSuite = (test: string, head: Tree, configs: Tree = PORTAL_CONFIGS): string =>
+  plant(
+    { [LEDGER]: ledger([row({ one: H1 }, test)]), ...head },
+    {
+      ...BASE,
+      ...configs,
+      [LEDGER]: ledger([row({ one: H1, two: H2 }, test)]),
+      [test]: testText('import { useLibrary } from "@/hooks/api/useLibrary";'),
+      [ADMIN_SUBJECT]: "export const useLibrary = 1;\n",
+    }
+  );
+
+describe("record-coverage-gate: a portal's own alias", () => {
+  it("lists as a behaviour change a deleted block of a portal test that imports by @/ a source the change deletes", () => {
+    const base = plantPortalSuite(ADMIN_TEST, { [ADMIN_SUBJECT]: null });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${ADMIN_TEST}::two (deletion): its test imports ${ADMIN_SUBJECT}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it("refuses with no-record a deleted block of a portal test whose @/ imports name only sources the change does not touch", () => {
+    const base = plantPortalSuite(ADMIN_TEST, { [SOURCE]: "export const sub = 2;\n" });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${ADMIN_TEST}::two (deletion): no-record`)],
+    });
+  });
+
+  it.each([
+    ["a test of the other portal", CLIENT_TEST],
+    ["a test of the API", API_TEST],
+  ] as const)(
+    "refuses with no-record %s that imports by @/ the path of the administrator portal's deleted source",
+    (_label, test) => {
+      const base = plantPortalSuite(test, { [ADMIN_SUBJECT]: null });
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 1,
+        lines: [summary(base, { r: 1 }), line(`refused: ${test}::two (deletion): no-record`)],
+      });
+    }
+  );
+
+  it("refuses with no-record a portal test that imports by @/ a deleted source when the portal has no tsconfig.json", () => {
+    const base = plantPortalSuite(ADMIN_TEST, { [ADMIN_SUBJECT]: null }, {});
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${ADMIN_TEST}::two (deletion): no-record`)],
+    });
+  });
+});
+
 describe("record-coverage-gate: the environment and the command", () => {
+  it.each([[BASE_CONFIG], [ADMIN_CONFIG], [CLIENT_CONFIG]] as const)(
+    "exits 3 when %s is not JSON",
+    (file) => {
+      const base = plant({ [file]: "{\n" }, { ...BASE, ...PORTAL_CONFIGS });
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 3,
+        lines: [line(`${file} is not JSON: failing closed`)],
+      });
+    }
+  );
+
   it("exits 3 when the base does not resolve to a commit", () => {
     plant(DELETED);
     expect(runGate({ root, baseRef: "no-such-ref" })).toEqual({

@@ -11,7 +11,8 @@
  *   THE CLASSES, in order: moved (a deleted block whose base `bodyHash` the head holds under
  *   an id the base did not hold), live (a block of a row node:test's live tier runs, which needs a
  *   running API the mutation tool does not start), no-collector (a block of a row with
- *   `collectors: []`, which nothing runs), behaviour change (its test imports a changed source directly, a test under
+ *   `collectors: []`, which nothing runs), behaviour change (its test imports a changed source directly, by a relative
+ *   specifier or a bare one the root's mappings or its own portal's map, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
  *   covered (a record case lists it with both hashes equal to the ledgers and SAFE for a deletion
  *   or GAIN for a rewrite), and refused, named by its reason: `no-record`, `stale-record`,
@@ -54,7 +55,9 @@ const LIVE_TIER = /^node:.*#live$/;
 
 /**
  * @typedef {"deletion" | "rewrite"} Kind
- * @typedef {{ pattern: string, targets: string[] }} Alias
+ * @typedef {{ pattern: string, targets: string[], scope: string }} Alias `scope` is the
+ *   repository-relative directory of the config that declares the mapping, `""` for the root: the
+ *   mapping resolves a specifier of a module under that directory only.
  * @typedef {{ base: string | null, head: string | null }} Hashes
  * @typedef {{ id: string, path: string, framework: string, collectors: readonly string[] | null, bodyHash: string }} LedgerBlock
  * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
@@ -101,12 +104,15 @@ function formsOf(joined) {
 }
 
 /**
- * @description Reads the path mappings of a parsed `tsconfig.base.json`: each `compilerOptions.paths`
- *   pattern with its targets, resolved against `baseUrl` (the repository root when unset).
+ * @description Reads the path mappings of a parsed tsconfig: each `compilerOptions.paths` pattern
+ *   with its targets, resolved as TypeScript resolves them, against the config's own `baseUrl` when
+ *   it declares one and else against the config's directory. Its `extends` is not followed.
  * @param {unknown} tsconfig
+ * @param {string} [dir] The config's directory, repository-relative, `""` for the root; it is also
+ *   the scope of every mapping returned.
  * @returns {Alias[]}
  */
-export function pathAliasesOf(tsconfig) {
+export function pathAliasesOf(tsconfig, dir = "") {
   const options = isObject(tsconfig) ? tsconfig["compilerOptions"] : undefined;
   const paths = isObject(options) ? options["paths"] : undefined;
   if (!isObject(options) || !isObject(paths)) return [];
@@ -118,11 +124,23 @@ export function pathAliasesOf(tsconfig) {
             pattern,
             targets: targets
               .filter((target) => typeof target === "string")
-              .map((target) => path.posix.normalize(path.posix.join(baseUrl, target))),
+              .map((target) => path.posix.normalize(path.posix.join(dir, baseUrl, target))),
+            scope: dir,
           },
         ]
       : []
   );
+}
+
+/**
+ * @description Says whether a mapping governs a module: a root mapping governs every module, and a
+ *   workspace's own mapping the modules under its directory.
+ * @param {Alias} alias
+ * @param {string} file The module, repository-relative.
+ * @returns {boolean}
+ */
+function governs(alias, file) {
+  return alias.scope === "" || file.startsWith(`${alias.scope}/`);
 }
 
 /**
@@ -155,21 +173,22 @@ function aliasTargets(specifier, aliases) {
 
 /**
  * @description Every repository-relative path a module imports directly: its relative specifiers
- *   resolved against its own directory, and its path-mapped bare specifiers when `aliases` are
- *   given. A string literal that holds a path is not an import, and is not read.
+ *   resolved against its own directory, and its bare specifiers by the mappings of `aliases` that
+ *   govern it. A string literal that holds a path is not an import, and is not read.
  * @param {string} file The module, repository-relative.
  * @param {string} text
  * @param {readonly Alias[]} [aliases]
  * @returns {Set<string>}
  */
 function namedFiles(file, text, aliases = []) {
+  const governing = aliases.filter((alias) => governs(alias, file));
   /** @type {Set<string>} */
   const named = new Set();
   for (const match of text.matchAll(SPECIFIER)) {
     const specifier = match[1] ?? match[2] ?? match[3] ?? "";
     const bases = specifier.startsWith(".")
       ? [path.posix.normalize(path.posix.join(path.posix.dirname(file), specifier))]
-      : aliasTargets(specifier, aliases);
+      : aliasTargets(specifier, governing);
     for (const base of bases) for (const form of formsOf(base)) named.add(form);
   }
   return named;
@@ -188,8 +207,8 @@ export function importsSubject(file, text, subject) {
 }
 
 /**
- * @description The changed sources a test imports directly, by a relative specifier or a
- *   path-mapped one.
+ * @description The changed sources a test imports directly, by a relative specifier or a bare
+ *   one that a mapping governing the test maps.
  * @param {string} file The test, repository-relative.
  * @param {string} text Its text on the side the block is read at.
  * @param {readonly string[]} sources The changed files that are no ledger row.

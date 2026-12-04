@@ -2206,7 +2206,9 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # (a row whose collectors name node:test's live tier, which needs a running API mutation-diff does not
 # start); no-collector (a row with `collectors: []`, which nothing runs); behaviour change (its
 # test imports a changed source directly, by a relative specifier or a bare specifier
-# tsconfig.base.json's `paths` maps, read at the base for a deletion and at the head for a rewrite; a
+# tsconfig.base.json's `paths` maps or, for a test under apps/admin/ or apps/client/, its portal's own
+# tsconfig.json maps (`@/*`, a target resolved against its config's directory), read at the base for
+# a deletion and at the head for a rewrite; a
 # string literal holding the source's path is not an import, except in a test under
 # apps/api/tests/unit/scripts/ where a string literal outside its comments is, or ends after a `/` with, the
 # path of a changed source under scripts/testing/, and so is the run of consecutive string-literal
@@ -2231,7 +2233,8 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # tree)`; the no-collector class once no row has `collectors: []`, exit 1 with `the no-collector class
 # matches no ledger row: delete it (its files left the quarantine)`.
 # FAIL-CLOSED, exit 3: a base that does not resolve or shares no merge base with HEAD; ledger.json
-# unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json that is not JSON;
+# unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json, or a portal's
+# tsconfig.json (apps/admin, apps/client), that is not JSON, while one that is absent maps nothing;
 # git failing. No mutations/ directory with a refused block is exit 1, not 3. A usage error exits 2:
 # the command takes no argument but `--retire-check` and `--summary <file>`, which appends the lines as a Markdown table,
 # the job summary's way.
@@ -2246,7 +2249,11 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # consecutive literal arguments of a `path.join` call (a non-literal argument ends a run; `path.resolve`,
 # concatenation, a template literal and a bare `join` import stay unseen), a path written only in a
 # comment, a literal outside apps/api/tests/unit/scripts/ or a changed file outside scripts/testing/
-# needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; (5) a file the ledger excludes is
+# needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; the mappings it reads are
+# tsconfig.base.json's and the two portals' own, read from the working tree for both sides, as JSON,
+# with no `extends` followed, so a specifier only another workspace's own tsconfig.json maps (each
+# provider package declares one) imports nothing the gate sees, and that test needs the same record;
+# (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
 # row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier or no-collector block is listed, never measured;
