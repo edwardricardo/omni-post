@@ -159,20 +159,6 @@ export class AppError extends Error {
   }
 
   /**
-   * @method validationFailed
-   * @description An operational `VALIDATION_ERROR` error at 400.
-   * @param message - The error's message.
-   * @param details - Context kept on the error.
-   * @returns The error, not raised.
-   */
-  static validationFailed(
-    message = "Validation failed",
-    details?: Record<string, unknown>
-  ): AppError {
-    return new AppError(ErrorCode.VALIDATION_ERROR, 400, message, true, details);
-  }
-
-  /**
    * @method tooManyRequests
    * @description An operational `RATE_LIMIT_EXCEEDED` error at 429, whose details carry
    *   `retryAfter` when one is given.

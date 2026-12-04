@@ -28,7 +28,6 @@ function makeMockQueue() {
       .mockResolvedValue(
         ok({ connected: true, waiting: 0, active: 0, completed: 0, failed: 0, consumers: 1 })
       ),
-    remove: vi.fn().mockResolvedValue(ok(true)),
   };
 }
 

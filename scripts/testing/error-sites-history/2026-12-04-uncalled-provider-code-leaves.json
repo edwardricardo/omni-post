@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "adapters/queue-bullmq": 4,
+    "packages/shared": 1,
+    "providers/facebook": 4,
+    "providers/instagram": 26,
+    "providers/youtube": 8
+  }
+}

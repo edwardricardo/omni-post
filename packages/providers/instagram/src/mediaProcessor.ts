@@ -1,7 +1,8 @@
 /**
  * @file mediaProcessor.ts
- * @description Instagram media processor — validates, splits, and prepares images and videos
- *              (including long-video segmentation via ffmpeg) before publishing.
+ * @description Instagram media processor — reads a video's metadata with ffprobe, checks it
+ *              against the limits of feed, Stories and Reels, and re-encodes a video for Reels
+ *              with ffmpeg before uploading the result to storage.
  * @layer infrastructure
  */
 import { execFile } from "node:child_process";
@@ -55,7 +56,11 @@ export class InstagramMediaProcessor {
   }
 
   /**
-   * Get video metadata using FFprobe via child_process
+   * @method getVideoMetadata
+   * @description Reads the duration, dimensions, container format, bitrate and frame rate of a
+   *   video with ffprobe, through the circuit breaker.
+   * @param videoUrl - The location of the video ffprobe reads
+   * @returns The metadata of the video's first video stream
    */
   async getVideoMetadata(videoUrl: string): Promise<VideoMetadata> {
     const metadataCall = async (): Promise<VideoMetadata> => {
@@ -120,211 +125,12 @@ export class InstagramMediaProcessor {
   }
 
   /**
-   * Split video into segments for Instagram Stories
-   */
-  async splitVideoForStories(
-    videoUrl: string,
-    options: VideoSplitOptions = {}
-  ): Promise<VideoSegment[]> {
-    const {
-      segmentLength = 15,
-      maxSegments = 100,
-      aspectRatio = "9:16",
-      quality = "high",
-      addTransitions = false,
-    } = options;
-
-    const splitCall = async (): Promise<VideoSegment[]> => {
-      // Get video metadata first
-      const metadata = await this.getVideoMetadata(videoUrl);
-
-      // Calculate number of segments needed
-      const totalSegments = Math.min(Math.ceil(metadata.duration / segmentLength), maxSegments);
-
-      const segments: VideoSegment[] = [];
-
-      for (let i = 0; i < totalSegments; i++) {
-        const startTime = i * segmentLength;
-        const endTime = Math.min(startTime + segmentLength, metadata.duration);
-        const actualDuration = endTime - startTime;
-
-        // In a real implementation, this would use FFmpeg to create the segment:
-        // ffmpeg -i input.mp4 -ss ${startTime} -t ${actualDuration} -c copy segment_${i}.mp4
-
-        const segmentId = `${Date.now()}_${i}`;
-        const segmentUrl = await this.processVideoSegment(
-          videoUrl,
-          startTime,
-          actualDuration,
-          segmentId,
-          { aspectRatio, quality, addTransitions }
-        );
-
-        segments.push({
-          id: segmentId,
-          url: segmentUrl,
-          duration: actualDuration,
-          sequence: i + 1,
-          startTime,
-          endTime,
-        });
-      }
-
-      return segments;
-    };
-
-    return circuitBreaker.call("video-splitting", "split-video", splitCall, [], {
-      timeout: 120000, // 2 minutes for video processing
-      maxRetries: 1, // Video processing is expensive, limit retries
-      baseDelay: 5000,
-      jitterEnabled: true,
-      // Scope by the source video + split parameters so distinct split jobs get
-      // distinct cache/STATE partitions (D8 already closes disclosure).
-      cacheKeyDiscriminant: hashCallScope(
-        videoUrl,
-        segmentLength,
-        maxSegments,
-        aspectRatio,
-        quality
-      ),
-    });
-  }
-
-  /**
-   * Process individual video segment with optimizations
-   */
-  private async processVideoSegment(
-    originalVideoUrl: string,
-    startTime: number,
-    duration: number,
-    segmentId: string,
-    options: {
-      aspectRatio?: string;
-      quality?: string;
-      addTransitions?: boolean;
-    }
-  ): Promise<string> {
-    const processCall = async (): Promise<string> => {
-      const tempDir = os.tmpdir();
-      const outputPath = path.join(tempDir, `segment_${segmentId}.mp4`);
-
-      const crf = options.quality === "low" ? "28" : options.quality === "high" ? "18" : "23";
-
-      const filterParts: string[] = [];
-      if (options.aspectRatio === "9:16") {
-        filterParts.push("scale=1080:1920:force_original_aspect_ratio=increase", "crop=1080:1920");
-      } else if (options.aspectRatio === "1:1") {
-        filterParts.push("scale=1080:1080:force_original_aspect_ratio=increase", "crop=1080:1080");
-      }
-      if (options.addTransitions && startTime > 0) {
-        filterParts.push("fade=in:0:15");
-      }
-
-      const args: string[] = [
-        "-ss",
-        String(startTime),
-        "-i",
-        originalVideoUrl,
-        "-t",
-        String(duration),
-        "-c:v",
-        "libx264",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "128k",
-        "-preset",
-        "fast",
-        "-movflags",
-        "+faststart",
-        "-crf",
-        crf,
-      ];
-
-      if (filterParts.length > 0) {
-        args.push("-vf", filterParts.join(","));
-      }
-
-      args.push("-y", outputPath);
-
-      await execFileAsync("ffmpeg", args);
-
-      // Upload processed segment to storage
-      const { createS3StorageAdapter } = await import("@adapters/storage-s3");
-
-      if (!process.env.AWS_REGION || !process.env.AWS_S3_BUCKET) {
-        throw AppError.configuration(
-          "AWS_REGION and AWS_S3_BUCKET environment variables are required"
-        );
-      }
-
-      const s3Config = {
-        region: process.env.AWS_REGION,
-        bucket: process.env.AWS_S3_BUCKET,
-        ...(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-          ? {
-              accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-              secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-            }
-          : {}),
-        ...(process.env.AWS_ENDPOINT ? { endpoint: process.env.AWS_ENDPOINT } : {}),
-      };
-
-      const storageAdapter = createS3StorageAdapter(s3Config);
-      const fileBuffer = await fs.promises.readFile(outputPath);
-      const filename = `segments/${segmentId}.mp4`;
-
-      const signatureResult = await storageAdapter.generateUploadSignature(filename, "video/mp4");
-
-      if (isErr(signatureResult)) {
-        throw AppError.externalService(
-          "s3",
-          `Failed to generate upload signature: ${signatureResult.error}`
-        );
-      }
-
-      const signature = unwrap(signatureResult);
-      const formData = new FormData();
-
-      Object.entries(signature.fields).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-
-      const fileBlob = new Blob([new Uint8Array(fileBuffer)], { type: "video/mp4" });
-      formData.append("file", fileBlob);
-
-      const uploadResponse = await fetch(signature.url, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw AppError.externalService(
-          "s3",
-          `Upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`
-        );
-      }
-
-      // Clean up temporary file
-      await fs.promises.unlink(outputPath).catch(() => {});
-
-      const mediaUrl = `${signature.url}${signature.fields.key}`;
-      return mediaUrl;
-    };
-
-    return circuitBreaker.call("segment-processing", "process-segment", processCall, [], {
-      timeout: 180000, // 3 minutes per segment
-      maxRetries: 1,
-      baseDelay: 2000,
-      jitterEnabled: true,
-      // Scope by the source video + segment identity so distinct segments get
-      // distinct cache/STATE partitions (D8 already closes disclosure).
-      cacheKeyDiscriminant: hashCallScope(originalVideoUrl, segmentId, startTime, duration),
-    });
-  }
-
-  /**
-   * Optimize video for Instagram Reels (90-second limit, 9:16 aspect ratio)
+   * @method optimizeForReels
+   * @description Re-encodes a video for Reels (at most 90 seconds, 1080x1920) with ffmpeg and
+   *   uploads the result to storage, through the circuit breaker; a video that is already
+   *   1080x1920 and at most 90 seconds long is returned as it is.
+   * @param videoUrl - The location of the source video
+   * @returns The URL of the re-encoded video, or the source URL when no re-encoding is needed
    */
   async optimizeForReels(videoUrl: string): Promise<string> {
     const optimizeCall = async (): Promise<string> => {
@@ -444,105 +250,12 @@ export class InstagramMediaProcessor {
   }
 
   /**
-   * Create video thumbnail for previews
-   */
-  async createThumbnail(videoUrl: string, timeOffset: number = 0): Promise<string> {
-    const thumbnailCall = async (): Promise<string> => {
-      const tempDir = os.tmpdir();
-      const thumbnailId = `thumb_${Date.now()}`;
-      const outputPath = path.join(tempDir, `${thumbnailId}.jpg`);
-
-      const args: string[] = [
-        "-ss",
-        String(timeOffset),
-        "-i",
-        videoUrl,
-        "-frames:v",
-        "1",
-        "-q:v",
-        "2",
-        "-y",
-        outputPath,
-      ];
-
-      await execFileAsync("ffmpeg", args);
-
-      // Upload thumbnail to storage
-      const { createS3StorageAdapter } = await import("@adapters/storage-s3");
-
-      if (!process.env.AWS_REGION || !process.env.AWS_S3_BUCKET) {
-        throw AppError.configuration(
-          "AWS_REGION and AWS_S3_BUCKET environment variables are required"
-        );
-      }
-
-      const s3Config = {
-        region: process.env.AWS_REGION,
-        bucket: process.env.AWS_S3_BUCKET,
-        ...(process.env.AWS_ACCESS_KEY_ID && process.env.AWS_SECRET_ACCESS_KEY
-          ? {
-              accessKeyId: process.env.AWS_ACCESS_KEY_ID,
-              secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY,
-            }
-          : {}),
-        ...(process.env.AWS_ENDPOINT ? { endpoint: process.env.AWS_ENDPOINT } : {}),
-      };
-
-      const storageAdapter = createS3StorageAdapter(s3Config);
-      const fileBuffer = await fs.promises.readFile(outputPath);
-      const filename = `thumbnails/${thumbnailId}.jpg`;
-
-      const signatureResult = await storageAdapter.generateUploadSignature(filename, "image/jpeg");
-
-      if (isErr(signatureResult)) {
-        throw AppError.externalService(
-          "s3",
-          `Failed to generate upload signature: ${signatureResult.error}`
-        );
-      }
-
-      const signature = unwrap(signatureResult);
-      const formData = new FormData();
-
-      Object.entries(signature.fields).forEach(([key, value]) => {
-        formData.append(key, value);
-      });
-
-      const fileBlob = new Blob([new Uint8Array(fileBuffer)], { type: "image/jpeg" });
-      formData.append("file", fileBlob);
-
-      const uploadResponse = await fetch(signature.url, {
-        method: "POST",
-        body: formData,
-      });
-
-      if (!uploadResponse.ok) {
-        throw AppError.externalService(
-          "s3",
-          `Upload failed: ${uploadResponse.status} ${uploadResponse.statusText}`
-        );
-      }
-
-      // Clean up temporary file
-      await fs.promises.unlink(outputPath).catch(() => {});
-
-      const mediaUrl = `${signature.url}${signature.fields.key}`;
-      return mediaUrl;
-    };
-
-    return circuitBreaker.call("thumbnail-creation", "create-thumbnail", thumbnailCall, [], {
-      timeout: 60000, // 1 minute for thumbnail creation
-      maxRetries: 2,
-      baseDelay: 1000,
-      jitterEnabled: true,
-      // Scope by the source video + frame offset so distinct thumbnails get
-      // distinct cache/STATE partitions (D8 already closes disclosure).
-      cacheKeyDiscriminant: hashCallScope(videoUrl, timeOffset),
-    });
-  }
-
-  /**
-   * Validate video meets Instagram requirements
+   * @method validateVideo
+   * @description Checks a video's duration, aspect ratio and estimated file size against the
+   *   limits of the chosen Instagram placement.
+   * @param videoUrl - The location of the video to check
+   * @param contentType - The placement the video is meant for
+   * @returns Whether the video is valid, the issues that block it and the recommendations
    */
   async validateVideo(
     videoUrl: string,

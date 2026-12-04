@@ -1816,7 +1816,7 @@ site to that proof:
   writes: TikTok `exchange-code-for-token` and `refresh-access-token`
   (`packages/providers/tiktok/src/authService.ts:189`, `:247`), Snapchat
   `refresh-token` (`packages/providers/snapchat/src/apiClient.ts:314`), and Facebook
-  `upload-media` and `post-to-page` (`packages/providers/facebook/src/apiClient.ts:370`,
+  `upload-media` and `post-to-page` (`packages/providers/facebook/src/apiClient.ts:378`,
   `:456`). Caching any of them would reintroduce the cross-tenant leak on the most
   sensitive paths.
 

@@ -284,9 +284,6 @@ export function createMockQueue(): MockQueue {
         consumers: 1,
       });
     },
-    async remove(_jobId: string): Promise<Result<boolean, "CONNECTION_ERROR" | "NOT_FOUND">> {
-      return ok(true);
-    },
   };
 }
 

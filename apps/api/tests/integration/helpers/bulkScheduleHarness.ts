@@ -50,7 +50,6 @@ export function makeStubQueue(options?: { failWith?: QueueError }): {
     },
     health: async (): Promise<Result<QueueHealth, "CONNECTION_ERROR">> =>
       ok({ connected: true, waiting: 0, active: 0, completed: 0, failed: 0, consumers: 1 }),
-    remove: async (): Promise<Result<boolean, "CONNECTION_ERROR" | "NOT_FOUND">> => ok(true),
     getJobStates: async (): Promise<Result<JobStatesAggregate, "CONNECTION_ERROR">> =>
       ok({ completed: 0, failed: 0, pending: 0 }),
   };

@@ -393,6 +393,36 @@
    stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
    card C5 is left to leave.
 
+   The removal of 2026-12-04, by card:
+   - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
+     5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
+     F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
+     `analytics/marketing*.ts` in F3-API-7; `media/videoProcessor*.ts`, which transcoded nothing,
+     in F3-WRK-4 and F3-API-12; `features/community.ts` and its types in F2-WRK-5 and F2-WRK-3,
+     beside the adapter's live comments and replies. `features/events.ts` and the shop files keep
+     no intention: Facebook events and catalogue management are on the list of what the product
+     does not build, and tagging products in an Instagram post is AP-36 since the Product Owner's
+     decision of 2026-12-04 (INSTAGRAM-PRODUCT-TAGS-AT-SCHEDULING). `features/reels.ts` and
+     `features/stories.ts` stay: the adapter publishes through them.
+   - **Card C11, Instagram.** `providers/instagram/src/schedulingService.ts` left with its three
+     test files and the package's dependency on `@adapters/queue-bullmq`, its intention in DC-11:
+     the publish saga's pivot and the publish worker schedule every Platform's posts, and
+     cancelling a scheduled job is DEF-79's.
+   - **What only that service read in the queue adapter.** `getResilienceMetrics`, the type
+     `ResilienceMetrics` and the collector that fed them left the same day, their intention also
+     in DC-11, where nothing else counts the queue adapter's calls or reports its breakers' state
+     as a number; and `QueuePort.remove` with the adapter's implementation, its intention in
+     DEF-79, which removes a cancelled post's job (QUEUEPORT-REMOVE-NO-LIVE-CALLER).
+   - **On no card, what else only the removed code read.** The Instagram media processor's story
+     split and thumbnail, their intentions in F3-WRK-4 and F3-API-12 (STOR-6), and the Facebook
+     client's `getPageInfo` with six types, its intention in F2-API-12.
+   - **Card C11, YouTube.** `providers/youtube/src/playlistAnalyticsHelpers.ts` left after the
+     Product Owner closed playlist optimization (F3-API-14), and on no card the eight methods of
+     the playlist manager that nothing called left with it; `addVideoToPlaylist` stays for AP-35
+     (YOUTUBE-PLAYLIST-CHOSEN-AT-PUBLISH).
+   - **The factory.** `AppError.validationFailed` left with them, whose only calls they held
+     (APP-ERROR-SUBCLASSES-CONSTRUCTED-BY-NO-PRODUCTION-CODE).
+
 ## Legal impact
 
 - **Personal data**: recording these decisions changes no inventory row. DC-7 removes the models

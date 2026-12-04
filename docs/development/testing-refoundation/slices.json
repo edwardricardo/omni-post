@@ -344,7 +344,6 @@
         "packages/providers/instagram/tests/index.test.ts",
         "packages/providers/instagram/tests/mediaProcessor.test.ts",
         "packages/providers/instagram/tests/mediaProcessor.validation.test.ts",
-        "packages/providers/instagram/tests/schedulingService.management.test.ts",
         "packages/providers/linkedin/tests/LinkedInAdapter.test.ts",
         "packages/providers/linkedin/tests/LinkedInApiClient.writeFailFast.test.ts",
         "packages/providers/pinterest/tests/PinterestApiClient.writeFailFast.test.ts",

@@ -30,7 +30,6 @@
   },
   "dependencies": {
     "@adapters/external-apis": "workspace:*",
-    "@adapters/queue-bullmq": "workspace:*",
     "@adapters/storage-s3": "workspace:*",
     "@observability/logger": "workspace:*",
     "@ports/core": "workspace:*",
