@@ -16,8 +16,10 @@ export default defineConfig({
   // own Vite plugins and resolve their imports through the admin tsconfig, as the app does.
   plugins: [storybookTest({ configDir: path.join(import.meta.dirname, ".storybook") })],
   // The preview imports the routing, and so next-intl/routing, which Vite's dependency scan does
-  // not reach; listing it keeps the optimizer from reloading the browser mid-run.
-  optimizeDeps: { include: ["next-intl/routing"] },
+  // not reach, and a story's component imports lucide-react, which a dependency cache built
+  // before that story does not hold. Listing both keeps the optimizer from finding one mid-run
+  // and reloading the browser, which fails every story loading at that moment.
+  optimizeDeps: { include: ["next-intl/routing", "lucide-react"] },
   test: {
     name: "stories",
     // The console contract every portal's stories run under: a console.error or console.warn
