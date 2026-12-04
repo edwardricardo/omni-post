@@ -26,7 +26,7 @@ export const ADMIN_SESSION_REVOKE_REASONS = {
   ACCOUNT_SUSPENDED: "ACCOUNT_SUSPENDED",
   /** The administrator signed out. */
   USER_LOGOUT: "USER_LOGOUT",
-  /** The administrator ended one of its own sessions without giving a reason. */
+  /** The administrator ended one of its own sessions. Stored rows may carry it; no operation writes it. */
   USER_REVOKED: "USER_REVOKED",
   /** The session expired or went inactive for too long. */
   SESSION_EXPIRED: "SESSION_EXPIRED",
