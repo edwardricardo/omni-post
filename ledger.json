@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1259,
+      "total": 1258,
       "byShape": {
-        "test": 1009,
+        "test": 1008,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1093,
+        "KEEP": 1092,
         "ADJUDICATE": 98,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1247,
+      "machine": 1246,
       "confirmed": 12,
-      "total": 1259
+      "total": 1258
     },
     "blocks": {
-      "total": 15585,
+      "total": 15576,
       "decorative": 286,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 10,
-        "BEHAVIOURAL": 15289
+        "BEHAVIOURAL": 15280
       }
     },
     "deleted": {
@@ -26786,86 +26786,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14ea02fc99a77b22f8c179299f99f118bf5b57fd0329e21bb4f8f44d8d7efe74"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/application/generateContentCalendar.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 9,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::generates calendar items for a month",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e1f83286bf2eb15de051d4e8326fde8d82a41431ef39ecffe2c2cf1bfbe0800a"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::includes a strategy summary",
-          "line": 107,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d7eaa5c4e3e521eaaecce34575cc4fe95ee864903652d1844eb66e2080611e0"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::assigns suggested dates within the requested month",
-          "line": 115,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "737484a539e3d4ef76b05e6770bdd3dca40306091068dc4729ff350c1a44296d"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::uses brand voice in prompt construction",
-          "line": 127,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "856afc73183e0c940fa77aa21acb568471d81e46317f43b364bba12de6c47b56"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::includes performance insights when available",
-          "line": 135,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1ee2ebeb8b96c6fd9676d337137d7e1500b78f389ebac1dcfb6e8000d735b897"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::returns empty calendar gracefully when LLM fails",
-          "line": 144,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b81360e72e5f8fa97fdb944506cf1c50ac3af132d5152def53824d2a01b9959"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::caps total posts at 60",
-          "line": 155,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f809926874f8948bd1ba87c57844a2cd94f2102f60fc5c9fe57f11e49341b078"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::handles malformed JSON gracefully",
-          "line": 168,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "053fd941cca24c7781b659538690195d05e3d7bd60e168171906e69d8a60f9fa"
-        },
-        {
-          "id": "apps/api/tests/unit/application/generateContentCalendar.test.ts::validates content types in response",
-          "line": 178,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b60ded504df63271abbb252ffed4149ec5764c40f9716da07fb4b4278b4b5813"
         }
       ],
       "verdict": "KEEP",
