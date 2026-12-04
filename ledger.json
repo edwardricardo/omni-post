@@ -27,7 +27,7 @@
       "total": 1221
     },
     "blocks": {
-      "total": 15056,
+      "total": 15067,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14765
+        "BEHAVIOURAL": 14776
       }
     },
     "deleted": {
@@ -74169,343 +74169,420 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 48,
+      "blockCount": 59,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the package, its installed version and its latest-mature target",
-          "line": 305,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "076f9feedc3dede32c90b60c213a0c53fc5e0bee3ed46a4c2b78b8929b5c329e"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the row when a hold row names a lag past the budget",
-          "line": 321,
+          "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38dcea0194ca78115f3cd7dd095a88942c40cfb6aac762c5027a5dbf1267b372"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a family hold row names the package by glob",
-          "line": 334,
+          "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40e131066156a3fd05e099f51b79cd67121cd9b8667c80efcb5af87521932899"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a hold row outlives the lag it was written for",
-          "line": 356,
+          "line": 366,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "907cc07434dd781cfe79d09cf66a26673cb429645d47f0cd5a708bb9942ef355"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::does not treat a newer prerelease as a lag",
-          "line": 373,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67fbd8baa62003a25b8d9747031af9c2a20a7740aaf36ef04bfeeeff04eb2b55"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::does not treat a version published inside the maturity buffer as a lag",
-          "line": 391,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b66cfd8323d972477a5b41cef1d26d17d31ef2f686f6c4b00a387c27e1853a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the CLI sits on 7.9.1 past the budget of 7.10.0, under a prerelease latest",
-          "line": 427,
+          "line": 437,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff8eadec48aa02d0c485d74103b0114876bea29ef1b2458a912566fcc56645e5"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when the CLI sits on the latest stable release although latest is a candidate",
-          "line": 445,
+          "line": 455,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8875a59d7307f23c1082cc49c184d9e5a6702b59a9bbf5f90901968f403759c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::names the CLI in the tracked population, with no declared absence",
-          "line": 459,
+          "line": 469,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5761dde53a87fceea5652d97c1e508b1c97d23ef4af3d9c974d517dcb25a220"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::declares the CLI, the client and the adapter as one family in the tracked population",
-          "line": 475,
+          "line": 485,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19bbec3e210fa5bdad6095fa8e6854f4340fdddb7db78b7d68066a0c10077f90"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the family in lockstep when every member resolves to one version",
-          "line": 538,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ee72edc95a0eef22dd53df3321573c8bbe530c51f1d77f9d6fb1a083cd67917"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming both versions and the importer when one member is a patch apart",
-          "line": 548,
+          "line": 558,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "196dcffc127c411ffa48c6daf0ab6370a0b9618e0b688e6213d009a51adcdcf8"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a member keeps an older sibling as its peer although every declaration agrees",
-          "line": 562,
+          "line": 572,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "136cba7fe8b4e85e069881ddddb9d00028bb378dd516445b67686e557879662f"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reads a deduplicated copy through the copy that was expanded, naming its own importer",
-          "line": 575,
+          "line": 585,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf713dedc3cda282bce1a588e8c14273ea377efcf748f5e9c17715b0521c866f"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a deduplicated copy has no expanded copy in the listing",
-          "line": 607,
+          "line": 617,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "154023ce1d74d765ae18c0b434ba488c4ef75b1164e536f6aff975dc843fd79c"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a family member that no importer declares",
-          "line": 627,
+          "line": 637,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82189d9217f569f6ff6d0bbc49594c8da810e6ff62846bd70815d6a040f957ee"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family with fewer than two members",
-          "line": 638,
+          "line": 648,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e5de1d7a8063fdecde383d3945ab31c895789b8e2c563cdcac4dca01e6138e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family field the gate does not read",
-          "line": 650,
+          "line": 660,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "136673b7121d87912b08af32423a2fb5a95bb59bf8fcff4d48125666be5f4625"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family with no note saying why its members move together",
-          "line": 661,
+          "line": 671,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3cbc2403845651c981a68d9b771934a1b464af269373ef80f6a3226b7273162"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when one package is a member of two families",
-          "line": 672,
+          "line": 682,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c37b2607b6fcdafe4e59f1d729f55bcc6e41f6ad2dc52ed1222af66316564d5"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a population key the gate does not read",
-          "line": 686,
+          "line": 696,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9854440e9e0397f4648899f40f2ad8f55e45f49842f92c5b26ceb7778e3cd65"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the package when an unheld lag has been mature for 31 days",
-          "line": 700,
+          "line": 710,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d096e5f52bdd9e39c0366cfd91d2bcb76cf97c909b4e85059ef6b85b2877db"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the days used when an unheld lag has been mature for 29 days",
-          "line": 715,
+          "line": 725,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "968b7a3c25165d4101592ff1a3890d850c8b593604ddb3052d98000c84cae21b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 one second before the budget runs out",
-          "line": 728,
+          "line": 738,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0714919fd3e8be38ab7be55da513f81476a967bde3af71b574bf63756b7f368e"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 one second after the budget runs out",
-          "line": 743,
+          "line": 753,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bcb05d6211649c0d44704bb618c5949f929bd037cb2ed96bf98e6c7114e2011"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the oldest unmet release is past the budget although the newest is not",
-          "line": 757,
+          "line": 767,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee0bbc0d7e1fa13e29df41c82a140f07a2a7daa6435a1de5b003f1a75e2284f6"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::counts the days from the oldest unmet release, not the newest",
-          "line": 779,
+          "line": 789,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "694ca6ed031f3a889ddcc5ace9ab137227f994621c65addc21fd6644515c0abf"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::splits the summary's lag count into within budget, held and undocumented",
-          "line": 799,
+          "line": 809,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "518f07fc5de4e8edbdbf2469e02e3a6ae662991d45ca160990de9d5d7ee6b9e6"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a row whose cells say Scheduled, with no lag at all",
-          "line": 826,
+          "line": 836,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0b78793994720fa7e5b36229cf6e1a915be9ec4c6a7fa586676904458d07187"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on the retired words in any case and in any column",
-          "line": 847,
+          "line": 857,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df695e2bb076a06e0a9fd4bae350794a115ad44857ed74a1dee6080a041db23"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reads it from the dependency audit record when no path is given",
-          "line": 880,
+          "line": 890,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7740bb19c10960595d71cff9f0537584a9fee037321f4f8963f916687aa600e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 with the usage text when given --canon, the name the option had before",
-          "line": 899,
+          "line": 909,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e80ea5e09c95b5d4e2c1f17a8e4cf0f1faa5d34177a3c0b952df29657a961ea"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 and names the path when the record given does not exist",
-          "line": 909,
+          "line": 919,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a6943857ada4ba22b700126a2a52fc2677e1324f7d81a4c7a15ef6fe4c2cea8"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when zero hold rows parse from the record table",
-          "line": 926,
+          "line": 936,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fe0e70375a8699c24e42d77c45ee20df3802b420fbf97f6955ca5d348562355"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a hold row carries no remove-when",
-          "line": 941,
+          "line": 951,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e31142f7a9600461860bb790938e05eda45ad8f7ecf6e63e4afff95a66f2748"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a population package that is not installed and declares no absence",
-          "line": 953,
+          "line": 963,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e823b956a462c8e2032a97447fe115faf0eb36b44f84f63771bcce87348076b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the registry document of a reported lag cannot be read",
-          "line": 966,
+          "line": 976,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e060dd9f727fd0d9e9368bba8f381d38fefa2f611ee0f12ac128d471fe4c664"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 without printing a summary when the holds table cannot be read at all",
-          "line": 987,
+          "line": 997,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "376400b34685e94fcb68c0057f7d90c8d0496a5a3705e461e0d64b6872548919"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the population file lists no packages",
-          "line": 1006,
+          "line": 1016,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bb87b892528991a7e400ee35d221843493eae3ac54e8e6e2aaa2dab33ae2ad0"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when one direct dependency is installed at two different versions",
-          "line": 1018,
+          "line": 1028,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "770f08135a8436ef17c9ab5622c66497a401f171490f50cba2096c50f8750199"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::accepts a candidate that is deliberately not installed yet",
-          "line": 1037,
+          "line": 1047,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f8c946596a8657718615eb1fa6fa71ae82bee37063c41f315cc6db958ff7836"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a declared absence is stale because the package is installed",
-          "line": 1050,
+          "line": 1060,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b8a23bf96a8ec89a3dc61e0b8fd607112a8f571aa1b9e476a3efde9c4130d41"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on an absence reason the gate does not recognise",
-          "line": 1062,
+          "line": 1072,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2146c9d4fe3d3853b31aa170cb586e7c0849c560589d868e1311df65266ac81"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a five-column row's remove-when cell is empty",
-          "line": 1080,
+          "line": 1090,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e34ea2623b5858ad203746f3599808b780ee5bb237570cf6c495b22fb1a7f9b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the header when the table declares no remove-when column",
-          "line": 1100,
+          "line": 1110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae9b4466a97795cef4effc362a16d3283b845853880604e4ddfd219f25502781"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a row whose cell count disagrees with the header",
-          "line": 1120,
+          "line": 1130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb9b1227592ec1ad2a219d486a6d78a32aec01f6055c5347205bc6f45cba8622"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the separator when its cell count disagrees with the header",
-          "line": 1141,
+          "line": 1151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb4ce16ad92405b830cfe9a13f953b75202c01b556619b1744b815509009cee9"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a cell carries an escaped pipe",
-          "line": 1166,
+          "line": 1176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5904a86cce3b22a10ef2f009d41e18d1b54783d28083e31f8a7bdaaca494c21b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes one entry per population package, with maturedAt and days for every lag, when --json names a path",
+          "line": 1352,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d69e57b3c433838045b4eef9f2baddbfaa2e4e402bf50ec942c241adb7148c99"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reports heldBy for a lag inside the budget that a hold row names",
+          "line": 1389,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6a62bc65b62c6a25e9682433a1f3e317188fd52fc1f511f8de0fcf0180c1b4f9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reports the same days the line prints for a lag within budget",
+          "line": 1420,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "42fa49b11c42fa50eda08d2efd789b6168817337d1bc69007ba74feb62fdafa9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::prints the same stdout, stderr and exit code with and without --json",
+          "line": 1461,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4c911bf70f3f15203326c77098ca88c1c2112a5c5131491eb0ba8fe26057f19a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::marks the document incomplete when a package's publish times cannot be read",
+          "line": 1475,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a1109f97120c8a28d8224c09e2b23f2b3c22010a8034f9593763b41096e4cf6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::marks the document incomplete when a lag past the budget has no release it can date",
+          "line": 1500,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e14e1d22702cf82785c169ba409b05d82c3e9c04e74a62206b0a8975970e2f43"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes no document when the holds table cannot be read",
+          "line": 1523,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92c69f060f6e26ec1a11ed7929588600dce4bd46103566e26dc88683c04139a5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 with the usage line when --json carries no value",
+          "line": 1546,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5cb94289cea3ed18f1314e5319e23b87e32e956f053486df3ef646b310599c4b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::replaces a file already at the path with the whole document",
+          "line": 1559,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "478c78752fecb0cefb85cc10f2785d503dbfdd6f0a82b097a6acf14cbe96f964"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::keeps every printed line and exits 1 when the document's directory does not exist",
+          "line": 1571,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e9e3c3e7c7c32feed6e8ccb784cc798794b7f6ee02939c89a1f6dd28a028c133"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 and leaves the directory as it was when --json names a directory",
+          "line": 1585,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3e728d6627728d8142a7dd4b984c129f6bfcdcc1d7c1f3bd782fede7785edb92"
         }
       ],
       "verdict": "KEEP",
