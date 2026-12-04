@@ -352,10 +352,6 @@
       "status": "library",
       "note": "Type declarations for the compiler; no runtime code."
     },
-    "@types/xml2js": {
-      "status": "library",
-      "note": "Type declarations for the compiler; no runtime code."
-    },
     "@typescript-eslint/eslint-plugin": {
       "status": "library",
       "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
@@ -767,10 +763,6 @@
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
     "ws": {
-      "status": "library",
-      "note": "Runs inside the API, the workers or a shared package; no third-party endpoint of its own."
-    },
-    "xml2js": {
       "status": "library",
       "note": "Runs inside the API, the workers or a shared package; no third-party endpoint of its own."
     },

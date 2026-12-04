@@ -6,16 +6,16 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1258  |
+| Files                   | 1221  |
 | DELETE                  | 19    |
-| REWRITE                 | 49    |
-| KEEP                    | 1093  |
-| ADJUDICATE              | 97    |
+| REWRITE                 | 48    |
+| KEEP                    | 1065  |
+| ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1246  |
+| Machine rows            | 1209  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15547 |
-| Blocks with a criterion | 284   |
+| Blocks                  | 15037 |
+| Blocks with a criterion | 283   |
 
 ## Slice 2.6a
 
@@ -75,10 +75,9 @@ Deleted: 0 files, 30 blocks.
 
 Deleted: 0 files, 29 blocks. Floors lowered: lines from 60 to 59.9, functions from 60.5 to 60.4, branches from 50.3 to 50.1, statements from 59.5 to 59.3.
 
-| Path                                               | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
-| -------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
-| `apps/api/tests/unit/auditMiddleware.test.ts`      | test  | 18     | 0          | KEEP    | machine | behavioural |
-| `apps/api/tests/unit/webhookHandler.stats.test.ts` | test  | 2      | 0          | KEEP    | machine | behavioural |
+| Path                                          | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
+| --------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
+| `apps/api/tests/unit/auditMiddleware.test.ts` | test  | 18     | 0          | KEEP    | machine | behavioural |
 
 ## Slice 2.8.2a
 
@@ -141,15 +140,11 @@ Deleted: 1 file, 65 blocks. Floors lowered: lines from 59.8 to 59.7, branches fr
 | ----------------------------------------------------------------------- |
 | `apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts` |
 
-| Path                                                              | Shape | Blocks | Decorative | Verdict    | Status  | Basis                |
-| ----------------------------------------------------------------- | ----- | ------ | ---------- | ---------- | ------- | -------------------- |
-| `apps/api/tests/unit/templateAnalytics.test.ts`                   | test  | 3      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/templateService.crud.test.ts`                | test  | 18     | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/unitOfWork.useCases.test.ts`                 | test  | 3      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookHandler.errors.test.ts`               | test  | 6      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookHandler.init.test.ts`                 | test  | 1      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts` | test  | 17     | 0          | ADJUDICATE | machine | subject-not-imported |
-| `apps/api/tests/unit/webhookManager.processing.test.ts`           | test  | 14     | 0          | ADJUDICATE | machine | title-contradiction  |
+| Path                                               | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
+| -------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
+| `apps/api/tests/unit/templateAnalytics.test.ts`    | test  | 3      | 0          | KEEP    | machine | behavioural |
+| `apps/api/tests/unit/templateService.crud.test.ts` | test  | 18     | 0          | KEEP    | machine | behavioural |
+| `apps/api/tests/unit/unitOfWork.useCases.test.ts`  | test  | 3      | 0          | KEEP    | machine | behavioural |
 
 ## Slice 2.8.3a
 
@@ -208,8 +203,6 @@ Deleted: 0 files, 26 blocks. Floors lowered: functions from 60.3 to 60.2.
 | `apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts`      | test  | 29     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts`          | test  | 52     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/security/EncryptionService.test.ts`                  | test  | 34     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts`           | test  | 10     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/webhooks/snapchatWebhookProcessor.test.ts`           | test  | 19     | 0          | KEEP    | machine | behavioural     |
 
 ## Slice 2.8.5
 
@@ -440,7 +433,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/postHardDeleteCascade.integration.test.ts`                                | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/postReadOwnership.integration.test.ts`                                    | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/preAuthBillingTenantIsolation.integration.test.ts`                        | integration-test | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/preAuthInboundWebhookTenantIsolation.integration.test.ts`                 | integration-test | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/preAuthIntegrationTenantIsolation.integration.test.ts`                    | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/preAuthSsoTenantIsolation.integration.test.ts`                            | integration-test | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/projectAccountScope.integration.test.ts`                                  | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
@@ -617,7 +609,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/importFromGoogleDrive.test.ts`                                       | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/inbox/SendReplyGuardrail.test.ts`                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/ingestChannelAnalytics.test.ts`                                      | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/ingestMention.test.ts`                                               | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/application/ingestMention.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/integrationRegistry.test.ts`                                         | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/links/linkUseCases.test.ts`                                          | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/listRepurposeProposalsQuery.test.ts`                                 | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
@@ -876,7 +868,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/tenantTransactionNesting.test.ts`                                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/unitofwork/tenantTransaction.test.ts`                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/inputValidation.test.ts`                                                         | test             | 52     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/instagramWebhookMention.test.ts`                                                 | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/integration-helpers/migratedScratchDatabase.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/integrationEventDeliveryHandler.test.ts`                                         | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/apiReference.test.ts`                                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -1083,34 +1074,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/usage/usageRoutesOwnership.test.ts`                                              | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/webhookDashboardRoutes.test.ts`                                                  | test             | 41     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/webhookDashboardService.test.ts`                                                 | test             | 37     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhookHandler.processing.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhookHandler.test-helpers.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/webhookJobProcessor.priority-delay.test.ts`                                      | test             | 29     | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/api/tests/unit/webhookJobProcessor.test-helpers.ts`                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/webhookJobProcessor.test.ts`                                                     | test             | 15     | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/api/tests/unit/webhookManager.subscriptions.test.ts`                                            | test             | 29     | 1          | REWRITE    | machine                         | some-decorative      |
-| `apps/api/tests/unit/webhookManager.test-helpers.ts`                                                  | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/webhooks/DlqArchivalService.test.ts`                                             | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/WebhookEventMapper.test.ts`                                             | test             | 32     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/facebookWebhookProcessor.events.test.ts`                                | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/facebookWebhookProcessor.signature-feed.test.ts`                        | test             | 14     | 0          | ADJUDICATE | machine                         | duplicate-union      |
-| `apps/api/tests/unit/webhooks/facebookWebhookProcessor.test-helpers.ts`                               | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/webhooks/facebookWebhookProcessor.test.ts`                                       | test             | 58     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/instagramWebhookProcessor.test.ts`                                      | test             | 29     | 0          | ADJUDICATE | machine                         | duplicate-union      |
-| `apps/api/tests/unit/webhooks/linkedinWebhookProcessor.test.ts`                                       | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/mentionFetchEnqueue.test.ts`                                            | test             | 2      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts`                                     | test             | 21     | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/api/tests/unit/webhooks/telegramWebhookProcessor.test.ts`                                       | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/tiktokWebhookProcessor.test.ts`                                         | test             | 33     | 0          | ADJUDICATE | machine                         | duplicate-union      |
-| `apps/api/tests/unit/webhooks/verifyWithGraceWindow.test.ts`                                          | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookManagerPublicAddress.test.ts`                                    | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookSignatureVerification.abstract.test.ts`                          | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookSignatureVerification.http.test.ts`                              | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookSignatureVerification.providers1.test.ts`                        | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookSignatureVerification.providers2.test.ts`                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/webhookSignatureVerification.test-helpers.ts`                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/webhooks/xWebhookProcessor.test.ts`                                              | test             | 32     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/webhooks/youtubeWebhookProcessor.test.ts`                                        | test             | 30     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/[locale]/dashboard/channels/page.test.tsx`                                           | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx`                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/actions/auth.test.ts`                                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -1347,11 +1312,9 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/sentry-next/tests/server.test.ts`                                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.mentions.test.ts`                                    | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                          | test             | 15     | 0          | ADJUDICATE | machine                         | opaque               |
-| `packages/providers/facebook/tests/FacebookAdapter.comments.test.ts`                                  | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/facebook/tests/FacebookAdapter.mentions.test.ts`                                  | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/providers/facebook/tests/FacebookAdapter.comments.test.ts`                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/facebook/tests/FacebookApiClient.cacheIsolation.test.ts`                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.comments.test.ts`                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/instagram/tests/InstagramAdapter.mentions.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.documents.test.ts`                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.polls.test.ts`                                     | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/mediaUpload.test.ts`                                               | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
