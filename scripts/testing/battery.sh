@@ -247,12 +247,18 @@ battery_steps() {
   # remedy installs through the portal the probe ran in, so it names the browser
   # that step looked for even if the portals' playwright versions part.
   local STORIES_PREFLIGHT='require("fs").accessSync(require("playwright").chromium.executablePath())'
-  # The command of one portal's stories step: $1 is its pnpm filter, $2 the step's name.
+  # Each story run starts with its portal's Storybook dependency cache deleted, as in CI, which
+  # keeps no such cache: a cache built before a story's first import of a dependency makes the
+  # dependency optimizer reload the browser mid-run, and every story loading at that moment fails.
+  # The path is the portal directory each declaration below writes as a literal, relative to the
+  # worktree's root, where the step runs; a failed deletion fails the step before any story runs.
+  # The command of one portal's stories step: $1 is its pnpm filter, $2 the step's name, $3 the
+  # portal's directory.
   stories_command() {
-    printf '%s' "pnpm --filter $1 exec node -e '$STORIES_PREFLIGHT' || { echo '$2: the Playwright Chromium probe failed (see the error above); if the browser is missing, run: pnpm --filter $1 exec playwright install chromium' >&2; exit 1; }; exec pnpm --filter $1 test:stories"
+    printf '%s' "pnpm --filter $1 exec node -e '$STORIES_PREFLIGHT' || { echo '$2: the Playwright Chromium probe failed (see the error above); if the browser is missing, run: pnpm --filter $1 exec playwright install chromium' >&2; exit 1; }; rm -rf -- '$3/node_modules/.cache/storybook' || exit 1; exec pnpm --filter $1 test:stories"
   }
-  step suite stories bash -c "$(stories_command @apps/client stories)"
-  step suite stories-admin bash -c "$(stories_command @apps/admin stories-admin)"
+  step suite stories bash -c "$(stories_command @apps/client stories apps/client)"
+  step suite stories-admin bash -c "$(stories_command @apps/admin stories-admin apps/admin)"
   step suite scripts pnpm --filter @apps/api exec vitest run tests/unit/scripts/
   # The errors/ rules' own suite: each rule's RuleTester cases, each rule run over the other
   # rules' sites, and the plugin's entry. CI runs the same suite with the package tests; this step

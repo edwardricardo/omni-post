@@ -12,13 +12,17 @@
  *   script's text only to compare the listing with the declarations. No real gate ever runs: the
  *   listing runs nothing, the refusals exit before the first step, and a static run gets a
  *   `timeout` on its PATH that records each call, may print a line into a step's log, and runs
- *   nothing. That run happens in a scratch repository holding a copy of the real verdict module
- *   and a `battery-state.mjs` that leaves a marker if anything calls it. All state lives under a
- *   temp dir, and no case needs the environment file.
+ *   nothing. A full run gets the same `timeout`, which runs the two story steps' commands alone,
+ *   and a `pnpm` that records each call and runs nothing, so the story steps run around it and no
+ *   other step runs at all. Each run happens in a scratch repository holding a copy of the real
+ *   verdict module and a `battery-state.mjs` that leaves a marker if anything calls it. All state
+ *   lives under a temp dir, and no case reads the real environment file: a full run gets an empty
+ *   one of its own.
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import {
+  appendFileSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
@@ -94,12 +98,18 @@ const STATIC_MODULE = path.join(REPO_ROOT, "scripts", "testing", "battery-static
 const LINT_COMMAND = "pnpm lint --max-warnings 0";
 
 /**
- * Stands in for `timeout` in a static run: it records the command it was handed and runs nothing.
- * When that command holds STUB_PRINT_ON it prints STUB_PRINT, which lands in the step's log, and
- * when it holds STUB_FAIL_ON it exits 1, so one step can carry a line or fail.
+ * Stands in for `timeout`: it records the command it was handed and runs nothing. When that command
+ * holds STUB_RUN_ON it runs it in its own place, past its own two arguments; when it holds
+ * STUB_PRINT_ON it prints STUB_PRINT, which lands in the step's log, and when it holds STUB_FAIL_ON
+ * it exits 1, so one step can run, carry a line or fail.
  */
 const STUB_TIMEOUT = `#!/bin/sh
 printf '%s\\n' "$*" >>"$STUB_CALLS"
+if [ -n "\${STUB_RUN_ON:-}" ]; then
+  case "$*" in
+    *"$STUB_RUN_ON"*) shift 2; exec "$@" ;;
+  esac
+fi
 if [ -n "\${STUB_PRINT_ON:-}" ]; then
   case "$*" in
     *"$STUB_PRINT_ON"*) printf '%s\\n' "$STUB_PRINT" ;;
@@ -108,6 +118,24 @@ fi
 if [ -n "\${STUB_FAIL_ON:-}" ]; then
   case "$*" in
     *"$STUB_FAIL_ON"*) exit 1 ;;
+  esac
+fi
+exit 0
+`;
+
+/**
+ * Stands in for `pnpm` in a full run: it records its arguments and whether each portal's stale
+ * Storybook dependency cache is still on disk at that moment, runs nothing, and exits 1 when its
+ * arguments hold STUB_PNPM_FAIL_ON.
+ */
+const STUB_PNPM = `#!/bin/sh
+cache() {
+  if [ -e "$1/node_modules/.cache/storybook/stale" ]; then echo "$1 cache kept"; else echo "$1 cache gone"; fi
+}
+printf '%s; %s; %s\\n' "$*" "$(cache apps/client)" "$(cache apps/admin)" >>"$STUB_PNPM_CALLS"
+if [ -n "\${STUB_PNPM_FAIL_ON:-}" ]; then
+  case "$*" in
+    *"$STUB_PNPM_FAIL_ON"*) exit 1 ;;
   esac
 fi
 exit 0
@@ -278,6 +306,55 @@ const runStatic = (repo: string, env: Readonly<Record<string, string>> = {}): Ru
 };
 
 const lastLine = (text: string): string => lines(text).at(-1) ?? "";
+
+/** Each portal's directory, holding a stale Storybook dependency cache in the story-step cases. */
+const PORTAL_DIRS = ["apps/client", "apps/admin"] as const;
+
+/**
+ * Leaves in each portal a Storybook dependency cache holding a marker file, as a run before a story's
+ * first import of a dependency leaves it, and keeps it out of git's status, as the real ignore file
+ * keeps every `node_modules/`, so the full battery still sees a clean tree.
+ */
+const plantStaleCaches = (repo: string): void => {
+  appendFileSync(path.join(repo, ".git", "info", "exclude"), "node_modules/\n");
+  for (const dir of PORTAL_DIRS) {
+    const cache = path.join(repo, dir, "node_modules", ".cache", "storybook");
+    mkdirSync(cache, { recursive: true });
+    writeFileSync(path.join(cache, "stale"), "built before a story's first import\n");
+  }
+};
+
+/**
+ * Runs the full battery on the repository with the recording `timeout` and `pnpm` first on PATH,
+ * an empty environment file and its logs under the scratch directory; `timeout` runs the story
+ * steps' commands alone.
+ */
+const runFull = (repo: string, env: Readonly<Record<string, string>> = {}): RunResult => {
+  const bin = path.join(scratchRoot, "bin");
+  mkdirSync(bin, { recursive: true });
+  writeFileSync(path.join(bin, "timeout"), STUB_TIMEOUT, { mode: 0o755 });
+  writeFileSync(path.join(bin, "pnpm"), STUB_PNPM, { mode: 0o755 });
+  const envFile = path.join(scratchRoot, "battery-env");
+  writeFileSync(envFile, "");
+  return runBattery([repo], {
+    cwd: repo,
+    env: {
+      PATH: `${bin}:${process.env["PATH"] ?? ""}`,
+      STUB_CALLS: path.join(scratchRoot, "timeout-calls.txt"),
+      STUB_PNPM_CALLS: path.join(scratchRoot, "pnpm-calls.txt"),
+      STUB_RUN_ON: "test:stories",
+      BATTERY_ENV_FILE: envFile,
+      BATTERY_OUT: path.join(scratchRoot, "full-logs"),
+      ...env,
+    },
+  });
+};
+
+/** The rows `steps.tsv` of a full run holds for the two story steps. */
+const storyStepRows = (): string[] =>
+  lines(readFileSync(path.join(scratchRoot, "full-logs", "steps.tsv"), "utf8")).filter((row) =>
+    ["stories", "stories-admin"].includes(row.split("\t")[0] ?? "")
+  );
 
 describe("battery.sh --list", () => {
   it("prints the names of the script's step declarations, in order, when --list is given alone", () => {
@@ -576,6 +653,48 @@ describe("battery.sh --static run", () => {
     expect(result.status).toBe(1);
     expect(lastLine(result.stdout)).toBe(
       "STATIC RED: battery-static.mjs exited 1 without a last line that matches its exit code, so no static result stands; a static run certifies nothing"
+    );
+  });
+});
+
+describe("battery.sh story steps", () => {
+  it("starts each portal's story run with that portal's Storybook dependency cache deleted when a stale one is on disk", () => {
+    const repo = createRepository();
+    plantStaleCaches(repo);
+
+    runFull(repo);
+
+    const calls = lines(readFileSync(path.join(scratchRoot, "pnpm-calls.txt"), "utf8"));
+    expect(calls.filter((call) => call.includes(" test:stories;"))).toEqual([
+      "--filter @apps/client test:stories; apps/client cache gone; apps/admin cache kept",
+      "--filter @apps/admin test:stories; apps/client cache gone; apps/admin cache gone",
+    ]);
+  });
+
+  it("records exit 1 for the stories step and exit 0 for stories-admin when a story of the client fails its run", () => {
+    const repo = createRepository();
+    plantStaleCaches(repo);
+
+    runFull(repo, { STUB_PNPM_FAIL_ON: "@apps/client test:stories" });
+
+    expect(storyStepRows()).toEqual(["stories\t1", "stories-admin\t0"]);
+  });
+
+  it("records exit 1 with the probe's remedy and runs no admin story when the admin portal's Chromium probe fails", () => {
+    const repo = createRepository();
+    plantStaleCaches(repo);
+
+    runFull(repo, { STUB_PNPM_FAIL_ON: "@apps/admin exec node" });
+
+    const calls = lines(readFileSync(path.join(scratchRoot, "pnpm-calls.txt"), "utf8"));
+    expect(storyStepRows()).toEqual(["stories\t0", "stories-admin\t1"]);
+    expect(calls.filter((call) => call.startsWith("--filter @apps/admin test:stories"))).toEqual(
+      []
+    );
+    expect(
+      lines(readFileSync(path.join(scratchRoot, "full-logs", "stories-admin.log"), "utf8"))
+    ).toContain(
+      "stories-admin: the Playwright Chromium probe failed (see the error above); if the browser is missing, run: pnpm --filter @apps/admin exec playwright install chromium"
     );
   });
 });
