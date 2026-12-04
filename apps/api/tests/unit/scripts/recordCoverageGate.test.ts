@@ -3,8 +3,9 @@
  * @description Pins `scripts/testing/record-coverage-gate.mjs`, fitness #54, the gate behind
  *   `pnpm check:record-coverage`: every test block a pull request deletes or rewrites, read from
  *   the base and head `ledger.json`, is moved, a live-tier or no-collector block, a behaviour change by a direct
- *   import of a changed source (a portal's own `@/` alias included) or by one hop through a changed
- *   test helper, or covered by a committed mutation-diff record with the same
+ *   import of a changed source (a portal's own `@/` alias included, no other mapping of a portal
+ *   config) or by one hop through a test helper of the base ledger that the change modifies or
+ *   deletes, or covered by a committed mutation-diff record with the same
  *   hashes and a GAIN, SAFE or BEHAVIOUR-CHANGED verdict; anything else is refused by name. Every
  *   case builds its own git repository in a scratch directory, a base commit and a head commit
  *   carrying fixture ledgers, records and test files, so the suite measures the rule and never
@@ -657,6 +658,23 @@ const PORTAL_CONFIG = `${JSON.stringify({
   compilerOptions: { paths: { "@/*": ["./*"] } },
 })}\n`;
 const PORTAL_CONFIGS: Tree = { [ADMIN_CONFIG]: PORTAL_CONFIG, [CLIENT_CONFIG]: PORTAL_CONFIG };
+/**
+ * The customer portal's config as `apps/client/tsconfig.json` writes it: beside its own `@/*`, it
+ * maps shared packages, mappings a portal defines for packages and not for itself.
+ */
+const CLIENT_CONFIG_WITH_PACKAGES = `${JSON.stringify({
+  extends: "../../tsconfig.base.json",
+  compilerOptions: {
+    paths: {
+      "@/*": ["./*"],
+      "@providers/instagram/*": ["../../packages/providers/instagram/*"],
+      "@packages/ui": ["../../packages/ui/src/index.ts"],
+      "@packages/ui/*": ["../../packages/ui/src/*"],
+    },
+  },
+})}\n`;
+/** A test under a sibling of the administrator portal's directory whose name begins with it. */
+const ADMIN_SIBLING_TEST = "apps/admin-legacy/tests/unit/hooks/useLibrary.test.tsx";
 
 /**
  * Plants a test whose base text imports the administrator portal's subject by `@/`, then a head
@@ -700,6 +718,7 @@ describe("record-coverage-gate: a portal's own alias", () => {
   it.each([
     ["a test of the other portal", CLIENT_TEST],
     ["a test of the API", API_TEST],
+    ["a test under a sibling directory whose name begins with the portal's", ADMIN_SIBLING_TEST],
   ] as const)(
     "refuses with no-record %s that imports by @/ the path of the administrator portal's deleted source",
     (_label, test) => {
@@ -718,6 +737,46 @@ describe("record-coverage-gate: a portal's own alias", () => {
       lines: [summary(base, { r: 1 }), line(`refused: ${ADMIN_TEST}::two (deletion): no-record`)],
     });
   });
+
+  it.each([
+    [
+      "imports by @packages/ui/<path>",
+      'import { ChannelMultiSelect } from "@packages/ui/components/business/ChannelMultiSelect";',
+      "packages/ui/src/components/business/ChannelMultiSelect.tsx",
+    ],
+    [
+      'names only by typeof import("@packages/ui") inside a vi.mock factory',
+      'vi.mock("@packages/ui", async (original) => ({ ...(await original<typeof import("@packages/ui")>()) }));',
+      "packages/ui/src/index.ts",
+    ],
+    [
+      "imports by @providers/instagram/<path>",
+      'import { publish } from "@providers/instagram/scripts/publish";',
+      "packages/providers/instagram/scripts/publish.ts",
+    ],
+  ] as const)(
+    "refuses with no-record a deleted block of a client test that %s a source the change modifies, through a mapping of the client's config other than @/*",
+    (_label, link, source) => {
+      const base = plant(
+        { [LEDGER]: ledger([row({ one: H1 }, CLIENT_TEST)]), [source]: "export const x = 2;\n" },
+        {
+          ...BASE,
+          [ADMIN_CONFIG]: PORTAL_CONFIG,
+          [CLIENT_CONFIG]: CLIENT_CONFIG_WITH_PACKAGES,
+          [LEDGER]: ledger([row({ one: H1, two: H2 }, CLIENT_TEST)]),
+          [CLIENT_TEST]: testText(link),
+          [source]: "export const x = 1;\n",
+        }
+      );
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 1,
+        lines: [
+          summary(base, { r: 1 }),
+          line(`refused: ${CLIENT_TEST}::two (deletion): no-record`),
+        ],
+      });
+    }
+  );
 });
 
 const HELPER = "pkg/tests/a.test-helpers.ts";
@@ -788,6 +847,22 @@ describe("record-coverage-gate: one hop through a changed test helper", () => {
           `behaviour change: ${TWO} (rewrite): its test imports ${HELPER}, a changed test helper that imports ${SOURCE}, which this pull request changes`
         ),
       ],
+    });
+  });
+
+  it("refuses with no-record a rewrite whose test reaches the changed source only through a helper row the change adds", () => {
+    const base = plant(
+      {
+        [LEDGER]: ledger([row({ one: H1, two: H3 }), helperRow(HELPER)]),
+        [TEST]: testText('import { makeJob } from "./a.test-helpers.js";'),
+        [HELPER]: REEXPORTS_SOURCE,
+        [SOURCE]: "export const sub = 2;\n",
+      },
+      BASE
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (rewrite): no-record`)],
     });
   });
 

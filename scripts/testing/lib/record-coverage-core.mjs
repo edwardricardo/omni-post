@@ -12,8 +12,8 @@
  *   an id the base did not hold), live (a block of a row node:test's live tier runs, which needs a
  *   running API the mutation tool does not start), no-collector (a block of a row with
  *   `collectors: []`, which nothing runs), behaviour change (its test imports a changed source directly, by a relative
- *   specifier or a bare one the root's mappings or its own portal's map, or through one changed
- *   ledger row of shape `helper` that itself imports a changed source directly, a test under
+ *   specifier or a bare one the root's mappings or its own portal's alias `@/*` map, or through one
+ *   changed row of shape `helper` of the base ledger that itself imports a changed source directly, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
  *   covered (a record case lists it with both hashes equal to the ledgers and SAFE for a deletion
  *   or GAIN for a rewrite), and refused, named by its reason: `no-record`, `stale-record`,
@@ -108,8 +108,11 @@ function formsOf(joined) {
 
 /**
  * @description Reads the path mappings of a parsed tsconfig: each `compilerOptions.paths` pattern
- *   with its targets, resolved as TypeScript resolves them, against the config's own `baseUrl` when
- *   it declares one and else against the config's directory. Its `extends` is not followed.
+ *   whose targets are a list, with each of its string targets joined under the config's directory
+ *   and the config's own `baseUrl` (`.` when it declares none) and normalized. A relative target
+ *   under a relative `baseUrl` lands where TypeScript resolves it; an absolute target or `baseUrl`,
+ *   which TypeScript takes as it stands, lands under the config's directory instead. Its `extends`
+ *   is not followed.
  * @param {unknown} tsconfig
  * @param {string} [dir] The config's directory, repository-relative, `""` for the root; it is also
  *   the scope of every mapping returned.
@@ -230,8 +233,8 @@ export function changedImports(file, text, sources, aliases) {
  *   a helper that only reaches a source through another helper reaches nothing.
  * @param {string} file The test, repository-relative.
  * @param {string} text Its text on the side the block is read at.
- * @param {ReadonlyMap<string, string>} helpers Each ledger row of shape `helper` on that side that
- *   the change modifies or deletes, with its text on that side.
+ * @param {ReadonlyMap<string, string>} helpers Each row of shape `helper` of the base ledger that
+ *   the change modifies or deletes, with its text on the side the block is read at.
  * @param {readonly string[]} sources The changed files that are no ledger row.
  * @param {readonly Alias[]} aliases
  * @returns {Hop[]} The helpers that import a changed source, sorted by helper.
