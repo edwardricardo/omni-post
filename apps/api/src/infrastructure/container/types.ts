@@ -548,7 +548,6 @@ export const TOKENS = {
   TopPerformersQueryPort: Symbol.for("TopPerformersQueryPort"),
   GetTopPerformersContextUseCase: Symbol.for("GetTopPerformersContextUseCase"),
   GeneratePlatformVariantsUseCase: Symbol.for("GeneratePlatformVariantsUseCase"),
-  GenerateContentCalendarUseCase: Symbol.for("GenerateContentCalendarUseCase"),
 
   // Referral Use Cases
   ConvertReferralRepository: Symbol.for("ConvertReferralRepository"),
