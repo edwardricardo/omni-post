@@ -167,7 +167,7 @@ The [explore](https://github.com/edwardricardo/omni-post/blob/b87b76ac80fbb971ac
 | `:104`            | `/publish/` (STRICT 10/min)               | no `/publish/*` route                                                        |
 | `:105`            | `/media/` (UPLOAD 20/5min)                | no `/media/*` route                                                          |
 
-**17 of 23 expensive rows and 2 of 7 standard rows bind to nothing.** The drift is **bidirectional**: routes with no rule (D2/D4) _and_ rules with no route.
+**17 of 23 expensive rows and 2 of 7 standard rows bind to nothing.** The drift is **bidirectional**: routes with no rule (D2/D4) _and_ rules with no route. The table reads the tree at `8e89b21f`; two of the routes it names as existing have left since, `/trends/predictions` with `trendRoutes.ts` on 2026-12-04 and `/admin/rate-limiting/realtime` with `rateLimitingDashboard.ts` in #1062.
 
 ### N2 — Redis down removes every credential control at once
 

@@ -7,7 +7,7 @@
 
 # auth-rate-limit-integrity — Proposal
 
-> Diagnosis and evidence: [explore.md](https://github.com/edwardricardo/omni-post/blob/b87b76ac80fbb971ac4c5733e94327d79c02d972/openspec/changes/auth-rate-limit-integrity/explore.md). This document is the decision.
+> Diagnosis and evidence: [explore.md](https://github.com/edwardricardo/omni-post/blob/b87b76ac80fbb971ac4c5733e94327d79c02d972/openspec/changes/auth-rate-limit-integrity/explore.md). This document is the decision. Its line citations and its rows are those of the tree it measured. The limiter row `/analytics/project/` and the route it governed, `GET /analytics/project/:projectId`, which W1, T3, T6 and the first implementation risk use as their example, left the tree on 2026-12-04 with the unused project summary; the rule table holds no `/analytics/project/` row since (`apps/api/src/security/httpRateLimitPreHandler.ts:57-65`).
 
 ## 5 · What this change does
 

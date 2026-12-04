@@ -451,6 +451,40 @@
      2026-12-04 with the `.` entries of their manifests and their exact aliases, by the Maintainer's
      decision of 2026-12-03: no production file imported them, and every consumer reaches a file
      through the package's `./*` export (CORE-PACKAGE-BARRELS-NO-READER).
+   - **On no card, the AI timing prediction.** `PredictOptimalTimingUseCase`, which the table of
+     card C11 names among the live code, left on 2026-12-04 by the Product Owner's decision of
+     2026-12-03 that AI-05 folds into the best times of A-SCHEDULING-13, with
+     `POST /ai/predict-timing`, its token, its five types of `@core/ml` and its tests, and with what
+     only it read: `getTimeSeriesData` and `TimeSeriesRow` of the analytics read port. Its read of
+     the history named no post and fell back to industry hours every time; its intention is in
+     AI-TIMING-PREDICTION-READS-NO-HISTORY, and the live best times are
+     `GET /analytics/optimal-times`, shown on the `optimal` tab of the scheduling page. The AI
+     analytics page lost its performance tab with it, by the Product Owner's decision of 2026-12-04:
+     it opens on the ROI forecast and links to that tab, which the scheduling page opens from the
+     link's URL.
+   - **On no card, the trend-analysis facade.** `trendRoutes.ts`, `trendAnalysisService.ts`,
+     `TrendReportBuilder.ts` and `trendTypes.ts` of `apps/api/src/trends/` left on 2026-12-04 with
+     the five `/trends/*` analysis routes, their four test files and the API's declaration of
+     `@adapters/external-apis`, by the Product Owner's decision of 2026-12-03: they answered empty
+     lists or the same invented figures for every tenant (DEF-12, DEF-184, ARCH-19). Their intention
+     is AI-16, rebuilt from zero over the pipeline of the trend radar, whose route
+     `GET /trends/radar` stays.
+   - **On no card, the cache health route.** `GET /cache/health` left on 2026-12-04 with
+     `healthCheck` and `CacheHealth` of the cache administration port, by the Product Owner's
+     decision of 2026-12-04, as a duplicate of the cache check that `GET /health/dependency/:name`
+     runs; capability 24 of A-ADMIN-OPS keeps the cache's own reads and actions, and DEF-24 holds
+     the warm-up that loads nothing.
+   - **On no card, five audit routes.** The per-administrator, per-resource and own-entries views,
+     the hand-written entry and the purge of `apps/api/src/audit/auditRoutes.ts` left on 2026-12-04
+     with `getUserLogs`, `getResourceLogs` and `cleanup` of `AuditService` and their tests, by the
+     Product Owner's decision of 2026-12-04: the entry took its actor from the request, and the
+     purge wrote no audit entry of its own. Their intention is in
+     AUDIT-TRAIL-EXTRAS-NAME-ANY-ACTOR-AND-PURGE-UNAUDITED: the live list with its filters and the
+     retention sweep of `DataRetentionService` hold the need.
+   - **On no card, the project summary.** The handler of `GET /analytics/project/:projectId`, which
+     nothing called and which summed at most 100 rows, left on 2026-12-04 with its rate-limit rule,
+     under the Maintainer's rule that what nothing uses leaves; the Workspace summary of
+     A-ANALYTICS-06 is the dashboard query's (ARCH-4).
 
 ## Legal impact
 
@@ -465,7 +499,10 @@
 - **Recipients**: none — no recipient is added or removed by these decisions; if a cloud scanner is
   activated under PREG-7, LEGAL-1 registers it as a processor (STOR-14).
 - **Retention and deletion**: none — no retention period or erasure path changes; the ledger keeps
-  `audit/auditService.ts` and its retention as live code (C4).
+  `audit/auditService.ts` and its retention as live code (C4). The removal of 2026-12-04 took out
+  one erasure path, the administrators' purge of the audit log through `AuditService.cleanup`;
+  the audit log's retention is the daily sweep of `DataRetentionService`, whose period it leaves
+  as it was.
 - **Consent and acceptance evidence**: PREG-6 records the acceptance of the terms, the privacy notice
   and the DPA per version as contractual evidence, separate from any consent (LEGAL-5); PREG-5's legal
   basis is set in LEGAL-1 and LEGAL-3 before the first event.
