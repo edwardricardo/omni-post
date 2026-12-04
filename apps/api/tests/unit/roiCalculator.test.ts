@@ -56,7 +56,6 @@ function makeAnalyticsRepo(
       totalEngagement: 0,
       avgEngagementRate: 0,
     })),
-    getTimeSeriesData: vi.fn(async () => []),
     getPostsWithAnalytics: vi.fn(async () => []),
     getDailySummary: vi.fn(async () => []),
     getMonthlySummary: vi.fn(async () => []),

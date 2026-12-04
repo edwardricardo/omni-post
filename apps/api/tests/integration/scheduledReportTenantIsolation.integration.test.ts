@@ -129,7 +129,6 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
         totalEngagement: 0,
         avgEngagementRate: 0,
       }),
-      getTimeSeriesData: async () => [],
       getPostsWithAnalytics: async () => [],
       getDailySummary: async () => [],
       getMonthlySummary: async () => [],

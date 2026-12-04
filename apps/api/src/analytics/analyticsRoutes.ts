@@ -864,61 +864,6 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
       };
     });
   }
-
-  /**
-   * @method getProjectAnalytics
-   * @description GET /analytics/project/:projectId — analytics summary for a
-   *   project the authenticated account owns.
-   * @param request - Names the project in its path.
-   * @param reply - Sends back that project's summary.
-   */
-  async getProjectAnalytics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const ProjectParamsSchema = z.object({ projectId: IdSchema });
-    const validated = await this.validateParams(ctx, ProjectParamsSchema);
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid project ID");
-    }
-
-    const { projectId } = validated.value;
-
-    const hasAccess = await this.projectRepository.getProjectAccess(user.accountId, projectId);
-    if (!hasAccess) {
-      return this.sendError(ctx, 403, "Access denied to project");
-    }
-
-    try {
-      const [postCount, analytics] = await Promise.all([
-        this.projectRepository.countPosts(projectId),
-        this.analyticsRepository.listProjectEntries(projectId, { take: 100 }),
-      ]);
-
-      const totalViews = analytics.reduce((s, a) => s + (a.views ?? 0), 0);
-      const totalLikes = analytics.reduce((s, a) => s + (a.likes ?? 0), 0);
-      const totalComments = analytics.reduce((s, a) => s + (a.comments ?? 0), 0);
-      const totalShares = analytics.reduce((s, a) => s + (a.shares ?? 0), 0);
-
-      return this.sendSuccess(ctx, {
-        projectId,
-        postCount,
-        views: totalViews,
-        likes: totalLikes,
-        comments: totalComments,
-        shares: totalShares,
-        dataPoints: analytics.length,
-      });
-    } catch (error) {
-      return this.sendError(ctx, 500, "Failed to get project analytics", {
-        error: error instanceof Error ? error.message : "Unknown error",
-      });
-    }
-  }
 }
 
 /**
@@ -982,16 +927,6 @@ const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Analytics"], summary: "Stream real-time analytics metrics via SSE" },
     },
     async (request, reply) => handler.streamRealtime(request, reply)
-  );
-
-  // Get project-level analytics summary (tenant-safe: requireClientAuth + ownership check)
-  fastify.get(
-    "/analytics/project/:projectId",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Analytics"], summary: "Get project analytics summary" },
-    },
-    async (request, reply) => handler.getProjectAnalytics(request, reply)
   );
 
   // Get detailed performance metrics for a specific thread

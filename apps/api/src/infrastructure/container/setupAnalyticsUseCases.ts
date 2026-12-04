@@ -24,7 +24,7 @@ import {
 import { CrossPlatformAnalyticsAdapter } from "../adapters/CrossPlatformAnalyticsAdapter.js";
 import { PerformanceComparatorAdapter } from "../adapters/PerformanceComparatorAdapter.js";
 import { ROICalculatorAdapter } from "../adapters/ROICalculatorAdapter.js";
-import { OptimizeContentUseCase, PredictOptimalTimingUseCase } from "@core/ml/index.js";
+import { OptimizeContentUseCase } from "@core/ml/index.js";
 import {
   CreateCampaignUseCase,
   UpdateCampaignUseCase,
@@ -54,7 +54,9 @@ import type { QueuePortRegistry } from "@ports/core";
 import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 
 /**
- * Register all analytics, ML, campaign, historical analytics, and UTM use cases in the container
+ * @description Registers all analytics, ML, campaign, historical analytics, and UTM use cases in
+ *   the container.
+ * @param container - The DI container the registrations are added to
  */
 export function setupAnalyticsUseCases(container: Container): void {
   // Register Analytics Port Adapters
@@ -125,19 +127,6 @@ export function setupAnalyticsUseCases(container: Container): void {
         container.resolve<import("@core/domain/repositories/AIServicePort.js").AIServicePort>(
           TOKENS.AIServicePort
         )
-      ),
-    true
-  );
-  container.register<PredictOptimalTimingUseCase>(
-    TOKENS.PredictOptimalTimingUseCase,
-    () =>
-      new PredictOptimalTimingUseCase(
-        container.resolve<import("@core/domain/repositories/AIServicePort.js").AIServicePort>(
-          TOKENS.AIServicePort
-        ),
-        container.resolve<
-          import("@core/domain/repositories/AnalyticsReadRepository.js").AnalyticsReadRepositoryPort
-        >(TOKENS.AnalyticsReadRepository)
       ),
     true
   );

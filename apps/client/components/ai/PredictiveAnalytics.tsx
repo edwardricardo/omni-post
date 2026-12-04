@@ -12,14 +12,14 @@
 import React, { useState } from "react";
 import { useTranslations } from "next-intl";
 import { AnalyticsHeader } from "./analytics/AnalyticsHeader";
+import { BestTimesLink } from "./analytics/BestTimesLink";
 import { LoadingState } from "./analytics/LoadingState";
 import { TabNavigation } from "./analytics/TabNavigation";
-import { PerformanceTab } from "./analytics/tabs/PerformanceTab";
 import { ROITab } from "./analytics/tabs/ROITab";
 import { AudienceTab } from "./analytics/tabs/AudienceTab";
 import { CompetitiveTab } from "./analytics/tabs/CompetitiveTab";
 import { usePredictiveData } from "./analytics/hooks/usePredictiveData";
-import type { PerformancePrediction, AnalysisTab, Timeframe } from "./analytics/types";
+import type { AnalysisTab, Timeframe } from "./analytics/types";
 
 interface PredictiveAnalyticsProps {
   accountId?: string;
@@ -27,7 +27,6 @@ interface PredictiveAnalyticsProps {
   platforms?: string[];
   timeframe?: Timeframe;
   analysisType?: AnalysisTab;
-  onPredictionUpdate?: (predictions: PerformancePrediction[]) => void;
   showAdvanced?: boolean;
 }
 
@@ -35,31 +34,29 @@ const DEFAULT_PLATFORMS: string[] = ["twitter", "linkedin", "facebook", "instagr
 
 /**
  * @component PredictiveAnalytics
- * @description Predictive analytics dashboard with tabbed views for Performance, Audience,
- * ROI, and Competitive analysis, powered by the usePredictiveData hook.
+ * @description Predictive analytics dashboard with tabbed views for ROI, Audience, and
+ * Competitive analysis, powered by the usePredictiveData hook, and a link to the best
+ * times to post on the scheduling page.
  * @param props.platforms - Social platforms to include in the analysis
  * @param props.timeframe - Time window for predictions (7d, 30d, 90d)
- * @param props.onPredictionUpdate - Callback fired when new predictions are available
  */
 const PredictiveAnalytics: React.FC<PredictiveAnalyticsProps> = ({
   accountId = "default",
   contentId: _contentId,
   platforms = DEFAULT_PLATFORMS,
   timeframe = "30d",
-  analysisType = "performance",
-  onPredictionUpdate,
+  analysisType = "roi",
   showAdvanced: _showAdvanced = false,
 }) => {
   const t = useTranslations("ai.components");
   const [activeTab, setActiveTab] = useState<AnalysisTab>(analysisType);
   const [selectedTimeframe, setSelectedTimeframe] = useState<Timeframe>(timeframe);
 
-  const { predictions, roiForecasts, audienceInsights, competitorData, isLoading, isError, error } =
+  const { roiForecasts, audienceInsights, competitorData, isLoading, isError, error } =
     usePredictiveData({
       accountId,
       platforms,
       timeframe: selectedTimeframe,
-      ...(onPredictionUpdate !== undefined && { onPredictionUpdate }),
     });
 
   if (isLoading) {
@@ -80,6 +77,8 @@ const PredictiveAnalytics: React.FC<PredictiveAnalyticsProps> = ({
       />
 
       <TabNavigation activeTab={activeTab} onTabChange={setActiveTab} />
+
+      <BestTimesLink />
 
       {isNotImplemented && (
         <div
@@ -102,8 +101,6 @@ const PredictiveAnalytics: React.FC<PredictiveAnalyticsProps> = ({
       )}
 
       <div className="p-6">
-        {activeTab === "performance" && <PerformanceTab predictions={predictions} />}
-
         {activeTab === "roi" && <ROITab roiForecasts={roiForecasts} />}
 
         {activeTab === "audience" && <AudienceTab audienceInsights={audienceInsights} />}

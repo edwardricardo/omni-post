@@ -697,10 +697,12 @@
         "analyzing": "Analizando patrones de rendimiento..."
       },
       "tabNav": {
-        "performance": "Rendimiento",
         "roi": "Pronóstico de ROI",
         "audience": "Audiencia",
         "competitive": "Competencia"
+      },
+      "bestTimesLink": {
+        "label": "Ver los mejores horarios para publicar en Programación"
       },
       "audienceCard": {
         "audienceSize": "Tamaño de audiencia",
@@ -729,19 +731,6 @@
         "topContentTypes": "Principales tipos de contenido:",
         "opportunities": "Oportunidades",
         "threats": "Amenazas"
-      },
-      "performanceCard": {
-        "confidence": "{value}% de confianza",
-        "viralPotential": "{value}% de potencial viral",
-        "expectedEngagement": "Interacción esperada",
-        "rangePercent": "Rango: {min}% - {max}%",
-        "expectedReach": "Alcance esperado",
-        "range": "Rango: {min} - {max}",
-        "optimalTiming": "Horario óptimo",
-        "audienceActivityPattern": "Patrón de actividad de la audiencia",
-        "peakHours": "Horas pico:",
-        "lowActivity": "Baja actividad:",
-        "pattern": "Patrón:"
       },
       "roiCard": {
         "title": "Pronóstico de ROI",

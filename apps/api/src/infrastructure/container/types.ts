@@ -185,7 +185,6 @@ export const TOKENS = {
 
   // ML Use Cases
   OptimizeContentUseCase: Symbol.for("OptimizeContentUseCase"),
-  PredictOptimalTimingUseCase: Symbol.for("PredictOptimalTimingUseCase"),
 
   // Provider Registry
   ProviderRegistry: Symbol.for("ProviderRegistry"),

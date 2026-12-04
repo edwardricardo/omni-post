@@ -2,16 +2,14 @@
  * @file mappers.test.ts
  * @description Unit tests for the predictive-analytics mappers that adapt the real
  *              backend use-case outputs (verified live: /analytics/roi,
- *              /analytics/cross-platform, /ai/predict-timing) into the card prop
- *              shapes. Fixtures mirror the actual API payloads so the cards render
- *              real data once the endpoints are wired.
+ *              /analytics/cross-platform) into the card prop shapes. Fixtures mirror
+ *              the actual API payloads so the cards render real data.
  * @layer infrastructure
  */
 import { describe, it, expect } from "vitest";
 import { mapToROIForecasts } from "../mapROIForecasts";
 import { mapToCompetitorAnalysis } from "../mapCompetitorAnalysis";
-import { mapToPerformancePredictions } from "../mapTimingPredictions";
-import type { ROIApiValue, CrossPlatformApiValue, PredictTimingApiValue } from "../apiTypes";
+import type { ROIApiValue, CrossPlatformApiValue } from "../apiTypes";
 
 describe("mapToROIForecasts", () => {
   it("maps a real CalculateROIOutput payload into a single ROIForecast", () => {
@@ -69,47 +67,5 @@ describe("mapToCompetitorAnalysis", () => {
 
   it("returns [] when there is no data", () => {
     expect(mapToCompetitorAnalysis(undefined)).toEqual([]);
-  });
-});
-
-describe("mapToPerformancePredictions", () => {
-  it("maps real predict-timing slots to one prediction per platform", () => {
-    const timing: PredictTimingApiValue[] = [
-      {
-        optimalSlots: [
-          { dayOfWeek: 1, hour: 8, score: 88, audienceReach: 65, competitionLevel: "low" },
-        ],
-        provider: "X",
-        timezone: "UTC",
-        recommendations: [],
-        activityPatterns: [{ hour: 8, dayOfWeek: 1, activityLevel: 90, audiencePercentage: 12 }],
-      },
-    ];
-    const out = mapToPerformancePredictions(timing, ["twitter"]);
-    expect(out).toHaveLength(1);
-    expect(out[0]?.platform).toBe("twitter");
-    expect(out[0]?.optimalPostingTime.hour).toBe(8);
-  });
-
-  it("returns [] when there are no timing results at all", () => {
-    expect(mapToPerformancePredictions([], ["twitter", "instagram"])).toEqual([]);
-  });
-
-  it("falls back to a zero-confidence stub for a platform whose result has no slots", () => {
-    const timing: PredictTimingApiValue[] = [
-      {
-        optimalSlots: [
-          { dayOfWeek: 2, hour: 9, score: 80, audienceReach: 60, competitionLevel: "low" },
-        ],
-        provider: "X",
-        timezone: "UTC",
-        recommendations: [],
-      },
-      { optimalSlots: [], provider: "INSTAGRAM", timezone: "UTC", recommendations: [] },
-    ];
-    const out = mapToPerformancePredictions(timing, ["twitter", "instagram"]);
-    expect(out).toHaveLength(2);
-    expect(out[1]?.platform).toBe("instagram");
-    expect(out[1]?.expectedEngagement.value).toBe(0); // stub
   });
 });

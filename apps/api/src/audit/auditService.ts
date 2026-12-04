@@ -72,7 +72,12 @@ export class AuditService extends BaseService {
     super("AuditService");
   }
   /**
-   * Log an audit event
+   * @method log
+   * @description Writes one audit entry. The actor's two foreign keys are normalized first,
+   *   so an entry never names both an administrator and a customer: the administrator is
+   *   kept and the drop is logged as a warning.
+   * @param params - The action, its actor, account, resource, outcome and request context
+   * @returns The stored entry with its administrator joined, or the error message
    */
   async log(params: CreateAuditLogParams): Promise<Result<AuditLogEntry, string>> {
     return this.executeWithErrorHandling(
@@ -136,7 +141,12 @@ export class AuditService extends BaseService {
   }
 
   /**
-   * Get audit logs with filtering
+   * @method getLogs
+   * @description Lists audit entries newest first, filtered by actor, action (contained,
+   *   case-insensitive), resource, resource id, outcome and creation range.
+   * @param filters - The filters, with `limit` (50 by default, at most 1000) and `offset`
+   *   (0 by default)
+   * @returns The matching entries with their administrator joined, or the error message
    */
   async getLogs(filters: AuditLogFilters = {}): Promise<Result<AuditLogEntry[], string>> {
     return this.executeWithErrorHandling(
@@ -204,7 +214,11 @@ export class AuditService extends BaseService {
   }
 
   /**
-   * Get audit log statistics
+   * @method getStats
+   * @description Counts the audit entries that match the filters: in total, successful and
+   *   failed, with the ten most frequent actions, resources and administrators.
+   * @param filters - The filters of `getLogs`, without pagination
+   * @returns The counts and the three lists, or the error message
    */
   async getStats(filters: Omit<AuditLogFilters, "limit" | "offset"> = {}): Promise<
     Result<
@@ -315,60 +329,6 @@ export class AuditService extends BaseService {
           topResources,
           topUsers,
         };
-      }
-    );
-  }
-
-  /**
-   * Get audit logs for a specific user
-   */
-  async getUserLogs(
-    userId: string,
-    limit = 50,
-    offset = 0
-  ): Promise<Result<AuditLogEntry[], string>> {
-    return this.getLogs({ userId, limit, offset });
-  }
-
-  /**
-   * Get audit logs for a specific resource
-   */
-  async getResourceLogs(
-    resource: string,
-    resourceId?: string,
-    limit = 50,
-    offset = 0
-  ): Promise<Result<AuditLogEntry[], string>> {
-    return this.getLogs({
-      resource,
-      ...(resourceId && { resourceId }),
-      limit,
-      offset,
-    });
-  }
-
-  /**
-   * Delete old audit logs (data retention)
-   */
-  async cleanup(retentionDays = 90): Promise<Result<number, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "cleanup",
-        metadata: { retentionDays },
-      },
-      async () => {
-        const cutoffDate = new Date();
-        cutoffDate.setDate(cutoffDate.getDate() - retentionDays);
-
-        const result = await this.prisma.auditLog.deleteMany({
-          where: {
-            createdAt: {
-              lt: cutoffDate,
-            },
-          },
-        });
-
-        return result.count;
       }
     );
   }

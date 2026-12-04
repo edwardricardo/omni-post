@@ -1,8 +1,8 @@
 /**
  * @file AIServicePort.ts
  * @description Application-layer port for AI text-generation operations
- *              consumed by ml use cases (`OptimizeContentUseCase`,
- *              `PredictOptimalTimingUseCase`). The application depends on
+ *              consumed by application use cases such as
+ *              `OptimizeContentUseCase`. The application depends on
  *              this interface, not on the concrete `AIService` adapter that
  *              lives in infrastructure. Result payloads are intentionally
  *              loose (`unknown`) because the AI providers return free-form

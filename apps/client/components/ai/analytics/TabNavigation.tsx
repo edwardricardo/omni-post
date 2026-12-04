@@ -1,12 +1,12 @@
 /**
  * @file TabNavigation.tsx
  * @description Horizontal tab bar for the PredictiveAnalytics dashboard, allowing
- * users to switch between Performance, ROI Forecast, Audience, and Competitive views.
+ * users to switch between ROI Forecast, Audience, and Competitive views.
  * @layer infrastructure
  */
 
 import React from "react";
-import { BarChart3, DollarSign, Users, Target, LucideIcon } from "lucide-react";
+import { DollarSign, Users, Target, LucideIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { AnalysisTab } from "./types";
 
@@ -17,7 +17,6 @@ interface TabConfig {
 }
 
 const tabs = [
-  { id: "performance", labelKey: "tabNav.performance", icon: BarChart3 },
   { id: "roi", labelKey: "tabNav.roi", icon: DollarSign },
   { id: "audience", labelKey: "tabNav.audience", icon: Users },
   { id: "competitive", labelKey: "tabNav.competitive", icon: Target },
@@ -31,7 +30,7 @@ interface TabNavigationProps {
 /**
  * @component TabNavigation
  * @description Horizontal tab bar for the PredictiveAnalytics dashboard, switching
- * between Performance, ROI Forecast, Audience, and Competitive views.
+ * between ROI Forecast, Audience, and Competitive views.
  */
 export const TabNavigation: React.FC<TabNavigationProps> = ({ activeTab, onTabChange }) => {
   const t = useTranslations("ai.components");

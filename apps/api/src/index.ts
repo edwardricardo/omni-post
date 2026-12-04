@@ -622,7 +622,7 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(settingsRoutes);
   await typedApp.register(outboxAdminRoutes);
   await typedApp.register(analyticsRoutes);
-  // aiRoutes defines its paths relative ("/generate", "/predict-timing", …) and
+  // aiRoutes defines its paths relative ("/generate", "/optimize", …) and
   // every client consumer calls them under "/ai/*" — register with the /ai prefix
   // so the routes are actually reachable (without it the whole AI surface 404s).
   await typedApp.register(aiRoutes, { prefix: "/ai" });
@@ -686,7 +686,6 @@ async function createApp(): Promise<FastifyInstance> {
   const { oidcAdminRoutes } = await import("./admin/oidcAdminRoutes.js");
   const { apiKeyAdminRoutes } = await import("./admin/apiKeyAdminRoutes.js");
   const { massReauthRoutes } = await import("./admin/massReauthRoutes.js");
-  const { trendRoutes } = await import("./trends/trendRoutes.js");
   const { trendRadarRoutes } = await import("./trends/trendRadarRoutes.js");
   const { aiLocalizedRoutes } = await import("./ai/aiLocalizedRoutes.js");
   const { registerWebhookDashboardRoutes } = await import("./webhooks/webhookDashboardRoutes.js");
@@ -699,7 +698,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(oidcAdminRoutes);
   await typedApp.register(apiKeyAdminRoutes);
   await typedApp.register(massReauthRoutes);
-  await typedApp.register(trendRoutes);
   await typedApp.register(trendRadarRoutes);
   await typedApp.register(aiLocalizedRoutes);
   await registerWebhookDashboardRoutes(typedApp);

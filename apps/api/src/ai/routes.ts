@@ -10,9 +10,7 @@ import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.
 import type { AIService } from "./aiService.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { GetBrandVoiceQuery } from "@core/brand-voice/GetBrandVoiceQuery.js";
-import type { PredictOptimalTimingUseCase } from "@core/ml/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
-import { findErrorDefinition } from "@shared/types";
 
 // ============================================================================
 // Zod Validation Schemas
@@ -40,17 +38,6 @@ const GenerateContentBodySchema = z.object({
 });
 
 const AnalysisTypeSchema = z.enum(["sentiment", "tone", "readability", "engagement"]);
-
-// predict-timing body. `accountId` is accepted but IGNORED — taken from the auth
-// token (tenancy). provider + timezone are required; contentType defaults to text.
-const PredictTimingBodySchema = z.object({
-  accountId: z.string().optional(),
-  provider: z.enum(["X", "FACEBOOK", "INSTAGRAM", "TIKTOK", "YOUTUBE", "LINKEDIN"]),
-  contentType: z.enum(["text", "image", "video", "carousel", "story", "reel"]).default("text"),
-  timezone: z.string().min(1),
-  includeActivityPatterns: z.boolean().optional(),
-  targetAudience: z.string().optional(),
-});
 
 const AnalyzeContentBodySchema = z.object({
   content: z.string().min(1),
@@ -105,54 +92,9 @@ class AiRouteHandler extends BaseRouteHandler {
 
   constructor(
     private readonly aiService: AIService,
-    private readonly predictTimingUseCase: PredictOptimalTimingUseCase,
     private readonly getBrandVoiceQuery?: GetBrandVoiceQuery
   ) {
     super();
-  }
-
-  /** The status the error registry gives a UseCaseError code; 500 for a code it does not hold. */
-  private mapErrorCode(code: string): number {
-    return findErrorDefinition(code)?.status ?? 500;
-  }
-
-  /**
-   * @method predictTiming
-   * @description POST /predict-timing. Predicts optimal posting times for a provider.
-   *   Account-scoped: accountId comes from the auth token (the body's accountId,
-   *   if any, is ignored). One provider per request (the client calls once per
-   *   platform).
-   * @param request - The authenticated request, whose body carries the provider, the content
-   *   type, the time zone and the optional activity patterns and audience
-   * @param reply - The reply the prediction is sent on
-   */
-  async predictTiming(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const validation = await this.validateBody(ctx, PredictTimingBodySchema);
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "provider and timezone are required");
-    }
-    const { provider, contentType, timezone, includeActivityPatterns, targetAudience } =
-      validation.value;
-
-    const result = await this.predictTimingUseCase.execute({
-      accountId: user.accountId,
-      provider,
-      contentType,
-      timezone,
-      ...(includeActivityPatterns !== undefined && { includeActivityPatterns }),
-      ...(targetAudience !== undefined && { targetAudience }),
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, this.mapErrorCode(result.error.code), result.error.message);
-    }
-    return this.sendSuccess(ctx, result.value);
   }
 
   /**
@@ -391,10 +333,7 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
   const getBrandVoiceQuery = fastify.container!.resolve<GetBrandVoiceQuery>(
     TOKENS.GetBrandVoiceQuery
   );
-  const predictTimingUseCase = fastify.container!.resolve<PredictOptimalTimingUseCase>(
-    TOKENS.PredictOptimalTimingUseCase
-  );
-  const handler = new AiRouteHandler(aiService, predictTimingUseCase, getBrandVoiceQuery);
+  const handler = new AiRouteHandler(aiService, getBrandVoiceQuery);
 
   fastify.post(
     "/generate",
@@ -448,23 +387,9 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
   );
 
   // ─── Predictive analytics ─────────────────────────────────────────────────
-  // The two endpoints below are wired so the route table reflects the planned
-  // contract, but the underlying ML/statistical implementation is pending. They
-  // respond with 501 NOT_IMPLEMENTED so the frontend (`usePredictiveData`) can
-  // surface a clear "feature in development" state instead of silently
-  // receiving 404s.
-
-  fastify.post(
-    "/predict-timing",
-    {
-      preHandler: [requireClientAuth],
-      schema: {
-        tags: ["AI"],
-        summary: "Predict optimal posting times for a provider (account-scoped)",
-      },
-    },
-    async (request, reply) => handler.predictTiming(request, reply)
-  );
+  // The endpoint below responds with 501 NOT_IMPLEMENTED, so the frontend
+  // (`usePredictiveData`) surfaces a clear "feature in development" state
+  // instead of silently receiving a 404.
 
   fastify.post(
     "/predict-audience",

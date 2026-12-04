@@ -17,7 +17,6 @@ import type { AuditService } from "./auditService.js";
 import { requireAdminAuth } from "../admin/auth/adminAuthMiddleware.js";
 import { requirePermission } from "../auth/rbacMiddleware.js";
 import { Permission } from "@core/domain/auth/Permission.js";
-import { SecureSchemas } from "../security/inputValidation.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 
 // Zod schemas for validation
@@ -44,52 +43,6 @@ const AuditStatsQuerySchema = z.object({
     success: z.boolean().optional(),
     startDate: z.string().datetime().optional(),
     endDate: z.string().datetime().optional(),
-  }),
-});
-
-const UserLogsSchema = z.object({
-  params: z.object({
-    userId: IdSchema,
-  }),
-  query: z.object({
-    limit: z.coerce.number().min(1).max(1000).default(50),
-    offset: z.coerce.number().min(0).default(0),
-  }),
-});
-
-const ResourceLogsSchema = z.object({
-  params: z.object({
-    resource: z.string(),
-  }),
-  query: z.object({
-    resourceId: z.string().optional(),
-    limit: z.coerce.number().min(1).max(1000).default(50),
-    offset: z.coerce.number().min(0).default(0),
-  }),
-});
-
-const CreateAuditLogSchema = z.object({
-  body: z.object({
-    userId: IdSchema.optional(),
-    action: SecureSchemas.userName,
-    resource: z.string().optional(),
-    resourceId: z.string().optional(),
-    details: z.record(z.string(), z.any()).optional(),
-    success: z.boolean().default(true),
-    error: z.string().optional(),
-  }),
-});
-
-const CleanupAuditLogsSchema = z.object({
-  body: z.object({
-    retentionDays: z.coerce.number().min(1).max(3650).default(90),
-  }),
-});
-
-const MyLogsQuerySchema = z.object({
-  query: z.object({
-    limit: z.coerce.number().min(1).max(100).default(20),
-    offset: z.coerce.number().min(0).default(0),
   }),
 });
 
@@ -180,156 +133,6 @@ class AuditRouteHandler extends BaseRouteHandler {
     }
 
     return this.sendSuccess(ctx, { stats: result.value, filters });
-  }
-
-  async getUserLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<z.infer<typeof UserLogsSchema>>(ctx, {
-      params: UserLogsSchema.shape.params,
-      query: UserLogsSchema.shape.query,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid parameters");
-    }
-
-    const result = await this.auditService.getUserLogs(
-      validated.value.params.userId,
-      validated.value.query.limit,
-      validated.value.query.offset
-    );
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, "Failed to retrieve user audit logs");
-    }
-
-    return this.sendSuccess(ctx, {
-      logs: result.value,
-      userId: validated.value.params.userId,
-    });
-  }
-
-  async getResourceLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<z.infer<typeof ResourceLogsSchema>>(ctx, {
-      params: ResourceLogsSchema.shape.params,
-      query: ResourceLogsSchema.shape.query,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid parameters");
-    }
-
-    const result = await this.auditService.getResourceLogs(
-      validated.value.params.resource,
-      validated.value.query.resourceId,
-      validated.value.query.limit,
-      validated.value.query.offset
-    );
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, "Failed to retrieve resource audit logs");
-    }
-
-    return this.sendSuccess(ctx, {
-      logs: result.value,
-      resource: validated.value.params.resource,
-      resourceId: validated.value.query.resourceId,
-    });
-  }
-
-  async createAuditLog(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<z.infer<typeof CreateAuditLogSchema>>(ctx, {
-      body: CreateAuditLogSchema.shape.body,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const body = validated.value.body;
-    const userAgent = request.headers["user-agent"];
-
-    const result = await this.auditService.log({
-      ...(body.userId && { userId: body.userId }),
-      action: body.action,
-      ...(body.resource && { resource: body.resource }),
-      ...(body.resourceId && { resourceId: body.resourceId }),
-      ...(body.details && { details: body.details }),
-      ipAddress: request.ip,
-      ...(userAgent && { userAgent }),
-      success: body.success,
-      ...(body.error && { error: body.error }),
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, "Failed to create audit log");
-    }
-
-    this.logInfo(ctx, "Manual audit log created", { action: body.action });
-    return this.sendSuccess(ctx, { log: result.value }, 201);
-  }
-
-  async cleanupAuditLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<z.infer<typeof CleanupAuditLogsSchema>>(ctx, {
-      body: CleanupAuditLogsSchema.shape.body,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const retentionDays = validated.value.body.retentionDays;
-    const result = await this.auditService.cleanup(retentionDays);
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, "Failed to cleanup audit logs");
-    }
-
-    this.logInfo(ctx, "Audit logs cleaned up", {
-      deletedCount: result.value,
-      retentionDays,
-    });
-    return this.sendSuccess(ctx, {
-      message: `Cleaned up ${result.value} audit logs older than ${retentionDays} days`,
-      deletedCount: result.value,
-      retentionDays,
-    });
-  }
-
-  async getMyLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const userId = request.auth?.user?.id;
-    if (!userId) {
-      return this.sendError(ctx, 401, "User not authenticated");
-    }
-
-    const validated = await this.validateRequest<z.infer<typeof MyLogsQuerySchema>>(ctx, {
-      query: MyLogsQuerySchema.shape.query,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const result = await this.auditService.getUserLogs(
-      userId,
-      validated.value.query.limit,
-      validated.value.query.offset
-    );
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, "Failed to retrieve your audit logs");
-    }
-
-    return this.sendSuccess(ctx, { logs: result.value });
   }
 
   async exportAuditLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -435,41 +238,6 @@ const auditRoutes: FastifyPluginAsync = async (fastify) => {
     "/admin/audit/stats",
     { preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_READ)] },
     async (request, reply) => handler.getAuditStats(request, reply)
-  );
-
-  // Get audit logs for a specific user
-  fastify.get(
-    "/admin/audit/users/:userId/logs",
-    { preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_READ)] },
-    async (request, reply) => handler.getUserLogs(request, reply)
-  );
-
-  // Get audit logs for a specific resource
-  fastify.get(
-    "/admin/audit/resources/:resource/logs",
-    { preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_READ)] },
-    async (request, reply) => handler.getResourceLogs(request, reply)
-  );
-
-  // Manual audit log creation (for special cases)
-  fastify.post(
-    "/admin/audit/logs",
-    { preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_EXPORT)] },
-    async (request, reply) => handler.createAuditLog(request, reply)
-  );
-
-  // Cleanup old audit logs (data retention)
-  fastify.post(
-    "/admin/audit/cleanup",
-    { preHandler: [requireAdminAuth, requirePermission(Permission.SYSTEM_CONFIGURE)] },
-    async (request, reply) => handler.cleanupAuditLogs(request, reply)
-  );
-
-  // Get current user's audit logs (self-service)
-  fastify.get(
-    "/admin/audit/my-logs",
-    { preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_READ)] },
-    async (request, reply) => handler.getMyLogs(request, reply)
   );
 
   // Export audit logs (for compliance)
