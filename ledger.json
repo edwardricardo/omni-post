@@ -536,84 +536,84 @@
       "blocks": [
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::replaces notification list and recalculates unread count",
-          "line": 33,
+          "line": 35,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9438a907e7cfd94a4441ef41418c81644da2f5a554bfed8eee5e7f11a4e06b7b"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::sets unreadCount to 0 when all items are read",
-          "line": 48,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e01519af2391965ea25e4d676747017bbc88fd035b87bfc45faa01d6a116f5d"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::prepends new notification and increments unreadCount for unread item",
-          "line": 56,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4735a42f1f650b0657378dd9dc413463d4404da86a17a23c7ac10c78644006ba"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::does not increment unreadCount for already-read notification",
-          "line": 65,
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50e8f717177cd3cc14bb5219659b88b66e49351873ce8372e1255817e32bc5d4"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::ignores duplicate notification (same id)",
-          "line": 71,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af6c547be8ae9c33be4a616f944d60f08f21b90d692a125792539dfcd59dbe8d"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::sets read: true on matching notification and decrements unreadCount",
-          "line": 81,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3773d3e5c67a1dad1413afaa7a3dd420786ed4ba0ca603c14f89648755816b0c"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::is a no-op when notification is already read",
-          "line": 90,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce92442d94e08c9168ba2671add7b9355e14ac04061799f126300436a06024aa"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::does not affect other notifications",
-          "line": 97,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34ab65427befae586ecee9f80e413ec5034f9806842bd28fb6937b8f83056c2f"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::sets read: true on all notifications and resets unreadCount to 0",
-          "line": 111,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce00ae5c5d0a96c4061beb92538454c25b89e511b7a623e51da81490f7b8591d"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::sets unreadCount directly",
-          "line": 125,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecbeb2c165e618f634f6c67df665af7979c3fe4653ffde93d3b9fd0b4da42fce"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::updates isConnected",
-          "line": 132,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa3b6039b3d09c87daa5679d39fff7c95d405d492417af0c9f098a9f0bdbac56"
         },
         {
           "id": "apps/admin/lib/stores/__tests__/notificationStore.test.ts::updates lastEventId",
-          "line": 141,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f8f43a23dbaf5b8e3a4505d79a7365ca06e2db5a8e00941b12309900aa190df"
@@ -625,7 +625,7 @@
       "sliceId": null,
       "subject": {
         "stem": "notificationStore",
-        "module": "apps/admin/lib/stores/notificationStore.ts",
+        "module": "packages/shared/src/stores/notificationStore.ts",
         "imported": true
       },
       "duplicate": null,

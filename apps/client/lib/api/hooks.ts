@@ -78,9 +78,7 @@ export function usePost(id: string, options?: UseQueryOptions<ApiResponse<Post>,
  * @description Creates a new post draft via the post-publishing saga
  *   (mode="draft"). The saga commits Validate + Create — typically <1 s in
  *   dev. Resolves with the created Post so callers can read the postId
- *   synchronously. Pair with `useSagaStatus` from
- *   `@/lib/hooks/useSagaStatus` if a non-blocking progress UI is needed
- *   instead.
+ *   synchronously.
  *
  * @param options - Mutation options merged over the hook's mutation and cache invalidation
  * @returns TanStack Query mutation. `mutate({ projectId, locale, body, ... })`

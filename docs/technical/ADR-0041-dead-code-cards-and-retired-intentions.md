@@ -422,6 +422,24 @@
      (YOUTUBE-PLAYLIST-CHOSEN-AT-PUBLISH).
    - **The factory.** `AppError.validationFailed` left with them, whose only calls they held
      (APP-ERROR-SUBCLASSES-CONSTRUCTED-BY-NO-PRODUCTION-CODE).
+   - **Card C12, the portals.** The client's hooks `useSagaStatus` and `useStartPostPublishingSaga`
+     left on 2026-12-04, with `SAGA_TERMINAL_STATUSES` of
+     `apps/client/lib/api/clients/sagaClient.ts`, which only they read: the live poller
+     `runSagaAndAwaitTerminal` of that file starts the saga and waits for its end, and the state of
+     a publication shown live while it runs is in PUBLICATION-STATE-SHOWN-LIVE-FOR-ONE-CHANNEL and
+     PUBLICATION-PROGRESS-PER-CHANNEL (SMELL-46). So did the administrator's
+     `lib/stores/notificationStore.ts`, a re-export of the shared store that only its own suite
+     imported: the suite stays in `apps/admin` and imports
+     `packages/shared/src/stores/notificationStore.ts`, `apps/admin` no longer declares `zustand`,
+     and the administrator's notification center is in ADM-NOTIF-1. Of the same card,
+     `useContentLibrary.ts` stays with its suite: the suite imports it by the portal's own alias
+     `@/`, which the record gate does not resolve, so the gate refuses the deletion of its blocks
+     and no mutation record can measure it (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS).
+   - **On no card, the shared template types and a script.**
+     `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
+     template engine's module declares and exports, three of them with different members
+     (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which nothing ran
+     (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
 
 ## Legal impact
 

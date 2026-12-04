@@ -5353,11 +5353,6 @@
       "typedTarget": null,
       "declarations": [
         {
-          "manifest": "apps/admin/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "apps/client/package.json",
           "block": "dependencies",
           "specifier": "catalog"

@@ -13,8 +13,7 @@ import type { ContentLocale } from "@shared/types";
 
 export type SagaPostMode = "draft" | "schedule" | "publish-now";
 
-export type SagaStatus =
-  "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "COMPENSATING" | "COMPENSATED";
+type SagaStatus = "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "COMPENSATING" | "COMPENSATED";
 
 /**
  * Content fields used when the saga creates a NEW post. For schedule and
@@ -156,17 +155,10 @@ export class SagaClient {
   }
 }
 
-export const SAGA_TERMINAL_STATUSES: ReadonlyArray<SagaStatus> = Object.freeze([
-  "COMPLETED",
-  "FAILED",
-  "COMPENSATED",
-]);
-
 /**
  * @description Starts a saga and imperatively polls its status until a terminal
  * state. Used by mutation hooks that need to resolve with the post result
- * (auto-save flow, scheduling UI). Components that want a non-blocking
- * flow with progress UI should use the `useSagaStatus` hook instead.
+ * (auto-save flow, scheduling UI).
  *
  * Throws when the saga ends in FAILED/COMPENSATED, or when the timeout
  * elapses. Returns the postId from the create-post step on COMPLETED so
