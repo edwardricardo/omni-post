@@ -16,8 +16,17 @@
  *   4. behaviour change: its test imports directly a changed source (a changed file that is no
  *      ledger row), read at the base for a deletion and at the head for a rewrite, by a relative
  *      specifier (with or without its extension, `.js` written for a `.ts` source, or a directory's
- *      index) or a bare specifier `tsconfig.base.json`'s `compilerOptions.paths` maps; listed with
- *      the files, never refused. A string literal that holds the source's path is not an import, but
+ *      index) or a bare specifier `tsconfig.base.json`'s `compilerOptions.paths` maps or, for a test
+ *      under `apps/admin/` or `apps/client/`, that the portal's own alias `@/*` maps, as its
+ *      portal's `tsconfig.json` writes it, and no other mapping of a portal config; a target
+ *      resolved against its config's `baseUrl` or, with none, its config's directory; listed with
+ *      the files, never refused. So is a test that reaches a changed source through one test
+ *      helper: it imports directly, by the same rules, a row of shape `helper` of the base ledger
+ *      that the change modifies or deletes, and that helper, read on the side the block is read at,
+ *      imports a changed source directly by the same rules; listed with the helper and the source.
+ *      One hop only: a helper the change adds opens none, a row of any other shape is never a hop,
+ *      and a helper's import of another helper is not followed. A string literal that holds the
+ *      source's path is not an import, but
  *      a test under `apps/api/tests/unit/scripts/` holding a string literal whose whole value is, or
  *      ends after a `/` with, the path of a changed source under `scripts/testing/` is a behaviour
  *      change too, listed with the files, and so is one whose consecutive string-literal arguments
@@ -49,17 +58,30 @@
  *   `--retire-check`, a class that matches no row of the head ledger; 2 a
  *   usage error (the command takes no argument but `--summary <file>` and `--retire-check`); 3 the environment, failing
  *   closed: a base that does not resolve or shares no merge base with `HEAD`, `ledger.json`
- *   unreadable, not JSON or with no `files` array on either side, a `tsconfig.base.json` that is
- *   not JSON, or git failing. No `mutations/` directory with a refused block is 1, not 3.
+ *   unreadable, not JSON or with no `files` array on either side, a `tsconfig.base.json` or a
+ *   portal's `tsconfig.json` (`apps/admin`, `apps/client`) that is not JSON, or git failing. A
+ *   config the gate cannot read maps nothing, an absent one and a directory in its place alike. No
+ *   `mutations/` directory with a refused block is 1, not 3.
  *
  *   RESIDUAL LIMITS, stated rather than implied: (1) it reads the committed ledgers, and that they
  *   match the tree is #52's part; (2) it proves a matching record exists, never that its mutation
  *   was realistic or the record genuine, which the verifier's re-run of mutation-diff proves; (3) a
  *   rename with a body edit reads as a deletion plus an addition, and a deletion whose body the head
  *   holds under a new id, a new copy included, reads as moved; (4) the import
- *   exclusion reads direct imports only and the script suites' rule a whole literal only, so a test
- *   that reaches a changed source through another module, a path built from fragments, a literal
+ *   exclusion reads direct imports and one hop through a changed helper row only, and the script
+ *   suites' rule a whole literal only, so a test that reaches a changed source through any other
+ *   module (one the change does not touch, a helper the change adds, a changed row of a shape other
+ *   than `helper`, or a second helper), a path built from fragments, a literal
  *   outside `apps/api/tests/unit/scripts/` or a changed file outside `scripts/testing/` needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record;
+ *   the mappings it reads are every one of `tsconfig.base.json` and, of each portal's own config,
+ *   `@/*` alone, all read from the working tree for both sides, as JSON, with no `extends`
+ *   followed, so a pull request that edits one of these configs changes what the gate maps on both
+ *   sides, and a specifier that only another mapping of a portal config (the client's
+ *   `@packages/ui` and `@providers/instagram/*`) or another workspace's own `tsconfig.json` (each
+ *   provider package declares one) maps imports nothing the gate sees, and that test needs the
+ *   same record; and the import read matches the raw text of the test and of the helper, so an
+ *   import written only inside a comment, and a `typeof import("…")` in a type position, read as
+ *   imports, and a block whose test loads no changed source can be listed through one;
  *   (5) a file the ledger excludes is invisible; (6) a block's
  *   `bodyHash` covers its callback body only, so a row deleted from an `it.each` table, or an
  *   expected value weakened in one, changes no id and no hash and binds nothing (plan row
@@ -76,6 +98,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   boundBlocks,
+  changedHelperImports,
   changedImports,
   changedLiterals,
   classify,
@@ -93,6 +116,17 @@ const LEDGER = "ledger.json";
 const RECORDS = "docs/development/testing-refoundation/mutations";
 const RECORD_SUFFIX = ".record.json";
 const TSCONFIG = "tsconfig.base.json";
+/**
+ * The portals' own configs, each the nearest `tsconfig.json` above every test of its portal: each
+ * maps `@/*` into its portal's directory, which `tsconfig.base.json` does not map.
+ */
+const PORTAL_TSCONFIGS = Object.freeze(["apps/admin/tsconfig.json", "apps/client/tsconfig.json"]);
+/**
+ * The one mapping the gate takes from a portal's config: the alias the portal defines for itself.
+ * The portal's mappings of shared packages are not read, so a block of a portal test that reaches
+ * a changed package only through one of them needs a record.
+ */
+const PORTAL_ALIAS = "@/*";
 const PREFIX = "record-coverage-gate: ";
 const USAGE =
   "usage: node scripts/testing/record-coverage-gate.mjs [--summary <file>] [--retire-check]";
@@ -102,6 +136,8 @@ const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
  * @typedef {{ value: string } | { error: string }} Read
  * @typedef {{ exitCode: number, lines: string[] }} Outcome
  * @typedef {Outcome & { markdown: string | null }} Evaluation
+ * @typedef {import("./lib/record-coverage-core.mjs").Alias} Alias
+ * @typedef {import("./lib/record-coverage-core.mjs").Hop} Hop
  * @typedef {import("./lib/record-coverage-core.mjs").LedgerIndex} LedgerIndex
  * @typedef {import("./lib/record-coverage-core.mjs").CommittedRecord} CommittedRecord
  */
@@ -220,17 +256,27 @@ function evaluate({ root, baseRef, retireCheck }) {
   const tracked = git(["ls-files", "-z", "--", RECORDS]);
   if ("error" in changed) return unread(`git diff against ${sha} failed: ${changed.error}`);
   if ("error" in tracked) return unread(`git ls-files ${RECORDS} failed: ${tracked.error}`);
-  const tsconfig = readTree(root, TSCONFIG);
-  /** @type {unknown} */
-  let parsedConfig = null;
-  try {
-    parsedConfig = "error" in tsconfig ? null : JSON.parse(tsconfig.value);
-  } catch {
-    return unread(`${TSCONFIG} is not JSON: failing closed`);
+  /** @type {Alias[]} */
+  const aliases = [];
+  for (const file of [TSCONFIG, ...PORTAL_TSCONFIGS]) {
+    const config = readTree(root, file);
+    if ("error" in config) continue;
+    /** @type {unknown} */
+    let parsedConfig;
+    try {
+      parsedConfig = JSON.parse(config.value);
+    } catch {
+      return unread(`${file} is not JSON: failing closed`);
+    }
+    const dir = path.posix.dirname(file);
+    const mapped = pathAliasesOf(parsedConfig, dir === "." ? "" : dir);
+    aliases.push(
+      ...(file === TSCONFIG ? mapped : mapped.filter((alias) => alias.pattern === PORTAL_ALIAS))
+    );
   }
-  const aliases = pathAliasesOf(parsedConfig);
   const rows = new Set([...base.value.paths, ...head.value.paths]);
-  const sources = pathsOf(changed.value).filter((file) => !rows.has(file));
+  const changedFiles = pathsOf(changed.value);
+  const sources = changedFiles.filter((file) => !rows.has(file));
 
   /** @type {string[]} */
   const problems = retireCheck ? [...retiredClassesOf(head.value)] : [];
@@ -258,21 +304,47 @@ function evaluate({ root, baseRef, retireCheck }) {
     }
     return texts.get(key) ?? "";
   };
+  /** @type {Map<"base" | "head", Map<string, string>>} */
+  const helperTexts = new Map();
+  /**
+   * The rows of shape `helper` of the base ledger that the change modifies or deletes, each with
+   * its text on a side. A helper the change adds is no row of the base ledger, so it opens no hop.
+   * Every path comes from git's list of changed files.
+   * @type {(side: "base" | "head") => Map<string, string>}
+   */
+  const changedHelpersAt = (side) => {
+    const held = helperTexts.get(side);
+    if (held !== undefined) return held;
+    const texts = new Map(
+      changedFiles
+        .filter((file) => base.value.helpers.has(file))
+        .map((file) => [file, textAt(side, file)])
+    );
+    helperTexts.set(side, texts);
+    return texts;
+  };
   /** @type {Map<string, string[]>} */
   const imports = new Map();
+  /** @type {Map<string, Hop[]>} */
+  const hops = new Map();
   /** @type {Map<string, string[]>} */
   const literals = new Map();
   if (sources.length > 0) {
     for (const block of bound) {
       if (block.movedTo !== null) continue;
-      const [side, file] =
-        block.kind === "deletion" ? ["base", block.path] : ["head", block.headPath];
-      const text = textAt(/** @type {"base" | "head"} */ (side), file);
+      /** @type {"base" | "head"} */
+      const side = block.kind === "deletion" ? "base" : "head";
+      const file = side === "base" ? block.path : block.headPath;
+      const text = textAt(side, file);
       imports.set(block.id, changedImports(file, text, sources, aliases));
+      hops.set(
+        block.id,
+        changedHelperImports(file, text, changedHelpersAt(side), sources, aliases)
+      );
       literals.set(block.id, changedLiterals(file, text, sources));
     }
   }
-  const entries = classify(bound, { imports, literals, records });
+  const entries = classify(bound, { imports, hops, literals, records });
   const counts = countsOf(entries);
   const summary =
     `${bound.length} bound blocks against ${baseRef} (${sha}): ${counts.covered} covered, ` +

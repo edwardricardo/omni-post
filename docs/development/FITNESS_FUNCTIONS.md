@@ -2206,7 +2206,14 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # (a row whose collectors name node:test's live tier, which needs a running API mutation-diff does not
 # start); no-collector (a row with `collectors: []`, which nothing runs); behaviour change (its
 # test imports a changed source directly, by a relative specifier or a bare specifier
-# tsconfig.base.json's `paths` maps, read at the base for a deletion and at the head for a rewrite; a
+# tsconfig.base.json's `paths` maps or, for a test under apps/admin/ or apps/client/, that the portal's
+# own alias `@/*` maps, as its portal's tsconfig.json writes it, and no other mapping of a portal
+# config (a target resolved against its config's `baseUrl` or, with none, its config's directory), read at the
+# base for a deletion and at the head for a rewrite; or through one test helper: the test imports
+# directly, by the same rules, a row of shape `helper` of the base ledger that the change modifies or
+# deletes, and that helper, read on the side the block is read at, imports a changed source directly,
+# listed with the helper and the source, one hop only, never through a helper the change adds, a row
+# of another shape or from one helper to another; a
 # string literal holding the source's path is not an import, except in a test under
 # apps/api/tests/unit/scripts/ where a string literal outside its comments is, or ends after a `/` with, the
 # path of a changed source under scripts/testing/, and so is the run of consecutive string-literal
@@ -2231,7 +2238,9 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # tree)`; the no-collector class once no row has `collectors: []`, exit 1 with `the no-collector class
 # matches no ledger row: delete it (its files left the quarantine)`.
 # FAIL-CLOSED, exit 3: a base that does not resolve or shares no merge base with HEAD; ledger.json
-# unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json that is not JSON;
+# unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json, or a portal's
+# tsconfig.json (apps/admin, apps/client), that is not JSON, while one it cannot read, absent or a
+# directory in its place, maps nothing;
 # git failing. No mutations/ directory with a refused block is exit 1, not 3. A usage error exits 2:
 # the command takes no argument but `--retire-check` and `--summary <file>`, which appends the lines as a Markdown table,
 # the job summary's way.
@@ -2240,13 +2249,26 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # realistic or the record genuine, which the verifier's re-run of mutation-diff proves; (3) a rename
 # with a body edit reads as a deletion plus an addition, and a deletion whose body the head holds
 # under a new id, a new copy included, reads as moved; (4) the
-# import exclusion reads direct imports only and the script suites' rule a whole literal or the literal
+# import exclusion reads direct imports and one hop through a changed helper row only, and the script
+# suites' rule a whole literal or the literal
 # run of one `path.join` call only, read with the test's `//` and `/* */` comments stripped, so a test
-# that reaches a changed source through another module, a path built from fragments other than the
+# that reaches a changed source through any other module (one the change does not touch, a helper the
+# change adds, a changed row of a shape other than `helper`, or a second helper), a path built from
+# fragments other than the
 # consecutive literal arguments of a `path.join` call (a non-literal argument ends a run; `path.resolve`,
 # concatenation, a template literal and a bare `join` import stay unseen), a path written only in a
 # comment, a literal outside apps/api/tests/unit/scripts/ or a changed file outside scripts/testing/
-# needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; (5) a file the ledger excludes is
+# needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; the mappings it reads are
+# every one of tsconfig.base.json's and, of each portal's own config, `@/*` alone, all read from the
+# working tree for both sides, as JSON, with no `extends` followed, so a pull request that edits one
+# of these configs changes what the gate maps on both sides, and a specifier that only another
+# mapping of a portal config (the client's `@packages/ui` and `@providers/instagram/*`) or another
+# workspace's own tsconfig.json (each provider package declares one) maps imports nothing the gate
+# sees, and that test needs the same record; and the import read matches the raw text of the test and
+# of the helper, so an import written only inside a comment, and a `typeof import("…")` in a type
+# position, read as imports, and a block whose test loads no changed source can be listed through one
+# (plan row RECORD-COVERAGE-READS-A-COMMENTED-IMPORT-AS-AN-IMPORT);
+# (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
 # row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier or no-collector block is listed, never measured;
