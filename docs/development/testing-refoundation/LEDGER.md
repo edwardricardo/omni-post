@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1259  |
+| Files                   | 1258  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1093  |
+| KEEP                    | 1092  |
 | ADJUDICATE              | 98    |
 | unmeasured              | 0     |
-| Machine rows            | 1247  |
+| Machine rows            | 1246  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15585 |
+| Blocks                  | 15576 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -605,7 +605,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/emailTemplates.test.ts`                                              | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/embeddings/EmbeddingService.test.ts`                                 | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/firstCommentUseCase.test.ts`                                         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/generateContentCalendar.test.ts`                                     | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/generateImageUseCase.test.ts`                                        | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/generatePlatformVariants.test.ts`                                    | test             | 10     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/application/generateUTMLinks.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

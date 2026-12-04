@@ -192,7 +192,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/webhooks`                       | 38           | 38   |
 | `client`                             | 162          | 162  |
 | `core/accounts`                      | 21           | 21   |
-| `core/ai`                            | 23           | 23   |
+| `core/ai`                            | 23           | 22   |
 | `core/ai-image`                      | 6            | 6    |
 | `core/aiPromptTemplates`             | 12           | 12   |
 | `core/analytics`                     | 20           | 20   |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 14   |
-| **Total**                            | 4025         | 3878 |
+| **Total**                            | 4025         | 3877 |
 
 ### Rows
 
@@ -279,4 +279,5 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-03-unused-error-kernel-leaves.json`               | 8 in `api/lib`, 2 in `packages/shared`, 2 in `providers/shared`                                                                                             | none                                                                                                                                                                                                                       |
 | `2026-12-03-unwired-security-helpers-leave.json`           | 4 in `api/auth`, 1 in `api/security`                                                                                                                        | none                                                                                                                                                                                                                       |
 | `2026-12-03-video-pipeline-and-payment-factory-leave.json` | 3 in `api/infrastructure`, 16 in `api/video`                                                                                                                | none                                                                                                                                                                                                                       |
+| `2026-12-04-content-calendar-use-case-leaves.json`         | 1 in `core/ai`                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-04-uncalled-provider-code-leaves.json`            | 4 in `adapters/queue-bullmq`, 1 in `packages/shared`, 4 in `providers/facebook`, 26 in `providers/instagram`, 8 in `providers/youtube`                      | none                                                                                                                                                                                                                       |

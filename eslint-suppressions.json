@@ -2795,11 +2795,6 @@
       "count": 2
     }
   },
-  "packages/core/ai/src/GenerateContentCalendarUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "packages/core/ai/src/GenerateLocalizedContentUseCase.ts": {
     "errors/no-inline-error": {
       "count": 2

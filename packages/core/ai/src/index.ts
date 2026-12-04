@@ -8,7 +8,6 @@ export * from "./AiRequestService.js";
 export * from "./ApproveRepurposeVariantUseCase.js";
 export * from "./DetectRepurposeCandidatesUseCase.js";
 export * from "./DispatchDetectRepurposeUseCase.js";
-export * from "./GenerateContentCalendarUseCase.js";
 export * from "./GenerateLocalizedContentUseCase.js";
 export * from "./GeneratePlatformVariantsUseCase.js";
 export * from "./GenerateRepurposeVariantsUseCase.js";
