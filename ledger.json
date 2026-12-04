@@ -27,7 +27,7 @@
       "total": 1264
     },
     "blocks": {
-      "total": 15661,
+      "total": 15654,
       "decorative": 286,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15364
+        "BEHAVIOURAL": 15357
       }
     },
     "deleted": {
@@ -110386,7 +110386,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/adapters/queue-bullmq/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 27,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::has expected timeout",
@@ -110527,55 +110527,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cf1e9095650da146c733829301a43a93a1bbb8bc2950f66ab29138c2a75c6de"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::initializes with zeroed metrics",
-          "line": 306,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3a5bbd4875ea538efa165bf14c8aa3c05d0a2c8a8a62469fd611faa8f8d3e753"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks successful requests via circuit breaker events",
-          "line": 316,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ebce801632d70f8fb14c1280ec8dbdde72cec994b13066f3431c426dd5cbdf8"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks failed requests and records lastFailure",
-          "line": 337,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a1dfa5020634de95500710200492933df8516436c5a4e1b200fbdd636454a6ed"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks circuit breaker state transitions to OPEN",
-          "line": 366,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c3fcb7883b7ac4eada1ad31f214d3eb0f6d3a86e0bbf1528409f0f82509b9357"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::computes averageResponseTime from recorded latencies",
-          "line": 393,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f4b748ba9e61d7684b9adb8db19029a9b5ed384c0e77eeb54f90b8ba25d60634"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::reset() clears all metrics",
-          "line": 415,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6c0f9d863ae786633aec233b3c91ee8159c2c81375c38edb0b5ff598a07f2f5c"
-        },
-        {
-          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::getMetrics() returns a copy (not a reference)",
-          "line": 441,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "adda8e63f8f391e1b6f2cb9a64fd97525af418366e51a0e3614801fa134e9624"
         }
       ],
       "verdict": "KEEP",

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1252  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15661 |
+| Blocks                  | 15654 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -275,7 +275,7 @@ Deleted: 0 files, 52 blocks.
 | `packages/adapters/queue-bullmq/tests/consumer-adapter.test.ts`              | test  | 8      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-adapter.test.ts`                 | test  | 16     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts`           | test  | 6      | 0          | KEEP    | machine | behavioural     |
-| `packages/adapters/queue-bullmq/tests/resilience.test.ts`                    | test  | 27     | 0          | KEEP    | machine | behavioural     |
+| `packages/adapters/queue-bullmq/tests/resilience.test.ts`                    | test  | 20     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/storage-s3/tests/index.test.ts`                           | test  | 13     | 2          | REWRITE | machine | some-decorative |
 | `packages/observability/browser-logger/tests/context.test.tsx`               | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `packages/observability/logger/tests/createLogger.test.ts`                   | test  | 3      | 0          | KEEP    | machine | behavioural     |
