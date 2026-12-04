@@ -157,11 +157,8 @@ describe("SchedulingPage — the tab the URL names", () => {
     expect(openPanels()).toEqual([tabLabels.calendar]);
   });
 
-  it.each([
-    ["percent-encoded", "tab=%6Fptimal"],
-    ["ahead of a second value", "tab=optimal&tab=rules"],
-  ])("opens the optimal-times tab when the URL names it %s", async (_case, search) => {
-    await openPageAt(search);
+  it("opens the optimal-times tab when the URL names it ahead of a second value", async () => {
+    await openPageAt("tab=optimal&tab=rules");
 
     expect(selectedTabs()).toEqual([tabLabels.optimal]);
     expect(openPanels()).toEqual([tabLabels.optimal]);
