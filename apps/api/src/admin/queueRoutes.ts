@@ -1,8 +1,8 @@
 /**
  * @file queueRoutes.ts
  * @description Admin endpoints for monitoring and managing the BullMQ publishing queue
- *              including job listing, stats, retry, and removal. The composition root
- *              builds that queue and passes it in the plugin's options.
+ *              including job listing, stats and retry. The composition root builds that
+ *              queue and passes it in the plugin's options.
  * @layer infrastructure
  */
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
@@ -17,7 +17,7 @@ import { createLogger } from "../lib/logger.js";
 const log = createLogger("admin-queue-routes");
 
 /** The publish queue, narrowed to the operations these routes call on it. */
-type PublishQueue = Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob" | "getJobLogs">;
+type PublishQueue = Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob">;
 
 /** What the composition root hands the queue routes. */
 interface QueueRoutesOptions {
@@ -64,7 +64,13 @@ class QueueRouteHandler extends BaseRouteHandler {
     super();
   }
 
-  /** GET /admin/queue/stats */
+  /**
+   * @method getStats
+   * @description GET /admin/queue/stats. Answers the publish queue's job counts per state and the
+   *   success rate over finished jobs, 100 when none has finished.
+   * @param request - The authenticated request; it carries no parameters
+   * @param reply - The reply the counts are sent on
+   */
   async getStats(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     this.logInfo(ctx, "Getting queue stats");
@@ -104,7 +110,14 @@ class QueueRouteHandler extends BaseRouteHandler {
     }
   }
 
-  /** GET /admin/queue/jobs */
+  /**
+   * @method listJobs
+   * @description GET /admin/queue/jobs. Answers the jobs in the requested states, the valid ones
+   *   among them, within the requested range, 0 to 49 by default; with no state requested, the
+   *   jobs that wait, run, failed, are delayed or completed.
+   * @param request - The request, whose query carries the comma-separated states and the range
+   * @param reply - The reply the jobs are sent on
+   */
   async listJobs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     this.logInfo(ctx, "Listing queue jobs");
@@ -142,43 +155,13 @@ class QueueRouteHandler extends BaseRouteHandler {
     }
   }
 
-  /** GET /admin/queue/jobs/:id */
-  async getJob(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsResult = await this.validateParams(ctx, JobIdSchema);
-    if (!paramsResult.ok) {
-      return this.sendError(ctx, 400, "Invalid job ID");
-    }
-
-    const { id } = paramsResult.value;
-
-    try {
-      const job = await this.queue.getJob(id);
-      if (!job) {
-        return this.sendError(ctx, 404, "Job not found");
-      }
-
-      const [state, jobLogs] = await Promise.all([
-        job.getState(),
-        this.queue.getJobLogs(job.id!, 0, 50),
-      ]);
-
-      this.sendSuccess(ctx, {
-        ...this.formatJob(job),
-        state,
-        logs: jobLogs,
-      });
-    } catch (error) {
-      this.logError(ctx, "Failed to get job", {
-        jobId: id,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      this.sendError(ctx, 500, "Failed to get job");
-    }
-  }
-
-  /** POST /admin/queue/jobs/:id/retry */
+  /**
+   * @method retryJob
+   * @description POST /admin/queue/jobs/:id/retry. Retries the job the queue holds under that
+   *   id; 404 when it holds none.
+   * @param request - The request, whose params carry the job id
+   * @param reply - The reply the outcome is sent on
+   */
   async retryJob(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -207,35 +190,6 @@ class QueueRouteHandler extends BaseRouteHandler {
     }
   }
 
-  /** POST /admin/queue/jobs/:id/remove */
-  async removeJob(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsResult = await this.validateParams(ctx, JobIdSchema);
-    if (!paramsResult.ok) {
-      return this.sendError(ctx, 400, "Invalid job ID");
-    }
-
-    const { id } = paramsResult.value;
-
-    try {
-      const job = await this.queue.getJob(id);
-      if (!job) {
-        return this.sendError(ctx, 404, "Job not found");
-      }
-
-      await job.remove();
-      this.logInfo(ctx, "Job removed", { jobId: id });
-      this.sendSuccess(ctx, { removed: true, jobId: id });
-    } catch (error) {
-      this.logError(ctx, "Failed to remove job", {
-        jobId: id,
-        error: error instanceof Error ? error.message : String(error),
-      });
-      this.sendError(ctx, 500, "Failed to remove job");
-    }
-  }
-
   private formatJob(job: Job): Record<string, unknown> {
     return {
       id: job.id,
@@ -258,6 +212,12 @@ class QueueRouteHandler extends BaseRouteHandler {
 // Plugin registration
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Registers the queue stats, job list and job retry routes, each behind
+ *   administrator authentication and the `SYSTEM_MONITOR` permission.
+ * @param fastify - The instance the routes are registered on
+ * @param options - The publish queue the composition root built
+ */
 export const queueRoutes: FastifyPluginAsync<QueueRoutesOptions> = async (fastify, { queue }) => {
   log.info(`Queue management routes registered — queue: ${queue.name}`);
 
@@ -283,16 +243,6 @@ export const queueRoutes: FastifyPluginAsync<QueueRoutesOptions> = async (fastif
     (req, rep) => handler.listJobs(req, rep)
   );
 
-  // Get single job by BullMQ job ID
-  fastify.get(
-    "/admin/queue/jobs/:id",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.SYSTEM_MONITOR)],
-      schema: { tags: ["Admin Queues"], summary: "Get job by ID" },
-    },
-    (req, rep) => handler.getJob(req, rep)
-  );
-
   // Retry a failed job
   fastify.post(
     "/admin/queue/jobs/:id/retry",
@@ -301,15 +251,5 @@ export const queueRoutes: FastifyPluginAsync<QueueRoutesOptions> = async (fastif
       schema: { tags: ["Admin Queues"], summary: "Retry failed job" },
     },
     (req, rep) => handler.retryJob(req, rep)
-  );
-
-  // Remove a job from the queue
-  fastify.post(
-    "/admin/queue/jobs/:id/remove",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.SYSTEM_MONITOR)],
-      schema: { tags: ["Admin Queues"], summary: "Remove job from queue" },
-    },
-    (req, rep) => handler.removeJob(req, rep)
   );
 };

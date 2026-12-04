@@ -12,6 +12,7 @@ import { TOKENS } from "../infrastructure/container/types.js";
 import type { GetBrandVoiceQuery } from "@core/brand-voice/GetBrandVoiceQuery.js";
 import type { PredictOptimalTimingUseCase } from "@core/ml/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
+import { findErrorDefinition } from "@shared/types";
 
 // ============================================================================
 // Zod Validation Schemas
@@ -110,26 +111,20 @@ class AiRouteHandler extends BaseRouteHandler {
     super();
   }
 
-  /** Map a UseCaseError code to an HTTP status. */
+  /** The status the error registry gives a UseCaseError code; 500 for a code it does not hold. */
   private mapErrorCode(code: string): number {
-    const mapping: Record<string, number> = {
-      VALIDATION_FAILED: 400,
-      NOT_FOUND: 404,
-      FORBIDDEN: 403,
-      CONFLICT: 409,
-      NOT_IMPLEMENTED: 501,
-      INTERNAL_ERROR: 500,
-    };
-    return mapping[code] ?? 500;
+    return findErrorDefinition(code)?.status ?? 500;
   }
 
   /**
-   * Predict optimal posting times for a provider.
-   * POST /predict-timing
-   *
-   * Account-scoped: accountId comes from the auth token (the body's accountId,
-   * if any, is ignored). One provider per request (the client calls once per
-   * platform).
+   * @method predictTiming
+   * @description POST /predict-timing. Predicts optimal posting times for a provider.
+   *   Account-scoped: accountId comes from the auth token (the body's accountId,
+   *   if any, is ignored). One provider per request (the client calls once per
+   *   platform).
+   * @param request - The authenticated request, whose body carries the provider, the content
+   *   type, the time zone and the optional activity patterns and audience
+   * @param reply - The reply the prediction is sent on
    */
   async predictTiming(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -176,23 +171,11 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Health check for AI services
-   * GET /health
-   */
-  async healthCheck(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const result = await this.aiService.healthCheck();
-      reply.send(result);
-    } catch (error: unknown) {
-      this.sendError(ctx, 500, error instanceof Error ? error.message : "Unknown error");
-    }
-  }
-
-  /**
-   * Generate content with AI
-   * POST /generate
+   * @method generateContent
+   * @description POST /generate. Generates content from the messages; the account's active
+   *   brand voice becomes the system message when the messages carry none.
+   * @param request - The request, whose body carries the messages, the options and the account
+   * @param reply - The reply the content is sent on
    */
   async generateContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -222,8 +205,11 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Analyze content (sentiment, tone, readability, engagement)
-   * POST /analyze
+   * @method analyzeContent
+   * @description POST /analyze. Analyzes content for sentiment, tone, readability or engagement.
+   * @param request - The request, whose body carries the content, the analysis type and the
+   *   account
+   * @param reply - The reply the analysis is sent on
    */
   async analyzeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -244,8 +230,12 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Optimize content for platform
-   * POST /optimize
+   * @method optimizeContent
+   * @description POST /optimize. Optimizes content for a platform, in the body's brand voice or
+   *   else the account's active one.
+   * @param request - The request, whose body carries the content, the platform, the brand voice
+   *   and the account
+   * @param reply - The reply the optimization is sent on
    */
   async optimizeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -272,13 +262,14 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Estimate content performance using AI provider analysis.
-   * POST /predict
-   *
-   * Delegates to an external AI provider (OpenAI, Gemini, Perplexity) for
-   * content-based performance estimation. The endpoint name "predict" is
-   * retained for API compatibility; results are AI-assisted estimates, not
-   * statistically validated predictions.
+   * @method predictPerformance
+   * @description POST /predict. Estimates content performance using AI provider analysis.
+   *   Delegates to an external AI provider (OpenAI, Gemini, Perplexity) for
+   *   content-based performance estimation; results are AI-assisted estimates, not
+   *   statistically validated predictions.
+   * @param request - The request, whose body carries the content, the platform, the optional
+   *   historical data and the account
+   * @param reply - The reply the estimate is sent on
    */
   async predictPerformance(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -304,8 +295,11 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Generate content variations
-   * POST /variations
+   * @method generateVariations
+   * @description POST /variations. Generates up to 10 variations of the content.
+   * @param request - The request, whose body carries the content, the variation type, the count
+   *   and the account
+   * @param reply - The reply the variations are sent on
    */
   async generateVariations(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -331,13 +325,15 @@ class AiRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * Combined content analysis (runs multiple analyses in parallel).
-   * POST /smart-analysis
-   *
-   * Orchestrates sentiment, tone, readability, and engagement analyses
-   * via external AI providers. Despite the "smart" naming, this is a
-   * parallel aggregation of AI provider responses, not a proprietary
-   * ML pipeline.
+   * @method smartAnalysis
+   * @description POST /smart-analysis. Combined content analysis (runs multiple analyses in
+   *   parallel). Orchestrates sentiment, tone, readability, and engagement analyses
+   *   via external AI providers. Despite the "smart" naming, this is a
+   *   parallel aggregation of AI provider responses, not a proprietary
+   *   ML pipeline.
+   * @param request - The request, whose body carries the content, the platform, the brand voice,
+   *   which extra analyses to include and the account
+   * @param reply - The reply the combined analysis is sent on
    */
   async smartAnalysis(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -363,36 +359,6 @@ class AiRouteHandler extends BaseRouteHandler {
         },
         200
       );
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * Get AI usage metrics
-   * GET /metrics
-   */
-  async getMetrics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const result = await this.aiService.getMetrics();
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * Clear AI cache
-   * DELETE /cache
-   */
-  async clearCache(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const result = await this.aiService.clearCache();
-      this.sendSuccess(ctx, result, 200);
     } catch (error: unknown) {
       this.handleUnexpectedError(ctx, error);
     }
@@ -429,8 +395,6 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
     TOKENS.PredictOptimalTimingUseCase
   );
   const handler = new AiRouteHandler(aiService, predictTimingUseCase, getBrandVoiceQuery);
-
-  // Health check removed - use main /health endpoint instead
 
   fastify.post(
     "/generate",
@@ -519,12 +483,6 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
         message:
           "Predictive audience analysis endpoint is scaffolded but the backend implementation is pending.",
       })
-  );
-
-  fastify.delete(
-    "/cache",
-    { preHandler: [requireClientAuth], schema: { tags: ["AI"], summary: "Clear AI cache" } },
-    async (request, reply) => handler.clearCache(request, reply)
   );
 };
 

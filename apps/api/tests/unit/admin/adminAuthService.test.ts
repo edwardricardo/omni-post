@@ -263,9 +263,6 @@ const { mockModule, stores } = vi.hoisted(() => {
           return result;
         }
       ),
-      findFirst: fn(async ({ where }: { where: Record<string, unknown> }) => {
-        return _stores.adminSessions.find((s) => matchesWhere(s, where)) ?? null;
-      }),
       findMany: fn(
         async ({
           where,
@@ -490,14 +487,6 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
   });
 
   describe("Profile", () => {
-    it("updateProfile writes only the provided fields and returns the updated keys", async () => {
-      const result = await authService.updateProfile(testUserId, { timezone: "UTC", locale: "en" });
-      expect([...result.updated].sort()).toEqual(["locale", "timezone"]);
-      const row = stores.adminUsers.find((u) => u.id === testUserId);
-      expect(row?.timezone).toBe("UTC");
-      expect(row?.locale).toBe("en");
-    });
-
     it("findAdminContactByEmail returns name+email for an existing admin", async () => {
       const contact = await authService.findAdminContactByEmail(TEST_EMAIL);
       expect(contact).toEqual({ name: "Test Admin", email: TEST_EMAIL });
@@ -771,38 +760,6 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
         expect(/[a-z]/.test(password)).toBeTruthy();
         expect(/[0-9]/.test(password)).toBeTruthy();
         expect(/[!@#$%^&*]/.test(password)).toBeTruthy();
-      }
-    });
-  });
-
-  describe("Session Management", () => {
-    const testDevice = {
-      deviceId: randomUUID(),
-      userAgent: "Test/1.0",
-      ipAddress: "127.0.0.1",
-      deviceName: "Test Device",
-    };
-
-    it("should list active sessions for user", async () => {
-      // Login to create a session
-      const loginResult = await authService.login(
-        {
-          email: TEST_EMAIL,
-          password: TEST_PASSWORD,
-          rememberMe: false,
-        },
-        { ...testDevice, deviceId: randomUUID() }
-      );
-
-      expect(loginResult.ok).toBeTruthy();
-
-      // Get active sessions (method is listSessions)
-      const sessionsResult = await authService.listSessions(testUserId);
-
-      expect(sessionsResult.ok).toBeTruthy();
-      if (sessionsResult.ok) {
-        expect(Array.isArray(sessionsResult.value)).toBeTruthy();
-        expect(sessionsResult.value.length > 0).toBeTruthy();
       }
     });
   });

@@ -13,10 +13,6 @@ import { describe, it, vi, expect, beforeEach } from "vitest";
 // ============================================================================
 
 const mockOrchestrator = {
-  healthCheck: vi.fn(),
-  getAvailableProviders: vi.fn(),
-  getUsageMetrics: vi.fn(),
-  getCacheStats: vi.fn(),
   generateContent: vi.fn(),
   analyzeContent: vi.fn(),
   optimizeContent: vi.fn(),
@@ -24,7 +20,6 @@ const mockOrchestrator = {
   generateVariations: vi.fn(),
   generateImage: vi.fn(),
   executeTask: vi.fn(),
-  clearCache: vi.fn(),
 };
 
 // Intercept AIOrchestrator.createFromEnv() so AIService.getAdminOrchestrator()
@@ -557,85 +552,5 @@ describe("AIService - Smart Analysis", () => {
     });
 
     expect(result.analysis.sentiment).toBeTruthy();
-  });
-});
-
-// ============================================================================
-// Metrics
-// ============================================================================
-
-describe("AIService - Metrics", () => {
-  it("reports the orchestrator's cache stats beside its usage metrics", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("getUsageMetrics", () => new Map());
-    stubOrchestrator("getCacheStats", () => ({ size: 42, hitRate: 0.85 }));
-
-    const result = await aiService.getMetrics();
-
-    expect(result.success).toBe(true);
-    expect(result.cache).toEqual({ size: 42, hitRate: 0.85 });
-  });
-
-  it("should expose per-provider metrics", async () => {
-    const aiService = buildAIService();
-
-    const metricsMap = new Map([
-      [
-        "openai",
-        {
-          provider: "openai",
-          tokensUsed: 15000,
-          requestCount: 50,
-          successRate: 98.5,
-          averageLatency: 320,
-          cost: 0.45,
-          timestamp: new Date(),
-        },
-      ],
-      [
-        "gemini",
-        {
-          provider: "gemini",
-          tokensUsed: 8000,
-          requestCount: 25,
-          successRate: 96.2,
-          averageLatency: 280,
-          cost: 0.008,
-          timestamp: new Date(),
-        },
-      ],
-    ]);
-
-    stubOrchestrator("getUsageMetrics", () => metricsMap);
-    stubOrchestrator("getCacheStats", () => ({ size: 10, hitRate: 0.7 }));
-
-    const result = await aiService.getMetrics();
-
-    expect(result.metrics.openai).toBeTruthy();
-    expect(result.metrics.gemini).toBeTruthy();
-    expect(result.metrics.openai.tokensUsed > 0).toBeTruthy();
-    expect(result.metrics.openai.requestCount > 0).toBeTruthy();
-    expect(result.metrics.openai.cost >= 0).toBeTruthy();
-  });
-});
-
-// ============================================================================
-// Cache Management
-// ============================================================================
-
-describe("AIService - Cache Management", () => {
-  it("should clear cache via orchestrator", async () => {
-    const aiService = buildAIService();
-    let clearCalled = false;
-
-    stubOrchestrator("clearCache", () => {
-      clearCalled = true;
-    });
-
-    const result = await aiService.clearCache();
-
-    expect(result.success).toBeTruthy();
-    expect(result.message).toBeTruthy();
-    expect(clearCalled).toBeTruthy();
   });
 });

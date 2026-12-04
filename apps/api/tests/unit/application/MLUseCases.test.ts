@@ -39,9 +39,6 @@ function createFailingAIServiceMock() {
     smartAnalysis: async () => {
       throw new Error("AI unavailable");
     },
-    healthCheck: async () => ({ status: "unhealthy" }),
-    getMetrics: async () => ({ success: false }),
-    clearCache: async () => ({ success: false }),
   } as any;
 }
 
@@ -94,9 +91,6 @@ function createSuccessfulAIServiceMock() {
     smartAnalysis: async () => {
       throw new Error("Not needed");
     },
-    healthCheck: async () => ({ status: "healthy" }),
-    getMetrics: async () => ({ success: true }),
-    clearCache: async () => ({ success: true }),
   } as any;
 }
 

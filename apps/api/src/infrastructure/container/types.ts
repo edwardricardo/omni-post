@@ -218,7 +218,6 @@ export const TOKENS = {
   GetTeamMembersQuery: Symbol.for("GetTeamMembersQuery"),
   UpdateTeamMemberRoleUseCase: Symbol.for("UpdateTeamMemberRoleUseCase"),
   RemoveTeamMemberUseCase: Symbol.for("RemoveTeamMemberUseCase"),
-  SearchTeamMembersQuery: Symbol.for("SearchTeamMembersQuery"),
 
   // Mention Notifications
   NotifyMentionedUsersService: Symbol.for("NotifyMentionedUsersService"),

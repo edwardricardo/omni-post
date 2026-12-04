@@ -14,13 +14,6 @@ import { Permission } from "@core/domain/auth/Permission.js";
 import type { DashboardService } from "./dashboardService.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 
-// Zod schemas for validation (planned for future time-range filtering)
-const _TimeRangeQuerySchema = z.object({
-  query: z.object({
-    timeRange: z.enum(["7d", "30d", "90d"]).default("30d").optional(),
-  }),
-});
-
 const ExportAccountsQuerySchema = z.object({
   query: z.object({
     format: z.enum(["csv"]).default("csv"),
@@ -50,10 +43,11 @@ class DashboardRouteHandler extends BaseRouteHandler {
 
   /**
    * @method exportAccounts
-   * @description Streams selected accounts as a CSV with RFC 4180-compliant
-   *   escaping and CSV-injection prevention (preventInjection: true). Replaces
-   *   the previous client-side manual CSV builder which had a buggy escaping
-   *   path for fields containing quotes/commas/newlines.
+   * @description GET /admin/accounts/export. Sends the selected accounts, or the 1000 most
+   *   recent when none is selected, as a CSV attachment with RFC 4180 escaping and
+   *   CSV-injection prevention (preventInjection: true).
+   * @param request - The request, whose query carries the format and the comma-separated ids
+   * @param reply - The reply the CSV is sent on
    */
   async exportAccounts(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -108,12 +102,6 @@ class DashboardRouteHandler extends BaseRouteHandler {
     const result = await this.dashboardService.getSubscriptionsSummary();
     return this.sendSuccess(ctx, result);
   }
-
-  async getAnalyticsOverview(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const result = await this.dashboardService.getAnalyticsOverview();
-    return this.sendSuccess(ctx, { data: result });
-  }
 }
 
 // Fastify v5.6.1 Plugin Implementation
@@ -159,16 +147,6 @@ const dashboardRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Admin Dashboard"], summary: "Get subscriptions summary" },
     },
     async (request, reply) => handler.getSubscriptionsSummary(request, reply)
-  );
-
-  // Get analytics overview data
-  fastify.get(
-    "/admin/analytics/overview",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.DASHBOARD_VIEW)],
-      schema: { tags: ["Admin Dashboard"], summary: "Get analytics overview" },
-    },
-    async (request, reply) => handler.getAnalyticsOverview(request, reply)
   );
 };
 

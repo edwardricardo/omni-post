@@ -6,7 +6,6 @@
  * - Active provider filtering
  * - Provider details retrieval
  * - Capability-based filtering
- * - Health monitoring
  * - Provider connections
  * - Error handling
  *
@@ -298,73 +297,6 @@ describe("Provider Registry System", () => {
     });
   });
 
-  describe("Health Monitoring", () => {
-    it("should return health status for all providers", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.summary, "Should have summary object");
-      assert.ok(json.data.providers, "Should have providers array");
-    });
-
-    it("should have correct provider count in summary", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.strictEqual(
-        json.data.summary.total,
-        11,
-        "Should have 11 active providers in health check"
-      );
-    });
-
-    it("should show X as healthy", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      const xProvider = json.data.providers.find((p: any) => p.id === "x");
-
-      assert.ok(xProvider, "Should have X provider in health data");
-      assert.strictEqual(xProvider.healthy, true, "X should be healthy");
-    });
-
-    it("should have at least one healthy provider", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.ok(
-        json.data.summary.healthy >= 1,
-        `Should have at least 1 healthy provider, got ${json.data.summary.healthy}`
-      );
-    });
-
-    it("should include health check timestamp", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-      const json = await response.json();
-
-      assert.ok(json.data.timestamp, "Should have health check timestamp");
-    });
-  });
-
   describe("Provider Connections", () => {
     it("should return connections for test project", async (t) => {
       if (skipIfUnavailable(t)) return;
@@ -487,17 +419,6 @@ describe("Provider Registry System", () => {
       const duration = Date.now() - startTime;
 
       assert.ok(duration < 500, `Request took ${duration}ms, should be under 500ms`);
-    });
-
-    it("should respond to health check within 1s", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const startTime = Date.now();
-      await fetch(`${BASE_URL}/providers/health/all`, {
-        headers: { Authorization: authHeader },
-      });
-      const duration = Date.now() - startTime;
-
-      assert.ok(duration < 1000, `Request took ${duration}ms, should be under 1000ms`);
     });
 
     it("should handle concurrent requests", async (t) => {

@@ -1,0 +1,77 @@
+{
+  "base": "087acdcde3da74395a640013f6a4602b2c9253c6",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "466258281bca2be41c5ad7e34cd55e5c206906eabb426d3d9061782391ba94cd",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should clear cache successfully"
+        }
+      ],
+      "id": "p8-21-01-the-ai-cache-clear-success-leaves-with-its-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::aiRoutes - DELETE /ai/cache > should clear cache successfully",
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::aiRoutes - DELETE /ai/cache > should handle cache clear errors"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+          "apps/api/tests/unit/aiTypes.optimize.test.ts",
+          "apps/api/tests/unit/aiTypes.schemas.test.ts",
+          "apps/api/tests/unit/aiTypes.smartanalysis.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+          "apps/api/tests/unit/aiTypes.optimize.test.ts",
+          "apps/api/tests/unit/aiTypes.schemas.test.ts",
+          "apps/api/tests/unit/aiTypes.smartanalysis.test.ts"
+        ]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "e6fdf5d487776b3adcb93075ae9342d1416fa366c0d64e7807fc89b160780d8c",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle cache clear errors"
+        }
+      ],
+      "id": "p8-21-02-the-ai-cache-clear-failure-leaves-with-its-route",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::aiRoutes - DELETE /ai/cache > should clear cache successfully",
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::aiRoutes - DELETE /ai/cache > should handle cache clear errors"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+          "apps/api/tests/unit/aiTypes.optimize.test.ts",
+          "apps/api/tests/unit/aiTypes.schemas.test.ts",
+          "apps/api/tests/unit/aiTypes.smartanalysis.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts",
+          "apps/api/tests/unit/aiTypes.optimize.test.ts",
+          "apps/api/tests/unit/aiTypes.schemas.test.ts",
+          "apps/api/tests/unit/aiTypes.smartanalysis.test.ts"
+        ]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -13,8 +13,11 @@ import { Permission } from "@core/domain/auth/Permission.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 
 /**
- * Analytics Routes Plugin
- * Registers all analytics dashboard and compliance endpoints with authentication
+ * @description Registers the admin panel's analytics KPIs, compliance metrics and compliance
+ *   audit log routes and the account settings update, each behind administrator authentication
+ *   and its permission.
+ * @param fastify - The instance the routes are registered on; its container supplies the Prisma
+ *   client and the compliance service
  */
 export const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
   const container = fastify.container;
@@ -55,16 +58,6 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Admin Analytics"], summary: "Get compliance audit logs" },
     },
     async (request, reply) => handler.getComplianceAuditLogs(request, reply)
-  );
-
-  // GET /api/admin/compliance/gdpr - GDPR compliance data
-  fastify.get(
-    "/admin/compliance/gdpr",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.AUDIT_READ)],
-      schema: { tags: ["Admin Analytics"], summary: "Get GDPR compliance data" },
-    },
-    async (request, reply) => handler.getGdprData(request, reply)
   );
 
   // PUT /admin/accounts/:id/settings - Update Account model (trial, maxProjects, billing)

@@ -14,7 +14,8 @@ import type { InviteTeamMemberUseCase } from "@core/team/InviteTeamMemberUseCase
 import type { GetTeamMembersQuery } from "@core/team/GetTeamMembersQuery.js";
 import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
 import type { RemoveTeamMemberUseCase } from "@core/team/RemoveTeamMemberUseCase.js";
-import type { SearchTeamMembersQuery } from "@core/team/SearchTeamMembersQuery.js";
+import type { UseCaseError } from "@core/application/UseCase.js";
+import { findErrorDefinition, type Result } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -43,11 +44,6 @@ const RemoveBodySchema = z.object({
   changerMemberId: z.string().uuid(),
 });
 
-const MentionSearchQuerySchema = z.object({
-  q: z.string().max(200).default(""),
-  accountId: z.string().uuid(),
-});
-
 /**
  * @class TeamRouteHandler
  * @description Route handler for team management endpoints.
@@ -60,8 +56,7 @@ class TeamRouteHandler extends BaseRouteHandler {
     private readonly inviteUseCase: InviteTeamMemberUseCase,
     private readonly getQuery: GetTeamMembersQuery,
     private readonly updateRoleUseCase: UpdateTeamMemberRoleUseCase,
-    private readonly removeUseCase: RemoveTeamMemberUseCase,
-    private readonly searchQuery: SearchTeamMembersQuery
+    private readonly removeUseCase: RemoveTeamMemberUseCase
   ) {
     super();
   }
@@ -69,6 +64,8 @@ class TeamRouteHandler extends BaseRouteHandler {
   /**
    * @method listMembers
    * @description GET /team — Lists all team members for an account
+   * @param request - The request, whose query carries the account id
+   * @param reply - The reply the members are sent on
    */
   async listMembers(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -93,7 +90,11 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method invite
-   * @description POST /team/invite — Invites a new team member
+   * @description POST /team/invite — Invites a new team member; 409 when the e-mail is already
+   *   a member of the account
+   * @param request - The request, whose body carries the account, the e-mail, the name, and the
+   *   optional role and inviter
+   * @param reply - The reply the new member's id is sent on
    */
   async invite(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -125,124 +126,93 @@ class TeamRouteHandler extends BaseRouteHandler {
   /**
    * @method updateRole
    * @description PATCH /team/:id/role — Updates a team member's role
+   * @param request - The request, whose params name the member and whose body carries the new
+   *   role and the member who changes it
+   * @param reply - The reply the outcome is sent on
    */
   async updateRole(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
-
-    const paramsValidation = await this.validateRequest<{
-      params: z.infer<typeof MemberIdParamsSchema>;
-    }>(ctx, { params: MemberIdParamsSchema });
-
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid member ID");
-    }
-
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof UpdateRoleBodySchema>;
-    }>(ctx, { body: UpdateRoleBodySchema });
-
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const { id } = paramsValidation.value.params;
-    const { newRole, changerMemberId } = bodyValidation.value.body;
+    const change = await this.memberChangeRequest(ctx, UpdateRoleBodySchema);
+    if (change === null) return;
 
     const result = await this.updateRoleUseCase.execute({
-      memberId: id,
-      newRoleName: newRole,
-      changerMemberId,
+      memberId: change.id,
+      newRoleName: change.body.newRole,
+      changerMemberId: change.body.changerMemberId,
     });
 
-    if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
-    }
-
-    this.sendSuccess(ctx, { updated: true });
-  }
-
-  /**
-   * @method mentionSearch
-   * @description GET /team/mention-search — Searches team members for @mention autocomplete
-   */
-  async mentionSearch(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateRequest<{
-      query: z.infer<typeof MentionSearchQuerySchema>;
-    }>(ctx, { query: MentionSearchQuerySchema });
-
-    if (!validation.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const { q, accountId } = validation.value.query;
-
-    const result = await this.searchQuery.execute({
-      accountId,
-      query: q,
-      limit: 10,
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, result.error.message);
-    }
-
-    this.sendSuccess(ctx, result.value);
+    this.answerMemberChange(ctx, result, { updated: true });
   }
 
   /**
    * @method remove
    * @description DELETE /team/:id — Deactivates a team member
+   * @param request - The request, whose params name the member and whose body names the member
+   *   who removes it
+   * @param reply - The reply the outcome is sent on
    */
   async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
+    const change = await this.memberChangeRequest(ctx, RemoveBodySchema);
+    if (change === null) return;
 
+    const result = await this.removeUseCase.execute({
+      memberId: change.id,
+      changerMemberId: change.body.changerMemberId,
+    });
+
+    this.answerMemberChange(ctx, result, { removed: true });
+  }
+
+  /**
+   * The member id and the body of a request that changes a member, or null once its 400 is sent.
+   * The id is checked before the body, so a request with both wrong answers "Invalid member ID".
+   */
+  private async memberChangeRequest<B>(
+    ctx: RouteContext,
+    bodySchema: z.ZodType<B>
+  ): Promise<{ id: string; body: B } | null> {
     const paramsValidation = await this.validateRequest<{
       params: z.infer<typeof MemberIdParamsSchema>;
     }>(ctx, { params: MemberIdParamsSchema });
 
     if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid member ID");
+      this.sendError(ctx, 400, "Invalid member ID");
+      return null;
     }
 
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof RemoveBodySchema>;
-    }>(ctx, { body: RemoveBodySchema });
+    const bodyValidation = await this.validateRequest<{ body: B }>(ctx, { body: bodySchema });
 
     if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
+      this.sendError(ctx, 400, "Invalid request body");
+      return null;
     }
 
-    const { id } = paramsValidation.value.params;
-    const { changerMemberId } = bodyValidation.value.body;
+    return { id: paramsValidation.value.params.id, body: bodyValidation.value.body };
+  }
 
-    const result = await this.removeUseCase.execute({
-      memberId: id,
-      changerMemberId,
-    });
-
+  /**
+   * Answers a member change: a failure with the status the error registry gives its code (500
+   * for a code it does not hold) and its message, a success with the given body.
+   */
+  private answerMemberChange(
+    ctx: RouteContext,
+    result: Result<void, UseCaseError>,
+    success: { updated: true } | { removed: true }
+  ): void {
     if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        FORBIDDEN: 403,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
+      const status = findErrorDefinition(result.error.code)?.status ?? 500;
+      return this.sendError(ctx, status, result.error.message);
     }
 
-    this.sendSuccess(ctx, { removed: true });
+    this.sendSuccess(ctx, success);
   }
 }
 
 /**
- * Fastify plugin that registers team management routes under /team
+ * @description Registers the team management routes under /team, each behind customer
+ *   authentication, with the use cases resolved from the container.
+ * @param app - The instance the routes are registered on
  */
 export const teamRoutes: FastifyPluginAsync = async (app) => {
   const inviteUseCase = app.container.resolve<InviteTeamMemberUseCase>(
@@ -255,15 +225,8 @@ export const teamRoutes: FastifyPluginAsync = async (app) => {
   const removeUseCase = app.container.resolve<RemoveTeamMemberUseCase>(
     TOKENS.RemoveTeamMemberUseCase
   );
-  const searchQuery = app.container.resolve<SearchTeamMembersQuery>(TOKENS.SearchTeamMembersQuery);
 
-  const handler = new TeamRouteHandler(
-    inviteUseCase,
-    getQuery,
-    updateRoleUseCase,
-    removeUseCase,
-    searchQuery
-  );
+  const handler = new TeamRouteHandler(inviteUseCase, getQuery, updateRoleUseCase, removeUseCase);
 
   app.get(
     "/team",
@@ -272,15 +235,6 @@ export const teamRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Team"], summary: "List all team members for an account" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.listMembers(request, reply)
-  );
-
-  app.get(
-    "/team/mention-search",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Team"], summary: "Search team members for @mention autocomplete" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.mentionSearch(request, reply)
   );
 
   app.post(

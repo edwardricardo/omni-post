@@ -59,7 +59,6 @@ import {
   ProvidersClient,
   type ProviderEnvelope,
   type ProviderHealthEnvelope,
-  type ProvidersHealthResponse,
   type ProvidersListResponse,
 } from "./clients/providersClient";
 import { PROXY_BASE } from "./clients/request";
@@ -185,10 +184,6 @@ class ApiClient {
 
   getProviderHealth(id: string): Promise<ProviderHealthEnvelope> {
     return this.providers.getProviderHealth(id);
-  }
-
-  getAllProvidersHealth(): Promise<ProvidersHealthResponse> {
-    return this.providers.getAllProvidersHealth();
   }
 
   // Channels

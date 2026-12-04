@@ -7,20 +7,13 @@ import { describe, it, expect, beforeEach, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { ReactNode } from "react";
-import {
-  useApiProviders,
-  useCreateDraftViaSaga,
-  useAllProvidersHealth,
-  usePost,
-  useUploadFile,
-} from "../hooks";
+import { useApiProviders, useCreateDraftViaSaga, usePost, useUploadFile } from "../hooks";
 import { apiClient } from "../client";
 
 // Mock the API client
 vi.mock("../client", () => ({
   apiClient: {
     getProviders: vi.fn(),
-    getAllProvidersHealth: vi.fn(),
     getPost: vi.fn(),
     uploadFile: vi.fn(),
     startPostPublishingSaga: vi.fn(),
@@ -94,42 +87,6 @@ describe("API Hooks", () => {
       });
 
       expect(result.current.error).toEqual(error);
-    });
-  });
-
-  describe("useAllProvidersHealth", () => {
-    it("should fetch provider health data", async () => {
-      const mockHealthData = {
-        ok: true,
-        providers: [
-          {
-            id: "x",
-            status: "healthy",
-            latency: 150,
-            lastCheck: "2024-01-01T00:00:00Z",
-            errorRate: 0,
-          },
-        ],
-        summary: {
-          total: 1,
-          healthy: 1,
-          degraded: 0,
-          unhealthy: 0,
-          avgLatency: 150,
-        },
-      };
-
-      mockApiClient.getAllProvidersHealth.mockResolvedValue(mockHealthData);
-
-      const { result } = renderHook(() => useAllProvidersHealth(), {
-        wrapper: createWrapper(),
-      });
-
-      await waitFor(() => {
-        expect(result.current.isSuccess).toBe(true);
-      });
-
-      expect(result.current.data).toEqual(mockHealthData);
     });
   });
 

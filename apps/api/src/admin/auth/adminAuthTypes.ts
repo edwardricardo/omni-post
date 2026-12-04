@@ -192,46 +192,19 @@ export interface MfaStatusResponse {
 }
 
 // ============================================================================
-// Session Management Types
+// Security & Device Fingerprinting Types
 // ============================================================================
-
-/**
- * Active session information
- */
-export interface SessionInfo {
-  id: string;
-  deviceName: string | null;
-  deviceId: string | null;
-  ipAddress: string | null;
-  location: GeographicLocation | null;
-  lastActivityAt: Date;
-  createdAt: Date;
-  expiresAt: Date;
-  isCurrentSession: boolean;
-}
 
 /**
  * Geographic location from IP
  */
-export interface GeographicLocation {
+interface GeographicLocation {
   city?: string;
   country?: string;
   countryCode?: string;
   lat?: number;
   lng?: number;
 }
-
-/**
- * Session revocation request
- */
-export interface RevokeSessionRequest {
-  sessionId: string;
-  reason?: string;
-}
-
-// ============================================================================
-// Security & Device Fingerprinting Types
-// ============================================================================
 
 /**
  * Device fingerprint data

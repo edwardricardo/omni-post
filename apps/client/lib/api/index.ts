@@ -28,7 +28,7 @@ export type {
 } from "./types";
 
 // React Hooks
-export { useApiProviders, useAllProvidersHealth } from "./hooks";
+export { useApiProviders } from "./hooks";
 
 // Context
 export { ApiProvider } from "./context";

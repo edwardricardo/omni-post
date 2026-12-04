@@ -3,10 +3,6 @@
  * @description Zod runtime validation schemas for all admin auth endpoints
  *              with compile-time type inference.
  * @layer infrastructure
- *   return { errors: result.error.flatten() };
- * }
- * const validatedData = result.data; // Type-safe!
- * ```
  */
 
 import { z } from "zod";
@@ -135,23 +131,9 @@ export const resetPasswordConfirmSchema = z.object({
   turnstileToken: z.string().min(1).optional(),
 });
 
-/**
- * Validate password strength schema
- */
-export const validatePasswordSchema = z.object({
-  password: z.string().min(1),
-});
-
 // ============================================================================
 // MFA (Multi-Factor Authentication) Schemas
 // ============================================================================
-
-/**
- * MFA setup request schema
- */
-export const mfaSetupSchema = z.object({
-  password: z.string().min(1, { message: "Password confirmation required for MFA setup" }),
-});
 
 /**
  * MFA verification schema
@@ -167,18 +149,6 @@ export const mfaVerifySchema = z.object({
 export const mfaDisableSchema = z.object({
   password: z.string().min(1, { message: "Password confirmation required to disable MFA" }),
   mfaToken: mfaTokenSchema,
-});
-
-// ============================================================================
-// Session Management Schemas
-// ============================================================================
-
-/**
- * Revoke session schema
- */
-export const revokeSessionSchema = z.object({
-  sessionId: z.string().uuid({ message: "Invalid session ID" }),
-  reason: z.string().max(500).optional(),
 });
 
 // ============================================================================

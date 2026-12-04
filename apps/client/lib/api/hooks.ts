@@ -2,7 +2,9 @@
 
 /**
  * @file hooks.ts
- * @description TanStack Query hooks for every API endpoint, providing type-safe data fetching, mutations, cache invalidation, and query keys for posts, projects, providers, channels, analytics, publishing, and AI features.
+ * @description TanStack Query hooks over the API client for projects, posts (one post, a list,
+ *   a draft created through the publishing saga, update, delete, and the batch archive, hard
+ *   delete and duplicate), providers and file uploads, with the query keys their caches share.
  * @layer infrastructure
  */
 
@@ -25,7 +27,6 @@ import {
   Post,
   Project,
   Provider,
-  ProviderHealth,
   CreatePostRequest,
   UpdatePostRequest,
   PaginatedResponse,
@@ -40,10 +41,14 @@ const queryKeys = {
   posts: (filters?: ListPostsParams) => ["posts", filters] as const,
   post: (id: string) => ["posts", id] as const,
   providers: ["providers"] as const,
-  allProvidersHealth: ["providers", "health"] as const,
 } as const;
 
-// Project Hooks
+/**
+ * @hook useProjects
+ * @description Reads the caller's projects.
+ * @param options - Query options merged over the hook's key and fetcher
+ * @returns The TanStack query of the paginated projects
+ */
 export function useProjects(options?: UseQueryOptions<PaginatedResponse<Project>, ApiError>) {
   return useQuery({
     queryKey: queryKeys.projects,
@@ -52,7 +57,13 @@ export function useProjects(options?: UseQueryOptions<PaginatedResponse<Project>
   });
 }
 
-// Post Hooks
+/**
+ * @hook usePost
+ * @description Reads one post; the query stays idle while the id is empty.
+ * @param id - The post to read
+ * @param options - Query options merged over the hook's key, fetcher and `enabled`
+ * @returns The TanStack query of the post
+ */
 export function usePost(id: string, options?: UseQueryOptions<ApiResponse<Post>, ApiError>) {
   return useQuery({
     queryKey: queryKeys.post(id),
@@ -71,6 +82,7 @@ export function usePost(id: string, options?: UseQueryOptions<ApiResponse<Post>,
  *   `@/lib/hooks/useSagaStatus` if a non-blocking progress UI is needed
  *   instead.
  *
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
  * @returns TanStack Query mutation. `mutate({ projectId, locale, body, ... })`
  *   resolves with the freshly fetched Post payload.
  */
@@ -109,6 +121,12 @@ export function useCreateDraftViaSaga(
   });
 }
 
+/**
+ * @hook useUpdatePost
+ * @description Updates a post, then invalidates that post's query and the posts lists.
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
+ * @returns The TanStack mutation; `mutate({ id, data })` sends the update
+ */
 export function useUpdatePost(
   options?: UseMutationOptions<ApiResponse<Post>, ApiError, { id: string; data: UpdatePostRequest }>
 ) {
@@ -124,6 +142,12 @@ export function useUpdatePost(
   });
 }
 
+/**
+ * @hook useDeletePost
+ * @description Deletes a post, then invalidates the posts lists and drops that post's query.
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
+ * @returns The TanStack mutation; `mutate(id)` deletes the post
+ */
 export function useDeletePost(options?: UseMutationOptions<ApiResponse<void>, ApiError, string>) {
   const queryClient = useQueryClient();
 
@@ -137,7 +161,13 @@ export function useDeletePost(options?: UseMutationOptions<ApiResponse<void>, Ap
   });
 }
 
-// Posts List Hook
+/**
+ * @hook usePosts
+ * @description Reads a page of posts, cached per set of filters.
+ * @param params - The filters, sort and page of the list
+ * @param options - Query options merged over the hook's key and fetcher
+ * @returns The TanStack query of the paginated posts
+ */
 export function usePosts(
   params?: ListPostsParams,
   options?: UseQueryOptions<PaginatedResponse<Post>, ApiError>
@@ -149,7 +179,12 @@ export function usePosts(
   });
 }
 
-// Provider Hooks
+/**
+ * @hook useApiProviders
+ * @description Reads every registered provider.
+ * @param options - Query options merged over the hook's key and fetcher
+ * @returns The TanStack query of the providers and their count
+ */
 export function useApiProviders(
   options?: UseQueryOptions<{ ok: boolean; providers: Provider[]; total: number }, ApiError>
 ) {
@@ -160,30 +195,12 @@ export function useApiProviders(
   });
 }
 
-export function useAllProvidersHealth(
-  options?: UseQueryOptions<
-    {
-      ok: boolean;
-      providers: ProviderHealth[];
-      summary: {
-        total: number;
-        healthy: number;
-        degraded: number;
-        unhealthy: number;
-        avgLatency: number;
-      };
-    },
-    ApiError
-  >
-) {
-  return useQuery({
-    queryKey: queryKeys.allProvidersHealth,
-    queryFn: () => apiClient.getAllProvidersHealth(),
-    ...options,
-  });
-}
-
-// File Upload Hook
+/**
+ * @hook useUploadFile
+ * @description Uploads a file through the proxy, as an image unless another type is given.
+ * @param options - Mutation options merged over the hook's mutation
+ * @returns The TanStack mutation; `mutate({ file, type })` uploads and resolves with its URL
+ */
 export function useUploadFile(
   options?: UseMutationOptions<
     ApiResponse<{ url: string; metadata?: unknown }>,
@@ -204,6 +221,9 @@ export function useUploadFile(
  * @hook useArchivePostsBatch
  * @description Bulk-archive mutation. Invalidates the posts list cache on
  *              success so the archived rows disappear from the default view.
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
+ * @returns The TanStack mutation; `mutate(postIds)` resolves with the archived count and the
+ *   invalid ids
  */
 export function useArchivePostsBatch(
   options?: UseMutationOptions<ArchiveBatchResponse, ApiError, string[]>
@@ -225,6 +245,9 @@ export function useArchivePostsBatch(
  * @hook useHardDeletePostsBatch
  * @description Bulk hard-delete mutation. Irreversible — caller is expected
  *              to confirm with the user before invoking.
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
+ * @returns The TanStack mutation; `mutate(postIds)` resolves with the deleted count and the
+ *   invalid ids, and drops each deleted post's query
  */
 export function useHardDeletePostsBatch(
   options?: UseMutationOptions<HardDeleteBatchResponse, ApiError, string[]>
@@ -248,6 +271,9 @@ export function useHardDeletePostsBatch(
 /**
  * @hook useDuplicatePostsBatch
  * @description Bulk-duplicate mutation. Each source becomes a fresh DRAFT.
+ * @param options - Mutation options merged over the hook's mutation and cache invalidation
+ * @returns The TanStack mutation; `mutate(postIds)` resolves with the duplicates and the ids
+ *   that were invalid or not found
  */
 export function useDuplicatePostsBatch(
   options?: UseMutationOptions<DuplicateBatchResponse, ApiError, string[]>

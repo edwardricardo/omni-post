@@ -147,7 +147,7 @@ Parity is **bidirectional and interleaved** today — which is itself the eviden
 
 **Lands on the customer side:** rules for register / request-password-reset / reset-password / `/auth/mfa/*` (W5); the key fix (W1); deletion of four inert blocks (W3).
 
-**Lands on the admin side:** rules for `/admin/auth/refresh`, `/admin/auth/password/validate`, `/admin/auth/password/change`, all four `/admin/auth/mfa/*`, both force-disables (W5); M3 folded into the table (W2); `resolveClientIp` on the brute-force key (W7); deletion of three inert blocks (W3); the brute-force port on `/auth/login` (W7/§8 F1).
+**Lands on the admin side:** rules for `/admin/auth/refresh`, `/admin/auth/password/validate` (a route that left the tree with #1066 on 2026-12-03, so no rule is owed for it), `/admin/auth/password/change`, all four `/admin/auth/mfa/*`, both force-disables (W5); M3 folded into the table (W2); `resolveClientIp` on the brute-force key (W7); deletion of three inert blocks (W3); the brute-force port on `/auth/login` (W7/§8 F1).
 
 **Asymmetries justified as essential:**
 
@@ -173,7 +173,7 @@ Default assumed by this proposal: **(a)**, with (b) named as its own change. The
 A 45× policy difference. AUTH gives parity with `/auth/customer/login` and is defensible because the account-keyed brute-force gate (`AdminAuthService.ts:67`) is the real guess budget. 15/min is the number that currently ships. Note that **no test exercises 15** — `adminAuthRoutes.ts:559` gives tests 100 — so any integration suite that logs an admin in repeatedly is at risk either way.
 
 **F4 — SSO and invite tiering.**
-`/auth/oidc/:accountId/{login,callback}` (`oidcRoutes.ts:277,336`), `/auth/saml/:accountId/{metadata,login,callback}` (`samlRoutes.ts:248,272,296`), `POST /team/invite` (`teamRoutes.ts:287`). Callbacks consume an IdP assertion (credential-verifying → AUTH-like); initiators are redirects (volume-sensitive → too strict breaks a large tenant). Under pattern-keying all tenants share one per-IP bucket per pattern. Numbers need a decision, not an invention.
+`/auth/oidc/:accountId/{login,callback}` (`oidcRoutes.ts:277,336`), `/auth/saml/:accountId/{metadata,login,callback}` (`samlRoutes.ts:248,272,296`), `POST /team/invite` (`teamRoutes.ts:241`). Callbacks consume an IdP assertion (credential-verifying → AUTH-like); initiators are redirects (volume-sensitive → too strict breaks a large tenant). Under pattern-keying all tenants share one per-IP bucket per pattern. Numbers need a decision, not an invention.
 
 **F5 — Does `ENABLE_RATE_LIMITING` survive?**
 A single boolean (`index.ts:430`, `config/env.ts:241`) removes the entire mechanism, `scripts/ci-setup-test-env.sh:37` sets it `false` for every CI job but one (`ci.yml:340`), and **no test in the estate can observe it** — every unit test calls `createHttpRateLimitPreHandler` directly and bypasses the boot path. Keep it with a boot assertion, or delete it as an untested kill switch on a security control?

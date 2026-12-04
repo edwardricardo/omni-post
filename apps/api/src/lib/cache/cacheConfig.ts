@@ -80,12 +80,6 @@ export const CACHE_CONFIG: Record<string, RouteCacheOptions> = {
     tags: ["providers", "static"],
     varyBy: [PRINCIPAL_VARY_PARAM, "id"],
   },
-  "GET:/providers/health/all": {
-    enabled: true,
-    ttl: CacheTTL.SHORT, // 5 minutes (health status changes)
-    tags: ["providers", "health"],
-    varyBy: [PRINCIPAL_VARY_PARAM],
-  },
 
   // Template endpoints (moderate change frequency)
   "GET:/templates": {
@@ -255,8 +249,8 @@ export const CACHE_INVALIDATION_RULES: Record<string, string[]> = {
   // every project, and therefore every post, channel and template under it
   // leaves the caller's view at once — so it invalidates the union of the
   // tenant-scoped tags rather than a subset. The global tags (`providers`,
-  // `static`, `rbac`, `roles`, `permissions`, `mfa`, `security`, `audit`,
-  // `health`) are deliberately excluded: they describe surfaces that are not
+  // `static`, `rbac`, `roles`, `permissions`, `mfa`, `security`, `audit`) are
+  // deliberately excluded: they describe surfaces that are not
   // owned by an account, so sweeping them would evict other tenants' entries
   // to no purpose. Several of these tags reach no live cache key today because
   // their GET configs are themselves unregistered (see

@@ -13,7 +13,7 @@
 ## Context
 
 1. **No single place holds the errors or their messages.** Measured on `main` at `55fecbe5c` on 2026-11-20, by static counts over production source (tests, stories and generated code left out):
-   - about 12 vocabularies of error codes hold about 200 distinct code strings. `USE_CASE_ERRORS` holds 10 of them (`packages/core/application/src/UseCase.ts:66-104`), the `ErrorCode` enum 23 (`packages/shared/src/errors.ts:7-46`), the administrators' sign-in 23 (`apps/api/src/admin/auth/adminAuthTypes.ts:416-444`), and 123 exist only as string literals passed to `err("…")`;
+   - about 12 vocabularies of error codes hold about 200 distinct code strings. `USE_CASE_ERRORS` holds 10 of them (`packages/core/application/src/UseCase.ts:66-104`), the `ErrorCode` enum 23 (`packages/shared/src/errors.ts:7-46`), the administrators' sign-in 23 (`apps/api/src/admin/auth/adminAuthTypes.ts:389-417`), and 123 exist only as string literals passed to `err("…")`;
    - the API answers a failure in 6 body shapes. `BaseRouteHandler.sendError` writes `{ ok: false, error: "<sentence or code>" }` from 1,035 call sites (`apps/api/src/lib/route-handler/BaseRouteHandler.ts:273-286`), and the global handler writes `{ ok: false, error: { code, message, requestId, timestamp } }` (`apps/api/src/lib/errors/errorHandler.ts:84-101`);
    - about 100 places turn a code into a status, and three codes answer with two statuses each (`INVALID_TOKEN`, `MFA_INVALID`, `RATE_LIMIT_EXCEEDED`);
    - core and API hold about 500 distinct inline English sentences: 636 of the 751 `new UseCaseError(` calls pass a literal text, and 804 `sendError` calls pass a literal sentence;
@@ -175,7 +175,7 @@ No RFC 9457 plugin, no `neverthrow`, no `effect`, no codemod tool. The rule pack
 | 4 on  | The sweep, one context per change, the administrators' sign-in first                                                                                                                                                                         |
 | Last  | Zero: decision 5.4                                                                                                                                                                                                                           |
 
-The codes of the required password change are answered by the sign-in module and read by the administration portal (`apps/api/src/admin/auth/adminAuthTypes.ts:437-444`, `apps/admin/lib/auth/types.ts:80-84`), so they move with slice 2 and the sign-in context, not with slice 1.
+The codes of the required password change are answered by the sign-in module and read by the administration portal (`apps/api/src/admin/auth/adminAuthTypes.ts:410-417`, `apps/admin/lib/auth/types.ts:80-84`), so they move with slice 2 and the sign-in context, not with slice 1.
 
 ### 8. The list of existing sites is verified to shrink
 

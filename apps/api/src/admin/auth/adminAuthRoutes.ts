@@ -1,7 +1,8 @@
 /**
  * @file adminAuthRoutes.ts
  * @description Fastify routes for admin authentication API following BaseRouteHandler pattern.
- *              Provides endpoints for login, logout, token refresh, MFA, and session management.
+ *              Provides endpoints for login, logout, token refresh, password change and reset,
+ *              and MFA.
  * @layer infrastructure
  */
 
@@ -11,8 +12,6 @@ import { BaseRouteHandler, type RouteContext } from "../../lib/route-handler/ind
 import type { AdminAuthService } from "./AdminAuthService.js";
 import type { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
 import { requireAdminAuth, rateLimit } from "./adminAuthMiddleware.js";
-import { requirePermission } from "../../auth/rbacMiddleware.js";
-import { Permission } from "@core/domain/auth/Permission.js";
 import { TOKENS } from "../../infrastructure/container/types.js";
 import type { EmailPort } from "@core/domain/repositories/EmailPort.js";
 import { passwordResetEmail } from "../../infrastructure/email/templates/emailTemplates.js";
@@ -26,8 +25,6 @@ import {
   resetPasswordConfirmSchema,
   mfaVerifySchema,
   mfaDisableSchema,
-  revokeSessionSchema,
-  validatePasswordSchema,
 } from "./adminAuthSchemas.js";
 import type { AuthErrorCode, DeviceFingerprint } from "./adminAuthTypes.js";
 import { env } from "../../config/env.js";
@@ -435,24 +432,6 @@ class AdminAuthRouteHandler extends BaseRouteHandler {
     return this.sendSuccess(ctx, { message: "Password reset successfully" });
   }
 
-  /**
-   * @method validatePassword
-   * @description POST /admin/auth/password/validate. Scores a password against the policy.
-   * @param request - The request, whose body carries the password
-   * @param reply - The reply the score is sent on
-   */
-  async validatePassword(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = validatePasswordSchema.safeParse(request.body);
-
-    if (!validation.success) {
-      return this.sendValidationError(ctx, validation.error);
-    }
-
-    const result = this.adminAuthService.validatePassword(validation.data.password);
-    return this.sendSuccess(ctx, result);
-  }
-
   // ==========================================================================
   // MFA Endpoints
   // ==========================================================================
@@ -569,76 +548,6 @@ class AdminAuthRouteHandler extends BaseRouteHandler {
 
     return this.sendSuccess(ctx, result.value);
   }
-
-  // ==========================================================================
-  // Session Management Endpoints
-  // ==========================================================================
-
-  /**
-   * @method listSessions
-   * @description GET /admin/auth/sessions. Lists the active sessions, marking the current one.
-   * @param request - The authenticated request
-   * @param reply - The reply the sessions are sent on
-   */
-  async listSessions(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    if (!request.auth) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const result = await this.adminAuthService.listSessions(request.auth.user.id);
-
-    if (!result.ok) {
-      return this.sendError(ctx, 500, result.error);
-    }
-
-    // Mark current session
-    const sessions = result.value.map((session) => ({
-      ...session,
-      isCurrentSession: session.id === request.auth?.sessionId,
-    }));
-
-    return this.sendSuccess(ctx, { sessions });
-  }
-
-  /**
-   * @method revokeSession
-   * @description POST /admin/auth/sessions/revoke. Revokes one session of the signed-in
-   *   administrator.
-   * @param request - The authenticated request, whose body names the session
-   * @param reply - The reply the outcome is sent on
-   */
-  async revokeSession(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    if (!request.auth) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const validation = revokeSessionSchema.safeParse(request.body);
-
-    if (!validation.success) {
-      return this.sendValidationError(ctx, validation.error);
-    }
-
-    const { sessionId, reason } = validation.data;
-    const result = await this.adminAuthService.revokeSession(
-      request.auth.user.id,
-      sessionId,
-      reason
-    );
-
-    if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        INVALID_REQUEST: 400,
-      };
-      const status = statusMap[result.error] || 500;
-      return this.sendError(ctx, status, result.error);
-    }
-
-    return this.sendSuccess(ctx, { message: "Session revoked successfully" });
-  }
 }
 
 // ============================================================================
@@ -716,13 +625,6 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => handler.resetPasswordConfirm(request, reply)
   );
 
-  // Password strength validation (public helper)
-  fastify.post(
-    "/admin/auth/password/validate",
-    { schema: { tags: ["Admin Auth"], summary: "Validate password strength" } },
-    async (request, reply) => handler.validatePassword(request, reply)
-  );
-
   // ==========================================================================
   // Protected Endpoints (Authentication Required)
   // ==========================================================================
@@ -742,30 +644,6 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
     "/admin/auth/logout",
     { preHandler: [requireAdminAuth], schema: { tags: ["Admin Auth"], summary: "Admin logout" } },
     async (request, reply) => handler.logout(request, reply)
-  );
-
-  // Profile update (own profile: timezone, locale, avatarUrl)
-  fastify.put(
-    "/admin/auth/profile",
-    {
-      preHandler: [requireAdminAuth],
-      schema: { tags: ["Admin Auth"], summary: "Update own profile" },
-    },
-    async (request, reply) => {
-      const userId = request.auth!.user.id;
-      const body = request.body as Record<string, unknown>;
-      const data: { timezone?: string; locale?: string; avatarUrl?: string } = {};
-      if (typeof body.timezone === "string") data.timezone = body.timezone;
-      if (typeof body.locale === "string") data.locale = body.locale;
-      if (typeof body.avatarUrl === "string") data.avatarUrl = body.avatarUrl;
-
-      if (Object.keys(data).length === 0) {
-        return reply.code(400).send({ ok: false, error: "No valid fields to update" });
-      }
-
-      const result = await adminAuthSvc.updateProfile(userId, data);
-      return reply.send({ ok: true, data: result });
-    }
   );
 
   // Change password
@@ -811,37 +689,6 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
     "/admin/auth/mfa/status",
     { preHandler: [requireAdminAuth], schema: { tags: ["Admin Auth"], summary: "Get MFA status" } },
     async (request, reply) => handler.mfaStatus(request, reply)
-  );
-
-  // ==========================================================================
-  // Session Management Endpoints (Authentication Required)
-  // ==========================================================================
-
-  // List active sessions
-  fastify.get(
-    "/admin/auth/sessions",
-    {
-      preHandler: [requireAdminAuth],
-      schema: { tags: ["Admin Auth"], summary: "List active sessions" },
-    },
-    async (request, reply) => handler.listSessions(request, reply)
-  );
-
-  // Revoke session
-  fastify.post(
-    "/admin/auth/sessions/revoke",
-    { preHandler: [requireAdminAuth], schema: { tags: ["Admin Auth"], summary: "Revoke session" } },
-    async (request, reply) => handler.revokeSession(request, reply)
-  );
-
-  // Revoke all sessions except current (super admin only)
-  fastify.post(
-    "/admin/auth/sessions/revoke-all",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.SYSTEM_CONFIGURE)],
-      schema: { tags: ["Admin Auth"], summary: "Revoke all sessions" },
-    },
-    async (request, reply) => handler.revokeSession(request, reply)
   );
 };
 

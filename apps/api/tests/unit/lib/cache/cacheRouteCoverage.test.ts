@@ -296,7 +296,7 @@ describe("findCachePrincipalViolations", () => {
   });
 
   it("holds the production rule table against the hooks of the routes it caches", () => {
-    // Mirrors the hooks of the eight cached routes as their plugins register them
+    // Mirrors the hooks of the seven cached routes as their plugins register them
     // (providerRoutes.ts, analyticsRoutes.ts, postRoutes.ts). The same claim is held
     // against the real registrations by the createApp boot of
     // tests/integration/cacheHitBeforeAuth.integration.test.ts.
@@ -306,7 +306,6 @@ describe("findCachePrincipalViolations", () => {
         authenticatedRoute("GET:/providers/active"),
         authenticatedRoute("GET:/providers/by-capability/:capability"),
         authenticatedRoute("GET:/providers/:id"),
-        authenticatedRoute("GET:/providers/health/all"),
         authenticatedRoute("GET:/analytics/dashboard"),
         authenticatedRoute("GET:/posts"),
         authenticatedRoute("GET:/posts/:id"),

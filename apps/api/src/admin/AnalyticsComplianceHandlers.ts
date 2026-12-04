@@ -1,16 +1,16 @@
 /**
  * @file AnalyticsComplianceHandlers.ts
- * @description Handles compliance audit log and GDPR data endpoints.
+ * @description Handles the compliance audit log endpoint of the admin panel.
  * @layer infrastructure
  */
 import { FastifyRequest, FastifyReply } from "fastify";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import type { PrismaClient, Prisma } from "@infra/prisma";
-import { ComplianceAuditLogsQuerySchema, GdprQuerySchema } from "./analyticsSchemas.js";
+import { ComplianceAuditLogsQuerySchema } from "./analyticsSchemas.js";
 
 /**
  * Analytics Compliance Route Handler
- * Provides compliance audit log queries and GDPR data views
+ * Provides the compliance audit log query
  */
 export class AnalyticsComplianceHandler extends BaseRouteHandler {
   protected routeName = "analytics-compliance";
@@ -20,8 +20,12 @@ export class AnalyticsComplianceHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /api/admin/compliance/audit-logs
-   * Fetch compliance audit logs with pagination and filters
+   * @method getComplianceAuditLogs
+   * @description GET /admin/compliance/audit-logs. Answers one page of audit log rows, each with
+   *   the administrator who acted, filtered by action, resource, user, outcome and date range,
+   *   and sorted by the requested field.
+   * @param request - The request, whose query carries the page, the filters and the sort
+   * @param reply - The reply the page is sent on
    */
   async getComplianceAuditLogs(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -140,131 +144,6 @@ export class AnalyticsComplianceHandler extends BaseRouteHandler {
     } catch (error) {
       this.logError(ctx, "Failed to fetch compliance audit logs", { error });
       return this.sendError(ctx, 500, "Failed to fetch compliance audit logs");
-    }
-  }
-
-  /**
-   * GET /api/admin/compliance/gdpr
-   * GDPR compliance data (data exports, deletion requests)
-   */
-  async getGdprData(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    this.logInfo(ctx, "Fetching GDPR compliance data");
-
-    const validated = await this.validateQuery(ctx, GdprQuerySchema);
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const { accountId, requestType, status, startDate, endDate } = validated.value;
-
-    try {
-      const dateFilter =
-        startDate && endDate
-          ? {
-              gte: new Date(startDate),
-              lte: new Date(endDate),
-            }
-          : undefined;
-
-      const whereClause: Prisma.AccountWhereInput = {};
-
-      if (accountId) {
-        whereClause.id = accountId;
-      }
-
-      if (dateFilter) {
-        whereClause.createdAt = dateFilter;
-      }
-
-      // Connections live as Channel rows nested under each project. Pull
-      // projects.channels in a single include and aggregate per-account.
-      const accounts = await this.prisma.account.findMany({
-        where: whereClause,
-        include: {
-          projects: {
-            select: {
-              id: true,
-              name: true,
-              createdAt: true,
-              channels: {
-                where: { deletedAt: null },
-                select: {
-                  id: true,
-                  provider: true,
-                  accountName: true,
-                  connectedAt: true,
-                },
-              },
-            },
-          },
-        },
-        take: 50,
-      });
-
-      const gdprData = accounts.map((account) => {
-        const channelCount = account.projects.reduce(
-          (sum, project) => sum + project.channels.length,
-          0
-        );
-        return {
-          accountId: account.id,
-          email: account.email,
-          name: account.name,
-          createdAt: account.createdAt,
-          dataCategories: {
-            personalInformation: {
-              email: account.email,
-              name: account.name,
-              createdAt: account.createdAt,
-            },
-            subscriptionData: {
-              maxProjects: account.maxProjects,
-              isOnTrial: account.isOnTrial,
-              trialStartDate: account.trialStartDate,
-              trialEndDate: account.trialEndDate,
-            },
-            projects: account.projects.length,
-            channels: channelCount,
-          },
-          exportable: true,
-          deletable: !account.isOnTrial && account.projects.length === 0,
-        };
-      });
-
-      const totalChannels = accounts.reduce(
-        (sum, acc) =>
-          sum + acc.projects.reduce((pSum, project) => pSum + project.channels.length, 0),
-        0
-      );
-
-      const summary = {
-        totalDataSubjects: accounts.length,
-        exportableAccounts: gdprData.filter((d) => d.exportable).length,
-        deletableAccounts: gdprData.filter((d) => d.deletable).length,
-        averageProjectsPerAccount:
-          accounts.length > 0
-            ? accounts.reduce((sum, acc) => sum + acc.projects.length, 0) / accounts.length
-            : 0,
-        averageConnectionsPerAccount: accounts.length > 0 ? totalChannels / accounts.length : 0,
-      };
-
-      this.logInfo(ctx, "GDPR data fetched successfully", {
-        totalDataSubjects: summary.totalDataSubjects,
-        accountId,
-      });
-
-      return this.sendSuccess(ctx, {
-        summary,
-        dataSubjects: gdprData,
-        requestType: requestType ?? null,
-        status: status ?? null,
-        generatedAt: new Date(),
-      });
-    } catch (error) {
-      this.logError(ctx, "Failed to fetch GDPR data", { error });
-      return this.sendError(ctx, 500, "Failed to fetch GDPR data");
     }
   }
 }

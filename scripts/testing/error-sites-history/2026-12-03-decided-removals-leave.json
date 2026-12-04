@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/admin": 16,
+    "api/ai": 3,
+    "api/approvals": 2,
+    "api/team": 5,
+    "core/team": 1
+  }
+}

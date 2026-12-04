@@ -132,12 +132,12 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/storage-s3`                | 7            | 7    |
 | `admin`                              | 41           | 41   |
 | `api/accounts`                       | 26           | 26   |
-| `api/admin`                          | 339          | 339  |
-| `api/ai`                             | 78           | 78   |
+| `api/admin`                          | 339          | 323  |
+| `api/ai`                             | 78           | 75   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 47   |
 | `api/announcements`                  | 2            | 2    |
-| `api/approvals`                      | 26           | 26   |
+| `api/approvals`                      | 26           | 24   |
 | `api/assets`                         | 35           | 35   |
 | `api/audit`                          | 19           | 19   |
 | `api/auth`                           | 249          | 245  |
@@ -183,7 +183,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/settings`                       | 24           | 24   |
 | `api/src`                            | 2            | 2    |
 | `api/tasks`                          | 21           | 21   |
-| `api/team`                           | 12           | 12   |
+| `api/team`                           | 12           | 7    |
 | `api/templates`                      | 60           | 60   |
 | `api/trends`                         | 23           | 23   |
 | `api/usage`                          | 4            | 4    |
@@ -234,7 +234,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/src`                           | 1            | 1    |
 | `core/style-guide`                   | 5            | 5    |
 | `core/tasks`                         | 22           | 22   |
-| `core/team`                          | 20           | 20   |
+| `core/team`                          | 20           | 19   |
 | `core/threading`                     | 5            | 5    |
 | `core/trends`                        | 6            | 6    |
 | `core/usage`                         | 5            | 5    |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 78   |
 | `workers`                            | 18           | 14   |
-| **Total**                            | 4025         | 3948 |
+| **Total**                            | 4025         | 3921 |
 
 ### Rows
 
@@ -271,6 +271,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-01-sweep-end-machinery-isolated.json`             | none                                                                                                                                                        | 8 from `apps/api/src/lib/errors/errorHandler.ts` to `apps/api/src/lib/errors/appErrorConverters.ts`, 3 from `apps/api/src/lib/route-handler/BaseRouteHandler.ts` to `apps/api/src/lib/route-handler/LegacyReplyHelpers.ts` |
 | `2026-12-02-handle-result-leaves.json`                     | 1 in `api/lib`                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-02-no-runtime-error-born.json`                    | birth of `errors/no-runtime-error`: 533 sites                                                                                                               | none                                                                                                                                                                                                                       |
+| `2026-12-03-decided-removals-leave.json`                   | 16 in `api/admin`, 3 in `api/ai`, 2 in `api/approvals`, 5 in `api/team`, 1 in `core/team`                                                                   | none                                                                                                                                                                                                                       |
 | `2026-12-03-posts-read-side-and-route-helpers-leave.json`  | 1 in `api/cqrs`, 3 in `api/posts`                                                                                                                           | none                                                                                                                                                                                                                       |
 | `2026-12-03-publish-tenant-required.json`                  | 1 in `adapters/db-prisma`, 1 in `workers`                                                                                                                   | none                                                                                                                                                                                                                       |
 | `2026-12-03-unmounted-monitoring-modules-leave.json`       | 2 in `api/monitoring`                                                                                                                                       | none                                                                                                                                                                                                                       |

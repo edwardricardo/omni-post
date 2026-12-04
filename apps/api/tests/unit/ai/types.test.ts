@@ -13,7 +13,6 @@ import type {
   AIProvider,
   AIProviderConfig,
   AITaskConfig,
-  AIUsageMetrics,
   RateLimitConfig,
   AITask,
   AIResponse,
@@ -336,46 +335,6 @@ describe("AITypes - Task Configuration", () => {
     expect(providers.includes("anthropic")).toBeTruthy();
     expect(providers.includes("perplexity")).toBeTruthy();
     expect(providers.includes("gemini")).toBeTruthy();
-  });
-});
-
-describe("AITypes - Usage Metrics", () => {
-  it("should validate AIUsageMetrics structure", () => {
-    const metrics: AIUsageMetrics = {
-      provider: "openai",
-      tokensUsed: 1500,
-      requestCount: 10,
-      successRate: 0.95,
-      averageLatency: 250,
-      cost: 0.05,
-      timestamp: new Date("2024-10-05T12:00:00Z"),
-    };
-
-    expect(metrics.provider).toBe("openai");
-    expect(metrics.tokensUsed).toBe(1500);
-    expect(metrics.requestCount).toBe(10);
-    expect(metrics.successRate).toBe(0.95);
-    expect(metrics.averageLatency).toBe(250);
-    expect(metrics.cost).toBe(0.05);
-    expect(metrics.timestamp instanceof Date).toBeTruthy();
-  });
-
-  it("should calculate success rate correctly", () => {
-    const successCount = 19;
-    const totalCount = 20;
-    const successRate = successCount / totalCount;
-
-    const metrics: AIUsageMetrics = {
-      provider: "gemini",
-      tokensUsed: 2000,
-      requestCount: totalCount,
-      successRate: successRate,
-      averageLatency: 300,
-      cost: 0.02,
-      timestamp: new Date(),
-    };
-
-    expect(metrics.successRate).toBe(0.95);
   });
 });
 

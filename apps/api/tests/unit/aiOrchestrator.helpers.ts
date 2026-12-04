@@ -81,10 +81,10 @@ export class MockAIProvider implements AIProvider {
    * @returns A promise that resolves once the latency has passed.
    */
   private respondAfterLatency(): Promise<void> {
+    // The orchestrator measures each call with Date.now() and answers the measure as the response's
+    // latency. The case of aiOrchestrator.cache.test.ts that asserts on it fakes the timers and
+    // advances them by exactly this latency, so its result never depends on the host.
     // fixed-wait: latency-injection — the double stands for a model API that takes time to answer
-    // The orchestrator measures each call with Date.now(), and the sibling suites build slow and
-    // fast providers from this latency. A suite that asserts on the measured value fakes the
-    // timers and advances them by exactly the latency, so its result never depends on the host.
     return new Promise((resolve) => setTimeout(resolve, this.latency));
   }
 
@@ -294,7 +294,7 @@ export interface OrchestratorFixture {
 
 /**
  * @description Builds an AIOrchestrator over three fresh mock providers, an in-memory cache and
- *   a no-op scheduler, with zeroed usage metrics for each provider.
+ *   a no-op scheduler.
  * @param latencies - Each mock provider's latency, in milliseconds.
  * @param opts - The rate limiter to inject, when the test exercises throttling.
  * @returns The orchestrator and the three mock providers behind it.
@@ -320,19 +320,6 @@ export function createOrchestrator(
     undefined,
     opts.rateLimiter
   );
-
-  // Initialize usage metrics for each mock provider
-  for (const provider of ["openai", "perplexity", "gemini"]) {
-    (orchestrator as any).usageMetrics.set(provider, {
-      provider,
-      tokensUsed: 0,
-      requestCount: 0,
-      successRate: 100,
-      averageLatency: 0,
-      cost: 0,
-      timestamp: new Date(),
-    });
-  }
 
   return { orchestrator, mockOpenAI, mockPerplexity, mockGemini };
 }

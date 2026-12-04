@@ -29,8 +29,6 @@ import type {
   AuthErrorCode,
   MfaSetupResponse,
   MfaStatusResponse,
-  SessionInfo,
-  PasswordValidation,
 } from "./adminAuthTypes.js";
 import { PasswordService } from "./PasswordService.js";
 import { TokenService } from "./TokenService.js";
@@ -477,16 +475,6 @@ export class AdminAuthService {
   // ==========================================================================
 
   /**
-   * @method validatePassword
-   * @description Scores a password against the administrators' password policy.
-   * @param password - The password to score
-   * @returns Whether the policy accepts it, its strength, and the errors and suggestions
-   */
-  public validatePassword(password: string): PasswordValidation {
-    return this.passwordService.validatePassword(password);
-  }
-
-  /**
    * @method changePassword
    * @description Changes the password of a signed-in administrator who presents the current one,
    *   and revokes every session of that administrator.
@@ -544,27 +532,6 @@ export class AdminAuthService {
   // ==========================================================================
   // Profile
   // ==========================================================================
-
-  /**
-   * @method updateProfile
-   * @description Updates the signed-in administrator's own profile. Only the provided fields are
-   *   written; callers validate that at least one is provided.
-   * @param userId - The signed-in administrator
-   * @param data - The time zone, locale or avatar URL to write
-   * @returns The keys that were written
-   */
-  public async updateProfile(
-    userId: string,
-    data: { timezone?: string; locale?: string; avatarUrl?: string }
-  ): Promise<{ updated: string[] }> {
-    const patch: Record<string, string> = {};
-    if (data.timezone !== undefined) patch.timezone = data.timezone;
-    if (data.locale !== undefined) patch.locale = data.locale;
-    if (data.avatarUrl !== undefined) patch.avatarUrl = data.avatarUrl;
-
-    await this.prisma.adminUser.update({ where: { id: userId }, data: patch });
-    return { updated: Object.keys(patch) };
-  }
 
   /**
    * @method findAdminContactByEmail
@@ -709,41 +676,6 @@ export class AdminAuthService {
       enabled: result.value.enabled,
       backupCodesRemaining: result.value.backupCodesCount,
     });
-  }
-
-  // ==========================================================================
-  // Session Management Methods
-  // ==========================================================================
-
-  /**
-   * @method listSessions
-   * @description Lists the administrator's active sessions.
-   * @param userId - The signed-in administrator
-   * @returns The active sessions
-   */
-  public async listSessions(userId: string): Promise<Result<SessionInfo[], AuthErrorCode>> {
-    return this.sessionManager.listSessions(userId);
-  }
-
-  /**
-   * @method revokeSession
-   * @description Revokes one session of the administrator and records the revocation.
-   * @param userId - The signed-in administrator
-   * @param sessionId - The session to revoke
-   * @param reason - Why the session is revoked
-   * @returns `ok(true)` once revoked; otherwise the session manager's code
-   */
-  public async revokeSession(
-    userId: string,
-    sessionId: string,
-    reason?: string
-  ): Promise<Result<boolean, AuthErrorCode>> {
-    return this.sessionManager.revokeSession(
-      userId,
-      sessionId,
-      reason,
-      this.logSecurityEvent.bind(this)
-    );
   }
 
   // ==========================================================================

@@ -1,6 +1,6 @@
 /**
  * @file aiRoutes.smartanalysis.test.ts
- * @description Tests for aiRoutes - POST /ai/smart-analysis
+ * @description Tests for aiRoutes - POST /ai/smart-analysis, and that DELETE /ai/cache answers 404
  * @layer infrastructure
  */
 import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
@@ -132,31 +132,10 @@ describe("aiRoutes - DELETE /ai/cache", () => {
     await app.close();
   });
 
-  it("should clear cache successfully", async () => {
-    const response = await app.inject({
-      method: "DELETE",
-      url: "/ai/cache",
-    });
+  it("answers 404 to DELETE /ai/cache", async () => {
+    const response = await app.inject({ method: "DELETE", url: "/ai/cache" });
 
-    const body = JSON.parse(response.body);
-
-    expect(response.statusCode).toBe(200);
-    expect(body.ok).toBe(true);
-    expect(body.data.success).toBe(true);
-    expect(body.data.message).toBe("Cache cleared successfully");
-  });
-
-  it("should handle cache clear errors", async (_t) => {
-    vi.spyOn(aiService, "clearCache").mockImplementation(async () => {
-      throw new Error("Cache clear failed");
-    });
-
-    const response = await app.inject({
-      method: "DELETE",
-      url: "/ai/cache",
-    });
-
-    expect(response.statusCode).toBe(500);
+    expect(response.statusCode).toBe(404);
   });
 });
 

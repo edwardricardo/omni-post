@@ -1,7 +1,7 @@
 /**
  * @file providersClient.ts
  * @description Providers domain client. Lists providers, fetches provider
- *              metadata, and reads provider health status.
+ *              metadata, and reads one provider's health status.
  * @layer infrastructure
  */
 
@@ -24,20 +24,6 @@ export interface ProviderHealthEnvelope {
   health: ProviderHealth;
 }
 
-export interface ProvidersHealthSummary {
-  total: number;
-  healthy: number;
-  degraded: number;
-  unhealthy: number;
-  avgLatency: number;
-}
-
-export interface ProvidersHealthResponse {
-  ok: boolean;
-  providers: ProviderHealth[];
-  summary: ProvidersHealthSummary;
-}
-
 /**
  * @class ProvidersClient
  * @description Client for `/providers` endpoints.
@@ -48,6 +34,7 @@ export class ProvidersClient {
   /**
    * @method getProviders
    * @description Lists all configured providers.
+   * @returns The providers and their count; rejects with an `ApiError` on a non-2xx answer
    */
   async getProviders(): Promise<ProvidersListResponse> {
     return request<ProvidersListResponse>(this.baseUrl, "/providers");
@@ -56,6 +43,8 @@ export class ProvidersClient {
   /**
    * @method getActiveProviders
    * @description Lists only providers currently active for the user.
+   * @returns The active providers and their count; rejects with an `ApiError` on a non-2xx
+   *   answer
    */
   async getActiveProviders(): Promise<ProvidersListResponse> {
     return request<ProvidersListResponse>(this.baseUrl, "/providers/active");
@@ -65,6 +54,7 @@ export class ProvidersClient {
    * @method getProviderById
    * @description Fetches a provider by ID.
    * @param id - Provider identifier
+   * @returns The provider; rejects with an `ApiError` on a non-2xx answer, 404 included
    */
   async getProviderById(id: string): Promise<ProviderEnvelope> {
     return request<ProviderEnvelope>(this.baseUrl, `/providers/${id}`);
@@ -74,16 +64,9 @@ export class ProvidersClient {
    * @method getProviderHealth
    * @description Reads health status for a single provider.
    * @param id - Provider identifier
+   * @returns The provider's health; rejects with an `ApiError` on a non-2xx answer
    */
   async getProviderHealth(id: string): Promise<ProviderHealthEnvelope> {
     return request<ProviderHealthEnvelope>(this.baseUrl, `/providers/${id}/health`);
-  }
-
-  /**
-   * @method getAllProvidersHealth
-   * @description Reads aggregated health status across all providers.
-   */
-  async getAllProvidersHealth(): Promise<ProvidersHealthResponse> {
-    return request<ProvidersHealthResponse>(this.baseUrl, "/providers/health");
   }
 }

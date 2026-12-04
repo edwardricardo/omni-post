@@ -22,7 +22,6 @@ const EXEMPT_PATHS = new Set([
   "/admin/auth/refresh",
   "/admin/auth/password/reset",
   "/admin/auth/password/reset/confirm",
-  "/admin/auth/password/validate",
 ]);
 
 /**
