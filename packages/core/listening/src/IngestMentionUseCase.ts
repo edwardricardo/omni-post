@@ -11,7 +11,7 @@ import { type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { type MentionRepository } from "@core/domain/repositories/MentionRepository.js";
 import { MentionAggregate, type MentionSource } from "@core/domain/aggregates/MentionAggregate.js";
-import { AccountId, ProjectId, ChannelId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { type ProviderType } from "@core/domain/value-objects/Provider.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 
@@ -21,7 +21,6 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 export interface IngestMentionInput {
   accountId: string;
   projectId: string;
-  channelId?: string;
   provider: ProviderType;
   externalId: string;
   source: MentionSource;
@@ -99,26 +98,10 @@ export class IngestMentionUseCase implements UseCase<
       );
     }
 
-    let channelId: ChannelId | undefined;
-    if (input.channelId !== undefined) {
-      const channelIdResult = ChannelId.fromString(input.channelId);
-      if (!channelIdResult.ok) {
-        return err(
-          new UseCaseError(
-            `Invalid channelId: ${input.channelId}`,
-            USE_CASE_ERRORS.VALIDATION_FAILED,
-            channelIdResult.error
-          )
-        );
-      }
-      channelId = channelIdResult.value;
-    }
-
     // 3. Create aggregate
     const aggregateResult = MentionAggregate.create({
       accountId: accountIdResult.value,
       projectId: projectIdResult.value,
-      ...(channelId !== undefined && { channelId }),
       provider: input.provider,
       externalId: input.externalId,
       source: input.source,

@@ -3,7 +3,7 @@ feature: outbox-dead-letter
 owner: Maintainer
 status: partial
 verified:
-  sha: c742c674d159b5f6ffaa3e8e7488ec400a671369
+  sha: 2ecff17790a034cc3df93b93dc06caff4591aa87
   date: 2026-12-04
   by: Maintainer
 paths:
@@ -131,7 +131,7 @@ SELECT id, "failureReason", "archivedAt" FROM "OutboxDeadLetter" WHERE "original
 
 An outbox row with `publishedAt` set and no entry of its own was delivered; with `publishedAt` empty it is still being tried. `publishedAt` alone does not tell a delivered event from one set aside: the entry does. Once `OutboxCleaner` has deleted the outbox row, seven days after its creation, only the absence of a new entry says it was delivered. The post events' payload does not name the account: find their entries by the post's id in `aggregateId`.
 
-**Queues and jobs.** The relay is no queue: it is the background task `outbox-relay` of each API process, and the dead-letter table is a table. The handlers feed two queues, `triage-inbox` and `bulk-schedule`; a job that fails there is a matter of that queue, not of this page. This table is not the queues `dead-letter-queue`, `webhook-dead-letter` or `bulk-schedule-dead-letter`, nor the `WebhookDeadLetter` table.
+**Queues and jobs.** The relay is no queue: it is the background task `outbox-relay` of each API process, and the dead-letter table is a table. The handlers feed two queues, `triage-inbox` and `bulk-schedule`; a job that fails there is a matter of that queue, not of this page. This table is not the queues `dead-letter-queue` or `bulk-schedule-dead-letter`, nor the `WebhookDeadLetter` table.
 
 **Provider side.** None: no provider adapter takes part. A failing delivery to a customer's integration endpoint does not fail the dispatch: `TriggerIntegrationEventService.fire` (`packages/core/integrations/src/`) ignores each delivery's outcome, and returns without a word when it cannot read the subscriptions.
 
@@ -185,4 +185,4 @@ An outbox row with `publishedAt` set and no entry of its own was delivered; with
 
 ## Verification
 
-Last verified against main c742c674d159b5f6ffaa3e8e7488ec400a671369 on 2026-12-04 by Maintainer
+Last verified against main 2ecff17790a034cc3df93b93dc06caff4591aa87 on 2026-12-04 by Maintainer

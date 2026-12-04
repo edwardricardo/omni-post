@@ -98,7 +98,7 @@ const CHANNEL_ID = "ch-mention";
 const ACCOUNT_ID = "acct-mention";
 const PROVIDER_NAME = "x";
 /** The id the queue gave the job, which names it in the worker's log line. */
-const JOB_ID = "mention-fetch-x-1890";
+const JOB_ID = "mention-search-x-1890";
 
 /** The calls the resolver's repository double received, by ids and tenant. */
 interface RepositoryCall {
@@ -143,7 +143,7 @@ const FAILURES_THAT_MARK_NOTHING = [
   {
     failure: RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_FAILED),
     reason: "lookup_failed",
-    operation: "fetch",
+    operation: "search",
   },
   {
     failure: RegisteredError.of(CREDENTIALS_ERRORS.CREDENTIALS_LOOKUP_SCOPE_MISSING),
@@ -153,7 +153,7 @@ const FAILURES_THAT_MARK_NOTHING = [
   {
     failure: RegisteredError.of(COMMON_ERRORS.INTERNAL_ERROR),
     reason: "lookup_failed",
-    operation: "fetch",
+    operation: "search",
   },
 ] as const;
 
@@ -203,7 +203,6 @@ describe("resolveMentionCredentials — what a failed lookup does", () => {
 
   it.each([
     { operation: "search", context: "Credential lookup failed during mention search" },
-    { operation: "fetch", context: "Credential lookup failed during mention fetch" },
   ] as const)(
     "records the auth failure once with the job's tenant and rejects with the recorder helper's error when a $operation job finds no credentials",
     async ({ operation, context }) => {

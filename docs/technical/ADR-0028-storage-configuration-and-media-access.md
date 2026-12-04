@@ -33,8 +33,8 @@ measured on `main` at `bad953f2` show how far the code is from that:
   search finds only those three references. The Admin storage form has no effect. Recorded as
   SMELL-186, the plan row [STOR-3](../product/PLAN.md).
 - **The Instagram provider runs its own S3 adapter (finding F3).** It builds one from the `AWS_*`
-  variables (`packages/providers/instagram/src/apiClient.ts:470-479`), ignoring `STORAGE_PROVIDER`,
-  calls `generateUploadSignature` on it (`mediaProcessor.ts:203`; `apiClient.ts:500`)
+  variables (`packages/providers/instagram/src/apiClient.ts:522-531`), ignoring `STORAGE_PROVIDER`,
+  calls `generateUploadSignature` on it (`mediaProcessor.ts:203`; `apiClient.ts:552`)
   and builds public URLs as `signature.url + fields.key`.
 - **The design assumes public buckets.** `StoragePort` (`packages/ports/src/StoragePort.ts`) exposes
   only `generateUploadSignature` and `getMediaMetadata`: there is no way to read an object through
@@ -187,7 +187,7 @@ measured on `main` at `bad953f2` show how far the code is from that:
 - Specification: [media-storage.md](../features/media-storage.md).
 - Plan: SMELL-186 (F15), row [STOR-3](../product/PLAN.md).
 - Code: `apps/api/src/infrastructure/storage/createStorageAdapter.ts`; `apps/api/src/config/env.ts:182`;
-  `packages/ports/src/StoragePort.ts`; `packages/providers/instagram/src/apiClient.ts:470-479`, `:500`;
+  `packages/ports/src/StoragePort.ts`; `packages/providers/instagram/src/apiClient.ts:522-531`, `:552`;
   `packages/providers/instagram/src/mediaProcessor.ts:203`;
   `packages/monitoring/health-checks/src/checkers/storage.ts`;
   `packages/monitoring/health-checks/src/tenantHealth.ts`;

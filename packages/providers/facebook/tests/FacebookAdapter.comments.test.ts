@@ -223,4 +223,11 @@ describe("FacebookAdapter - Capabilities", { concurrency: 1 }, () => {
     assert.strictEqual(adapter.capabilities.replies, true);
     assert.strictEqual(adapter.capabilities.comments, true);
   });
+
+  it("reports mentions as false while the adapter has no method that reads one", () => {
+    const adapter = new FacebookAdapter();
+    assert.strictEqual(adapter.capabilities.mentions, false);
+    assert.strictEqual("searchMentions" in adapter, false);
+    assert.strictEqual("fetchMentionById" in adapter, false);
+  });
 });

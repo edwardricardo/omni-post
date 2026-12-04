@@ -1403,51 +1403,6 @@
       "count": 7
     }
   },
-  "apps/api/src/webhooks/processors/AbstractWebhookProcessor.ts": {
-    "errors/no-runtime-error": {
-      "count": 3
-    }
-  },
-  "apps/api/src/webhooks/processors/facebookWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
-  "apps/api/src/webhooks/processors/instagramWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
-  "apps/api/src/webhooks/processors/linkedinWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/processors/snapchatWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/processors/telegramWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/processors/tiktokWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/processors/xWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/processors/youtubeWebhookProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "apps/api/src/webhooks/webhookDashboardRoutes.ts": {
     "errors/no-inline-error": {
       "count": 15
@@ -1456,21 +1411,6 @@
   "apps/api/src/webhooks/webhookDashboardService.ts": {
     "errors/no-inline-error": {
       "count": 3
-    }
-  },
-  "apps/api/src/webhooks/webhookHandlerCore.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
-  "apps/api/src/webhooks/webhookJobProcessor.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/webhooks/webhookManager.ts": {
-    "errors/no-inline-error": {
-      "count": 2
     }
   },
   "apps/api/tests/eval/localizedGeneration.eval.test.ts": {
@@ -2197,31 +2137,6 @@
       "count": 4
     }
   },
-  "apps/api/tests/unit/webhookManager.processing.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
-    }
-  },
-  "apps/api/tests/unit/webhookManager.subscriptions.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/webhooks/linkedinWebhookProcessor.test.ts": {
-    "no-console": {
-      "count": 6
-    }
-  },
-  "apps/api/tests/unit/webhooks/webhookSignatureVerification.providers1.test.ts": {
-    "no-console": {
-      "count": 3
-    }
-  },
-  "apps/api/tests/unit/webhooks/webhookSignatureVerification.providers2.test.ts": {
-    "no-console": {
-      "count": 6
-    }
-  },
   "apps/client/app/[locale]/dashboard/scheduling/recurring/[id]/edit/page.tsx": {
     "errors/no-runtime-error": {
       "count": 2
@@ -2484,7 +2399,7 @@
   },
   "apps/workers/src/mentionIngestWorker.ts": {
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/workers/src/publishHandler.ts": {
@@ -3736,7 +3651,7 @@
   },
   "packages/core/listening/src/IngestMentionUseCase.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 5
     }
   },
   "packages/core/listening/src/ListMentionsQuery.ts": {
@@ -4102,7 +4017,7 @@
   },
   "packages/providers/facebook/src/FacebookAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 22
+      "count": 18
     }
   },
   "packages/providers/facebook/src/apiClient.ts": {
@@ -4112,7 +4027,7 @@
   },
   "packages/providers/instagram/src/InstagramAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 31
+      "count": 27
     },
     "errors/no-runtime-error": {
       "count": 1

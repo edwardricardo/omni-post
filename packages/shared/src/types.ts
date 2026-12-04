@@ -320,29 +320,3 @@ export interface DomainAnalytics {
   comments: number | null;
   shares: number | null;
 }
-
-/** Webhook event types matching the Prisma WebhookEventType enum */
-export type WebhookEventType =
-  | "POST_PUBLISHED"
-  | "POST_UPDATED"
-  | "POST_DELETED"
-  | "POST_ENGAGEMENT_UPDATE"
-  | "STORY_PUBLISHED"
-  | "STORY_EXPIRED"
-  | "REEL_PUBLISHED"
-  | "LIKE_RECEIVED"
-  | "COMMENT_RECEIVED"
-  | "SHARE_RECEIVED"
-  | "MENTION_RECEIVED"
-  | "ACCOUNT_CONNECTED"
-  | "ACCOUNT_DISCONNECTED"
-  | "PERMISSION_CHANGED"
-  | "RATE_LIMIT_REACHED"
-  | "QUOTA_EXCEEDED"
-  | "API_ERROR"
-  | "VIDEO_PROCESSED"
-  | "VIDEO_MONETIZED"
-  | "LIVE_STREAM_STARTED"
-  | "LIVE_STREAM_ENDED"
-  | "MILESTONE_REACHED"
-  | "VIRAL_CONTENT_DETECTED";

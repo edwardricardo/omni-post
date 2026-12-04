@@ -378,10 +378,17 @@ upgrade on next login.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
-| Model.field                       | Generation                        | Use                                   | Notes                                      |
-| --------------------------------- | --------------------------------- | ------------------------------------- | ------------------------------------------ |
-| `WebhookSubscription.secretKey`   | `randomBytes(32).toString('hex')` | HMAC-SHA256 over webhook body         | Verified in webhook processors             |
-| `WebhookSubscription.verifyToken` | `randomBytes(16).toString('hex')` | Provider-specific origin verification | Used by Facebook / Instagram webhook setup |
+| Model.field                       | Generation                        | Use                                   | Notes                                    |
+| --------------------------------- | --------------------------------- | ------------------------------------- | ---------------------------------------- |
+| `WebhookSubscription.secretKey`   | `randomBytes(32).toString('hex')` | HMAC-SHA256 over webhook body         | Verified by no code (see WEBHOOK-INGEST) |
+| `WebhookSubscription.verifyToken` | `randomBytes(16).toString('hex')` | Provider-specific origin verification | Checked by no code (see WEBHOOK-INGEST)  |
+
+Since the inbound webhook pipeline left the tree on 2026-12-04, no code verifies either
+secret. Its rebuild verifies the signature over the raw body, and the verify token where
+the provider uses one, before it trusts a payload or resolves a tenant: the requirement is
+in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`). The rotation below still
+runs on the stored rows from the admin's webhook section, which is decided to leave in a
+change of its own.
 
 Shared secrets — omni-post generates, the provider stores. Rotation
 procedure: regenerate locally, push to provider via their API or UI,

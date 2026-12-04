@@ -1,11 +1,9 @@
 /**
  * @file mentionIngestWorker.ts
  * @description BullMQ worker that ingests brand mentions into the normalized
- *              listening corpus. Handles two job kinds:
- *                - "search": polls a search-capable provider (X, Bluesky) for
- *                  posts mentioning the project's tracked terms (market-wide).
- *                - "fetch": fetch-before-process for a webhook mention
- *                  notification (Meta/IG own-brand mention).
+ *              listening corpus. Each job is a "search": it polls a
+ *              search-capable provider (X, Bluesky) for posts mentioning the
+ *              project's tracked terms (market-wide).
  *              Mentions are normalized to the canonical Mention model and
  *              deduplicated by the (provider, externalId) unique constraint, so
  *              reprocessing the same job is idempotent.
@@ -129,16 +127,7 @@ interface SearchJob {
   since?: string;
 }
 
-interface FetchJob {
-  kind: "fetch";
-  channelId: string;
-  accountId: string;
-  projectId: string;
-  provider: string;
-  providerMentionId: string;
-}
-
-type MentionJob = SearchJob | FetchJob;
+type MentionJob = SearchJob;
 
 /**
  * @function resolveChannelAdapter
@@ -210,7 +199,6 @@ async function persistMention(
     projectId: string;
     providerEnum: Provider;
     source: "SEARCH" | "WEBHOOK";
-    channelId?: string;
     trackedTermId?: string;
   },
   deps: MentionJobDeps
@@ -218,7 +206,6 @@ async function persistMention(
   const result = await deps.ingestMention.execute({
     accountId: context.accountId,
     projectId: context.projectId,
-    ...(context.channelId !== undefined && { channelId: context.channelId }),
     provider: context.providerEnum as ProviderType,
     externalId: mention.providerMentionId,
     source: context.source,
@@ -259,7 +246,7 @@ export function matchTrackedTermId(body: string, terms: TrackedTermPayload[]): s
 
 /**
  * @function resolveMentionCredentials
- * @description The credential step of both mention jobs. Only credentials that are not found in
+ * @description The credential step of a mention job. Only credentials that are not found in
  *              the job's tenant mark the channel for reconnection, through the auth-failure
  *              recorder, and the step rejects after it. An unreadable envelope is an operator's
  *              fault, a lookup that named no tenant the job's own and a failed lookup the
@@ -384,72 +371,12 @@ async function processSearchJob(
   );
 }
 
-async function processFetchJob(
-  job: FetchJob,
-  jobId: string | undefined,
-  deps: MentionJobDeps
-): Promise<void> {
-  const { channelId, accountId, projectId, providerMentionId } = job;
-
-  const resolved = await resolveChannelAdapter(channelId, accountId, deps);
-  if (!resolved) {
-    return;
-  }
-  const { providerEnum, providerName, adapter } = resolved;
-  const fetchMentionById = adapter.fetchMentionById?.bind(adapter);
-  if (!fetchMentionById) {
-    return;
-  }
-
-  const channelCredentials = await resolveMentionCredentials(
-    { channelId, accountId, providerName, operation: job.kind, jobId },
-    deps
-  );
-
-  const result = await fetchMentionById({ channelCredentials, providerMentionId });
-
-  if (!result.ok) {
-    if (result.error === "NOT_FOUND") {
-      logger.warn({ channelId, provider: providerName, providerMentionId }, "Mention not found");
-      return;
-    }
-    if (result.error === "AUTH") {
-      await handleProviderAuthError(
-        deps.authFailureRecorder,
-        channelId,
-        providerName,
-        "Provider rejected credentials during mention fetch",
-        accountId
-      );
-    }
-    throw new Error(`Provider ${providerName} returned error: ${result.error}`);
-  }
-
-  const outcome = await persistMention(
-    result.value,
-    {
-      accountId,
-      projectId,
-      providerEnum,
-      source: "WEBHOOK",
-      channelId,
-    },
-    deps
-  );
-
-  logger.info({ channelId, provider: providerName, outcome }, "Mention fetch completed");
-}
-
 async function processJob(
   jobData: MentionJob,
   jobId: string | undefined,
   deps: MentionJobDeps
 ): Promise<void> {
-  if (jobData.kind === "search") {
-    await processSearchJob(jobData, jobId, deps);
-    return;
-  }
-  await processFetchJob(jobData, jobId, deps);
+  await processSearchJob(jobData, jobId, deps);
 }
 
 export interface StartMentionIngestWorkerOptions {
@@ -518,7 +445,7 @@ export async function startMentionIngestWorker(
       // Global token bucket: caps provider reads across all jobs (X bills per
       // read). 20 jobs / 60 s is a conservative ceiling; tune per tenant later.
       limiter: { max: 20, duration: 60_000 },
-      // Provider search/fetch can stall; 60 s lock with stalled detection on the
+      // A provider search can stall; 60 s lock with stalled detection on the
       // second tick (30 s) mirrors the inbox/analytics workers.
       lockDuration: 60_000,
       stalledInterval: 30_000,

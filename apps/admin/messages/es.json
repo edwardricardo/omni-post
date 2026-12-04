@@ -1257,8 +1257,6 @@
     },
     "queues": {
       "publish": "Publicación",
-      "webhook-processing": "Procesamiento de Webhooks",
-      "webhook-dead-letter": "Webhooks Fallidos",
       "dead-letter-queue": "Cola de Errores",
       "failed-operations-dlq": "Operaciones Fallidas",
       "analytics-aggregation": "Agregación de Analíticas",

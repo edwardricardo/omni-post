@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 152,
-    "production": 92,
-    "devOnly": 60,
-    "types": 8,
+    "names": 150,
+    "production": 91,
+    "devOnly": 59,
+    "types": 7,
     "aboveFloor": 49,
-    "underFloor": 103,
+    "underFloor": 101,
     "atZero": 12,
-    "underFloorWithSites": 91,
-    "kept": 100,
+    "underFloorWithSites": 89,
+    "kept": 98,
     "remove": 3,
     "pending": 1
   },
@@ -2161,27 +2161,6 @@
       "sites": {
         "type-only": {
           "production": ["apps/api/src/webhooks/realtimeWebhookBroadcaster.ts"]
-        }
-      }
-    },
-    {
-      "name": "@types/xml2js",
-      "scope": "dev-only",
-      "typedTarget": "xml2js",
-      "declarations": [
-        {
-          "manifest": "apps/api/package.json",
-          "block": "devDependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "type-only": {
-          "production": ["apps/api/src/webhooks/processors/youtubeWebhookProcessor.ts"]
         }
       }
     },
@@ -5257,27 +5236,6 @@
       "sites": {
         "runtime-import": {
           "production": ["apps/api/src/webhooks/realtimeWebhookBroadcaster.ts"]
-        }
-      }
-    },
-    {
-      "name": "xml2js",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "apps/api/package.json",
-          "block": "dependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["apps/api/src/webhooks/processors/youtubeWebhookProcessor.ts"]
         }
       }
     },

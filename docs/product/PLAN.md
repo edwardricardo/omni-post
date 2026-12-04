@@ -191,10 +191,10 @@ needs a media file, and takes video, so attaching a media file to a post comes b
 | A-AI AI assistance                                           | 21       | 4                | 33             | 1                  |
 | A-ANALYTICS Analytics and reports beyond the basic dashboard | 18       | 0                | 25             | 0                  |
 | A-ENGAGE Inbox and outside integrations                      | 32       | 0                | 52             | 0                  |
-| A-PLATFORMS The ten Platforms other than Bluesky             | 36       | 0                | 40             | 1                  |
+| A-PLATFORMS The ten Platforms other than Bluesky             | 36       | 0                | 41             | 1                  |
 | A-SYNDICATION Content syndication                            | 6        | 0                | 5              | 0                  |
 | A-ADMIN-OPS Administrator operations outside the base        | 24       | 6                | 41             | 0                  |
-| Total                                                        | 234      | 21               | 337            |                    |
+| Total                                                        | 234      | 21               | 338            |                    |
 
 ## Order of the first slices
 

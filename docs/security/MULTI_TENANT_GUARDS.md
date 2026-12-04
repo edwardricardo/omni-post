@@ -677,15 +677,17 @@ records nothing at runtime, see §"How to use `withSystemContext()`").
 | Tenant health route (`/health/tenant/:tenantId/...`)           | `makeTenantParamPreHandler("tenantId")` — `tenantId` IS the account id (health monitor resolves projects by `accountId`)                                                                                                                                                                        | tenant — guarded since `433b92b6`, no two-tenant proof   |
 | Integration API-key auth (Zapier/Make)                         | `integrationAuthMiddleware`: key lookup + verify under `system:integration-key-auth`, then `enterTenantContext({accountId})` on match                                                                                                                                                           | system → tenant                                          |
 | Billing webhooks (Stripe/Paddle)                               | `billingWebhookRoutes`: handler body wrapped in `system:billing-webhook`                                                                                                                                                                                                                        | system (declared)                                        |
-| Inbound provider webhooks (BullMQ)                             | `webhookJobProcessor`: job fns + status listeners wrapped in `system:inbound-webhook`                                                                                                                                                                                                           | system (declared)                                        |
+| Inbound provider webhooks (BullMQ)                             | `webhookJobProcessor`: job fns + status listeners wrapped in `system:inbound-webhook`; left the tree on 2026-12-04 with the inbound webhook pipeline, and WEBHOOK-INGEST rebuilds the boundary                                                                                                  | removed on 2026-12-04                                    |
 | OAuth callback (`/auth/callback/:provider`)                    | `handleOAuthCallback` body wrapped in `withTenantContext({accountId: record.accountId})` from the consumed OAuth flow record; a guarded `projectRepository.findById` probe rejects a foreign/stale `projectId` (NotFound → error redirect) BEFORE token exchange or `Channel` persist (Slice 7) | tenant — `accountId` from the consumed OAuth flow record |
 | Customer pre-identity auth (`/auth/customer/*`, six handlers)  | `customerAuthRoutes`: the whole body of register, login, MFA login, refresh, request-password-reset and reset-password runs under `withSystemContext`; four pass an exported `CUSTOMER_*_SYSTEM_REASON` constant (`auth/customerAuthSystemReasons.ts`), login and MFA login inline literals     | system (declared), whole handler                         |
 
-The three new `withSystemContext()` reasons (`system:integration-key-auth`,
-`system:billing-webhook`, `system:inbound-webhook`) each survive because the
-account is unknown at that point (key-prefix lookup, gateway-customer→account
-mapping, webhook subscription resolution by provider). They are covered by the
-two-tenant `preAuth*TenantIsolation` integration suites.
+The two `withSystemContext()` reasons of these boundaries (`system:integration-key-auth`,
+`system:billing-webhook`) each survive because the account is unknown at that point
+(key-prefix lookup, gateway-customer→account mapping). They are covered by the
+two-tenant `preAuth*TenantIsolation` integration suites. The third,
+`system:inbound-webhook`, resolved the webhook subscription by provider; it left the tree
+on 2026-12-04 with the inbound webhook pipeline and its suite
+`preAuthInboundWebhookTenantIsolation.integration.test.ts`.
 
 The customer pre-identity handlers (A9) resolve their subject by a value that is
 unique by construction — an e-mail address across accounts, a refresh token, a
@@ -876,20 +878,21 @@ overclaim:
   retry whose post is still `DRAFT`", which asserts the saga walks PAST the pivot and
   dies on the post-pivot OCC token — so the re-entry is proven, not assumed.
 
-**Which window applies, honestly.** The ONLY production code that writes
-`Post.status = "PUBLISHED"` is the inbound provider webhook processors —
-`apps/api/src/webhooks/processors/{x,instagram,facebook,youtube,tiktok}WebhookProcessor.ts`,
-each `post.update({ where: { id: postId }, data: { status: "PUBLISHED" } })` on the
-correlated post. **Neither the saga nor the publish worker ever writes that column**:
+**Which window applies, honestly.** No production code writes `Post.status = "PUBLISHED"`
+on a Platform's confirmation. The inbound provider webhook processors that did,
+`apps/api/src/webhooks/processors/{x,instagram,facebook,youtube,tiktok}WebhookProcessor.ts`
+at commit `2ecff1779`, each with a `post.update({ where: { id: postId }, data: { status:
+"PUBLISHED" } })` on the correlated post, were reached by no entry point and left the tree
+on 2026-12-04 with the inbound webhook pipeline (N-COR-9). **Neither the saga nor the
+publish worker ever writes that column**:
 the saga's post-pivot `UpdatePostStatusStep` issues `post.update`, and
 `UpdatePostCommandHandler` explicitly IGNORES `data.status` (it logs
 "contains status which is not supported by the use case — ignored"); `PostAggregate.markAsPublished`
-has no production caller at all. So promotion is asynchronous, provider-driven and NOT
-guaranteed — for a provider whose webhook never arrives, the post stays `DRAFT`
-indefinitely.
+has no production caller at all. So no Platform's confirmation promotes the post any more,
+and a scheduled post is promoted by nothing (N-COR-9).
 
-**Residual, stated as such:** in the still-`DRAFT` window — which is every post
-immediately after publish, and permanently for un-webhooked providers — pivot re-entry
+**Residual, stated as such:** in the still-`DRAFT` window — which, since no code
+promotes a post, is every post from its publication on, for every provider — pivot re-entry
 by the retry checker is protected ONLY by the retention-bounded job id. Parking keeps
 the BOOT path away from it; the checker path is exposed. Closing it means either a
 synchronous promotion on the saga's own path or a claim on the row, and both belong to
@@ -1572,25 +1575,24 @@ returns. No ambient primitive that enters a system context for the rest of a req
 that request.
 
 Legitimate cross-tenant operations bypass the guard via an explicit
-marker. The inbound-webhook worker shows the shape: it resolves the provider
-subscription before any account is known, so its job runs under a declared reason
-(`apps/api/src/webhooks/webhookJobProcessor.ts`):
+marker. The saga engine shows the shape: it loads and recovers sagas of every account
+before any one is known, so that work runs under a declared reason
+(`SAGA_SYSTEM_REASON` and the `withSystemContext` call of `apps/api/src/saga/sagaTenant.ts`):
 
 ```typescript
 import { withSystemContext } from "../security/tenantContext.js";
 
 /** Declared once, as an exported constant, beside the boundary that uses it. */
-export const INBOUND_WEBHOOK_SYSTEM_REASON = "system:inbound-webhook";
+export const SAGA_SYSTEM_REASON = "system:saga-recovery" as const;
 
-// Inside the worker: every enrolled-model read and write of the job runs here.
-return withSystemContext(INBOUND_WEBHOOK_SYSTEM_REASON, async () => {
+// Inside the engine: every cross-tenant read and its one cross-tenant write run here.
+return await withSystemContext(SAGA_SYSTEM_REASON, async () => {
   // ...
 });
 ```
 
 **The reason string.** In production code a reason is a fixed string declared once
-as an exported constant: `INBOUND_WEBHOOK_SYSTEM_REASON`
-(`apps/api/src/webhooks/webhookJobProcessor.ts`), `SAGA_SYSTEM_REASON`
+as an exported constant: `SAGA_SYSTEM_REASON`
 (`apps/api/src/saga/sagaTenant.ts`) and the four `CUSTOMER_*_SYSTEM_REASON`
 constants (`apps/api/src/auth/customerAuthSystemReasons.ts`) are the ones the tree
 declares. A reason is never an inline literal introduced at a call site, and it
@@ -1712,12 +1714,14 @@ tenant and takes one of them ends without that code:
 None of the five reads a channel or calls a provider.
 
 **Where the mention worker's scope comes from.** Mention jobs carry `accountId`
-from two producers: `DispatchMentionSearchUseCase` (scheduled search) and
-`facebookWebhookProcessor.findRelatedEntities` (webhook fetch). Both read
-`Channel.accountId` — the enrolled tenant column. The webhook producer formerly
-read `channel.project.accountId`; nothing at the database level constrains the
-two denormalized columns to agree, so a drift would have made the ingest
-worker's scoped lookup match no row while the job still reported success.
+from one producer, `DispatchMentionSearchUseCase` (scheduled search), which reads
+`Channel.accountId` — the enrolled tenant column. The second producer,
+`facebookWebhookProcessor.findRelatedEntities` (webhook fetch), read the same column
+and left the tree on 2026-12-04 with the inbound webhook pipeline. It had formerly read
+`channel.project.accountId`; nothing at the database level constrains the two
+denormalized columns to agree, so a drift would have made the ingest worker's scoped
+lookup match no row while the job still reported success, and a rebuilt producer reads
+`Channel.accountId` for the same reason.
 
 **Explicit predicates are the ACTIVE enforcement; the GUC is depth.** With the
 connection role bypassing RLS, `set_config` changes nothing at runtime — the

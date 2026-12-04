@@ -69,10 +69,10 @@ describe("BullMQDeadLetterQueueAdapter", () => {
   it("uses the configured dlqName when provided", async () => {
     const customAdapter = new BullMQDeadLetterQueueAdapter({
       registry: mock.registry,
-      dlqName: QUEUE_NAMES.WEBHOOK_DEAD_LETTER,
+      dlqName: QUEUE_NAMES.BULK_SCHEDULE_DEAD_LETTER,
     });
     await customAdapter.archive(makeEntry());
-    expect(mock.forQueueCalls[0]).toBe(QUEUE_NAMES.WEBHOOK_DEAD_LETTER);
+    expect(mock.forQueueCalls[0]).toBe(QUEUE_NAMES.BULK_SCHEDULE_DEAD_LETTER);
   });
 
   it("archives the entry with the canonical shape on the payload", async () => {

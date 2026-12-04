@@ -69,9 +69,8 @@ export interface ProviderComment {
 
 /**
  * Normalized brand-mention fetched from a provider's search API (market-wide
- * keyword search) or resolved from a webhook notification (own-brand mention).
- * The canonical shape every provider normalizes to before the mention lands in
- * the listening corpus.
+ * keyword search). The canonical shape every provider normalizes to before the
+ * mention lands in the listening corpus.
  */
 export interface ProviderMention {
   providerMentionId: string;
@@ -211,16 +210,4 @@ export interface ProviderAdapter {
   }): Promise<
     Result<{ mentions: ProviderMention[]; nextCursor?: string }, "AUTH" | "NETWORK" | "RATE_LIMIT">
   >;
-
-  /**
-   * Resolve a single mention by its provider id. Push model: a webhook delivers
-   * a mention notification (id only), and the worker calls this to fetch the
-   * full object before persisting (fetch-before-process). Implemented by
-   * providers that push own-brand mentions via webhook (e.g. Meta Graph
-   * Instagram/Facebook).
-   */
-  fetchMentionById?(params: {
-    channelCredentials: unknown;
-    providerMentionId: string;
-  }): Promise<Result<ProviderMention, "AUTH" | "NETWORK" | "NOT_FOUND">>;
 }
