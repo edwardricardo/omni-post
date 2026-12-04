@@ -27,7 +27,7 @@
       "total": 1258
     },
     "blocks": {
-      "total": 15542,
+      "total": 15544,
       "decorative": 284,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 9,
-        "BEHAVIOURAL": 15249
+        "BEHAVIOURAL": 15251
       }
     },
     "deleted": {
@@ -2841,7 +2841,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::announces the loading with its catalog label and shows no table while the first page loads",
@@ -2942,8 +2942,22 @@
           "bodyHash": "ce534a0b4d2d7b9520e083a1bcb0674043ebecb3b63a55a2b9696840e2554241"
         },
         {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::keeps the previous-page action when a page beyond the first holds no entry",
+          "line": 261,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "967968f26e185f3d561f13119c4f400913ccf7f5e85f1973e25be1c65d9c6243"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows no page action when the first page holds no entry",
+          "line": 269,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8d7a343b31c1c545172984cd1b3d0e3ad17244565162c789258345ea3cd812b"
+        },
+        {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::reads its heading, columns, actions, page and relative dates from the Spanish catalog",
-          "line": 266,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e4c7144ad0ef9e63b22b4f951a59e3c6e4594f521a853a08fc2860b7476b590"
