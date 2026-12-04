@@ -381,7 +381,17 @@
    `PAYMENT_PROVIDER`, the variable only it read: the live gateway registry
    (`infrastructure/billing/GatewayAdapterRegistry.ts`) builds the same two adapters for the
    gateway each account stores, and BILL-5 keeps the direction: billing is to read the
-   configuration saved in Admin, and the gateway variables are to leave.
+   configuration saved in Admin, and the gateway variables are to leave. Of card C5, the
+   integration events left on 2026-12-04: the BullMQ publisher and consumer, the event and port
+   types, the analytics and webhook handlers, `ComposedEventDispatcher` and `EventUpcaster`, with
+   their five suites, the container option, registrations and tokens only they needed, and
+   `QUEUE_NAMES.INTEGRATION_EVENTS` with its tile in the administrator's queue panel. Their
+   intentions are in DC-5 and N-COR-13: the outbox relay with `IntegrationEventDeliveryHandler` is
+   the road the live code gives an event to the subscriptions, with the gap that
+   INTEGRATION-DELIVERY-FIRES-IN-THE-TRANSACTION-NOT-FROM-THE-RELAY reads, and N-COR-13 holds the
+   retry, the upcaster and a registered schema for every dispatched type. `EventSchemaRegistry`
+   stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
+   card C5 is left to leave.
 
    The removal of 2026-12-04, by card:
    - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
