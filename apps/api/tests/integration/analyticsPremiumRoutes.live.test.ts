@@ -1,11 +1,9 @@
 /**
  * @file analyticsPremiumRoutes.live.test.ts
- * @description Integration tests for the premium-analytics endpoints wired in B4
- *              against the running API: GET /analytics/roi, GET /analytics/cross-platform,
- *              POST /ai/predict-timing. Verifies auth (401), tenancy (403 for a
- *              project the account does not own — accountId comes from the token,
- *              never the client param), input validation (400), and a real 200
- *              payload from the use case.
+ * @description Integration tests for the premium-analytics endpoints against the running
+ *              API: GET /analytics/roi and GET /analytics/cross-platform. Verifies auth (401),
+ *              tenancy (403 for a project the account does not own — accountId comes from the
+ *              token, never the client param), and a real 200 payload from the use case.
  * @layer infrastructure
  */
 import { describe, it, before, after } from "node:test";
@@ -119,36 +117,5 @@ describe("Premium analytics routes integration (B4)", () => {
     const body = (await res.json()) as Envelope;
     assert.equal(body.ok, true);
     assert.ok(body.data && typeof body.data.summary === "object");
-  });
-
-  // ── POST /ai/predict-timing ─────────────────────────────────────────────────
-  it("predict-timing: 401 without a token", async () => {
-    const res = await fetch(`${API_URL}/ai/predict-timing`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "X", timezone: "UTC" }),
-    });
-    assert.strictEqual(res.status, 401);
-  });
-
-  it("predict-timing: 400 when provider/timezone are missing", async () => {
-    const res = await fetch(`${API_URL}/ai/predict-timing`, {
-      method: "POST",
-      headers: { Authorization: authHeaderA, "Content-Type": "application/json" },
-      body: JSON.stringify({ contentType: "text" }),
-    });
-    assert.strictEqual(res.status, 400);
-  });
-
-  it("predict-timing: 200 with optimal slots for a provider", async () => {
-    const res = await fetch(`${API_URL}/ai/predict-timing`, {
-      method: "POST",
-      headers: { Authorization: authHeaderA, "Content-Type": "application/json" },
-      body: JSON.stringify({ provider: "X", contentType: "text", timezone: "UTC" }),
-    });
-    assert.strictEqual(res.status, 200);
-    const body = (await res.json()) as Envelope;
-    assert.equal(body.ok, true);
-    assert.ok(Array.isArray(body.data!.optimalSlots));
   });
 });

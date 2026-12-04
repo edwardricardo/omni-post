@@ -12,7 +12,6 @@ import type {
   AnalyticsWithPost,
   AnalyticsWithRelations,
   EngagementMetrics,
-  TimeSeriesRow,
   PostWithAnalyticsAndContent,
   DailySummaryDto,
   MonthlySummaryDto,
@@ -39,8 +38,13 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Return analytics records (with post and channel joins) for a set of post IDs.
-   * Eliminates N+1 by batching all post IDs in a single WHERE IN query.
+   * @method getByPostIds
+   * @description Reads the analytics entries of a set of posts, each with its post and
+   *   channel joined, in one `IN` query rather than one query per post.
+   * @param postIds - The posts whose entries are read
+   * @param options - Capture range, provider, paging and ordering; newest capture first by
+   *   default
+   * @returns The entries with their post and channel
    */
   async getByPostIds(
     postIds: string[],
@@ -70,9 +74,14 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return analytics records for all posts in a project.
-   * Uses a two-step query (posts → postIds → analytics) to avoid a nested
-   * Prisma relation that would require an extra join on the project side.
+   * @method getByProjectId
+   * @description Reads the analytics entries of every live post of a project. It runs two
+   *   queries (the project's post ids, then their entries) to avoid a nested relation that
+   *   would add a join on the project side.
+   * @param projectId - The project whose entries are read
+   * @param options - Capture range, provider, paging and ordering; newest capture first by
+   *   default
+   * @returns The project's entries
    */
   async getByProjectId(
     projectId: string,
@@ -103,14 +112,17 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return a project's analytics entries in one bounded nested-join read.
-   *
-   * The explicit select names the nine columns the analytics table holds today,
-   * which are also exactly the nine the export emits. It is a no-op against the
-   * current schema and that is the point: without it, adding a tenth column
-   * would silently add a key to a tenant-facing payload, and no test could catch
-   * it — the mock the route characterization runs against does not project
-   * selects either, so only naming the columns here states the intent.
+   * @method listProjectEntries
+   * @description Reads a project's analytics entries in one bounded nested-join read,
+   *   newest capture first. The explicit select names the nine columns the analytics table
+   *   holds today, which are also exactly the nine the export emits. It is a no-op against
+   *   the current schema and that is the point: without it, adding a tenth column would
+   *   silently add a key to a tenant-facing payload, and no test could catch it — the mock
+   *   the route characterization runs against does not project selects either, so only
+   *   naming the columns here states the intent.
+   * @param projectId - The project whose entries are read
+   * @param options - The lower bound on capture time, if any, and the required row bound
+   * @returns At most `options.take` entries
    */
   async listProjectEntries(
     projectId: string,
@@ -142,7 +154,12 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return analytics records for a channel, with their parent post joined.
+   * @method getByChannelId
+   * @description Reads a channel's analytics entries, each with its post joined.
+   * @param channelId - The channel whose entries are read
+   * @param options - Capture range, provider, paging and ordering; newest capture first by
+   *   default
+   * @returns The channel's entries with their post
    */
   async getByChannelId(
     channelId: string,
@@ -170,8 +187,11 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return the most-recent analytics record for each post in the set.
-   * Fetches all records ordered by capturedAt desc and deduplicates by postId.
+   * @method getLatestForPosts
+   * @description Reads the most recent analytics entry of each post in the set: it reads
+   *   every entry newest first and keeps the first one of each post.
+   * @param postIds - The posts whose latest entry is read
+   * @returns One entry for each post that has any
    */
   async getLatestForPosts(postIds: string[]): Promise<AnalyticsDto[]> {
     const analytics = await this.prisma.analytics.findMany({
@@ -190,8 +210,12 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Pure-sync aggregation: compute engagement totals from a set of analytics rows.
-   * No database calls — purely computational.
+   * @method aggregateEngagement
+   * @description Sums views, likes, comments and shares over a set of entries, with the
+   *   engagement total (likes, comments and shares) and its rate per view as a percentage.
+   *   It reads no database.
+   * @param analytics - The entries to sum; a missing count reads as zero
+   * @returns The totals, with a rate of 0 when there are no views
    */
   aggregateEngagement(analytics: AnalyticsDto[]): EngagementMetrics {
     const totalViews = analytics.reduce((sum, a) => sum + (a.views ?? 0), 0);
@@ -213,49 +237,13 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return analytics grouped into time-series buckets (hour / day / week).
-   * Delegates data fetch to getByPostIds then groups in memory.
-   */
-  async getTimeSeriesData(
-    postIds: string[],
-    granularity: "hour" | "day" | "week" = "day",
-    options: AnalyticsQueryOptions = {}
-  ): Promise<TimeSeriesRow[]> {
-    const analytics = await this.getByPostIds(postIds, options);
-
-    const grouped = new Map<string, AnalyticsDto[]>();
-
-    for (const record of analytics) {
-      const date = new Date(record.capturedAt);
-      let key: string;
-
-      if (granularity === "hour") {
-        key = date.toISOString().slice(0, 13); // YYYY-MM-DDTHH
-      } else if (granularity === "day") {
-        key = date.toISOString().slice(0, 10); // YYYY-MM-DD
-      } else {
-        // week — anchor to Sunday
-        const weekStart = new Date(date);
-        weekStart.setDate(date.getDate() - date.getDay());
-        key = weekStart.toISOString().slice(0, 10);
-      }
-
-      if (!grouped.has(key)) {
-        grouped.set(key, []);
-      }
-      grouped.get(key)!.push(record);
-    }
-
-    return Array.from(grouped.entries()).map(([period, records]) => ({
-      period,
-      ...this.aggregateEngagement(records),
-      recordCount: records.length,
-    }));
-  }
-
-  /**
-   * Return posts with their nested analytics, content and media for a project.
-   * Single query — eliminates N+1 for geo-analytics use cases.
+   * @method getPostsWithAnalytics
+   * @description Reads a project's live posts with their analytics entries, contents and
+   *   media nested, in one query rather than one per post.
+   * @param projectId - The project whose posts are read
+   * @param options - The capture range and provider filter the nested entries, newest
+   *   capture first; paging and ordering apply to the posts, newest first by default
+   * @returns The posts with their entries, contents and media
    */
   async getPostsWithAnalytics(
     projectId: string,
@@ -287,8 +275,13 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return daily aggregated summaries for a channel within a date range.
-   * Queries the AnalyticsDailySummary pre-aggregated table.
+   * @method getDailySummary
+   * @description Reads a channel's daily summaries from the pre-aggregated
+   *   `AnalyticsDailySummary` table, oldest day first.
+   * @param channelId - The channel whose summaries are read
+   * @param startDate - The first day, inclusive
+   * @param endDate - The last day, inclusive
+   * @returns The daily summaries in the range
    */
   async getDailySummary(
     channelId: string,
@@ -306,8 +299,13 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return monthly aggregated summaries for a channel within a date range.
-   * Queries the AnalyticsMonthlySummary pre-aggregated table.
+   * @method getMonthlySummary
+   * @description Reads a channel's monthly summaries from the pre-aggregated
+   *   `AnalyticsMonthlySummary` table, oldest month first.
+   * @param channelId - The channel whose summaries are read
+   * @param startDate - The first month, inclusive
+   * @param endDate - The last month, inclusive
+   * @returns The monthly summaries in the range
    */
   async getMonthlySummary(
     channelId: string,
@@ -325,9 +323,13 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * Return historical trends for all channels in a project over N months.
-   * First resolves channel IDs for the project, then aggregates monthly
-   * summaries grouped by month period.
+   * @method getHistoricalTrends
+   * @description Sums the monthly summaries of every live channel of a project into one row
+   *   per month, oldest first, from the first day of the month `months` months back.
+   * @param projectId - The project whose channels are summed
+   * @param months - How many months back the series starts
+   * @returns One row for each month that has a summary, and none when the project has no
+   *   channel
    */
   async getHistoricalTrends(projectId: string, months: number): Promise<HistoricalTrendDto[]> {
     // Resolve all channel IDs belonging to this project

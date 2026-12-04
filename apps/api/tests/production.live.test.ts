@@ -463,7 +463,7 @@ describe("Comprehensive Production Integration Test", () => {
 
       const analyticsResponse = await apiCall(
         "GET",
-        `/analytics/project/${projectId}`,
+        `/analytics/dashboard?projectId=${projectId}`,
         undefined,
         authHeaders(accountToken)
       );

@@ -81,7 +81,6 @@ type MockCacheManager = CacheAdminPort;
 
 function createMockCacheManager(
   config: {
-    healthy?: boolean;
     statsSuccess?: boolean;
     flushSuccess?: boolean;
     invalidateSuccess?: boolean;
@@ -89,7 +88,6 @@ function createMockCacheManager(
   } = {}
 ): MockCacheManager {
   const {
-    healthy = true,
     statsSuccess = true,
     flushSuccess = true,
     invalidateSuccess = true,
@@ -117,15 +115,6 @@ function createMockCacheManager(
               { key: "channel:abc", hits: 90 },
               { key: "analytics:xyz", hits: 80 },
             ],
-          }
-        : undefined,
-    })),
-    healthCheck: vi.fn(async () => ({
-      ok: healthy,
-      value: healthy
-        ? {
-            status: "healthy",
-            latency: 15,
           }
         : undefined,
     })),
@@ -226,36 +215,6 @@ describe("cacheStatsRoutes - Unit Tests", () => {
       expect(body.ok).toBe(false);
 
       await appWithFailingCache.close();
-    });
-  });
-
-  describe("GET /cache/health", () => {
-    it("should return cache health status", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/cache/health",
-        headers: authHeaders(superAdminToken),
-      });
-
-      expect(response.statusCode).toBe(200);
-
-      const body = JSON.parse(response.body);
-      expect(body.ok).toBe(true);
-      expect(body.health).toBeTruthy();
-      expect(body.timestamp).toBeTruthy();
-    });
-
-    it("should handle health check failures", async () => {
-      const appWithUnhealthyCache = await buildApp(createMockCacheManager({ healthy: false }));
-
-      const response = await appWithUnhealthyCache.inject({
-        method: "GET",
-        url: "/cache/health",
-        headers: authHeaders(superAdminToken),
-      });
-
-      expect(response.statusCode).toBe(500);
-      await appWithUnhealthyCache.close();
     });
   });
 
@@ -441,7 +400,6 @@ describe("cacheStatsRoutes - Unit Tests", () => {
   describe("Authorization", () => {
     const readRoutes = [
       { method: "GET" as const, url: "/cache/stats" },
-      { method: "GET" as const, url: "/cache/health" },
       { method: "GET" as const, url: "/cache/hot-keys" },
     ];
     const destructiveRoutes = [

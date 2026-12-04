@@ -55,7 +55,6 @@ export const RateLimitConfigs = {
  * whose every route an earlier rule takes, since such a rule caps nothing.
  */
 export const EXPENSIVE_ENDPOINT_RULES: readonly HttpRateLimitRule[] = [
-  { path: "/analytics/project/", config: RateLimitConfigs.CRITICAL_EXPENSIVE, contains: "/full" },
   { path: "/analytics/cross-platform", config: RateLimitConfigs.CRITICAL_EXPENSIVE },
   { path: "/analytics/roi", config: RateLimitConfigs.CRITICAL_EXPENSIVE },
   { path: "/admin/accounts/export", config: RateLimitConfigs.CRITICAL_EXPENSIVE },

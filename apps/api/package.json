@@ -31,7 +31,6 @@
     "@adapters/cache-redis": "workspace:*",
     "@adapters/db-prisma": "workspace:*",
     "@adapters/dead-letter-queue": "workspace:*",
-    "@adapters/external-apis": "workspace:*",
     "@adapters/queue-bullmq": "workspace:*",
     "@adapters/storage-do-spaces": "workspace:*",
     "@adapters/storage-s3": "workspace:*",

@@ -1,8 +1,8 @@
 /**
  * @file analyticsRoutes.characterization.test.ts
- * @description Characterization net for the CUSTOMER analytics routes — the three
- *              handlers that read the database directly: GET /analytics/dashboard,
- *              GET /export and GET /analytics/project/:projectId. It exists to make
+ * @description Characterization net for the CUSTOMER analytics routes — the two
+ *              handlers that read the database directly: GET /analytics/dashboard
+ *              and GET /export. It exists to make
  *              "zero observable behaviour change" checkable while the data-access
  *              seam behind those handlers moves from a injected Prisma client to
  *              ports, and it drives the requests through the REAL route plugin and
@@ -537,7 +537,6 @@ describe("analyticsRoutes (customer) characterization", () => {
     fixtures.exportJsonPostsOff = seedProject(4);
     fixtures.exportCsvWithPosts = seedProject(5);
     fixtures.exportCsvPostsOff = seedProject(6);
-    fixtures.projectAnalytics = seedProject(7);
     fixtures.exportThreadsOff = seedProject(9);
     fixtures.exportAnalyticsOff = seedProject(10);
     fixtures.exportAllFlagsTrue = seedProject(11);
@@ -824,33 +823,6 @@ describe("analyticsRoutes (customer) characterization", () => {
     // The post-derived columns stay in the header even though nothing can fill
     // them once the post read is switched off.
     expect(csvHeaderRowOf(res.body)).toBe(CSV_HEADER_ROW);
-  });
-
-  // ── GET /analytics/project/:projectId ────────────────────────────────────
-
-  it("serves the project analytics summary with its pinned payload shape", async () => {
-    const fixture = fixtures.projectAnalytics!;
-    const res = await app.inject({
-      method: "GET",
-      url: `/analytics/project/${fixture.projectId}`,
-    });
-
-    expect(res.statusCode).toBe(200);
-    const body = JSON.parse(res.body) as { ok: boolean; data: Record<string, unknown> };
-    expect(body.ok).toBe(true);
-    expect(sortedKeys(body.data)).toEqual([
-      "comments",
-      "dataPoints",
-      "likes",
-      "postCount",
-      "projectId",
-      "shares",
-      "views",
-    ]);
-    expect(body.data.projectId).toBe(fixture.projectId);
-    for (const key of ["postCount", "views", "likes", "comments", "shares", "dataPoints"]) {
-      expect(typeof body.data[key]).toBe("number");
-    }
   });
 
   // ── The export's absent-project path ─────────────────────────────────────

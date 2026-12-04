@@ -697,10 +697,12 @@
         "analyzing": "Analyzing performance patterns..."
       },
       "tabNav": {
-        "performance": "Performance",
         "roi": "ROI Forecast",
         "audience": "Audience",
         "competitive": "Competitive"
+      },
+      "bestTimesLink": {
+        "label": "See the best times to post in Scheduling"
       },
       "audienceCard": {
         "audienceSize": "Audience Size",
@@ -729,19 +731,6 @@
         "topContentTypes": "Top Content Types:",
         "opportunities": "Opportunities",
         "threats": "Threats"
-      },
-      "performanceCard": {
-        "confidence": "{value}% confidence",
-        "viralPotential": "{value}% viral potential",
-        "expectedEngagement": "Expected Engagement",
-        "rangePercent": "Range: {min}% - {max}%",
-        "expectedReach": "Expected Reach",
-        "range": "Range: {min} - {max}",
-        "optimalTiming": "Optimal Timing",
-        "audienceActivityPattern": "Audience Activity Pattern",
-        "peakHours": "Peak Hours:",
-        "lowActivity": "Low Activity:",
-        "pattern": "Pattern:"
       },
       "roiCard": {
         "title": "ROI Forecast",

@@ -1,35 +1,11 @@
 /**
  * @file apiTypes.ts
- * @description Backend response shapes for the four predictive-analytics
- *              endpoints consumed by `usePredictiveData`. Each endpoint
- *              is currently scaffolded to 501 NOT_IMPLEMENTED on the
- *              backend; these types lock the contract for when the real
- *              implementations land.
+ * @description Backend response shapes for the three predictive-analytics
+ *              endpoints consumed by `usePredictiveData`: `/analytics/roi`,
+ *              `/analytics/cross-platform` and `/ai/predict-audience`, which
+ *              responds with 501 NOT_IMPLEMENTED.
  * @layer infrastructure
  */
-
-export interface OptimalTimeSlot {
-  dayOfWeek: number;
-  hour: number;
-  score: number;
-  audienceReach: number;
-  competitionLevel: "low" | "medium" | "high";
-}
-
-export interface ActivityPattern {
-  hour: number;
-  dayOfWeek: number;
-  activityLevel: number;
-  audiencePercentage: number;
-}
-
-export interface PredictTimingApiValue {
-  optimalSlots: OptimalTimeSlot[];
-  provider: string;
-  timezone: string;
-  recommendations: string[];
-  activityPatterns?: ActivityPattern[];
-}
 
 export interface AudienceSegmentPrediction {
   segmentName: string;

@@ -1,10 +1,10 @@
 /**
  * @file CacheAdminPort.ts
  * @description Technology-free port for operating the application-wide cache as a whole:
- *              reading its statistics and its health, and the administrative writes an
- *              operator runs against it (flush, invalidation by tag or by key pattern,
- *              warm-up). Every operation spans every tenant and every pod, so only the
- *              admin system-operations surface takes this port. Application code reads and
+ *              reading its statistics, and the administrative writes an operator runs
+ *              against it (flush, invalidation by tag or by key pattern, warm-up). Every
+ *              operation spans every tenant and every pod, so only the admin
+ *              system-operations surface takes this port. Application code reads and
  *              writes the cache through `CachePort` instead, whose `invalidateByTag`
  *              reports no count and whose surface has none of the operations below.
  *
@@ -37,13 +37,6 @@ export interface CacheStatistics {
   hotKeys: ReadonlyArray<{ key: string; hits: number; frequency: number }>;
 }
 
-/** How the shared tier answered a probe. */
-export interface CacheHealth {
-  status: "healthy" | "degraded" | "unhealthy";
-  /** Round trip of the probe, in milliseconds. */
-  latency: number;
-}
-
 export interface CacheAdminPort {
   /**
    * Read the cache's counters and sizes.
@@ -51,13 +44,6 @@ export interface CacheAdminPort {
    * @returns The statistics, or `CACHE_ERROR` when the shared tier cannot be read.
    */
   getStats(): Promise<Result<CacheStatistics, CacheAdminError>>;
-
-  /**
-   * Probe the shared tier and time its answer.
-   *
-   * @returns The probe's verdict and latency, or `CACHE_ERROR` when the probe failed.
-   */
-  healthCheck(): Promise<Result<CacheHealth, CacheAdminError>>;
 
   /**
    * Remove every entry from both tiers, for every tenant.

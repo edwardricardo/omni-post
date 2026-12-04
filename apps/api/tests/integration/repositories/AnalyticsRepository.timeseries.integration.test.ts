@@ -1,6 +1,7 @@
 /**
  * @file AnalyticsRepository.timeseries.integration.test.ts
- * @description Tests for AnalyticsRepository - getTimeSeriesData
+ * @description Tests for AnalyticsRepository - getPostsWithAnalytics and the edge cases of its
+ *              post, channel and latest-entry reads
  * @layer infrastructure
  */
 import { describe, it, before, after } from "node:test";
@@ -9,7 +10,7 @@ import { PrismaAnalyticsReadRepository } from "../../../src/infrastructure/repos
 import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 
 /**
- * Fixture AND subject channel: the suite proves `getTimeSeriesData`, not row security.
+ * Fixture AND subject channel: the suite proves the adapter's reads, not row security.
  */
 const prisma = createSeedPrismaClient();
 import {
@@ -18,59 +19,6 @@ import {
   testPostIds,
   testProjectId,
 } from "./AnalyticsRepository.test-helpers.js";
-
-describe("AnalyticsRepository - getTimeSeriesData", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("groups analytics by day", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const timeSeries = await repo.getTimeSeriesData(testPostIds, "day");
-
-    assert.ok(Array.isArray(timeSeries));
-    assert.ok(timeSeries.length > 0);
-
-    timeSeries.forEach((period) => {
-      assert.ok(period.period);
-      assert.ok(typeof period.totalViews === "number");
-      assert.ok(typeof period.recordCount === "number");
-    });
-  });
-
-  it("groups analytics by hour", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const timeSeries = await repo.getTimeSeriesData(testPostIds, "hour");
-
-    assert.ok(Array.isArray(timeSeries));
-
-    timeSeries.forEach((period) => {
-      assert.ok(period.period.length >= 13);
-    });
-  });
-
-  it("groups analytics by week", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const timeSeries = await repo.getTimeSeriesData(testPostIds, "week");
-
-    assert.ok(Array.isArray(timeSeries));
-  });
-
-  it("respects date range filters", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const twoDaysAgo = new Date(Date.now() - 2 * 24 * 60 * 60 * 1000);
-
-    const timeSeries = await repo.getTimeSeriesData(testPostIds, "day", {
-      startDate: twoDaysAgo,
-    });
-
-    assert.ok(timeSeries.length > 0);
-  });
-});
 
 describe("AnalyticsRepository - getPostsWithAnalytics", () => {
   before(async () => {
@@ -184,8 +132,5 @@ describe("AnalyticsRepository - Edge Cases", () => {
 
     const latest = await repo.getLatestForPosts(["non-existent-post"]);
     assert.equal(latest.length, 0);
-
-    const timeSeries = await repo.getTimeSeriesData(["non-existent-post"]);
-    assert.equal(timeSeries.length, 0);
   });
 });

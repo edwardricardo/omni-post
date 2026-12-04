@@ -144,7 +144,7 @@ describe("Audit System", () => {
       assert.ok(loginResult.ok, `Failed to login: ${loginResult.ok ? "" : loginResult.error}`);
 
       // Get user's audit logs
-      const userLogsResult = await auditService.getUserLogs(testUserId, 10);
+      const userLogsResult = await auditService.getLogs({ userId: testUserId, limit: 10 });
 
       assert.ok(
         userLogsResult.ok,
@@ -258,37 +258,6 @@ describe("Audit System", () => {
     });
   });
 
-  describe("Data Retention", () => {
-    it("should clean up old audit logs", async () => {
-      // Create an old audit log by directly inserting into database
-      const oldDate = new Date(Date.now() - 100 * 24 * 60 * 60 * 1000); // 100 days ago
-      const oldLog = await prisma.auditLog.create({
-        data: {
-          action: "OLD_TEST_ACTION",
-          success: true,
-          createdAt: oldDate,
-        },
-      });
-
-      // Test cleanup with 90-day retention
-      const cleanupResult = await auditService.cleanup(90);
-
-      assert.ok(
-        cleanupResult.ok,
-        `Failed to cleanup old logs: ${cleanupResult.ok ? "" : cleanupResult.error}`
-      );
-      if (!cleanupResult.ok) return;
-      assert.ok(cleanupResult.value >= 1, "Should have removed at least one old log");
-
-      // Verify old log was deleted
-      const deletedLog = await prisma.auditLog.findUnique({
-        where: { id: oldLog.id },
-      });
-
-      assert.strictEqual(deletedLog, null, "Old log should be deleted");
-    });
-  });
-
   describe("Resource-Specific Audit Logging", () => {
     it("should create and retrieve resource-specific audit logs", async () => {
       const testResourceId = "test-resource-123";
@@ -324,11 +293,11 @@ describe("Audit System", () => {
       testAuditLogIds.push(updateResult.value.id);
 
       // Get logs for the specific resource
-      const resourceLogsResult = await auditService.getResourceLogs(
-        AuditResources.POST,
-        testResourceId,
-        10
-      );
+      const resourceLogsResult = await auditService.getLogs({
+        resource: AuditResources.POST,
+        resourceId: testResourceId,
+        limit: 10,
+      });
 
       assert.ok(
         resourceLogsResult.ok,

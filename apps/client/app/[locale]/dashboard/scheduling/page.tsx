@@ -3,11 +3,14 @@
  * @component SchedulingPage
  * @description Scheduling page with tabbed views for calendar, multi-platform, bulk scheduling,
  * optimal times, and rules. Integrates multiple scheduling components driven by the active project.
+ * It opens on the tab the URL's `tab` parameter names, and on the calendar when it names none
+ * of its tabs.
  * @layer infrastructure
  */
 "use client";
 
 import { useCallback, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { toast, InputDialog } from "@packages/ui";
@@ -29,6 +32,16 @@ type TabId = "calendar" | "multi-platform" | "bulk" | "optimal" | "rules";
 
 const TAB_IDS: TabId[] = ["calendar", "multi-platform", "bulk", "optimal", "rules"];
 
+/**
+ * @description Tells whether a value read from the URL names one of the page's tabs. Only a
+ *   listed name passes, so an absent or unknown value never selects a tab or reaches the page.
+ * @param value - The `tab` query parameter, or null when the URL has none
+ * @returns True when the value is one of the page's tab ids
+ */
+function isTabId(value: string | null): value is TabId {
+  return TAB_IDS.some((tabId) => tabId === value);
+}
+
 const DAY_KEYS = [
   "sunday",
   "monday",
@@ -39,10 +52,19 @@ const DAY_KEYS = [
   "saturday",
 ] as const;
 
+/**
+ * Renders the scheduling views of the active project behind a tab bar, opened on the tab the URL
+ * names, with the dialogs that create and rename scheduling rules.
+ */
 export default function SchedulingPage() {
   const t = useTranslations("scheduling");
+  const searchParams = useSearchParams();
   const { projectId, accountId } = useProject();
-  const [activeTab, setActiveTab] = useState<TabId>("calendar");
+  const requestedTab = searchParams.get("tab");
+  // The URL only picks the opening tab; switching tabs stays local state and adds no history entry.
+  const [activeTab, setActiveTab] = useState<TabId>(
+    isTabId(requestedTab) ? requestedTab : "calendar"
+  );
   const [addRuleOpen, setAddRuleOpen] = useState(false);
   const [addRulePlatformsOpen, setAddRulePlatformsOpen] = useState(false);
   const [pendingRuleName, setPendingRuleName] = useState<string | null>(null);

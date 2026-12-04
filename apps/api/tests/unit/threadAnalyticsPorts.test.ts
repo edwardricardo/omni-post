@@ -103,7 +103,6 @@ describe("ThreadAnalytics port-based reads", () => {
       getByChannelId: vi.fn(),
       getLatestForPosts: vi.fn(),
       aggregateEngagement: vi.fn(),
-      getTimeSeriesData: vi.fn(),
       getPostsWithAnalytics: vi.fn(),
       getDailySummary: vi.fn(),
       getMonthlySummary: vi.fn(),

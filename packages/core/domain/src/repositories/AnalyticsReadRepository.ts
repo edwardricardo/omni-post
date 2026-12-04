@@ -74,14 +74,6 @@ export interface EngagementMetrics {
 }
 
 /**
- * A single time-series bucket returned by getTimeSeriesData.
- */
-export interface TimeSeriesRow extends EngagementMetrics {
-  period: string;
-  recordCount: number;
-}
-
-/**
  * Post DTO with nested analytics and content/media arrays.
  * Used by getPostsWithAnalytics.
  */
@@ -190,15 +182,6 @@ export interface AnalyticsReadRepositoryPort {
    * Pure-sync aggregation: compute engagement totals from a set of analytics rows.
    */
   aggregateEngagement(analytics: AnalyticsDto[]): EngagementMetrics;
-
-  /**
-   * Return analytics grouped into time-series buckets (hour / day / week).
-   */
-  getTimeSeriesData(
-    postIds: string[],
-    granularity?: "hour" | "day" | "week",
-    options?: AnalyticsQueryOptions
-  ): Promise<TimeSeriesRow[]>;
 
   /**
    * Return posts with their nested analytics, content and media for a project.

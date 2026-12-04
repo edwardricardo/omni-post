@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/ai": 3,
+    "api/analytics": 4,
+    "api/audit": 11,
+    "api/monitoring": 2,
+    "api/trends": 19,
+    "core/ml": 1
+  }
+}

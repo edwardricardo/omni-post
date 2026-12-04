@@ -2,9 +2,9 @@
  * @file cacheStatsRoutes.ts
  * @description REST API endpoints for monitoring cache performance, hit rates, and
  *              invalidation operations. They drive the `CacheAdminPort` the composition
- *              root passes in the plugin's options — `getStats`, `flush`, `warmCache`,
- *              `healthCheck`, and `invalidateByPattern` are ops-tier concerns that
- *              live outside the application `CachePort` surface.
+ *              root passes in the plugin's options — `getStats`, `flush`, `warmCache`
+ *              and `invalidateByPattern` are ops-tier concerns that live outside the
+ *              application `CachePort` surface.
  *
  *              The cache behind that port is a GLOBAL, cross-tenant, cross-pod
  *              instance, so these routes are admin system-ops — not customer
@@ -32,7 +32,11 @@ interface CacheStatsRoutesOptions {
 }
 
 /**
- * Cache statistics routes
+ * @description Registers the cache statistics, hot keys, flush, invalidation and warm-up
+ *   routes, each behind administrator authentication: the reads need `SYSTEM_MONITOR`, the
+ *   writes `SYSTEM_CONFIGURE`.
+ * @param fastify - The instance the routes are registered on
+ * @param options - The cache administration port the composition root passes
  */
 export const cacheStatsRoutes: FastifyPluginAsync<CacheStatsRoutesOptions> = async (
   fastify,
@@ -89,47 +93,6 @@ export const cacheStatsRoutes: FastifyPluginAsync<CacheStatsRoutesOptions> = asy
         });
       } catch (error: unknown) {
         logger.error(`Failed to get cache stats: ${error}`);
-        return reply.status(500).send({
-          ok: false,
-          error: "Internal server error",
-        });
-      }
-    }
-  );
-
-  /**
-   * GET /cache/health - Check cache health
-   */
-  fastify.get(
-    "/cache/health",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.SYSTEM_MONITOR)],
-      schema: { tags: ["Cache"], summary: "Check cache health status" },
-    },
-    async (_request: FastifyRequest, reply: FastifyReply) => {
-      try {
-        const healthResult = await cacheManager.healthCheck();
-
-        if (!healthResult.ok) {
-          return reply.status(500).send({
-            ok: false,
-            error: "Cache health check failed",
-          });
-        }
-
-        const health = healthResult.value;
-
-        return reply.send({
-          ok: true,
-          health: {
-            status: health.status,
-            latency: health.latency,
-            latencyMs: health.latency + "ms",
-          },
-          timestamp: new Date().toISOString(),
-        });
-      } catch (error: unknown) {
-        logger.error(`Cache health check failed: ${error}`);
         return reply.status(500).send({
           ok: false,
           error: "Internal server error",

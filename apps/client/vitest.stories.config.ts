@@ -18,7 +18,9 @@ export default defineConfig({
   // The preview imports the routing, and so next-intl/routing. Vite's dependency scan does not
   // reach the preview, so on a cache built without it the optimizer finds the module mid-run and
   // reloads the browser, failing every suite that was loading; listing it keeps the cache whole.
-  optimizeDeps: { include: ["next-intl/routing"] },
+  // A story's component imports the locale-aware navigation, and so next-intl/navigation, which
+  // a cache built before that story does not hold: it is listed for the same reason.
+  optimizeDeps: { include: ["next-intl/routing", "next-intl/navigation"] },
   test: {
     name: "stories",
     // The console contract every portal's stories run under: a console.error or console.warn

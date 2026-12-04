@@ -6,14 +6,8 @@
  */
 
 import { describe, it, beforeEach, expect } from "vitest";
-import { randomUUID } from "crypto";
 
-import {
-  OptimizeContentUseCase,
-  PredictOptimalTimingUseCase,
-  type OptimizeContentInput,
-  type PredictTimingInput,
-} from "@core/ml/index.js";
+import { OptimizeContentUseCase, type OptimizeContentInput } from "@core/ml/index.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 
 /**
@@ -95,8 +89,6 @@ function createSuccessfulAIServiceMock() {
 }
 
 describe("ML Use Cases (Tier 0)", () => {
-  const testAccountId = randomUUID();
-
   describe("OptimizeContentUseCase — Heuristic Fallback", () => {
     let useCase: OptimizeContentUseCase;
 
@@ -256,112 +248,6 @@ describe("ML Use Cases (Tier 0)", () => {
       expect(result.value.toneAnalysis).toBeTruthy();
       expect(result.value.toneAnalysis?.currentTone).toBe("enthusiastic");
       expect(result.value.toneAnalysis?.suggestedTones).toEqual(["conversational", "professional"]);
-    });
-  });
-
-  describe("PredictOptimalTimingUseCase", () => {
-    it("predicts optimal posting times with scored slots", async () => {
-      const useCase = new PredictOptimalTimingUseCase();
-
-      const input: PredictTimingInput = {
-        accountId: testAccountId,
-        provider: "X",
-        contentType: "text",
-        timezone: "America/New_York",
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeTruthy();
-      expect(Array.isArray(result.value.optimalSlots)).toBeTruthy();
-      expect(result.value.optimalSlots.length > 0).toBeTruthy();
-
-      const firstSlot = result.value.optimalSlots[0];
-      expect(firstSlot).toBeTruthy();
-      expect(firstSlot.dayOfWeek >= 0 && firstSlot.dayOfWeek <= 6).toBeTruthy();
-      expect(firstSlot.hour >= 0 && firstSlot.hour <= 23).toBeTruthy();
-      expect(typeof firstSlot.score).toBe("number");
-      expect(firstSlot.score > 0).toBeTruthy();
-      for (let i = 1; i < result.value.optimalSlots.length; i++) {
-        const prev = result.value.optimalSlots[i - 1]!;
-        const curr = result.value.optimalSlots[i]!;
-        expect(prev.score >= curr.score).toBeTruthy();
-      }
-    });
-
-    it("produces different results for different content types", async () => {
-      const useCase = new PredictOptimalTimingUseCase();
-
-      const textResult = await useCase.execute({
-        accountId: testAccountId,
-        provider: "INSTAGRAM",
-        contentType: "text",
-        timezone: "UTC",
-      });
-
-      const videoResult = await useCase.execute({
-        accountId: testAccountId,
-        provider: "INSTAGRAM",
-        contentType: "video",
-        timezone: "UTC",
-      });
-
-      expect(textResult.ok && videoResult.ok).toBeTruthy();
-      const textTop = textResult.value.optimalSlots[0];
-      const videoTop = videoResult.value.optimalSlots[0];
-      expect(textTop && videoTop).toBeTruthy();
-      expect(videoTop.score >= textTop.score).toBeTruthy();
-    });
-
-    it("includes activity patterns when requested", async () => {
-      const useCase = new PredictOptimalTimingUseCase();
-
-      const input: PredictTimingInput = {
-        accountId: testAccountId,
-        provider: "FACEBOOK",
-        contentType: "image",
-        timezone: "Europe/London",
-        includeActivityPatterns: true,
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeTruthy();
-      expect(result.value.activityPatterns).toBeTruthy();
-      expect(Array.isArray(result.value.activityPatterns)).toBeTruthy();
-      expect(result.value.activityPatterns.length).toBe(168);
-    });
-
-    it("rejects invalid provider with VALIDATION_FAILED", async () => {
-      const useCase = new PredictOptimalTimingUseCase();
-
-      const input = {
-        accountId: testAccountId,
-        provider: "INVALID_PROVIDER" as never,
-        contentType: "text",
-        timezone: "UTC",
-      };
-
-      const result = await useCase.execute(input);
-
-      expect(result.ok).toBeFalsy();
-      expect(result.error.code).toBe(USE_CASE_ERRORS.VALIDATION_FAILED);
-      expect(result.error.message).toMatch(/invalid provider/i);
-    });
-
-    it("includes recommendations", async () => {
-      const useCase = new PredictOptimalTimingUseCase();
-
-      const result = await useCase.execute({
-        accountId: testAccountId,
-        provider: "LINKEDIN",
-        contentType: "text",
-        timezone: "UTC",
-      });
-
-      expect(result.ok).toBeTruthy();
-      expect(Array.isArray(result.value.recommendations)).toBeTruthy();
-      expect(result.value.recommendations.length > 0).toBeTruthy();
     });
   });
 });

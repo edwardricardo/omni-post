@@ -237,7 +237,7 @@ Both responses carry `X-Cache-Key` and `X-Cache-Tags` as well.
 
 **The key.** `generateApiCacheKey` joins `api`, the method, the route pattern and every `varyBy` entry: `query:<name>` and path parameters as `<name>=<URI-encoded value>`, `header:<name>` as `<name>=sha256-<32 hex>` of the value or `<name>=absent`. A header value is never written raw, because the key is a Redis key name, is echoed in `X-Cache-Key` and is listed by `GET /cache/hot-keys`. It adds `user=<id>` when `request.user` is set, which only the integration-key authentication does, so for a customer route the caller reaches the key through `header:authorization`. Among the unregistered rules, `GET:/projects/:id` and `GET:/channels/:id` vary by `id` only; the caller guard refuses either the day its route is registered behind authentication.
 
-**Operations.** `apps/api/src/monitoring/cacheStatsRoutes.ts`, admin only (`requireAdminAuth`): `GET /cache/stats`, `GET /cache/health` and `GET /cache/hot-keys` need `SYSTEM_MONITOR`; `POST /cache/flush`, `POST /cache/invalidate` (by tags or patterns) and `POST /cache/warm` need `SYSTEM_CONFIGURE`. They drive the `CacheAdminPort` that `createApp` passes in, the concrete `RedisCacheManager`, because the cache behind it is shared by every tenant and every pod.
+**Operations.** `apps/api/src/monitoring/cacheStatsRoutes.ts`, admin only (`requireAdminAuth`): `GET /cache/stats` and `GET /cache/hot-keys` need `SYSTEM_MONITOR`; `POST /cache/flush`, `POST /cache/invalidate` (by tags or patterns) and `POST /cache/warm` need `SYSTEM_CONFIGURE`. They drive the `CacheAdminPort` that `createApp` passes in, the concrete `RedisCacheManager`, because the cache behind it is shared by every tenant and every pod.
 
 ---
 
