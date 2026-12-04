@@ -33512,11 +33512,11 @@
     "BEHAVIOURAL": {
       "GREEN": 34,
       "LOAD-ERROR": 183,
-      "RED": 459,
-      "conclusive": 493,
-      "greenRate": 0.069,
+      "RED": 453,
+      "conclusive": 487,
+      "greenRate": 0.0698,
       "lintRule": false,
-      "probes": 676
+      "probes": 670
     },
     "CONDITIONAL-ONLY": {
       "GREEN": 0,
@@ -33539,11 +33539,11 @@
     "TITLE-CONTRADICTION": {
       "GREEN": 6,
       "LOAD-ERROR": 6,
-      "RED": 17,
-      "conclusive": 23,
-      "greenRate": 0.2609,
+      "RED": 16,
+      "conclusive": 22,
+      "greenRate": 0.2727,
       "lintRule": false,
-      "probes": 29
+      "probes": 28
     }
   },
   "version": 1
