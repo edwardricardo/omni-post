@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 182,
+  "pendingBaseline": 181,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -13,6 +13,7 @@
     "admin:login": { "status": "pending" },
     "admin:logs": { "status": "pending" },
     "admin:maintenance": { "status": "pending" },
+    "admin:outbox": { "status": "documented", "doc": "outbox-dead-letter" },
     "admin:pricing": { "status": "pending" },
     "admin:reset-password": { "status": "pending" },
     "admin:security": { "status": "pending" },
@@ -181,7 +182,7 @@
     "route:monitoring/cacheStatsRoutes.ts": { "status": "pending" },
     "route:notifications/notificationRoutes.ts": { "status": "pending" },
     "route:onboarding/onboardingRoutes.ts": { "status": "pending" },
-    "route:outbox/outboxAdminRoutes.ts": { "status": "pending" },
+    "route:outbox/outboxAdminRoutes.ts": { "status": "documented", "doc": "outbox-dead-letter" },
     "route:posts/postRoutes.ts": { "status": "pending" },
     "route:projects/crisisRoutes.ts": { "status": "pending" },
     "route:projects/projectRoutes.ts": { "status": "pending" },

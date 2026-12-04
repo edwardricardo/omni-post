@@ -1,8 +1,8 @@
 /**
  * @file index.ts
- * @description Barrel export for the webhooks hook module — preserves the
- *              public import path `@/hooks/api/useWebhooks` after the file
- *              split into types/api/queries/mutations.
+ * @description Barrel export for the webhooks hook module: its public import
+ *              path, `@/hooks/api/useWebhooks`, for the types, queries and
+ *              mutations split across types/api/queries/mutations.
  * @layer infrastructure
  */
 
@@ -10,7 +10,6 @@ export type { DeadLetterEvent, WebhookEvent, WebhookSubscription } from "./types
 
 export {
   useDlqMetrics,
-  useOutboxDeadLetter,
   useProjectsForSubscriptionForm,
   useWebhookDeadLetterEvents,
   useWebhookEventDetail,
@@ -23,9 +22,7 @@ export {
   useCreateWebhookSubscription,
   useDeleteWebhookSubscription,
   useExportWebhookEvents,
-  useResolveOutboxDlq,
   useRetryAllWebhookDeadLetter,
-  useRetryOutboxDlq,
   useRetryWebhookDeadLetter,
   useUpdateWebhookSubscription,
 } from "./mutations";

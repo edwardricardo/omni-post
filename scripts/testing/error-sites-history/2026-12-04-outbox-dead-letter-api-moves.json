@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "moved": [
+    {
+      "from": "apps/admin/hooks/api/useWebhooks/api.ts",
+      "to": "apps/admin/hooks/api/useOutboxDeadLetter/api.ts",
+      "count": 2
+    }
+  ]
+}

@@ -21,6 +21,7 @@
     "compliance": "Compliance",
     "logs": "Logs",
     "webhooks": "Webhooks",
+    "outbox": "Outbox",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
     "maintenance": "Maintenance",
@@ -1027,6 +1028,28 @@
       "pagination": {
         "showing": "Showing {from} to {to} of {total} failed events"
       }
+    }
+  },
+  "outbox": {
+    "description": "Outbox events that exhausted their retries",
+    "deadLetter": {
+      "title": "Outbox Dead Letter",
+      "loading": "Loading outbox dead-letter entries...",
+      "empty": "No outbox dead-letter entries",
+      "table": {
+        "firstFailed": "First Failed",
+        "archived": "Archived",
+        "eventType": "Event Type",
+        "aggregateId": "Aggregate ID",
+        "failureReason": "Failure Reason",
+        "retries": "Retries",
+        "actions": "Actions"
+      },
+      "retry": "Retry",
+      "resolve": "Resolve",
+      "previousPage": "Previous page",
+      "nextPage": "Next page",
+      "page": "Page {page}"
     }
   },
   "usage": {

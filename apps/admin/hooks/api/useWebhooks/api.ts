@@ -2,9 +2,10 @@
  * @file api.ts
  * @description Internal fetch helpers for the webhooks endpoints — dashboard
  *              metrics, subscriptions CRUD, events listing/detail/export, and
- *              DLQ retry (webhook + outbox families). Errors flow through
- *              `ApiError.fromResponse` so the global MutationCache.onError
- *              handler captures them with structured context.
+ *              webhook DLQ retry — and the JSON fetch helper they read with.
+ *              Errors flow through `ApiError.fromResponse` so the global
+ *              MutationCache.onError handler captures them with structured
+ *              context.
  * @layer infrastructure
  */
 
@@ -15,7 +16,6 @@ import type {
   DeadLetterFilters,
   DeadLetterPage,
   DlqMetrics,
-  OutboxDeadLetterPage,
   UpdateWebhookSubscriptionInput,
   WebhookEvent,
   WebhookEventsFilters,
@@ -23,7 +23,14 @@ import type {
   WebhookSubscription,
 } from "./types";
 
-async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
+/**
+ * @description Requests a JSON endpoint through the portal's backend proxy with the session
+ *              cookie, and parses the body.
+ * @param url - The proxied URL, beginning with `/api/backend`
+ * @param init - Standard fetch options, spread over the credentials default
+ * @returns The parsed body, typed as the caller declares
+ */
+export async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, { credentials: "include", ...init });
   if (!res.ok) {
     const body = await res.text().catch(() => "");
@@ -36,6 +43,12 @@ async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
 // Dashboard metrics
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Fetches the webhook dashboard metrics for a time window.
+ * @param timeRange - Time window for the metrics (e.g. "1h", "24h", "7d")
+ * @param selectedProvider - Provider filter; "all" or absent means every provider
+ * @returns The dashboard metrics
+ */
 export async function fetchWebhookMetrics(
   timeRange: string,
   selectedProvider?: string
@@ -51,6 +64,10 @@ export async function fetchWebhookMetrics(
   return json.data;
 }
 
+/**
+ * @description Fetches the dead-letter lifecycle counters of the webhook dashboard.
+ * @returns The unresolved, archived and outbox dead-letter totals
+ */
 export async function fetchDlqMetrics(): Promise<DlqMetrics> {
   const json = await jsonFetch<{ ok: boolean; data: DlqMetrics }>(
     "/api/backend/webhooks/dashboard/dead-letter/metrics"
@@ -62,6 +79,10 @@ export async function fetchDlqMetrics(): Promise<DlqMetrics> {
 // Subscriptions
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Fetches the webhook subscriptions, whichever envelope the response carries them in.
+ * @returns The subscriptions, or an empty list for a shape it does not recognise
+ */
 export async function fetchWebhookSubscriptions(): Promise<WebhookSubscription[]> {
   const json = await jsonFetch<{
     ok?: boolean;
@@ -82,6 +103,7 @@ export async function fetchWebhookSubscriptions(): Promise<WebhookSubscription[]
  *              does not currently exist; the fetch resolves with `[]`
  *              (selector empty in production) instead of surfacing a
  *              hard error.
+ * @returns The projects, or an empty list when the request fails
  */
 export async function fetchProjectsForSubscriptionForm(): Promise<
   Array<{ id: string; name: string }>
@@ -95,6 +117,11 @@ export async function fetchProjectsForSubscriptionForm(): Promise<
   }
 }
 
+/**
+ * @description Creates a webhook subscription for a provider.
+ * @param input - The provider, its event types and the optional project and verify token
+ * @returns The created subscription
+ */
 export async function createWebhookSubscription(
   input: CreateWebhookSubscriptionInput
 ): Promise<WebhookSubscription> {
@@ -105,6 +132,10 @@ export async function createWebhookSubscription(
   });
 }
 
+/**
+ * @description Updates a webhook subscription.
+ * @param input - The subscription id and the fields to change
+ */
 export async function updateWebhookSubscription(input: {
   id: string;
   data: UpdateWebhookSubscriptionInput;
@@ -116,6 +147,10 @@ export async function updateWebhookSubscription(input: {
   });
 }
 
+/**
+ * @description Deletes a webhook subscription.
+ * @param id - The subscription id
+ */
 export async function deleteWebhookSubscription(id: string): Promise<void> {
   await jsonFetch<unknown>(`/api/backend/webhooks/subscriptions/${id}`, {
     method: "DELETE",
@@ -126,6 +161,11 @@ export async function deleteWebhookSubscription(id: string): Promise<void> {
 // Webhook events
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Fetches one page of webhook events with the given filters.
+ * @param filters - Pagination and the provider, status and search filters
+ * @returns The page of events, with a default pagination when the response omits it
+ */
 export async function fetchWebhookEvents(
   filters: WebhookEventsFilters
 ): Promise<WebhookEventsPage> {
@@ -155,10 +195,20 @@ export async function fetchWebhookEvents(
   };
 }
 
+/**
+ * @description Fetches one webhook event.
+ * @param eventId - The event id
+ * @returns The event
+ */
 export async function fetchWebhookEventDetail(eventId: string): Promise<WebhookEvent> {
   return jsonFetch<WebhookEvent>(`/api/backend/webhooks/dashboard/events/${eventId}`);
 }
 
+/**
+ * @description Downloads the webhook events that match the filters.
+ * @param filters - The provider and status filters
+ * @returns The export file
+ */
 export async function exportWebhookEvents(filters: {
   provider?: string | undefined;
   status?: string | undefined;
@@ -181,6 +231,11 @@ export async function exportWebhookEvents(filters: {
 // Webhook DLQ
 // ---------------------------------------------------------------------------
 
+/**
+ * @description Fetches one page of the webhook dead-letter queue with the given filters.
+ * @param filters - Pagination and the provider and search filters
+ * @returns The page of dead-letter events, with a default pagination when the response omits it
+ */
 export async function fetchWebhookDeadLetter(filters: DeadLetterFilters): Promise<DeadLetterPage> {
   const params = new URLSearchParams();
   if (filters.page) params.set("page", String(filters.page));
@@ -207,44 +262,21 @@ export async function fetchWebhookDeadLetter(filters: DeadLetterFilters): Promis
   };
 }
 
+/**
+ * @description Retries one event of the webhook dead-letter queue.
+ * @param eventId - The dead-letter event id
+ */
 export async function retryWebhookDeadLetter(eventId: string): Promise<void> {
   await jsonFetch<unknown>(`/api/backend/webhooks/dashboard/dead-letter/${eventId}/retry`, {
     method: "POST",
   });
 }
 
+/**
+ * @description Retries every event of the webhook dead-letter queue.
+ */
 export async function retryAllWebhookDeadLetter(): Promise<void> {
   await jsonFetch<unknown>("/api/backend/webhooks/dashboard/dead-letter/retry-all", {
     method: "POST",
   });
-}
-
-// ---------------------------------------------------------------------------
-// Outbox DLQ
-// ---------------------------------------------------------------------------
-
-export async function fetchOutboxDeadLetter(
-  page: number,
-  limit: number
-): Promise<OutboxDeadLetterPage> {
-  const json = await jsonFetch<{ ok?: boolean; data: OutboxDeadLetterPage }>(
-    `/api/backend/admin/outbox/dead-letter?page=${page}&limit=${limit}`
-  );
-  return json.data;
-}
-
-export async function retryOutboxDeadLetter(id: string): Promise<void> {
-  const res = await fetch(`/api/backend/admin/outbox/dead-letter/${id}/retry`, {
-    method: "POST",
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error("Retry failed");
-}
-
-export async function resolveOutboxDeadLetter(id: string): Promise<void> {
-  const res = await fetch(`/api/backend/admin/outbox/dead-letter/${id}/resolve`, {
-    method: "POST",
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error("Resolve failed");
 }
