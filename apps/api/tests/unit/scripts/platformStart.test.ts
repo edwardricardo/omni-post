@@ -820,25 +820,52 @@ function emittedFor(staged: Stage): number {
 }
 
 /**
+ * The digits of the API port a case passes as `PORT` and then looks for, as `PORT=4321`, in the
+ * environment file a run generates; no port `listen` returns begins with them.
+ */
+const SOUGHT_PORT_DIGITS = "4321";
+
+/** How many ports `listen` draws before it stops on one that begins with `SOUGHT_PORT_DIGITS`. */
+const LISTEN_DRAWS = 10;
+
+/**
  * A socket on a free loopback port that records what it is sent. Connection by connection it
  * answers the next of `replies`, and the last one from then on; `null` is a peer that says nothing.
+ *
+ * Its port never begins with `SOUGHT_PORT_DIGITS`: the environment file a run generates holds the
+ * two services' ports as `POSTGRES_HOST_PORT=<port>` and `REDIS_HOST_PORT=<port>`, and a case reads
+ * that file for the text `PORT=4321`, which a port from 43210 to 43219 would put there with nothing
+ * wrong in the command. A port that begins with those digits is released, its server closed and
+ * dropped from `servers`, and another is drawn, at most `LISTEN_DRAWS` times in all; a last draw
+ * that still begins with them throws.
  */
 async function listen(...replies: Array<string | null>): Promise<Listener> {
-  const received: Buffer[] = [];
-  let connections = 0;
-  const server = createServer((socket) => {
-    const reply = replies[Math.min(connections, replies.length - 1)] ?? null;
-    connections += 1;
-    socket.on("data", (chunk) => {
-      received.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
-      if (reply !== null) socket.end(reply);
+  for (let draw = 1; draw <= LISTEN_DRAWS; draw += 1) {
+    const received: Buffer[] = [];
+    let connections = 0;
+    const server = createServer((socket) => {
+      const reply = replies[Math.min(connections, replies.length - 1)] ?? null;
+      connections += 1;
+      socket.on("data", (chunk) => {
+        received.push(typeof chunk === "string" ? Buffer.from(chunk) : chunk);
+        if (reply !== null) socket.end(reply);
+      });
     });
-  });
-  servers.push(server);
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const address = server.address();
-  if (address === null || typeof address === "string") throw new Error("no port was bound");
-  return { port: address.port, received };
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
+    const address = server.address();
+    if (address === null || typeof address === "string") throw new Error("no port was bound");
+    if (!String(address.port).startsWith(SOUGHT_PORT_DIGITS)) {
+      return { port: address.port, received };
+    }
+    const at = servers.indexOf(server);
+    if (at !== -1) servers.splice(at, 1);
+    await new Promise((resolve) => server.close(resolve));
+  }
+  throw new Error(
+    `listen drew ${LISTEN_DRAWS} ports in a row that begin with ${SOUGHT_PORT_DIGITS}, ` +
+      `and a case reads the generated environment file for PORT=${SOUGHT_PORT_DIGITS}`
+  );
 }
 
 /**

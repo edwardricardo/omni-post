@@ -18,7 +18,7 @@
  */
 
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
-import { ErrorCode } from "@shared/types";
+import { ErrorCode } from "@shared/types/errors.js";
 import { AppError, ConflictError } from "../../src/lib/errors/AppError.js";
 
 describe("AppError - Construction", () => {
