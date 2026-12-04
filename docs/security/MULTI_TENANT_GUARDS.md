@@ -677,7 +677,7 @@ records nothing at runtime, see §"How to use `withSystemContext()`").
 | Tenant health route (`/health/tenant/:tenantId/...`)           | `makeTenantParamPreHandler("tenantId")` — `tenantId` IS the account id (health monitor resolves projects by `accountId`)                                                                                                                                                                        | tenant — guarded since `433b92b6`, no two-tenant proof   |
 | Integration API-key auth (Zapier/Make)                         | `integrationAuthMiddleware`: key lookup + verify under `system:integration-key-auth`, then `enterTenantContext({accountId})` on match                                                                                                                                                           | system → tenant                                          |
 | Billing webhooks (Stripe/Paddle)                               | `billingWebhookRoutes`: handler body wrapped in `system:billing-webhook`                                                                                                                                                                                                                        | system (declared)                                        |
-| Inbound provider webhooks (BullMQ)                             | `webhookJobProcessor`: job fns + status listeners wrapped in `system:inbound-webhook`; left the tree on 2026-12-04 with the inbound webhook pipeline, and WEBHOOK-INGEST rebuilds the boundary                                                                                                  | system (declared)                                        |
+| Inbound provider webhooks (BullMQ)                             | `webhookJobProcessor`: job fns + status listeners wrapped in `system:inbound-webhook`; left the tree on 2026-12-04 with the inbound webhook pipeline, and WEBHOOK-INGEST rebuilds the boundary                                                                                                  | removed on 2026-12-04                                    |
 | OAuth callback (`/auth/callback/:provider`)                    | `handleOAuthCallback` body wrapped in `withTenantContext({accountId: record.accountId})` from the consumed OAuth flow record; a guarded `projectRepository.findById` probe rejects a foreign/stale `projectId` (NotFound → error redirect) BEFORE token exchange or `Channel` persist (Slice 7) | tenant — `accountId` from the consumed OAuth flow record |
 | Customer pre-identity auth (`/auth/customer/*`, six handlers)  | `customerAuthRoutes`: the whole body of register, login, MFA login, refresh, request-password-reset and reset-password runs under `withSystemContext`; four pass an exported `CUSTOMER_*_SYSTEM_REASON` constant (`auth/customerAuthSystemReasons.ts`), login and MFA login inline literals     | system (declared), whole handler                         |
 
@@ -891,8 +891,8 @@ the saga's post-pivot `UpdatePostStatusStep` issues `post.update`, and
 has no production caller at all. So no Platform's confirmation promotes the post any more,
 and a scheduled post is promoted by nothing (N-COR-9).
 
-**Residual, stated as such:** in the still-`DRAFT` window — which is every post
-immediately after publish, and permanently for un-webhooked providers — pivot re-entry
+**Residual, stated as such:** in the still-`DRAFT` window — which, since no code
+promotes a post, is every post from its publication on, for every provider — pivot re-entry
 by the retry checker is protected ONLY by the retention-bounded job id. Parking keeps
 the BOOT path away from it; the checker path is exposed. Closing it means either a
 synchronous promotion on the saga's own path or a claim on the row, and both belong to
@@ -1577,7 +1577,7 @@ that request.
 Legitimate cross-tenant operations bypass the guard via an explicit
 marker. The saga engine shows the shape: it loads and recovers sagas of every account
 before any one is known, so that work runs under a declared reason
-(`apps/api/src/saga/sagaTenant.ts:65`, `:243`):
+(`SAGA_SYSTEM_REASON` and the `withSystemContext` call of `apps/api/src/saga/sagaTenant.ts`):
 
 ```typescript
 import { withSystemContext } from "../security/tenantContext.js";
