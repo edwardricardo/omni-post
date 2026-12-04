@@ -2708,10 +2708,10 @@
   },
   "packages/adapters/queue-bullmq/src/queue-adapter.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 6
     },
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/adapters/queue-bullmq/src/queue-port-registry.ts": {
@@ -4176,7 +4176,7 @@
   },
   "packages/providers/instagram/src/mediaProcessor.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 3
     },
     "errors/no-runtime-error": {
       "count": 1

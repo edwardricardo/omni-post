@@ -118,8 +118,8 @@ export class YouTubePlaylistManager {
       jitterEnabled: true,
       cacheEnabled: false,
       fallbackEnabled: false,
-      // Write op (stays uncached): STATE + closure partition by channel + the
-      // playlist + video so adding to playlist B never runs playlist A's closure (W-1/D2b).
+      // A write is never cached: the breaker's state and closure are partitioned by credential,
+      // channel, playlist and video, so adding to playlist B never runs playlist A's closure.
       cacheKeyDiscriminant: hashCallScope(this.refreshToken, this.channelId, playlistId, videoId),
     });
   }

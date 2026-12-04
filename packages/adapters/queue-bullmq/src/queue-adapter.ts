@@ -2,8 +2,9 @@
  * @file queue-adapter.ts
  * @description BullMQ producer adapter implementing `QueuePort`. Parametrised
  *              by queue name so a single connection can host multiple
- *              queues. Each operation runs through a circuit breaker and an
- *              exponential-backoff retry.
+ *              queues. `enqueue`, `enqueueBulk` and `health` run through a
+ *              circuit breaker and an exponential-backoff retry; `getJobStates`
+ *              and `close` call the queue directly.
  * @layer infrastructure
  */
 import { ok, err, type Result } from "@shared/types";
@@ -147,15 +148,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
     return { connected: true, waiting, active, completed, failed, consumers };
   });
 
-  const removeBreaker = createCircuitBreaker(async (jobId: string) => {
-    const job = await queue.getJob(jobId);
-    if (!job) {
-      throw new Error("Job not found");
-    }
-    await job.remove();
-    return true;
-  });
-
   return {
     async enqueue(job: QueueJob): Promise<Result<string, "CONNECTION_ERROR" | "VALIDATION_ERROR">> {
       try {
@@ -233,27 +225,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
           "Failed to read job states from BullMQ"
         );
         return err("CONNECTION_ERROR");
-      }
-    },
-
-    async remove(jobId: string): Promise<Result<boolean, "CONNECTION_ERROR" | "NOT_FOUND">> {
-      try {
-        const result = (await withExponentialBackoff(() => removeBreaker.fire(jobId), {
-          maxRetries: 2,
-          baseDelay: 100,
-        })) as boolean;
-        return ok(result);
-      } catch (error) {
-        if (error instanceof Error && error.message.includes("Job not found")) {
-          return err("NOT_FOUND");
-        }
-        if (
-          error instanceof Error &&
-          (error.message.includes("connection") || error.message.includes("timeout"))
-        ) {
-          return err("CONNECTION_ERROR");
-        }
-        return err("NOT_FOUND");
       }
     },
 
