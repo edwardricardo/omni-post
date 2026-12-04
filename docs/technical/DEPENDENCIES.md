@@ -331,6 +331,8 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 | A lag of the toolchain | Reported for 30 days after its oldest unmet release matures (37 after it is published); past that it needs a hold row | `scripts/testing/holds-gate.mjs`, in the `Dependency Consistency` CI job                               |
 | A patched dependency   | As soon as the release named by its record's `resolvedBy` is published, in one change that deletes the patch          | `scripts/testing/patched-dependencies-gate.mjs`: `--check` (fitness #48), `--resolution` every 6 hours |
 
+`node scripts/testing/holds-gate.mjs --json <path>` also writes the holds gate's measurement as one JSON document at `<path>`, the input of a weekly window's record: every population package with its state, and for each lag the instant its oldest unmet release matured, the whole days since then and the `Package` cell of the hold row that covers it, a lag inside the budget included. The document is written whole or not at all, and not when the gate measured nothing. Its stdout, stderr and exit code are the same with and without the flag, except that a document that cannot be written is named on stderr and exits 1.
+
 ### Metrics
 
 | Metric              | Value                                  |

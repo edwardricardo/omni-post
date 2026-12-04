@@ -37,10 +37,16 @@
  *   header and the rows verbatim, so a header with no `Remove-when` column, a row whose cell count
  *   disagrees with the header, and an escaped pipe inside a cell can each be presented to the gate
  *   exactly as markdown would present them.
+ *
+ *   The `--json` cases read the document the gate writes at a path inside a scratch directory of
+ *   their own: one entry per package with its state, the days and the covering hold row of every
+ *   lag, a document marked incomplete or never written when the run could not measure every
+ *   package, and the stdout, stderr and exit code, which the flag leaves as they are whenever the
+ *   document can be written.
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -166,8 +172,11 @@ const renderRecord = (holds: readonly HoldRow[]): string =>
     rows: holds.map((row) => [row.packages, row.hold, row.where, row.removeWhen]),
   });
 
-/** Writes one fixture tree and runs the complete gate against it. */
-const runGate = (fixture: Fixture): GateResult => {
+/**
+ * Writes one fixture tree and runs the complete gate against it, with `extraArgs` after every
+ * injected input.
+ */
+const runGate = (fixture: Fixture, extraArgs: readonly string[] = []): GateResult => {
   const dir = mkdtempSync(path.join(tmpdir(), "holds-gate-"));
   scratchDirs.push(dir);
 
@@ -263,6 +272,7 @@ const runGate = (fixture: Fixture): GateResult => {
       ...(fixture.defaultRecord === true ? [] : ["--record", inFixture("record.md")]),
       "--instant",
       fixture.instant ?? INSTANT,
+      ...extraArgs,
     ],
     { encoding: "utf8" }
   );
@@ -1188,6 +1198,405 @@ describe("testing toolchain holds gate", () => {
 
       expect(result.stderr).toBe("");
       expect(result.status).toBe(0);
+    });
+  });
+
+  describe("the --json document", () => {
+    interface DocumentEntry {
+      readonly name: string;
+      readonly installed: string | null;
+      readonly target: string | null;
+      readonly state: string;
+      readonly maturedAt?: string | null;
+      readonly days?: number | null;
+      readonly heldBy?: string | null;
+    }
+
+    interface GateDocument {
+      readonly version: number;
+      readonly instant: string;
+      readonly complete: boolean;
+      readonly packages: readonly DocumentEntry[];
+    }
+
+    type DocumentRead = { readonly document: unknown } | { readonly error: string };
+
+    const makeDocument = (overrides: Partial<GateDocument> = {}): GateDocument => ({
+      version: 1,
+      instant: "2026-09-27T00:00:00.000Z",
+      complete: true,
+      packages: [],
+      ...overrides,
+    });
+
+    /** `widget` 1.0.0 behind 2.0.0, which matured on 2026-08-08: 50 days at `INSTANT`. */
+    const HELD_WIDGET: Fixture = {
+      installed: { widget: "1.0.0" },
+      published: WIDGET_MATURE_LAG,
+      population: [{ name: "widget" }],
+      holds: [WIDGET_HOLD],
+    };
+
+    const HELD_WIDGET_ENTRY: DocumentEntry = {
+      name: "widget",
+      installed: "1.0.0",
+      target: "2.0.0",
+      state: "held",
+      maturedAt: "2026-08-08T00:00:00.000Z",
+      days: 50,
+      heldBy: "`widget`",
+    };
+
+    const HELD_WIDGET_STDOUT =
+      "widget\t1.0.0\t2.0.0\tlag: held by `widget`\n\n" +
+      "1 population packages measured, 1 below latest mature " +
+      "(0 within budget, 1 held, 0 undocumented)\n";
+
+    /**
+     * One package in each of the seven states, listed out of name order so the document's own
+     * order is what a case reads. `gizmo` is a lag past the budget with no row, so the run is red.
+     */
+    const EVERY_STATE: Fixture = {
+      installed: {
+        widget: "1.0.0",
+        sprocket: "1.0.0",
+        nut: "1.0.0-beta.1",
+        gizmo: "1.0.0",
+        gadget: "1.0.0",
+        cog: "2.0.0",
+      },
+      published: {
+        ...WIDGET_MATURE_LAG,
+        sprocket: { "1.0.0": "2026-01-01T00:00:00Z" },
+        nut: { "1.0.0-beta.1": "2026-01-01T00:00:00Z", "1.0.0-beta.2": "2026-09-01T00:00:00Z" },
+        gizmo: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-08-01T00:00:00Z" },
+        gadget: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-09-01T00:00:00Z" },
+        cog: {
+          "1.0.0": "2026-01-01T00:00:00Z",
+          "2.0.0": "2026-08-01T00:00:00Z",
+          "3.0.0-rc.1": "2026-09-01T00:00:00Z",
+        },
+      },
+      population: [
+        { name: "widget" },
+        { name: "sprocket" },
+        { name: "nut" },
+        { name: "gizmo" },
+        { name: "spring", absence: "candidate" },
+        { name: "gadget" },
+        { name: "cog" },
+      ],
+      holds: [WIDGET_HOLD],
+    };
+
+    const EVERY_STATE_STDOUT = [
+      "widget\t1.0.0\t2.0.0\tlag: held by `widget`",
+      "sprocket\t1.0.0\t1.0.0\tat latest",
+      "nut\t1.0.0-beta.1\t—\tno mature release published yet",
+      "gizmo\t1.0.0\t2.0.0\tlag: UNDOCUMENTED",
+      "spring\t—\t—\tdeclared absent: candidate",
+      "gadget\t1.0.0\t2.0.0\tlag: within budget (19 d of 30)",
+      "cog\t2.0.0\t2.0.0\tat or above latest mature",
+      "",
+      "7 population packages measured, 3 below latest mature " +
+        "(1 within budget, 1 held, 1 undocumented)",
+      "",
+    ].join("\n");
+
+    const EVERY_STATE_STDERR =
+      "holds-gate: gizmo is installed at 1.0.0, below its latest-mature target 2.0.0, and 2.0.0 " +
+      "has been mature for 30 days or more with no hold row naming gizmo in <fixture>/record.md " +
+      '§"Build-tool version holds & dated-debt overrides".\n';
+
+    /** A directory of its own for the document, removed with the fixtures. */
+    const outputDir = (): string => {
+      const dir = mkdtempSync(path.join(tmpdir(), "holds-gate-json-"));
+      scratchDirs.push(dir);
+      return dir;
+    };
+
+    /** Reads the document once: what it parses to, or the code of the error the read raised. */
+    const readDocument = (file: string): DocumentRead => {
+      try {
+        const document: unknown = JSON.parse(readFileSync(file, "utf8"));
+        return { document };
+      } catch (error) {
+        return {
+          error:
+            error instanceof Error && "code" in error && typeof error.code === "string"
+              ? error.code
+              : String(error),
+        };
+      }
+    };
+
+    /**
+     * Runs the gate and writes its fixture directory as `<fixture>`, so the stderr of two runs,
+     * each in a directory of its own, compares byte for byte.
+     */
+    const runNormalized = (fixture: Fixture, extraArgs: readonly string[] = []): GateResult => {
+      let fixtureDir = "";
+      const result = runGate(
+        {
+          ...fixture,
+          mutate: (dir) => {
+            fixture.mutate?.(dir);
+            fixtureDir = dir;
+          },
+        },
+        extraArgs
+      );
+      return { ...result, stderr: result.stderr.replaceAll(fixtureDir, "<fixture>") };
+    };
+
+    it("writes one entry per population package, with maturedAt and days for every lag, when --json names a path", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate(EVERY_STATE, ["--json", target]);
+
+      expect(result.status).toBe(1);
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({
+          packages: [
+            { name: "cog", installed: "2.0.0", target: "2.0.0", state: "at-or-above" },
+            {
+              name: "gadget",
+              installed: "1.0.0",
+              target: "2.0.0",
+              state: "within-budget",
+              maturedAt: "2026-09-08T00:00:00.000Z",
+              days: 19,
+              heldBy: null,
+            },
+            {
+              name: "gizmo",
+              installed: "1.0.0",
+              target: "2.0.0",
+              state: "undocumented",
+              maturedAt: "2026-08-08T00:00:00.000Z",
+              days: 50,
+              heldBy: null,
+            },
+            { name: "nut", installed: "1.0.0-beta.1", target: null, state: "no-mature" },
+            { name: "spring", installed: null, target: null, state: "absent" },
+            { name: "sprocket", installed: "1.0.0", target: "1.0.0", state: "at-latest" },
+            HELD_WIDGET_ENTRY,
+          ],
+        }),
+      });
+    });
+
+    it("reports heldBy for a lag inside the budget that a hold row names", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate(
+        { ...HELD_WIDGET, published: widgetPublishedAt("2026-08-22T00:00:00Z") },
+        ["--json", target]
+      );
+
+      expect(result.status).toBe(0);
+      expect(result.stdout).toBe(
+        "widget\t1.0.0\t2.0.0\tlag: within budget (29 d of 30)\n\n" +
+          "1 population packages measured, 1 below latest mature " +
+          "(1 within budget, 0 held, 0 undocumented)\n"
+      );
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({
+          packages: [
+            {
+              name: "widget",
+              installed: "1.0.0",
+              target: "2.0.0",
+              state: "within-budget",
+              maturedAt: "2026-08-29T00:00:00.000Z",
+              days: 29,
+              heldBy: "`widget`",
+            },
+          ],
+        }),
+      });
+    });
+
+    it("reports the same days the line prints for a lag within budget", () => {
+      // 1.1.0, the oldest unmet release, matured on 2026-09-01: 26 days and 23:59:59 later, both
+      // the line and the document round down to 26.
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate(
+        {
+          installed: { widget: "1.0.0" },
+          published: {
+            widget: {
+              "1.0.0": "2026-01-01T00:00:00Z",
+              "1.1.0": "2026-08-25T00:00:00Z",
+              "2.0.0": "2026-09-15T00:00:00Z",
+            },
+          },
+          population: [{ name: "widget" }],
+          holds: [UNRELATED_HOLD],
+          instant: "2026-09-27T23:59:59Z",
+        },
+        ["--json", target]
+      );
+
+      expect(result.stdout).toContain("widget\t1.0.0\t2.0.0\tlag: within budget (26 d of 30)\n");
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({
+          instant: "2026-09-27T23:59:59.000Z",
+          packages: [
+            {
+              name: "widget",
+              installed: "1.0.0",
+              target: "2.0.0",
+              state: "within-budget",
+              maturedAt: "2026-09-01T00:00:00.000Z",
+              days: 26,
+              heldBy: null,
+            },
+          ],
+        }),
+      });
+    });
+
+    it("prints the same stdout, stderr and exit code with and without --json", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const without = runNormalized(EVERY_STATE);
+      const withJson = runNormalized(EVERY_STATE, ["--json", target]);
+
+      expect(without).toStrictEqual({
+        status: 1,
+        stdout: EVERY_STATE_STDOUT,
+        stderr: EVERY_STATE_STDERR,
+      });
+      expect(withJson).toStrictEqual(without);
+    });
+
+    it("marks the document incomplete when a package's publish times cannot be read", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate(
+        {
+          ...HELD_WIDGET,
+          installed: { widget: "1.0.0", gadget: "1.0.0" },
+          published: {
+            ...WIDGET_MATURE_LAG,
+            gadget: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-09-13T00:00:00Z" },
+          },
+          population: [{ name: "widget" }, { name: "gadget" }],
+          mutate: (dir) => {
+            rmSync(path.join(dir, "registry", "gadget.json"), { force: true });
+          },
+        },
+        ["--json", target]
+      );
+
+      expect(result.status).toBe(1);
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({ complete: false, packages: [HELD_WIDGET_ENTRY] }),
+      });
+    });
+
+    it("marks the document incomplete when a lag past the budget has no release it can date", () => {
+      // 2.0.0's publish time does not parse, so it is mature at every boundary and the budget
+      // floor too, while no release above 1.0.0 carries an instant the days could count from.
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate(
+        {
+          ...HELD_WIDGET,
+          published: { widget: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "not a date" } },
+        },
+        ["--json", target]
+      );
+
+      expect(result.stdout).toBe(HELD_WIDGET_STDOUT);
+      expect(result.status).toBe(0);
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({
+          complete: false,
+          packages: [{ ...HELD_WIDGET_ENTRY, maturedAt: null, days: null }],
+        }),
+      });
+    });
+
+    it("writes no document when the holds table cannot be read", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runNormalized(
+        {
+          ...HELD_WIDGET,
+          holds: [],
+          recordOverride: ["# Dependency Audit Record — fixture", "", "## How to extend", ""].join(
+            "\n"
+          ),
+        },
+        ["--json", target]
+      );
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toBe(
+        'holds-gate: zero hold rows parsed from <fixture>/record.md §"Build-tool version holds & ' +
+          'dated-debt overrides" — the heading moved, the table moved, or it was commented out. ' +
+          "Failing closed rather than reporting a clean zero over a table that was never read.\n"
+      );
+      expect(readDocument(target)).toStrictEqual({ error: "ENOENT" });
+    });
+
+    it("exits 1 with the usage line when --json carries no value", () => {
+      const result = runGate(HELD_WIDGET, ["--json"]);
+
+      expect(result).toStrictEqual({
+        status: 1,
+        stdout: "",
+        stderr:
+          "usage: node scripts/testing/holds-gate.mjs [--installed <path>] [--outdated <path>] " +
+          "[--registry <dir>] [--population <path>] [--record <path>] [--instant <iso>] " +
+          "[--json <path>]\n",
+      });
+    });
+
+    it("replaces a file already at the path with the whole document", () => {
+      const target = path.join(outputDir(), "holds.json");
+      writeFileSync(target, '{ "version": 0, "packages": ["stale"] }\n');
+
+      const result = runGate(HELD_WIDGET, ["--json", target]);
+
+      expect(result.status).toBe(0);
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({ packages: [HELD_WIDGET_ENTRY] }),
+      });
+    });
+
+    it("keeps every printed line and exits 1 when the document's directory does not exist", () => {
+      const target = path.join(outputDir(), "missing", "holds.json");
+
+      const without = runNormalized(EVERY_STATE);
+      const withJson = runNormalized(EVERY_STATE, ["--json", target]);
+
+      expect(without.status).toBe(1);
+      expect(withJson).toStrictEqual({
+        status: 1,
+        stdout: EVERY_STATE_STDOUT,
+        stderr: `${EVERY_STATE_STDERR}holds-gate: --json ${target} could not be written: ENOENT\n`,
+      });
+    });
+
+    it("exits 1 and leaves the directory as it was when --json names a directory", () => {
+      const scratch = outputDir();
+      const target = path.join(scratch, "out");
+      mkdirSync(target);
+      writeFileSync(path.join(target, "keep.txt"), "kept\n");
+
+      const result = runGate(HELD_WIDGET, ["--json", target]);
+
+      expect(result).toStrictEqual({
+        status: 1,
+        stdout: HELD_WIDGET_STDOUT,
+        stderr: `holds-gate: --json ${target} could not be written: EISDIR\n`,
+      });
+      expect(readdirSync(scratch)).toStrictEqual(["out"]);
+      expect(readdirSync(target)).toStrictEqual(["keep.txt"]);
     });
   });
 });
