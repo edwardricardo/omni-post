@@ -4070,8 +4070,7 @@
             "apps/client/app/[locale]/dashboard/settings/billing/utils/pricing.ts",
             "apps/client/hooks/api/useBilling/types.ts",
             "packages/core/billing/src/GatewayBillingService.ts",
-            "packages/ports/src/PaymentAdapter.ts",
-            "packages/providers/facebook/src/features/shop.types.ts"
+            "packages/ports/src/PaymentAdapter.ts"
           ],
           "test": [
             "apps/api/tests/unit/billing/GatewayBillingService.test.ts",

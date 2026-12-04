@@ -1,20 +1,20 @@
 /**
  * Queue resilience layer tests
- * Tests circuit breaker, exponential backoff retry, metrics collector, and default options.
+ * Tests circuit breaker, exponential backoff retry, and default options.
  * Tier 0: no Redis, no BullMQ — uses real opossum instances with simple async functions.
  *
  * @file resilience.test.ts
- * @description Tests for DEFAULT_CIRCUIT_BREAKER_OPTIONS
+ * @description Tests for the queue resilience layer: the default options, the circuit breaker
+ *              and the exponential-backoff retry.
  * @layer infrastructure
  */
 
-import { describe, it, afterAll, beforeEach, expect } from "vitest";
+import { describe, it, afterAll, expect } from "vitest";
 import assert from "node:assert/strict";
 
 import {
   createCircuitBreaker,
   withExponentialBackoff,
-  MetricsCollector,
   DEFAULT_CIRCUIT_BREAKER_OPTIONS,
   DEFAULT_RETRY_OPTIONS,
 } from "../src/resilience.js";
@@ -289,158 +289,5 @@ describe("withExponentialBackoff()", { concurrency: 1 }, () => {
       // Allow generous margin for scheduling but ensure it is not absurdly long
       assert.ok(gap < 200, `delay between attempts should be capped, was ${gap}ms`);
     }
-  });
-});
-
-// ---------------------------------------------------------------------------
-// MetricsCollector
-// ---------------------------------------------------------------------------
-
-describe("MetricsCollector", { concurrency: 1 }, () => {
-  let collector: MetricsCollector;
-
-  beforeEach(() => {
-    collector = new MetricsCollector();
-  });
-
-  it("initializes with zeroed metrics", () => {
-    const m = collector.getMetrics();
-    expect(m.totalRequests).toBe(0);
-    expect(m.successfulRequests).toBe(0);
-    expect(m.failedRequests).toBe(0);
-    expect(m.rejectedRequests).toBe(0);
-    expect(m.averageResponseTime).toBe(0);
-    expect(m.circuitBreakerState).toBe("CLOSED");
-  });
-
-  it("tracks successful requests via circuit breaker events", async () => {
-    const fn = async () => "ok";
-    const breaker = createCircuitBreaker(fn, {
-      timeout: 5000,
-      resetTimeout: 500,
-      monitoringPeriod: 1000,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-
-    await breaker.fire();
-    await breaker.fire();
-    await breaker.fire();
-
-    const m = collector.getMetrics();
-    expect(m.totalRequests).toBe(3);
-    expect(m.successfulRequests).toBe(3);
-    expect(m.failedRequests).toBe(0);
-  });
-
-  it("tracks failed requests and records lastFailure", async () => {
-    const fn = async () => {
-      throw new Error("queue connection lost");
-    };
-    const breaker = createCircuitBreaker(fn, {
-      timeout: 5000,
-      errorThresholdPercentage: 100, // Keep circuit closed
-      resetTimeout: 60000,
-      monitoringPeriod: 10000,
-      halfOpenRetries: 10,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-
-    try {
-      await breaker.fire();
-    } catch {
-      // expected
-    }
-
-    const m = collector.getMetrics();
-    expect(m.totalRequests).toBe(1);
-    expect(m.failedRequests).toBe(1);
-    expect(m.lastFailure).toBeTruthy();
-    assert.ok(m.lastFailure!.timestamp instanceof Date);
-    assert.ok(m.lastFailure!.error.includes("queue connection lost"));
-  });
-
-  it("tracks circuit breaker state transitions to OPEN", async () => {
-    const fn = async () => {
-      throw new Error("fail");
-    };
-    const breaker = createCircuitBreaker(fn, {
-      timeout: 5000,
-      errorThresholdPercentage: 1,
-      resetTimeout: 60000,
-      monitoringPeriod: 10000,
-      halfOpenRetries: 10,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-
-    for (let i = 0; i < 15; i++) {
-      try {
-        await breaker.fire();
-      } catch {
-        // expected
-      }
-    }
-
-    const m = collector.getMetrics();
-    expect(m.circuitBreakerState).toBe("OPEN");
-  });
-
-  it("computes averageResponseTime from recorded latencies", async () => {
-    const fn = async () => "ok";
-    const breaker = createCircuitBreaker(fn, {
-      timeout: 5000,
-      resetTimeout: 500,
-      monitoringPeriod: 1000,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-
-    // Fire several times to accumulate latency data
-    for (let i = 0; i < 5; i++) {
-      await breaker.fire();
-    }
-
-    const m = collector.getMetrics();
-    // averageResponseTime should be >= 0 (actual latencies are very small in tests)
-    assert.ok(m.averageResponseTime >= 0, "averageResponseTime should be non-negative");
-    expect(m.successfulRequests).toBe(5);
-  });
-
-  it("reset() clears all metrics", async () => {
-    const fn = async () => "ok";
-    const breaker = createCircuitBreaker(fn, {
-      timeout: 5000,
-      resetTimeout: 500,
-      monitoringPeriod: 1000,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-    await breaker.fire();
-
-    const before = collector.getMetrics();
-    expect(before.totalRequests).toBe(1);
-
-    collector.reset();
-
-    const m = collector.getMetrics();
-    expect(m.totalRequests).toBe(0);
-    expect(m.successfulRequests).toBe(0);
-    expect(m.failedRequests).toBe(0);
-    expect(m.rejectedRequests).toBe(0);
-    expect(m.averageResponseTime).toBe(0);
-    expect(m.circuitBreakerState).toBe("CLOSED");
-  });
-
-  it("getMetrics() returns a copy (not a reference)", () => {
-    const m1 = collector.getMetrics();
-    const m2 = collector.getMetrics();
-    expect(m1).not.toBe(m2);
   });
 });

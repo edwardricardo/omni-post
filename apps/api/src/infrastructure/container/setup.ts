@@ -9,8 +9,6 @@ import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/ten
 import { Container, getContainer } from "./Container.js";
 import { TOKENS } from "./types.js";
 import { InMemoryEventDispatcher, type EventDispatcher } from "@core/domain/index.js";
-import { ComposedEventDispatcher } from "../integration-events/ComposedEventDispatcher.js";
-import type { IntegrationEventPublisher } from "../integration-events/IntegrationEventPort.js";
 import { setupRepositories } from "./setupRepositories.js";
 import { setupUseCases } from "./setupUseCases.js";
 import { setupBillingUseCases } from "./setupBillingUseCases.js";
@@ -32,8 +30,6 @@ export interface ContainerSetupOptions {
   apiMetrics: ApiMetrics;
   /** Optional custom event dispatcher */
   eventDispatcher?: EventDispatcher;
-  /** Optional integration event publisher for cross-process events */
-  integrationEventPublisher?: IntegrationEventPublisher;
 }
 
 /**
@@ -89,14 +85,7 @@ export function setupContainer(options: ContainerSetupOptions): Container {
   // Register Event Dispatcher
   container.register<EventDispatcher>(
     TOKENS.EventDispatcher,
-    () => {
-      if (options.eventDispatcher) return options.eventDispatcher;
-      const inMemory = new InMemoryEventDispatcher();
-      if (options.integrationEventPublisher) {
-        return new ComposedEventDispatcher(inMemory, options.integrationEventPublisher);
-      }
-      return inMemory;
-    },
+    () => options.eventDispatcher ?? new InMemoryEventDispatcher(),
     true
   );
 
@@ -108,7 +97,7 @@ export function setupContainer(options: ContainerSetupOptions): Container {
   setupBillingUseCases(container);
 
   // Register all services
-  setupServices(container, options.integrationEventPublisher);
+  setupServices(container);
   setupAgentOrchestration(container);
 
   return container;

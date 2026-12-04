@@ -11,9 +11,6 @@
       "path": "../../adapters/external-apis/tsconfig.build.json"
     },
     {
-      "path": "../../adapters/queue-bullmq/tsconfig.build.json"
-    },
-    {
       "path": "../../adapters/storage-s3/tsconfig.build.json"
     },
     {

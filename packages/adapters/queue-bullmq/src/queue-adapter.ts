@@ -2,8 +2,9 @@
  * @file queue-adapter.ts
  * @description BullMQ producer adapter implementing `QueuePort`. Parametrised
  *              by queue name so a single connection can host multiple
- *              queues. Resilience layer (circuit breaker + exponential
- *              backoff) is shared with the original implementation.
+ *              queues. `enqueue`, `enqueueBulk` and `health` run through a
+ *              circuit breaker and an exponential-backoff retry; `getJobStates`
+ *              and `close` call the queue directly.
  * @layer infrastructure
  */
 import { ok, err, type Result } from "@shared/types";
@@ -12,12 +13,7 @@ import { Queue, type DefaultJobOptions } from "bullmq";
 import type { Redis } from "ioredis";
 import { createLogger, createThrottledErrorListener } from "@observability/logger";
 
-import {
-  createCircuitBreaker,
-  withExponentialBackoff,
-  MetricsCollector,
-  type ResilienceMetrics,
-} from "./resilience.js";
+import { createCircuitBreaker, withExponentialBackoff } from "./resilience.js";
 import type { QueueName } from "./constants.js";
 
 const logger = createLogger("adapter:queue-bullmq");
@@ -42,7 +38,7 @@ export interface BullMQQueueAdapterOptions {
    * §Secrets) and violate the DI canon (ARCHITECTURE_CANON §Dependency
    * Injection — only a composition root may construct an adapter's transport).
    *
-   * REQUIRED: every caller now injects a composition-root-owned connection, so
+   * REQUIRED: every caller injects a composition-root-owned connection, so
    * the TS compiler enforces injection at every call site. The runtime throw
    * below is the belt-and-suspenders safety net for non-TS callers that pass
    * `undefined` through a cast.
@@ -63,7 +59,6 @@ export interface BullMQQueueAdapterOptions {
 }
 
 export type BullMQQueueAdapter = QueuePort & {
-  getResilienceMetrics(): ResilienceMetrics;
   /** Close the underlying queue. The injected connection is owned by the
    *  composition root and is never quit here. */
   close(): Promise<void>;
@@ -97,7 +92,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
   // structured logger; while Redis is down the connection errs on every reconnection attempt,
   // so the listener is throttled.
   queue.on("error", createThrottledErrorListener(logger, `bullmq-queue:${options.queueName}`));
-  const metricsCollector = new MetricsCollector();
 
   const enqueueBreaker = createCircuitBreaker(
     async (job: QueueJob) => {
@@ -153,20 +147,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
       workers.length === 1 && workers[0]?.name === GCP_CLIENT_LIST_SENTINEL ? null : workers.length;
     return { connected: true, waiting, active, completed, failed, consumers };
   });
-
-  const removeBreaker = createCircuitBreaker(async (jobId: string) => {
-    const job = await queue.getJob(jobId);
-    if (!job) {
-      throw new Error("Job not found");
-    }
-    await job.remove();
-    return true;
-  });
-
-  metricsCollector.setupCircuitBreakerMetrics(enqueueBreaker);
-  metricsCollector.setupCircuitBreakerMetrics(enqueueBulkBreaker);
-  metricsCollector.setupCircuitBreakerMetrics(healthBreaker);
-  metricsCollector.setupCircuitBreakerMetrics(removeBreaker);
 
   return {
     async enqueue(job: QueueJob): Promise<Result<string, "CONNECTION_ERROR" | "VALIDATION_ERROR">> {
@@ -246,31 +226,6 @@ export function createBullMQQueueAdapter(options: BullMQQueueAdapterOptions): Bu
         );
         return err("CONNECTION_ERROR");
       }
-    },
-
-    async remove(jobId: string): Promise<Result<boolean, "CONNECTION_ERROR" | "NOT_FOUND">> {
-      try {
-        const result = (await withExponentialBackoff(() => removeBreaker.fire(jobId), {
-          maxRetries: 2,
-          baseDelay: 100,
-        })) as boolean;
-        return ok(result);
-      } catch (error) {
-        if (error instanceof Error && error.message.includes("Job not found")) {
-          return err("NOT_FOUND");
-        }
-        if (
-          error instanceof Error &&
-          (error.message.includes("connection") || error.message.includes("timeout"))
-        ) {
-          return err("CONNECTION_ERROR");
-        }
-        return err("NOT_FOUND");
-      }
-    },
-
-    getResilienceMetrics(): ResilienceMetrics {
-      return metricsCollector.getMetrics();
     },
 
     async close(): Promise<void> {

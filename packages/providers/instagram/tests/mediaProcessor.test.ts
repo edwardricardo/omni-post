@@ -1,11 +1,10 @@
 /**
  * @file mediaProcessor.test.ts
- * @description Tests for InstagramMediaProcessor -- getVideoMetadata,
- *              splitVideoForStories, optimizeForReels, createThumbnail,
- *              and metrics.
+ * @description Tests for InstagramMediaProcessor -- getVideoMetadata, validateVideo
+ *              and optimizeForReels.
  * Framework: vitest + node:assert/strict
  *
- * Tests for validateVideo, error handling, and integration scenarios
+ * More validateVideo cases, error handling and integration scenarios
  * live in mediaProcessor.validation.test.ts.
  *
  * Mocking: vi.mock() intercepts module-level dependencies

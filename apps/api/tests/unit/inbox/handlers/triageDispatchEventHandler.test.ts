@@ -25,7 +25,6 @@ function makeQueue(enqueueResult: Result<string, "CONNECTION_ERROR" | "VALIDATIO
       return enqueueResult;
     }),
     health: vi.fn(),
-    remove: vi.fn(),
     getJobStates: vi.fn(),
   } as unknown as QueuePort;
   return { queue, calls };

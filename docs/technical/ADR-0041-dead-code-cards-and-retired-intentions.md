@@ -381,23 +381,65 @@
    `PAYMENT_PROVIDER`, the variable only it read: the live gateway registry
    (`infrastructure/billing/GatewayAdapterRegistry.ts`) builds the same two adapters for the
    gateway each account stores, and BILL-5 keeps the direction: billing is to read the
-   configuration saved in Admin, and the gateway variables are to leave.
-   Of card C12, the client's hooks `useSagaStatus` and `useStartPostPublishingSaga` left on
-   2026-12-04, with `SAGA_TERMINAL_STATUSES` of `apps/client/lib/api/clients/sagaClient.ts`, which
-   only they read: the live poller `runSagaAndAwaitTerminal` of that file starts the saga and waits
-   for its end, and the state of a publication shown live while it runs is in
-   PUBLICATION-STATE-SHOWN-LIVE-FOR-ONE-CHANNEL and PUBLICATION-PROGRESS-PER-CHANNEL (SMELL-46). So
-   did the administrator's `lib/stores/notificationStore.ts`, a re-export of the shared store that
-   only its own suite imported: the suite stays in `apps/admin` and imports
-   `packages/shared/src/stores/notificationStore.ts`, `apps/admin` no longer declares `zustand`,
-   and the administrator's notification center is in ADM-NOTIF-1. Of the same card,
-   `useContentLibrary.ts` stays with its suite: the suite imports it by the portal's own alias
-   `@/`, which the record gate does not resolve, so the gate refuses the deletion of its blocks and
-   no mutation record can measure it (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS). On no card,
-   `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
-   template engine's module declares and exports, three of them with different members
-   (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which nothing ran
-   (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
+   configuration saved in Admin, and the gateway variables are to leave. Of card C5, the
+   integration events left on 2026-12-04: the BullMQ publisher and consumer, the event and port
+   types, the analytics and webhook handlers, `ComposedEventDispatcher` and `EventUpcaster`, with
+   their five suites, the container option, registrations and tokens only they needed, and
+   `QUEUE_NAMES.INTEGRATION_EVENTS` with its tile in the administrator's queue panel. Their
+   intentions are in DC-5 and N-COR-13: the outbox relay with `IntegrationEventDeliveryHandler` is
+   the road the live code gives an event to the subscriptions, with the gap that
+   INTEGRATION-DELIVERY-FIRES-IN-THE-TRANSACTION-NOT-FROM-THE-RELAY reads, and N-COR-13 holds the
+   retry, the upcaster and a registered schema for every dispatched type. `EventSchemaRegistry`
+   stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
+   card C5 is left to leave.
+
+   The removal of 2026-12-04, by card:
+   - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
+     5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
+     F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
+     `analytics/marketing*.ts` in F3-API-7; `media/videoProcessor*.ts`, which transcoded nothing,
+     in F3-WRK-4 and F3-API-12; `features/community.ts` and its types in F2-WRK-5 and F2-WRK-3,
+     beside the adapter's live comments and replies. `features/events.ts` and the shop files keep
+     no intention: Facebook events and catalogue management are on the list of what the product
+     does not build, and tagging products in an Instagram post is AP-36 since the Product Owner's
+     decision of 2026-12-04 (INSTAGRAM-PRODUCT-TAGS-AT-SCHEDULING). `features/reels.ts` and
+     `features/stories.ts` stay: the adapter publishes through them.
+   - **Card C11, Instagram.** `providers/instagram/src/schedulingService.ts` left with its three
+     test files and the package's dependency on `@adapters/queue-bullmq`, its intention in DC-11:
+     the publish saga's pivot and the publish worker schedule every Platform's posts, and
+     cancelling a scheduled job is DEF-79's.
+   - **What only that service read in the queue adapter.** `getResilienceMetrics`, the type
+     `ResilienceMetrics` and the collector that fed them left the same day, their intention also
+     in DC-11, where nothing else counts the queue adapter's calls or reports its breakers' state
+     as a number; and `QueuePort.remove` with the adapter's implementation, its intention in
+     DEF-79, which removes a cancelled post's job (QUEUEPORT-REMOVE-NO-LIVE-CALLER).
+   - **On no card, what else only the removed code read.** The Instagram media processor's story
+     split and thumbnail, their intentions in F3-WRK-4 and F3-API-12 (STOR-6), and the Facebook
+     client's `getPageInfo` with six types, its intention in F2-API-12.
+   - **Card C11, YouTube.** `providers/youtube/src/playlistAnalyticsHelpers.ts` left after the
+     Product Owner closed playlist optimization (F3-API-14), and on no card the eight methods of
+     the playlist manager that nothing called left with it; `addVideoToPlaylist` stays for AP-35
+     (YOUTUBE-PLAYLIST-CHOSEN-AT-PUBLISH).
+   - **The factory.** `AppError.validationFailed` left with them, whose only calls they held
+     (APP-ERROR-SUBCLASSES-CONSTRUCTED-BY-NO-PRODUCTION-CODE).
+   - **Card C12, the portals.** The client's hooks `useSagaStatus` and `useStartPostPublishingSaga`
+     left on 2026-12-04, with `SAGA_TERMINAL_STATUSES` of
+     `apps/client/lib/api/clients/sagaClient.ts`, which only they read: the live poller
+     `runSagaAndAwaitTerminal` of that file starts the saga and waits for its end, and the state of
+     a publication shown live while it runs is in PUBLICATION-STATE-SHOWN-LIVE-FOR-ONE-CHANNEL and
+     PUBLICATION-PROGRESS-PER-CHANNEL (SMELL-46). So did the administrator's
+     `lib/stores/notificationStore.ts`, a re-export of the shared store that only its own suite
+     imported: the suite stays in `apps/admin` and imports
+     `packages/shared/src/stores/notificationStore.ts`, `apps/admin` no longer declares `zustand`,
+     and the administrator's notification center is in ADM-NOTIF-1. Of the same card,
+     `useContentLibrary.ts` stays with its suite: the suite imports it by the portal's own alias
+     `@/`, which the record gate does not resolve, so the gate refuses the deletion of its blocks
+     and no mutation record can measure it (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS).
+   - **On no card, the shared template types and a script.**
+     `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
+     template engine's module declares and exports, three of them with different members
+     (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which nothing ran
+     (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
 
 ## Legal impact
 

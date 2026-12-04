@@ -14,7 +14,6 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import { AccountLifecycleQueryService } from "../../admin/accountLifecycleQueryService.js";
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { ThreadReadRepositoryPort } from "@core/domain/repositories/ThreadReadRepository.js";
-import type { EventDispatcher as _EventDispatcher } from "@core/domain/index.js";
 import { AuthService } from "../../auth/authService.js";
 import { MfaService } from "../../admin/auth/MfaService.js";
 import { PrismaAdminMfaUserRepository } from "../adapters/PrismaAdminMfaUserRepository.js";
@@ -67,7 +66,6 @@ import { EventService } from "../../events/EventService.js";
 import { ContentSynchronizer } from "../../orchestration/ContentSynchronizer.js";
 import { createRedisConnection } from "../../lib/redis.js";
 import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
-// Future: GeoAnalyticsService — deleted (100% fake geographic distribution)
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
@@ -78,7 +76,6 @@ import { RedisCacheManager, RedisCacheAdapter, createCacheManager } from "@adapt
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
 import { createLogger } from "../../lib/logger.js";
-import type { IntegrationEventPublisher } from "../integration-events/IntegrationEventPort.js";
 import { EventSchemaRegistry } from "../integration-events/EventSchemaRegistry.js";
 import { EncryptionService } from "../../security/EncryptionService.js";
 import type { EncryptionPort } from "@core/domain/repositories/EncryptionPort.js";
@@ -108,7 +105,6 @@ import { ChannelCredentialsCrypto } from "../../security/ChannelCredentialsCrypt
 import { PlatformCredentialService } from "@core/security/PlatformCredentialService.js";
 import { PlatformCredentialAdapter } from "./adapters/PlatformCredentialAdapter.js";
 import { SettingsService } from "@core/settings/SettingsService.js";
-import { UpcasterChain } from "../integration-events/EventUpcaster.js";
 import { NotificationBroadcaster } from "../../services/NotificationBroadcaster.js";
 import { AnalyticsStreamBroadcaster } from "../../services/AnalyticsStreamBroadcaster.js";
 import { StreamConnectionTracker } from "../../services/StreamConnectionTracker.js";
@@ -149,18 +145,8 @@ import { env } from "../../config/env.js";
  * @function setupServices
  * @description Registers every service of the API in the container.
  * @param container - The composition root's container.
- * @param integrationEventPublisher - The publisher integration events go through, when the
- *   caller has one.
  */
-export function setupServices(
-  container: Container,
-  integrationEventPublisher?: IntegrationEventPublisher
-): void {
-  // Register Integration Event Publisher -- if provided
-  if (integrationEventPublisher) {
-    container.registerInstance(TOKENS.IntegrationEventPublisher, integrationEventPublisher);
-  }
-
+export function setupServices(container: Container): void {
   // The connections built below write their errors here, each through a throttled listener
   // that also reports when the connection is ready again: while Redis is down every
   // connection errs on each reconnection attempt.
@@ -180,7 +166,6 @@ export function setupServices(
     () => new EventSchemaRegistry(),
     true
   );
-  container.register<UpcasterChain>(TOKENS.UpcasterChain, () => new UpcasterChain(), true);
 
   // MFA-user persistence adapters — one per subject table: AdminUser (global)
   // and CustomerUser (tenant-scoped).
@@ -795,7 +780,6 @@ export function setupServices(
       ),
     true
   );
-  // Future: GeoAnalyticsService — deleted (100% fake geographic distribution)
 
   // Register NotificationBroadcaster
   container.register<NotificationBroadcaster>(

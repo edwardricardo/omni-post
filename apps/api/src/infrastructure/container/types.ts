@@ -115,12 +115,8 @@ export const TOKENS = {
   // Unit of Work
   UnitOfWork: Symbol.for("UnitOfWork"),
 
-  // Integration Events
-  IntegrationEventPublisher: Symbol.for("IntegrationEventPublisher"),
-
   // Event Versioning
   EventSchemaRegistry: Symbol.for("EventSchemaRegistry"),
-  UpcasterChain: Symbol.for("UpcasterChain"),
 
   // Analytics Use Cases + Adapters (F26)
   GetCrossPlatformAnalyticsUseCase: Symbol.for("GetCrossPlatformAnalyticsUseCase"),
@@ -181,7 +177,6 @@ export const TOKENS = {
 
   // Analytics Services (M-8c — DI route migration)
   ThreadAnalytics: Symbol.for("ThreadAnalytics"),
-  // Future: GeoAnalyticsService — deleted (100% fake geographic distribution)
   AnalyticsStreamBroadcaster: Symbol.for("AnalyticsStreamBroadcaster"),
   RealtimeAnalyticsService: Symbol.for("RealtimeAnalyticsService"),
   StreamConnectionTracker: Symbol.for("StreamConnectionTracker"),

@@ -301,8 +301,8 @@ grep -rnE "argon2\.(hash|verify)\(" apps/api/src --include="*.ts" | \
 # primitive is `Queue.upsertJobScheduler` (idempotent by scheduler id, no
 # manual de-dup). The four method names are BullMQ-exclusive, so this is a
 # precise hard-zero with no false positives (unlike a bare `repeat:` which
-# collides with domain fields like `cronExpression` and provider API params
-# such as Facebook insights `repeat: number`). Excludes tests + sandboxes.
+# collides with domain fields like `cronExpression` and with any provider API
+# parameter of that name). Excludes tests + sandboxes.
 grep -rnE "\.(addRepeatable|getRepeatableJobs|removeRepeatableByKey|removeRepeatable)\(" \
   apps/*/src packages/*/src --include="*.ts" | \
   grep -vE "node_modules|/dist/|\.test\.|/tests/" | wc -l

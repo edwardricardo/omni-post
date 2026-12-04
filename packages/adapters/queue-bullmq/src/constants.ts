@@ -18,14 +18,9 @@ export const QUEUE_NAMES = {
   /** General-purpose dead-letter queue for failed operations */
   DEAD_LETTER_QUEUE: "dead-letter-queue",
 
-  /** Domain integration events (CQRS / event-driven) */
-  INTEGRATION_EVENTS: "integration-events",
-
   /**
-   * Circuit-breaker dead-letter queue for failed external API calls.
-   *
-   * No producer since the circuit breaker stopped creating its own queue; kept until its
-   * deletion is authorised.
+   * Dead-letter queue for failed external API calls behind a circuit breaker. Nothing
+   * produces to it.
    */
   FAILED_OPERATIONS_DLQ: "failed-operations-dlq",
 

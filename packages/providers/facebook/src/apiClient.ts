@@ -23,12 +23,6 @@ export type {
   FacebookCredentials,
   FacebookError,
   FacebookRateLimitInfo,
-  FacebookUser,
-  FacebookPageRole,
-  FacebookPageCategory,
-  FacebookPageLocation,
-  FacebookPageHours,
-  FacebookPageInfo,
   FacebookBusinessAccount,
   FacebookPagePostResponse,
   FacebookMediaUploadResponse,
@@ -40,7 +34,6 @@ import type {
   FacebookCredentials,
   FacebookError,
   FacebookRateLimitInfo,
-  FacebookPageInfo,
   FacebookBusinessAccount,
   FacebookPagePostResponse,
   FacebookMediaUploadResponse,
@@ -103,6 +96,15 @@ export class FacebookApiClient {
     this.requestCount++;
   }
 
+  /**
+   * @method makeApiRequest
+   * @description Sends one Graph API request after the client-side rate limit allows it, records
+   *   the app usage headers, and turns a Graph API error into the matching `AppError`.
+   * @param endpoint - The Graph API path, starting with `/`, query string included
+   * @param options - The fetch options merged into the request
+   * @param usePageToken - Whether to add the page access token when the path carries none
+   * @returns The successful response, its body not yet read
+   */
   async makeApiRequest(
     endpoint: string,
     options: RequestInit = {},
@@ -161,38 +163,20 @@ export class FacebookApiClient {
     return response;
   }
 
+  /**
+   * @method getRateLimitStatus
+   * @description Reads the app usage reported by the last Graph API response.
+   * @returns The last rate-limit usage, or null before any response carried it
+   */
   getRateLimitStatus(): FacebookRateLimitInfo | null {
     return this.rateLimitInfo;
   }
 
-  async getPageInfo(fields?: string[]): Promise<FacebookPageInfo> {
-    const defaultFields = [
-      "id",
-      "name",
-      "username",
-      "about",
-      "category",
-      "category_list",
-      "phone",
-      "website",
-      "location",
-      "hours",
-      "fan_count",
-      "followers_count",
-      "link",
-      "picture{url,width,height}",
-      "cover",
-      "is_verified",
-      "verification_status",
-      "roles",
-    ];
-    const requestFields = fields || defaultFields;
-    const response = await this.makeApiRequest(
-      `/${this.credentials.pageId}?fields=${requestFields.join(",")}`
-    );
-    return response.json();
-  }
-
+  /**
+   * @method getBusinessAccount
+   * @description Fetches the verification, timezone and currency fields of the configured page.
+   * @returns The business fields of the page
+   */
   async getBusinessAccount(): Promise<FacebookBusinessAccount> {
     const response = await this.makeApiRequest(
       `/${this.credentials.pageId}?fields=id,name,verification_status,timezone_id,currency`
@@ -200,6 +184,12 @@ export class FacebookApiClient {
     return response.json();
   }
 
+  /**
+   * @method validateLongLivedToken
+   * @description Inspects the configured access token through the debug_token endpoint; a failed
+   *   inspection counts as an invalid token.
+   * @returns Whether the token is valid, with its expiry, scopes and app id when Facebook reports them
+   */
   async validateLongLivedToken(): Promise<{
     isValid: boolean;
     expiresAt?: Date;
@@ -226,6 +216,12 @@ export class FacebookApiClient {
     }
   }
 
+  /**
+   * @method exchangeForLongLivedToken
+   * @description Exchanges a short-lived user token for a long-lived one with the app credentials.
+   * @param shortLivedToken - The short-lived token to exchange
+   * @returns The long-lived token, its type and its lifetime in seconds when given
+   */
   async exchangeForLongLivedToken(shortLivedToken: string): Promise<{
     accessToken: string;
     tokenType: string;
@@ -246,6 +242,11 @@ export class FacebookApiClient {
     return response.json();
   }
 
+  /**
+   * @method getAppAccessToken
+   * @description Obtains an app access token through the client-credentials grant.
+   * @returns The app access token
+   */
   async getAppAccessToken(): Promise<string> {
     const url = new URL(`${this.baseUrl}/oauth/access_token`);
     url.searchParams.set("client_id", this.credentials.appId);
@@ -262,6 +263,12 @@ export class FacebookApiClient {
     return data.access_token;
   }
 
+  /**
+   * @method validateCredentials
+   * @description Confirms that the configured page is reachable and its access token is valid,
+   *   through the circuit breaker and with no response cache.
+   * @returns The page id, name, username and page access token
+   */
   async validateCredentials(): Promise<FacebookPageResponse> {
     const apiCall = async (): Promise<FacebookPageResponse> => {
       const response = await this.makeApiRequest(
@@ -298,6 +305,15 @@ export class FacebookApiClient {
     });
   }
 
+  /**
+   * @method uploadMedia
+   * @description Downloads the media at a URL and uploads it to the page's photos or videos,
+   *   through the circuit breaker.
+   * @param mediaUrl - The URL the media is downloaded from
+   * @param mediaType - Whether the media is a photo or a video
+   * @param options - The publication flag, caption, spherical-photo flag and scheduled time
+   * @returns The uploaded media id, its media key, its size in bytes and its post id when published
+   */
   async uploadMedia(
     mediaUrl: string,
     mediaType: "photo" | "video" = "photo",
@@ -374,6 +390,13 @@ export class FacebookApiClient {
     });
   }
 
+  /**
+   * @method uploadUnpublishedMedia
+   * @description Uploads a media without publishing it, so a later post can attach it.
+   * @param mediaUrl - The URL the media is downloaded from
+   * @param mediaType - Whether the media is a photo or a video
+   * @returns The uploaded media id and its media key
+   */
   async uploadUnpublishedMedia(
     mediaUrl: string,
     mediaType: "photo" | "video" = "photo"
@@ -382,6 +405,13 @@ export class FacebookApiClient {
     return { id: result.id, media_key: result.media_key };
   }
 
+  /**
+   * @method batchUploadMedia
+   * @description Uploads several media unpublished, one after the other; the first failure stops
+   *   the batch and is rethrown.
+   * @param mediaUrls - The media to upload, each with its URL and type
+   * @returns The uploaded media ids and keys, each with its source URL
+   */
   async batchUploadMedia(
     mediaUrls: Array<{ url: string; type: "photo" | "video"; caption?: string }>
   ): Promise<Array<{ id: string; media_key: string; url: string }>> {
@@ -399,6 +429,14 @@ export class FacebookApiClient {
     return results;
   }
 
+  /**
+   * @method postToPage
+   * @description Publishes a post to the page feed with the given uploaded media attached, through
+   *   the circuit breaker, then reads back its details.
+   * @param message - The post text
+   * @param mediaIds - The ids of unpublished media to attach
+   * @returns The post id, with its creation time, message and permalink when Facebook returns them
+   */
   async postToPage(message: string, mediaIds: string[] = []): Promise<FacebookPagePostResponse> {
     const apiCall = async (): Promise<FacebookPagePostResponse> => {
       const postData: Record<string, string> = {
@@ -459,6 +497,15 @@ export class FacebookApiClient {
     });
   }
 
+  /**
+   * @method getPageInsights
+   * @description Fetches the page's impressions, engaged users, fans and post engagements through
+   *   the circuit breaker, cached per credential and time window, with a fallback that reports
+   *   zero for every metric.
+   * @param since - The start of the window, used only together with until
+   * @param until - The end of the window, used only together with since
+   * @returns The latest value of each metric
+   */
   async getPageInsights(since?: Date, until?: Date): Promise<FacebookPageInsightsResponse> {
     const apiCall = async (): Promise<FacebookPageInsightsResponse> => {
       const params = new URLSearchParams({
@@ -557,6 +604,7 @@ export class FacebookApiClient {
    * @param postId - The Facebook post ID
    * @param limit - Max comments per page (default 25)
    * @param after - Cursor for pagination
+   * @returns One page of comments, with the paging cursors
    */
   async getPostComments(
     postId: string,
@@ -591,6 +639,7 @@ export class FacebookApiClient {
    *              via GET /{object-id}. Used by the brand-listening webhook path to
    *              fetch the full mention object before persisting.
    * @param objectId - The Facebook post or comment ID from the mention webhook
+   * @returns The mention's id, with its text, author, creation time and permalink when present
    */
   async getMentionById(objectId: string): Promise<{
     id: string;
@@ -610,6 +659,7 @@ export class FacebookApiClient {
    * @description Posts a reply to a comment via POST /{comment-id}/comments.
    * @param commentId - The comment ID to reply to
    * @param message - The reply text
+   * @returns The id of the reply
    */
   async replyToComment(commentId: string, message: string): Promise<{ id: string }> {
     const response = await this.makeApiRequest(`/${commentId}/comments`, {
@@ -628,6 +678,7 @@ export class FacebookApiClient {
    * @description Creates a post with an OG link preview on the page feed.
    * @param message - Post text
    * @param link - URL for OG preview
+   * @returns The id of the post
    */
   async postWithLink(message: string, link: string): Promise<{ id: string }> {
     const response = await this.makeApiRequest(`/${this.credentials.pageId}/feed`, {
@@ -649,6 +700,7 @@ export class FacebookApiClient {
    * @param message - Post text
    * @param scheduledPublishTime - Unix timestamp for when to publish
    * @param mediaIds - Optional array of unpublished media IDs to attach
+   * @returns The id of the scheduled post
    */
   async postScheduled(
     message: string,
@@ -674,22 +726,48 @@ export class FacebookApiClient {
     return response.json();
   }
 
+  /**
+   * @method getCircuitBreakerStatus
+   * @description Reads the state of every circuit of this client's breaker.
+   * @returns The status of each circuit, by its key
+   */
   getCircuitBreakerStatus(): Record<string, unknown> {
     return circuitBreaker.getAllStatuses();
   }
 
+  /**
+   * @method getMetricsRegistry
+   * @description Gives the Prometheus registry that holds this client's circuit-breaker metrics.
+   * @returns The metrics registry
+   */
   static getMetricsRegistry(): client.Registry {
     return registry;
   }
 
+  /**
+   * @method clearCache
+   * @description Drops every cached response of this client's circuit breaker.
+   */
   clearCache(): void {
     circuitBreaker.clearCache("facebook-api");
   }
 
+  /**
+   * @method forceCircuitBreakerOpen
+   * @description Opens every circuit of one Facebook operation, across all its partitions.
+   * @param operation - The operation name, such as `post-to-page`
+   * @returns Whether any circuit of that operation existed and was opened
+   */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("facebook-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Closes every circuit of one Facebook operation, across all its partitions.
+   * @param operation - The operation name, such as `post-to-page`
+   * @returns Whether any circuit of that operation existed and was closed
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("facebook-api", operation);
   }

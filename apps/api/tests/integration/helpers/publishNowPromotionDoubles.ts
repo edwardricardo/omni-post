@@ -43,6 +43,12 @@ interface RecordedJob {
 export class RecordingQueue implements QueuePort {
   readonly jobs: RecordedJob[] = [];
 
+  /**
+   * @method enqueue
+   * @description Records the job's post and Channel and answers its dedupe key as the job id.
+   * @param job - The job the saga enqueues
+   * @returns The job's dedupe key
+   */
   async enqueue(job: QueueJob) {
     const payload = job.payload as { postId?: unknown; channelId?: unknown };
     this.jobs.push({
@@ -53,6 +59,12 @@ export class RecordingQueue implements QueuePort {
     return ok(job.dedupeKey);
   }
 
+  /**
+   * @method enqueueBulk
+   * @description Records each job through `enqueue`, in order.
+   * @param jobs - The jobs to record
+   * @returns The dedupe keys of the recorded jobs
+   */
   async enqueueBulk(jobs: QueueJob[]) {
     const ids: string[] = [];
     for (const job of jobs) {
@@ -62,19 +74,31 @@ export class RecordingQueue implements QueuePort {
     return ok(ids);
   }
 
+  /**
+   * @method health
+   * @description Reports a connected queue with one consumer and no job in any state.
+   * @returns The fixed health reading
+   */
   async health() {
     return ok({ connected: true, waiting: 0, active: 0, completed: 0, failed: 0, consumers: 1 });
   }
 
-  async remove() {
-    return ok(true);
-  }
-
+  /**
+   * @method getJobStates
+   * @description Reports every asked job as completed.
+   * @param jobIds - The ids of the jobs asked about
+   * @returns The aggregate with every job completed
+   */
   async getJobStates(jobIds: string[]) {
     return ok({ completed: jobIds.length, failed: 0, pending: 0 });
   }
 
-  /** How many publish jobs were enqueued for one post, across every start. */
+  /**
+   * @method countFor
+   * @description Counts the publish jobs enqueued for one post, across every start.
+   * @param postId - The post whose jobs are counted
+   * @returns The number of recorded jobs of that post
+   */
   countFor(postId: string): number {
     return this.jobs.filter((job) => job.postId === postId).length;
   }
@@ -88,6 +112,11 @@ export class RecordingQueue implements QueuePort {
  * reaches the case the Result-aware Unit of Work exists for.
  */
 export class ThrowingOutboxWriter implements OutboxWriter {
+  /**
+   * @method writeEvents
+   * @description Fails on every call, as an outbox that is unavailable.
+   * @returns Never: it always rejects
+   */
   async writeEvents(): Promise<void> {
     throw new Error("outbox unavailable: injected JS-side failure after the row update");
   }

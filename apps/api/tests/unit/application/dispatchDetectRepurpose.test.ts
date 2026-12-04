@@ -30,7 +30,6 @@ function makeQueue(enqueue: QueuePort["enqueue"]): { queue: QueuePort; calls: un
       return enqueue(job);
     }),
     health: vi.fn(),
-    remove: vi.fn(),
     getJobStates: vi.fn(),
   } as unknown as QueuePort;
   return { queue, calls };

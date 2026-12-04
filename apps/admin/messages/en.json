@@ -1237,7 +1237,6 @@
       "webhook-processing": "Webhook Processing",
       "webhook-dead-letter": "Webhook Dead Letter",
       "dead-letter-queue": "Dead Letter Queue",
-      "integration-events": "Integration Events",
       "failed-operations-dlq": "Failed Operations DLQ",
       "analytics-aggregation": "Analytics Aggregation",
       "report-generation": "Report Generation",
@@ -1495,7 +1494,7 @@
         "Queue overview: active, waiting, completed, failed, and delayed jobs",
         "Scheduled background jobs with last execution status",
         "Failed jobs table with error details",
-        "Queue health indicators for all 15 BullMQ queues"
+        "Queue health indicators for all 14 BullMQ queues"
       ],
       "actions": [
         "Retry failed jobs",

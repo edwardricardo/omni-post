@@ -102,15 +102,6 @@ describe("AppError - Factory Methods", () => {
     expect(error.isOperational).toBe(false);
   });
 
-  it("should create validation error", () => {
-    const error = AppError.validationFailed("Required fields missing", {
-      fields: ["email", "password"],
-    });
-    expect(error.code).toBe(ErrorCode.VALIDATION_ERROR);
-    expect(error.statusCode).toBe(400);
-    expect(error.details).toStrictEqual({ fields: ["email", "password"] });
-  });
-
   it("should create rate limit error with retryAfter", () => {
     const error = AppError.tooManyRequests("Rate limit exceeded", 60);
     expect(error.code).toBe(ErrorCode.RATE_LIMIT_EXCEEDED);

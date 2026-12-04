@@ -1237,7 +1237,6 @@
       "webhook-processing": "Procesamiento de Webhooks",
       "webhook-dead-letter": "Webhooks Fallidos",
       "dead-letter-queue": "Cola de Errores",
-      "integration-events": "Eventos de Integración",
       "failed-operations-dlq": "Operaciones Fallidas",
       "analytics-aggregation": "Agregación de Analíticas",
       "report-generation": "Generación de Reportes",
@@ -1498,7 +1497,7 @@
         "Vista general de colas: trabajos activos, en espera, completados, fallidos y retrasados",
         "Trabajos programados con estado de última ejecución",
         "Tabla de trabajos fallidos con detalles de error",
-        "Indicadores de salud de las 15 colas BullMQ"
+        "Indicadores de salud de las 14 colas BullMQ"
       ],
       "actions": [
         "Reintentar trabajos fallidos",
