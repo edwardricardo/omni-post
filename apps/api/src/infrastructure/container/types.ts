@@ -115,12 +115,8 @@ export const TOKENS = {
   // Unit of Work
   UnitOfWork: Symbol.for("UnitOfWork"),
 
-  // Integration Events
-  IntegrationEventPublisher: Symbol.for("IntegrationEventPublisher"),
-
   // Event Versioning
   EventSchemaRegistry: Symbol.for("EventSchemaRegistry"),
-  UpcasterChain: Symbol.for("UpcasterChain"),
 
   // Analytics Use Cases + Adapters (F26)
   GetCrossPlatformAnalyticsUseCase: Symbol.for("GetCrossPlatformAnalyticsUseCase"),
