@@ -432,9 +432,11 @@
      imported: the suite stays in `apps/admin` and imports
      `packages/shared/src/stores/notificationStore.ts`, `apps/admin` no longer declares `zustand`,
      and the administrator's notification center is in ADM-NOTIF-1. Of the same card,
-     `useContentLibrary.ts` stays with its suite: the suite imports it by the portal's own alias
-     `@/`, which the record gate does not resolve, so the gate refuses the deletion of its blocks
-     and no mutation record can measure it (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS).
+     `useContentLibrary.ts` stayed with its suite in that removal: the suite imports it by the
+     portal's own alias `@/`, which the record gate did not resolve then, so the gate refused the
+     deletion of its blocks and no mutation record could measure it. The gate resolves a portal's
+     alias since 2026-12-04 (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS), and the hook leaves with its
+     suite under DC-12.
    - **On no card, the shared template types and a script.**
      `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
      template engine's module declares and exports, three of them with different members
