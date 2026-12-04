@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1267,
+      "total": 1262,
       "byShape": {
-        "test": 1016,
+        "test": 1011,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1100,
-        "ADJUDICATE": 99,
+        "KEEP": 1096,
+        "ADJUDICATE": 98,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1255,
+      "machine": 1250,
       "confirmed": 12,
-      "total": 1267
+      "total": 1262
     },
     "blocks": {
-      "total": 15695,
+      "total": 15626,
       "decorative": 286,
       "byClass": {
         "EMPTY": 5,
@@ -36,8 +36,8 @@
         "CONDITIONAL-ONLY": 134,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
-        "TITLE-CONTRADICTION": 11,
-        "BEHAVIOURAL": 15398
+        "TITLE-CONTRADICTION": 10,
+        "BEHAVIOURAL": 15330
       }
     },
     "deleted": {
@@ -49603,35 +49603,49 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/helpers/testContainer.test.ts::refuses to build a container without apiMetrics, naming the token",
-          "line": 41,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "318e5813034de086e534734c53306d79f5114aa05dbc9353c9e1073c8d8f2683"
         },
         {
           "id": "apps/api/tests/unit/helpers/testContainer.test.ts::registers a live collector whose brute-force dereference chain executes",
-          "line": 48,
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74fd529bce469556c3f624b4290d35eae0d1b71524c6f7bc408f112803bf64c3"
         },
         {
           "id": "apps/api/tests/unit/helpers/testContainer.test.ts::keeps its collectors off the process-wide registry production scrapes",
-          "line": 59,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1aa98e1183a3e942bf842c7ddb47eb487820a9ad4f3ee40d437ca6e4b15bf109"
         },
         {
           "id": "apps/api/tests/unit/helpers/testContainer.test.ts::returns the caller's own collector when one is supplied",
-          "line": 67,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da7773c043c6bdf59f31dda4367f5c0d0fb75009727c4e0ba890946a0486095a"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/testContainer.test.ts::delivers a dispatched event to its in-process handler when the caller gives no dispatcher",
+          "line": 94,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "45e8a43d53fddb6884ccb88490b21dc999ed28c9ccad4cffdc63cffbb2d4e80b"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/testContainer.test.ts::returns the caller's own event dispatcher when one is supplied",
+          "line": 111,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "004c778d049a39fec40389cd36dfd153889ca8d2618ab5779211bc457589090b"
         }
       ],
       "verdict": "KEEP",
@@ -57189,167 +57203,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publish() calls queue.add with event type as job name",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fbdb2188c9977c05a413419900e44d7fed4d3cdbc9f0ea4b823a96c2e7550cec"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publish() passes the full event as job data",
-          "line": 83,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3ae9bc40b35372cb3530ac0c506bf9f52d1d336059688c9f0652f318d926d2b7"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publish() uses eventId as jobId for BullMQ deduplication",
-          "line": 94,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "80c56e7411030ce69e6b63243e8c02802bfe98ccc8f8019a65abaf5de0f4b628"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publishBatch() calls queue.addBulk with correctly mapped jobs",
-          "line": 106,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e035d835a81f3fcfe40e3732e4aacd5b2b8fc6b0a063aa7b260d1d2b38d7c79a"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publishBatch() does nothing and does not call addBulk for empty array",
-          "line": 135,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0cb9dc17c51e740cd7e4ea1fb37ecf678398e395475bfbe4a2b07f010bf8f40f"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::close() delegates to queue.close()",
-          "line": 141,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "081f63d304a5faed2336842bfbdaf4058856444963bf35cea2c957365781b606"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts::publish() propagates errors thrown by queue.add()",
-          "line": 147,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "95bbd63dded685fa7e4e6545487bff7a5a0b624b4c6fe91abdc67cdb7037714d"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "BullMQIntegrationPublisher",
-        "module": "apps/api/src/infrastructure/integration-events/BullMQIntegrationPublisher.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 10,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::delegates to inMemory.register()",
-          "line": 69,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7ec403c0343485eb2723cb88eafa971c254b37f6f434461015f0fef7bb0f10b4"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::calls inMemory.dispatch() with the event",
-          "line": 84,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a6cc6209ce59354e91ef606b66780690b7875752981e5834377e1a11947e3fb0"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::calls publisher.publish() with the converted IntegrationEvent",
-          "line": 96,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c9fc6c55c8b52e5893107d8dfc7dfbd67a89cda382bf7abab57518afef0ba3b2"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::converts DomainEvent fields correctly in the IntegrationEvent",
-          "line": 113,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea666601a813a43da5512b39e20479c8a3636b8f8c2443103aafc6594461d4b5"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::succeeds even when publisher.publish() throws — error isolation",
-          "line": 139,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1076300b94f0b39be4f220000da0ff7592ebe5fd4dd2755c26b22e93273cbfbc"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::calls inMemory.dispatch() before publisher.publish() (in-process first)",
-          "line": 158,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3453153c6d3c81d23200922cddbaaf159fb1eed0839a6ef95fb8332fd1dc2750"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::calls inMemory.dispatch() for each event sequentially",
-          "line": 185,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f50ae67ca84fc39d79ad399c054b10592c3e761c1ebbbc6b78ba5ac0d75ad975"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::calls publisher.publishBatch() with all converted events",
-          "line": 214,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d05a1edf302bb6f644cec1904edf15d3c56e6ea6e9fe386cab5f7c5886c50552"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::succeeds even when publisher.publishBatch() throws — error isolation",
-          "line": 233,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8b3bd696910879a0832e20b26fef6ad985afef70f54457bbb80e0a651814a6ec"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts::handles empty events array gracefully",
-          "line": 256,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "72e0c424307d74a2d6df80c218cb23d6fd518e358733c4410c778f7ffdd2aa22"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "ComposedEventDispatcher",
-        "module": "apps/api/src/infrastructure/integration-events/ComposedEventDispatcher.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -57568,447 +57421,6 @@
       "subject": {
         "stem": "EventSchemaRegistry",
         "module": "apps/api/src/infrastructure/integration-events/EventSchemaRegistry.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 19,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::upcasts v1 payload to v2 by applying the registered upcaster",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "02d4304e9af99a2e50f200c7fc17bf903961efca7b8d0f2fc171150a55ddeb83"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns original payload when fromVersion already equals targetVersion",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "59cbf9ff836d0d4dfc3f9eb98ce35c35ea1bc63f8f489c4a67c12f42a162de67"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns original payload when no upcaster registered for that eventType",
-          "line": 83,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "181003dd323daddd578ceab0bc942ca0cbb640594b298707974e6bdb2a27e8d5"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns original payload when no upcaster registered for that fromVersion",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0c78eb5ce8ea53a2baccc2749d8a0e09d0f324ccd1ea5af00d5a4bc4151d338"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::stops at the highest available version when targetVersion is not provided",
-          "line": 109,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5d3a411c27f31c49a056404a0b57ce36348901b1c389d89fccf096a4371f1b92"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::applies both upcasters sequentially to reach v3",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "db1b021ccb2e8d20f15b936f74a47403b0fbf15636f60838e738c840383eb7b7"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::stops at v2 when targetVersion is 2 even if v3 upcaster is registered",
-          "line": 157,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b49fd3ef604a452a49a4b035f72bd32d89a4d8d09a698813a5046386042a585a"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::starting from v2 only applies v2→v3, skips v1→v2",
-          "line": 179,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "43db269096ab92be1555158d2cf2af58dc7ce6c92ec357c3a66178196b8b927e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::upcast without targetVersion walks the entire chain v1→v3",
-          "line": 208,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ad4be785a702a6d85f1325fb8f157899a92251ee3b42a64fe8f3e8b6ffc4f2d7"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns true when direct v1→v2 path exists",
-          "line": 238,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f3967ca5b39432f79aeacc27aed196b48ac5fdb1443befa18b6f9ea4cff684f5"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns true when v1→v2→v3 path exists",
-          "line": 250,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "60fd0c02b5ee6b220aaa4012e0289aeb5fe556e12597428f093d73aeb425dfa2"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns false when the v1→v2 link is missing in a v1→v2→v3 chain",
-          "line": 268,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "931db63fc23d0345734bc6b03dbca68c7af6180d1b9fdb25b3e9df664fd5b35e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns false when the event type is not registered",
-          "line": 281,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "09e2b86b94205fc7a957284f1d19b5f15890ff788037d1c032cd246875a3a6a3"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns true when fromVersion equals targetVersion (already at target)",
-          "line": 286,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "28c316ad973098ac17f57c6cea0304165a00ea51302df4fb6fd38013e594f86e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::returns true when fromVersion is greater than targetVersion",
-          "line": 291,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91046c6e70d92adc050922b8d1fa0c11a836844e516d7e70dcf714465d5e6ad3"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::registeredEventTypes is empty for a fresh chain",
-          "line": 303,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7725e2fd66cad158f97492a9ed10c9f760e7bbb41590c79093ed179defa6b379"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::registeredEventTypes lists event types with registered upcasters",
-          "line": 308,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b5cd70c4a9ad3aa3577433f459c1c2058b069546dac6c479e812d1d1ea60ddd8"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::overwriting a registered upcaster replaces the previous one",
-          "line": 327,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0401ff7bb2df20acfbb5e0af207c61b8983a82819d2536133535f89d3af930c7"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/EventUpcaster.test.ts::upcaster with non-object payload (e.g. string) passes through unchanged",
-          "line": 347,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d5260460e1ddcbaffe546a48fe26014974eda8b502dff2883838e91485a371a0"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "EventUpcaster",
-        "module": "apps/api/src/infrastructure/integration-events/EventUpcaster.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::converts domain event with toPayload()",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5d9121591d416c3bcb3cd82aba5fa9f2c2fea273805e49fa7a3adb5166cde0de"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::converts domain event without toPayload() — falls back to metadata",
-          "line": 63,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "029a6d4da3ab649b23747e8d5b328bc84077b4e0aa951f3142fe2a783e374d5c"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::converts domain event with no toPayload() and no metadata — payload is {}",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "26c3f424a7c0ce14bbaf638cec803427065ac034892392b4011c8bd4cf3cdd15"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::preserves eventId for BullMQ job deduplication",
-          "line": 90,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7850dcba93b61dd4c124143a9a28b8b6405181be9557d0cf164acf2e4178facc"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::sets schemaVersion from domain event version field",
-          "line": 97,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3d26cd6855531f48a512a6e0e397a3cc589d58a4ee6f5ccda59c4dbd714d9cb3"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::handles Date occurredAt — converts to ISO 8601 string",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "769fa694472157c79b569b2f68630d86bd1dbf85835213dc47db776fa6b11738"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEvent.test.ts::metadata defaults to empty object when domain event has no metadata",
-          "line": 113,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "041050742237d52500154eb68cc818251a6dc5ad1ccc1061e164512ae2db743a"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "IntegrationEvent",
-        "module": "apps/api/src/infrastructure/integration-events/IntegrationEvent.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 28,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::routes a job to the correct handler based on eventType",
-          "line": 75,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fce85e57af36753d58fb17b9009269cf228a8b4034b243205d90b444174d4dc4"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::routes to multiple handlers when both handle the same event type",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "909892f2775f12c35422073af7b5ac9e1fe2e7a81d1268085cc6023dc5f860c1"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::skips silently when no handler is registered for the event type",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c30f5b10dcfcec9d3ea4f7f0d227ec405fed6ad7036e23b5a485558a3f638b12"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::passes the full IntegrationEvent DTO to the handler unchanged",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fb37c32b38324f540754e3fbda1c751d6f0fa7cac685e2c87359c928fe0cc53c"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handles an empty handlers array without throwing",
-          "line": 157,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "405ed116542f7b3858f11f28bc7c9802d1406a78c90a026a329746d2955b8e39"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::registeredEventTypes lists all event types with at least one handler",
-          "line": 168,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7dda897906dfd797ba465f70d695b006a743730ef5eac920daef78d6fd401e5e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::registeredEventTypes is empty when no handlers are registered",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b516a3a3e7fdd7ac6f34394a2e1f7dc4916674e6c45280fd9a47d9b595d45b6f"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::isRunning is false before start() is called",
-          "line": 196,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "df1b10775d63d71c0272a514ef3d5438642bdff48970c2d80f8137e6b9e9668e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::stop() on a non-running consumer is a no-op and resolves",
-          "line": 205,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a032e769e6ac82e2eba6cd841c223560ee9728cd127762a6daf5a58d60e8449c"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::declares the correct event types",
-          "line": 221,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "13f78890bd02370991218188c9068449effc1891bdb398268ed8449409db6661"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostCreated",
-          "line": 227,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cab28100c99fd100c185a4f4469a2d95c278250439b5f79d122e8e8fd8502fd3"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostPublished",
-          "line": 232,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d4c5bab9bdccabf0860d6ffdac52300f92203ce909f1e95292c99981fabf4c23"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostPublishingFailed",
-          "line": 237,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6e0947156b31097d0e2af727a4f2011eb5f7e9ac514c892fee9f851763b31a8e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::declares the correct event types #2",
-          "line": 248,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b439383b2dee16fecc2f03d6e9531fdac05057db7e430ea67185e49c9863a630"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostPublished #2",
-          "line": 256,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2a8be213130d74b034ed3cfe21af2602f3c373533f530bec267c7dd15d8516b3"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostPublishingFailed #2",
-          "line": 261,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4263058a00c08a9be3dbd9cd1c21335faf85a81c79b391e5a5edb91944328ffb"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostScheduled",
-          "line": 266,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2e6d36ee54c24039c0700dc5a0d6d94a454e61fdc2c2dc65e3c76f0349d71a34"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::handle() resolves without error for PostCancelled",
-          "line": 271,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0dc89e1b98b941dc39a342c41f8d4faa517618f5d05f595fece791607a47b57d"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::AnalyticsEventHandler is routed PostPublished without error",
-          "line": 282,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0f58eabff878132a22c938743d2682921b1b7057394d2150f244dc23ae3ede73"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::WebhookEventHandler is routed PostScheduled without error",
-          "line": 293,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8643ac36cb152df81b780923a52ce000ab9b81a50bc3a30e54f6d67307425dbc"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::both handlers receive PostPublished when both are registered",
-          "line": 304,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0341b6b43ab15f757dd4ba154e7f7ddef5ea01ef0b276ba6d147cb16372c2274"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::concurrency defaults to 3 and custom value is accepted",
-          "line": 332,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ec81eaacdad5f1ba0cf561845d240ee41caed74a26d17aa43c463d4cc0662ffa"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::passes event through to handler when payload is valid",
-          "line": 361,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f9bc3c96733ece83e7ca231d70472e60c30d73b4a1591651dad6c0eda6ccb045"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::skips event and does not call handler when payload is invalid",
-          "line": 395,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ff92a9af284b9a0549c936af67abe65a7e928ff91cb444cb40fd16db1a313c5c"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::does not validate events with type not in registry (passes through)",
-          "line": 424,
-          "blockClass": "TITLE-CONTRADICTION",
-          "criteria": [],
-          "bodyHash": "d6532eac750d74446ba178681d1700a898c841bfd2f11d3400fcb7a0d9cae2a6"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::consumer without registry or upcaster works (backwards compat)",
-          "line": 453,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "09a88219f977a261c05a5a30b5482b669e8a1ae4cf3110b89c3e0170139ad59e"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::upcasts event from v1 to v2 before passing to handler",
-          "line": 478,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3efe0ff1606430d5a8e2161c287dd66d0fb800e3c1e13d771b14db1cc3057b6d"
-        },
-        {
-          "id": "apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts::does not upcast when event is already at current version",
-          "line": 541,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c2d1f4b0e4dcbd2ca136e66637839e519d80ca69b8346fa75b3ea16a52c16caa"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "title-contradiction",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "IntegrationEventConsumer",
-        "module": "apps/api/src/infrastructure/integration-events/IntegrationEventConsumer.ts",
         "imported": true
       },
       "duplicate": null,

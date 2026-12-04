@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1267  |
+| Files                   | 1262  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1100  |
-| ADJUDICATE              | 99    |
+| KEEP                    | 1096  |
+| ADJUDICATE              | 98    |
 | unmeasured              | 0     |
-| Machine rows            | 1255  |
+| Machine rows            | 1250  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15695 |
+| Blocks                  | 15626 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -793,7 +793,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/helpers/seedSystemRoles.ts`                                                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/statefulAdminUserPrismaFake.ts`                                          | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/statefulCustomerUserPrismaFake.ts`                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/helpers/testContainer.test.ts`                                                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/helpers/testContainer.test.ts`                                                   | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/testContainer.ts`                                                        | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/webhookPrismaFake.ts`                                                    | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts`                               | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
@@ -879,11 +879,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/unitofwork/tenantTransaction.test.ts`                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/inputValidation.test.ts`                                                         | test             | 52     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/instagramWebhookMention.test.ts`                                                 | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/integration-events/BullMQIntegrationPublisher.test.ts`                           | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/integration-events/ComposedEventDispatcher.test.ts`                              | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/integration-events/EventUpcaster.test.ts`                                        | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/integration-events/IntegrationEvent.test.ts`                                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/integration-events/IntegrationEventConsumer.test.ts`                             | test             | 28     | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/integration-helpers/migratedScratchDatabase.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/integrationEventDeliveryHandler.test.ts`                                         | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/apiReference.test.ts`                                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
