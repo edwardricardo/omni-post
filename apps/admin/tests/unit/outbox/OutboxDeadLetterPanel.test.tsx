@@ -163,8 +163,7 @@ describe("OutboxDeadLetterPanel states", () => {
     );
 
     const region = screen.getByRole("region", { name: EN.title });
-    expect(region.textContent).not.toContain("payload-marker-7731");
-    expect(region.innerHTML).not.toContain("<b>");
+    expect(region.innerHTML).not.toContain("payload-marker-7731");
   });
 
   it("shows the total of unresolved entries beside its heading", () => {

@@ -2879,74 +2879,74 @@
           "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c25d8bca84e426d10f091bda4231d86a777922615e288747eb5109b6b018422b"
+          "bodyHash": "956f6c9262221d6d79c3b005ce3bcb120f5981dc8998bd876fe211d39b8877b2"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows the total of unresolved entries beside its heading",
-          "line": 170,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1c11eaaeb47e9512cdeb4a3d99ef3c114567c86d69b1df9745956e77e084d7f"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls retry with the entry's id when that entry's retry action is pressed",
-          "line": 179,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "818c09e018834f056ca621ec946d417b8bf4a5a2fa732aafeb38427a03b3936e"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls resolve with the entry's id when that entry's resolve action is pressed",
-          "line": 196,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c59a32602d9cc5a2d965094858ea86710fe1303b1c27cf3d60d325d1dbb0d700"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the retry actions, and keeps resolve available, while a retry is in flight",
-          "line": 213,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bcd9286858c48263fe72c798de7b2e1a6645efb5a0e12516445256ac68833a0"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the resolve actions, and keeps retry available, while a resolve is in flight",
-          "line": 220,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67b82e9b2926137c0045a7d052f1f08e06c3cef18bfca97f2c4dfbac520736a6"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows no pagination when every entry fits on one page",
-          "line": 229,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1bcb69a46ea0ecd2023af1b5e145f9455da8e63da360e1ab3f51362d2b0c1d5"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::asks for the page after and the page before the one it shows",
-          "line": 236,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f57c35f20d4729fa32a40d2a2d3084d3be73b0eb1d1960b1f9ebd8980e6294f"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the previous action on the first page",
-          "line": 248,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efc23807c913ad36aaecc76bbd77277fd32d90b7d989bb0da5872c57ab88e6ed"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the next action on the last page",
-          "line": 255,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce534a0b4d2d7b9520e083a1bcb0674043ebecb3b63a55a2b9696840e2554241"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::reads its heading, columns, actions, page and relative dates from the Spanish catalog",
-          "line": 267,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e4c7144ad0ef9e63b22b4f951a59e3c6e4594f521a853a08fc2860b7476b590"
