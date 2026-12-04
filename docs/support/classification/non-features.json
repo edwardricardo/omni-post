@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 183,
+  "pendingBaseline": 182,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -112,7 +112,6 @@
     "queue:gateway-switch": { "status": "pending" },
     "queue:generate-repurpose": { "status": "pending" },
     "queue:inbox-sync": { "status": "pending" },
-    "queue:integration-events": { "status": "pending" },
     "queue:mention-ingest": { "status": "pending" },
     "queue:publish": { "status": "pending" },
     "queue:recurring-posts": { "status": "pending" },

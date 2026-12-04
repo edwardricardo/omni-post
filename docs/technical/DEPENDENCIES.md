@@ -98,24 +98,28 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | bullmq  | 5.58.9  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
 | ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
 
-**14 active queues:**
+**18 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
-| Queue                 | Purpose                                        |
-| --------------------- | ---------------------------------------------- |
-| PUBLISH               | Post delivery to provider APIs                 |
-| WEBHOOK_PROCESSING    | Inbound webhook event processing               |
-| WEBHOOK_DEAD_LETTER   | Failed webhook permanent storage               |
-| DEAD_LETTER_QUEUE     | General failed operations                      |
-| INTEGRATION_EVENTS    | CQRS domain event dispatching                  |
-| FAILED_OPERATIONS_DLQ | Circuit breaker failures                       |
-| ANALYTICS_AGGREGATION | Analytics data ingestion (every 6h)            |
-| REPORT_GENERATION     | Scheduled report generation                    |
-| RECURRING_POSTS       | Recurring post creation from templates         |
-| INBOX_SYNC            | Message polling from providers (every 30min)   |
-| DETECT_REPURPOSE      | Autonomous high-performer detection            |
-| GENERATE_REPURPOSE    | AI variant generation for repurposing          |
-| TRIAGE_INBOX          | AI message classification and reply suggestion |
-| TREND_RADAR           | Trending topic fetch and relevance scoring     |
+| Queue                     | Purpose                                        |
+| ------------------------- | ---------------------------------------------- |
+| PUBLISH                   | Post delivery to provider APIs                 |
+| WEBHOOK_PROCESSING        | Inbound webhook event processing               |
+| WEBHOOK_DEAD_LETTER       | Failed webhook permanent storage               |
+| DEAD_LETTER_QUEUE         | General failed operations                      |
+| FAILED_OPERATIONS_DLQ     | Circuit breaker failures (no producer)         |
+| ANALYTICS_AGGREGATION     | Analytics data ingestion (every 6h)            |
+| REPORT_GENERATION         | Scheduled report generation                    |
+| RECURRING_POSTS           | Recurring post creation from templates         |
+| INBOX_SYNC                | Message polling from providers (every 30min)   |
+| MENTION_INGEST            | Brand-listening search polling, webhook fetch  |
+| BULK_SCHEDULE             | Bulk CSV scheduling, one job per row           |
+| BULK_SCHEDULE_DEAD_LETTER | Bulk-schedule rows failed after retries        |
+| DETECT_REPURPOSE          | Autonomous high-performer detection            |
+| GENERATE_REPURPOSE        | AI variant generation for repurposing          |
+| TRIAGE_INBOX              | AI message classification and reply suggestion |
+| TREND_RADAR               | Trending topic fetch and relevance scoring     |
+| AUTO_RENEWAL              | Expired trials to paid subscriptions (daily)   |
+| GATEWAY_SWITCH            | Reminder and suspend jobs of a gateway switch  |
 
 ### AI / LLM
 
