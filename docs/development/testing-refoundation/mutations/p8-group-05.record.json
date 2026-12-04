@@ -24,6 +24,78 @@
         "head": ["apps/api/tests/unit/AppError.test.ts"]
       },
       "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f4b748ba9e61d7684b9adb8db19029a9b5ed384c0e77eeb54f90b8ba25d60634",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::computes averageResponseTime from recorded latencies"
+        },
+        {
+          "bodyHash": {
+            "base": "adda8e63f8f391e1b6f2cb9a64fd97525af418366e51a0e3614801fa134e9624",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::getMetrics() returns a copy (not a reference)"
+        },
+        {
+          "bodyHash": {
+            "base": "3a5bbd4875ea538efa165bf14c8aa3c05d0a2c8a8a62469fd611faa8f8d3e753",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::initializes with zeroed metrics"
+        },
+        {
+          "bodyHash": {
+            "base": "6c0f9d863ae786633aec233b3c91ee8159c2c81375c38edb0b5ff598a07f2f5c",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::reset() clears all metrics"
+        },
+        {
+          "bodyHash": {
+            "base": "c3fcb7883b7ac4eada1ad31f214d3eb0f6d3a86e0bbf1528409f0f82509b9357",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks circuit breaker state transitions to OPEN"
+        },
+        {
+          "bodyHash": {
+            "base": "a1dfa5020634de95500710200492933df8516436c5a4e1b200fbdd636454a6ed",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks failed requests and records lastFailure"
+        },
+        {
+          "bodyHash": {
+            "base": "8ebce801632d70f8fb14c1280ec8dbdde72cec994b13066f3431c426dd5cbdf8",
+            "head": null
+          },
+          "id": "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks successful requests via circuit breaker events"
+        }
+      ],
+      "id": "p8-05-queue-resilience-metrics-collector",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > computes averageResponseTime from recorded latencies",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > getMetrics() returns a copy (not a reference)",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > initializes with zeroed metrics",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > reset() clears all metrics",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > tracks circuit breaker state transitions to OPEN",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > tracks failed requests and records lastFailure",
+          "packages/adapters/queue-bullmq/tests/resilience.test.ts::MetricsCollector > tracks successful requests via circuit breaker events"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/adapters/queue-bullmq/tests/resilience.test.ts"],
+        "head": ["packages/adapters/queue-bullmq/tests/resilience.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
     }
   ],
   "head": "worktree",
