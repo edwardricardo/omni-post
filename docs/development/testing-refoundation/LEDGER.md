@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1267  |
+| Files                   | 1264  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1100  |
+| KEEP                    | 1097  |
 | ADJUDICATE              | 99    |
 | unmeasured              | 0     |
-| Machine rows            | 1255  |
+| Machine rows            | 1252  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15695 |
+| Blocks                  | 15661 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -86,7 +86,7 @@ Deleted: 0 files, 51 blocks. Floors lowered: lines from 59.9 to 59.8, branches f
 
 | Path                                                                  | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
 | --------------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
-| `apps/api/tests/unit/AppError.test.ts`                                | test  | 26     | 0          | KEEP    | machine | behavioural |
+| `apps/api/tests/unit/AppError.test.ts`                                | test  | 25     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/ContentVersionManager.create.test.ts`            | test  | 13     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/EventPublisher.test.ts`                          | test  | 22     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/EventService.test.ts`                            | test  | 4      | 0          | KEEP    | machine | behavioural |
@@ -295,7 +295,6 @@ Deleted: 0 files, 43 blocks.
 | `packages/providers/instagram/tests/index.test.ts`                            | test  | 20     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `packages/providers/instagram/tests/mediaProcessor.test.ts`                   | test  | 10     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/instagram/tests/mediaProcessor.validation.test.ts`        | test  | 9      | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.management.test.ts`     | test  | 17     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.test.ts`                   | test  | 51     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/pinterest/tests/PinterestApiClient.writeFailFast.test.ts` | test  | 1      | 0          | KEEP       | machine | behavioural          |
@@ -1359,8 +1358,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/providers/facebook/tests/FacebookApiClient.cacheIsolation.test.ts`                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.comments.test.ts`                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.mentions.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.scheduling.test.ts`                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.test-helpers.ts`                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `packages/providers/linkedin/tests/LinkedInAdapter.documents.test.ts`                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.polls.test.ts`                                     | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/mediaUpload.test.ts`                                               | test             | 23     | 0          | KEEP       | machine                         | behavioural          |

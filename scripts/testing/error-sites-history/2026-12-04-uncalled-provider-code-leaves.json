@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "fixed": {
+    "packages/shared": 1,
+    "providers/facebook": 4,
+    "providers/instagram": 20,
+    "providers/youtube": 8
+  }
+}

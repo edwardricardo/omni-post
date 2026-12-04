@@ -1,0 +1,12 @@
+[
+  {
+    "id": "p8-05-app-error-validation-failed-factory",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/AppError.test.ts",
+    "blocks": ["apps/api/tests/unit/AppError.test.ts::should create validation error"],
+    "subject": "packages/shared/src/errors.ts",
+    "search": "      this.details = details;",
+    "replace": "      this.details = {};",
+    "note": "`AppError` has no `validationFailed` factory: its four calls sat in `packages/providers/facebook/src/media/videoProcessor.ts`, `packages/providers/facebook/src/features/shop.catalog.ts` and `packages/providers/instagram/src/schedulingService.ts`, which no entry point reached and which leave in the same change, so the factory leaves with them. The deleted block's base body calls `AppError.validationFailed` and expects a `VALIDATION_ERROR` at 400 with its details; on the new code the call is not a function, so the base file fails on that block and on nothing else, and the head suite passes. That result of the clean runs alone gives the verdict. The test reaches the subject through `apps/api/src/lib/errors/AppError.ts`, which re-exports it from `@shared/types`, so the gate's direct-import rule does not see the change and the measured verdict is what lists the block. The mutation drops the details the constructor keeps, which the kept construction and serialization blocks of the suite catch; the verdict does not depend on it."
+  }
+]

@@ -1,0 +1,31 @@
+{
+  "base": "26fe6098ba7b060f91ab066fd34906a8079fcf34",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "8676e9d5ad6edc4ed0e7e58fbdc3e2967df29955976bbce03de6d2f035e078fc",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/AppError.test.ts::should create validation error"
+        }
+      ],
+      "id": "p8-05-app-error-validation-failed-factory",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/AppError.test.ts::AppError - Factory Methods > should create validation error"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/AppError.test.ts"],
+        "head": ["apps/api/tests/unit/AppError.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
