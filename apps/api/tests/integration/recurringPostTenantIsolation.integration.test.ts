@@ -34,14 +34,12 @@ import { PrismaUnitOfWork, PrismaPostRepository } from "@adapters/db-prisma";
 import { PrismaProjectRepository } from "../../src/infrastructure/repositories/PrismaProjectRepository.js";
 import { PrismaChannelRepository } from "../../src/infrastructure/repositories/PrismaChannelRepository.js";
 import { PrismaRecurringPostRepository } from "../../src/infrastructure/repositories/PrismaRecurringPostRepository.js";
-import {
-  CreateRecurringPostUseCase,
-  UpdateRecurringPostUseCase,
-  DeactivateRecurringPostUseCase,
-  ListRecurringPostsQuery,
-  GetRecurringPostQuery,
-  ProcessRecurrenceUseCase,
-} from "@core/recurring/index.js";
+import { CreateRecurringPostUseCase } from "@core/recurring/CreateRecurringPostUseCase.js";
+import { UpdateRecurringPostUseCase } from "@core/recurring/UpdateRecurringPostUseCase.js";
+import { DeactivateRecurringPostUseCase } from "@core/recurring/DeactivateRecurringPostUseCase.js";
+import { ListRecurringPostsQuery } from "@core/recurring/ListRecurringPostsQuery.js";
+import { GetRecurringPostQuery } from "@core/recurring/GetRecurringPostQuery.js";
+import { ProcessRecurrenceUseCase } from "@core/recurring/ProcessRecurrenceUseCase.js";
 import { recurringPostRoutes } from "../../src/recurring/recurringPostRoutes.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 

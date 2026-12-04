@@ -7795,98 +7795,98 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A reading B's recurring post by id resolves to 404",
-          "line": 216,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2fd206e692b7e38a81423c23aa6516bdc8f54195549119abb0af08d3ed43190b"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A patching B's recurring post resolves to 404 and B's name is unchanged",
-          "line": 226,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66095c2c134bc77a2002ddcbda7d77ee3d7e29e76cf532aa757e1116c805e436"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A deactivating B's recurring post resolves to 404 and B stays active",
-          "line": 245,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8941ae25e52ca67deb28a3587b63141142d0b608608d2098cf422e6f0a1c9add"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A listing with B's projectId returns 200 with an empty set",
-          "line": 256,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "770e558bf857a4748849ac0f45810123c75c3a705b98746b797ae028a9183ec7"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A creating against B's project resolves to 404 (never 500/403) and persists no row",
-          "line": 267,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5747e99a7ba2e3a897fb81485d989ed0872a83b7e7830b4b451122649c42e15b"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A seeding a recurrence from B's template post resolves to 404 — content-exfil closed, no clone",
-          "line": 290,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8c0782850cd1fc883ae03d7a74a1793f15b24d432de87062b0b7a77f67d22c4"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A targeting B's channel resolves to 404 (cross-tenant publish targeting closed)",
-          "line": 320,
+          "line": 318,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d11fb04a01b39769ee1ad9caca51172666c0c8c8fe02500282d1c2fafd61604a"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A repointing its OWN recurrence to B's channel resolves to 404",
-          "line": 340,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a2f7a635ce7856cfac2477f33569377b9c96b64a5cc08a7488ca581f1ea27b9"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A creating under its OWN refs persists a row whose accountId === Project.accountId",
-          "line": 361,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6c4b51af313c26bb9af30ff13ddf5226e9d918b6a8cb09ef8c3dd3813408e26"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::A can read and list its OWN recurring posts",
-          "line": 390,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ad3609a17da059194e9dc273d80669378dbe8e9a164e5db8fbda62dc315f552"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::ProcessRecurrenceUseCase SUCCEEDS inside withSystemContext('recurrence-sweep')",
-          "line": 409,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f8a86450cf7188308c508d29622fb9f3c9d1a68c9df5af48e32fe2f5e90ee40"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::the same sweep is BLOCKED without a context wrap (proves the guard is active on RecurringPost)",
-          "line": 421,
+          "line": 419,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52aa3fc799f83aaf5fcca083853ef6f5c3fc9fb0b7e9f235abd18828f1a0a289"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::every persisted row satisfies accountId === Project.accountId",
-          "line": 436,
+          "line": 434,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e322ce41f76ea5bc2bf5f45684c74dba5bc14513e51395fc5648eef143d829a"
         },
         {
           "id": "apps/api/tests/integration/recurringPostTenantIsolation.integration.test.ts::no row has a NULL accountId (backfill integrity / NOT NULL invariant)",
-          "line": 450,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66bd9b566c19a99395d2ccfa9211f3a0cc12aa9a43e9f79f6e736c098a088638"

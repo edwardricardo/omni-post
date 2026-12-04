@@ -12,7 +12,11 @@
 
 - Every bounded context lives at `packages/core/<context>/`.
 - Each context is a separate pnpm workspace package with its own
-  `package.json`, `tsconfig.json`, and `src/` barrel.
+  `package.json`, `tsconfig.json` and source files under `src/`. A consumer
+  imports a file through the package's `./*` export
+  (`@core/<context>/<File>.js`). Some contexts also keep a `src/index.ts`
+  barrel, which their consumers import as `@core/<context>/index.js` or, for
+  `auth` and `threading`, by the bare package name.
 - **A context may import only from**:
   - `@core/domain` (shared kernel — entities, value-objects, repository ports)
   - `@core/embeddings` (shared kernel — ML embedding generation)
@@ -97,12 +101,12 @@ interfaces in `@ports/core`. Each port has exactly one adapter in
 ## How to add a new bounded context
 
 1. Create the package: `packages/core/<context>/` with `package.json`,
-   `tsconfig.json`, and `src/index.ts` barrel. Use one of the existing
-   contexts as a template.
+   `tsconfig.json` and its source files under `src/`, and no barrel: consumers
+   import each file through the `./*` export. Use one of the existing
+   contexts without a barrel as a template (`recurring`, for example).
 2. Declare workspace deps in `package.json`: `@core/application`,
    `@core/domain`, `@ports/core`, `@shared/types` minimum.
-3. Add the alias to `tsconfig.base.json` paths: `@core/<context>` and
-   `@core/<context>/*`.
+3. Add the alias `@core/<context>/*` to `tsconfig.base.json` paths.
 4. Add the same alias to `apps/api/vitest.config.ts`.
 5. Add the workspace dep to `apps/api/package.json`.
 6. Run `pnpm install` to wire the workspace symlinks.
