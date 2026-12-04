@@ -13,8 +13,7 @@ import type { ContentLocale } from "@shared/types";
 
 export type SagaPostMode = "draft" | "schedule" | "publish-now";
 
-export type SagaStatus =
-  "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "COMPENSATING" | "COMPENSATED";
+type SagaStatus = "PENDING" | "RUNNING" | "COMPLETED" | "FAILED" | "COMPENSATING" | "COMPENSATED";
 
 /**
  * Content fields used when the saga creates a NEW post. For schedule and
