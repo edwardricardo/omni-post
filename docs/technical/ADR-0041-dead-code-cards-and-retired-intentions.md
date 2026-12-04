@@ -394,9 +394,10 @@
    `useContentLibrary.ts` stays with its suite: the suite imports it by the portal's own alias
    `@/`, which the record gate does not resolve, so the gate refuses the deletion of its blocks and
    no mutation record can measure it (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS). On no card,
-   `packages/shared/src/templates/types.ts`, whose six types the template engine's module declares
-   and exports (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which
-   nothing ran (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
+   `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
+   template engine's module declares and exports, three of them with different members
+   (SHARED-TEMPLATE-TYPES-DUPLICATE), and `apps/client/screenshot-apps.mjs`, which nothing ran
+   (PORTAL-SCREENSHOT-SCRIPT), left on 2026-12-04.
 
 ## Legal impact
 
