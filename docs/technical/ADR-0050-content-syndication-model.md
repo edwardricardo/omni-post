@@ -246,11 +246,10 @@ SY-01 takes the several Channels that F-15 and F-16 leave for later.
 - `docs/features/provider-capabilities.md` declares Bluesky without video, against the research,
   and its Threading row needs a reading of what the project means by threading: plan item
   PROVIDER-CAPABILITIES-CONTRADICTS-RESEARCH.
-- The marketing and investor documents promise "autonomous" repurposing in the words this record
+- The marketing and investor documents promised "autonomous" repurposing in the words this record
   avoids: plan item MARKETING-PROMISES-REPURPOSING-WORDING. Amended on 2026-12-04: those documents
-  left the tree by the Product Owner's decision of 2026-12-03, the plan item closed with them, and
-  this record's rule for product language binds their rewrite from the plan, plan item
-  PRODUCT-DOCUMENTS-WRITTEN-AGAIN-FROM-THE-PLAN (read on 2026-12-04 in the change and the plan).
+  left the tree by the Product Owner's decision of 2026-12-03, and the plan item closed with them
+  (read on 2026-12-04 in the change and the plan).
 - Each new feature's level of need comes from the plan's rule over the competitor research, counted
   against the ten compared products: SY-01 Mandatory (10 of 10, a core job), SY-02 Interesting (2), SY-04
   Interesting (1), SY-05 Nice to have (4). By D7, SY-03 takes the level of its part offered by 4 of
