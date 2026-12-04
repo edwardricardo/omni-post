@@ -395,10 +395,15 @@
    `providers/instagram/src/schedulingService.ts` left on 2026-12-04 with its three test files
    and the package's dependency on `@adapters/queue-bullmq`, its intention in DC-11: the publish
    saga's pivot and the publish worker schedule every Platform's posts, and cancelling a
-   scheduled job is QUEUEPORT-REMOVE-NO-LIVE-CALLER's. What only it read in the queue adapter
-   left with it the same day: `getResilienceMetrics`, the type `ResilienceMetrics` and the
-   collector that fed them, their intention also in DC-11, where nothing else counts the queue
-   adapter's calls or reports its breakers' state as a number. Of the same card,
+   scheduled job is DEF-79's. What only it read in the queue adapter left with it the same day:
+   `getResilienceMetrics`, the type `ResilienceMetrics` and the collector that fed them, their
+   intention also in DC-11, where nothing else counts the queue adapter's calls or reports its
+   breakers' state as a number; and `QueuePort.remove` with the adapter's implementation, its
+   intention in DEF-79, which removes a cancelled post's job (QUEUEPORT-REMOVE-NO-LIVE-CALLER).
+   On no card, what else only the removed code read left the same day: the Instagram media
+   processor's story split and thumbnail, their intentions in F3-WRK-4 and F3-API-12 (STOR-6),
+   and the Facebook client's `getPageInfo` with six types, its intention in F2-API-12. Of card
+   C11,
    `providers/youtube/src/playlistAnalyticsHelpers.ts` left on 2026-12-04, after the Product
    Owner closed playlist optimization (F3-API-14), and on no card the eight methods of the
    playlist manager that nothing called left with it; `addVideoToPlaylist` stays for AP-35
