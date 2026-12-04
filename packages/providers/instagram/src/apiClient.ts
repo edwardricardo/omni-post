@@ -197,7 +197,9 @@ export class InstagramApiClient {
   }
 
   /**
-   * Validate credentials by checking the access token
+   * @method validateCredentials
+   * @description Validates the access token by reading the account's profile.
+   * @returns The account's profile, with its account type
    */
   async validateCredentials(): Promise<InstagramUserResponse> {
     const url = `${this.baseUrl}/${this.credentials.userId}?fields=id,username,name,profile_picture_url,followers_count,follows_count,media_count,biography,website,account_type&access_token=${this.credentials.accessToken}`;
@@ -208,7 +210,11 @@ export class InstagramApiClient {
   }
 
   /**
-   * Create a Stories media container
+   * @method createStoriesContainer
+   * @description Creates a Stories media container for an image or a video.
+   * @param mediaUrl - Public URL of the image or video
+   * @param mediaType - IMAGE (the default) or VIDEO
+   * @returns The created container
    */
   async createStoriesContainer(
     mediaUrl: string,
@@ -230,7 +236,12 @@ export class InstagramApiClient {
   }
 
   /**
-   * Create a media container for single image/video post
+   * @method createMediaContainer
+   * @description Creates a media container for a single image or video post.
+   * @param mediaUrl - Public URL of the image or video
+   * @param caption - The post's caption; an empty one is left out
+   * @param mediaType - IMAGE (the default) or VIDEO
+   * @returns The created container
    */
   async createMediaContainer(
     mediaUrl: string,
@@ -257,7 +268,14 @@ export class InstagramApiClient {
   }
 
   /**
-   * Create a Reels media container with enhanced features
+   * @method createReelsContainer
+   * @description Creates a Reels media container for a video.
+   * @param videoUrl - Public URL of the video
+   * @param caption - The reel's caption; an empty one is left out
+   * @param shareToFeed - Whether the reel also appears in the main feed (default true)
+   * @param enableRemixing - The caller's intent only: remixing is an account setting the API does
+   *   not take per post
+   * @returns The created container
    */
   async createReelsContainer(
     videoUrl: string,
@@ -292,7 +310,12 @@ export class InstagramApiClient {
   }
 
   /**
-   * Create a carousel media container
+   * @method createCarouselContainer
+   * @description Creates one child container per item, then the carousel container that holds
+   *              them.
+   * @param items - The carousel's images and videos, in order
+   * @param caption - The carousel's caption; an empty one is left out
+   * @returns The carousel container
    */
   async createCarouselContainer(
     items: InstagramCarouselItemData[],
@@ -331,7 +354,10 @@ export class InstagramApiClient {
   }
 
   /**
-   * Publish a media container
+   * @method publishMedia
+   * @description Publishes a media container and reads back the published media.
+   * @param containerId - The container to publish
+   * @returns The published media's details
    */
   async publishMedia(containerId: string): Promise<InstagramMediaResponse> {
     const url = `${this.baseUrl}/${this.credentials.userId}/media_publish`;
@@ -352,7 +378,10 @@ export class InstagramApiClient {
   }
 
   /**
-   * Get media container status
+   * @method getContainerStatus
+   * @description Reads the processing status of a media container.
+   * @param containerId - The container to read
+   * @returns The container with its status and status code
    */
   async getContainerStatus(containerId: string): Promise<InstagramMediaContainer> {
     const url = `${this.baseUrl}/${containerId}?fields=id,status,status_code&access_token=${this.credentials.accessToken}`;
@@ -363,7 +392,10 @@ export class InstagramApiClient {
   }
 
   /**
-   * Get media details
+   * @method getMediaDetails
+   * @description Reads a media object's caption, type, URL, permalink, time and counts.
+   * @param mediaId - The media to read
+   * @returns The media's details
    */
   async getMediaDetails(mediaId: string): Promise<InstagramMediaResponse> {
     const url = `${this.baseUrl}/${mediaId}?fields=id,caption,media_type,media_url,permalink,timestamp,like_count,comments_count&access_token=${this.credentials.accessToken}`;
@@ -374,7 +406,11 @@ export class InstagramApiClient {
   }
 
   /**
-   * Get user media
+   * @method getUserMedia
+   * @description Reads one page of the account's media.
+   * @param limit - Page size (default 25)
+   * @param after - Cursor of the page to read; the first page when absent
+   * @returns The page of media with its paging cursors
    */
   async getUserMedia(
     limit = 25,
@@ -398,7 +434,12 @@ export class InstagramApiClient {
   }
 
   /**
-   * Get media insights
+   * @method getMediaInsights
+   * @description Reads the insights of one media object. When the breaker answers with its
+   *              fallback, every metric reads zero.
+   * @param mediaId - The media to read
+   * @param metrics - Metric names (default impressions, reach and engagement)
+   * @returns The insights, one entry per metric
    */
   async getMediaInsights(
     mediaId: string,
@@ -425,7 +466,14 @@ export class InstagramApiClient {
   }
 
   /**
-   * Get user insights
+   * @method getUserInsights
+   * @description Reads the account's insights for a period and an optional window. When the
+   *              breaker answers with its fallback, every metric reads zero.
+   * @param metrics - Metric names (default impressions, reach and profile_views)
+   * @param period - day, week or days_28 (the default)
+   * @param since - Start of the window
+   * @param until - End of the window
+   * @returns The insights, one entry per metric
    */
   async getUserInsights(
     metrics: string[] = ["impressions", "reach", "profile_views"],
@@ -461,8 +509,12 @@ export class InstagramApiClient {
   }
 
   /**
-   * Upload media to S3 storage service (required for Instagram API)
-   * Note: Instagram API requires media to be hosted on a publicly accessible URL
+   * @method uploadMediaToHost
+   * @description Uploads media to S3 storage, because the Instagram API takes media only from a
+   *              publicly accessible URL.
+   * @param mediaBuffer - The media's bytes
+   * @param mediaType - The media's MIME type, which also picks the file's extension
+   * @returns The uploaded media's URL
    */
   async uploadMediaToHost(mediaBuffer: ArrayBuffer, mediaType: string): Promise<string> {
     const { createS3StorageAdapter } = await import("@adapters/storage-s3");
@@ -562,6 +614,7 @@ export class InstagramApiClient {
    * @param mediaId - The Instagram media ID
    * @param limit - Max comments per page (default 50)
    * @param after - Cursor for pagination
+   * @returns The page of comments, each with its replies, and the paging cursor
    */
   async getMediaComments(
     mediaId: string,
@@ -591,35 +644,12 @@ export class InstagramApiClient {
   }
 
   /**
-   * @method getMentionById
-   * @description Fetches a single media object the account was @mentioned in via
-   *              GET /{media-id}. Drives the brand-listening webhook path
-   *              (fetch-before-process).
-   * @param mediaId - The Instagram media ID delivered by the mention webhook
-   */
-  async getMentionById(mediaId: string): Promise<{
-    id: string;
-    caption?: string;
-    permalink?: string;
-    timestamp?: string;
-    username?: string;
-    media_url?: string;
-    media_type?: string;
-  }> {
-    const url =
-      `${this.baseUrl}/${mediaId}` +
-      `?fields=id,caption,permalink,timestamp,username,media_url,media_type` +
-      `&access_token=${this.credentials.accessToken}`;
-
-    return this.makeRequest("get-mention-by-id", url, { method: "GET" });
-  }
-
-  /**
    * @method replyToComment
    * @description Posts a reply to a comment via POST /{comment-id}/replies.
    *              Requires instagram_manage_comments scope.
    * @param commentId - The comment ID to reply to
    * @param message - The reply text
+   * @returns The id of the reply
    */
   async replyToComment(commentId: string, message: string): Promise<{ id: string }> {
     const url = `${this.baseUrl}/${commentId}/replies`;
@@ -639,20 +669,25 @@ export class InstagramApiClient {
   /**
    * @method getCircuitBreakerStatus
    * @description Returns the current state of all Instagram API circuit breakers.
+   * @returns Each breaker's status, by its key
    */
   getCircuitBreakerStatus(): Record<string, unknown> {
     return circuitBreaker.getAllStatuses();
   }
 
   /**
-   * Get API metrics registry for monitoring
+   * @method getMetricsRegistry
+   * @description Returns the registry that holds the client's circuit breaker metrics, for
+   *              monitoring.
+   * @returns The metrics registry
    */
   static getMetricsRegistry(): client.Registry {
     return registry;
   }
 
   /**
-   * Clear API cache
+   * @method clearCache
+   * @description Clears the cached responses of the client's circuit breakers.
    */
   clearCache(): void {
     circuitBreaker.clearCache("instagram-api");
@@ -660,12 +695,21 @@ export class InstagramApiClient {
   }
 
   /**
-   * Force circuit breaker state (for testing/emergency)
+   * @method forceCircuitBreakerOpen
+   * @description Forces the API breaker of one operation open, for tests and emergencies.
+   * @param operation - The operation whose breaker opens
+   * @returns Whether any breaker of that operation existed to open
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("instagram-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Forces the API breaker of one operation closed, for tests and emergencies.
+   * @param operation - The operation whose breaker closes
+   * @returns Whether any breaker of that operation existed to close
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("instagram-api", operation);
   }

@@ -15,7 +15,6 @@ import type {
   PublishInput,
   PublishReceipt,
   ProviderComment,
-  ProviderMention,
   ProviderReplyResult,
 } from "@ports/core";
 import type {
@@ -26,7 +25,7 @@ import type {
   RenderError,
   PublishError,
 } from "@shared/types";
-import { ok, err, AppError } from "@shared/types";
+import { ok, err } from "@shared/types";
 import {
   validateCredentialStructure,
   mapErrorToPublishError,
@@ -73,7 +72,7 @@ const FACEBOOK_METADATA: ProviderMetadata = {
 
 const FACEBOOK_CAPABILITIES = {
   publish: true,
-  mentions: true,
+  mentions: false,
   schedule: true,
   analytics: true,
   comments: true,
@@ -120,6 +119,8 @@ export class FacebookAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
    *   by Facebook. Used by ConnectChannel before persisting a channel.
+   * @param credentials - The channel's credentials as the caller resolved them.
+   * @returns ok when Facebook accepts them; AUTH_EXPIRED on a 401, AUTH_INVALID otherwise.
    */
   async validateCredentials(
     credentials: unknown
@@ -158,6 +159,8 @@ export class FacebookAdapter implements ProviderAdapter {
   /**
    * @method render
    * @description Validates content length and renders for publishing.
+   * @param canonical - The canonical post to render.
+   * @returns A single rendered post, or CONTENT_TOO_LONG when the body exceeds the limit.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const message = canonical.body;
@@ -403,6 +406,9 @@ export class FacebookAdapter implements ProviderAdapter {
    * @method publish
    * @description Routes to Story, Reel, or regular Post based on detected
    *   content type. Caller must pass resolved credentials.
+   * @param input - The channel, the rendered post and its dedupe key.
+   * @param credentials - The channel's resolved credentials.
+   * @returns The provider's receipt, or AUTH, NETWORK or the mapped publish error.
    */
   async publish(
     input: PublishInput,
@@ -447,6 +453,9 @@ export class FacebookAdapter implements ProviderAdapter {
   /**
    * @method fetchAnalytics
    * @description Retrieves page-level insights for the given time window.
+   * @param q - The channel and the optional window bounds.
+   * @param credentials - The channel's resolved credentials.
+   * @returns The channel's page metrics for the window, or AUTH / NETWORK.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -493,6 +502,9 @@ export class FacebookAdapter implements ProviderAdapter {
    * @method getComments
    * @description Fetches comments on a Facebook post via GET /{post-id}/comments.
    *   Supports cursor-based pagination and threading info.
+   * @param params - Resolved credentials, the post's provider id, and the paging cursor and limit.
+   * @returns The page of comments with the next cursor; an empty page when no post id is given;
+   *   AUTH or NETWORK on failure.
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -544,58 +556,10 @@ export class FacebookAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method fetchMentionById
-   * @description Fetches a single object the page was tagged in (post or comment)
-   *   by its provider id and normalizes it to ProviderMention. Drives the
-   *   webhook-first listening path (fetch-before-process).
-   * @param params - Resolved credentials and the provider mention id.
-   * @returns Result with the normalized mention, or AUTH / NETWORK / NOT_FOUND.
-   */
-  async fetchMentionById(params: {
-    channelCredentials: unknown;
-    providerMentionId: string;
-  }): Promise<Result<ProviderMention, "AUTH" | "NETWORK" | "NOT_FOUND">> {
-    const validation = validateCredentialStructure<FacebookCredentials>(
-      params.channelCredentials,
-      REQUIRED_FIELDS,
-      this.logger,
-      this.id
-    );
-    if (!validation.ok) {
-      return err("AUTH");
-    }
-
-    try {
-      const apiClient = this.apiClientFactory(validation.value);
-      const obj = await apiClient.getMentionById(params.providerMentionId);
-
-      const mention: ProviderMention = {
-        providerMentionId: obj.id,
-        authorName: obj.from?.name ?? "unknown",
-        authorProviderId: obj.from?.id ?? "unknown",
-        body: obj.message ?? obj.story ?? "",
-        createdAt: obj.created_time ? new Date(obj.created_time) : new Date(),
-        ...(obj.permalink_url ? { url: obj.permalink_url } : {}),
-      };
-
-      return ok(mention);
-    } catch (error: unknown) {
-      this.logError("fetchMentionById", error);
-      if (error instanceof AppError) {
-        if (error.statusCode === 401 || error.statusCode === 403) {
-          return err("AUTH");
-        }
-        if (error.statusCode === 400 || error.statusCode === 404) {
-          return err("NOT_FOUND");
-        }
-      }
-      return err("NETWORK");
-    }
-  }
-
-  /**
    * @method postReply
    * @description Posts a reply to a Facebook comment via POST /{comment-id}/comments.
+   * @param params - Resolved credentials, the comment's provider id and the reply body.
+   * @returns The reply's provider id and time, or AUTH, RATE_LIMIT or NETWORK.
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -647,6 +611,8 @@ export class FacebookAdapter implements ProviderAdapter {
  * @function createFacebookAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional client factory for tests).
+ * @param deps - The logger and the client factory; each defaults when absent.
+ * @returns A Facebook adapter.
  */
 export function createFacebookAdapter(deps: FacebookAdapterDeps = {}): FacebookAdapter {
   return new FacebookAdapter(deps);
