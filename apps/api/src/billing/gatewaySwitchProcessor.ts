@@ -1,8 +1,8 @@
 /**
  * @file gatewaySwitchProcessor.ts
  * @description BullMQ worker that processes gateway switch reminder and suspend jobs.
- *   Runs as part of the API process (not standalone worker).
- *   Follows the WebhookJobProcessor initialization pattern.
+ *   Runs as part of the API process (not standalone worker). Constructing the class starts the
+ *   worker on the gateway-switch queue, one job at a time, over a connection its caller owns.
  * @layer infrastructure
  */
 

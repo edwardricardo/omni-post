@@ -57,10 +57,7 @@
       }
     },
     "2.8.1b": {
-      "files": [
-        "apps/api/tests/unit/auditMiddleware.test.ts",
-        "apps/api/tests/unit/webhookHandler.stats.test.ts"
-      ],
+      "files": ["apps/api/tests/unit/auditMiddleware.test.ts"],
       "deleted": {
         "files": 0,
         "blocks": 29
@@ -171,11 +168,7 @@
         "apps/api/tests/unit/templateAnalytics.test.ts",
         "apps/api/tests/unit/templateService.crud.test.ts",
         "apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts",
-        "apps/api/tests/unit/unitOfWork.useCases.test.ts",
-        "apps/api/tests/unit/webhookHandler.errors.test.ts",
-        "apps/api/tests/unit/webhookHandler.init.test.ts",
-        "apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts",
-        "apps/api/tests/unit/webhookManager.processing.test.ts"
+        "apps/api/tests/unit/unitOfWork.useCases.test.ts"
       ],
       "deleted": {
         "files": 1,
@@ -246,9 +239,7 @@
         "apps/api/tests/unit/compliance/ComplianceService.test.ts",
         "apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts",
         "apps/api/tests/unit/lib/route-handler/BaseRouteHandler.test.ts",
-        "apps/api/tests/unit/security/EncryptionService.test.ts",
-        "apps/api/tests/unit/webhooks/AbstractWebhookProcessor.test.ts",
-        "apps/api/tests/unit/webhooks/snapchatWebhookProcessor.test.ts"
+        "apps/api/tests/unit/security/EncryptionService.test.ts"
       ],
       "deleted": {
         "files": 0,

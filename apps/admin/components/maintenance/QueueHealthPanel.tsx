@@ -1,6 +1,6 @@
 /**
  * @file QueueHealthPanel.tsx
- * @description Displays all 14 BullMQ queues with a color-coded health dot.
+ * @description Displays 12 BullMQ queues with a color-coded health dot.
  *   Green = healthy, yellow = has delayed items, red = has failed items.
  *   Uses aggregate stats to derive the overall indicator when per-queue data
  *   is not yet available.
@@ -14,8 +14,6 @@ import type { QueueStats } from "@/hooks/api/useQueueManagement";
 /** All BullMQ queue names from packages/adapters/queue-bullmq/src/constants.ts */
 const QUEUE_NAMES = [
   "publish",
-  "webhook-processing",
-  "webhook-dead-letter",
   "dead-letter-queue",
   "failed-operations-dlq",
   "analytics-aggregation",
@@ -55,7 +53,7 @@ const DOT_COLORS: Record<ReturnType<typeof getOverallHealth>, string> = {
 
 /**
  * @component QueueHealthPanel
- * @description Renders a grid of all 14 BullMQ queues with color-coded health indicator dots.
+ * @description Renders a grid of 12 BullMQ queues with color-coded health indicator dots.
  * @param props.stats - Aggregate queue statistics used to derive per-queue health status
  */
 export function QueueHealthPanel({ stats }: QueueHealthPanelProps) {

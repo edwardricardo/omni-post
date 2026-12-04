@@ -135,14 +135,6 @@
       "note": "Removal approved on 2026-11-13: it leaves with the unit that rebuilds the broadcaster's delivery, plan rows BROADCAST-GATED-ON-WEBSOCKETS and DEF-21 (docs/product/plan/areas.md), not before, because the API imports it at boot. Declared in apps/api (dependencies).",
       "slice": "BROADCAST-GATED-ON-WEBSOCKETS"
     },
-    "xml2js": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "parseStringPromise parses the YouTube PubSubHubbub Atom payload in youtubeWebhookProcessor.ts, inside the inbound provider-webhook pipeline (webhookManager, webhookJobProcessor, webhookHandler, the eight processors), whose root has no production importer today.",
-      "replacement": "None: the pipeline is the feature; its parser goes with it.",
-      "decidedOn": "2026-10-25",
-      "note": "Plan row WEBHOOK-INGEST (SMELL-38: the HMAC pipeline complete and unwired, P1, the eight processors named) and N-COR-9 (webhook rollups to PUBLISHED, youtube:400 among its five processors) wire the pipeline; only tests import the chain until then. Declared in apps/api (dependencies)."
-    },
     "@formatjs/icu-messageformat-parser": {
       "status": "kept",
       "grounds": "tool",
@@ -166,14 +158,6 @@
       "decidedOn": "2026-11-13",
       "note": "Plan row 6.P2 (docs/product/plan/cross-cutting.md) retires perf:baseline, perf:regression and perf:test with their files, or keeps them by a recorded decision; removal approved on 2026-11-13, with that row, not before. Declared in the root manifest (devDependencies).",
       "slice": "6.P2"
-    },
-    "@types/xml2js": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "Types of xml2js (which ships none) at its one site, youtubeWebhookProcessor.ts.",
-      "replacement": "None: it follows xml2js.",
-      "decidedOn": "2026-10-25",
-      "note": "Follows xml2js: planned through WEBHOOK-INGEST and N-COR-9. Declared in apps/api (devDependencies)."
     },
     "@tanstack/react-query-devtools": {
       "status": "kept",

@@ -98,20 +98,18 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | bullmq  | 5.58.9  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
 | ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
 
-**18 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
+**16 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
 | Queue                     | Purpose                                        |
 | ------------------------- | ---------------------------------------------- |
 | PUBLISH                   | Post delivery to provider APIs                 |
-| WEBHOOK_PROCESSING        | Inbound webhook event processing               |
-| WEBHOOK_DEAD_LETTER       | Failed webhook permanent storage               |
 | DEAD_LETTER_QUEUE         | General failed operations                      |
 | FAILED_OPERATIONS_DLQ     | Circuit breaker failures (no producer)         |
 | ANALYTICS_AGGREGATION     | Analytics data ingestion (every 6h)            |
 | REPORT_GENERATION         | Scheduled report generation                    |
 | RECURRING_POSTS           | Recurring post creation from templates         |
 | INBOX_SYNC                | Message polling from providers (every 30min)   |
-| MENTION_INGEST            | Brand-listening search polling, webhook fetch  |
+| MENTION_INGEST            | Brand-listening search polling                 |
 | BULK_SCHEDULE             | Bulk CSV scheduling, one job per row           |
 | BULK_SCHEDULE_DEAD_LETTER | Bulk-schedule rows failed after retries        |
 | DETECT_REPURPOSE          | Autonomous high-performer detection            |

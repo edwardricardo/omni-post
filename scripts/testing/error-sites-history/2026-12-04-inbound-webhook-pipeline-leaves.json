@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/webhooks": 20,
+    "core/listening": 1,
+    "providers/facebook": 4,
+    "providers/instagram": 4,
+    "workers": 1
+  }
+}

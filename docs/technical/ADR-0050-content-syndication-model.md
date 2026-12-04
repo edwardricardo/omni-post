@@ -34,9 +34,9 @@
      (`infra/prisma/schema.prisma:697-732`).
    - The pieces of a hub exist and are not proven to work: a content profile per Platform
      (`packages/core/domain/src/ai/PlatformContentProfile.ts:18`) and the `render` of each adapter
-     (`packages/ports/src/ProviderAdapter.ts:132`), with defects read in the area A-PLATFORMS
+     (`packages/ports/src/ProviderAdapter.ts:131`), with defects read in the area A-PLATFORMS
      (DEF-181, DEF-182 and others). The adapter port reads analytics, comments and mentions, and
-     never the account's own publications (`packages/ports/src/ProviderAdapter.ts:108-226`).
+     never the account's own publications (`packages/ports/src/ProviderAdapter.ts:107-213`).
    - The chain has already decided the backbone: "a per-Channel record inside the Post is the only
      truth, and the post's status is derived from it" (`docs/product/plan/chain.md:580`, decided on
      2026-09-16 and confirmed on 2026-11-10).
@@ -174,7 +174,7 @@ the conduct those networks penalize.
 ### 8. Any-to-any is one importer and one renderer per Platform
 
 Each Platform has one renderer, which turns a content piece into that Platform's publication (the
-`render` of the adapter port, `packages/ports/src/ProviderAdapter.ts:132`), and one importer, which
+`render` of the adapter port, `packages/ports/src/ProviderAdapter.ts:131`), and one importer, which
 turns that Platform's publication into a content piece by its API where the API and the terms allow
 it, else by its link or an uploaded file. Any origin reaches any destination through the content
 piece: 11 importers and 11 renderers, 22 translations, instead of 11 x 10 = 110 translations

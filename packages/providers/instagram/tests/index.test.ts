@@ -63,13 +63,19 @@ describe("InstagramAdapter", () => {
     it("should have correct capabilities", () => {
       assert.deepStrictEqual(adapter.capabilities, {
         publish: true,
-        mentions: true,
+        mentions: false,
         schedule: false,
         analytics: true,
         comments: true,
         replies: true,
         threading: true,
       });
+    });
+
+    it("reports mentions as false while the adapter has no method that reads one", () => {
+      assert.strictEqual(adapter.capabilities.mentions, false);
+      assert.strictEqual("searchMentions" in adapter, false);
+      assert.strictEqual("fetchMentionById" in adapter, false);
     });
   });
 

@@ -1,7 +1,7 @@
 /**
  * @file mentionIngestWorker.test.ts
  * @description Unit tests for the mention-ingest worker's pure tracked-term
- *   attribution helper. Provider I/O (search/fetch normalization) is covered by
+ *   attribution helper. Provider I/O (search normalization) is covered by
  *   the provider adapter tests; persistence idempotency by the Mention
  *   integration test.
  * @layer infrastructure

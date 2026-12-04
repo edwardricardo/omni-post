@@ -189,7 +189,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/usage`                          | 4            | 4    |
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
-| `api/webhooks`                       | 38           | 38   |
+| `api/webhooks`                       | 38           | 18   |
 | `client`                             | 162          | 162  |
 | `core/accounts`                      | 21           | 21   |
 | `core/ai`                            | 23           | 22   |
@@ -220,7 +220,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/inbox`                         | 69           | 69   |
 | `core/integrations`                  | 23           | 23   |
 | `core/links`                         | 17           | 17   |
-| `core/listening`                     | 12           | 12   |
+| `core/listening`                     | 12           | 11   |
 | `core/ml`                            | 2            | 1    |
 | `core/notifications`                 | 4            | 4    |
 | `core/posts`                         | 66           | 66   |
@@ -248,8 +248,8 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `packages/ui`                        | 2            | 2    |
 | `providers/_template`                | 22           | 22   |
 | `providers/bluesky`                  | 24           | 24   |
-| `providers/facebook`                 | 37           | 33   |
-| `providers/instagram`                | 67           | 41   |
+| `providers/facebook`                 | 37           | 29   |
+| `providers/instagram`                | 67           | 37   |
 | `providers/linkedin`                 | 17           | 17   |
 | `providers/pinterest`                | 14           | 14   |
 | `providers/shared`                   | 14           | 12   |
@@ -259,8 +259,8 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/tiktok`                   | 52           | 52   |
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
-| `workers`                            | 18           | 14   |
-| **Total**                            | 4025         | 3837 |
+| `workers`                            | 18           | 13   |
+| **Total**                            | 4025         | 3807 |
 
 ### Rows
 
@@ -281,5 +281,6 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-03-video-pipeline-and-payment-factory-leave.json` | 3 in `api/infrastructure`, 16 in `api/video`                                                                                                                | none                                                                                                                                                                                                                       |
 | `2026-12-04-content-calendar-use-case-leaves.json`         | 1 in `core/ai`                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-04-decided-routes-leave.json`                     | 3 in `api/ai`, 4 in `api/analytics`, 11 in `api/audit`, 2 in `api/monitoring`, 19 in `api/trends`, 1 in `core/ml`                                           | none                                                                                                                                                                                                                       |
+| `2026-12-04-inbound-webhook-pipeline-leaves.json`          | 20 in `api/webhooks`, 1 in `core/listening`, 4 in `providers/facebook`, 4 in `providers/instagram`, 1 in `workers`                                          | none                                                                                                                                                                                                                       |
 | `2026-12-04-outbox-dead-letter-api-moves.json`             | none                                                                                                                                                        | 2 from `apps/admin/hooks/api/useWebhooks/api.ts` to `apps/admin/hooks/api/useOutboxDeadLetter/api.ts`                                                                                                                      |
 | `2026-12-04-uncalled-provider-code-leaves.json`            | 4 in `adapters/queue-bullmq`, 1 in `packages/shared`, 4 in `providers/facebook`, 26 in `providers/instagram`, 8 in `providers/youtube`                      | none                                                                                                                                                                                                                       |

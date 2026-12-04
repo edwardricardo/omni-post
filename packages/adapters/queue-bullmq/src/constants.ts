@@ -9,12 +9,6 @@ export const QUEUE_NAMES = {
   /** Main content publishing queue (producer + worker) */
   PUBLISH: "publish",
 
-  /** Webhook event processing queue */
-  WEBHOOK_PROCESSING: "webhook-processing",
-
-  /** Webhook dead-letter queue for permanently failed webhook jobs */
-  WEBHOOK_DEAD_LETTER: "webhook-dead-letter",
-
   /** General-purpose dead-letter queue for failed operations */
   DEAD_LETTER_QUEUE: "dead-letter-queue",
 
@@ -36,7 +30,7 @@ export const QUEUE_NAMES = {
   /** Inbox sync queue (polling provider comments every 30 minutes) */
   INBOX_SYNC: "inbox-sync",
 
-  /** Mention ingest queue (brand-listening: search polling + webhook fetch) */
+  /** Mention ingest queue (brand-listening search polling) */
   MENTION_INGEST: "mention-ingest",
 
   /** Bulk CSV scheduling — one job per validated row (createPost + schedule) */

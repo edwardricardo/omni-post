@@ -123,7 +123,6 @@ The route reference is generated: [`apps/api/route-table.json`](../apps/api/rout
 | [Media Storage](features/media-storage.md)                                              | Storage configuration, private access, health and upload limits                                                |
 | [Bulk Scheduling Redesign](features/bulk-scheduling-redesign.md)                        | Post targeting model and bulk scheduling                                                                       |
 | [Templates](features/templates.md)                                                      | Template engine, A/B testing, versioning                                                                       |
-| [Webhook Ingest Wiring](features/WEBHOOK_INGEST_WIRING.md)                              | Wiring the inbound webhook ingestion pipeline                                                                  |
 | [Tenant Isolation Composite FK](features/tenant-isolation-composite-fk/proposal.md)     | Tenant isolation by construction: denormalized `accountId` with composite foreign keys                         |
 | [Tenant Context at Boundaries](features/tenant-context-at-boundaries/proposal.md)       | Tenant context established at entry boundaries instead of per-call system-context wraps                        |
 | [Tenant Context Coverage Harness](features/tenant-context-coverage-harness/proposal.md) | Runtime harness that finds every surface reaching the tenant guard with no bound context                       |

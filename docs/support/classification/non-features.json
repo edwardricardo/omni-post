@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 180,
+  "pendingBaseline": 178,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -119,8 +119,6 @@
     "queue:report-generation": { "status": "pending" },
     "queue:trend-radar": { "status": "pending" },
     "queue:triage-inbox": { "status": "pending" },
-    "queue:webhook-dead-letter": { "status": "pending" },
-    "queue:webhook-processing": { "status": "pending" },
     "route:accounts/accountRoutes.ts": { "status": "pending" },
     "route:admin/accountLifecycleRoutes.ts": { "status": "pending" },
     "route:admin/adminUserRoutes.ts": { "status": "pending" },

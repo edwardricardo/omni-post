@@ -16,7 +16,6 @@ import type {
   PublishInput,
   PublishReceipt,
   ProviderComment,
-  ProviderMention,
   ProviderReplyResult,
 } from "@ports/core";
 import type {
@@ -77,7 +76,7 @@ const INSTAGRAM_METADATA: ProviderMetadata = {
 
 const INSTAGRAM_CAPABILITIES = {
   publish: true,
-  mentions: true,
+  mentions: false,
   schedule: false,
   analytics: true,
   comments: true,
@@ -163,6 +162,8 @@ export class InstagramAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and
    *   the underlying account is BUSINESS or CREATOR (Instagram API requirement).
+   * @param credentials - The channel's credentials as the caller resolved them.
+   * @returns ok for a business or creator account; AUTH_EXPIRED on a 401, AUTH_INVALID otherwise.
    */
   async validateCredentials(
     credentials: unknown
@@ -206,6 +207,8 @@ export class InstagramAdapter implements ProviderAdapter {
    * @method render
    * @description Renders canonical post for Instagram, switching between
    *   single feed post and carousel based on length / media count.
+   * @param canonical - The canonical post to render.
+   * @returns A single feed post or a carousel plan, or CONTENT_TOO_LONG.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const useCarousel = shouldCreateCarousel(canonical);
@@ -253,6 +256,8 @@ export class InstagramAdapter implements ProviderAdapter {
   /**
    * @method planThread
    * @description Plans a carousel as Instagram's threading equivalent.
+   * @param canonical - The canonical post to split into carousel slides.
+   * @returns The carousel plan, or the error the planner returns.
    */
   planThread(canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
     return planCarousel(canonical, this.limits);
@@ -262,6 +267,9 @@ export class InstagramAdapter implements ProviderAdapter {
    * @method publish
    * @description Routes to feed, carousel, story, or reel publishing based on
    *   detected content type. Caller must pass resolved credentials.
+   * @param input - The channel, the rendered post and its dedupe key.
+   * @param credentials - The channel's resolved credentials.
+   * @returns The provider's receipt, or AUTH, NETWORK or the mapped publish error.
    */
   async publish(
     input: PublishInput,
@@ -443,6 +451,10 @@ export class InstagramAdapter implements ProviderAdapter {
   /**
    * @method publishThread
    * @description Publishes a thread plan as a carousel post.
+   * @param input - The channel, the thread plan and its dedupe key.
+   * @param credentials - The channel's resolved credentials.
+   * @returns A one-entry thread receipt for the carousel, or AUTH, NETWORK or the mapped
+   *   publish error.
    */
   async publishThread(
     input: ThreadPublishInput,
@@ -511,6 +523,9 @@ export class InstagramAdapter implements ProviderAdapter {
   /**
    * @method fetchAnalytics
    * @description Retrieves user-level insights and recent media engagement.
+   * @param q - The channel and the optional window bounds.
+   * @param credentials - The channel's resolved credentials.
+   * @returns The channel's account and recent-media metrics for the window, or AUTH / NETWORK.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -568,6 +583,9 @@ export class InstagramAdapter implements ProviderAdapter {
    * @method getComments
    * @description Fetches comments on an Instagram media post via
    *   GET /{media-id}/comments. Includes threaded replies via field expansion.
+   * @param params - Resolved credentials, the media's provider id, and the paging cursor and limit.
+   * @returns The page of comments and replies with the next cursor; an empty page when no media id
+   *   is given; AUTH or NETWORK on failure.
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -635,62 +653,10 @@ export class InstagramAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method fetchMentionById
-   * @description Fetches a single media object the account was @mentioned in by
-   *   its provider id and normalizes it to ProviderMention. Drives the
-   *   webhook-first listening path (fetch-before-process).
-   * @param params - Resolved credentials and the provider mention id.
-   * @returns Result with the normalized mention, or AUTH / NETWORK / NOT_FOUND.
-   */
-  async fetchMentionById(params: {
-    channelCredentials: unknown;
-    providerMentionId: string;
-  }): Promise<Result<ProviderMention, "AUTH" | "NETWORK" | "NOT_FOUND">> {
-    const validation = validateCredentialStructure<InstagramCredentials>(
-      params.channelCredentials,
-      REQUIRED_FIELDS,
-      this.logger,
-      this.id
-    );
-    if (!validation.ok) {
-      return err("AUTH");
-    }
-
-    try {
-      const apiClient = this.apiClientFactory(validation.value);
-      const media = await apiClient.getMentionById(params.providerMentionId);
-
-      const mention: ProviderMention = {
-        providerMentionId: media.id,
-        authorName: media.username ?? "unknown",
-        authorProviderId: media.username ?? "unknown",
-        body: media.caption ?? "",
-        createdAt: media.timestamp ? new Date(media.timestamp) : new Date(),
-        ...(media.username ? { authorHandle: media.username } : {}),
-        ...(media.permalink ? { url: media.permalink } : {}),
-        ...(media.media_url ? { mediaUrls: [media.media_url] } : {}),
-      };
-
-      return ok(mention);
-    } catch (error: unknown) {
-      this.logError("fetchMentionById", error);
-      const status =
-        error instanceof Error && "status" in error
-          ? (error as Record<string, unknown>).status
-          : undefined;
-      if (status === 401 || status === 403) {
-        return err("AUTH");
-      }
-      if (status === 400 || status === 404) {
-        return err("NOT_FOUND");
-      }
-      return err("NETWORK");
-    }
-  }
-
-  /**
    * @method postReply
    * @description Posts a reply to a comment via POST /{comment-id}/replies.
+   * @param params - Resolved credentials, the comment's provider id and the reply body.
+   * @returns The reply's provider id and time, or AUTH, RATE_LIMIT or NETWORK.
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -743,6 +709,8 @@ export class InstagramAdapter implements ProviderAdapter {
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional client factory and media
  *   processor for tests).
+ * @param deps - The logger, the client factory and the media processor; each defaults when absent.
+ * @returns An Instagram adapter.
  */
 export function createInstagramAdapter(deps: InstagramAdapterDeps = {}): InstagramAdapter {
   return new InstagramAdapter(deps);

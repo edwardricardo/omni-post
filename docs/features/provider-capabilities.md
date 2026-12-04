@@ -8,7 +8,7 @@ OmniPost supports 11 social media providers. Each provider adapter implements th
 
 ## Capabilities Matrix
 
-Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell.
+Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell. The Mentions row was read again on 2026-12-04: Instagram and Facebook declare `mentions: false` and have no method that reads a mention, since the inbound webhook pipeline and its mention fetch left the tree, by the Product Owner's decision of that day; X and Bluesky declare `mentions: true` and implement `searchMentions`. No production code reads an adapter's `mentions` flag: the mention search picks its providers by whether the adapter implements `searchMentions` (`apps/api/src/providers/providerRegistry.ts:147-151`, searched with `rg` on 2026-12-04). Both APIs give mentions, as the plan row WEBHOOK-INGEST records.
 
 | Capability       | X       | Instagram | Facebook   | YouTube | TikTok  | LinkedIn | Telegram | Snapchat | Pinterest | Bluesky | Threads |
 | ---------------- | ------- | --------- | ---------- | ------- | ------- | -------- | -------- | -------- | --------- | ------- | ------- |
@@ -25,7 +25,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 | **Reels/Shorts** | No      | Yes       | Yes        | Yes     | No      | No       | No       | No       | No        | No      | No      |
 | **Carousel**     | Yes     | Yes       | Yes        | No      | Yes     | Yes      | Yes      | No       | No        | Yes     | Yes     |
 | **Hashtags**     | Unknown | Yes       | Yes        | Unknown | Yes     | Unknown  | Unknown  | Unknown  | Unknown   | Unknown | Yes     |
-| **Mentions**     | Yes     | Yes       | Yes        | No      | No      | No       | No       | No       | No        | Yes     | No      |
+| **Mentions**     | Yes     | No        | No         | No      | No      | No       | No       | No       | No        | Yes     | No      |
 | **Links**        | Unknown | Unknown   | Unknown    | Unknown | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Yes     | Unknown |
 | **Polls**        | Yes     | No        | In stories | No      | No      | Yes      | Yes      | No       | No        | No      | No      |
 
@@ -41,7 +41,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Quote tweets**: Supported via `quote_tweet_id`
 - **Thread publishing**: Multi-tweet threads with reply chaining
 - **Rate limits**: 300 calls per 3 hours (`rateLimitHints`)
-- **Webhook events**: tweets created and deleted, likes, replies, retweets, follows and direct messages (`xWebhookProcessor`)
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### Instagram
 
@@ -52,7 +52,8 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Content types**: Feed post, Story, Reel, Carousel
 - **Comments**: Read via `GET /{media-id}/comments`, reply via `POST /{comment-id}/replies`
 - **Thread publishing**: Carousel posts with multiple images
-- **Webhook events**: Comments, mentions, story insights
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
+- **Mentions**: not ingested (`mentions: false`); the API gives a professional account its mentions only by the webhook field `mentions`, read through `mentioned_media` or `mentioned_comment`
 
 ### Facebook
 
@@ -63,7 +64,8 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Content types**: Post, Story, Reel; the API client's `postWithLink` is not on the publish path
 - **Scheduling**: Native via `scheduled_publish_time` parameter
 - **Comments**: Read via `GET /{post-id}/comments`, reply via `POST /{comment-id}/comments`
-- **Webhook events**: feed, comments, mentions, page updates and live videos (`facebookWebhookProcessor`)
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
+- **Mentions**: not ingested (`mentions: false`); the API gives them by the Page webhook field `mention` and on demand through `GET /{page-id}/tagged`
 
 ### YouTube
 
@@ -74,7 +76,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Comments**: Read via `commentThreads.list`, reply via `comments.insert`
 - **Analytics**: Views, likes, comments, shares, watch time, subscribers gained
 - **Quota**: Unknown; the adapter's `rateLimitHints` are 100 calls per hour
-- **Webhook events**: videos published and updated, comments, channel and analytics updates (`youtubeWebhookProcessor`)
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### TikTok
 
@@ -86,7 +88,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Photo posts**: Up to 35 images via Content Publishing API
 - **Hashtag strategy**: Automated via Research API (requires special approval)
 - **Rate limits**: ~50 requests/hour
-- **Webhook events**: Video status changes
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### LinkedIn
 
@@ -98,7 +100,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Polls**: Up to 4 options, 1–14 day duration
 - **Documents**: PDF carousel via document upload API
 - **Comments**: Read via `GET /socialActions/{activityUrn}/comments`, reply with `parentComment`
-- **Webhook events**: comments (created, edited, deleted, admin), likes, shares and share mentions (`linkedinWebhookProcessor`)
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### Telegram
 
@@ -112,7 +114,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Message deletion**: `deleteMessage` (within 48 hours)
 - **Inline keyboards**: `reply_markup` support on all send methods
 - **Limitations**: no comments or replies (`comments: false`, `replies: false`); analytics come through `fetchAnalytics`
-- **Webhook events**: Update objects with secret token verification
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### Snapchat
 
@@ -127,7 +129,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
   - No Spotlight (requires partner access)
   - No polls, scheduling, or carousels
 - **Analytics**: Creative status and basic story metrics
-- **Webhook events**: Creative status changes (approved/rejected/processing)
+- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 
 ### Pinterest
 
@@ -204,19 +206,7 @@ Burst and Window are each adapter's `rateLimitHints` (`burst` calls per `perSeco
 
 ## Webhook Processors
 
-| Provider  | Processor                   | Verification         |
-| --------- | --------------------------- | -------------------- |
-| X         | `xWebhookProcessor`         | CRC token validation |
-| Instagram | `instagramWebhookProcessor` | SHA-1 HMAC           |
-| Facebook  | `facebookWebhookProcessor`  | SHA-1 HMAC           |
-| YouTube   | `youtubeWebhookProcessor`   | PubSubHubbub         |
-| TikTok    | `tiktokWebhookProcessor`    | HMAC-SHA256          |
-| LinkedIn  | `linkedinWebhookProcessor`  | HMAC-SHA256          |
-| Telegram  | `telegramWebhookProcessor`  | Secret token header  |
-| Snapchat  | `snapchatWebhookProcessor`  | HMAC-SHA256          |
-| Pinterest | N/A                         | No webhook API       |
-| Bluesky   | N/A                         | No processor         |
-| Threads   | N/A                         | No processor         |
+No provider has a webhook processor. The eight that existed, with the inbound pipeline they belonged to, left the tree on 2026-12-04, since no route received an event and they checked each delivery against a secret of each subscription, where Meta signs with the secret of the receiving application; the receiver is written again from zero in the plan row WEBHOOK-INGEST, which holds the header, algorithm and secret each Platform signs with as requirements to confirm against its documentation.
 
 ## The adapter interface
 
@@ -228,7 +218,7 @@ Each of the 11 adapters is a class in `packages/providers/<name>/src/<Name>Adapt
 - `render(canonical)`, a pure transformation with no I/O;
 - `publish(input, credentials)`, which fails with a `PublishError` (`packages/shared/src/types.ts`): `RATE_LIMIT`, `NETWORK`, `AUTH`, `VALIDATION`, `THREAD_INTERRUPTED` or `PARENT_TWEET_FAILED`.
 
-The optional methods are `planThread` and `publishThread`, `fetchAnalytics`, `handleWebhook`, `getComments`, `postReply`, `searchMentions` and `fetchMentionById`. An adapter never fetches credentials: the caller passes them to every call that needs them, and `handleWebhook` takes none, because a webhook is signed with the subscription's HMAC secret. Adapters compose the stateless helpers of `packages/providers/shared/src/helpers.ts` (credential checks, media upload with retry, HTTP status to `PublishError`) instead of inheriting from a base class. A second interface of the same name, `apps/api/src/providers/providerAdapter.interface.ts`, is used by the API's content adapter, sync engine and content synchronizer and by the provider OAuth flow; no adapter implements it.
+The optional methods are `planThread` and `publishThread`, `fetchAnalytics`, `handleWebhook`, `getComments`, `postReply` and `searchMentions`. An adapter never fetches credentials: the caller passes them to every call that needs them, and `handleWebhook` takes none, because a webhook is signed with the subscription's HMAC secret. Adapters compose the stateless helpers of `packages/providers/shared/src/helpers.ts` (credential checks, media upload with retry, HTTP status to `PublishError`) instead of inheriting from a base class. A second interface of the same name, `apps/api/src/providers/providerAdapter.interface.ts`, is used by the API's content adapter, sync engine and content synchronizer and by the provider OAuth flow; no adapter implements it.
 
 ## Circuit breaker
 

@@ -14,7 +14,6 @@ import type { ProviderType } from "@core/domain/value-objects/Provider.js";
 
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
 const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
-const CHANNEL_ID = "33333333-3333-4333-8333-333333333333";
 
 function makeRepo() {
   return {
@@ -27,7 +26,6 @@ function makeInput(overrides?: Record<string, unknown>) {
   return {
     accountId: ACCOUNT_ID,
     projectId: PROJECT_ID,
-    channelId: CHANNEL_ID,
     provider: "X" as ProviderType,
     externalId: "ext-mention-1",
     source: "SEARCH" as const,
@@ -80,12 +78,6 @@ describe("IngestMentionUseCase", () => {
     expect(repo.save).not.toHaveBeenCalled();
   });
 
-  it("ingests without an optional channelId", async () => {
-    const r = await uc.execute(makeInput({ channelId: undefined }));
-    assert.ok(r.ok);
-    expect(r.value.isNew).toBe(true);
-  });
-
   it("rejects an invalid accountId", async () => {
     const r = await uc.execute(makeInput({ accountId: "not-a-uuid" }));
     assert.ok(!r.ok);
@@ -94,11 +86,6 @@ describe("IngestMentionUseCase", () => {
 
   it("rejects an invalid projectId", async () => {
     const r = await uc.execute(makeInput({ projectId: "not-a-uuid" }));
-    assert.ok(!r.ok);
-  });
-
-  it("rejects an invalid channelId when provided", async () => {
-    const r = await uc.execute(makeInput({ channelId: "not-a-uuid" }));
     assert.ok(!r.ok);
   });
 
