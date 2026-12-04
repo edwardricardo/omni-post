@@ -143,6 +143,30 @@ describe("SchedulingPage — the tab the URL names", () => {
     expect(container.innerHTML.includes(UNKNOWN_TAB)).toBe(false);
   });
 
+  it.each([
+    ["an inherited object key", "tab=__proto__"],
+    ["an inherited method name", "tab=toString"],
+    ["a tab id in another case", "tab=OPTIMAL"],
+    ["a tab id followed by a null byte", "tab=optimal%00"],
+    ["an empty value", "tab="],
+    ["an unknown value ahead of a tab id", "tab=nope&tab=optimal"],
+  ])("opens the calendar tab when the URL names %s", async (_case, search) => {
+    await openPageAt(search);
+
+    expect(selectedTabs()).toEqual([tabLabels.calendar]);
+    expect(openPanels()).toEqual([tabLabels.calendar]);
+  });
+
+  it.each([
+    ["percent-encoded", "tab=%6Fptimal"],
+    ["ahead of a second value", "tab=optimal&tab=rules"],
+  ])("opens the optimal-times tab when the URL names it %s", async (_case, search) => {
+    await openPageAt(search);
+
+    expect(selectedTabs()).toEqual([tabLabels.optimal]);
+    expect(openPanels()).toEqual([tabLabels.optimal]);
+  });
+
   it("switches to the tab the user picks after opening the one the URL names", async () => {
     await openPageAt("tab=optimal");
 

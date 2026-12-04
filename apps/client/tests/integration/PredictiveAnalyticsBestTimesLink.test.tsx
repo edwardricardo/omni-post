@@ -124,4 +124,22 @@ describe("PredictiveAnalytics — tabs and the link to the best times", () => {
     const link = await screen.findByRole("link", { name: messages.bestTimesLink.label });
     expect(link).toHaveAttribute("href", "/dashboard/scheduling?tab=optimal");
   });
+
+  it("asks the backend for its three predictive endpoints and nothing else", async () => {
+    const requested = new Set<string>();
+    const record = ({ request }: { request: Request }) => {
+      requested.add(`${request.method} ${new URL(request.url).pathname}`);
+    };
+    server.events.on("request:start", record);
+
+    renderDashboard();
+    await screen.findByRole("navigation");
+    server.events.removeListener("request:start", record);
+
+    expect([...requested].sort()).toEqual([
+      `GET ${PROXY}/analytics/cross-platform`,
+      `GET ${PROXY}/analytics/roi`,
+      `POST ${PROXY}/ai/predict-audience`,
+    ]);
+  });
 });
