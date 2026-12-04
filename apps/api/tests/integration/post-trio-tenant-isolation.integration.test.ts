@@ -52,7 +52,7 @@ import {
 import { PrismaPostRepository, PrismaUnitOfWork } from "@adapters/db-prisma";
 import { PrismaRecurringPostRepository } from "../../src/infrastructure/repositories/PrismaRecurringPostRepository.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
-import { ProcessRecurrenceUseCase } from "@core/recurring/index.js";
+import { ProcessRecurrenceUseCase } from "@core/recurring/ProcessRecurrenceUseCase.js";
 import { CreatePostUseCase } from "@core/posts/index.js";
 import {
   AccountId,
