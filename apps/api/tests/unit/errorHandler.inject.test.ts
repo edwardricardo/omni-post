@@ -15,7 +15,8 @@ import { describe, it, beforeAll, afterAll, afterEach, expect, vi } from "vitest
 import Fastify, { type FastifyInstance, type InjectOptions } from "fastify";
 import { serializerCompiler, validatorCompiler } from "fastify-type-provider-zod";
 import { z } from "zod";
-import { COMMON_ERRORS, ErrorCode, HTTP_ERRORS, RegisteredError } from "@shared/types";
+import { COMMON_ERRORS, HTTP_ERRORS, RegisteredError } from "@shared/types";
+import { ErrorCode } from "@shared/types/errors.js";
 import { createErrorHandler, createNotFoundHandler } from "../../src/lib/errors/errorHandler.js";
 import { AppError, ConflictError } from "../../src/lib/errors/AppError.js";
 
