@@ -65,7 +65,7 @@ What is not right is the inconsistency around that core, and it is measured, not
    row `{identifier, appPassword}` into `{"accessToken":""}` (DEF-37, confirmed at runtime with the real
    `SetPrimaryChannelUseCase`, engram #1294); the OAuth callback stores three generic fields
    (`auth/providerOAuthFlow.ts:193-197`) while every adapter's `REQUIRED_FIELDS` demands app-level keys and per-channel
-   ids inside the same blob (`packages/providers/x/src/XAdapter.ts:43`, `facebook/src/FacebookAdapter.ts:45-50`, …), so
+   ids inside the same blob (`packages/providers/x/src/XAdapter.ts:43`, `facebook/src/FacebookAdapter.ts:44-49`, …), so
    no OAuth-connected channel publishes (DEF-36, DEF-38). DEF-29 (the workers could not decrypt what the API wrote) was
    fixed by PR #429 with one AAD-bound, version-aware cipher in the shared kernel
    (`packages/shared/src/channelCredentialsCrypto.ts`); its PR 2 makes `EncryptionService` and the seed delegate to it.

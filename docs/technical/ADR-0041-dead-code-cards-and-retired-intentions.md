@@ -490,13 +490,16 @@
      Maintainer's decision of 2026-12-03, with their 30 suites and five test helpers, the queues
      `webhook-processing` and `webhook-dead-letter`, the shared type `WebhookEventType` of
      `packages/shared/src/types.ts` and the API's declarations of `xml2js` and `@types/xml2js`,
-     which stay in the lockfile through `@node-saml/node-saml`. They were written with the first
-     commit of the tree on 2026-03-08, three of the processors two days later; nothing registered a
-     route for them or constructed their manager, and nothing reached does the same today. Their
-     intention is in WEBHOOK-INGEST, which writes the receiver again from zero and holds their
-     signature checks and their tenant resolution as requirements, and the rows of their own defects
-     close with them (DEF-152). The administrator's webhook section, the secret rotation, the
-     realtime broadcaster and the four tables leave by the same decision in a change of their own.
+     which stay in the lockfile through `@node-saml/node-saml`. Twelve of them were written with the
+     first commit of the tree on 2026-03-08 (`5603d6be8`), the LinkedIn, Snapchat and Telegram
+     processors on 2026-03-10 (`8fe977e59`) and the mention enqueue contract,
+     `mentionFetchEnqueue.ts`, on 2026-05-22 with the mention-ingest worker (`bb5e6dc08`), read in
+     `git log`; nothing registered a route for them or constructed their manager, and nothing
+     reached does the same today. Their intention is in WEBHOOK-INGEST, which writes the receiver
+     again from zero and holds their signature checks and their tenant resolution as requirements,
+     and the rows of their own defects close with them (DEF-152). The administrator's webhook
+     section, the secret rotation, the realtime broadcaster and the four tables leave by the same
+     decision in a change of their own.
    - **On no card, the mention fetch only the pipeline fed.** The fetch branch of the mentions
      worker, `fetchMentionById` of the provider port with its Facebook and Instagram implementations
      and their two suites, and `getMentionById` of the two API clients, written on 2026-05-22 with
