@@ -260,6 +260,9 @@ describe("OutboxDeadLetterPanel pagination", () => {
   });
 });
 
+/** The relative-time wording the Spanish interface must show, taken from the platform and not typed here. */
+const SPANISH_RELATIVE_TIME = new Intl.RelativeTimeFormat("es", { numeric: "always" });
+
 describe("OutboxDeadLetterPanel on the Spanish interface", () => {
   it("reads its heading, columns, actions, page and relative dates from the Spanish catalog", () => {
     renderPanel(makeProps({ data: makePage({ total: 45, page: 2 }), page: 2 }), "es");
@@ -276,8 +279,8 @@ describe("OutboxDeadLetterPanel on the Spanish interface", () => {
         ES.table.actions,
       ],
       [
-        "hace 2 días",
-        "hace 1 día",
+        SPANISH_RELATIVE_TIME.format(-2, "day"),
+        SPANISH_RELATIVE_TIME.format(-1, "day"),
         "PostScheduled",
         "post-0123456...",
         FAILURE_REASON,
@@ -287,7 +290,7 @@ describe("OutboxDeadLetterPanel on the Spanish interface", () => {
     ]);
     expect(screen.getByRole("button", { name: ES.retry })).toBeEnabled();
     expect(screen.getByRole("button", { name: ES.nextPage }).parentElement).toHaveTextContent(
-      "Página 2"
+      ES.page.replace("{page}", "2")
     );
   });
 });
