@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1262  |
+| Files                   | 1259  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1096  |
+| KEEP                    | 1093  |
 | ADJUDICATE              | 98    |
 | unmeasured              | 0     |
-| Machine rows            | 1250  |
+| Machine rows            | 1247  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15626 |
+| Blocks                  | 15585 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -86,7 +86,7 @@ Deleted: 0 files, 51 blocks. Floors lowered: lines from 59.9 to 59.8, branches f
 
 | Path                                                                  | Shape | Blocks | Decorative | Verdict | Status  | Basis       |
 | --------------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | ----------- |
-| `apps/api/tests/unit/AppError.test.ts`                                | test  | 26     | 0          | KEEP    | machine | behavioural |
+| `apps/api/tests/unit/AppError.test.ts`                                | test  | 25     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/ContentVersionManager.create.test.ts`            | test  | 13     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/EventPublisher.test.ts`                          | test  | 22     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/EventService.test.ts`                            | test  | 4      | 0          | KEEP    | machine | behavioural |
@@ -275,7 +275,7 @@ Deleted: 0 files, 52 blocks.
 | `packages/adapters/queue-bullmq/tests/consumer-adapter.test.ts`              | test  | 8      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-adapter.test.ts`                 | test  | 16     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/queue-bullmq/tests/queue-port-registry.test.ts`           | test  | 6      | 0          | KEEP    | machine | behavioural     |
-| `packages/adapters/queue-bullmq/tests/resilience.test.ts`                    | test  | 27     | 0          | KEEP    | machine | behavioural     |
+| `packages/adapters/queue-bullmq/tests/resilience.test.ts`                    | test  | 20     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/storage-s3/tests/index.test.ts`                           | test  | 13     | 2          | REWRITE | machine | some-decorative |
 | `packages/observability/browser-logger/tests/context.test.tsx`               | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `packages/observability/logger/tests/createLogger.test.ts`                   | test  | 3      | 0          | KEEP    | machine | behavioural     |
@@ -295,7 +295,6 @@ Deleted: 0 files, 43 blocks.
 | `packages/providers/instagram/tests/index.test.ts`                            | test  | 20     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `packages/providers/instagram/tests/mediaProcessor.test.ts`                   | test  | 10     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/instagram/tests/mediaProcessor.validation.test.ts`        | test  | 9      | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.management.test.ts`     | test  | 17     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.test.ts`                   | test  | 51     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/pinterest/tests/PinterestApiClient.writeFailFast.test.ts` | test  | 1      | 0          | KEEP       | machine | behavioural          |
@@ -1354,8 +1353,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/providers/facebook/tests/FacebookApiClient.cacheIsolation.test.ts`                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.comments.test.ts`                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.mentions.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.scheduling.test.ts`                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/providers/instagram/tests/schedulingService.test-helpers.ts`                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `packages/providers/linkedin/tests/LinkedInAdapter.documents.test.ts`                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.polls.test.ts`                                     | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/linkedin/tests/mediaUpload.test.ts`                                               | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
