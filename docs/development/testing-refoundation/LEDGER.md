@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1258  |
+| Files                   | 1262  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1092  |
+| KEEP                    | 1096  |
 | ADJUDICATE              | 98    |
 | unmeasured              | 0     |
-| Machine rows            | 1246  |
+| Machine rows            | 1250  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15576 |
+| Blocks                  | 15609 |
 | Blocks with a criterion | 286   |
 
 ## Slice 2.6a
@@ -365,13 +365,17 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/hooks/useContentLibrary.test.tsx`                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useDashboardStats.test.tsx`                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useDeleteCredential.test.tsx`                                            | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx`                                            | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useSubscriptionMutations.test.tsx`                                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/hooks/useWebhooks.test.tsx`                                                    | test             | 28     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/hooks/useWebhooks.test.tsx`                                                    | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/instrumentation.test.ts`                                                       | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx`                                         | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx`                                    | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/outbox/outboxPage.test.tsx`                                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/proxy.test.ts`                                                                 | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/setup.ts`                                                                      | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/admin/tests/unit/shared/LoadingSpinner.test.tsx`                                                | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/shared/SidebarNav.test.tsx`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/shared/SidebarNav.test.tsx`                                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/storybook/createStoryPreview.test.tsx`                                         | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/styles/tailwindSources.test.ts`                                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/subscriptions/subscriptionsLocaleFormatting.test.tsx`                          | test             | 20     | 0          | KEEP       | machine                         | behavioural          |

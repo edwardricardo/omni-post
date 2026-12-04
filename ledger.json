@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1258,
+      "total": 1262,
       "byShape": {
-        "test": 1008,
+        "test": 1012,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1092,
+        "KEEP": 1096,
         "ADJUDICATE": 98,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1246,
+      "machine": 1250,
       "confirmed": 12,
-      "total": 1258
+      "total": 1262
     },
     "blocks": {
-      "total": 15576,
+      "total": 15609,
       "decorative": 286,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 10,
-        "BEHAVIOURAL": 15280
+        "BEHAVIOURAL": 15313
       }
     },
     "deleted": {
@@ -2378,6 +2378,121 @@
       "importers": null
     },
     {
+      "path": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 14,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::fetches paginated outbox DLQ entries",
+          "line": 110,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8719cdbfcac93d3c592d468a5fbf3853d949e7507daeccc66e8fac7f5870bb49"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::POSTs to the outbox retry endpoint",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "08fbd84c5db2af96bb74fd38c3e80721a672cca00a442ee84db839dee5c68091"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::throws when retry response is not ok",
+          "line": 157,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a9f0a54a807ecfad56d41545a4e8cd36ff526c5188837524bdb582f3711e27eb"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::POSTs to the outbox resolve endpoint",
+          "line": 171,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b9cf80e8ca91997e91d41d7e90113bbbb8a411244470aeeb60306a5bf370d30f"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::throws when resolve response is not ok",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "88ab34918a3616f0b94141dcc63d9e45957b2964cb914cef65da5791989cbecb"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::caches the list under the outbox family key with its page and limit",
+          "line": 202,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9ab5443b7e6106099d8584f4fd38810f02d76b3aaed2f5047b9d0d671fabe63e"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::requests the first page of twenty entries when no page or limit is given",
+          "line": 213,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5af1ca06386441acdf93d6eaab6554137eceec860975fb87d7e1a57584f989a2"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::sends the session cookie with the list request",
+          "line": 222,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "56ec9a6feebacc955308d6cbe648f38fe66eb24e56a79b12d6a46ae34e54f725"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::rejects with an ApiError carrying the status when the list request fails",
+          "line": 231,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b620f1a1c978e586a25af1ef0344b33a0e242adbd3f293a5b23926f552079212"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::encodes an id holding a reserved character where it enters the retry path",
+          "line": 246,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a25dd6b28b75de24c6b589ede907e1199f6fa691f8f3330aec0f2ebf4592ee97"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::encodes an id holding a reserved character where it enters the resolve path",
+          "line": 259,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "726c0e83a3bff9bc27cbfc47469a4c50815753da2d283e05b85d319f2c3ef526"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::sends the session cookie with the retry and the resolve requests",
+          "line": 272,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba41692f125c3f90c4a6b5001a3f1f917e992049aba62186340491b4925130d3"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::refetches the outbox list after an entry is retried",
+          "line": 290,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ade3c1f2dea83912319d28291475d8d97e17f86ee4fbc9a0b79c17df97e18c22"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::refetches the outbox list after an entry is resolved",
+          "line": 313,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "132b00e08f26529377b3fc3993c42e3a3f3caf548a0e5247f09c5b53f61c0406"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/admin/tests/unit/hooks/useSubscriptionMutations.test.tsx",
       "shape": "test",
       "framework": "vitest",
@@ -2446,203 +2561,168 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 28,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches metrics with timeRange and provider filter",
-          "line": 83,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b201d17d3aa332bda6e3fc165193b9b67089b9f6e4e7667217669f3bd18c6607"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::omits provider param when 'all' is passed",
-          "line": 110,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0983525526ea97b13d86f3f1b2dac5bebca421318ce29702fc5b55bb2371a908"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::rejects when response payload missing data",
-          "line": 138,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "716ff5004de8d976a04e09863e054f85bf20e9e54393737a57dcba3d5c7a795d"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches DLQ metrics",
-          "line": 151,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2aca47e8495a83c1aa33314c82495d2218800ce75f566642af0928c1d493213"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns the array when payload is bare",
-          "line": 172,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f52335aa0e79b6b2ceb99492d7c59e2b89dfcd38194ef005a960b4d003a8705"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::unwraps { data: { subscriptions: [...] } } envelope",
-          "line": 196,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2712490f8846ca6bcb091805c603bcbc9de3926aef9fb1061de4ee1aefbc90da"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] for unrecognized payload shapes",
-          "line": 220,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2fd1d4dad14ebb2aac620622ce7cdbb743682f66ce03d8b17c1da4331c3cf84"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] when the backend route responds 404",
-          "line": 233,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a21fbf63deaf40490dd1417409d7a3cd5206aec40ca1cf63c7c44be69a94cbb"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] when fetch rejects (network error)",
-          "line": 244,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4219fba95ae534970bf26e9d61e140f12873ba0255232759d8fe8a17ccb62b1"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns the array on 200",
-          "line": 255,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ec25a5ecbde8ad9893311f978c6243926827c3b9e47aa55799f95a3912b9de9"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::forwards filters into the query string",
-          "line": 269,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "77a664d565595fe3b8a856d56936e0b40b60afd80590cde14f223142e0d5923d"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns default pagination when payload omits it",
-          "line": 292,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "948245fc32a121a10dbb84e655dc2c0331817dffd37e87c08823763e890539e9"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::is disabled when eventId is null",
-          "line": 305,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ddcf4a85d24bc413b62f8a1e49b11a476b308d9b5400736b9d8a8019462d5743"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches the event when eventId provided",
-          "line": 314,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c6142b0afcc88ca58d42d83de4b1263e8fe1ebaba242d14629bb1339556168a"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches DLQ events with filters",
-          "line": 339,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f72bd50989026dd100d81ea9386f198404700aed4bcf8d7a829ec990de43ab4a"
         },
         {
-          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches paginated outbox DLQ entries",
-          "line": 374,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8719cdbfcac93d3c592d468a5fbf3853d949e7507daeccc66e8fac7f5870bb49"
-        },
-        {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::posts JSON body and resolves on success",
-          "line": 408,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c9c4e0b60491e27bb39eac0d59496178a41d36fee3eb24f09ba5f76e9cb047d"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::propagates ApiError on 4xx",
-          "line": 440,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c90a11f57d0f68f211e9d1d809bb047647edd261ff1dbdc6ac976005a8fb86b"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::PUTs the patch payload to the right URL",
-          "line": 458,
+          "line": 425,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "75dc7607f06d2ab172dfbc112a2b2f736a90cd8643c51024fcd62619c73d2952"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::DELETEs the subscription by id",
-          "line": 475,
+          "line": 442,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48f2cb8e191a92eff1b660818e7d7fb8b4239cf83af52adf8e4c899b9d0dff44"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the retry endpoint for a single event",
-          "line": 492,
+          "line": 459,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0eafa52d9a4ff01c615bb827d70706bd0186116eb5df645ca485a6884d4f5c28"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the retry-all endpoint",
-          "line": 511,
+          "line": 478,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "458c456970ea2ed73c09280446d3acbb018bd4d1126a6e75cab2edf9632ecc17"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns a Blob from the export endpoint",
-          "line": 530,
+          "line": 497,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63c40f78e07fb4dab83f29527e817f4fe26bee7e761576426c41b18f9ed23722"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::throws ApiError on non-2xx",
-          "line": 548,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "525fa8c0dd8862dc3e0ad408861229de0447ea17e53c205eaeb823bf91f819c9"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the outbox retry endpoint",
-          "line": 564,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "08fbd84c5db2af96bb74fd38c3e80721a672cca00a442ee84db839dee5c68091"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::throws when retry response is not ok",
-          "line": 577,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a9f0a54a807ecfad56d41545a4e8cd36ff526c5188837524bdb582f3711e27eb"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the outbox resolve endpoint",
-          "line": 591,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b9cf80e8ca91997e91d41d7e90113bbbb8a411244470aeeb60306a5bf370d30f"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::throws when resolve response is not ok",
-          "line": 604,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "88ab34918a3616f0b94141dcc63d9e45957b2964cb914cef65da5791989cbecb"
         }
       ],
       "verdict": "KEEP",
@@ -2755,6 +2835,215 @@
         "module": "apps/admin/instrumentation.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 15,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::announces the loading with its catalog label and shows no table while the first page loads",
+          "line": 105,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8061836d2da1db034f140969419eba6b3ed70fe974c5f8d896f82f55e2bdda23"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::says there are no entries, and shows no table, when the page holds none",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7a005a88fa26556ef8a0f98b9be215296e2007603b94882f37479eeae2596c09"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::lists each entry with when it first failed and reached the dead-letter table, its event type, shortened aggregate id, failure reason and retries",
+          "line": 119,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c87e979892b5399bdfdbe9ba15c262cbc0f034a09498ac705acee6a2037f1da9"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows a dash in place of a date that does not parse, without throwing or reporting an error",
+          "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4b842838e7c7ae228aa8e3d13ea2c02fc7c5310befe72e972033d7a22bb75d2"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::renders nothing of the entry's payload",
+          "line": 158,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c25d8bca84e426d10f091bda4231d86a777922615e288747eb5109b6b018422b"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows the total of unresolved entries beside its heading",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e1c11eaaeb47e9512cdeb4a3d99ef3c114567c86d69b1df9745956e77e084d7f"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls retry with the entry's id when that entry's retry action is pressed",
+          "line": 179,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "818c09e018834f056ca621ec946d417b8bf4a5a2fa732aafeb38427a03b3936e"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls resolve with the entry's id when that entry's resolve action is pressed",
+          "line": 196,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c59a32602d9cc5a2d965094858ea86710fe1303b1c27cf3d60d325d1dbb0d700"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the retry actions, and keeps resolve available, while a retry is in flight",
+          "line": 213,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7bcd9286858c48263fe72c798de7b2e1a6645efb5a0e12516445256ac68833a0"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the resolve actions, and keeps retry available, while a resolve is in flight",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "67b82e9b2926137c0045a7d052f1f08e06c3cef18bfca97f2c4dfbac520736a6"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows no pagination when every entry fits on one page",
+          "line": 229,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1bcb69a46ea0ecd2023af1b5e145f9455da8e63da360e1ab3f51362d2b0c1d5"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::asks for the page after and the page before the one it shows",
+          "line": 236,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f57c35f20d4729fa32a40d2a2d3084d3be73b0eb1d1960b1f9ebd8980e6294f"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the previous action on the first page",
+          "line": 248,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "efc23807c913ad36aaecc76bbd77277fd32d90b7d989bb0da5872c57ab88e6ed"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the next action on the last page",
+          "line": 255,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ce534a0b4d2d7b9520e083a1bcb0674043ebecb3b63a55a2b9696840e2554241"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::reads its heading, columns, actions, page and relative dates from the Spanish catalog",
+          "line": 267,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4e4c7144ad0ef9e63b22b4f951a59e3c6e4594f521a853a08fc2860b7476b590"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "OutboxDeadLetterPanel",
+        "module": "apps/admin/components/outbox/OutboxDeadLetterPanel.tsx",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx::leads the last quick action to the outbox page and none to the webhooks page",
+          "line": 72,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "83d21b5c801d0199f5cbeef9198e43386167d5c24170000c2399e5680d550c21"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/outbox/outboxPage.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::titles the page from the catalog and mounts the dead-letter panel with the fetched entries",
+          "line": 104,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aa330eb224e0b99de0af6cd01f7528624f38e37fe14d5ec87b696cb40a89b312"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::retries an entry through the backend proxy with its id and the session cookie",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0de6838d5062752f8c4cb4e05329eceac727169867a18c20474d2ca18e8c7f54"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::resolves an entry through the backend proxy with its id and the session cookie",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d03c55319c43f5f9e39d4349b4e3643c0427298aecf1f7acf5b2007da3171f4f"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::requests the next page of entries when the administrator moves forward",
+          "line": 145,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "88bb4a83c3c9c3b27d19c93c4f69eec4a4cb14e2234bb3f98476a110cec08c0e"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::shows the access-denied screen in place of the panel when the list request is refused",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b439d1207e6084e39390898657df9e7c7d7b2816334b61c35e0e5785db170c36"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::shows the error with a retry that reloads the list when the list request fails",
+          "line": 168,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79a651d941f5e8abd7c92f4b75b0685b77f4675bfe1f7573d9a22d5d55702778"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -2969,53 +3258,67 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the configuration group and its settings item from the catalog, never by their keys",
-          "line": 69,
+          "line": 70,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80b0f6127f75ddac5ccbdfff3a2afcd1c9dcac1d97853038868cbf21c45e1d55"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the gateway switches item from the catalog, never by its key",
-          "line": 80,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e70efbc6445b60681a7a91d2507928eef1a7c573ae1f3f9b94592a76906be3f"
         },
         {
+          "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::links the outbox entry to /outbox right after the webhooks entry, labelled from the English catalog",
+          "line": 90,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76891eb93b9de3a163d1572fdc151427e3699a5787b5184d9c8bf9253224f37a"
+        },
+        {
+          "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the outbox entry from the Spanish catalog and links it to /outbox",
+          "line": 106,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d590d9b6680c9faa42ca0080b72a9b3879a8bef9efe65329cfb2df119f901862"
+        },
+        {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::renders one button per routing locale, labelled with its code and named in the interface language",
-          "line": 89,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e68366fa5f3efd6e7ea9900adf7d118e3cd25f0c03966f3372f188af547ad830"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::marks only the active locale's button as pressed",
-          "line": 97,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14efacc5811ebf622decb5f56654fcc95f3ef7de99c0037c9be79853affa685b"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::names each target language inside the Spanish sentence on the Spanish interface",
-          "line": 110,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae6194c20df35804aadbc349be24cff598c7c7dfdbf076eb5fe6d6d76d4d38e6"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::replaces the route with the chosen locale and ignores a click on the active one",
-          "line": 123,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "996089fd38ff2960bef520d8c30b59da1716439295e47c70cc860784f676e2b7"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::renders a button for a third locale the routing declares",
-          "line": 133,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ebf7d7562fc9516ec47b54b6bc68b586e8c8408ca37640694c22e08eb713d715"

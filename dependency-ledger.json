@@ -1019,6 +1019,7 @@
         "type-only": {
           "test": [
             "apps/admin/components/accounts/AccountStatusBadge.stories.tsx",
+            "apps/admin/components/outbox/OutboxDeadLetterPanel.stories.tsx",
             "apps/admin/components/ui/Badge.stories.tsx",
             "apps/client/stories/foundation/Colors.stories.tsx",
             "apps/client/stories/foundation/Spacing.stories.tsx",
