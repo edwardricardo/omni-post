@@ -228,5 +228,6 @@ describe("FacebookAdapter - Capabilities", { concurrency: 1 }, () => {
     const adapter = new FacebookAdapter();
     assert.strictEqual(adapter.capabilities.mentions, false);
     assert.strictEqual("searchMentions" in adapter, false);
+    assert.strictEqual("fetchMentionById" in adapter, false);
   });
 });

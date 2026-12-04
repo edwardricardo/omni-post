@@ -71,6 +71,12 @@ describe("InstagramAdapter", () => {
         threading: true,
       });
     });
+
+    it("reports mentions as false while the adapter has no method that reads one", () => {
+      assert.strictEqual(adapter.capabilities.mentions, false);
+      assert.strictEqual("searchMentions" in adapter, false);
+      assert.strictEqual("fetchMentionById" in adapter, false);
+    });
   });
 
   // =========================================================================
