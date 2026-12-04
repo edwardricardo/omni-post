@@ -23,7 +23,7 @@ const root = findMonorepoRoot(import.meta.dirname);
 // array order). These come from the app's OWN tsconfig.json, not tsconfig.base.json:
 //  - `@packages/ui/*` deep imports + bare index (mirrors client tsconfig).
 //  - the tokenizer-free scheduling CSV module, the client's one path into
-//    `@core/bulk-scheduling` (the barrel would pull in csv-parse's Node build).
+//    `@core/bulk-scheduling` (its server wrapper pulls in csv-parse's Node build).
 //  - `@packages/api-errors` index.
 //  - `@` → app root.
 const appLocalAliases: { find: string; replacement: string }[] = [
@@ -33,8 +33,8 @@ const appLocalAliases: { find: string; replacement: string }[] = [
   { find: "@packages/ui/", replacement: path.resolve(root, "packages/ui/src") + "/" },
   { find: "@packages/ui", replacement: path.resolve(root, "packages/ui/src/index.ts") },
   // Sub-path alias for the tokenizer-free scheduling CSV module, mirroring the client
-  // tsconfig. It points at the file directly, not at the barrel index or the server
-  // wrapper `schedulingCsv.ts`, whose `csv-parse/sync` import is csv-parse's Node build;
+  // tsconfig. It points at the file directly, not at the server wrapper
+  // `schedulingCsv.ts`, whose `csv-parse/sync` import is csv-parse's Node build;
   // the client binds the browser build (`csv-parse/browser/esm/sync`) instead.
   {
     find: "@core/bulk-scheduling/schedulingCsvSchema.js",
