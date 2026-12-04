@@ -9,9 +9,12 @@ updates:
       day: "tuesday"
       time: "06:00"
       timezone: "UTC"
+    # A release is proposed once it is seven days old, the maturity buffer the holds gate measures
+    # (MATURITY_MS in scripts/testing/holds-gate.mjs). A cooldown delays version updates only, so
+    # a security update never waits for it.
+    cooldown:
+      default-days: 7
     assignees:
-      - "edwardricardo"
-    reviewers:
       - "edwardricardo"
     commit-message:
       prefix: "deps"
@@ -61,9 +64,9 @@ updates:
       day: "tuesday"
       time: "06:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 7
     assignees:
-      - "edwardricardo"
-    reviewers:
       - "edwardricardo"
     commit-message:
       prefix: "ci"
@@ -87,6 +90,8 @@ updates:
       day: "wednesday"
       time: "06:00"
       timezone: "UTC"
+    cooldown:
+      default-days: 7
     assignees:
       - "edwardricardo"
     commit-message:
