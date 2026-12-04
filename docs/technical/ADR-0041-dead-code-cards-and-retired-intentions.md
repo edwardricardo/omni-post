@@ -447,6 +447,10 @@
      that decision gave the feature, are in AI-CALENDAR-CLOSED-LOOP. The report-sharing use cases
      and the notification e-mail service, which nothing resolves (searched on 2026-12-04), stay by
      the plan's fit.
+   - **On no card, the core barrels.** The `src/index.ts` barrels of 25 core packages left on
+     2026-12-04 with the `.` entries of their manifests and their exact aliases, by the Maintainer's
+     decision of 2026-12-03: no production file imported them, and every consumer reaches a file
+     through the package's `./*` export (CORE-PACKAGE-BARRELS-NO-READER).
 
 ## Legal impact
 
