@@ -498,11 +498,11 @@
   changes no behaviour (Context 4).
 - **Recipients**: none — no recipient is added or removed by these decisions; if a cloud scanner is
   activated under PREG-7, LEGAL-1 registers it as a processor (STOR-14).
-- **Retention and deletion**: none — no retention period or erasure path changes; the ledger keeps
-  `audit/auditService.ts` and its retention as live code (C4). The removal of 2026-12-04 took out
-  one erasure path, the administrators' purge of the audit log through `AuditService.cleanup`;
-  the audit log's retention is the daily sweep of `DataRetentionService`, whose period it leaves
-  as it was.
+- **Retention and deletion**: no retention period changes, and the cards change no erasure path:
+  when they were decided the ledger kept `audit/auditService.ts` and its retention as live code
+  (C4). The removal of 2026-12-04 took out one erasure path, the administrators' purge of the
+  audit log through `AuditService.cleanup`; the audit log's retention is the daily sweep of
+  `DataRetentionService`, whose period it leaves as it was.
 - **Consent and acceptance evidence**: PREG-6 records the acceptance of the terms, the privacy notice
   and the DPA per version as contractual evidence, separate from any consent (LEGAL-5); PREG-5's legal
   basis is set in LEGAL-1 and LEGAL-3 before the first event.
