@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 181,
+  "pendingBaseline": 180,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -197,7 +197,6 @@
     "route:team/teamRoutes.ts": { "status": "pending" },
     "route:templates/templateRoutes.ts": { "status": "pending" },
     "route:trends/trendRadarRoutes.ts": { "status": "pending" },
-    "route:trends/trendRoutes.ts": { "status": "pending" },
     "route:usage/usageRoutes.ts": { "status": "pending" },
     "route:utm/utmRoutes.ts": { "status": "pending" },
     "route:webhooks/webhookDashboardRoutes.ts": { "status": "pending" },

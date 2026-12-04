@@ -6,16 +6,16 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1262  |
+| Files                   | 1258  |
 | DELETE                  | 19    |
 | REWRITE                 | 49    |
-| KEEP                    | 1096  |
-| ADJUDICATE              | 98    |
+| KEEP                    | 1093  |
+| ADJUDICATE              | 97    |
 | unmeasured              | 0     |
-| Machine rows            | 1250  |
+| Machine rows            | 1246  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15609 |
-| Blocks with a criterion | 286   |
+| Blocks                  | 15542 |
+| Blocks with a criterion | 284   |
 
 ## Slice 2.6a
 
@@ -110,7 +110,7 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 | `apps/api/tests/unit/auditService.query.test.ts`                   | test  | 14     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/auditService.stats.test.ts`                   | test  | 17     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts` | test  | 7      | 1          | REWRITE    | machine | some-decorative |
-| `apps/api/tests/unit/cacheStatsRoutes.test.ts`                     | test  | 22     | 0          | KEEP       | machine | behavioural     |
+| `apps/api/tests/unit/cacheStatsRoutes.test.ts`                     | test  | 20     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/healthRoutes.test.ts`                         | test  | 18     | 0          | ADJUDICATE | machine | opaque          |
 | `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 35     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/performanceMonitor.init.test.ts`              | test  | 23     | 5          | REWRITE    | machine | some-decorative |
@@ -141,17 +141,15 @@ Deleted: 1 file, 65 blocks. Floors lowered: lines from 59.8 to 59.7, branches fr
 | ----------------------------------------------------------------------- |
 | `apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts` |
 
-| Path                                                                 | Shape | Blocks | Decorative | Verdict    | Status  | Basis                |
-| -------------------------------------------------------------------- | ----- | ------ | ---------- | ---------- | ------- | -------------------- |
-| `apps/api/tests/unit/templateAnalytics.test.ts`                      | test  | 3      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/templateService.crud.test.ts`                   | test  | 18     | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/trendAnalysisService.init-trending.test.ts`     | test  | 5      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts` | test  | 2      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/unitOfWork.useCases.test.ts`                    | test  | 3      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookHandler.errors.test.ts`                  | test  | 6      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookHandler.init.test.ts`                    | test  | 1      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts`    | test  | 17     | 0          | ADJUDICATE | machine | subject-not-imported |
-| `apps/api/tests/unit/webhookManager.processing.test.ts`              | test  | 14     | 0          | ADJUDICATE | machine | title-contradiction  |
+| Path                                                              | Shape | Blocks | Decorative | Verdict    | Status  | Basis                |
+| ----------------------------------------------------------------- | ----- | ------ | ---------- | ---------- | ------- | -------------------- |
+| `apps/api/tests/unit/templateAnalytics.test.ts`                   | test  | 3      | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/unit/templateService.crud.test.ts`                | test  | 18     | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/unit/unitOfWork.useCases.test.ts`                 | test  | 3      | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/unit/webhookHandler.errors.test.ts`               | test  | 6      | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/unit/webhookHandler.init.test.ts`                 | test  | 1      | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/unit/webhookJobProcessor.jobid-structure.test.ts` | test  | 17     | 0          | ADJUDICATE | machine | subject-not-imported |
+| `apps/api/tests/unit/webhookManager.processing.test.ts`           | test  | 14     | 0          | ADJUDICATE | machine | title-contradiction  |
 
 ## Slice 2.8.3a
 
@@ -184,7 +182,6 @@ Deleted: 0 files, 27 blocks.
 | `apps/api/tests/unit/application/externalNotificationUseCase.test.ts`      | test  | 11     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/application/inboxUseCases.test.ts`                    | test  | 38     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/application/integrationUseCases.test.ts`              | test  | 25     | 1          | REWRITE    | machine | some-decorative      |
-| `apps/api/tests/unit/application/predictOptimalTiming.test.ts`             | test  | 3      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/application/recurringPostUseCases.test.ts`            | test  | 7      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/application/reportUseCases.test.ts`                   | test  | 16     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/unit/application/updatePricingConfig.test.ts`              | test  | 8      | 0          | KEEP       | machine | behavioural          |
@@ -228,7 +225,7 @@ Deleted: 0 files, 59 blocks.
 | `apps/api/tests/integration/repositories/AccountQueryRepository.integration.test.ts`         | integration-test | 21     | 1          | ADJUDICATE | machine | subject-not-imported |
 | `apps/api/tests/integration/repositories/AnalyticsRepository.basic.integration.test.ts`      | integration-test | 16     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `apps/api/tests/integration/repositories/AnalyticsRepository.channel.integration.test.ts`    | integration-test | 9      | 1          | ADJUDICATE | machine | subject-not-imported |
-| `apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts` | integration-test | 12     | 1          | ADJUDICATE | machine | subject-not-imported |
+| `apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts` | integration-test | 8      | 0          | ADJUDICATE | machine | subject-not-imported |
 | `apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts`           | integration-test | 18     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/integration/repositories/ProjectRepository.integration.test.ts`              | integration-test | 20     | 1          | REWRITE    | machine | some-decorative      |
 | `apps/api/tests/integration/repositories/UserRepository.integration.test.ts`                 | integration-test | 34     | 0          | KEEP       | machine | behavioural          |
@@ -379,7 +376,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/storybook/createStoryPreview.test.tsx`                                         | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/styles/tailwindSources.test.ts`                                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/subscriptions/subscriptionsLocaleFormatting.test.tsx`                          | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/audit.integration.test.ts`                                                            | integration-test | 7      | 0          | ADJUDICATE | machine                         | subject-not-imported |
+| `apps/api/tests/audit.integration.test.ts`                                                            | integration-test | 6      | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/api/tests/chaos/chaos-helpers.ts`                                                               | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/chaos/saga-step-retry-recovery.integration.test.ts`                                   | integration-test | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/chaos/sagaWaitAmplification.integration.test.ts`                                      | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
@@ -394,7 +391,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts`                          | integration-test | 6      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/integration/adminUserRepositoryTransaction.integration.test.ts`                       | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/aiLocalizedRoutes.live.test.ts`                                           | live-test        | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts`                                      | live-test        | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts`                                      | live-test        | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/analyticsStreamRoutes.live.test.ts`                                       | live-test        | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/apiReferenceGate.integration.test.ts`                                     | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/auditActorPolymorphism.integration.test.ts`                               | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
@@ -573,7 +570,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/analytics/CostCalculator.test.ts`                                                | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/RevenueCalculator.test.ts`                                             | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/analyticsIngestConsumer.test.ts`                                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts`                              | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts`                              | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts`                                         | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/dimensionRegistry.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/metricRegistry.test.ts`                                                | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -587,7 +584,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/application/GetPostWithThreadQuery.ownership.test.ts`                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/ListPostsGlobalQuery.ownership.test.ts`                              | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/ListPostsUseCase.ownership.test.ts`                                  | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/application/MLUseCases.test.ts`                                                  | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/application/MLUseCases.test.ts`                                                  | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/UseCases.test.ts`                                                    | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/ai/GenerateLocalizedContentUseCase.test.ts`                          | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/application/assetUseCases.test.ts`                                               | test             | 37     | 0          | KEEP       | machine                         | behavioural          |
@@ -664,9 +661,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/approvals/approvalWorkflowRoutes.test.ts`                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/architecture.test.ts`                                                            | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/audit/auditService.logCredentialDecrypt.test.ts`                                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/auditRoutes.test.ts`                                                             | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auditRoutes.test.ts`                                                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auditService.log.test.ts`                                                        | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/auditService.retention.test.ts`                                                  | test             | 10     | 1          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/auth/adminHoldsPermission.test.ts`                                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerAuthSystemReasons.test.ts`                                          | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerOrAdminAuth.test.ts`                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -1080,8 +1076,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/testUtils.publishConsumers.test.ts`                                              | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/threadAnalytics.test.ts`                                                         | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/threadAnalyticsPorts.test.ts`                                                    | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/trendAnalysisService.test-helpers.ts`                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/trendRoutes.test.ts`                                                             | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/trends/trendRadarRoutes.test.ts`                                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/trialManagementService.test.ts`                                                  | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/typeUtils.test.ts`                                                               | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
@@ -1121,7 +1115,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx`                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/actions/auth.test.ts`                                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/app/api/backend/[...path]/route.test.ts`                                                 | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts`               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts`               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/auth/MfaChallengeForm.test.tsx`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/team/TeamMemberRow.test.tsx`                                                  | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/client.test.ts`                                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
@@ -1154,8 +1148,10 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx`                                     | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/InboxLayout.test.tsx`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/ListeningPage.test.tsx`                                                | test             | 3      | 1          | REWRITE    | machine                         | some-decorative      |
+| `apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx`                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/ProjectProvider.test.tsx`                                              | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/RepurposePage.test.tsx`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx`                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/SetPrimaryChannelButton.test.tsx`                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/TrendsPage.test.tsx`                                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/authApiErrorBody.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

@@ -270,8 +270,7 @@
             "apps/api/tests/unit/dashboardRoutes.test.ts",
             "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
             "apps/api/tests/unit/schedulingRoutes.test.ts",
-            "apps/api/tests/unit/team/teamRoutes.test.ts",
-            "apps/api/tests/unit/trendRoutes.test.ts"
+            "apps/api/tests/unit/team/teamRoutes.test.ts"
           ]
         }
       }
@@ -1021,6 +1020,7 @@
             "apps/admin/components/accounts/AccountStatusBadge.stories.tsx",
             "apps/admin/components/outbox/OutboxDeadLetterPanel.stories.tsx",
             "apps/admin/components/ui/Badge.stories.tsx",
+            "apps/client/components/ai/analytics/BestTimesLink.stories.tsx",
             "apps/client/stories/foundation/Colors.stories.tsx",
             "apps/client/stories/foundation/Spacing.stories.tsx",
             "apps/client/stories/foundation/Typography.stories.tsx"
@@ -3293,6 +3293,8 @@
             "apps/client/app/[locale]/dashboard/channels/page.test.tsx",
             "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx",
             "apps/client/tests/integration/ListeningPage.test.tsx",
+            "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx",
+            "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx",
             "apps/client/tests/integration/TrendsPage.test.tsx",
             "apps/client/tests/integration/authApiErrorBody.test.ts",
             "apps/client/tests/integration/requestErrorBody.test.ts",

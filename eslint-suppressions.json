@@ -375,7 +375,7 @@
   },
   "apps/api/src/ai/routes.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 13
     }
   },
   "apps/api/src/analytics/analyticsIngestConsumer.ts": {
@@ -385,7 +385,7 @@
   },
   "apps/api/src/analytics/analyticsRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 46
+      "count": 42
     }
   },
   "apps/api/src/announcements/announcementRoutes.ts": {
@@ -415,7 +415,7 @@
   },
   "apps/api/src/audit/auditRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 17
+      "count": 6
     }
   },
   "apps/api/src/auth/apiKeyRoutes.ts": {
@@ -1181,7 +1181,7 @@
   },
   "apps/api/src/monitoring/cacheStatsRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 10
     }
   },
   "apps/api/src/notifications/notificationRoutes.ts": {
@@ -1388,22 +1388,9 @@
       "count": 9
     }
   },
-  "apps/api/src/trends/trendAnalysisService.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "apps/api/src/trends/trendRadarRoutes.ts": {
     "errors/no-inline-error": {
       "count": 4
-    }
-  },
-  "apps/api/src/trends/trendRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 15
-    },
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/api/src/usage/usageRoutes.ts": {
@@ -1502,11 +1489,6 @@
     }
   },
   "apps/api/tests/integration/customerRegisterHeldEmail.integration.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
     }
@@ -1841,11 +1823,6 @@
   },
   "apps/api/tests/unit/auditService.query.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/auditService.retention.test.ts": {
-    "testing/no-existence-only-test": {
       "count": 1
     }
   },
@@ -2208,21 +2185,6 @@
   "apps/api/tests/unit/templateAnalytics.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 9
-    }
-  },
-  "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
-    }
-  },
-  "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/trendRoutes.test.ts": {
-    "no-console": {
-      "count": 4
     }
   },
   "apps/api/tests/unit/trialManagementService.test.ts": {
@@ -3783,11 +3745,6 @@
     }
   },
   "packages/core/ml/src/OptimizeContentUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/ml/src/PredictOptimalTimingUseCase.ts": {
     "errors/no-inline-error": {
       "count": 1
     }

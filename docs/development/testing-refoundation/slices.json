@@ -170,9 +170,7 @@
       "files": [
         "apps/api/tests/unit/templateAnalytics.test.ts",
         "apps/api/tests/unit/templateService.crud.test.ts",
-        "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts",
         "apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts",
-        "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts",
         "apps/api/tests/unit/unitOfWork.useCases.test.ts",
         "apps/api/tests/unit/webhookHandler.errors.test.ts",
         "apps/api/tests/unit/webhookHandler.init.test.ts",
@@ -222,7 +220,6 @@
         "apps/api/tests/unit/application/externalNotificationUseCase.test.ts",
         "apps/api/tests/unit/application/inboxUseCases.test.ts",
         "apps/api/tests/unit/application/integrationUseCases.test.ts",
-        "apps/api/tests/unit/application/predictOptimalTiming.test.ts",
         "apps/api/tests/unit/application/recurringPostUseCases.test.ts",
         "apps/api/tests/unit/application/reportUseCases.test.ts",
         "apps/api/tests/unit/application/updatePricingConfig.test.ts",

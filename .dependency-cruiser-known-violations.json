@@ -865,17 +865,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/trends/trendRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/usage/usageRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",
@@ -1267,24 +1256,6 @@
   {
     "type": "dependency",
     "from": "apps/api/src/scheduling/schedulingClientRoutes.ts",
-    "to": "infra/prisma/src/index.ts",
-    "unresolvedTo": "@infra/prisma",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-prisma"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/trends/trendRoutes.ts",
     "to": "infra/prisma/src/index.ts",
     "unresolvedTo": "@infra/prisma",
     "dependencyTypes": [

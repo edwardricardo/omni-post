@@ -2,42 +2,42 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1262,
+      "total": 1258,
       "byShape": {
-        "test": 1012,
+        "test": 1009,
         "integration-test": 93,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 124,
+        "helper": 123,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 49,
-        "KEEP": 1096,
-        "ADJUDICATE": 98,
+        "KEEP": 1093,
+        "ADJUDICATE": 97,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1250,
+      "machine": 1246,
       "confirmed": 12,
-      "total": 1262
+      "total": 1258
     },
     "blocks": {
-      "total": 15609,
-      "decorative": 286,
+      "total": 15542,
+      "decorative": 284,
       "byClass": {
         "EMPTY": 5,
         "TAUTOLOGY-ONLY": 0,
-        "EXISTENCE-ONLY": 42,
+        "EXISTENCE-ONLY": 40,
         "CONDITIONAL-ONLY": 134,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
-        "TITLE-CONTRADICTION": 10,
-        "BEHAVIOURAL": 15313
+        "TITLE-CONTRADICTION": 9,
+        "BEHAVIOURAL": 15249
       }
     },
     "deleted": {
@@ -220,9 +220,7 @@
       "files": [
         "apps/api/tests/unit/templateAnalytics.test.ts",
         "apps/api/tests/unit/templateService.crud.test.ts",
-        "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts",
         "apps/api/tests/unit/trendAnalysisService.opportunities-report.test.ts",
-        "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts",
         "apps/api/tests/unit/unitOfWork.useCases.test.ts",
         "apps/api/tests/unit/webhookHandler.errors.test.ts",
         "apps/api/tests/unit/webhookHandler.init.test.ts",
@@ -273,7 +271,6 @@
         "apps/api/tests/unit/application/externalNotificationUseCase.test.ts",
         "apps/api/tests/unit/application/inboxUseCases.test.ts",
         "apps/api/tests/unit/application/integrationUseCases.test.ts",
-        "apps/api/tests/unit/application/predictOptimalTiming.test.ts",
         "apps/api/tests/unit/application/recurringPostUseCases.test.ts",
         "apps/api/tests/unit/application/reportUseCases.test.ts",
         "apps/api/tests/unit/application/updatePricingConfig.test.ts",
@@ -3962,7 +3959,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/audit.integration.test.ts::should create audit log entry",
@@ -3976,7 +3973,7 @@
           "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "48ceed8ebbaf9231033aab307e9b7ce1d7bfb760b5202d9fa75d604320762dd2"
+          "bodyHash": "20fe19b7da22bb5700a53ab67ed3e5fa7844cf9656149b3888fc406f63d87131"
         },
         {
           "id": "apps/api/tests/audit.integration.test.ts::should filter logs by success status",
@@ -4000,18 +3997,11 @@
           "bodyHash": "8ef8de01e73bfe43e6528daea610f91064f3ac3dd47b540502ee73cfe66ac50d"
         },
         {
-          "id": "apps/api/tests/audit.integration.test.ts::should clean up old audit logs",
+          "id": "apps/api/tests/audit.integration.test.ts::should create and retrieve resource-specific audit logs",
           "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4c811a8c2548b4c7b7aa375ebfb98e1a83931349cc18b01ed88262dec0d4f86e"
-        },
-        {
-          "id": "apps/api/tests/audit.integration.test.ts::should create and retrieve resource-specific audit logs",
-          "line": 293,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "633093170a65146b8e51cbc442334169aefb4ef7e00b19d3423d51124ed427aa"
+          "bodyHash": "ab2abd0a3e476982475bf23c7c9ad6951cf54bd43559aa0bb744e983f5aaf0f4"
         }
       ],
       "verdict": "ADJUDICATE",
@@ -4998,63 +4988,42 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#live"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::roi: 401 without a token",
-          "line": 84,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce3d51cbe19913b97df51495fe4e1e2dd77df9d1ebcd63e02953a7aa6ddb02de"
         },
         {
           "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::roi: 403 for a project the account does not own (tenancy)",
-          "line": 89,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29f8f060c821622e2598f3b146b6e9d3359d5b765772370b22b14c01e042f9ce"
         },
         {
           "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::roi: 200 with a real ROI payload for the authenticated account",
-          "line": 96,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a23309eacdae98cb88ec6a6de57a8868ebb1d34ad1a586f40f2dc363c9d11416"
         },
         {
           "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::cross-platform: 401 without a token",
-          "line": 109,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14c54be62a82321719ac13e674b82ea1ac5ebb7299fe95e333c38f5271f5dc50"
         },
         {
           "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::cross-platform: 200 with a summary for the authenticated account",
-          "line": 114,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffe27d7cd5544d5bf7aae9d93c7ac707ee6c6f50c82db075cffd03483015b71a"
-        },
-        {
-          "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::predict-timing: 401 without a token",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5f1c3c1d3f755699240042c3e2a1803b386c89e9c3dc5ae00b7a1f30bfb744e1"
-        },
-        {
-          "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::predict-timing: 400 when provider/timezone are missing",
-          "line": 134,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7836c9b0ff32e5c4429228a7982274c1752402ec328a521c3d1094ba54e84475"
-        },
-        {
-          "id": "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::predict-timing: 200 with optimal slots for a provider",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8f8d1bac3a648c8843104cfc63c3f168b00bdae3464bee532861ce85131f56a5"
         }
       ],
       "verdict": "KEEP",
@@ -5497,91 +5466,91 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A reading B's campaign by id resolves to 404",
-          "line": 219,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9483d46a21cc2ec17cd20ae3aef92624796ad3510732c11a8b525891fc4a1a4b"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A patching B's campaign resolves to 404 and B's name is unchanged",
-          "line": 228,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e070ad62e48766c70909dcc6ca088c0c18a863552da2701ab3f15ee997442dad"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A archiving B's campaign resolves to 404 and B's status is unchanged",
-          "line": 243,
+          "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f8552b50bc000ee65e840fffba3dffcfb6df91d5a236ae954fe939fae661334"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A tagging a post onto B's campaign resolves to 404",
-          "line": 254,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "43f149b87373763fc907364fb4ef2c1fa929265a2cf0ba71fb26397316ddaf7e"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A untagging B's post from B's campaign resolves to 404 AND B's join row survives",
-          "line": 263,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3045f5be565da0d7b76217592bc3084f529b55ae133f1bd629c7e08216e33f6f"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A creating against B's project resolves to 404 (never 500/403) and persists no row",
-          "line": 280,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a1e899a95727f23d376c5467a5f26a7ea7873b84f93f3ba41e8ee64e9e859c0"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A listing with B's projectId returns 200 with an empty set",
-          "line": 296,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81ee5dc460b4e825e655c1033eb30dcd98c9678bde3130a3cd719cc915c4b031"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A reading analytics for B's campaign resolves to 404 with no aggregate of B in the body",
-          "line": 307,
+          "line": 306,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad4f3420db8136a638335ab9226f6d3fe2964208417fb0ebdda2b847a91a0ea2"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A creating under its OWN project persists a row whose accountId === Project.accountId",
-          "line": 338,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4dd69f3ac5b4a541e4af6adea83e829eb49add4dccf259f4a53d1c8cb3fbc850"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A can list its OWN project's campaigns",
-          "line": 360,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b261c85f4d19b3a2c3f12fdca8f883e182290e178fe677acb74ab5bef9ad2e3"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A reading analytics for its OWN campaign returns 200 (proves the 404 is the guard, not a broken route)",
-          "line": 371,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6b5f47f47e8c887935baaaf80784d34afcddc11f416730ce61cc748b8f8ea90"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::every persisted row satisfies accountId === Project.accountId",
-          "line": 387,
+          "line": 386,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f03fad3321b9e7ca3999036b9a46d96ea7f76c10ead3ca20490bbde62afec9e9"
         },
         {
           "id": "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::no row has a NULL accountId (backfill integrity / NOT NULL invariant)",
-          "line": 401,
+          "line": 400,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b727f1b32ee6a69680c87702324ee9c4014665186c03baa84d7095453ba7e05"
@@ -8655,91 +8624,63 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 8,
       "blocks": [
         {
-          "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::groups analytics by day",
-          "line": 31,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "57ab2f6297d2c1dabb84e8fe0be79764515a368daaf6f9b4f1277ce60bd1af19"
-        },
-        {
-          "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::groups analytics by hour",
-          "line": 45,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dd96fb86710f735178edcc9482659310d5e8b286ea6d12f63964ff97dba36b28"
-        },
-        {
-          "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::groups analytics by week",
-          "line": 56,
-          "blockClass": "EXISTENCE-ONLY",
-          "criteria": ["a"],
-          "bodyHash": "c5e75a1255e7ee87c397f1eea3204edde7c1d7be7fb72084f0c12a2cc6bf0947"
-        },
-        {
-          "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::respects date range filters",
-          "line": 63,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "752afa65416720db642deedee7bd2d066157cbfe92fa4ade4b770033379560b3"
-        },
-        {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::returns posts with analytics in single query",
-          "line": 84,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "baedbdfa7c8f284c826ce3872b3f431bc2e18d9f93ba8e47717e9f7faa0486d8"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::filters analytics by date range",
-          "line": 98,
+          "line": 46,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55434171a4e599bbef409205ba6c7928000c0332de5b4b2e19c091ec0098d2c9"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::filters analytics by provider",
-          "line": 113,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2c9dcf07e7b86b6ae8a91218c65f7a983c95b89bf1b6ef7a0b058c0f4614adc"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::respects post pagination",
-          "line": 126,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a499d706e363883daea75855a5e7e10c9e7a8529869c3c95c6c6c62a6bbe3cd"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::orders posts by createdAt desc",
-          "line": 133,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ebd2d6034a59910be37dfec7424d90d3d8ecb06b5beb1401df6953e5c56ace04"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::orders analytics by capturedAt desc within each post",
-          "line": 142,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5c967b549584e677de19568584cbd50e523e272c41f2b74b30223f11b12ed1a"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::handles concurrent queries correctly",
-          "line": 163,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55b362931169e8cd7271fe3bf502e6aa352f53f94451e360da35607ab6c1c8c9"
         },
         {
           "id": "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::handles empty result sets gracefully",
-          "line": 179,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0f0fe0f0337218be1db30838a284903a29f7edb161162f1d13eaf5fae32cb8cc"
+          "bodyHash": "58c5ef452c9bfd425b3891c62c01069692b7d9f80835339dba0ebc2f60e64157"
         }
       ],
       "verdict": "ADJUDICATE",
@@ -10334,77 +10275,77 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A reading B's report by id resolves to 404 with no B data in the payload",
-          "line": 207,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "facd59553a321520229774507897a063b47a256badbbd26b0610a31b8666a0a6"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A repointing recipients on B's report resolves to 404 and B's recipients are unchanged",
-          "line": 217,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ce792ea9ed416356975b7ddc5871f64b9c18d5966e20f1012fbc02a7f38b0a4"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A generating B's report resolves to 404 and NO email carrying B's analytics is sent",
-          "line": 236,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6478f53666bdb8352ef4952988665ad5230dfdd4f7761538ecfc830a30ad0114"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A deleting B's report resolves to 404 and B's report still exists",
-          "line": 247,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1668dea556e944927dca0606eafa60143361fac91a417e8bba57c00cb5596a9"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A creating against B's project resolves to 404 (never 500/403) and persists no row",
-          "line": 258,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfdfb90446cb502345b50f260160cfe8233432ac9a5a4cebb3d4b1899ffe569d"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A listing B's project returns 200 with an empty set",
-          "line": 283,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24cd7fcbeffe569a25087ae8cd3c09ee41b9777c8b30f64cc3a6e8961da8a432"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A creating under its OWN project persists a row whose accountId === Project.accountId",
-          "line": 296,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd98f8e1569a4618666f11b96ce8ac7ec0699b1b6773ec9c586776188058af22"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A can list its OWN project's reports",
-          "line": 323,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7f0581cf458414393c72fafd81257a892d31ee8fbc6b14e93003844264fc7d1"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::A generating its OWN report succeeds and fires exactly one email (pins the exfil sentinel)",
-          "line": 335,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ba1bdbd8158bc8c4951f81c9a60e20716355b7db8a61708983d70dd944c270e"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::every persisted row satisfies accountId === Project.accountId",
-          "line": 352,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e9e6bd198c38bd62d9fc75c9311dcf8ae671cf350a1556cd9aeb4221f2a37a2"
         },
         {
           "id": "apps/api/tests/integration/scheduledReportTenantIsolation.integration.test.ts::no row has a NULL accountId (backfill integrity / NOT NULL invariant)",
-          "line": 366,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a246d468ca177d711d9609eecb8a00bafb4c7bdd3960d155f9d2d97f95728b71"
@@ -12020,7 +11961,7 @@
           "line": 459,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
-          "bodyHash": "76caaecf68fd364fdb841fdebc3d9151696fdd445b092931c21ec6855031da30"
+          "bodyHash": "32a258d29d3244116e85140b69af7df28e9a3180eb39c552029abca3deab7f04"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should get publishing history",
@@ -22930,109 +22871,102 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 14,
       "blocks": [
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the dashboard with its pinned payload shape",
-          "line": 563,
+          "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f19ab6a12f22610c4f2f7df351cd2c182b7dff2fe50b12bc720245dd7a1c4e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with posts included",
-          "line": 598,
+          "line": 597,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06c4851479e4e0f765da5e2e0be026d957257df0401b8f3263687bd314e8870d"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::keeps credential columns out of the export's channel entries",
-          "line": 658,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84a8ce747db428e3442f9d7e35508485ca4cd1c1bcd2ac94483712f09551afde"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the posts section when the export is asked for includePosts=false",
-          "line": 676,
+          "line": 675,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f0ad8e8506bb22f46b31e267e2ca353389b16b86a83cd587bc4731bbf331d01"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with the post section off",
-          "line": 691,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e498d9ea773bf148fdaae04e7c22ad1f2f8ffe64617295b47bcbe22e06a14359"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the threads section when the export is asked for includeThreads=false",
-          "line": 714,
+          "line": 713,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f99927dd60cc7d69123aeffedbbcf11f1d4eb7ffa42a78010b239fd4fea5d1c8"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the analytics section when the export is asked for includeAnalytics=false",
-          "line": 738,
+          "line": 737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5687acb381949da7bb961dbef4ed6a95f5779ac1b58a720f12d77dc741c3b866"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the three include flags are true",
-          "line": 762,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e00ce61ce02f69da3643891e251150ca0cb4c1ccb073eb768fe025d5c33281b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the include flags are absent",
-          "line": 776,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1bfeb9d161dbf0d0c1baa0e80c7576cfe14b745296e187759093442409df0f3"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::answers 400 when %s carries the value %j",
-          "line": 788,
+          "line": 787,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f7e340df6e3e78dff7a6d75e7ebc368b1dc68d0b19fd977a292a5bdd3389d3e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with posts included",
-          "line": 802,
+          "line": 801,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef70a10a8e3e3b55ea220322442f132cd5c8bf79f4918a306dbcd50d161b878c"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with the post section off, keeping its blank columns",
-          "line": 815,
+          "line": 814,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec85f0b2ecaeccde1d99acccf85eac49b3d2cee8362a5bae6b275d973bb70631"
         },
         {
-          "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the project analytics summary with its pinned payload shape",
-          "line": 831,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "31676ebbc3464e98fc13e1c1c8dd9c9fb11951c050862b9bed2396e6f724f3d4"
-        },
-        {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a project that does not exist",
-          "line": 858,
+          "line": 830,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4a382c3dda784f3ddf1e1b7db5eaee3217af91d36faa4b26d01480a5acb4e6a"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a soft-deleted project",
-          "line": 868,
+          "line": 840,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eec88b0cba9098f72aa90d450b737fbe71f93d4acf781e1efc8257a56f362cd2"
@@ -24551,105 +24485,70 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::returns recommendations when AI is unavailable (heuristic fallback)",
-          "line": 107,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f78697d6bb6694ba16f85bd1004a880941f00a50b43c78f618bd12d97a7c7811"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::optimizes content for reach on Facebook via heuristic fallback",
-          "line": 125,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65f6b299c62c7b1ff6bcce24a93301c84578550e2ed031dc5cbd5b36521175de"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::generates requested number of heuristic variations",
-          "line": 138,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "959cdcb92e2f008b1fac495bc3d9c2a16f82c9c500c9f05dea80a226e17dee5d"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::rejects empty content with VALIDATION_FAILED",
-          "line": 159,
+          "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "981cfd97de69a80fa35cb61806f87ae0783c5d32967b8841ceabf7a704586082"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::truncates content exceeding X platform limit of 280 chars",
-          "line": 172,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0cac9e515771e6b5a64681b1e60a8ef452dff110b28e4f9121aaae786bd8256"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::includes heuristic tone analysis when requested",
-          "line": 189,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3a8f7758b9c51a4251774b5732aed517b3cb4b61b5b26b6cd146e819b740908"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::returns AI-generated optimization when AI is available",
-          "line": 213,
+          "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c57245960fbe6f82fe5b1a9b79a4baa5518af69ee6419e52d55caf2ed5560aa"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::returns AI-generated variations when requested",
-          "line": 228,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a706613e92e8ea57d3067a8e39d539776d12e7dd63f4f8b48c28a0cefec0bec4"
         },
         {
           "id": "apps/api/tests/unit/application/MLUseCases.test.ts::returns AI tone analysis when requested",
-          "line": 245,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "649a3061a5952abccf019945fc7d4f057077365b329ea18dd50c169745bd72a1"
-        },
-        {
-          "id": "apps/api/tests/unit/application/MLUseCases.test.ts::predicts optimal posting times with scored slots",
-          "line": 263,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5d0dd3427c43f716155dec6e19d69e89013de5d4e1ca7ca3f543805e21337757"
-        },
-        {
-          "id": "apps/api/tests/unit/application/MLUseCases.test.ts::produces different results for different content types",
-          "line": 292,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "336c4f6c1e740ac48b6e7533d9f087a3e725c64e2bab1f40a2adcfd8b0fa7f42"
-        },
-        {
-          "id": "apps/api/tests/unit/application/MLUseCases.test.ts::includes activity patterns when requested",
-          "line": 316,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d041770e48c08d3f530e1b37cf03fe58b368278a8881e0774a287e7a6ba9ba29"
-        },
-        {
-          "id": "apps/api/tests/unit/application/MLUseCases.test.ts::rejects invalid provider with VALIDATION_FAILED",
-          "line": 335,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7d7316aed87bca1bdddbf2b159e679f89d54c8c5fb47835e478799f5a85f2ece"
-        },
-        {
-          "id": "apps/api/tests/unit/application/MLUseCases.test.ts::includes recommendations",
-          "line": 352,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "022d96ace379d5af175390c7c7604b132a85c2a00e8b3b4e2f419f73ee95c536"
         }
       ],
       "verdict": "KEEP",
@@ -29709,44 +29608,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/application/predictOptimalTiming.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/application/predictOptimalTiming.test.ts::returns validation error for unknown provider",
-          "line": 23,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "85c290e67887494a805770cbbcb4ef81efd146c5b5a7fb674f6c941490c67297"
-        },
-        {
-          "id": "apps/api/tests/unit/application/predictOptimalTiming.test.ts::works without AI service (degraded heuristic-only mode)",
-          "line": 33,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "73b10136e45ee244806194d206596e1d0b5125158aafbd16e8ce3e652325ebc8"
-        },
-        {
-          "id": "apps/api/tests/unit/application/predictOptimalTiming.test.ts::constructs without analytics repo and still produces a Result",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "836386a8436ebdd61c2ecb600146b4d8f892a1783e9e011e41edcd5000f255b7"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.3b",
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/application/providers/MassForceReauthByProviderUseCase.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -32574,235 +32435,116 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 33,
+      "blockCount": 16,
       "blocks": [
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should get audit logs with admin token",
-          "line": 168,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a7226d551cfa32e645d5657f7da6d5b89048d9487dd74c1339fea17ebf0fb01"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter by userId",
-          "line": 182,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "900b72fb3bc9d8e5a18a3bed537947815f9cfa485d450cbc2d3cd445d7b0df05"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter by action",
-          "line": 196,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16c622fc2320fa0efffe4eeee013154c0fa1b5ed3dcee7deb8e416637bae42cf"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter by date range",
-          "line": 209,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "beeb1f2c113535f7cb94cdfba2605795586cce94becc96c19ea629621c5fef53"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should paginate results",
-          "line": 225,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "789c0e57f9ec72527ef0c849ae5391c92fdbd25231fd48edf9bb27c925bf57fc"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication",
-          "line": 238,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc0750a1fc859db8a1995990cd92d7f5d6701681107c4edd39477700b11a303e"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject invalid limit",
-          "line": 247,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "130cf775f3e796c8795e5eac5edb68fc60e9be960ccad8606db69b6738d55cad"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should get audit statistics",
-          "line": 259,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "872a3e31d37776dea8854ae888aa8938c890b4d7f7717c0b3092a71a7b7c6316"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter stats by userId",
-          "line": 273,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31bc2890341527fa582274d9180edbdaaf9ec96fbb57ef7059bd052aeadc475f"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter stats by date range",
-          "line": 286,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d238ee876cd691b6843a544bfeecf34e99ea92d66f273934129f2cc5902e861"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #2",
-          "line": 302,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5aa3c2ee97c67f1d73185f871ee54f549cd25af0bbdfba0eadf94a03db9cb842"
         },
         {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should get user audit logs",
-          "line": 313,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "47169a6e674c22e2ab7396dce40105c658e3bcef4b446d9267d2a47739ce7d84"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should paginate user logs",
-          "line": 327,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0149acc7baa4fff5057df019f42f8f5579df8b844ed27fe34e60a97b17b2dfd9"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #3",
-          "line": 340,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ae8a12b3ee8609b0eb1f39d1b70b4ad4d9b25c45dc86f1d2850ca0a3925f0196"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should get resource audit logs",
-          "line": 351,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "276875f172d85f6db7e71f1120fb902d02ccbb3634f2038ab8f3865559d3b443"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter by resourceId",
-          "line": 365,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "258c1c0d8981d941caf9a33e322f75f21b7694912995ac0e6c82e008bfe68550"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #4",
-          "line": 378,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "927de60c57a400a81c288ad4bbdf4dd5289be3288e6f85d45cc09d762cf854ca"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should create manual audit log with super admin",
-          "line": 389,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "78ad817c93a353b0d84159e8393baa9a64b1e7532a5d2a3b2d399e3790d3727a"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without super admin role",
-          "line": 411,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9f2eb749e56b94ea86a09d81d29dc1cd46f27777a82e3a3bb0b7f269f8a8463e"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should create log with error details",
-          "line": 425,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "40a1b0d71ff32bea95674a7ddc18fd65e5a1466bb3c2e9f5c007d2acaede0850"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #5",
-          "line": 443,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e8d85035d48ab37493ca8f1a043cd71c4d9288f0e17df01d7dffbcc89d117185"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should cleanup old audit logs with super admin",
-          "line": 457,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b2cf80a16fa811db0056b27f3dbb326dac0239aa7bcc77dfa20807f326ba9cfa"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without super admin role #2",
-          "line": 474,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1fd36eb7d2e932cc6cff5960558d05da4569d928efac13136ba40dfd29a1bacb"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject invalid retention days",
-          "line": 487,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "246c5ca53dc4ed362f2231bc98eca5d520da6fee74ab228557072619ea818066"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #6",
-          "line": 500,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d93ae4560b14cff15d767b88a547e2f19d339a61dece69b61e65134e3e1ac40d"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should get current user logs",
-          "line": 514,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3b7ff924868ee5e166729bd3ea198f5c1ac5603f7d006e048f2cb2f3daf21c69"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should paginate my logs",
-          "line": 528,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a29dc66a3ac4cad31e139201d3698a3047ad0525d9597bc961f06f3096192660"
-        },
-        {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #7",
-          "line": 541,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "01de8a940b68b49eb82f63f7bb3d718ae28ff2b64feca2d7dbb724961cbbf562"
-        },
-        {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should export audit logs as JSON with super admin",
-          "line": 552,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79aab950f1dda59e303e3b591dff2a778e186c60dd8c44c9f5028ef4f1ae44f9"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should export audit logs as CSV with super admin",
-          "line": 566,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a70843c9c6ffab4a49e2bd0e1fc01b745bd4cacd99d76b827118fcbfe258ea7c"
         },
         {
           "id": "apps/api/tests/unit/auditRoutes.test.ts::should filter export by date range",
-          "line": 581,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1a526463b78336a639e694d5ea106afb3c56da40b9022cb52737a10d3742a78"
         },
         {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without super admin role #3",
-          "line": 597,
+          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without super admin role",
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae8660dd7d93f757a2719a657a148a72b19d88341f910adabd4c040918085263"
         },
         {
-          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #8",
-          "line": 607,
+          "id": "apps/api/tests/unit/auditRoutes.test.ts::should reject without authentication #3",
+          "line": 367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97771b6bbb28370157535bd6a0e34e88799f9522ed1df433d89b6d50ff92e9e9"
@@ -33078,97 +32820,6 @@
       "basis": "behavioural",
       "status": "machine",
       "sliceId": "2.8.2b",
-      "subject": {
-        "stem": "auditService",
-        "module": "apps/api/src/audit/auditService.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/auditService.retention.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 10,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should return logs for specific user",
-          "line": 335,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea621248c992d9efc21c410716835ce09d64a37ecae0105a4c9ca7d9c06a1559"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should respect limit and offset",
-          "line": 344,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8c83391b53f97aa0aad1cfb15ffbe16d804150517723e8ebfa7106f7465a367e"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should return logs for specific resource type",
-          "line": 353,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1e292f05165bb4ed54cae5280ee3a0aacec0f9522e406270c70c66c54f014882"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should filter by specific resourceId when provided",
-          "line": 365,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6062f00093547ea5f66b3d77e43b4e48f25cc5ff070dafe506d783fdd8318aa6"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should respect pagination",
-          "line": 377,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fc0fa76a58752ad3c9cc47f4b05dc595305d48a97b0cda61234fe193dbbc5400"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should delete logs older than retention period",
-          "line": 386,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8573cae82a96273f3436785aedeb3a8a13aac02a5b8ea7ea03f67770ca2c8c6"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should use strict less-than for cutoff (not less-than-or-equal)",
-          "line": 401,
-          "blockClass": "EXISTENCE-ONLY",
-          "criteria": ["a"],
-          "bodyHash": "773a0e2aac404c2003279ae8f0be5bc2f893447557ef7794acdd295958a27daa"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should return count of deleted records",
-          "line": 424,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7ffbca7bbdb7404c8b9a82666d4ed3f42e3abc5c2db9c6b61a20be4b7c993728"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should not delete recent logs",
-          "line": 477,
-          "blockClass": "TITLE-CONTRADICTION",
-          "criteria": [],
-          "bodyHash": "13e33a8f7be3e1d4445916c561cca38e71ae521c8b765946919ba106f3f4f390"
-        },
-        {
-          "id": "apps/api/tests/unit/auditService.retention.test.ts::should handle custom retention periods",
-          "line": 500,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c1eef7d2983543ea05d2e379441d25b424d930e960a841bee3a1e271dd5ebc76"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "title-contradiction",
-      "status": "machine",
-      "sliceId": null,
       "subject": {
         "stem": "auditService",
         "module": "apps/api/src/audit/auditService.ts",
@@ -36648,158 +36299,144 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 22,
+      "blockCount": 20,
       "blocks": [
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should return comprehensive cache statistics",
-          "line": 187,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdb06203a82c01a2a88d1d4885411624162a6ab8da59c06a42ad7f612bab07df"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should include hot keys (top 10)",
-          "line": 202,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49ecf811038ff321ee5168a30a46743a61258047094de309ea08dfdc5b537a63"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should handle cache manager errors gracefully",
-          "line": 214,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c387d8ede572854e51e6286d630cd1557d2576c9c1ccfe3e40d05b0fd3255c2b"
         },
         {
-          "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should return cache health status",
-          "line": 233,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6ba96c79e9a9b57f74098ecbc965a83503af77c208008e109f16bf4e49e5daf7"
-        },
-        {
-          "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should handle health check failures",
-          "line": 248,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dffd8d119c2d9058e62b8df1f1a0acdee89c93647158c0400dac7a081c8facf5"
-        },
-        {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should flush cache successfully",
-          "line": 263,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db0dd9136ba9fd865d299c6237c0e60e687376237647040ef4d070b91a07b01a"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should handle flush failures",
-          "line": 278,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69f210409990d5078593b99db3224a8681f06c4d90bc9811794fce75a62c2964"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should invalidate cache by tags",
-          "line": 293,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14b87b941b2867dd35293b0060a4520f63ab06f16d1eff9e76031816e2038116"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should invalidate cache by patterns",
-          "line": 312,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46957f30e7a7013bd37b684cc28dcf444a38c067604abd6ba8d8480b9d4c7290"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should invalidate cache by both tags and patterns",
-          "line": 330,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b6d708bf5faf83e7731ddd2676a70dea4181a22b0cc4c17f8ff4edbc14ebabc"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should return 400 when no tags or patterns provided",
-          "line": 348,
+          "line": 307,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "302227e4efd81523dce3226cf0c8feefa476d4fa04fda40a32c245c3480d887b"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should handle empty tags array",
-          "line": 363,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee789e67cfc2761b792a4453cbde209eafcfd50c0998d2e4193950349a34374c"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should return top hot keys",
-          "line": 379,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd30757d558aa410753f5d37fe8ac5895419eb8773b89f374fe8a86b2828aa1e"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should limit hot keys to 50 entries",
-          "line": 395,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "503ab2d7ef1419e7571cab4c0588fc953278768ca07d462c5d0f4d40035be7ed"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should warm cache successfully",
-          "line": 408,
+          "line": 367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03680d19e9c25bd3c9da740376eaf222845be0acf9763a711af835a6b79f62ef"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::should handle warming failures",
-          "line": 423,
+          "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cda066bf61bc77eafd875cebbb218aa9647f73c5e823337d40beee5bfe524e0"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::rejects unauthenticated requests with 401 on every route",
-          "line": 454,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9cf9e211f31d7ed2bc22a656ff4755a9aed78268b538a1b0589b7294cc5e112"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::rejects a customer/client token with 403 on every route",
-          "line": 465,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f4d2e225b5c5aa87df35d5a4f114c4da4e7c9ca77a7e352be564b006aa6ce035"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::allows an ADMIN token (SYSTEM_MONITOR) on read routes",
-          "line": 479,
+          "line": 437,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1511023546a0334929f3b79c879e72d67d473a362c3ceb5fe488436f2f5a8d9"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::blocks an ADMIN token (no SYSTEM_CONFIGURE) on destructive routes with 403",
-          "line": 492,
+          "line": 450,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0641f6001127ae30ee90eea5c08107c8c3f0aeea03bb80c75d9fe2ce1dcae871"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::allows a SUPER_ADMIN token on destructive routes",
-          "line": 507,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6446b767eb7fd0a65a3472eaa73d0d5446cbec1bc71ad151a8c468ea64d388fe"
         },
         {
           "id": "apps/api/tests/unit/cacheStatsRoutes.test.ts::serves each operation from the port the composition root passes",
-          "line": 526,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "718de32880150c743f1d446dea767a55142f487586d326d3c43d472cf15ac1a2"
@@ -49371,7 +49008,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 23
+      "importers": 22
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts",
@@ -49885,7 +49522,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 28
+      "importers": 27
     },
     {
       "path": "apps/api/tests/unit/helpers/webhookPrismaFake.ts",
@@ -65022,133 +64659,133 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::calculates 7 days correctly",
-          "line": 120,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1857a53cd926c971d6d64b943da216db10cacade79d3d49be1f57d702887051"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::calculates 30 days correctly",
-          "line": 127,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "809acc48f8a187beeebcf66f16f5a9fc30877e4f1a83907e0a87c968bb2a1f3b"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::calculates 90 days correctly",
-          "line": 134,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cf38bff763d24b9da040ca12d175f4b7f275976b55bbb6a6ae7ddb9b5a13783"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::calculates 1 year correctly",
-          "line": 141,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efdadcddd0f53fbdfcaae93b6823fc052322d33245474fe43e1d81a053522ffb"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::uses custom dates when provided",
-          "line": 148,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fdef85372cf439d5e6633f9c9ce95eb0c31a6d8a6d32f1c2c6fb9692756e0960"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::returns higher factor for November (holiday season)",
-          "line": 159,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2c48cfac1dd5ac5883a559b35b1a14270f21bc23c7d741b31260ea8204841c3"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::returns higher factor for December (holiday season)",
-          "line": 164,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "382192762fcf679cedef7243ef1cf1310e465985546432165750fc16065b010f"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::returns lower factor for February (slow season)",
-          "line": 169,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3942053b6cb8b3f7350bd5ce82db8144f58efeb7d098d338c93a6cc1e7426a77"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::returns factors within reasonable range",
-          "line": 174,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfbba5e4c1d1ae664573e9fa5fae6097b8ecc08f8309e40d36927d392c14b338"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::creates unique key for account and time range",
-          "line": 184,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2fbc47567825742ba8862e67c5c299476f5719696c6046daeff15d05fb7a49ca"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::includes project ID when provided",
-          "line": 191,
+          "line": 190,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe2cedf73656aad8a38ee0950dd09ac9c2889fdbb49c0b207a9117e3a7f2eb25"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::creates different keys for different accounts",
-          "line": 201,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d799a2837c05bf013b498945a45446da68843c567ea6e17301834f21b1f94d95"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::creates different keys for different time ranges",
-          "line": 208,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa04c0a12320c3405b2755a6c16f315aa4ca543f88cb1a67e4f5024fe26bcdb0"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::records the conversion through the port, mapping literals to UPPERCASE kinds",
-          "line": 227,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d11ba7cbaefa7bd4a559f458ad154c76320382f1a2bb64b98dd47b77f33093fa"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::maps every conversionType + attribution literal to its UPPERCASE kind",
-          "line": 245,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "211df0bdecde625f21a800119e1f38db5ae2c03d8efeda0576febed71fff78c7"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::updates the real-time Redis counters after recording",
-          "line": 260,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f280daaa3511505fc79f0817a683354c4e244a956451bc70429d09de9f8c993b"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::reads analytics, posts, and conversions through the ports for a project scope",
-          "line": 272,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b353a9a25ae7a140fca60d26f890dde7e0862178effa20a8da9d91ef25428b5"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::folds conversion revenue into total revenue",
-          "line": 293,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3db9f8e3891c1f15ab6c49da374d30e417b3b9dd960196c96a8dc58ab192c3e2"
         },
         {
           "id": "apps/api/tests/unit/roiCalculator.test.ts::short-circuits analytics reads when the scope has no posts",
-          "line": 322,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4391492b37082d38ceeb402fc99f121d053a54f1da6341ef854680e7e06fb4f"
@@ -91426,21 +91063,21 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::returns null when the thread is not found via the port",
-          "line": 114,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "649c6f95ed1d9873f392126f4e65a0b983ac79856efc55016409cb55a6c75b7c"
         },
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::computes thread metrics from port data with completion rate preserved",
-          "line": 124,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cf4723bf71b3e1785f5271216e0eab82766d011003ad2c57019f8888cb35dc9"
         },
         {
           "id": "apps/api/tests/unit/threadAnalyticsPorts.test.ts::compareStrategies routes a projectId through getByProjectId",
-          "line": 157,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19d91aa4db926525c9be95a9087518c91514e685cb9e7125d95df7ebb0525bb5"
@@ -91451,260 +91088,6 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::should filter trending content by type",
-          "line": 25,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fded6f7f29ee5ded572b7abe5094f5237b86be2179990eef1a5bc7da1ca0a883"
-        },
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::should limit number of results",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d122767454b4a16c869bdb73d38a6f5b71d343ce295f4b03e6c938c6a9325f3"
-        },
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::returns the requested region when given a region filter",
-          "line": 55,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b09e9b0fd8e4e5ddaec1d0e383aa1333c59633d5c29528bfa1151ebce1b50e4e"
-        },
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::returns the requested category when given a category filter",
-          "line": 62,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0b4f45075a23e35978727ca3ae6e18b50730a0c10ccd35c7e788f24e6dd0c851"
-        },
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::should expose cache clearing method",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "017aae4d07a950340669d0fd9ebdc28f2a34a36c05b653fd51f719b5241d0406"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2d",
-      "subject": {
-        "stem": "trendAnalysisService",
-        "module": "apps/api/src/trends/trendAnalysisService.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 2,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts::should analyze viral content",
-          "line": 25,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8a603c4e65ee2a51397b5ccafd4f4c5e9aa2921b9ce0ec47906d69f7976ad17c"
-        },
-        {
-          "id": "apps/api/tests/unit/trendAnalysisService.predictions-viral.test.ts::returns an empty list of predictions while no prediction provider is connected",
-          "line": 43,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "709dca6df779171d4467b27040977eb85f50943a67f4d62b9f69e0029e7f75da"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.2d",
-      "subject": {
-        "stem": "trendAnalysisService",
-        "module": "apps/api/src/trends/trendAnalysisService.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/trendAnalysisService.test-helpers.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 2
-    },
-    {
-      "path": "apps/api/tests/unit/trendRoutes.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 18,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should return trending content without filters",
-          "line": 128,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ccb7551f7a85ec30deecf652a939a18af23a481f019cdf409345437388e21dcd"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept valid type filter",
-          "line": 141,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5fba71de115555ffc605db9588bc5eeef0e3f08644fde4aa3ecba86578657901"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept valid timeframe filter",
-          "line": 153,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9e35ffa4ddad395c445eeab897a076940d7b45463abbded2f4074dcece7b9368"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should reject invalid type enum value",
-          "line": 165,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0389d4f57f87a6af9fae808fa1e4c41198c7139b7fe259c6f21aeb6dfa2bea3f"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should reject limit exceeding maximum",
-          "line": 175,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3e7c5b4ecddde84440f9b6fc1f106bbe47665039c0e5403001e0d74616d21666"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should analyze viral content for a given contentId",
-          "line": 189,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "736f3ca1cee9e761327de67c338d9446ae971818650ee5a1cba44850a3bee056"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should return 400 when contentId is missing",
-          "line": 202,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5f2a088acb3c2e42db45b4fb77f21bbdd8c2f4bf8c04ebe72450158810eacb56"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should return 400 when contentId is empty string",
-          "line": 212,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3a28df70946571ad8876857bdf61c197608cddff1a006eeca99c2f0341bcabd3"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should return content opportunities without filters",
-          "line": 226,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f3a5c5aec868237f79933b8afb43dc068ab7b896d484fca2c21097730a2c7983"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept category and region filters",
-          "line": 239,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b16136823f98ad4ba76f00a407fdb41ee6bda0d32b361cf4d3ae7fd05557d71"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept competitorAnalysis flag",
-          "line": 251,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "857ea38eade813091788226b716871d80c05b212e65a4c9ffe9aca87a2dfa492"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should return trend predictions without filters",
-          "line": 267,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2cdcb024c8f87e9cb73441b071e4fa7be4df604025961958bec5c47601b6121"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept timeHorizon parameter",
-          "line": 280,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "86d0a2200133da892804cd8a6b357e588701834394a1411c059c116d851ac382"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should reject invalid timeHorizon value",
-          "line": 292,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "22fe910bfa83bb739a3ebcbbb0d07a2fd2365016049ac46ee8ec7007f25e4841"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should generate trend report without filters",
-          "line": 306,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "955d615251d6ee98a50dba47690f957fce8e0709344aac8b72de4f18edce0c20"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept valid startDate and endDate",
-          "line": 323,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a048b7a6f2abd104346abeb8b80e8d4f95623c7abe64062066c1eb61b80f810e"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should reject invalid date format",
-          "line": 335,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b2c46fb683fd94007fb6978d38b331482092ab8bf6de3b57b5a6f6b515b8073a"
-        },
-        {
-          "id": "apps/api/tests/unit/trendRoutes.test.ts::should accept includeCompetitors flag",
-          "line": 345,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9aa70d1d3314de0aa97c1752618347d34e4058568c688feccd58d5be1a3fe38b"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "trendRoutes",
-        "module": "apps/api/src/trends/trendRoutes.ts",
-        "imported": true
-      },
       "duplicate": null,
       "importers": null
     },
@@ -97480,63 +96863,42 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::maps a real CalculateROIOutput payload into a single ROIForecast",
-          "line": 17,
+          "line": 15,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa598ee424eb2615624d0c183ce8423b99c449b22aa0646d693fd6f56b59164e"
         },
         {
           "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::returns an empty factors list when the backend omits channelBreakdown",
-          "line": 36,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65ae5563abf1bb54f029719446bdd6de96fbbc5b63f243f5322ca771e6b28b17"
         },
         {
           "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::returns [] when there is no data",
-          "line": 47,
+          "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "377b23def8ebc2618a9a9c3b7c749b768a214e6448d58943d1666ee346dc9a20"
         },
         {
           "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::surfaces the industry-average benchmark from the summary when byProvider is empty",
-          "line": 53,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4483942047642e4df44695f9c300072bcb4e7fb92d5fbae19fff352d0706b87a"
         },
         {
           "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::returns [] when there is no data #2",
-          "line": 70,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ddccd6463862f19f98b55fe23104b3ad76e678819e5c18b32a0e92deef125a9"
-        },
-        {
-          "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::maps real predict-timing slots to one prediction per platform",
-          "line": 76,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7e21da100d998aed567a59a59b27413d0c59476dfbd120c3ce8e47126ba584bd"
-        },
-        {
-          "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::returns [] when there are no timing results at all",
-          "line": 94,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2b58256feee0ea0bb8f38d526ab7724f89e78b695e6aa603e49f090462e85e61"
-        },
-        {
-          "id": "apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts::falls back to a zero-confidence stub for a platform whose result has no slots",
-          "line": 98,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5f2f278ff3fa9fc5ffac6b6eefde1ad78885cb433f257f560f81f21f15284c0c"
         }
       ],
       "verdict": "KEEP",
@@ -101723,6 +101085,44 @@
       "importers": null
     },
     {
+      "path": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx::offers the ROI, audience and competitive tabs and no performance tab once loaded",
+          "line": 94,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7a339504a8904c5f9b55d7fbc3df96aa5c7901a2a24c9d9a7ad07461c5f8ae17"
+        },
+        {
+          "id": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx::opens on the ROI forecast when no tab is requested",
+          "line": 108,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c48f3d75797a24b813cf6586bed1f1973dc53368b0b39b18c0a81dfb446d911c"
+        },
+        {
+          "id": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx::links to the scheduling page with its optimal-times tab named",
+          "line": 121,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "11f691ae894a790cc208a0d25883544ef3859540ee4ee9665a74efcdefa1c15c"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/client/tests/integration/ProjectProvider.test.tsx",
       "shape": "test",
       "framework": "vitest",
@@ -101834,6 +101234,51 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04b9bb1d66e4646d20553d2e77fea3b6dc5c159cf66a67235ec04e67e0b919f9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the optimal-times tab when the URL names it",
+          "line": 124,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eef47bcd972cc4939c10d5eeae7a1955b3f8bc211468bfb0ebc4ef50a98a97a1"
+        },
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the calendar tab when the URL names no tab",
+          "line": 131,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ea3b0c0b15cfaaf545a16a88bd5ed347b55935bb805f29f71c1f581e593700bd"
+        },
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the calendar tab and renders nothing of the value when the URL names an unknown tab",
+          "line": 138,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4c2c5cbf6ed219fa97552e48a09afa08a3247cfd19cf3ec467926673a39af099"
+        },
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::switches to the tab the user picks after opening the one the URL names",
+          "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1bac0614747c7abfc5d3d2c5d34513c60b62d36d9eba32a0bcf67b48683c9214"
         }
       ],
       "verdict": "KEEP",
@@ -103265,7 +102710,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 17
+      "importers": 19
     },
     {
       "path": "apps/client/tests/mocks/handlers/index.ts",
@@ -103361,7 +102806,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 13
+      "importers": 15
     },
     {
       "path": "apps/client/tests/unit/api/health.test.ts",
