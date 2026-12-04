@@ -13,7 +13,7 @@
 - **Related**: [docs/legal/README.md](../legal/README.md) and
   [REGISTER.md](../legal/REGISTER.md) (the register this method builds);
   [the plan](../product/PLAN.md) (the open items of the register, LEGAL-1 and LEGAL-5, and of the
-  support documentation, which shares this method, SUP-1 and SUP-3 to SUP-5);
+  support documentation, which shares this method, SUP-1, SUP-3 and SUP-4);
   [ADR-0043](ADR-0043-support-documentation-register.md) (the support register)
 
 ## Context
