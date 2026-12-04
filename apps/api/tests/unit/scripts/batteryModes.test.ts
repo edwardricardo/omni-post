@@ -14,10 +14,11 @@
  *   `timeout` on its PATH that records each call, may print a line into a step's log, and runs
  *   nothing. A full run gets the same `timeout`, which runs the two story steps' commands alone,
  *   and a `pnpm` that records each call and runs nothing, so the story steps run around it and no
- *   other step runs at all. Each run happens in a scratch repository holding a copy of the real
- *   verdict module and a `battery-state.mjs` that leaves a marker if anything calls it. All state
- *   lives under a temp dir, and no case reads the real environment file: a full run gets an empty
- *   one of its own.
+ *   other step runs at all; one case also gets an `rm` that refuses one portal's cache and hands
+ *   every other deletion to the real `rm`. Each run happens in a scratch repository holding a copy
+ *   of the real verdict module and a `battery-state.mjs` that leaves a marker if anything calls it.
+ *   All state lives under a temp dir, and no case reads the real environment file: a full run gets
+ *   an empty one of its own.
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -139,6 +140,24 @@ if [ -n "\${STUB_PNPM_FAIL_ON:-}" ]; then
   esac
 fi
 exit 0
+`;
+
+/**
+ * Stands in for `rm` in a full run: it records its arguments; when they hold STUB_RM_FAIL_ON it
+ * prints the refusal `rm` prints and exits 1, and otherwise it hands them to the real `rm`,
+ * STUB_REAL_RM, so every other deletion of the run still happens.
+ */
+const STUB_RM = `#!/bin/sh
+printf '%s\\n' "$*" >>"$STUB_RM_CALLS"
+if [ -n "\${STUB_RM_FAIL_ON:-}" ]; then
+  case "$*" in
+    *"$STUB_RM_FAIL_ON"*)
+      echo "rm: cannot remove '$STUB_RM_FAIL_ON': Permission denied" >&2
+      exit 1
+      ;;
+  esac
+fi
+exec "$STUB_REAL_RM" "$@"
 `;
 
 /** Stands in for the verdict writer in the scratch repository: a call leaves a marker where the real one writes. */
@@ -678,6 +697,34 @@ describe("battery.sh story steps", () => {
     runFull(repo, { STUB_PNPM_FAIL_ON: "@apps/client test:stories" });
 
     expect(storyStepRows()).toEqual(["stories\t1", "stories-admin\t0"]);
+  });
+
+  it("records exit 1 for the stories step, with the refusal in its log, and starts no client story run when the deletion of the client's stale cache fails", () => {
+    const repo = createRepository();
+    plantStaleCaches(repo);
+    const clientCache = "apps/client/node_modules/.cache/storybook";
+    mkdirSync(path.join(scratchRoot, "bin"), { recursive: true });
+    writeFileSync(path.join(scratchRoot, "bin", "rm"), STUB_RM, { mode: 0o755 });
+
+    runFull(repo, {
+      STUB_RM_CALLS: path.join(scratchRoot, "rm-calls.txt"),
+      STUB_RM_FAIL_ON: clientCache,
+      STUB_REAL_RM: execFileSync("sh", ["-c", "command -v rm"], { encoding: "utf8" }).trim(),
+    });
+
+    const calls = lines(readFileSync(path.join(scratchRoot, "pnpm-calls.txt"), "utf8"));
+    const removals = lines(readFileSync(path.join(scratchRoot, "rm-calls.txt"), "utf8"));
+    expect(storyStepRows()).toEqual(["stories\t1", "stories-admin\t0"]);
+    expect(calls.filter((call) => call.includes(" test:stories;"))).toEqual([
+      "--filter @apps/admin test:stories; apps/client cache kept; apps/admin cache gone",
+    ]);
+    expect(removals.filter((call) => call.includes(".cache/storybook"))).toEqual([
+      `-rf -- ${clientCache}`,
+      "-rf -- apps/admin/node_modules/.cache/storybook",
+    ]);
+    expect(lines(readFileSync(path.join(scratchRoot, "full-logs", "stories.log"), "utf8"))).toEqual(
+      [`rm: cannot remove '${clientCache}': Permission denied`]
+    );
   });
 
   it("records exit 1 with the probe's remedy and runs no admin story when the admin portal's Chromium probe fails", () => {
