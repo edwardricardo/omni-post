@@ -37,8 +37,7 @@
     "react": "catalog:",
     "react-dom": "catalog:",
     "recharts": "catalog:",
-    "zod": "catalog:",
-    "zustand": "catalog:"
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@packages/vitest-shared": "workspace:*",
