@@ -24,7 +24,6 @@ type AllowEntry = {
   path?: string;
   pattern?: RegExp;
   line?: RegExp;
-  twin?: string;
   exempt: readonly Counter[];
   reason: string;
 };
@@ -43,14 +42,17 @@ const SPAWN_TIMEOUT = 30_000;
 
 /** A sample of the one pattern entry: a migration. */
 const MIGRATION = "infra/prisma/migrations/20260101000000_init/migration.sql";
-const INVESTOR = "docs/product/INVESTOR_ES.md";
-const INVESTOR_TWIN = "docs/product/INVESTOR_EN.md";
 const GOVERNANCE = "docs/GOVERNANCE.md";
 const COMMON = ".claude/hooks-py/_common.py";
 const GRANT_LINE = 'GRANT_ISSUER = "edward"';
 const INBOX = "packages/core/inbox/src/handlers/InboxEventHandlers.ts";
 const LEGACY = "docs/legacy.md";
 const GUIDE = "docs/guide.md";
+/** A Spanish document and the English document of the same name beside it. */
+const EDITION = "docs/product/BRIEF_ES.md";
+const EDITION_ENGLISH = "docs/product/BRIEF_EN.md";
+/** What an entry may hold: its own file, rule or line, its counters and its reason. */
+const ENTRY_FIELDS = new Set(["path", "pattern", "line", "exempt", "reason"]);
 
 const ENGLISH_LINE = "This document explains what the system is for.";
 const SPANISH_LINE = "Este documento explica para qué sirve el sistema.";
@@ -96,7 +98,6 @@ beforeEach(() => {
   git("init", "--quiet");
   for (const entry of ALLOWLIST) {
     if (entry.path !== undefined) write(entry.path, exemptContent(entry));
-    if (entry.twin !== undefined) write(entry.twin);
   }
   for (const file of GENERATED.keys()) write(file);
   write(MIGRATION, `-- ${SPANISH_LINE}\n`);
@@ -119,8 +120,6 @@ describe("scope", () => {
     expect(entryAt(INBOX)?.reason).toContain("DEF-151");
     expect(entryAt(COMMON)?.exempt).toEqual(["names"]);
     expect(entryAt(COMMON)?.line?.test(GRANT_LINE)).toBe(true);
-    expect(entryAt(INVESTOR)?.twin).toBe(INVESTOR_TWIN);
-    expect(entryAt("docs/product/MARKETING_ES.md")?.twin).toBe("docs/product/MARKETING_EN.md");
     expect(ALLOWLIST.filter((entry) => entry.pattern !== undefined)).toHaveLength(1);
     for (const gone of [
       "CODEOWNERS",
@@ -313,13 +312,19 @@ describe("allowlist and generated records", () => {
     ]);
   });
 
-  it("exempts a Spanish edition only while its English twin is tracked", () => {
-    rmSync(path.join(root, INVESTOR_TWIN));
+  it("counts a Spanish document beside an English one of the same name: no entry names a companion file", () => {
+    write(EDITION, `${SPANISH_LINE}\n`);
+    write(EDITION_ENGLISH);
 
-    expect(scan().messages).toEqual([
-      `allowlist: ${INVESTOR}: its English twin ${INVESTOR_TWIN} is not tracked`,
-      newDebt(INVESTOR, "spanish", 1, "line 1"),
-    ]);
+    const outcome = scan();
+
+    expect(
+      ALLOWLIST.flatMap((entry) => Object.keys(entry).filter((key) => !ENTRY_FIELDS.has(key)))
+    ).toEqual([]);
+    expect(outcome).toEqual({
+      exitCode: 1,
+      messages: [newDebt(EDITION, "spanish", 1, "line 1")],
+    });
   });
 
   it("exits 1 on an allowlist entry or a generated record git does not track", () => {

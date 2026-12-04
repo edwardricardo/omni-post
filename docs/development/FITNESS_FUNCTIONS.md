@@ -2134,15 +2134,15 @@ pnpm check:ledger   # expect exit 0 and:
 # counts of every file with scripts/testing/artifact-language-baseline.json,
 # `{ "<path>": { "spanish": n, "names": n } }`, keyed per file and holding only files that count:
 # equal in both directions, and a file the baseline does not name must count zero.
-# EXEMPTIONS. The allowlist in the script names a file, one line of a file, a file with the English
-# twin that must be tracked beside it, or a rule over paths, with the counters it exempts and its
-# reason: docs/GOVERNANCE.md and the one `GRANT_ISSUER = "..."` line of .claude/hooks-py/_common.py
-# for names; the two `es.json` catalogs, the i18n fixtures, the Unicode fixtures,
-# apps/client/components/shared/LanguageSwitcher.tsx for its endonym comment, the Unicode fold table's
-# generator
-# and the vendored Unicode Character Database file, DEF-151's InboxEventHandlers.ts, and
-# docs/product/INVESTOR_ES.md and MARKETING_ES.md beside their `_EN` twins, for Spanish; and for
-# both, the gate and its suite, and every `migration.sql` under infra/prisma/migrations. A new
+# EXEMPTIONS. The allowlist in the script names a file, one line of a file, or a rule over paths,
+# with the counters it exempts and its reason, and never a companion file whose presence an
+# exemption would require: docs/GOVERNANCE.md and the one `GRANT_ISSUER = "..."` line of
+# .claude/hooks-py/_common.py for names; the two `es.json` catalogs, the i18n fixtures, the Unicode
+# fixtures, apps/client/components/shared/LanguageSwitcher.tsx for its endonym comment, the Unicode
+# fold table's generator
+# and the vendored Unicode Character Database file, and DEF-151's InboxEventHandlers.ts, for
+# Spanish; and for both, the gate and its suite, and every `migration.sql` under
+# infra/prisma/migrations. A new
 # exemption is a reviewed edit of the allowlist, with its reason. The generated records (ledger.json,
 # LEDGER.md, probes.json, dependency-ledger.json, the generated legal and support pages,
 # eslint-suppressions.json, the Unicode fold table, pnpm-lock.yaml) are
@@ -2160,7 +2160,7 @@ pnpm check:ledger   # expect exit 0 and:
 # spanish 1, baseline 0: new debt at line 270`); a counter below it, a stale entry to lower in the
 # same change (`stale baseline. Lower it to <n>`); an entry for a file git no longer tracks; a
 # baseline that still exists once every count is zero; no baseline while a file still counts, which
-# lists every file that counts; an exemption whose file or English twin git does not track, whose
+# lists every file that counts; an exemption whose file git does not track, whose
 # rule matches no tracked file, or whose line rule matches other than exactly one line of its file;
 # an exemption that exempts no counted line today (`exempts no counted line: delete its entry`), so
 # a fixed text cannot leave an inert exemption behind; and a generated record git does not track.
