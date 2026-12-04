@@ -142,8 +142,9 @@ Unless the ideal customer profile changes, the product builds none of these and 
 - Blog to video.
 - Full ad management, a separate product category that includes campaign optimization recommendations and branded
   hashtag challenges.
-- Shops and catalogues on the networks: catalogues, products, variants, collections, sections and product tagging
-  in Facebook and Instagram Shops posts.
+- Catalogue management on the networks: catalogues, products, variants, collections and sections in Facebook and
+  Instagram Shops. Tagging products in an Instagram post when it is scheduled is built, as AP-36 of
+  [A-PLATFORMS](plan/areas.md) (the Product Owner's decision of 2026-12-04).
 - Facebook events (create, edit, cancel, invite, manage attendance), revisited if Meta reopens page-event
   management to third-party applications with a documented create operation or permission.
 - An in-application emergency mode of the limiter (decision PREG-8, recorded in AUTH-RL-1 of
@@ -183,17 +184,17 @@ needs a media file, and takes video, so attaching a media file to a post comes b
 
 | Area                                                         | Features | End to end today | Items attached | Refoundation units |
 | ------------------------------------------------------------ | -------- | ---------------- | -------------- | ------------------ |
-| A-TEAM Members, roles and access                             | 26       | 1                | 26             | 0                  |
-| A-BILLING An Organization's billing                          | 25       | 8                | 25             | 0                  |
-| A-CONTENT Content tools                                      | 28       | 1                | 52             | 0                  |
+| A-TEAM Members, roles and access                             | 27       | 1                | 30             | 0                  |
+| A-BILLING An Organization's billing                          | 25       | 8                | 26             | 0                  |
+| A-CONTENT Content tools                                      | 29       | 0                | 62             | 0                  |
 | A-SCHEDULING Scheduling beyond one post                      | 16       | 2                | 23             | 0                  |
-| A-AI AI assistance                                           | 22       | 6                | 31             | 1                  |
-| A-ANALYTICS Analytics and reports beyond the basic dashboard | 22       | 1                | 24             | 0                  |
-| A-ENGAGE Inbox and outside integrations                      | 30       | 2                | 44             | 0                  |
-| A-PLATFORMS The ten Platforms other than Bluesky             | 34       | 0                | 36             | 1                  |
-| A-SYNDICATION Content syndication                            | 6        | 0                | 4              | 0                  |
-| A-ADMIN-OPS Administrator operations outside the base        | 26       | 6                | 40             | 0                  |
-| Total                                                        | 235      | 27               | 305            |                    |
+| A-AI AI assistance                                           | 21       | 4                | 33             | 1                  |
+| A-ANALYTICS Analytics and reports beyond the basic dashboard | 18       | 0                | 25             | 0                  |
+| A-ENGAGE Inbox and outside integrations                      | 32       | 0                | 52             | 0                  |
+| A-PLATFORMS The ten Platforms other than Bluesky             | 36       | 0                | 38             | 1                  |
+| A-SYNDICATION Content syndication                            | 6        | 0                | 5              | 0                  |
+| A-ADMIN-OPS Administrator operations outside the base        | 24       | 6                | 41             | 0                  |
+| Total                                                        | 234      | 21               | 335            |                    |
 
 ## Order of the first slices
 
