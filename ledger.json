@@ -27,7 +27,7 @@
       "total": 1258
     },
     "blocks": {
-      "total": 15544,
+      "total": 15547,
       "decorative": 284,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 9,
-        "BEHAVIOURAL": 15251
+        "BEHAVIOURAL": 15254
       }
     },
     "deleted": {
@@ -101104,7 +101104,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx::offers the ROI, audience and competitive tabs and no performance tab once loaded",
@@ -101126,6 +101126,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11f691ae894a790cc208a0d25883544ef3859540ee4ee9665a74efcdefa1c15c"
+        },
+        {
+          "id": "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx::asks the backend for its three predictive endpoints and nothing else",
+          "line": 128,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "78783e3fb0739d4bc4c6e85b2134fac83785b194d35aed232543137e1d8ea608"
         }
       ],
       "verdict": "KEEP",
@@ -101264,7 +101271,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the optimal-times tab when the URL names it",
@@ -101288,8 +101295,22 @@
           "bodyHash": "4c2c5cbf6ed219fa97552e48a09afa08a3247cfd19cf3ec467926673a39af099"
         },
         {
-          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::switches to the tab the user picks after opening the one the URL names",
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the calendar tab when the URL names %s",
           "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "be178f56619af653dae8de32a94b87b80b090345c9dedd0b7a740cd0af5db1e3"
+        },
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::opens the optimal-times tab when the URL names it %s",
+          "line": 160,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "55be3602b1acfe638ce637c59ef83a9b0b16ecb896f71ea32eeb86db79f87f97"
+        },
+        {
+          "id": "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx::switches to the tab the user picks after opening the one the URL names",
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1bac0614747c7abfc5d3d2c5d34513c60b62d36d9eba32a0bcf67b48683c9214"

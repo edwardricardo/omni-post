@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1246  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15544 |
+| Blocks                  | 15547 |
 | Blocks with a criterion | 284   |
 
 ## Slice 2.6a
@@ -1148,10 +1148,10 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx`                                     | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/InboxLayout.test.tsx`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/ListeningPage.test.tsx`                                                | test             | 3      | 1          | REWRITE    | machine                         | some-decorative      |
-| `apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx`                             | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/ProjectProvider.test.tsx`                                              | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/RepurposePage.test.tsx`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx`                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx`                                     | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/SetPrimaryChannelButton.test.tsx`                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/TrendsPage.test.tsx`                                                   | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/authApiErrorBody.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

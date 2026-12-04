@@ -730,46 +730,6 @@
       "subjectHash": "1a60bb9dc84c0ea602bf5dbadfc13b364f10c11e414c6c3f4c9f175294a5de3f",
       "testHash": "62e80baa47bb63378fc1be7fba4fd3543dc99dec55581118dbf1c7bd2296e10d"
     },
-    "apps/api/tests/integration/analyticsPremiumRoutes.live.test.ts::predict-timing: 401 without a token": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "node",
-          "--conditions",
-          "development",
-          "--import",
-          "tsx",
-          "--test",
-          "--test-reporter=../../scripts/testing/node-summary-reporter.mjs",
-          "--test-reporter-destination=stdout",
-          "--test-force-exit",
-          "--test-concurrency=1",
-          "--test-timeout=30000",
-          "--test-name-pattern=^Premium analytics routes integration \\(B4\\) predict-timing: 401 without a token$",
-          "tests/integration/analyticsPremiumRoutes.live.test.ts"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 18,
-      "outcome": "LOAD-ERROR",
-      "partial": [],
-      "reason": "hook-failure",
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/auth/customerJwt.ts",
-        "infra/prisma/src/client.ts",
-        "infra/prisma/src/index.ts",
-        "packages/adapters/queue-bullmq/src/constants.ts",
-        "packages/adapters/queue-bullmq/src/consumer-adapter.ts",
-        "packages/adapters/queue-bullmq/src/dead-letter-queue-adapter.ts",
-        "packages/adapters/queue-bullmq/src/index.ts",
-        "packages/adapters/queue-bullmq/src/queue-adapter.ts",
-        "packages/adapters/queue-bullmq/src/queue-port-registry.ts"
-      ],
-      "subjectHash": "089efca744cf878ff6c2a8fa30c1223b9757259c0b9aec90336a591c6bfcb3f1",
-      "testHash": "203227d33800d6213c4190ebecaf4ca5ddbf9193556461869d7422b022ed872c"
-    },
     "apps/api/tests/integration/campaignTenantIsolation.integration.test.ts::A reading analytics for its OWN campaign returns 200 (proves the 404 is the guard, not a broken route)": {
       "blockClass": "BEHAVIOURAL",
       "command": {
@@ -2154,40 +2114,6 @@
       ],
       "subjectHash": "2c6adcf0fb67cec265487b3ac87970a622a919e26314350616be4ab6a2a341d9",
       "testHash": "3b978eda7564fa05dfb73088b2ab1dd2aff292235dc5ce1f3b53e3f91e672abd"
-    },
-    "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::groups analytics by week": {
-      "blockClass": "EXISTENCE-ONLY",
-      "command": {
-        "argv": [
-          "node",
-          "--conditions",
-          "development",
-          "--import",
-          "tsx",
-          "--test",
-          "--test-reporter=../../scripts/testing/node-summary-reporter.mjs",
-          "--test-reporter-destination=stdout",
-          "--test-force-exit",
-          "--test-concurrency=1",
-          "--test-timeout=30000",
-          "--test-name-pattern=^AnalyticsRepository - getTimeSeriesData groups analytics by week$",
-          "tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 15,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "targeted",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/infrastructure/repositories/PrismaAnalyticsReadRepository.ts",
-        "infra/prisma/src/client.ts",
-        "infra/prisma/src/index.ts"
-      ],
-      "subjectHash": "2c6adcf0fb67cec265487b3ac87970a622a919e26314350616be4ab6a2a341d9",
-      "testHash": "c292cac4d77c935c30267bea4ccad015fffbf4307fa1ef728b5b06b4ef26d72d"
     },
     "apps/api/tests/integration/repositories/AnalyticsRepository.timeseries.integration.test.ts::handles large date ranges": {
       "blockClass": "EXISTENCE-ONLY",
@@ -11290,97 +11216,6 @@
       ],
       "subjectHash": "34b273ed0dcf6dd5ca99dc30dea4d5bbc057d77dfd6efde879ff59b08e44aff6",
       "testHash": "162a718e84906f8484a3c495b5e82db8c871776f730a5145140a658e833f7e63"
-    },
-    "apps/api/tests/unit/auditRoutes.test.ts::should reject invalid retention days": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/auditRoutes.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^auditRoutes Unit Tests POST /admin/audit/cleanup should reject invalid retention days$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 52,
-      "outcome": "LOAD-ERROR",
-      "partial": [],
-      "reason": "load-error",
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/audit/auditRoutes.ts",
-        "apps/api/src/audit/auditService.ts",
-        "apps/api/src/auth/authService.ts",
-        "apps/api/src/auth/redisSessionHelpers.ts",
-        "apps/api/src/infrastructure/container/setup.ts",
-        "apps/api/src/infrastructure/container/types.ts",
-        "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
-        "apps/api/src/metrics/apiMetrics.ts",
-        "apps/api/src/services/BaseService.ts"
-      ],
-      "subjectHash": "34b273ed0dcf6dd5ca99dc30dea4d5bbc057d77dfd6efde879ff59b08e44aff6",
-      "testHash": "162a718e84906f8484a3c495b5e82db8c871776f730a5145140a658e833f7e63"
-    },
-    "apps/api/tests/unit/auditService.retention.test.ts::should not delete recent logs": {
-      "blockClass": "TITLE-CONTRADICTION",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/auditService.retention.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^AuditService - getUserLogs\\(\\), getResourceLogs\\(\\), cleanup\\(\\) cleanup\\(\\) - Data Retention should not delete recent logs$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 7,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "targeted",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["apps/api/src/audit/auditService.ts", "apps/api/src/services/BaseService.ts"],
-      "subjectHash": "435efcc34e669d8a4d463c03c9277d7b4e0371bb7405f1a921e351d4db4062ca",
-      "testHash": "cd1771fdd242f4e73991539a5b0e219fa5964ee7e3a9671c2fb5e8b5440082c1"
-    },
-    "apps/api/tests/unit/auditService.retention.test.ts::should use strict less-than for cutoff (not less-than-or-equal)": {
-      "blockClass": "EXISTENCE-ONLY",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/auditService.retention.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^AuditService - getUserLogs\\(\\), getResourceLogs\\(\\), cleanup\\(\\) cleanup\\(\\) - Data Retention should use strict less-than for cutoff \\(not less-than-or-equal\\)$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 7,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "targeted",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["apps/api/src/audit/auditService.ts", "apps/api/src/services/BaseService.ts"],
-      "subjectHash": "435efcc34e669d8a4d463c03c9277d7b4e0371bb7405f1a921e351d4db4062ca",
-      "testHash": "cd1771fdd242f4e73991539a5b0e219fa5964ee7e3a9671c2fb5e8b5440082c1"
     },
     "apps/api/tests/unit/auth/adminHoldsPermission.test.ts::returns false without consulting the service when no admin principal is bound": {
       "blockClass": "BEHAVIOURAL",
@@ -25665,36 +25500,6 @@
       "subjectHash": "c3011f2142f0d00b2030c8813f996058af33343318498fc49bdce44e659f20b2",
       "testHash": "d3cba8b3605e9eb2dbf467c19c323e6c4b0fdc46401bd3be94540b8b6285d06e"
     },
-    "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::should limit number of results": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/trendAnalysisService.init-trending.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^TrendAnalysisService - Trending Content should limit number of results$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 8,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/services/BaseService.ts",
-        "apps/api/src/trends/trendAnalysisService.ts"
-      ],
-      "subjectHash": "c3011f2142f0d00b2030c8813f996058af33343318498fc49bdce44e659f20b2",
-      "testHash": "d3cba8b3605e9eb2dbf467c19c323e6c4b0fdc46401bd3be94540b8b6285d06e"
-    },
     "apps/api/tests/unit/trendAnalysisService.init-trending.test.ts::should provide circuit breaker status": {
       "blockClass": "EXISTENCE-ONLY",
       "command": {
@@ -26144,98 +25949,6 @@
       ],
       "subjectHash": "c3011f2142f0d00b2030c8813f996058af33343318498fc49bdce44e659f20b2",
       "testHash": "45f37c55a1825d0b2c06af04fefc47df9781a3e4a89553a029f95b9cb8a28b61"
-    },
-    "apps/api/tests/unit/trendRoutes.test.ts::should accept competitorAnalysis flag": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/trendRoutes.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^trendRoutes GET /trends/opportunities should accept competitorAnalysis flag$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 95,
-      "outcome": "LOAD-ERROR",
-      "partial": [],
-      "reason": "hook-failure",
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/admin/auth/MfaService.ts",
-        "apps/api/src/auth/authRoutes.ts",
-        "apps/api/src/auth/authService.ts",
-        "apps/api/src/auth/redisSessionHelpers.ts",
-        "apps/api/src/infrastructure/adapters/PrismaAdminMfaUserRepository.ts",
-        "apps/api/src/infrastructure/adapters/PrismaCustomerMfaUserRepository.ts",
-        "apps/api/src/infrastructure/container/setup.ts",
-        "apps/api/src/infrastructure/container/types.ts",
-        "apps/api/src/infrastructure/repositories/PrismaAdminSessionRepository.ts",
-        "apps/api/src/infrastructure/repositories/PrismaAdminUserRepository.ts",
-        "apps/api/src/infrastructure/repositories/PrismaRoleRepository.ts",
-        "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
-        "apps/api/src/metrics/apiMetrics.ts",
-        "apps/api/src/services/AuditableService.ts",
-        "apps/api/src/services/BaseService.ts",
-        "apps/api/src/trends/trendRoutes.ts",
-        "infra/prisma/src/client.ts",
-        "infra/prisma/src/index.ts"
-      ],
-      "subjectHash": "0294d1925b5db0a3a28951abd472f51227dccda85ff079310ff84c67099370c3",
-      "testHash": "bd0b1d06e4f3792f970d5445a5b3c29a160a37c6892b130d768e7a2c797dd031"
-    },
-    "apps/api/tests/unit/trendRoutes.test.ts::should reject invalid date format": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/trendRoutes.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^trendRoutes GET /trends/report should reject invalid date format$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 95,
-      "outcome": "LOAD-ERROR",
-      "partial": [],
-      "reason": "hook-failure",
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/admin/auth/MfaService.ts",
-        "apps/api/src/auth/authRoutes.ts",
-        "apps/api/src/auth/authService.ts",
-        "apps/api/src/auth/redisSessionHelpers.ts",
-        "apps/api/src/infrastructure/adapters/PrismaAdminMfaUserRepository.ts",
-        "apps/api/src/infrastructure/adapters/PrismaCustomerMfaUserRepository.ts",
-        "apps/api/src/infrastructure/container/setup.ts",
-        "apps/api/src/infrastructure/container/types.ts",
-        "apps/api/src/infrastructure/repositories/PrismaAdminSessionRepository.ts",
-        "apps/api/src/infrastructure/repositories/PrismaAdminUserRepository.ts",
-        "apps/api/src/infrastructure/repositories/PrismaRoleRepository.ts",
-        "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
-        "apps/api/src/metrics/apiMetrics.ts",
-        "apps/api/src/services/AuditableService.ts",
-        "apps/api/src/services/BaseService.ts",
-        "apps/api/src/trends/trendRoutes.ts",
-        "infra/prisma/src/client.ts",
-        "infra/prisma/src/index.ts"
-      ],
-      "subjectHash": "0294d1925b5db0a3a28951abd472f51227dccda85ff079310ff84c67099370c3",
-      "testHash": "bd0b1d06e4f3792f970d5445a5b3c29a160a37c6892b130d768e7a2c797dd031"
     },
     "apps/api/tests/unit/typeUtils.test.ts::should keep zero values": {
       "blockClass": "BEHAVIOURAL",
