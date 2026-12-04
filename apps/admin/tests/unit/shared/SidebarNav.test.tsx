@@ -2,8 +2,9 @@
  * @file SidebarNav.test.tsx
  * @description Pins the sidebar's language switcher to the routing: one button per locale
  *   `routing.locales` declares, labelled with its code, named for assistive tech with the
- *   target's name in the interface's language, the active one pressed; and its navigation
- *   labels to the catalog. The three-locale case mocks
+ *   target's name in the interface's language, the active one pressed; its navigation
+ *   labels to the catalog; and its outbox entry to /outbox, beside the webhooks entry. The
+ *   three-locale case mocks
  *   the routing; next-intl's navigation, the logout action and the theme are stand-ins.
  * @layer infrastructure
  */
@@ -82,6 +83,35 @@ describe("SidebarNav labels", () => {
 
     expect(screen.getByText(esMessages.nav.gatewaySwitches)).toBeTruthy();
     expect(screen.queryByText("gatewaySwitches")).toBeNull();
+  });
+});
+
+describe("SidebarNav outbox entry", () => {
+  it("links the outbox entry to /outbox right after the webhooks entry, labelled from the English catalog", async () => {
+    await renderSidebar("en");
+    // The operations group holds both entries; it opens on a click, since /accounts is in another.
+    fireEvent.click(screen.getByRole("button", { name: enMessages.nav.operations }));
+
+    const links = screen
+      .getAllByRole("link")
+      .map((link) => [link.textContent, link.getAttribute("href")]);
+    const webhooks = links.findIndex(([, href]) => href === "/webhooks");
+    expect(links.slice(webhooks, webhooks + 2)).toEqual([
+      [enMessages.nav.webhooks, "/webhooks"],
+      [enMessages.nav.outbox, "/outbox"],
+    ]);
+    expect(screen.queryByText("outbox")).toBeNull();
+  });
+
+  it("labels the outbox entry from the Spanish catalog and links it to /outbox", async () => {
+    await renderSidebar("es");
+    fireEvent.click(screen.getByRole("button", { name: esMessages.nav.operations }));
+
+    expect(screen.getByRole("link", { name: esMessages.nav.outbox })).toHaveAttribute(
+      "href",
+      "/outbox"
+    );
+    expect(screen.queryByText("outbox")).toBeNull();
   });
 });
 

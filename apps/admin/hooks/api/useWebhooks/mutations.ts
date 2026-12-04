@@ -1,9 +1,9 @@
 /**
  * @file mutations.ts
  * @description Mutation hooks for the webhooks dashboard — subscriptions
- *              CRUD, webhook DLQ retry (single + all), event export, and
- *              outbox DLQ retry/resolve. Each mutation invalidates the
- *              broadest reasonable key family on success.
+ *              CRUD, webhook DLQ retry (single + all), and event export.
+ *              Each mutation invalidates the broadest reasonable key family
+ *              on success.
  *
  *              Errors propagate to the global `MutationCache.onError`
  *              handler wired in `createAppQueryClient` for logging.
@@ -17,15 +17,12 @@ import {
   createWebhookSubscription,
   deleteWebhookSubscription,
   exportWebhookEvents,
-  resolveOutboxDeadLetter,
   retryAllWebhookDeadLetter,
-  retryOutboxDeadLetter,
   retryWebhookDeadLetter,
   updateWebhookSubscription,
 } from "./api";
 
 const WEBHOOKS_KEY = ["webhooks"] as const;
-const OUTBOX_KEY = ["outbox"] as const;
 
 // ---------------------------------------------------------------------------
 // Subscriptions
@@ -35,6 +32,7 @@ const OUTBOX_KEY = ["outbox"] as const;
  * @hook useCreateWebhookSubscription
  * @description Mutation that creates a new webhook subscription for a provider.
  *   Invalidates `["webhooks"]` family on success.
+ * @returns Mutation object with mutate(input) and status fields
  */
 export function useCreateWebhookSubscription() {
   const qc = useQueryClient();
@@ -50,6 +48,7 @@ export function useCreateWebhookSubscription() {
  * @hook useUpdateWebhookSubscription
  * @description Mutation that updates a subscription (toggle active, change events, etc.).
  *   Invalidates `["webhooks"]` family on success.
+ * @returns Mutation object with mutate({ id, data }) and status fields
  */
 export function useUpdateWebhookSubscription() {
   const qc = useQueryClient();
@@ -65,6 +64,7 @@ export function useUpdateWebhookSubscription() {
  * @hook useDeleteWebhookSubscription
  * @description Mutation that deletes a webhook subscription by id.
  *   Invalidates `["webhooks"]` family on success.
+ * @returns Mutation object with mutate(id) and status fields
  */
 export function useDeleteWebhookSubscription() {
   const qc = useQueryClient();
@@ -84,6 +84,7 @@ export function useDeleteWebhookSubscription() {
  * @hook useRetryWebhookDeadLetter
  * @description Mutation that retries a single webhook DLQ event.
  *   Invalidates `["webhooks"]` family on success so DLQ list + metrics refresh.
+ * @returns Mutation object with mutate(eventId) and status fields
  */
 export function useRetryWebhookDeadLetter() {
   const qc = useQueryClient();
@@ -99,6 +100,7 @@ export function useRetryWebhookDeadLetter() {
  * @hook useRetryAllWebhookDeadLetter
  * @description Mutation that retries every event in the webhook DLQ.
  *   Invalidates `["webhooks"]` family on success.
+ * @returns Mutation object with mutate() and status fields
  */
 export function useRetryAllWebhookDeadLetter() {
   const qc = useQueryClient();
@@ -119,43 +121,10 @@ export function useRetryAllWebhookDeadLetter() {
  * @description Mutation that downloads a CSV blob of webhook events with the
  *   given filters. Does NOT invalidate cache (read-only effect — no state change).
  *   Consumer is responsible for triggering the browser download via the returned blob.
+ * @returns Mutation object with mutateAsync(filters) resolving to the export blob
  */
 export function useExportWebhookEvents() {
   return useMutation({
     mutationFn: exportWebhookEvents,
-  });
-}
-
-// ---------------------------------------------------------------------------
-// Outbox DLQ
-// ---------------------------------------------------------------------------
-
-/**
- * @hook useRetryOutboxDlq
- * @description Mutation that retries an outbox dead-letter entry by ID.
- * @returns Mutation object with mutate(id) and status fields
- */
-export function useRetryOutboxDlq() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: retryOutboxDeadLetter,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: OUTBOX_KEY });
-    },
-  });
-}
-
-/**
- * @hook useResolveOutboxDlq
- * @description Mutation that resolves an outbox dead-letter entry by ID.
- * @returns Mutation object with mutate(id) and status fields
- */
-export function useResolveOutboxDlq() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: resolveOutboxDeadLetter,
-    onSuccess: () => {
-      qc.invalidateQueries({ queryKey: OUTBOX_KEY });
-    },
   });
 }

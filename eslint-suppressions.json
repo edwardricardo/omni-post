@@ -79,6 +79,11 @@
       "count": 1
     }
   },
+  "apps/admin/hooks/api/useOutboxDeadLetter/api.ts": {
+    "errors/no-runtime-error": {
+      "count": 2
+    }
+  },
   "apps/admin/hooks/api/usePricingTiers/api.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -121,7 +126,7 @@
   },
   "apps/admin/hooks/api/useWebhooks/api.ts": {
     "errors/no-runtime-error": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/admin/lib/env.ts": {

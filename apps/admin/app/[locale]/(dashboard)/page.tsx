@@ -215,7 +215,7 @@ function DashboardContent() {
                 desc: td("quickActions.analyticsDesc"),
               },
               {
-                href: "/webhooks",
+                href: "/outbox",
                 title: td("quickActions.systemLogs"),
                 desc: td("quickActions.systemLogsDesc"),
               },

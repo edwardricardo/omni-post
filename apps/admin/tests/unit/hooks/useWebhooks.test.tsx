@@ -2,10 +2,10 @@
  * @file useWebhooks.test.tsx
  * @description Tests for the useWebhooks hook module — covers query hooks
  *              (metrics, DLQ metrics, subscriptions, projects-for-form, events,
- *              event detail, webhook DLQ list, outbox DLQ list) and mutation
- *              hooks (subscriptions CRUD, DLQ retry single/all, events export,
- *              outbox retry/resolve). Mocks `global.fetch` since the api layer
- *              is a thin wrapper around it.
+ *              event detail, webhook DLQ list) and mutation hooks
+ *              (subscriptions CRUD, DLQ retry single/all, events export).
+ *              Mocks `global.fetch` since the api layer is a thin wrapper
+ *              around it.
  * @layer infrastructure
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -21,15 +21,12 @@ import {
   useWebhookEvents,
   useWebhookEventDetail,
   useWebhookDeadLetterEvents,
-  useOutboxDeadLetter,
   useCreateWebhookSubscription,
   useUpdateWebhookSubscription,
   useDeleteWebhookSubscription,
   useRetryWebhookDeadLetter,
   useRetryAllWebhookDeadLetter,
   useExportWebhookEvents,
-  useRetryOutboxDlq,
-  useResolveOutboxDlq,
 } from "@/hooks/api/useWebhooks";
 
 const mockFetch = vi.fn();
@@ -370,36 +367,6 @@ describe("useWebhookDeadLetterEvents", () => {
   });
 });
 
-describe("useOutboxDeadLetter", () => {
-  it("fetches paginated outbox DLQ entries", async () => {
-    const page = {
-      items: [
-        {
-          id: "ob-1",
-          createdAt: "2026-04-25T00:00:00.000Z",
-          eventType: "PostScheduled",
-          aggregateId: "agg-1",
-          retryCount: 3,
-        },
-      ],
-      total: 1,
-      page: 1,
-      limit: 20,
-    };
-    mockFetch.mockResolvedValueOnce(jsonResponse({ ok: true, data: page }));
-
-    const { result } = renderHook(() => useOutboxDeadLetter(1, 20), {
-      wrapper: createWrapper(),
-    });
-
-    await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toEqual(page);
-    expect(mockFetch.mock.calls[0]?.[0]).toBe(
-      "/api/backend/admin/outbox/dead-letter?page=1&limit=20"
-    );
-  });
-});
-
 // ---------------------------------------------------------------------------
 // Mutation hooks
 // ---------------------------------------------------------------------------
@@ -557,59 +524,5 @@ describe("useExportWebhookEvents", () => {
         await result.current.mutateAsync({});
       })
     ).rejects.toThrow();
-  });
-});
-
-describe("useRetryOutboxDlq", () => {
-  it("POSTs to the outbox retry endpoint", async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({}));
-
-    const { result } = renderHook(() => useRetryOutboxDlq(), { wrapper: createWrapper() });
-
-    await act(async () => {
-      await result.current.mutateAsync("ob-1");
-    });
-
-    expect(mockFetch.mock.calls[0]?.[0]).toBe("/api/backend/admin/outbox/dead-letter/ob-1/retry");
-    expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
-  });
-
-  it("throws when retry response is not ok", async () => {
-    mockFetch.mockResolvedValueOnce(errorResponse(500));
-
-    const { result } = renderHook(() => useRetryOutboxDlq(), { wrapper: createWrapper() });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync("ob-1");
-      })
-    ).rejects.toThrow("Retry failed");
-  });
-});
-
-describe("useResolveOutboxDlq", () => {
-  it("POSTs to the outbox resolve endpoint", async () => {
-    mockFetch.mockResolvedValueOnce(jsonResponse({}));
-
-    const { result } = renderHook(() => useResolveOutboxDlq(), { wrapper: createWrapper() });
-
-    await act(async () => {
-      await result.current.mutateAsync("ob-2");
-    });
-
-    expect(mockFetch.mock.calls[0]?.[0]).toBe("/api/backend/admin/outbox/dead-letter/ob-2/resolve");
-    expect(mockFetch.mock.calls[0]?.[1]).toMatchObject({ method: "POST" });
-  });
-
-  it("throws when resolve response is not ok", async () => {
-    mockFetch.mockResolvedValueOnce(errorResponse(500));
-
-    const { result } = renderHook(() => useResolveOutboxDlq(), { wrapper: createWrapper() });
-
-    await expect(
-      act(async () => {
-        await result.current.mutateAsync("ob-2");
-      })
-    ).rejects.toThrow("Resolve failed");
   });
 });

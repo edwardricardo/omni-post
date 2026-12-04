@@ -2,10 +2,7 @@
  * @file types.ts
  * @description Public types for the webhooks hook module — covers dashboard
  *              metrics, webhook subscriptions (CRUD), webhook events
- *              (list/detail/export), webhook DLQ (retry single/all), and the
- *              outbox DLQ (cross-domain — different endpoint family but
- *              co-located in this module since the admin UI surfaces them
- *              together).
+ *              (list/detail/export), and webhook DLQ (retry single/all).
  * @layer infrastructure
  */
 
@@ -173,28 +170,4 @@ export interface DlqMetrics {
   oldestUnresolvedAt?: string;
   archivedTotal: number;
   outboxDlqTotal: number;
-}
-
-// ---------------------------------------------------------------------------
-// Outbox DLQ (cross-domain — different endpoint family)
-// ---------------------------------------------------------------------------
-
-interface OutboxDeadLetterEntry {
-  id: string;
-  createdAt: string;
-  eventType: string;
-  aggregateId: string;
-  retryCount: number;
-  aggregateType?: string;
-  status?: string;
-  lastError?: string;
-  resolvedAt?: string;
-  [key: string]: unknown;
-}
-
-export interface OutboxDeadLetterPage {
-  items: OutboxDeadLetterEntry[];
-  total: number;
-  page: number;
-  limit: number;
 }

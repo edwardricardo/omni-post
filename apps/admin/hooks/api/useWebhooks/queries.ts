@@ -3,18 +3,17 @@
  * @description Read-only TanStack hooks for the webhooks dashboard — metrics
  *              (auto-refresh), DLQ metrics, subscriptions list, projects for
  *              the subscription form, events list (filtered), event detail
- *              (on-demand), webhook DLQ list (filtered), and outbox DLQ list.
+ *              (on-demand), and webhook DLQ list (filtered).
  *
  *              Pattern: TkDodo (TanStack Query maintainer) — keep query keys
- *              hierarchical (`["webhooks", ...]`, `["outbox", ...]`) so a
- *              single broad invalidation reaches the right family.
+ *              hierarchical (`["webhooks", ...]`) so a single broad
+ *              invalidation reaches the right family.
  * @layer infrastructure
  */
 
 import { useQuery } from "@tanstack/react-query";
 import {
   fetchDlqMetrics,
-  fetchOutboxDeadLetter,
   fetchProjectsForSubscriptionForm,
   fetchWebhookDeadLetter,
   fetchWebhookEventDetail,
@@ -128,22 +127,6 @@ export function useWebhookDeadLetterEvents(filters: DeadLetterFilters) {
   return useQuery({
     queryKey: ["webhooks", "dlq", filters],
     queryFn: () => fetchWebhookDeadLetter(filters),
-    staleTime: 30_000,
-  });
-}
-
-/**
- * @hook useOutboxDeadLetter
- * @description Fetches paginated outbox dead-letter entries (cross-domain — different
- *   endpoint family from webhook DLQ but co-located in the admin DLQ panel).
- * @param page - Page number (default 1)
- * @param limit - Items per page (default 20)
- * @returns Query result with { data, isLoading, error }
- */
-export function useOutboxDeadLetter(page = 1, limit = 20) {
-  return useQuery({
-    queryKey: ["outbox", "dead-letter", page, limit],
-    queryFn: () => fetchOutboxDeadLetter(page, limit),
     staleTime: 30_000,
   });
 }

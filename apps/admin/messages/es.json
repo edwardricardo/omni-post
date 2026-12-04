@@ -21,6 +21,7 @@
     "compliance": "Cumplimiento",
     "logs": "Registros",
     "webhooks": "Webhooks",
+    "outbox": "Outbox",
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Contraer barra lateral",
     "maintenance": "Mantenimiento",
@@ -1027,6 +1028,28 @@
       "pagination": {
         "showing": "Mostrando {from} a {to} de {total} eventos fallidos"
       }
+    }
+  },
+  "outbox": {
+    "description": "Eventos de Outbox que agotaron sus reintentos",
+    "deadLetter": {
+      "title": "Cola de errores de Outbox",
+      "loading": "Cargando entradas de la cola de errores de Outbox...",
+      "empty": "No hay entradas en la cola de errores de Outbox",
+      "table": {
+        "firstFailed": "Primer fallo",
+        "archived": "Archivado",
+        "eventType": "Tipo de evento",
+        "aggregateId": "ID de agregado",
+        "failureReason": "Razón del fallo",
+        "retries": "Reintentos",
+        "actions": "Acciones"
+      },
+      "retry": "Reintentar",
+      "resolve": "Resolver",
+      "previousPage": "Página anterior",
+      "nextPage": "Página siguiente",
+      "page": "Página {page}"
     }
   },
   "usage": {
