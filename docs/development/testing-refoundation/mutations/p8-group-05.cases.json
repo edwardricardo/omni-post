@@ -1,0 +1,30 @@
+[
+  {
+    "id": "p8-05-app-error-validation-failed-factory",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/AppError.test.ts",
+    "blocks": ["apps/api/tests/unit/AppError.test.ts::should create validation error"],
+    "subject": "packages/shared/src/errors.ts",
+    "search": "      this.details = details;",
+    "replace": "      this.details = {};",
+    "note": "`AppError` has no `validationFailed` factory: its four calls sat in `packages/providers/facebook/src/media/videoProcessor.ts`, `packages/providers/facebook/src/features/shop.catalog.ts` and `packages/providers/instagram/src/schedulingService.ts`, which no entry point reached and which leave in the same change, so the factory leaves with them. The deleted block's base body calls `AppError.validationFailed` and expects a `VALIDATION_ERROR` at 400 with its details; on the new code the call is not a function, so the base file fails on that block and on nothing else, and the head suite passes. That result of the clean runs alone gives the verdict. The test reaches the subject through `apps/api/src/lib/errors/AppError.ts`, which re-exports it from `@shared/types`, so the gate's direct-import rule does not see the change and the measured verdict is what lists the block. The mutation drops the details the constructor keeps, which the kept construction and serialization blocks of the suite catch; the verdict does not depend on it."
+  },
+  {
+    "id": "p8-05-queue-resilience-metrics-collector",
+    "kind": "deletion",
+    "test": "packages/adapters/queue-bullmq/tests/resilience.test.ts",
+    "blocks": [
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::initializes with zeroed metrics",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks successful requests via circuit breaker events",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks failed requests and records lastFailure",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::tracks circuit breaker state transitions to OPEN",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::computes averageResponseTime from recorded latencies",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::reset() clears all metrics",
+      "packages/adapters/queue-bullmq/tests/resilience.test.ts::getMetrics() returns a copy (not a reference)"
+    ],
+    "subject": "packages/adapters/queue-bullmq/src/resilience.ts",
+    "search": "  errorThresholdPercentage: 50,",
+    "replace": "  errorThresholdPercentage: 51,",
+    "note": "`MetricsCollector` and `setupCircuitBreakerMetrics` left the queue adapter with `getResilienceMetrics`, whose one caller was the Instagram scheduling service removed in the same change, so nothing in production read what the collector counted. The seven deleted blocks construct the collector, which the subject no longer exports: they fail on the new code because the behaviour they pinned left with it. The blocks of the circuit breaker and of the retry stay, unchanged."
+  }
+]

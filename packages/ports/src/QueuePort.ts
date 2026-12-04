@@ -71,12 +71,6 @@ export interface QueuePort {
    */
   health(): Promise<Result<QueueHealth, "CONNECTION_ERROR">>;
   /**
-   * Remove a job by id. Returns `ok(true)` if removed, `err("NOT_FOUND")` if
-   * the job no longer exists (already completed + evicted, or never existed).
-   * Idempotent from the caller's perspective.
-   */
-  remove(jobId: string): Promise<Result<boolean, "CONNECTION_ERROR" | "NOT_FOUND">>;
-  /**
    * Reads the current state of each job from the queue and returns an
    * aggregate {completed, failed, pending}. Jobs in waiting/active/delayed
    * count as pending; "missing" jobs (evicted from the queue) count as

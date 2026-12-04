@@ -2708,10 +2708,10 @@
   },
   "packages/adapters/queue-bullmq/src/queue-adapter.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 6
     },
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "packages/adapters/queue-bullmq/src/queue-port-registry.ts": {
@@ -4153,16 +4153,6 @@
       "count": 11
     }
   },
-  "packages/providers/facebook/src/features/shop.catalog.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/providers/facebook/src/media/videoProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "packages/providers/instagram/src/InstagramAdapter.ts": {
     "errors/no-inline-error": {
       "count": 31
@@ -4186,15 +4176,10 @@
   },
   "packages/providers/instagram/src/mediaProcessor.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 3
     },
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "packages/providers/instagram/src/schedulingService.ts": {
-    "errors/no-inline-error": {
-      "count": 20
     }
   },
   "packages/providers/linkedin/src/LinkedInAdapter.ts": {
@@ -4351,7 +4336,7 @@
   },
   "packages/providers/youtube/src/playlistManager.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 2
     }
   },
   "packages/providers/youtube/src/shorts.ts": {
@@ -4366,7 +4351,7 @@
   },
   "packages/shared/src/errors.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 10
     }
   },
   "packages/shared/src/saga.ts": {

@@ -125,7 +125,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/dead-letter-queue`         | 3            | 3    |
 | `adapters/external-apis`             | 1            | 1    |
 | `adapters/fallback-strategies`       | 10           | 10   |
-| `adapters/queue-bullmq`              | 17           | 17   |
+| `adapters/queue-bullmq`              | 17           | 13   |
 | `adapters/storage-azure`             | 4            | 0    |
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
@@ -244,12 +244,12 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `monitoring/circuit-breaker`         | 1            | 1    |
 | `monitoring/health-checks`           | 16           | 16   |
 | `observability/background-scheduler` | 4            | 4    |
-| `packages/shared`                    | 30           | 28   |
+| `packages/shared`                    | 30           | 27   |
 | `packages/ui`                        | 2            | 2    |
 | `providers/_template`                | 22           | 22   |
 | `providers/bluesky`                  | 24           | 24   |
-| `providers/facebook`                 | 37           | 37   |
-| `providers/instagram`                | 67           | 67   |
+| `providers/facebook`                 | 37           | 33   |
+| `providers/instagram`                | 67           | 41   |
 | `providers/linkedin`                 | 17           | 17   |
 | `providers/pinterest`                | 14           | 14   |
 | `providers/shared`                   | 14           | 12   |
@@ -258,9 +258,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/threads`                  | 17           | 17   |
 | `providers/tiktok`                   | 52           | 52   |
 | `providers/x`                        | 22           | 22   |
-| `providers/youtube`                  | 78           | 78   |
+| `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 14   |
-| **Total**                            | 4025         | 3921 |
+| **Total**                            | 4025         | 3878 |
 
 ### Rows
 
@@ -279,3 +279,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-03-unused-error-kernel-leaves.json`               | 8 in `api/lib`, 2 in `packages/shared`, 2 in `providers/shared`                                                                                             | none                                                                                                                                                                                                                       |
 | `2026-12-03-unwired-security-helpers-leave.json`           | 4 in `api/auth`, 1 in `api/security`                                                                                                                        | none                                                                                                                                                                                                                       |
 | `2026-12-03-video-pipeline-and-payment-factory-leave.json` | 3 in `api/infrastructure`, 16 in `api/video`                                                                                                                | none                                                                                                                                                                                                                       |
+| `2026-12-04-uncalled-provider-code-leaves.json`            | 4 in `adapters/queue-bullmq`, 1 in `packages/shared`, 4 in `providers/facebook`, 26 in `providers/instagram`, 8 in `providers/youtube`                      | none                                                                                                                                                                                                                       |

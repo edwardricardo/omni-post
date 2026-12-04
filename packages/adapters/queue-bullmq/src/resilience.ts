@@ -1,11 +1,10 @@
 /**
  * @file resilience.ts
- * @description Queue resilience primitives — circuit breaker, exponential backoff retry wrapper,
- *              and metrics collector used by the BullMQ adapter.
+ * @description Queue resilience primitives used by the BullMQ adapter: the circuit breaker
+ *              and the exponential backoff retry wrapper.
  * @layer infrastructure
  */
 import CircuitBreaker from "opossum";
-import type { Result as _Result } from "@shared/types";
 import { createLogger } from "@observability/logger";
 
 const logger = createLogger("adapter:queue-bullmq:resilience");
@@ -40,6 +39,15 @@ export const DEFAULT_RETRY_OPTIONS: RetryOptions = {
   backoffMultiplier: 2,
 };
 
+/**
+ * @description Wraps a queue operation in an opossum circuit breaker whose options are the
+ *              defaults overridden by `options`; `monitoringPeriod` sets the rolling statistics
+ *              window and `halfOpenRetries` the number of buckets it is split into. The open,
+ *              half-open and close transitions are logged.
+ * @param fn - The operation the breaker guards.
+ * @param options - Overrides of `DEFAULT_CIRCUIT_BREAKER_OPTIONS`.
+ * @returns The breaker; `fire(...args)` runs `fn` through it.
+ */
 export function createCircuitBreaker<T extends unknown[], R>(
   fn: (...args: T) => Promise<R>,
   options: Partial<CircuitBreakerOptions> = {}
@@ -69,6 +77,15 @@ export function createCircuitBreaker<T extends unknown[], R>(
   return breaker;
 }
 
+/**
+ * @description Runs `operation` and retries it up to `maxRetries` times after a failure, waiting
+ *              `baseDelay * backoffMultiplier ** attempt` capped at `maxDelay`, plus up to 10 %
+ *              jitter, between attempts. Each retry is logged as a warning.
+ * @param operation - The asynchronous operation to run.
+ * @param options - Overrides of `DEFAULT_RETRY_OPTIONS`.
+ * @returns The result of the first attempt that succeeds; rejects with the last error, a thrown
+ *          non-`Error` value wrapped in an `Error`, once every attempt has failed.
+ */
 export async function withExponentialBackoff<T>(
   operation: () => Promise<T>,
   options: Partial<RetryOptions> = {}
@@ -108,92 +125,4 @@ export async function withExponentialBackoff<T>(
   }
 
   throw lastError!;
-}
-
-export interface ResilienceMetrics {
-  circuitBreakerState: "CLOSED" | "OPEN" | "HALF_OPEN";
-  totalRequests: number;
-  successfulRequests: number;
-  failedRequests: number;
-  rejectedRequests: number;
-  averageResponseTime: number;
-  lastFailure?: {
-    timestamp: Date;
-    error: string;
-  };
-}
-
-export class MetricsCollector {
-  private metrics: ResilienceMetrics = {
-    circuitBreakerState: "CLOSED",
-    totalRequests: 0,
-    successfulRequests: 0,
-    failedRequests: 0,
-    rejectedRequests: 0,
-    averageResponseTime: 0,
-  };
-
-  private responseTimes: number[] = [];
-
-  setupCircuitBreakerMetrics(breaker: CircuitBreaker<unknown[], unknown>): void {
-    breaker.on("success", (result, latencyTime) => {
-      this.metrics.totalRequests++;
-      this.metrics.successfulRequests++;
-      this.recordResponseTime(latencyTime);
-    });
-
-    breaker.on("failure", (error, latencyTime) => {
-      this.metrics.totalRequests++;
-      this.metrics.failedRequests++;
-      this.metrics.lastFailure = {
-        timestamp: new Date(),
-        error: error.message || "Unknown error",
-      };
-      this.recordResponseTime(latencyTime);
-    });
-
-    breaker.on("reject", () => {
-      this.metrics.totalRequests++;
-      this.metrics.rejectedRequests++;
-    });
-
-    breaker.on("open", () => {
-      this.metrics.circuitBreakerState = "OPEN";
-    });
-
-    breaker.on("halfOpen", () => {
-      this.metrics.circuitBreakerState = "HALF_OPEN";
-    });
-
-    breaker.on("close", () => {
-      this.metrics.circuitBreakerState = "CLOSED";
-    });
-  }
-
-  private recordResponseTime(latencyTime: number): void {
-    this.responseTimes.push(latencyTime);
-
-    if (this.responseTimes.length > 100) {
-      this.responseTimes.shift();
-    }
-
-    this.metrics.averageResponseTime =
-      this.responseTimes.reduce((sum, time) => sum + time, 0) / this.responseTimes.length;
-  }
-
-  getMetrics(): ResilienceMetrics {
-    return { ...this.metrics };
-  }
-
-  reset(): void {
-    this.metrics = {
-      circuitBreakerState: "CLOSED",
-      totalRequests: 0,
-      successfulRequests: 0,
-      failedRequests: 0,
-      rejectedRequests: 0,
-      averageResponseTime: 0,
-    };
-    this.responseTimes = [];
-  }
 }

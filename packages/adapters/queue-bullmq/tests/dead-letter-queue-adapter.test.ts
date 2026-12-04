@@ -23,7 +23,6 @@ function createMockRegistry(): {
     enqueue,
     enqueueBulk: vi.fn(async () => ok([] as string[])),
     health: vi.fn(),
-    remove: vi.fn(),
     getJobStates: vi.fn(async () => ok({ completed: 0, failed: 0, pending: 0 })),
   };
   const forQueueCalls: string[] = [];
