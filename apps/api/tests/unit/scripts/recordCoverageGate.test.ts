@@ -3,7 +3,8 @@
  * @description Pins `scripts/testing/record-coverage-gate.mjs`, fitness #54, the gate behind
  *   `pnpm check:record-coverage`: every test block a pull request deletes or rewrites, read from
  *   the base and head `ledger.json`, is moved, a live-tier or no-collector block, a behaviour change by a direct
- *   import of a changed source, or covered by a committed mutation-diff record with the same
+ *   import of a changed source (a portal's own `@/` alias included) or by one hop through a changed
+ *   test helper, or covered by a committed mutation-diff record with the same
  *   hashes and a GAIN, SAFE or BEHAVIOUR-CHANGED verdict; anything else is refused by name. Every
  *   case builds its own git repository in a scratch directory, a base commit and a head commit
  *   carrying fixture ledgers, records and test files, so the suite measures the rule and never
@@ -31,9 +32,18 @@ type GateModule = {
 type Tree = Readonly<Record<string, string | null>>;
 type Row = {
   path: string;
+  shape: "test";
   framework: string;
   collectors: string[];
   blocks: { id: string; bodyHash: string }[];
+};
+/** A row the ledger holds for a test helper: a file of the tests with no block and no collector. */
+type HelperRow = {
+  path: string;
+  shape: "helper";
+  framework: null;
+  collectors: null;
+  blocks: [];
 };
 type Hashes = { base: string | null; head: string | null };
 
@@ -88,6 +98,7 @@ const row = (
   collectors: readonly string[] = [VITEST]
 ): Row => ({
   path: file,
+  shape: "test",
   framework: collectors.some((label) => label.startsWith("vitest:")) ? "vitest" : "node",
   collectors: [...collectors],
   blocks: Object.entries(blocks).map(([title, bodyHash]) => ({
@@ -99,7 +110,14 @@ const row = (
  *  `--retire-check` reads on the head ledger. */
 const LIVE_ROW = row({}, "pkg/tests/live.test.ts", [LIVE_TIER]);
 const QUARANTINED_ROW = row({}, "pkg/tests/quarantined.test.ts", []);
-const ledger = (rows: readonly Row[], population: readonly Row[] = []): string =>
+const helperRow = (file: string): HelperRow => ({
+  path: file,
+  shape: "helper",
+  framework: null,
+  collectors: null,
+  blocks: [],
+});
+const ledger = (rows: readonly (Row | HelperRow)[], population: readonly Row[] = []): string =>
   `${JSON.stringify({ version: 1, summary: {}, slices: {}, files: [...rows, ...population] }, null, 2)}\n`;
 const testText = (lines = ""): string =>
   `import { describe, expect, it } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
@@ -698,6 +716,136 @@ describe("record-coverage-gate: a portal's own alias", () => {
     expect(runGate({ root, baseRef: base })).toEqual({
       exitCode: 1,
       lines: [summary(base, { r: 1 }), line(`refused: ${ADMIN_TEST}::two (deletion): no-record`)],
+    });
+  });
+});
+
+const HELPER = "pkg/tests/a.test-helpers.ts";
+const SECOND_HELPER = "pkg/tests/b.test-helpers.ts";
+const MIDDLE_TEST = "pkg/tests/b.test.ts";
+const OTHER_SOURCE = "pkg/src/other.ts";
+const REEXPORTS_SOURCE = 'export * from "../src/sub.js";\n';
+
+/**
+ * Plants `TEST` importing `HELPER` alone, both its blocks at the base, with `files` and the ledger
+ * rows `rows` beside it; the head deletes block `two`, applies `head` and holds the rows `headRows`.
+ */
+const plantHelperSuite = (
+  files: Tree,
+  rows: readonly (Row | HelperRow)[],
+  head: Tree,
+  headRows: readonly (Row | HelperRow)[]
+): string =>
+  plant(
+    { [LEDGER]: ledger([row({ one: H1 }), ...headRows]), ...head },
+    {
+      ...BASE,
+      [TEST]: testText('import { makeJob } from "./a.test-helpers.js";'),
+      ...files,
+      [LEDGER]: ledger([row({ one: H1, two: H2 }), ...rows]),
+    }
+  );
+
+describe("record-coverage-gate: one hop through a changed test helper", () => {
+  it("lists as a behaviour change a deleted block whose test imports a deleted helper row that imports a deleted source", () => {
+    const base = plantHelperSuite(
+      { [HELPER]: REEXPORTS_SOURCE },
+      [helperRow(HELPER)],
+      { [HELPER]: null, [SOURCE]: null },
+      []
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${TWO} (deletion): its test imports ${HELPER}, a changed test helper that imports ${SOURCE}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it("lists as a behaviour change a rewrite whose test imports a helper row the head changes, which imports a changed source at the head", () => {
+    const base = plant(
+      {
+        [LEDGER]: ledger([row({ one: H1, two: H3 }), helperRow(HELPER)]),
+        [HELPER]: `${REEXPORTS_SOURCE}export const edited = true;\n`,
+        [SOURCE]: "export const sub = 2;\n",
+      },
+      {
+        ...BASE,
+        [TEST]: testText('import { makeJob } from "./a.test-helpers.js";'),
+        [HELPER]: 'export * from "../src/other.js";\n',
+        [OTHER_SOURCE]: "export const other = 1;\n",
+        [LEDGER]: ledger([row({ one: H1, two: H2 }), helperRow(HELPER)]),
+      }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${TWO} (rewrite): its test imports ${HELPER}, a changed test helper that imports ${SOURCE}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it("refuses with no-record a deleted block whose test imports a helper row the change does not touch", () => {
+    const base = plantHelperSuite(
+      { [HELPER]: REEXPORTS_SOURCE },
+      [helperRow(HELPER)],
+      { [SOURCE]: null },
+      [helperRow(HELPER)]
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
+  it("refuses with no-record a deleted block whose test imports a deleted helper row that imports no changed source", () => {
+    const base = plantHelperSuite(
+      {
+        [HELPER]: 'export * from "../src/other.js";\n',
+        [OTHER_SOURCE]: "export const other = 1;\n",
+      },
+      [helperRow(HELPER)],
+      { [HELPER]: null, [SOURCE]: null },
+      []
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
+  it("refuses with no-record a deleted block whose test reaches the deleted source only through a second deleted helper row", () => {
+    const base = plantHelperSuite(
+      { [HELPER]: 'export * from "./b.test-helpers.js";\n', [SECOND_HELPER]: REEXPORTS_SOURCE },
+      [helperRow(HELPER), helperRow(SECOND_HELPER)],
+      { [HELPER]: null, [SECOND_HELPER]: null, [SOURCE]: null },
+      []
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
+  it("refuses with no-record a deleted block whose test imports a deleted test-shaped row that imports the deleted source", () => {
+    const base = plantHelperSuite(
+      {
+        [TEST]: testText('import { makeJob } from "./b.test.js";'),
+        [MIDDLE_TEST]: REEXPORTS_SOURCE,
+      },
+      [row({}, MIDDLE_TEST)],
+      { [MIDDLE_TEST]: null, [SOURCE]: null },
+      []
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
     });
   });
 });

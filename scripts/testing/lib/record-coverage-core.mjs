@@ -12,7 +12,8 @@
  *   an id the base did not hold), live (a block of a row node:test's live tier runs, which needs a
  *   running API the mutation tool does not start), no-collector (a block of a row with
  *   `collectors: []`, which nothing runs), behaviour change (its test imports a changed source directly, by a relative
- *   specifier or a bare one the root's mappings or its own portal's map, a test under
+ *   specifier or a bare one the root's mappings or its own portal's map, or through one changed
+ *   ledger row of shape `helper` that itself imports a changed source directly, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
  *   covered (a record case lists it with both hashes equal to the ledgers and SAFE for a deletion
  *   or GAIN for a rewrite), and refused, named by its reason: `no-record`, `stale-record`,
@@ -60,7 +61,9 @@ const LIVE_TIER = /^node:.*#live$/;
  *   mapping resolves a specifier of a module under that directory only.
  * @typedef {{ base: string | null, head: string | null }} Hashes
  * @typedef {{ id: string, path: string, framework: string, collectors: readonly string[] | null, bodyHash: string }} LedgerBlock
- * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
+ * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
+ * @typedef {{ helper: string, sources: string[] }} Hop A changed test helper a test imports, with
+ *   the changed sources the helper imports.
  * @typedef {{ id: string, path: string, headPath: string, framework: string, collectors: readonly string[] | null, kind: Kind, hashes: Hashes, movedTo: string | null }} Bound
  * @typedef {{ cls: string, id: string, kind: Kind, detail: string }} Entry
  * @typedef {{ id: string, kind: string, verdict: string, blocks: { id: string, bodyHash: Hashes }[] }} RecordCase
@@ -218,6 +221,31 @@ export function importsSubject(file, text, subject) {
 export function changedImports(file, text, sources, aliases) {
   const named = namedFiles(file, text, aliases);
   return sources.filter((source) => named.has(source)).sort(byCodeUnit);
+}
+
+/**
+ * @description The changed sources a test reaches through one changed test helper: each helper of
+ *   `helpers` the test imports directly, with the changed sources that helper imports directly, by
+ *   the rules of `changedImports`. One hop only: what a helper imports is never followed further, so
+ *   a helper that only reaches a source through another helper reaches nothing.
+ * @param {string} file The test, repository-relative.
+ * @param {string} text Its text on the side the block is read at.
+ * @param {ReadonlyMap<string, string>} helpers Each ledger row of shape `helper` on that side that
+ *   the change modifies or deletes, with its text on that side.
+ * @param {readonly string[]} sources The changed files that are no ledger row.
+ * @param {readonly Alias[]} aliases
+ * @returns {Hop[]} The helpers that import a changed source, sorted by helper.
+ */
+export function changedHelperImports(file, text, helpers, sources, aliases) {
+  const named = namedFiles(file, text, aliases);
+  return [...helpers]
+    .filter(([helper]) => named.has(helper))
+    .map(([helper, helperText]) => ({
+      helper,
+      sources: changedImports(helper, helperText, sources, aliases),
+    }))
+    .filter((hop) => hop.sources.length > 0)
+    .sort((left, right) => byCodeUnit(left.helper, right.helper));
 }
 
 /**
@@ -396,7 +424,8 @@ export function changedLiterals(file, text, sources) {
 
 /**
  * @description Indexes a parsed `ledger.json`: every block by id with its row's path, framework and
- *   collectors, every row's path, and how many rows node:test's live tier runs and no collector runs.
+ *   collectors, every row's path, the paths of the rows of shape `helper`, and how many rows
+ *   node:test's live tier runs and no collector runs.
  * @param {unknown} ledger
  * @returns {{ value: LedgerIndex } | { error: string }}
  */
@@ -404,11 +433,17 @@ export function ledgerIndexOf(ledger) {
   const files = isObject(ledger) ? ledger["files"] : undefined;
   if (!Array.isArray(files)) return { error: "has no files array" };
   /** @type {LedgerIndex} */
-  const index = { blocks: new Map(), paths: new Set(), tiers: { live: 0, noCollector: 0 } };
+  const index = {
+    blocks: new Map(),
+    paths: new Set(),
+    helpers: new Set(),
+    tiers: { live: 0, noCollector: 0 },
+  };
   for (const row of files.filter(isObject)) {
     if (typeof row["path"] !== "string") continue;
     const file = row["path"];
     index.paths.add(file);
+    if (row["shape"] === "helper") index.helpers.add(file);
     const listed = row["collectors"];
     const collectors = Array.isArray(listed) ? listed.map(String) : null;
     if (collectors !== null && collectors.length === 0) index.tiers.noCollector += 1;
@@ -589,12 +624,13 @@ function countedClassOf(collectors) {
 
 /**
  * @description Gives each bound block its class, in the order the header states; `imports` holds,
- *   per block id, the changed sources its test names directly.
+ *   per block id, the changed sources its test names directly, and `hops` the changed test helpers
+ *   through which it reaches a changed source.
  * @param {readonly Bound[]} bound
- * @param {{ imports: ReadonlyMap<string, readonly string[]>, literals?: ReadonlyMap<string, readonly string[]>, records: readonly CommittedRecord[] }} input
+ * @param {{ imports: ReadonlyMap<string, readonly string[]>, hops?: ReadonlyMap<string, readonly Hop[]>, literals?: ReadonlyMap<string, readonly string[]>, records: readonly CommittedRecord[] }} input
  * @returns {Entry[]}
  */
-export function classify(bound, { imports, literals = new Map(), records }) {
+export function classify(bound, { imports, hops = new Map(), literals = new Map(), records }) {
   /** @type {Map<string, { file: string, kase: RecordCase, hashes: Hashes }[]>} */
   const listed = new Map();
   for (const { file, cases } of records) {
@@ -620,6 +656,16 @@ export function classify(bound, { imports, literals = new Map(), records }) {
       return entry(
         "behaviour change",
         `its test imports ${changed.join(", ")}, which this pull request changes`
+      );
+    }
+    const reached = hops.get(block.id) ?? [];
+    if (reached.length > 0) {
+      const through = reached.map(
+        (hop) => `${hop.helper}, a changed test helper that imports ${hop.sources.join(", ")}`
+      );
+      return entry(
+        "behaviour change",
+        `its test imports ${through.join("; ")}, which this pull request changes`
       );
     }
     const named = literals.get(block.id) ?? [];

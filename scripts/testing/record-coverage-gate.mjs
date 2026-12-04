@@ -19,7 +19,12 @@
  *      index) or a bare specifier `tsconfig.base.json`'s `compilerOptions.paths` maps or, for a test
  *      under `apps/admin/` or `apps/client/`, that its portal's own `tsconfig.json` maps (`@/*`),
  *      a target resolved against its config's `baseUrl` or, with none, its config's directory;
- *      listed with the files, never refused. A string literal that holds the source's path is not an import, but
+ *      listed with the files, never refused. So is a test that reaches a changed source through one
+ *      test helper: it imports directly, by the same rules, a ledger row of shape `helper` on the
+ *      same side that the change modifies or deletes, and that helper, read on that side, imports a
+ *      changed source directly by the same rules; listed with the helper and the source. One hop
+ *      only: a row of any other shape is never a hop, and a helper's import of another helper is
+ *      not followed. A string literal that holds the source's path is not an import, but
  *      a test under `apps/api/tests/unit/scripts/` holding a string literal whose whole value is, or
  *      ends after a `/` with, the path of a changed source under `scripts/testing/` is a behaviour
  *      change too, listed with the files, and so is one whose consecutive string-literal arguments
@@ -60,8 +65,10 @@
  *   was realistic or the record genuine, which the verifier's re-run of mutation-diff proves; (3) a
  *   rename with a body edit reads as a deletion plus an addition, and a deletion whose body the head
  *   holds under a new id, a new copy included, reads as moved; (4) the import
- *   exclusion reads direct imports only and the script suites' rule a whole literal only, so a test
- *   that reaches a changed source through another module, a path built from fragments, a literal
+ *   exclusion reads direct imports and one hop through a changed helper row only, and the script
+ *   suites' rule a whole literal only, so a test that reaches a changed source through any other
+ *   module (one the change does not touch, a changed row of a shape other than `helper`, or a
+ *   second helper), a path built from fragments, a literal
  *   outside `apps/api/tests/unit/scripts/` or a changed file outside `scripts/testing/` needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record;
  *   the configs whose mappings it reads are `tsconfig.base.json` and the two portals' own, read
  *   from the working tree for both sides, as JSON, with no `extends` followed, so a specifier only
@@ -83,6 +90,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   boundBlocks,
+  changedHelperImports,
   changedImports,
   changedLiterals,
   classify,
@@ -115,6 +123,7 @@ const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
  * @typedef {{ exitCode: number, lines: string[] }} Outcome
  * @typedef {Outcome & { markdown: string | null }} Evaluation
  * @typedef {import("./lib/record-coverage-core.mjs").Alias} Alias
+ * @typedef {import("./lib/record-coverage-core.mjs").Hop} Hop
  * @typedef {import("./lib/record-coverage-core.mjs").LedgerIndex} LedgerIndex
  * @typedef {import("./lib/record-coverage-core.mjs").CommittedRecord} CommittedRecord
  */
@@ -249,7 +258,8 @@ function evaluate({ root, baseRef, retireCheck }) {
     aliases.push(...pathAliasesOf(parsedConfig, dir === "." ? "" : dir));
   }
   const rows = new Set([...base.value.paths, ...head.value.paths]);
-  const sources = pathsOf(changed.value).filter((file) => !rows.has(file));
+  const changedFiles = pathsOf(changed.value);
+  const sources = changedFiles.filter((file) => !rows.has(file));
 
   /** @type {string[]} */
   const problems = retireCheck ? [...retiredClassesOf(head.value)] : [];
@@ -277,21 +287,45 @@ function evaluate({ root, baseRef, retireCheck }) {
     }
     return texts.get(key) ?? "";
   };
+  /** @type {Map<"base" | "head", Map<string, string>>} */
+  const helperTexts = new Map();
+  /**
+   * The ledger rows of shape `helper` on a side that the change modifies or deletes, each with its
+   * text on that side. Every path comes from git's list of changed files.
+   * @type {(side: "base" | "head") => Map<string, string>}
+   */
+  const changedHelpersAt = (side) => {
+    const held = helperTexts.get(side);
+    if (held !== undefined) return held;
+    const helpers = (side === "base" ? base.value : head.value).helpers;
+    const texts = new Map(
+      changedFiles.filter((file) => helpers.has(file)).map((file) => [file, textAt(side, file)])
+    );
+    helperTexts.set(side, texts);
+    return texts;
+  };
   /** @type {Map<string, string[]>} */
   const imports = new Map();
+  /** @type {Map<string, Hop[]>} */
+  const hops = new Map();
   /** @type {Map<string, string[]>} */
   const literals = new Map();
   if (sources.length > 0) {
     for (const block of bound) {
       if (block.movedTo !== null) continue;
-      const [side, file] =
-        block.kind === "deletion" ? ["base", block.path] : ["head", block.headPath];
-      const text = textAt(/** @type {"base" | "head"} */ (side), file);
+      /** @type {"base" | "head"} */
+      const side = block.kind === "deletion" ? "base" : "head";
+      const file = side === "base" ? block.path : block.headPath;
+      const text = textAt(side, file);
       imports.set(block.id, changedImports(file, text, sources, aliases));
+      hops.set(
+        block.id,
+        changedHelperImports(file, text, changedHelpersAt(side), sources, aliases)
+      );
       literals.set(block.id, changedLiterals(file, text, sources));
     }
   }
-  const entries = classify(bound, { imports, literals, records });
+  const entries = classify(bound, { imports, hops, literals, records });
   const counts = countsOf(entries);
   const summary =
     `${bound.length} bound blocks against ${baseRef} (${sha}): ${counts.covered} covered, ` +
