@@ -27,7 +27,7 @@
       "total": 1221
     },
     "blocks": {
-      "total": 15037,
+      "total": 15038,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14746
+        "BEHAVIOURAL": 14747
       }
     },
     "deleted": {
@@ -115648,7 +115648,7 @@
           "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "749cc9196c7751d85b925f11474b616d4b07032c84c7621e30428ac5ac8ae292"
+          "bodyHash": "4e5e9524d5a43e2da271f2998ff9917d9544570cf8fe4919fa1bf77ec2c32c11"
         }
       ],
       "verdict": "KEEP",
@@ -116392,7 +116392,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/instagram/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 20,
+      "blockCount": 21,
       "blocks": [
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should have correct provider ID",
@@ -116416,120 +116416,127 @@
           "bodyHash": "d26d05e76dea53cdafa24340eca9f12a025ad0c0ae6993bd43f6ee45992257ad"
         },
         {
+          "id": "packages/providers/instagram/tests/index.test.ts::reports mentions as false while the adapter has no method that reads one",
+          "line": 75,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "89582d3f4c19efef639fb19d91e67447bd1581f0d5a2934bdc5b969143ae20ce"
+        },
+        {
           "id": "packages/providers/instagram/tests/index.test.ts::should render single post for short content",
-          "line": 81,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e660007ed39ad4efca767d3aea6151d31ad58a5e5217a0fd2407b708ee27c88f"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render carousel for long content",
-          "line": 92,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9b50b088e48861317c219397c3edc42402763352091e50ffe7a40038901170a"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render carousel for multiple media items",
-          "line": 107,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4976e0800256159298216a46ae6b443eb5c458f770abbe93e28d6f5bb23511f6"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should append optimized hashtag block to content",
-          "line": 136,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d939fe186befd90739c3df78bef88e5c58d749288b97e70456f808d70c335ea"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should plan carousel correctly",
-          "line": 167,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "490d0293453471add946da54dafc0f1f19508d58b4cdecc30750a6f10b9605c8"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should reject invalid credentials (empty object)",
-          "line": 197,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73e3084458d1c9dd5248642a79d9751ef4c42be556ecc587cad238b42e3ab39c"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should reject missing required fields",
-          "line": 206,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f74680bb0087885c03a79892701e9ecf7ba34260bfb1c9ecb113e14912e22089"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle expired tokens",
-          "line": 218,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afcd4ce8f085055ea45848d359c10e705f5547b23cce89a3f6eaff4d63eed8fe"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should validate complete credentials with mocked API client",
-          "line": 241,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32593b8d6e3b7365c168a2ed33ebe7b4ec79388ba0ecf471f8b42f615dea212b"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle API client errors during validation",
-          "line": 268,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "794eba572fd9ad2f2383035a000be3c3e4df9a2dee23b2990ab3062f9f0196ef"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should remove X-specific formatting",
-          "line": 298,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a2b8adb731d68bbda4c6307d3d59fbd10be0389898f4356621f929dec311a11"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle media aspect ratios",
-          "line": 315,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51459a2e5b1fa50be488d5279c7a1fbc742cdb362eceb44e59cc2d670c8bc327"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle media upload scenarios for Instagram",
-          "line": 348,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5cfc970803b39bd37de55ca65fb880fb615f8463bbf97d6f24bd3d7928306cb"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle Reels-specific rendering",
-          "line": 375,
+          "line": 381,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4689c43a5460594d8ccd20e5e54564344a78821a84675edcd76c98cb8fc6d3ad"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should handle carousel posts with mixed media",
-          "line": 404,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbd0bd40cd3495e9c156c797d889eb8b8fa1e93e625e7a9e0928ab6a736b0bd8"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render successfully even without media (render does not enforce media requirement)",
-          "line": 450,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df0eb1160d2d1d963c1edb2eaa986d38032704ab9930c69d9d67e07b7d5927a2"
         },
         {
           "id": "packages/providers/instagram/tests/index.test.ts::should render successfully with any URL format (render does not validate URLs)",
-          "line": 468,
+          "line": 474,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08429cc2d36ba05b07f4ddf627e7caaaaad9372baa8908ee8a57a657505c4667"

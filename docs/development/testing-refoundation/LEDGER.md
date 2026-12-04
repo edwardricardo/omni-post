@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1209  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15037 |
+| Blocks                  | 15038 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -282,7 +282,7 @@ Deleted: 0 files, 43 blocks.
 | `packages/providers/facebook/tests/FacebookApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.stories-reels.test.ts`   | test  | 25     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/instagram/tests/InstagramApiClient.writeFailFast.test.ts` | test  | 2      | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/instagram/tests/index.test.ts`                            | test  | 20     | 0          | ADJUDICATE | machine | subject-not-imported |
+| `packages/providers/instagram/tests/index.test.ts`                            | test  | 21     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `packages/providers/instagram/tests/mediaProcessor.test.ts`                   | test  | 10     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/instagram/tests/mediaProcessor.validation.test.ts`        | test  | 9      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/linkedin/tests/LinkedInAdapter.test.ts`                   | test  | 51     | 0          | KEEP       | machine | behavioural          |
