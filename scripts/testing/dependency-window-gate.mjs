@@ -14,7 +14,10 @@
  *   exactly one decision: `taken: { pull }`, the pull request that takes it, or
  *   `left: { reason, hold? }`, `hold` being the `Package` cell of the hold row that covers the lag.
  *   A row is parsed strictly: a key it does not hold, a key it lacks or a value of another shape is
- *   refused, never ignored. A row is never rewritten: a correction is a new row of the same week,
+ *   refused, never ignored, and its text must be exactly the one `--record` writes for what it
+ *   holds (`JSON.stringify` with two spaces and one final newline, which Prettier keeps under this
+ *   repository's configuration), so a repeated key, another order, other spacing or a stray byte
+ *   is refused too. A row is never rewritten: a correction is a new row of the same week,
  *   not earlier than the row it supersedes by name, and restates the whole window. A row is
  *   superseded at most once, and the EFFECTIVE row of a week is the one nothing supersedes.
  *
@@ -46,7 +49,8 @@
  *   - R0: the `Superseded by` header line of ADR-0036 names an ADR, or reads neither `—` nor one.
  *     R0 is read first, and alone.
  *   - R1: a history entry is no row: an entry that is no regular file named as a row, text that is
- *     not UTF-8 or not JSON, not `version: 1`, a file date that is not the UTC day of the instant,
+ *     not UTF-8, not JSON or not in the form `--record` writes, not `version: 1`, a file date that
+ *     is not the UTC day of the instant,
  *     `days` that do not follow from `maturedAt` and the instant, a `maturedAt` after the instant,
  *     both or neither of `taken` and `left`, a `pull` that is no positive integer, an empty reason,
  *     names unsorted or repeated, a `supersedes` that names no row, a row of another week, a later
@@ -61,22 +65,27 @@
  *     the measurement names for the lag.
  *   - R6: a current lag is last-window at `Tr`, no hold row covers it, and the governing row has no
  *     `taken` entry for it whose pull request is open.
- *   - R7, against a base (`--base`, else `FITNESS_BASE_REF`): a row of the base is absent, or
- *     differs by a byte, on the head (the root's disk), or a row the head adds has its instant
- *     outside `[T(now), now]`.
+ *   - R7, against a base (`--base`, else `FITNESS_BASE_REF`): a row of the base is absent, differs
+ *     by a byte, or is replaced by a directory on the head (the root's disk), or a row the head adds
+ *     has its instant outside `[T(now), now]`.
  *   R6 reads GitHub only when a last-window lag no hold row covers is taken by the governing row:
- *   one call, `gh api repos/{owner}/{repo}/pulls?state=open&per_page=100`, its arguments an array,
- *   through the issue reminder's `createGh`; `--pulls <file>` hands that answer in as a file. A pull
- *   request that does not exist, is closed or is merged reads as not open, so no error text is
- *   parsed.
+ *   one call, `gh api repos/{owner}/{repo}/pulls?state=open&per_page=100 --jq 'map({number})'`, its
+ *   arguments an array, through the issue reminder's `createGh`, which asks for each open pull
+ *   request's number alone; `--pulls <file>` hands such a list in as a file. A pull request that
+ *   does not exist, is closed or is merged reads as not open, so no error text is parsed.
  *
  *   FAIL-CLOSED. A missing or empty history can only turn red, by R3: it never passes a week that has
- *   a due lag. Exit 3, which wins over 1 and prints the verdicts beside it, is what lies outside the
- *   tree and a retry can change: a measurement that is absent, is not the holds gate's version 1, or
- *   says `complete: false`; the open listing failing, unreadable, or filling its page of 100; a base
- *   that does not resolve or cannot be read. A malformed row is R1, exit 1, a state of the tree a
- *   retry meets unchanged. Exit 2 is a usage error, `--lags` without `--instant` or measured at
- *   another instant among them, so a stale measurement is never read in silence.
+ *   a due lag. Exit 3 is what lies outside the tree and a retry can change: a measurement that is
+ *   absent, is not the holds gate's version 1, says `complete: false` or was taken at another
+ *   instant than the one asked for; the open listing failing, unreadable, or filling its page of
+ *   100; a base that does not resolve or cannot be read. A verdict wins over it: a rule that is red
+ *   is certain whatever else could not be read, so the run exits 1 and names the unread input after
+ *   the verdicts, and exits 3 only when no rule is red; `--record` does the same with its refusals.
+ *   A malformed row is R1, exit 1, a state of the tree a retry meets unchanged. Exit 2 is a usage
+ *   error, `--lags` without `--instant` or measured at another instant among them, so a stale
+ *   measurement is never read in silence, and a `--take` or `--leave` whose package name holds a
+ *   control character. Every line the command prints has its control characters escaped, and of
+ *   what `gh` prints on stderr it passes on the first line, cut at 200 characters.
  *
  *   RESIDUAL LIMITS: (1) it measures the holds gate's population alone: a production dependency, and
  *   a Dependabot proposal outside that population, are not measured here (ADR-0036's scope); (2) R6
@@ -86,7 +95,13 @@
  *   week's row merges, every push and every pull request is red, by R3 itself; (6) a week nobody
  *   works is red from its Thursday while a lag is due, and stays a visible hole in the history; (7) a
  *   clock set back by less than the distance to the newest row reads an earlier day, which R2 does
- *   not see.
+ *   not see; (8) R5 compares an entry only while its package still lags at the same installed
+ *   version, so an entry recorded at another installed version is compared with nothing, and no
+ *   verdict reads its `installed`, `target` or `maturedAt` (R6 reads the measurement); (9) a `left`
+ *   entry without a `hold` is not refused when a hold row covers the lag, because a hold row added
+ *   in mid-week would otherwise force a correction; (10) `--root` chooses the data and the tree the
+ *   holds gate measures, and a history directory that is a symbolic link is read and written
+ *   through.
  *
  *   RETIRES WHEN an ADR supersedes ADR-0036's weekly window (updates merging with no window run by a
  *   person, or the holds gate's population leaving): R0 reads the `Superseded by` line of
@@ -97,9 +112,9 @@
  *   scripts/testing/dependency-window-gate.mjs --record [--take <name>=<pull>]...
  *   [--leave <name>=<reason>]... [--supersedes <row> --reason <text>] [--root <dir>]
  *   [--instant <iso>] [--lags <file>] [--pulls <file>]`. `--instant` is an ISO instant in UTC;
- *   `--lags` is a holds gate document taken at that instant; `--pulls` is the open listing as
- *   GitHub answers it. Exit 0 clean or recorded, 1 a verdict or a refusal, 2 a usage error, 3 an
- *   input it could not read.
+ *   `--lags` is a holds gate document taken at that instant; `--pulls` is a JSON list of objects
+ *   that each carry an open pull request's `number`. Exit 0 clean or recorded, 1 a verdict or a
+ *   refusal, 2 a usage error, 3 an input it could not read and no verdict.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
@@ -133,12 +148,18 @@ export const ADR = "docs/technical/ADR-0036-dependency-update-cadence.md";
  */
 export const GRACE_DAYS = 2;
 
+/**
+ * The exit codes. A verdict wins over an input that could not be read: a red rule is certain
+ * whatever else is unread, so 3 means that no rule is red and something could not be read.
+ */
 const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
 const PREFIX = "dependency-window-gate: ";
-const USAGE = [
+const USAGE = Object.freeze([
   "usage: node scripts/testing/dependency-window-gate.mjs [--base <ref>] [--root <dir>] [--instant <iso>] [--lags <file>] [--pulls <file>]",
   "       node scripts/testing/dependency-window-gate.mjs --record [--take <name>=<pull>]... [--leave <name>=<reason>]... [--supersedes <row> --reason <text>] [--root <dir>] [--instant <iso>] [--lags <file>] [--pulls <file>]",
-].join("\n");
+]);
+/** How much of a line another program printed is passed on, so one line never floods the log. */
+const LINE_LIMIT = 200;
 const DEFAULT_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HOLDS_GATE = fileURLToPath(new URL("./holds-gate.mjs", import.meta.url));
 const RECORD_COMMAND = "node scripts/testing/dependency-window-gate.mjs --record";
@@ -153,7 +174,16 @@ const LAST_WINDOW_DAYS = BUDGET_DAYS - WEEK_DAYS;
 const OPENING_WEEKDAY = 2;
 /** GitHub's largest page: a listing that fills it may leave an open pull request past it. */
 const PULL_PAGE = 100;
-const OPEN_PULLS = `repos/{owner}/{repo}/pulls?state=open&per_page=${String(PULL_PAGE)}`;
+/**
+ * The one call R6 makes. `--jq` keeps the number of each open pull request alone: a whole pull
+ * request object runs to kilobytes, and a page of them would overflow the output `createGh` reads.
+ */
+const OPEN_PULLS_CALL = Object.freeze([
+  "api",
+  `repos/{owner}/{repo}/pulls?state=open&per_page=${String(PULL_PAGE)}`,
+  "--jq",
+  "map({number})",
+]);
 
 const ROW_NAME = /^(\d{4}-\d{2}-\d{2})-window(?:-[2-9]|-[1-9]\d+)?\.json$/;
 const ROW_NAME_FORM = "<YYYY-MM-DD>-window[-<n>].json";
@@ -282,6 +312,64 @@ const utcDay = (instant) => iso(instant).slice(0, "YYYY-MM-DD".length);
 const daysBetween = (from, to) => Math.floor((to - from) / DAY_MS);
 
 /**
+ * @description Writes every control character (C0, DEL and C1) as its `\uXXXX` escape, so a value
+ *   a flag, a row or another program carries can reach a line of output and never act on the
+ *   terminal that shows it or start a line of its own.
+ * @param {string} text
+ * @returns {string} The text with its control characters escaped.
+ */
+function escapeControls(text) {
+  return [...text]
+    .map((character) => {
+      const code = character.codePointAt(0) ?? 0;
+      const control = code < 0x20 || (code >= 0x7f && code <= 0x9f);
+      return control ? `\\u${code.toString(16).padStart(4, "0")}` : character;
+    })
+    .join("");
+}
+
+/**
+ * @param {string} text What another program printed.
+ * @returns {string} Its first line that holds text, cut at `LINE_LIMIT` characters; empty when it
+ *   printed none.
+ */
+function firstLine(text) {
+  const line =
+    text
+      .split("\n")
+      .map((part) => part.trim())
+      .find((part) => part !== "") ?? "";
+  return line.length > LINE_LIMIT ? `${line.slice(0, LINE_LIMIT)}…` : line;
+}
+
+/**
+ * @param {string} expected
+ * @param {string} actual
+ * @returns {number} The first line, counted from 1, on which the two texts differ.
+ */
+function firstDifferentLine(expected, actual) {
+  const wanted = expected.split("\n");
+  const found = actual.split("\n");
+  let index = 0;
+  while (index < wanted.length && index < found.length && wanted[index] === found[index]) {
+    index += 1;
+  }
+  return index + 1;
+}
+
+/**
+ * @description The text of a row: the form `--record` writes, and the only one R1 reads. It is
+ *   `JSON.stringify` with two spaces and one final newline, the bytes Prettier keeps under this
+ *   repository's configuration, so the formatting a commit hook runs on staged JSON leaves a row as
+ *   it was written.
+ * @param {Readonly<Record<string, unknown>>} row The row, its keys in the row's order.
+ * @returns {string}
+ */
+function rowText(row) {
+  return `${JSON.stringify(row, null, 2)}\n`;
+}
+
+/**
  * @description The opening of the week that holds an instant: the latest Tuesday 00:00:00.000Z at
  *   or before it.
  * @param {number} instant Epoch milliseconds.
@@ -329,8 +417,21 @@ const failed = (code, lines) => ({
 const usageOutcome = (problem) => ({
   exitCode: EXIT.USAGE,
   stdout: [],
-  stderr: [`${PREFIX}${problem}`, USAGE],
+  stderr: [`${PREFIX}${problem}`, ...USAGE],
 });
+
+/**
+ * @description The outcome of a run that judged what it could: exit 1 when a rule is red, with the
+ *   inputs it could not read named after the verdicts, and exit 3 only when no rule is red and an
+ *   input could not be read.
+ * @param {readonly string[]} verdicts
+ * @param {readonly string[]} unread
+ * @returns {Outcome | null} `null` when there is neither.
+ */
+function outcomeOf(verdicts, unread) {
+  if (verdicts.length > 0) return failed(EXIT.VERDICT, [...verdicts, ...unread]);
+  return unread.length > 0 ? failed(EXIT.UNREAD, unread) : null;
+}
 
 /**
  * @param {Map<string, string>} decided Each name a decision flag named, with that flag.
@@ -388,6 +489,9 @@ function parseArguments(argv) {
         };
       }
       const name = match[1] ?? "";
+      if (escapeControls(name) !== name) {
+        return { problem: `--take ${value}: a package name holds no control character` };
+      }
       const twice = secondDecision(decided, name, flag);
       if (twice !== null) return { problem: twice };
       takes.push({ name, pull });
@@ -397,6 +501,9 @@ function parseArguments(argv) {
       const reason = value.slice(separator + 1);
       if (separator < 1 || !isText(reason)) {
         return { problem: `--leave ${value} is not <name>=<reason>` };
+      }
+      if (escapeControls(name) !== name) {
+        return { problem: `--leave ${value}: a package name holds no control character` };
       }
       const twice = secondDecision(decided, name, flag);
       if (twice !== null) return { problem: twice };
@@ -586,22 +693,26 @@ function measure(root, now) {
 /**
  * @description The measurement a run judges, and the instant it reads as now: the `--lags` file,
  *   which must have been taken at `--instant`, or a run of the holds gate at the clock's instant.
+ *   A measurement that cannot be read is handed back as such, so the rules that need none are
+ *   still judged; a stale one is a usage error.
  * @param {Options} options
- * @returns {{ measurement: Measurement, now: number } | { outcome: Outcome }}
+ * @returns {{ now: number, measurement: Measurement } | { now: number, unread: string[] } |
+ *   { usage: string }}
  */
 function obtainMeasurement(options) {
   const now = options.now ?? Date.now();
   if (options.lags === undefined) {
     const measured = measure(options.root, now);
-    if ("unread" in measured) return { outcome: failed(EXIT.UNREAD, measured.unread) };
+    if ("unread" in measured) return { now, unread: measured.unread };
     if (measured.measurement.instant !== now) {
       return {
-        outcome: failed(EXIT.UNREAD, [
+        now,
+        unread: [
           `the holds gate measured at ${iso(measured.measurement.instant)}, not at ${iso(now)}`,
-        ]),
+        ],
       };
     }
-    return { measurement: measured.measurement, now };
+    return { now, measurement: measured.measurement };
   }
   /** @type {string} */
   let text;
@@ -609,21 +720,18 @@ function obtainMeasurement(options) {
     text = readFileSync(options.lags, "utf8");
   } catch (error) {
     return {
-      outcome: failed(EXIT.UNREAD, [
-        `the measurement ${options.lags} could not be read (${codeOf(error)})`,
-      ]),
+      now,
+      unread: [`the measurement ${options.lags} could not be read (${codeOf(error)})`],
     };
   }
   const read = parseMeasurement(text, `the measurement ${options.lags}`);
-  if ("unread" in read) return { outcome: failed(EXIT.UNREAD, read.unread) };
+  if ("unread" in read) return { now, unread: read.unread };
   if (read.measurement.instant !== now) {
     return {
-      outcome: usageOutcome(
-        `--lags ${options.lags} was measured at ${iso(read.measurement.instant)}, not at --instant ${iso(now)}: a stale measurement is never read`
-      ),
+      usage: `--lags ${options.lags} was measured at ${iso(read.measurement.instant)}, not at --instant ${iso(now)}: a stale measurement is never read`,
     };
   }
-  return { measurement: read.measurement, now };
+  return { now, measurement: read.measurement };
 }
 
 /**
@@ -694,7 +802,10 @@ function parseEntry(value, instant) {
 
 /**
  * @description Reads one row: its keys in the row's order, version 1, an instant on the day its
- *   name carries, a correction's file name and reason, and its updates sorted by name, each once.
+ *   name carries, a correction's file name and reason, its updates sorted by name, each once, and
+ *   last its text, which must be the one `--record` writes for what the row holds (`rowText`).
+ *   `JSON.parse` keeps the last of two equal keys and orders keys by their first place, so only
+ *   that comparison refuses a repeated key; it refuses other spacing and a stray byte too.
  * @param {string} text
  * @param {string} name The row's file name.
  * @param {string} file The row's path from the root.
@@ -726,13 +837,14 @@ function parseRow(text, name, file, date) {
       problem: `is dated ${date} by its name, but its instant ${iso(instant)} falls on ${utcDay(instant)} (UTC)`,
     };
   }
-  const { supersedes } = row;
+  const { supersedes, reason } = row;
   if (supersedes !== undefined && (typeof supersedes !== "string" || !ROW_NAME.test(supersedes))) {
     return { problem: `supersedes no file name of a row, ${ROW_NAME_FORM}` };
   }
-  if (supersedes !== undefined && !isText(row.reason)) {
+  if (supersedes !== undefined && !isText(reason)) {
     return { problem: "gives no reason for its correction" };
   }
+  const correction = typeof supersedes === "string" && isText(reason) ? { supersedes, reason } : {};
   if (!Array.isArray(row.updates)) return { problem: "holds no list of updates" };
   /** @type {Entry[]} */
   const updates = [];
@@ -747,8 +859,21 @@ function parseRow(text, name, file, date) {
     }
     updates.push(parsed.entry);
   }
+  const written = rowText({ version: 1, instant: iso(instant), ...correction, updates });
+  if (written !== text) {
+    return {
+      problem: `is not in the form --record writes for what it holds, from line ${String(firstDifferentLine(written, text))}: a repeated key, another order, other spacing or another byte is never read`,
+    };
+  }
   return {
-    row: { name, file, instant, week: weekOpening(instant), supersedes, updates },
+    row: {
+      name,
+      file,
+      instant,
+      week: weekOpening(instant),
+      supersedes: typeof supersedes === "string" ? supersedes : undefined,
+      updates,
+    },
   };
 }
 
@@ -862,10 +987,18 @@ export function readHistory(root) {
     }
     /** @type {string} */
     let text;
+    /** @type {Buffer} */
+    let bytes;
     try {
-      text = UTF8.decode(readFileSync(path.join(root, file)));
+      bytes = readFileSync(path.join(root, file));
     } catch (error) {
-      problems.push(`R1 ${file}: could not be read as UTF-8 (${codeOf(error)})`);
+      problems.push(`R1 ${file}: could not be read (${codeOf(error)})`);
+      continue;
+    }
+    try {
+      text = UTF8.decode(bytes);
+    } catch {
+      problems.push(`R1 ${file}: is not UTF-8 text`);
       continue;
     }
     const parsed = parseRow(text, entry.name, file, date);
@@ -918,14 +1051,28 @@ function deathVerdict(root) {
   const successor = SUPERSEDED_BY.exec(text)?.[1]?.trim();
   if (successor === NO_SUCCESSOR) return null;
   if (successor !== undefined && SUCCESSOR.test(successor)) {
-    return `R0 ${ADR} names ${successor} under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/), its script check:dependency-window, its step and block #59`;
+    return `R0 ${ADR} names ${successor} under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/) and its script check:dependency-window in package.json`;
   }
   return `R0 ${ADR} holds no "Superseded by" line that reads ${NO_SUCCESSOR} or names an ADR, so the gate's death condition cannot be read`;
 }
 
 /**
+ * @param {unknown} error What `createGh`'s runner threw.
+ * @returns {string} Why the call failed, in one line: the first line `gh` printed on stderr, else
+ *   its exit status, else what kept it from running.
+ */
+function ghFailure(error) {
+  const { stderr, status } = fieldsOf(error);
+  const said = typeof stderr === "string" ? firstLine(stderr) : "";
+  if (said !== "") return said;
+  if (typeof status === "number") return `gh exited ${String(status)}`;
+  return firstLine(messageOf(error));
+}
+
+/**
  * @description The open pull requests: the `--pulls` file when given, else one call of GitHub's
- *   CLI, which reads the repository from `GH_REPO` or from the working directory's remote.
+ *   CLI, which reads the repository from `GH_REPO` or from the working directory's remote. Both
+ *   are a list of objects that each carry a pull request's `number`.
  * @param {string | undefined} file
  * @returns {{ open: Set<number> } | { unread: string[] }}
  */
@@ -935,12 +1082,12 @@ function listOpenPulls(file) {
   /** @type {string} */
   let text;
   try {
-    text = file === undefined ? createGh()(["api", OPEN_PULLS]) : readFileSync(file, "utf8");
+    text = file === undefined ? createGh()(OPEN_PULLS_CALL) : readFileSync(file, "utf8");
   } catch (error) {
     return {
       unread: [
         file === undefined
-          ? `${where} could not be listed: ${messageOf(error)}`
+          ? `${where} could not be listed: ${ghFailure(error)}`
           : `${where} could not be read (${codeOf(error)})`,
       ],
     };
@@ -978,13 +1125,15 @@ function listOpenPulls(file) {
  * @param {string} input.base
  * @param {readonly HistoryRow[]} input.rows The head's rows.
  * @param {number} input.now
- * @returns {{ verdicts: string[] } | { unread: string[] }}
+ * @returns {{ verdicts: string[], unread: string[] }} The R7 verdicts, and what of the base or the
+ *   head could not be read.
  */
 function baseVerdicts({ root, base, rows, now }) {
   const git = createGit(root);
   const commit = git(["rev-parse", "--verify", "--quiet", `${base}^{commit}`]);
   if (commit.status !== 0) {
     return {
+      verdicts: [],
       unread: [
         `the base ${base} does not resolve to a commit${commit.stderr === "" ? "" : `: ${commit.stderr}`}`,
       ],
@@ -992,10 +1141,15 @@ function baseVerdicts({ root, base, rows, now }) {
   }
   const listed = git(["ls-tree", "-r", "-z", commit.stdout.trim(), "--", `${HISTORY}/`]);
   if (listed.status !== 0) {
-    return { unread: [`the history of the base ${base} could not be listed: ${listed.stderr}`] };
+    return {
+      verdicts: [],
+      unread: [`the history of the base ${base} could not be listed: ${listed.stderr}`],
+    };
   }
   /** @type {string[]} */
   const verdicts = [];
+  /** @type {string[]} */
+  const unread = [];
   /** @type {Set<string>} */
   const onBase = new Set();
   for (const item of listed.stdout.split("\0").filter((line) => line !== "")) {
@@ -1005,26 +1159,13 @@ function baseVerdicts({ root, base, rows, now }) {
     onBase.add(file);
     const shown = git(["cat-file", "blob", object]);
     if (shown.status !== 0) {
-      return { unread: [`${file} of the base ${base} could not be read: ${shown.stderr}`] };
+      unread.push(`${file} of the base ${base} could not be read: ${shown.stderr}`);
+      continue;
     }
-    /** @type {string | null} */
-    let head = null;
-    try {
-      head = readFileSync(path.join(root, file), "utf8");
-    } catch (error) {
-      const code = codeOf(error);
-      if (code !== "ENOENT" && code !== "ENOTDIR") {
-        return { unread: [`${file} could not be read on the head (${code})`] };
-      }
-    }
-    if (head === null) {
-      verdicts.push(
-        `R7 ${file}: a row the base ${base} holds, deleted on the head: a row is never deleted`
-      );
-    } else if (head !== shown.stdout) {
-      verdicts.push(
-        `R7 ${file}: a row the base ${base} holds, edited on the head: a row is never rewritten`
-      );
+    const head = headOfBaseRow(root, file, shown.stdout);
+    if ("unread" in head) unread.push(`${file} could not be read on the head (${head.unread})`);
+    else if (head.change !== null) {
+      verdicts.push(`R7 ${file}: a row the base ${base} holds, ${head.change}`);
     }
   }
   const opened = weekOpening(now);
@@ -1034,7 +1175,34 @@ function baseVerdicts({ root, base, rows, now }) {
       `R7 ${row.file}: added against the base ${base} with its instant ${iso(row.instant)} outside the week that holds now, ${iso(opened)} to ${iso(now)}: a row is added in the week it records`
     );
   }
-  return { verdicts };
+  return { verdicts, unread };
+}
+
+/**
+ * @description What the head did with a row of the base. A directory in the row's place is a state
+ *   of the tree, so it is a row rewritten, never an input that could not be read.
+ * @param {string} root
+ * @param {string} file The row's path from the root.
+ * @param {string} baseText The row's text on the base.
+ * @returns {{ change: string | null } | { unread: string }} The end of the R7 verdict, `null` when
+ *   the row is kept byte for byte, or the code of a read that failed.
+ */
+function headOfBaseRow(root, file, baseText) {
+  /** @type {string} */
+  let head;
+  try {
+    head = readFileSync(path.join(root, file), "utf8");
+  } catch (error) {
+    const code = codeOf(error);
+    if (code === "ENOENT" || code === "ENOTDIR") {
+      return { change: "deleted on the head: a row is never deleted" };
+    }
+    if (code === "EISDIR") {
+      return { change: "replaced on the head by a directory: a row is never rewritten" };
+    }
+    return { unread: code };
+  }
+  return { change: head === baseText ? null : "edited on the head: a row is never rewritten" };
 }
 
 /**
@@ -1098,16 +1266,20 @@ function lastWindowLine(lag, governing, how) {
 
 /**
  * @description The gate: R0, then the measurement, the history and the base, then R3 to R6 once
- *   R1 accepts the history, reading GitHub only for a last-window lag the governing row takes.
+ *   the measurement is read and R1 accepts the history, reading GitHub only for a last-window lag
+ *   the governing row takes. What could not be read is named beside the verdicts.
  * @param {Options} options
- * @returns {Outcome} 0 clean, 1 a verdict, 2 a stale measurement, 3 an input it could not read.
+ * @returns {Outcome} 0 clean, 1 a verdict, 2 a stale measurement, 3 an input it could not read
+ *   and no verdict.
  */
 export function runGate(options) {
   const death = deathVerdict(options.root);
   if (death !== null) return failed(EXIT.VERDICT, [death]);
   const obtained = obtainMeasurement(options);
-  if ("outcome" in obtained) return obtained.outcome;
-  const { measurement, now } = obtained;
+  if ("usage" in obtained) return usageOutcome(obtained.usage);
+  const { now } = obtained;
+  /** @type {string[]} */
+  const unread = "unread" in obtained ? [...obtained.unread] : [];
   const history = readHistory(options.root);
   const verdicts = [...history.problems, ...futureVerdicts(history.rows, now)];
   /** @type {string[]} */
@@ -1119,41 +1291,47 @@ export function runGate(options) {
       rows: history.rows,
       now,
     });
-    if ("unread" in compared) return failed(EXIT.UNREAD, [...compared.unread, ...verdicts]);
+    unread.push(...compared.unread);
     r7 = compared.verdicts;
   }
-  if (history.problems.length > 0) return failed(EXIT.VERDICT, [...verdicts, ...r7]);
 
   const opened = weekOpening(now);
   const deadline = opened + GRACE_DAYS * DAY_MS;
-  const due = measurement.lags.filter((lag) => lag.matured <= opened);
-  const rowInWeek = history.rows.some((row) => row.instant >= opened && row.instant <= now);
-  if (now >= deadline && due.length > 0 && !rowInWeek) {
-    verdicts.push(
-      `R3 the week opened ${iso(opened)} reached its deadline ${iso(deadline)} with ${joinAnd(due.map((lag) => lag.name))} due at its opening and no row dated inside it: run the window and record it (${RECORD_COMMAND})`
-    );
-  }
+  const measurement = "measurement" in obtained ? obtained.measurement : null;
+  const due = measurement === null ? [] : measurement.lags.filter((lag) => lag.matured <= opened);
   const governing = governingRow(history.rows, now);
-  if (governing !== null) {
-    const judged = governingVerdicts(measurement, governing);
-    verdicts.push(...judged.r4, ...judged.r5, ...judged.r6);
-    if (judged.taken.length > 0) {
-      const listing = listOpenPulls(options.pulls);
-      if ("unread" in listing) return failed(EXIT.UNREAD, [...listing.unread, ...verdicts, ...r7]);
-      for (const { lag, pull } of judged.taken) {
-        if (listing.open.has(pull)) continue;
-        verdicts.push(
-          lastWindowLine(
-            lag,
-            governing,
-            `takes it by #${String(pull)}, which is not an open pull request`
-          )
-        );
+  if (measurement !== null && history.problems.length === 0) {
+    const rowInWeek = history.rows.some((row) => row.instant >= opened && row.instant <= now);
+    if (now >= deadline && due.length > 0 && !rowInWeek) {
+      verdicts.push(
+        `R3 the week opened ${iso(opened)} reached its deadline ${iso(deadline)} with ${joinAnd(due.map((lag) => lag.name))} due at its opening and no row dated inside it: run the window and record it (${RECORD_COMMAND})`
+      );
+    }
+    if (governing !== null) {
+      const judged = governingVerdicts(measurement, governing);
+      verdicts.push(...judged.r4, ...judged.r5, ...judged.r6);
+      if (judged.taken.length > 0) {
+        const listing = listOpenPulls(options.pulls);
+        if ("unread" in listing) unread.push(...listing.unread);
+        else {
+          for (const { lag, pull } of judged.taken) {
+            if (listing.open.has(pull)) continue;
+            verdicts.push(
+              lastWindowLine(
+                lag,
+                governing,
+                `takes it by #${String(pull)}, which is not an open pull request`
+              )
+            );
+          }
+        }
       }
     }
   }
   verdicts.push(...r7);
-  if (verdicts.length > 0) return failed(EXIT.VERDICT, verdicts);
+  const outcome = outcomeOf(verdicts, unread);
+  if (outcome !== null) return outcome;
+  if (measurement === null) return failed(EXIT.UNREAD, unread);
   return {
     exitCode: EXIT.CLEAN,
     stdout: [
@@ -1258,20 +1436,27 @@ function decidedUpdates(measurement, options, opened) {
  * @description `--record`: writes the row of the week that holds now from the measurement and the
  *   decisions the flags carry, and never writes over a file.
  * @param {Options} options
- * @returns {Outcome} 0 recorded, 1 a refusal, 2 a stale measurement, 3 an input it could not read.
+ * @returns {Outcome} 0 recorded, 1 a refusal, 2 a stale measurement, 3 an input it could not read
+ *   and no refusal.
  */
 export function recordWindow(options) {
   const obtained = obtainMeasurement(options);
-  if ("outcome" in obtained) return obtained.outcome;
-  const { measurement, now } = obtained;
+  if ("usage" in obtained) return usageOutcome(obtained.usage);
+  const { now } = obtained;
   const history = readHistory(options.root);
   const refused = [...history.problems, ...futureVerdicts(history.rows, now)];
+  if ("unread" in obtained) {
+    return outcomeOf(refused, obtained.unread) ?? failed(EXIT.UNREAD, obtained.unread);
+  }
   if (refused.length > 0) return failed(EXIT.VERDICT, refused);
+  const { measurement } = obtained;
   const opened = weekOpening(now);
   const refusals = recordRefusals(options, measurement, history.rows, opened);
   if (options.takes.length > 0) {
     const listing = listOpenPulls(options.pulls);
-    if ("unread" in listing) return failed(EXIT.UNREAD, [...listing.unread, ...refusals]);
+    if ("unread" in listing) {
+      return outcomeOf(refusals, listing.unread) ?? failed(EXIT.UNREAD, listing.unread);
+    }
     const lags = new Set(measurement.lags.map((lag) => lag.name));
     for (const { name, pull } of options.takes) {
       if (!lags.has(name) || listing.open.has(pull)) continue;
@@ -1285,7 +1470,7 @@ export function recordWindow(options) {
     options.supersedes === undefined || options.reason === undefined
       ? {}
       : { supersedes: options.supersedes, reason: options.reason };
-  const text = `${JSON.stringify({ version: 1, instant: iso(now), ...correction, updates }, null, 2)}\n`;
+  const text = rowText({ version: 1, instant: iso(now), ...correction, updates });
   const directory = path.join(options.root, HISTORY);
   mkdirSync(directory, { recursive: true });
   const left = updates.filter((entry) => entry.left !== undefined);
@@ -1351,7 +1536,9 @@ if (isEntryPoint()) {
   } catch (error) {
     outcome = failed(EXIT.UNREAD, [`the run failed: ${messageOf(error)}`]);
   }
-  process.stdout.write(outcome.stdout.map((line) => `${line}\n`).join(""));
-  process.stderr.write(outcome.stderr.map((line) => `${line}\n`).join(""));
+  // Every line is printed with its control characters escaped: a flag, a row or another program
+  // may carry one, and none of them may start a line of its own or act on the reader's terminal.
+  process.stdout.write(outcome.stdout.map((line) => `${escapeControls(line)}\n`).join(""));
+  process.stderr.write(outcome.stderr.map((line) => `${escapeControls(line)}\n`).join(""));
   process.exitCode = outcome.exitCode;
 }

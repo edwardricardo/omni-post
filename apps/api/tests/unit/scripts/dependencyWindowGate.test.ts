@@ -12,12 +12,21 @@
  *
  *   Every case drives the command as a process over a scratch tree of its own: the measurement is a
  *   fixture handed in with `--lags`, the clock is `--instant`, the open pull requests are `--pulls`
- *   or a `gh` of the case's own on `PATH`, and the base is a git repository the case builds. No case
- *   reads the network, the clock, or the repository's own history.
+ *   or a `gh` of the case's own on `PATH`, and the base is a git repository the case builds. The one
+ *   case about a holds gate that measures at another instant runs a copy of the gate beside a holds
+ *   gate of its own. No case reads the network, the clock, or the repository's own history.
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -26,6 +35,14 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 const GATE_SCRIPT = path.join(REPO_ROOT, "scripts/testing/dependency-window-gate.mjs");
+/** The function the gate's own git calls run through, which drops the variables of another repository. */
+const { gitEnvironment: withoutForeignGit } = (await import(
+  path.join(REPO_ROOT, "scripts/testing/lib/git-environment.mjs")
+)) as { gitEnvironment: (environment?: NodeJS.ProcessEnv) => NodeJS.ProcessEnv };
+/** The rendering of a committed record under this repository's Prettier configuration. */
+const { renderJson } = (await import(
+  path.join(REPO_ROOT, "scripts/testing/lib/record-helpers.mjs")
+)) as { renderJson: (file: string, value: unknown) => Promise<string> };
 const HISTORY = "scripts/testing/dependency-window-history";
 const ADR = "docs/technical/ADR-0036-dependency-update-cadence.md";
 const PREFIX = "dependency-window-gate: ";
@@ -144,7 +161,7 @@ const LEAVE_HELD_ESLINT: Decision = { left: { reason: "held", hold: "`eslint`" }
 let scratch = "";
 let root = "";
 
-const write = (file: string, text: string): void => {
+const write = (file: string, text: string | Uint8Array): void => {
   const full = path.join(root, file);
   mkdirSync(path.dirname(full), { recursive: true });
   writeFileSync(full, text);
@@ -259,8 +276,12 @@ const writePulls = (numbers: readonly number[]): string => {
   return file;
 };
 
-const run = (args: readonly string[], environment: NodeJS.ProcessEnv = {}): Run => {
-  const result = spawnSync(process.execPath, [GATE_SCRIPT, ...args], {
+const run = (
+  args: readonly string[],
+  environment: NodeJS.ProcessEnv = {},
+  script = GATE_SCRIPT
+): Run => {
+  const result = spawnSync(process.execPath, [script, ...args], {
     cwd: root,
     encoding: "utf8",
     env: { ...process.env, FITNESS_BASE_REF: "", ...environment },
@@ -325,9 +346,8 @@ const recorded = (name: string, counts: string): Run => ({
 });
 
 /** The environment of the suite's own git calls: the root's repository and no host configuration. */
-const FOREIGN_GIT = new Set(["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]);
 const gitEnvironment = (): NodeJS.ProcessEnv => ({
-  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !FOREIGN_GIT.has(key))),
+  ...withoutForeignGit(process.env),
   GIT_CONFIG_GLOBAL: "/dev/null",
   GIT_CONFIG_NOSYSTEM: "1",
 });
@@ -379,9 +399,48 @@ const callsOf = (bin: string): string => {
   }
 };
 
+/** A `gh` of the case's own that fails: it logs each call, prints `stderr` there and exits 1. */
+const failingGh = (stderr: string): string => {
+  const bin = path.join(scratch, "bin");
+  mkdirSync(bin);
+  writeFileSync(
+    path.join(bin, "gh"),
+    [
+      `#!${process.execPath}`,
+      'const fs = require("node:fs");',
+      'const path = require("node:path");',
+      'fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify(process.argv.slice(2)) + "\\n");',
+      `process.stderr.write(${JSON.stringify(stderr)});`,
+      "process.exitCode = 1;",
+    ].join("\n"),
+    { mode: 0o755 }
+  );
+  return bin;
+};
+
 const withGh = (bin: string): NodeJS.ProcessEnv => ({
   PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
 });
+
+/**
+ * A copy of the gate and the modules it imports, beside a holds gate of the case's own, so a case
+ * can hand the gate a measurement the real holds gate would never write. Returns the copy's path.
+ */
+const gateBeside = (holdsGate: string): string => {
+  const testing = path.join(scratch, "tool", "scripts", "testing");
+  mkdirSync(path.join(testing, "lib"), { recursive: true });
+  for (const file of [
+    "dependency-window-gate.mjs",
+    "error-sites-gate.mjs",
+    "lib/error-scope.mjs",
+    "lib/git-environment.mjs",
+    "lib/issue-reminder.mjs",
+  ]) {
+    copyFileSync(path.join(REPO_ROOT, "scripts", "testing", file), path.join(testing, file));
+  }
+  writeFileSync(path.join(testing, "holds-gate.mjs"), holdsGate);
+  return path.join(testing, "dependency-window-gate.mjs");
+};
 
 beforeEach(() => {
   scratch = mkdtempSync(path.join(tmpdir(), "dependency-window-gate-"));
@@ -571,9 +630,200 @@ describe("--record, the row of a window", () => {
     expect(historyFiles()).toStrictEqual(["2026-12-09-window-2.json", WEDNESDAY_FILE]);
     expect(readRow(WEDNESDAY_FILE)).toBe(rowText(morningRow));
   });
+
+  it("refuses a history that holds a row dated after the instant", () => {
+    writeRow(FRIDAY_FILE, makeRow({ updates: [entryOf(KNIP, FRIDAY_ROW, LEAVE_KNIP)] }));
+
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R2 ${HISTORY}/${FRIDAY_FILE}: its instant ${FRIDAY_ROW} is after now, ${WEDNESDAY}: a row is never dated in the future`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([FRIDAY_FILE]);
+  });
+
+  it("refuses --take for a pull request that is not open, whatever the lag's age", () => {
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      pulls: [1091],
+      args: ["--take", "knip=99999"],
+    });
+
+    expect(result).toStrictEqual(refused("--take knip=99999: #99999 is not an open pull request"));
+    expect(historyFiles()).toStrictEqual([]);
+  });
+
+  it("refuses --supersedes naming a row of another week, naming the row that stands", () => {
+    writeRow("2026-12-04-window.json", makeRow({ instant: "2026-12-04T10:00:00.000Z" }));
+    writeRow(
+      "2026-12-08-window.json",
+      makeRow({
+        instant: "2026-12-08T09:00:00.000Z",
+        updates: [entryOf(KNIP, "2026-12-08T09:00:00.000Z", LEAVE_KNIP)],
+      })
+    );
+
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: [
+        "--leave",
+        "knip=goes with the group",
+        "--supersedes",
+        "2026-12-04-window.json",
+        "--reason",
+        "restates the window",
+      ],
+    });
+
+    expect(result).toStrictEqual(
+      refused(
+        `--supersedes 2026-12-04-window.json: the row that stands for the week opened ${TUESDAY} is ${HISTORY}/2026-12-08-window.json`
+      )
+    );
+    expect(historyFiles()).toStrictEqual(["2026-12-04-window.json", "2026-12-08-window.json"]);
+  });
+
+  it("refuses --supersedes when the week has no row, even when the open listing cannot be read", () => {
+    writeRow("2026-12-04-window.json", makeRow({ instant: "2026-12-04T10:00:00.000Z" }));
+    const missing = path.join(scratch, "no-pulls.json");
+
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: [
+        "--take",
+        "knip=1092",
+        "--pulls",
+        missing,
+        "--supersedes",
+        "2026-12-04-window.json",
+        "--reason",
+        "restates the window",
+      ],
+    });
+
+    expect(result).toStrictEqual(
+      refused(
+        `--supersedes 2026-12-04-window.json: the week opened ${TUESDAY} has no row to supersede`,
+        `the open pull requests ${missing} could not be read (ENOENT)`
+      )
+    );
+    expect(historyFiles()).toStrictEqual(["2026-12-04-window.json"]);
+  });
+
+  it("writes a lag not yet due when a flag names it", () => {
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP, VITE],
+      pulls: [1093],
+      args: ["--leave", "knip=goes with next week's group", "--take", "vite=1093"],
+    });
+
+    expect(result).toStrictEqual(recorded(WEDNESDAY_FILE, "1 taken, 1 left (0 held)"));
+    expect(readRow(WEDNESDAY_FILE)).toBe(
+      rowText(
+        makeRow({
+          instant: WEDNESDAY,
+          updates: [
+            entryOf(KNIP, WEDNESDAY, LEAVE_KNIP),
+            entryOf(VITE, WEDNESDAY, { taken: { pull: 1093 } }),
+          ],
+        })
+      )
+    );
+  });
+
+  it("writes every shape of row in the form Prettier keeps under the repository's configuration", async () => {
+    const empty = record({ instant: "2026-12-04T10:00:00.000Z", lags: [] });
+    const decided = record({
+      instant: "2026-12-09T08:00:00.000Z",
+      lags: [ESLINT, KNIP, VITE],
+      pulls: [1092],
+      args: ["--take", "knip=1092", "--leave", "vite=goes with the group"],
+    });
+    const correction = record({
+      instant: WEDNESDAY,
+      lags: [ESLINT, KNIP, VITE],
+      pulls: [1092],
+      args: [
+        "--take",
+        "knip=1092",
+        "--leave",
+        "vite=goes with the group",
+        "--supersedes",
+        WEDNESDAY_FILE,
+        "--reason",
+        "restates the window",
+      ],
+    });
+    const names = historyFiles();
+
+    const rendered = await Promise.all(
+      names.map((name) =>
+        renderJson(path.join(REPO_ROOT, HISTORY, name), JSON.parse(readRow(name)) as unknown)
+      )
+    );
+
+    expect([empty.status, decided.status, correction.status]).toStrictEqual([0, 0, 0]);
+    expect(names).toStrictEqual([
+      "2026-12-04-window.json",
+      "2026-12-09-window-2.json",
+      WEDNESDAY_FILE,
+    ]);
+    expect(rendered).toStrictEqual(names.map(readRow));
+  });
 });
 
 describe("the gate: the window left a row (R3)", () => {
+  it("exits 1 at Thursday 00:00:00Z when the only row is the previous week's", () => {
+    const mondayRow = "2026-12-07T10:00:00.000Z";
+    writeRow(
+      "2026-12-07-window.json",
+      makeRow({ instant: mondayRow, updates: [entryOf(KNIP, mondayRow, LEAVE_KNIP)] })
+    );
+
+    const result = gate({ instant: THURSDAY, lags: [KNIP] });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R3 the week opened ${TUESDAY} reached its deadline ${THURSDAY} with knip due at its opening and no row dated inside it: run the window and record it (node scripts/testing/dependency-window-gate.mjs --record)`
+      )
+    );
+  });
+
+  it("exits 0 at Thursday 00:00:00Z when the week's row is dated Tuesday 00:00:00.000Z", () => {
+    writeRow(
+      "2026-12-08-window.json",
+      makeRow({ instant: TUESDAY, updates: [entryOf(KNIP, TUESDAY, LEAVE_KNIP)] })
+    );
+
+    const result = gate({ instant: THURSDAY, lags: [KNIP] });
+
+    expect(result).toStrictEqual(
+      passed(THIS_WEEK, { measured: 1, due: 1 }, "2026-12-08-window.json")
+    );
+  });
+
+  it("counts a lag that matured at Tuesday 00:00:00.000Z as due at the opening", () => {
+    const atOpening = makeLag({ maturedAt: TUESDAY });
+
+    const result = gate({ instant: THURSDAY, lags: [atOpening] });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R3 the week opened ${TUESDAY} reached its deadline ${THURSDAY} with knip due at its opening and no row dated inside it: run the window and record it (node scripts/testing/dependency-window-gate.mjs --record)`
+      )
+    );
+  });
+
   it("exits 0 on a Wednesday with due lags and no row", () => {
     const result = gate({ instant: WEDNESDAY, lags: [AUTOCANNON, KNIP] });
 
@@ -770,18 +1020,23 @@ describe("the gate: the governing row (R4 to R6)", () => {
     expect(callsOf(bin)).toBe("");
   });
 
-  it("lists the open pull requests through one gh call whose arguments are an array", () => {
+  it("lists the open pull requests through one gh call whose arguments are an array, asking for their numbers alone", () => {
     writeRow(
       FRIDAY_FILE,
       makeRow({ updates: [entryOf(AUTOCANNON, FRIDAY_ROW, { taken: { pull: 1091 } })] })
     );
-    const bin = fakeGh(JSON.stringify([{ number: 1091, user: { login: "dependabot[bot]" } }]));
+    const bin = fakeGh(JSON.stringify([{ number: 1091 }]));
 
     const result = gate({ instant: FRIDAY, lags: [AUTOCANNON], environment: withGh(bin) });
 
     expect(result).toStrictEqual(passed(THIS_WEEK, { measured: 1, due: 1 }, FRIDAY_FILE));
     expect(callsOf(bin)).toBe(
-      `${JSON.stringify(["api", "repos/{owner}/{repo}/pulls?state=open&per_page=100"])}\n`
+      `${JSON.stringify([
+        "api",
+        "repos/{owner}/{repo}/pulls?state=open&per_page=100",
+        "--jq",
+        "map({number})",
+      ])}\n`
     );
   });
 });
@@ -872,6 +1127,31 @@ describe("the gate: rows are dated and never rewritten (R2, R7)", () => {
 
     expect(result).toStrictEqual(passed(THIS_WEEK, { measured: 1, due: 1 }, FRIDAY_FILE, BASE));
   });
+
+  it("exits 0 against a base when the head adds a row dated inside the current week", () => {
+    commitBase();
+    writeRow(FRIDAY_FILE, makeRow({ updates: [entryOf(KNIP, FRIDAY_ROW, LEAVE_KNIP)] }));
+
+    const result = gate({ instant: FRIDAY, lags: [KNIP], args: ["--base", BASE] });
+
+    expect(result).toStrictEqual(passed(THIS_WEEK, { measured: 1, due: 1 }, FRIDAY_FILE, BASE));
+  });
+
+  it("exits 1 when a base row's place holds a directory", () => {
+    writeRow(FRIDAY_FILE, makeRow({ updates: [entryOf(KNIP, FRIDAY_ROW, LEAVE_KNIP)] }));
+    commitBase();
+    rmSync(path.join(root, HISTORY, FRIDAY_FILE));
+    mkdirSync(path.join(root, HISTORY, FRIDAY_FILE));
+
+    const result = gate({ instant: FRIDAY, lags: [KNIP], args: ["--base", BASE] });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R1 ${HISTORY}/${FRIDAY_FILE}: is not a regular file, so it is no row of the history`,
+        `R7 ${HISTORY}/${FRIDAY_FILE}: a row the base ${BASE} holds, replaced on the head by a directory: a row is never rewritten`
+      )
+    );
+  });
 });
 
 describe("the gate: its death condition (R0)", () => {
@@ -882,7 +1162,29 @@ describe("the gate: its death condition (R0)", () => {
 
     expect(result).toStrictEqual(
       refused(
-        `R0 ${ADR} names [ADR-0099](ADR-0099-weekly-window-retired.md) under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/), its script check:dependency-window, its step and block #59`
+        `R0 ${ADR} names [ADR-0099](ADR-0099-weekly-window-retired.md) under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/) and its script check:dependency-window in package.json`
+      )
+    );
+  });
+
+  it("exits 1 when ADR-0036 cannot be read, since its death condition cannot be", () => {
+    rmSync(path.join(root, ADR));
+
+    const result = gate({ instant: FRIDAY, lags: [KNIP] });
+
+    expect(result).toStrictEqual(
+      refused(`R0 ${ADR} could not be read (ENOENT), so the gate's death condition cannot be read`)
+    );
+  });
+
+  it("exits 1 when ADR-0036 holds no Superseded by line", () => {
+    write(ADR, "# ADR-0036: Dependency update cadence\n\n- **Status**: Accepted\n");
+
+    const result = gate({ instant: FRIDAY, lags: [KNIP] });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R0 ${ADR} holds no "Superseded by" line that reads — or names an ADR, so the gate's death condition cannot be read`
       )
     );
   });
@@ -893,6 +1195,9 @@ describe("the gate: every history entry is a row (R1)", () => {
     entryOf(KNIP, instant, LEAVE_KNIP);
   const fridayRow = (): void => writeRow(FRIDAY_FILE, makeRow({ updates: [knipLeft(FRIDAY_ROW)] }));
   const at = (file: string): string => `${HISTORY}/${file}`;
+  /** What R1 says of a row whose text is not the one `--record` writes for its content. */
+  const notWritten = (line: number): string =>
+    `is not in the form --record writes for what it holds, from line ${String(line)}: a repeated key, another order, other spacing or another byte is never read`;
 
   it.each<[string, () => void, readonly string[]]>([
     [
@@ -1116,12 +1421,82 @@ describe("the gate: every history entry is a row (R1)", () => {
         `R1 ${at("2026-12-11-window-2.json")}: is not a regular file, so it is no row of the history`,
       ],
     ],
+    [
+      "a repeated key",
+      () =>
+        write(
+          at(FRIDAY_FILE),
+          rowText(makeRow({ updates: [knipLeft(FRIDAY_ROW)] })).replace(
+            '"updates": [',
+            '"updates": [],\n  "updates": ['
+          )
+        ),
+      [`R1 ${at(FRIDAY_FILE)}: ${notWritten(4)}`],
+    ],
+    [
+      "a reordered key",
+      () =>
+        write(
+          at(FRIDAY_FILE),
+          `${JSON.stringify({ instant: FRIDAY_ROW, version: 1, updates: [knipLeft(FRIDAY_ROW)] }, null, 2)}\n`
+        ),
+      [
+        `R1 ${at(FRIDAY_FILE)}: has the keys instant, version, updates, not version, instant, updates, or version, instant, supersedes, reason, updates for a correction`,
+      ],
+    ],
+    [
+      "other indentation",
+      () =>
+        write(
+          at(FRIDAY_FILE),
+          `${JSON.stringify(makeRow({ updates: [knipLeft(FRIDAY_ROW)] }), null, 4)}\n`
+        ),
+      [`R1 ${at(FRIDAY_FILE)}: ${notWritten(2)}`],
+    ],
+    [
+      "a byte after the final newline",
+      () => write(at(FRIDAY_FILE), `${rowText(makeRow({ updates: [knipLeft(FRIDAY_ROW)] }))} `),
+      [
+        `R1 ${at(FRIDAY_FILE)}: ${notWritten(rowText(makeRow({ updates: [knipLeft(FRIDAY_ROW)] })).split("\n").length)}`,
+      ],
+    ],
   ])("exits 1 when a history entry is not a row: %s", (_label, plant, expected) => {
     plant();
 
     const result = gate({ instant: FRIDAY, lags: [KNIP] });
 
     expect(result).toStrictEqual(refused(...expected));
+  });
+
+  it.each<[string, () => void, string]>([
+    [
+      "a byte order mark",
+      () =>
+        write(
+          at(FRIDAY_FILE),
+          `${String.fromCodePoint(0xfeff)}${rowText(makeRow({ updates: [knipLeft(FRIDAY_ROW)] }))}`
+        ),
+      `R1 ${at(FRIDAY_FILE)}: is not JSON`,
+    ],
+    [
+      "a byte that is not UTF-8",
+      () => {
+        const [before = "", after = ""] = rowText(
+          makeRow({ updates: [knipLeft(FRIDAY_ROW)] })
+        ).split("next week's");
+        write(
+          at(FRIDAY_FILE),
+          Buffer.concat([Buffer.from(before), Buffer.from([0xff]), Buffer.from(after)])
+        );
+      },
+      `R1 ${at(FRIDAY_FILE)}: is not UTF-8 text`,
+    ],
+  ])("exits 1 when a row's bytes are not UTF-8 JSON text: %s", (_label, plant, expected) => {
+    plant();
+
+    const result = gate({ instant: FRIDAY, lags: [KNIP] });
+
+    expect(result).toStrictEqual(refused(expected));
   });
 });
 
@@ -1180,6 +1555,108 @@ describe("the gate: an input it could not read (exit 3)", () => {
     const result = gate({ instant: WEDNESDAY, lags: [KNIP], args: ["--base", "no-such-ref"] });
 
     expect(result).toStrictEqual(unread("the base no-such-ref does not resolve to a commit"));
+  });
+
+  it("exits 3 when the measurement is not version 1", () => {
+    const result = gate({ instant: FRIDAY, lags: [KNIP], document: { version: 2 } });
+
+    expect(result).toStrictEqual(
+      unread(`the measurement ${path.join(scratch, "lags.json")} is not version 1`)
+    );
+  });
+
+  it("exits 3 when the open listing cannot be read from GitHub", () => {
+    writeRow(
+      FRIDAY_FILE,
+      makeRow({ updates: [entryOf(AUTOCANNON, FRIDAY_ROW, { taken: { pull: 1091 } })] })
+    );
+    const bin = failingGh("");
+
+    const result = gate({ instant: FRIDAY, lags: [AUTOCANNON], environment: withGh(bin) });
+
+    expect(result).toStrictEqual(
+      unread("GitHub's open pull requests could not be listed: gh exited 1")
+    );
+  });
+
+  it("passes on one line of what gh prints on stderr, its control characters escaped, cut at 200 characters", () => {
+    writeRow(
+      FRIDAY_FILE,
+      makeRow({ updates: [entryOf(AUTOCANNON, FRIDAY_ROW, { taken: { pull: 1091 } })] })
+    );
+    const bin = failingGh(`gh: \u001b[31mHTTP 502\u001b[0m ${"x".repeat(300)}\nsecond line\n`);
+
+    const result = gate({ instant: FRIDAY, lags: [AUTOCANNON], environment: withGh(bin) });
+
+    expect(result).toStrictEqual(
+      unread(
+        `GitHub's open pull requests could not be listed: gh: \\u001b[31mHTTP 502\\u001b[0m ${"x".repeat(178)}…`
+      )
+    );
+  });
+
+  it("exits 3 when the holds gate measures at another instant than the one it was given", () => {
+    const script = gateBeside(
+      [
+        'import { writeFileSync } from "node:fs";',
+        "const argv = process.argv.slice(2);",
+        'const asked = Date.parse(argv[argv.indexOf("--instant") + 1] ?? "");',
+        "const instant = new Date(asked + 1000).toISOString();",
+        "const document = { version: 1, instant, complete: true, packages: [] };",
+        'writeFileSync(argv[argv.indexOf("--json") + 1] ?? "", JSON.stringify(document));',
+        "",
+      ].join("\n")
+    );
+
+    const result = run(["--root", root, "--instant", FRIDAY], {}, script);
+
+    expect(result).toStrictEqual(
+      unread(`the holds gate measured at 2026-12-11T12:00:01.000Z, not at ${FRIDAY}`)
+    );
+  });
+
+  it("exits 3 when an entry of the open listing has no number", () => {
+    writeRow(
+      FRIDAY_FILE,
+      makeRow({ updates: [entryOf(AUTOCANNON, FRIDAY_ROW, { taken: { pull: 1091 } })] })
+    );
+    const pulls = path.join(scratch, "pulls-without-number.json");
+    writeFileSync(pulls, JSON.stringify([{ number: 1091 }, { title: "a pull request" }]));
+
+    const result = gate({ instant: FRIDAY, lags: [AUTOCANNON], args: ["--pulls", pulls] });
+
+    expect(result).toStrictEqual(
+      unread(`the open pull requests ${pulls} hold an entry with no number`)
+    );
+  });
+});
+
+describe("a red rule and an input it could not read", () => {
+  it("exits 1 when a rule is red and an input could not be read, naming both", () => {
+    const lastWindow = makeLag({
+      name: "jscpd",
+      installed: "5.4.3",
+      target: "5.5.0",
+      maturedAt: "2026-11-05T00:00:00.000Z",
+    });
+    const previousRow = "2026-12-04T10:00:00.000Z";
+    writeRow(
+      "2026-12-04-window.json",
+      makeRow({
+        instant: previousRow,
+        updates: [entryOf(lastWindow, previousRow, { taken: { pull: 1091 } })],
+      })
+    );
+    const missing = path.join(scratch, "no-pulls.json");
+
+    const result = gate({ instant: FRIDAY, lags: [lastWindow], args: ["--pulls", missing] });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R3 the week opened ${TUESDAY} reached its deadline ${THURSDAY} with jscpd due at its opening and no row dated inside it: run the window and record it (node scripts/testing/dependency-window-gate.mjs --record)`,
+        `the open pull requests ${missing} could not be read (ENOENT)`
+      )
+    );
   });
 });
 
@@ -1257,6 +1734,31 @@ describe("the command line (exit 2)", () => {
 
     expect(result).toStrictEqual(usage(problem));
   });
+
+  it.each<[string, readonly string[], string]>([
+    [
+      "a newline in a --take name",
+      ["--record", "--take", "kn\nip=1092"],
+      "--take kn\\u000aip=1092: a package name holds no control character",
+    ],
+    [
+      "a tab in a --leave name",
+      ["--record", "--leave", "kn\tip=goes later"],
+      "--leave kn\\u0009ip=goes later: a package name holds no control character",
+    ],
+    [
+      "an escape in a --take name",
+      ["--record", "--take", "\u001b[2Jknip=1092"],
+      "--take \\u001b[2Jknip=1092: a package name holds no control character",
+    ],
+  ])(
+    "exits 2 when a --take or --leave name carries a control character, never echoing it raw: %s",
+    (_label, args, problem) => {
+      const result = run(["--root", root, ...args]);
+
+      expect(result).toStrictEqual(usage(problem));
+    }
+  );
 });
 
 describe("what the command trusts", () => {
