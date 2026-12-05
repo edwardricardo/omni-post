@@ -91,7 +91,7 @@ updates:
       time: "06:00"
       timezone: "UTC"
     # Dependabot opens no security update for Docker, so every base image it proposes waits the
-    # cooldown; a base-image fix that cannot wait is pinned by hand (docs/deployment/base-images.md).
+    # cooldown, one that carries a security fix included.
     cooldown:
       default-days: 7
     assignees:
