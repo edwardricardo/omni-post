@@ -18,15 +18,7 @@
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -306,6 +298,20 @@ const gate = ({ instant, lags, pulls, args = [], environment = {}, document = {}
 
 const record = (call: Call): Run => gate({ ...call, args: ["--record", ...(call.args ?? [])] });
 
+/**
+ * Runs the command with a file size limit of zero bytes, through `prlimit`: a file can still be
+ * created, and its first byte written fails with `EFBIG`, as a write meets a full disk. Node ignores
+ * the signal the limit raises, and a pipe is no file, so the outcome still reaches the case.
+ */
+const runOnFullDisk = (args: readonly string[]): Run => {
+  const result = spawnSync("prlimit", ["--fsize=0", "--", process.execPath, GATE_SCRIPT, ...args], {
+    cwd: root,
+    encoding: "utf8",
+    env: { ...process.env, FITNESS_BASE_REF: "" },
+  });
+  return { status: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
+};
+
 const lines = (...texts: readonly string[]): string => texts.map((text) => `${text}\n`).join("");
 
 const passed = (
@@ -422,24 +428,38 @@ const withGh = (bin: string): NodeJS.ProcessEnv => ({
   PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
 });
 
+/** A static `import` or `export ... from` of a relative specifier, which starts its line. */
+const RELATIVE_IMPORT =
+  /^(?:import|export)\b[^;]*?\bfrom\s*["'](\.{1,2}\/[^"']+)["']|^import\s*["'](\.{1,2}\/[^"']+)["']/gm;
+
+/** The files a module's text imports by a relative static specifier, resolved from its own path. */
+const relativeImportsOf = (file: string, text: string): string[] =>
+  [...text.matchAll(RELATIVE_IMPORT)].flatMap((match) => {
+    const specifier = match[1] ?? match[2];
+    return specifier === undefined ? [] : [path.resolve(path.dirname(file), specifier)];
+  });
+
 /**
- * A copy of the gate and the modules it imports, beside a holds gate of the case's own, so a case
- * can hand the gate a measurement the real holds gate would never write. Returns the copy's path.
+ * A copy of the gate and of every module it reaches by relative static imports, read from the
+ * files themselves and placed as the repository places them, beside a holds gate of the case's
+ * own, so a case can hand the gate a measurement the real holds gate would never write. A package
+ * specifier is left to the resolution of the scratch directory. Returns the copy's path.
  */
 const gateBeside = (holdsGate: string): string => {
-  const testing = path.join(scratch, "tool", "scripts", "testing");
-  mkdirSync(path.join(testing, "lib"), { recursive: true });
-  for (const file of [
-    "dependency-window-gate.mjs",
-    "error-sites-gate.mjs",
-    "lib/error-scope.mjs",
-    "lib/git-environment.mjs",
-    "lib/issue-reminder.mjs",
-  ]) {
-    copyFileSync(path.join(REPO_ROOT, "scripts", "testing", file), path.join(testing, file));
+  const tool = path.join(scratch, "tool");
+  const pending = [GATE_SCRIPT];
+  const copied = new Set<string>();
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (copied.has(file)) continue;
+    copied.add(file);
+    const text = readFileSync(file, "utf8");
+    const copy = path.join(tool, path.relative(REPO_ROOT, file));
+    mkdirSync(path.dirname(copy), { recursive: true });
+    writeFileSync(copy, text);
+    pending.push(...relativeImportsOf(file, text));
   }
-  writeFileSync(path.join(testing, "holds-gate.mjs"), holdsGate);
-  return path.join(testing, "dependency-window-gate.mjs");
+  writeFileSync(path.join(tool, "scripts", "testing", "holds-gate.mjs"), holdsGate);
+  return path.join(tool, path.relative(REPO_ROOT, GATE_SCRIPT));
 };
 
 beforeEach(() => {
@@ -779,6 +799,79 @@ describe("--record, the row of a window", () => {
       WEDNESDAY_FILE,
     ]);
     expect(rendered).toStrictEqual(names.map(readRow));
+  });
+
+  it("leaves the history holding the row alone, whole, and no other file when it records", () => {
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    expect(result).toStrictEqual(recorded(WEDNESDAY_FILE, "0 taken, 1 left (0 held)"));
+    expect(historyFiles()).toStrictEqual([WEDNESDAY_FILE]);
+    expect(readRow(WEDNESDAY_FILE)).toBe(
+      rowText(
+        makeRow({
+          instant: WEDNESDAY,
+          updates: [entryOf(KNIP, WEDNESDAY, { left: { reason: "goes with the group" } })],
+        })
+      )
+    );
+  });
+
+  it("refuses a second run for the same week, leaving the first row's bytes and no other file", () => {
+    const morning = "2026-12-09T08:00:00.000Z";
+    const first = record({
+      instant: morning,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    const second = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group after next"],
+    });
+
+    expect(first).toStrictEqual(recorded(WEDNESDAY_FILE, "0 taken, 1 left (0 held)"));
+    expect(second).toStrictEqual(
+      refused(
+        `the week opened ${TUESDAY} already has ${HISTORY}/${WEDNESDAY_FILE}: a correction names it with --supersedes ${WEDNESDAY_FILE} --reason <text>`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([WEDNESDAY_FILE]);
+    expect(readRow(WEDNESDAY_FILE)).toBe(
+      rowText(
+        makeRow({
+          instant: morning,
+          updates: [entryOf(KNIP, morning, { left: { reason: "goes with the group" } })],
+        })
+      )
+    );
+  });
+
+  it("exits 3 and leaves no file in the history when the row cannot be written whole", () => {
+    const lags = writeLags(WEDNESDAY, [KNIP]);
+
+    const result = runOnFullDisk([
+      "--record",
+      "--root",
+      root,
+      "--instant",
+      WEDNESDAY,
+      "--lags",
+      lags,
+      "--leave",
+      "knip=goes with the group",
+    ]);
+
+    expect(result).toStrictEqual(
+      unread(
+        `the row for 2026-12-09 could not be written to ${HISTORY} (EFBIG), so none was recorded`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([]);
   });
 });
 
@@ -1188,6 +1281,23 @@ describe("the gate: its death condition (R0)", () => {
       )
     );
   });
+
+  it("refuses --record with R0's verdict and writes no row when ADR-0036 is superseded", () => {
+    writeAdr("[ADR-0099](ADR-0099-weekly-window-retired.md)");
+
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R0 ${ADR} names [ADR-0099](ADR-0099-weekly-window-retired.md) under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/) and its script check:dependency-window in package.json`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([]);
+  });
 });
 
 describe("the gate: every history entry is a row (R1)", () => {
@@ -1506,7 +1616,27 @@ describe("the gate: an input it could not read (exit 3)", () => {
 
     expect(result).toStrictEqual(
       unread(
-        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: false): a package was refused or a lag was not dated, so the lags it leaves out cannot be judged`
+        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: false, not true), so the measurement is not whole and the lags it misses cannot be judged`
+      )
+    );
+  });
+
+  it("exits 3 saying the measurement is incomplete when its keys are right and complete is not true", () => {
+    const result = gate({ instant: FRIDAY, lags: [KNIP], document: { complete: "yes" } });
+
+    expect(result).toStrictEqual(
+      unread(
+        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: "yes", not true), so the measurement is not whole and the lags it misses cannot be judged`
+      )
+    );
+  });
+
+  it("exits 3 naming both key lists when the measurement holds another key than the holds gate's document", () => {
+    const result = gate({ instant: FRIDAY, lags: [KNIP], document: { note: "by hand" } });
+
+    expect(result).toStrictEqual(
+      unread(
+        `the measurement ${path.join(scratch, "lags.json")} is not the holds gate's document: it holds version, instant, complete, packages, note, not version, instant, complete, packages`
       )
     );
   });
@@ -1760,13 +1890,6 @@ describe("the command line (exit 2)", () => {
     ],
     ["a flag given twice", ["--instant", FRIDAY, "--instant", FRIDAY], "--instant is given twice"],
     ["a flag with no value", ["--instant"], "--instant needs a value"],
-  ])("exits 2 on a malformed command line: %s", (_label, args, problem) => {
-    const result = run(["--root", root, ...args]);
-
-    expect(result).toStrictEqual(usage(problem));
-  });
-
-  it.each<[string, readonly string[], string]>([
     [
       "a newline in a --take name",
       ["--record", "--take", "kn\nip=1092"],
@@ -1783,7 +1906,7 @@ describe("the command line (exit 2)", () => {
       "--take \\u001b[2Jknip=1092: a package name holds no control character",
     ],
   ])(
-    "exits 2 when a --take or --leave name carries a control character, never echoing it raw: %s",
+    "exits 2 on a malformed command line, echoing no control character raw: %s",
     (_label, args, problem) => {
       const result = run(["--root", root, ...args]);
 
