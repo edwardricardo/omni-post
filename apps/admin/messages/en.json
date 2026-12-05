@@ -1234,8 +1234,8 @@
     "outbox": {
       "title": "Outbox",
       "shows": [
-        "Outbox events that failed five delivery attempts and were set aside, most recently set aside first",
-        "For each one: when it was written, when it was set aside, its type, the record it concerns and its last failure"
+        "Outbox events that ran out of delivery attempts and were set aside, most recently set aside first",
+        "For each one: the two dates the page shows, its type, the record it concerns and its last failure"
       ],
       "actions": [
         "Retry an entry: its event goes back to the outbox and the platform tries to deliver it again",
@@ -1248,7 +1248,7 @@
         },
         {
           "term": "Dead-lettered event",
-          "definition": "An outbox event set aside after five failed delivery attempts. It waits here until an administrator retries or resolves it; a retry that fails five more times sets it aside again as a new entry"
+          "definition": "An outbox event set aside after its delivery attempts ran out. It waits here until an administrator retries or resolves it; a retry whose attempts run out again sets it aside as a new entry"
         }
       ]
     },

@@ -1237,8 +1237,8 @@
     "outbox": {
       "title": "Outbox",
       "shows": [
-        "Eventos de Outbox que fallaron cinco intentos de entrega y quedaron apartados, los apartados más recientemente primero",
-        "Para cada uno: cuándo se escribió, cuándo quedó apartado, su tipo, el registro al que se refiere y su último fallo"
+        "Eventos de Outbox que agotaron sus intentos de entrega y quedaron apartados, los apartados más recientemente primero",
+        "Para cada uno: las dos fechas que muestra la página, su tipo, el registro al que se refiere y su último fallo"
       ],
       "actions": [
         "Reintentar una entrada: su evento vuelve a Outbox y la plataforma intenta entregarlo de nuevo",
@@ -1251,7 +1251,7 @@
         },
         {
           "term": "Evento en la cola de errores",
-          "definition": "Un evento de Outbox apartado tras cinco intentos de entrega fallidos. Espera aquí hasta que un administrador lo reintente o lo resuelva; un reintento que vuelve a fallar cinco veces lo aparta otra vez como una entrada nueva"
+          "definition": "Un evento de Outbox apartado al agotar sus intentos de entrega. Espera aquí hasta que un administrador lo reintente o lo resuelva; un reintento que vuelve a agotarlos lo aparta otra vez como una entrada nueva"
         }
       ]
     },
