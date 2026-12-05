@@ -58,6 +58,7 @@
     "check:deps-ledger": "node scripts/testing/dependency-ledger.mjs --check",
     "deps:ledger": "node scripts/testing/dependency-ledger.mjs",
     "check:patched-deps": "node scripts/testing/patched-dependencies-gate.mjs --check",
+    "check:dependency-window": "node scripts/testing/dependency-window-gate.mjs",
     "check:i18n": "node scripts/testing/i18n-lint.mjs",
     "check:errors": "node scripts/testing/error-registry-gate.mjs && node scripts/testing/error-sites-gate.mjs",
     "check:artifact-language": "node scripts/testing/artifact-language-gate.mjs",

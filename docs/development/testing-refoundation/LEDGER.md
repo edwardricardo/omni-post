@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1222  |
+| Files                   | 1223  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1066  |
+| KEEP                    | 1067  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1210  |
+| Machine rows            | 1211  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15079 |
+| Blocks                  | 15154 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -961,6 +961,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/dependabotConfig.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyLedger.test.ts`                                                | test             | 68     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                                 | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/dependencyWindowGate.test.ts`                                            | test             | 75     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/deploymentChecklist.test.ts`                                             | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/enginesNodeGate.test.ts`                                                 | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                        | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
