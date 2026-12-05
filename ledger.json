@@ -27,7 +27,7 @@
       "total": 1222
     },
     "blocks": {
-      "total": 15116,
+      "total": 15137,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14825
+        "BEHAVIOURAL": 14846
       }
     },
     "deleted": {
@@ -70653,298 +70653,445 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 42,
+      "blockCount": 63,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes one row with every due lag, taken or left, when each has a decision",
-          "line": 398,
+          "line": 457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cb161c24381c861fe5a53fb1877633fb92739433d449ea85c906e0cb53c0cdc"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::defaults a held lag to left with its hold row",
-          "line": 422,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00502abf1f63c42e40d4e472fdce600dff1ca8036b42a09f362576727a2f4afe"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses when a due lag has no decision, naming it",
-          "line": 433,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ab1882fe94163d7703e8ba8c64a566de88c7bb587b14329dc920f6b857af34f"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --take for a pull request that is not open",
-          "line": 449,
+          "line": 508,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81966a26041990c367495986c62990851f38ad99d170fea22423f1245264483a"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --leave for a last-window lag with no hold row",
-          "line": 463,
+          "line": 522,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50c04d0720aa2c13fc73e34b508a5ecb8f6ef55c6a99ff38848569bab9e8297e"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a name that is no current lag",
-          "line": 478,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6e1bd6b781f7a5767cc126e1a880813677b1dc277bad00743d308784eeb1a64"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a second row for the week without --supersedes",
-          "line": 492,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d15694340a968a9e29223ac82753c58504b99bf8fabf52b010b6d53d9db305b6"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes a superseding row that names the first and its reason",
-          "line": 514,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "364eb10c2675b5c30cf248bfdea6abbec9534faf41af204a5f06b06f8bf04d22"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::never overwrites an existing row",
-          "line": 550,
+          "line": 609,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dfc05e0da96d8c8e6ba222fbe4cdbd2e0ef570eae5b98eecb714975c9837ca6"
         },
         {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a history that holds a row dated after the instant",
+          "line": 634,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0aa97476a41cf9a414e0cb33bb94a6caf787d75738450cec34d63089d47a073b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --take for a pull request that is not open, whatever the lag's age",
+          "line": 651,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43f9975732d30b9da73eabbbac8f57d00bc085daef2d42b313da0ae7eee1b73c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --supersedes naming a row of another week, naming the row that stands",
+          "line": 663,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92432e269cc1613c2da97f5f4a51029c91ac3ab837942d59624d33b5b63fde7b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --supersedes when the week has no row, even when the open listing cannot be read",
+          "line": 694,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bb452802c5f781e97097045d5e87c3ec9c00e70ef19d791b998a2a4783cd9458"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes a lag not yet due when a flag names it",
+          "line": 722,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6173e3f5f34439923f129b1e0283b4228e9a6e6f57791ddecf0ae0b88f01c7f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes every shape of row in the form Prettier keeps under the repository's configuration",
+          "line": 744,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c16faee74be717631473cf13bc2292a0f5062a12cd7a78a58e8b8dda66eb530c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at Thursday 00:00:00Z when the only row is the previous week's",
+          "line": 786,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ee7924d8d9783c0081b8b7e518d3f2ecd291dff8bc4035840635d191b592783"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 at Thursday 00:00:00Z when the week's row is dated Tuesday 00:00:00.000Z",
+          "line": 802,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "011f3631741811512fcba22b1c9c22cb7c27fc51cbcf792536d25d8094b7dfcc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::counts a lag that matured at Tuesday 00:00:00.000Z as due at the opening",
+          "line": 815,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f53fdbc9cd7ecdcc9c811c5e9430065feb23b83426448a6a87a66049f19d9a89"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 on a Wednesday with due lags and no row",
-          "line": 577,
+          "line": 827,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bef51cf698e0b268e9cc266d7472c252990b4cb33a0d9ed9228782a8b7d0c6ef"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at Thursday 00:00:00Z with a due lag and no row for the week",
-          "line": 583,
+          "line": 833,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d7a04983c8ec3e263dd56b34ab10edbb8587fefeae1f9dbf0384c8e48e03f87"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 one millisecond before",
-          "line": 593,
+          "line": 843,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "760acc58f252bb0b7823b1dc66a25e45de5aefd3e7f9a2597fadca18ff69b4ff"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::reads the week in UTC whatever the time zone of its environment",
-          "line": 599,
+          "line": 849,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9257e42338d27ca11efbf167d9fe47d34011d84b3cff02833476f62d2570610e"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 on a Thursday when every lag matured after Tuesday 00:00Z",
-          "line": 609,
+          "line": 859,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af33b69872eff392e2fdb3c1bf14779fa640b1a2809afca08ce53fecf8196a91"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when the week has a row dated on its Friday",
-          "line": 615,
+          "line": 865,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34bb74fb4f46ccac9e4fe8be90b6e47625982129dcd5dae0714494816eb2e02c"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when the governing row omits a lag that was due at its week's opening",
-          "line": 633,
+          "line": 883,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07143e2c236bc5f60053221660a8dfe4247b7f77e8d49fa7ad4c2c0540c36d92"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when an entry's maturedAt differs from the measurement's for the same installed version",
-          "line": 645,
+          "line": 895,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ce27eaf0b523974d44a58b525fefb97fa30d68070963180f40c55dbfda47786"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when left.hold names a hold row the table does not hold",
-          "line": 658,
+          "line": 908,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44f9e806c583c4f7b60fa3d7c76ea6aa2f47ea3ce85c03c1df439f9b757ddd32"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a last-window lag is left with no hold row",
-          "line": 675,
+          "line": 925,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76056703dceca99552079b28489de8f6aa1260f79407f9d3bada25cf0639a416"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when a hold row names the last-window lag",
-          "line": 692,
+          "line": 942,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31366a06187c13bf6f4ec6af5bd1f3c4cb1050f2b461a5423b7706dfd4071797"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when the last-window lag is taken by an open pull request",
-          "line": 706,
+          "line": 956,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5baf29e229ab350f266354c5e0811ad1851b0a5affb552e559f51b018b424e48"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when its pull request is not in the open listing",
-          "line": 717,
+          "line": 967,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dbae174a57a06276593a811fde8b68978e2f6e0cf72f816079e7c9f4bb4de596"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::counts last-window from the week's opening: a lag of 22 days 23 hours at Tuesday 00:00Z is not one, a lag of 23 days is",
-          "line": 732,
+          "line": 982,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df556e13531891da18cfda2bb2cc631b8384142c16c7aa72ca2dc4b4656d2464"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::makes no call to GitHub when no last-window lag is taken",
-          "line": 754,
+          "line": 1004,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "551eccd0baa992cf0a93e39baa0b3d4d3dbae25181520461b11b3b855071554b"
         },
         {
-          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::lists the open pull requests through one gh call whose arguments are an array",
-          "line": 773,
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::lists the open pull requests through one gh call whose arguments are an array, asking for their numbers alone",
+          "line": 1023,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bf0ba5f7e12b5d7d346b872b7b6ebc6caad08efec345d8a62b07758b11336337"
+          "bodyHash": "fc52f5dd50b7fde72b3391e5d5779e2511dcd065e0ccc5babf9e1f3f9a07ba6c"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row is dated after the instant",
-          "line": 790,
+          "line": 1045,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "733deb027216eb50aa5036a0565e1194c4e4000f92b249ffe7f0d0f88f667603"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when a base row is edited",
-          "line": 802,
+          "line": 1057,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ff52e54917c1224cec16ba855d753b70ee08babc972d5f99b1d50148838388b"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when a base row is deleted",
-          "line": 823,
+          "line": 1078,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b90535c8657d3d45e564a767db1f63532c15c12e600efb1e77901caff83744d6"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when the head adds a row dated in an earlier week",
-          "line": 841,
+          "line": 1096,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ec9ad9ec06a534d14ee8d93cecdc25206af4f32127e526ddb77f7f751ab9f75"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::skips the base rules and says so when no base is given",
-          "line": 854,
+          "line": 1109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb558052370f6012532e88da0fe6018ac250d68b20ca7434080d98147f6bc64f"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::names the base it compared against when a base is given and nothing differs",
-          "line": 867,
+          "line": 1122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba0266d8fdf05598e44bf90a13e37713944be5df777ee70ed07f214e9eba4a6a"
         },
         {
-          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 naming its own removal when ADR-0036 is superseded",
-          "line": 878,
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 against a base when the head adds a row dated inside the current week",
+          "line": 1131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3d12b25df9f5fe8511ee7dde6b719115c41a704b7d4d96e4b6cd09abce8e071c"
+          "bodyHash": "c641afc18f03941ad5440722208ae15026d65a229247303929d99d01080dafc2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a base row's place holds a directory",
+          "line": 1140,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dee4d776ea4d030a278c4ce4ba8f9564857cb46254f63d639b4127b372d58245"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 naming its own removal when ADR-0036 is superseded",
+          "line": 1158,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2b54280648736c72895cc4e7f13282eff20de35aa4d67396705f549d4f21baef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when ADR-0036 cannot be read, since its death condition cannot be",
+          "line": 1170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0ba02d7f4f69a032e6c8e1535527a14d57aafd9c169c84b1a634749f1a29e217"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when ADR-0036 holds no Superseded by line",
+          "line": 1180,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ac2cecd695fef0a8060a42ab2c27f4b2ddb130c67f15d57df01b5181a72ee69a"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a history entry is not a row: %s",
-          "line": 897,
+          "line": 1202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2454f2ec1c92aa7a212043e93a2e0ed3335ea16217a1f8830c939f7fc71f1453"
         },
         {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row's bytes are not UTF-8 JSON text: %s",
+          "line": 1471,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8b9cd73768d73e37ed53d6cc3cb9a30390cb8e3af27296e38867df8a6cc30385"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement is incomplete",
-          "line": 1129,
+          "line": 1504,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecf9fb78d288d3f2b19c91ae5d75b06de907163ec152bcababcd6e223c18cc36"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement does not exist",
-          "line": 1139,
+          "line": 1514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27ea4cc884678b6f16544385fae6aed016b421250155184b6d327c4142a82966"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3, and leaves no scratch behind, when the holds gate writes no document",
-          "line": 1147,
+          "line": 1522,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8490f4bb92286c2d0594566c01cc756f83bee0bc3d70fd4b2e48f84e205b0b3"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the open listing fills its page",
-          "line": 1161,
+          "line": 1536,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7854a52ef77a8c67a5a5f7edbdd563a15f8a2a442259363cfdeace02861ff84c"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the base does not resolve",
-          "line": 1177,
+          "line": 1552,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f24d3b17e8b7c998c6a921638c6c29df662c86f3ba02b95eed87e1180cfb45fc"
         },
         {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement is not version 1",
+          "line": 1560,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "db822fea817dd1a1a3e5b265dad375722af62f0e3b150f909c7d7e5da7185cd3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the open listing cannot be read from GitHub",
+          "line": 1568,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6202f302f423e10bcb346792fc705411eb61bd40ab12aae5cbc0997040c734ad"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::passes on one line of what gh prints on stderr, its control characters escaped, cut at 200 characters",
+          "line": 1582,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3c8e55c999b0afca292276833587a75d360ce86bc6b05cd94aaa16574a882065"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the holds gate measures at another instant than the one it was given",
+          "line": 1598,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6015871a474418edff1cf146a5406c3613fdfe9022b7236d629cbb20cdad840"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when an entry of the open listing has no number",
+          "line": 1618,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e04a7f8df439d72bbc717aa9cd3adbb1222540c3d38e2d3af85da726603389a1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a rule is red and an input could not be read, naming both",
+          "line": 1635,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "358d306d7c01e5210a0bbf4fdad392e9b639837358166884d348989794cce677"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 when --lags comes without --instant, or with another instant: %s",
-          "line": 1187,
+          "line": 1664,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6ad81e435271d6a14ec7071151d646268be9dd4ca0d56ad0838e73592861be0"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on an unknown flag",
-          "line": 1210,
+          "line": 1687,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4cd0fdbd994ab1fb064bd375fd7f8d03a737e16a6c09df341658cd2be3b59be"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on a malformed command line: %s",
-          "line": 1216,
+          "line": 1693,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "00f0cb3bdfd6058a5febba1f6826032a98f4158d8daee0df265e4b45538b7cc0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 when a --take or --leave name carries a control character, never echoing it raw: %s",
+          "line": 1738,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00f0cb3bdfd6058a5febba1f6826032a98f4158d8daee0df265e4b45538b7cc0"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes its row and nothing else, a reason with shell and path characters kept as text",
-          "line": 1263,
+          "line": 1765,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1945ae40a9e5bd7f4ce9d924f0c876dfc150e55a5726dba24133c9603fa98e54"
