@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1209,
+      "total": 1223,
       "byShape": {
-        "test": 968,
+        "test": 980,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 116,
+        "helper": 118,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1056,
-        "ADJUDICATE": 86,
+        "KEEP": 1067,
+        "ADJUDICATE": 89,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1197,
+      "machine": 1211,
       "confirmed": 12,
-      "total": 1209
+      "total": 1223
     },
     "blocks": {
-      "total": 14892,
+      "total": 15154,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -36,8 +36,8 @@
         "CONDITIONAL-ONLY": 133,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
-        "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14602
+        "TITLE-CONTRADICTION": 8,
+        "BEHAVIOURAL": 14863
       }
     },
     "deleted": {
@@ -1912,68 +1912,6 @@
       "importers": null
     },
     {
-      "path": "apps/admin/tests/unit/dashboard/dashboardQuickActions.test.tsx",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/admin/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 1,
-      "blocks": [
-        {
-          "id": "apps/admin/tests/unit/dashboard/dashboardQuickActions.test.tsx::leads the System Logs quick action to the audit-log page and none to the outbox page",
-          "line": 73,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b81c22faee4cf4c16beb0d52a3afc09cb92c6e5cfeea0d15dc8b27b9cac5e5c3"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/admin/tests/unit/help/helpPage.test.tsx",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/admin/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 3,
-      "blocks": [
-        {
-          "id": "apps/admin/tests/unit/help/helpPage.test.tsx::shows the outbox section's title and, once opened, each of its items as the English catalog gives them",
-          "line": 63,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f6236e59ec2a6a06106ee8a805d9a57f9f7df291b91ddbfd61ddeb1c03ad3df5"
-        },
-        {
-          "id": "apps/admin/tests/unit/help/helpPage.test.tsx::shows no webhooks section, link or text when every section is open",
-          "line": 76,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b2d4b592e3995fbfaa47ef0677b4cd5fea558a969f2e43cea545a070978b6d17"
-        },
-        {
-          "id": "apps/admin/tests/unit/help/helpPage.test.tsx::titles every section it lists, in order, from the %s catalog with no message missing",
-          "line": 89,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "53fb9da75267740f86f020764bcf5ba732de03406c91eb7cbad68405811c8fb8"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/admin/tests/unit/hooks/useAccounts.test.tsx",
       "shape": "test",
       "framework": "vitest",
@@ -2437,98 +2375,98 @@
       "blocks": [
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::fetches paginated outbox DLQ entries",
-          "line": 105,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8719cdbfcac93d3c592d468a5fbf3853d949e7507daeccc66e8fac7f5870bb49"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::POSTs to the outbox retry endpoint",
-          "line": 139,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08fbd84c5db2af96bb74fd38c3e80721a672cca00a442ee84db839dee5c68091"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::throws when retry response is not ok",
-          "line": 152,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9f0a54a807ecfad56d41545a4e8cd36ff526c5188837524bdb582f3711e27eb"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::POSTs to the outbox resolve endpoint",
-          "line": 166,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9cf80e8ca91997e91d41d7e90113bbbb8a411244470aeeb60306a5bf370d30f"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::throws when resolve response is not ok",
-          "line": 179,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88ab34918a3616f0b94141dcc63d9e45957b2964cb914cef65da5791989cbecb"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::caches the list under the outbox family key with its page and limit",
-          "line": 197,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ab5443b7e6106099d8584f4fd38810f02d76b3aaed2f5047b9d0d671fabe63e"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::requests the first page of twenty entries when no page or limit is given",
-          "line": 208,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5af1ca06386441acdf93d6eaab6554137eceec860975fb87d7e1a57584f989a2"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::sends the session cookie with the list request",
-          "line": 217,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56ec9a6feebacc955308d6cbe648f38fe66eb24e56a79b12d6a46ae34e54f725"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::rejects with an ApiError carrying the status when the list request fails",
-          "line": 226,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b620f1a1c978e586a25af1ef0344b33a0e242adbd3f293a5b23926f552079212"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::encodes an id holding a reserved character where it enters the retry path",
-          "line": 241,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a25dd6b28b75de24c6b589ede907e1199f6fa691f8f3330aec0f2ebf4592ee97"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::encodes an id holding a reserved character where it enters the resolve path",
-          "line": 254,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "726c0e83a3bff9bc27cbfc47469a4c50815753da2d283e05b85d319f2c3ef526"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::sends the session cookie with the retry and the resolve requests",
-          "line": 267,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba41692f125c3f90c4a6b5001a3f1f917e992049aba62186340491b4925130d3"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::refetches the outbox list after an entry is retried",
-          "line": 285,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ade3c1f2dea83912319d28291475d8d97e17f86ee4fbc9a0b79c17df97e18c22"
         },
         {
           "id": "apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx::refetches the outbox list after an entry is resolved",
-          "line": 308,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "132b00e08f26529377b3fc3993c42e3a3f3caf548a0e5247f09c5b53f61c0406"
@@ -2602,6 +2540,184 @@
         "module": "apps/admin/hooks/api/useSubscriptionMutations.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 23,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches metrics with timeRange and provider filter",
+          "line": 80,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b201d17d3aa332bda6e3fc165193b9b67089b9f6e4e7667217669f3bd18c6607"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::omits provider param when 'all' is passed",
+          "line": 107,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0983525526ea97b13d86f3f1b2dac5bebca421318ce29702fc5b55bb2371a908"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::rejects when response payload missing data",
+          "line": 135,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "716ff5004de8d976a04e09863e054f85bf20e9e54393737a57dcba3d5c7a795d"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches DLQ metrics",
+          "line": 148,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b2aca47e8495a83c1aa33314c82495d2218800ce75f566642af0928c1d493213"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns the array when payload is bare",
+          "line": 169,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f52335aa0e79b6b2ceb99492d7c59e2b89dfcd38194ef005a960b4d003a8705"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::unwraps { data: { subscriptions: [...] } } envelope",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2712490f8846ca6bcb091805c603bcbc9de3926aef9fb1061de4ee1aefbc90da"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] for unrecognized payload shapes",
+          "line": 217,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f2fd1d4dad14ebb2aac620622ce7cdbb743682f66ce03d8b17c1da4331c3cf84"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] when the backend route responds 404",
+          "line": 230,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6a21fbf63deaf40490dd1417409d7a3cd5206aec40ca1cf63c7c44be69a94cbb"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns [] when fetch rejects (network error)",
+          "line": 241,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4219fba95ae534970bf26e9d61e140f12873ba0255232759d8fe8a17ccb62b1"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns the array on 200",
+          "line": 252,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4ec25a5ecbde8ad9893311f978c6243926827c3b9e47aa55799f95a3912b9de9"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::forwards filters into the query string",
+          "line": 266,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "77a664d565595fe3b8a856d56936e0b40b60afd80590cde14f223142e0d5923d"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns default pagination when payload omits it",
+          "line": 289,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "948245fc32a121a10dbb84e655dc2c0331817dffd37e87c08823763e890539e9"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::is disabled when eventId is null",
+          "line": 302,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ddcf4a85d24bc413b62f8a1e49b11a476b308d9b5400736b9d8a8019462d5743"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches the event when eventId provided",
+          "line": 311,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6c6142b0afcc88ca58d42d83de4b1263e8fe1ebaba242d14629bb1339556168a"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::fetches DLQ events with filters",
+          "line": 336,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f72bd50989026dd100d81ea9386f198404700aed4bcf8d7a829ec990de43ab4a"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::posts JSON body and resolves on success",
+          "line": 375,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0c9c4e0b60491e27bb39eac0d59496178a41d36fee3eb24f09ba5f76e9cb047d"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::propagates ApiError on 4xx",
+          "line": 407,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5c90a11f57d0f68f211e9d1d809bb047647edd261ff1dbdc6ac976005a8fb86b"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::PUTs the patch payload to the right URL",
+          "line": 425,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "75dc7607f06d2ab172dfbc112a2b2f736a90cd8643c51024fcd62619c73d2952"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::DELETEs the subscription by id",
+          "line": 442,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "48f2cb8e191a92eff1b660818e7d7fb8b4239cf83af52adf8e4c899b9d0dff44"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the retry endpoint for a single event",
+          "line": 459,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0eafa52d9a4ff01c615bb827d70706bd0186116eb5df645ca485a6884d4f5c28"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::POSTs to the retry-all endpoint",
+          "line": 478,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "458c456970ea2ed73c09280446d3acbb018bd4d1126a6e75cab2edf9632ecc17"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::returns a Blob from the export endpoint",
+          "line": 497,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63c40f78e07fb4dab83f29527e817f4fe26bee7e761576426c41b18f9ed23722"
+        },
+        {
+          "id": "apps/admin/tests/unit/hooks/useWebhooks.test.tsx::throws ApiError on non-2xx",
+          "line": 515,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "525fa8c0dd8862dc3e0ad408861229de0447ea17e53c205eaeb823bf91f819c9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -2711,198 +2827,128 @@
       "importers": null
     },
     {
-      "path": "apps/admin/tests/unit/lib/jsonFetch.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/admin/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 6,
-      "blocks": [
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::returns the parsed body of a 2xx answer",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4949f331bb62cce62dc73c31dad3f284879bc50c60a936fa940f24095ca1b284"
-        },
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::rejects with the portal's ApiError built from the status and the body of a failed answer",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a0321124d8e539bb5d9b75bb4eed5d787163fdfc1f39e1dd53bea31119fcc782"
-        },
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::builds the ApiError from an empty body when the failed answer's text cannot be read",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2fd70f9a8cf36c690754406c4879cad91c3511bce25f809f50e774a9bf726278"
-        },
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::sends the session cookie when the caller passes no options",
-          "line": 96,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "63a6cc776801e4755bb492856f4e9d8d90e6dfd8c240fa8960d58fcc69fab53e"
-        },
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::keeps the session cookie beside the options a caller passes without credentials",
-          "line": 104,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ea439016b308d82ddbfdab76232c66b7f8d80a3f124a15b4ce11ee684830d549"
-        },
-        {
-          "id": "apps/admin/tests/unit/lib/jsonFetch.test.ts::spreads a caller's options over the session cookie default",
-          "line": 115,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5e708afbff3a5170b0ec1a6016539265501b1c8eff9a096effd84054f2459b62"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "jsonFetch",
-        "module": "apps/admin/lib/api/jsonFetch.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 18,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::announces the loading with its catalog label and shows no table while the first page loads",
-          "line": 117,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8061836d2da1db034f140969419eba6b3ed70fe974c5f8d896f82f55e2bdda23"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::says there are no entries, and shows no table, when the page holds none",
-          "line": 124,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a005a88fa26556ef8a0f98b9be215296e2007603b94882f37479eeae2596c09"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::lists each entry with when it first failed and reached the dead-letter table, its event type, shortened aggregate id, failure reason and retries",
-          "line": 131,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c87e979892b5399bdfdbe9ba15c262cbc0f034a09498ac705acee6a2037f1da9"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows a dash in place of a date that does not parse, without throwing or reporting an error",
-          "line": 158,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4b842838e7c7ae228aa8e3d13ea2c02fc7c5310befe72e972033d7a22bb75d2"
         },
         {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::renders nothing of the entry's payload",
+          "line": 158,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "956f6c9262221d6d79c3b005ce3bcb120f5981dc8998bd876fe211d39b8877b2"
+        },
+        {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows the total of unresolved entries beside its heading",
-          "line": 170,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1c11eaaeb47e9512cdeb4a3d99ef3c114567c86d69b1df9745956e77e084d7f"
         },
         {
-          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows each entry's retry and resolve actions to a viewer who holds system:configure",
-          "line": 179,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d078ae689ede0ad6a8682c33ebb05150bd73aca4b1b40072ae956f8f4e193ba0"
-        },
-        {
-          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows neither the retry nor the resolve action to a viewer without system:configure, and still lists the entry",
-          "line": 191,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5c226f6fe955164ec38c65daf9b625544a8c042951525bf97c5738fafe439e6b"
-        },
-        {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls retry with the entry's id when that entry's retry action is pressed",
-          "line": 209,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "818c09e018834f056ca621ec946d417b8bf4a5a2fa732aafeb38427a03b3936e"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::calls resolve with the entry's id when that entry's resolve action is pressed",
-          "line": 226,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c59a32602d9cc5a2d965094858ea86710fe1303b1c27cf3d60d325d1dbb0d700"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the retry actions, and keeps resolve available, while a retry is in flight",
-          "line": 243,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bcd9286858c48263fe72c798de7b2e1a6645efb5a0e12516445256ac68833a0"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the resolve actions, and keeps retry available, while a resolve is in flight",
-          "line": 250,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67b82e9b2926137c0045a7d052f1f08e06c3cef18bfca97f2c4dfbac520736a6"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows no pagination when every entry fits on one page",
-          "line": 259,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1bcb69a46ea0ecd2023af1b5e145f9455da8e63da360e1ab3f51362d2b0c1d5"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::asks for the page after and the page before the one it shows",
-          "line": 266,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f57c35f20d4729fa32a40d2a2d3084d3be73b0eb1d1960b1f9ebd8980e6294f"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the previous action on the first page",
-          "line": 278,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efc23807c913ad36aaecc76bbd77277fd32d90b7d989bb0da5872c57ab88e6ed"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::disables the next action on the last page",
-          "line": 285,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce534a0b4d2d7b9520e083a1bcb0674043ebecb3b63a55a2b9696840e2554241"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::keeps the previous-page action when a page beyond the first holds no entry",
-          "line": 292,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "967968f26e185f3d561f13119c4f400913ccf7f5e85f1973e25be1c65d9c6243"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::shows no page action when the first page holds no entry",
-          "line": 300,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8d7a343b31c1c545172984cd1b3d0e3ad17244565162c789258345ea3cd812b"
         },
         {
           "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx::reads its heading, columns, actions, page and relative dates from the Spanish catalog",
-          "line": 313,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e4c7144ad0ef9e63b22b4f951a59e3c6e4594f521a853a08fc2860b7476b590"
@@ -2921,33 +2967,19 @@
       "importers": null
     },
     {
-      "path": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx",
+      "path": "apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx",
       "shape": "test",
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 1,
       "blocks": [
         {
-          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows neither the retry nor the resolve action while the current user's permissions are loading",
-          "line": 184,
+          "id": "apps/admin/tests/unit/outbox/dashboardOutboxQuickAction.test.tsx::leads the last quick action to the outbox page and none to the webhooks page",
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e8f9ba330812e2f0c319ff905268edb4e94982ce46fe3234a9d274b93964e4f2"
-        },
-        {
-          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows neither the retry nor the resolve action when the permissions request fails",
-          "line": 193,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "684b86bd887eb8b0023d6e502297d0c25038769d1d3d3a930ba5c6716ddeeea4"
-        },
-        {
-          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows the retry and the resolve actions once the permissions request answers with system:configure",
-          "line": 202,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5ecfd856575020f25c442041f022e995196a0fab313176ded3ee200ac2ac72c1"
+          "bodyHash": "83d21b5c801d0199f5cbeef9198e43386167d5c24170000c2399e5680d550c21"
         }
       ],
       "verdict": "KEEP",
@@ -2968,42 +3000,42 @@
       "blocks": [
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::titles the page from the catalog and mounts the dead-letter panel with the fetched entries",
-          "line": 109,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa330eb224e0b99de0af6cd01f7528624f38e37fe14d5ec87b696cb40a89b312"
         },
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::retries an entry through the backend proxy with its id and the session cookie",
-          "line": 122,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0de6838d5062752f8c4cb4e05329eceac727169867a18c20474d2ca18e8c7f54"
         },
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::resolves an entry through the backend proxy with its id and the session cookie",
-          "line": 136,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d03c55319c43f5f9e39d4349b4e3643c0427298aecf1f7acf5b2007da3171f4f"
         },
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::requests the next page of entries when the administrator moves forward",
-          "line": 150,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88bb4a83c3c9c3b27d19c93c4f69eec4a4cb14e2234bb3f98476a110cec08c0e"
         },
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::shows the access-denied screen in place of the panel when the list request is refused",
-          "line": 164,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b439d1207e6084e39390898657df9e7c7d7b2816334b61c35e0e5785db170c36"
         },
         {
           "id": "apps/admin/tests/unit/outbox/outboxPage.test.tsx::shows the error with a retry that reloads the list when the list request fails",
-          "line": 173,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79a651d941f5e8abd7c92f4b75b0685b77f4675bfe1f7573d9a22d5d55702778"
@@ -3245,11 +3277,11 @@
           "bodyHash": "6e70efbc6445b60681a7a91d2507928eef1a7c573ae1f3f9b94592a76906be3f"
         },
         {
-          "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::links the outbox entry to /outbox right after the logs entry, labelled from the English catalog",
+          "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::links the outbox entry to /outbox right after the webhooks entry, labelled from the English catalog",
           "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "88935c919831b6d93603db5d7117c20ecd09b755dfc81d8bdc69695102b69d00"
+          "bodyHash": "76891eb93b9de3a163d1572fdc151427e3699a5787b5184d9c8bf9253224f37a"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the outbox entry from the Spanish catalog and links it to /outbox",
@@ -18241,7 +18273,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 9
+      "importers": 8
     },
     {
       "path": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts",
@@ -18735,6 +18767,83 @@
       "subject": {
         "stem": "secretsRotationRoutes",
         "module": "apps/api/src/admin/secretsRotationRoutes.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 8,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::registers POST /admin/webhooks/:id/rotate-secret with admin auth + permission",
+          "line": 110,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "23826098047794596f73dc5f3da008e25e6024a5e6ca81bb61305215eefc23b0"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::resolves RotateWebhookSecretKeyUseCase from DI",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "703f9ec1b9bc13a7176f39e544aa493e03019936b44a7868722bf850eb0c16c8"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::returns 200 + emits audit success when use case succeeds",
+          "line": 130,
+          "blockClass": "TITLE-CONTRADICTION",
+          "criteria": [],
+          "bodyHash": "8bd1c5b52b4a785501869f12abcb98983f3826feb5ca1d3ce264a8b782086ec0"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::forwards graceWindowHours from body to use case execute()",
+          "line": 156,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "829f809abd8ee03571b0278a477e9d972b53fb76af37576124b49af514155b2d"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::omits graceWindowHours from execute() when body lacks it (use case applies default)",
+          "line": 173,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ae35324ae02f4c1557b63d05450cff285e0a84a336bd8087a5d42c5fb3d7bcf0"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::returns 404 + emits audit failure when use case returns NOT_FOUND",
+          "line": 186,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dab9f2a3cac53860424afc78a85f6a8913d2acbbb51a0ef4d3025d1b0aa5705d"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::returns 400 when use case returns VALIDATION_FAILED",
+          "line": 203,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "56d073bcef53a0e1b05004d25ccbf6d2d2d022a45ee6e2860d705ab613ab4595"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::returns 500 when use case returns INTERNAL_ERROR",
+          "line": 219,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2bf66e4934a1d68a2cb4b20f20913de95e950a15af2b618c49ce0c76498ee9f0"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "title-contradiction",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "webhookAdminRoutes",
+        "module": "apps/api/src/admin/webhookAdminRoutes.ts",
         "imported": true
       },
       "duplicate": null,
@@ -22747,98 +22856,98 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the dashboard with its pinned payload shape",
-          "line": 561,
+          "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f19ab6a12f22610c4f2f7df351cd2c182b7dff2fe50b12bc720245dd7a1c4e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with posts included",
-          "line": 596,
+          "line": 597,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06c4851479e4e0f765da5e2e0be026d957257df0401b8f3263687bd314e8870d"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::keeps credential columns out of the export's channel entries",
-          "line": 656,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84a8ce747db428e3442f9d7e35508485ca4cd1c1bcd2ac94483712f09551afde"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the posts section when the export is asked for includePosts=false",
-          "line": 674,
+          "line": 675,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f0ad8e8506bb22f46b31e267e2ca353389b16b86a83cd587bc4731bbf331d01"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the JSON export with the post section off",
-          "line": 689,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e498d9ea773bf148fdaae04e7c22ad1f2f8ffe64617295b47bcbe22e06a14359"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the threads section when the export is asked for includeThreads=false",
-          "line": 712,
+          "line": 713,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f99927dd60cc7d69123aeffedbbcf11f1d4eb7ffa42a78010b239fd4fea5d1c8"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::omits the analytics section when the export is asked for includeAnalytics=false",
-          "line": 736,
+          "line": 737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5687acb381949da7bb961dbef4ed6a95f5779ac1b58a720f12d77dc741c3b866"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the three include flags are true",
-          "line": 760,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e00ce61ce02f69da3643891e251150ca0cb4c1ccb073eb768fe025d5c33281b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::includes every section when the include flags are absent",
-          "line": 774,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1bfeb9d161dbf0d0c1baa0e80c7576cfe14b745296e187759093442409df0f3"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::answers 400 when %s carries the value %j",
-          "line": 786,
+          "line": 787,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f7e340df6e3e78dff7a6d75e7ebc368b1dc68d0b19fd977a292a5bdd3389d3e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with posts included",
-          "line": 800,
+          "line": 801,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef70a10a8e3e3b55ea220322442f132cd5c8bf79f4918a306dbcd50d161b878c"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::serves the CSV export with the post section off, keeping its blank columns",
-          "line": 813,
+          "line": 814,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec85f0b2ecaeccde1d99acccf85eac49b3d2cee8362a5bae6b275d973bb70631"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a project that does not exist",
-          "line": 829,
+          "line": 830,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4a382c3dda784f3ddf1e1b7db5eaee3217af91d36faa4b26d01480a5acb4e6a"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.characterization.test.ts::refuses the export for a soft-deleted project",
-          "line": 839,
+          "line": 840,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eec88b0cba9098f72aa90d450b737fbe71f93d4acf781e1efc8257a56f362cd2"
@@ -22866,56 +22975,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes byChannel false to the use case when the flag is false",
-          "line": 107,
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86b2b19a12869a71dc71b1544e98a4568a991edfc0b03a78ed03b1d3b0a9a89b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes byChannel true to the use case when the flag is true",
-          "line": 116,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3c8b41beb777abfd77de77d2d4dc2a824f84f58d944a2b37fa6a41c375c9b99"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::leaves byChannel out of the use case input when the flag is absent",
-          "line": 125,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "757dc0a42344ca40a0c3eba547b1ff9f11734e860f9ca95b564aac15b536b302"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::answers 400 without running the use case when byChannel is %j",
-          "line": 133,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f06b402d2fb56cac0e7d8aee1cb4b0e035c572e076481d096f31f6d4fdc25a9e"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes includeCompetitive false to the use case when the flag is false",
-          "line": 145,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0761ac69d1e558234aa4ac6a5cd0fa115c8860bdc5c14e26a35bf73c9b7f7750"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::passes includeCompetitive true to the use case when the flag is true",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94e519a86d48db163f52fce94d00a949079a402bc9ce641b3c737232486b53eb"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::leaves includeCompetitive out of the use case input when the flag is absent",
-          "line": 169,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5502d364b6a64200a7460bc8b64bf3e17152307363501b706238effe1e54ca7b"
         },
         {
           "id": "apps/api/tests/unit/analytics/analyticsRoutes.flags.test.ts::answers 400 without running the use case when includeCompetitive is %j",
-          "line": 177,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f95b650b4c4125a8250dc9423692cf938f0959694b5fb63d31f4afbe5c7fabc2"
@@ -31508,6 +31617,125 @@
       "status": "machine",
       "sliceId": "2.8.3b",
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 10,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::rejects empty webhookSubscriptionId with VALIDATION_FAILED",
+          "line": 33,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c664eb6394025ccad2b02a4b394f1c080d53d3561b8261459a824c247c6bd0a2"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::rejects graceWindowHours below the 1h floor",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b0e4b6e927bbcb86e8b272ffbeb2567fbfe89c9394a329b2bb57f95610fdc842"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::rejects graceWindowHours above the 7d ceiling (canon: stripe-aligned cap)",
+          "line": 50,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "60dd35c765eb3e4058e3a5f46fdd86fe6b343052db82eeaa550fa03609f76583"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::accepts graceWindowHours at the 7d ceiling (168h)",
+          "line": 60,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d490b909be059a6f313be151361e3a5f74511c06874ad9d9f0bd2fde6454308"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::returns NOT_FOUND when subscription does not exist",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f8f50652da2e652e9b9ea58b29359f814973837e0cd8d15dc71de2f50ad1658"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::rotates with default 24h grace window when none specified",
+          "line": 79,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "db105a83a515b816e3b4bdb87bf454ba99b0ddce20e6f22ca219d237a53b3c55"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::respects custom graceWindowHours (e.g. 1h emergency rotation)",
+          "line": 101,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4732bda267b9ab02dcff1f31dd08f1471d31a811435ddab9ddf82f89f97dda2a"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::does not leak the old secret in the success DTO",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3f37e4de410a7d7701cf99fa78dabcbaea99239a520f3fa35843f82859126dd4"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::returns INTERNAL_ERROR when repository persistence fails",
+          "line": 133,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "151e1d96f16ec8299d3dd5618c191032d47a7101a2a8ccca37e1957798d40ba4"
+        },
+        {
+          "id": "apps/api/tests/unit/application/webhooks/RotateWebhookSecretKeyUseCase.test.ts::runs inside UnitOfWork.executeInTransaction when UoW provided",
+          "line": 141,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f6843be041651a1d78c01e512564206baa8d25bd25cf2eef4f470d5fa655923"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "RotateWebhookSecretKeyUseCase",
+        "module": "packages/core/webhooks/src/RotateWebhookSecretKeyUseCase.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/application/webhooks/WebhookSubscriptionRotationRepository.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/application/webhooks/WebhookSubscriptionRotationRepository.test.ts::accepts a minimal in-memory implementation that satisfies the interface",
+          "line": 19,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9cd164b2328e76d4f13a4838f17cc374263541134c30e6a38fd1cf27e7bee718"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "subject-not-imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "WebhookSubscriptionRotationRepository",
+        "module": "packages/core/webhooks/src/WebhookSubscriptionRotationRepository.ts",
+        "imported": false
+      },
       "duplicate": null,
       "importers": null
     },
@@ -48715,7 +48943,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 2
+      "importers": 1
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryAuditEmitter.ts",
@@ -48747,7 +48975,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 23
+      "importers": 22
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts",
@@ -48945,7 +49173,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/helpers/mockAuthMiddleware.ts",
@@ -48977,7 +49205,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 41
+      "importers": 40
     },
     {
       "path": "apps/api/tests/unit/helpers/prismaKnownRequestErrors.ts",
@@ -49262,6 +49490,22 @@
       "subject": null,
       "duplicate": null,
       "importers": 27
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/webhookPrismaFake.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 2
     },
     {
       "path": "apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts",
@@ -53235,42 +53479,42 @@
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::logs one line for two errors of the gateway switch job service's connection (setupBillingUseCases)",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea336ff631bc0d615501b0cab74a79ffc3e1e0e39a808ef91e23dcf7788dc34d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::logs one line for two errors of a role connection (registerRedisConnections, %s)",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e69feab31d5fbe486af35e2e0d572cce6bcd410b22436dab2bf512187e798fc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::gives the queue registry's connection no error listener of its own, so a failure is not written twice",
-          "line": 200,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8d4d4cff83e3431a1393f6518060ef1d422e097233462cc3ff0de891ca011a2"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::still registers each role connection with its options and returns it",
-          "line": 209,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7cef16d256dabe0c45af54338ef6ea1bbfa543befee6e1cdb201139097ee9ef"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::logs one line for two errors the gateway switch job queue emits",
-          "line": 227,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48df9be175109a02724f8f4775500ed629f80778544d79344cff05e0c8292a5a"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/container/redisConnectionErrorListeners.test.ts::still creates the notification and job service connections with the default options",
-          "line": 240,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91dfbf40e3a448bcfdb395e3d802a05a4fea610e9851a9cf6e6fd1b86c171f7f"
@@ -53671,6 +53915,34 @@
       "subject": {
         "stem": "setupSecretsRotationUseCases",
         "module": "apps/api/src/infrastructure/container/setupSecretsRotationUseCases.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/infrastructure/container/setupWebhookAdminUseCases.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/container/setupWebhookAdminUseCases.test.ts::registers all expected tokens without throwing",
+          "line": 14,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fc09e38799fe57441b43091a82507657242f00092c55dc924177321d4bb27172"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "setupWebhookAdminUseCases",
+        "module": "apps/api/src/infrastructure/container/setupWebhookAdminUseCases.ts",
         "imported": true
       },
       "duplicate": null,
@@ -55729,6 +56001,55 @@
       "subject": {
         "stem": "PrismaTriageMessageAdapter",
         "module": "apps/api/src/infrastructure/repositories/PrismaTriageMessageAdapter.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.test.ts::findById returns the row when it exists, with select narrowed to (id, secretKey)",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "475b52c4747d6da3e9d1ca7778f6a2d7136dc979a7dc650bc828c9bd9174b95d"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.test.ts::findById returns null when row does not exist",
+          "line": 55,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4aa6d88a11ad74be45433fb21b6a2c4e42e5c2ec67609273c209733f6c03a4b2"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.test.ts::rotateSecret writes (secretKey, previousSecretKey, previousSecretKeyExpiresAt) and returns true",
+          "line": 62,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8e09088b96300441e8974188d992c68bbab946ab02d7d51d216a7ed9e3ab9160"
+        },
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.test.ts::rotateSecret returns false when Prisma update throws (no exception escapes)",
+          "line": 82,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e2727a9388de5026a08815cce41c200224984848836ae0a4a6e91b08b4cab29d"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "PrismaWebhookSubscriptionRotationRepository",
+        "module": "apps/api/src/infrastructure/repositories/PrismaWebhookSubscriptionRotationRepository.ts",
         "imported": true
       },
       "duplicate": null,
@@ -60930,156 +61251,6 @@
       "importers": null
     },
     {
-      "path": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 15,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets a role with system:monitor and without system:configure list, and refuses it the retry and the resolve without reading the entry",
-          "line": 328,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "96758ba5907ded600e96084079916638f23571005b3bef2afeeb14e367637b00"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the list to a role with system:configure and without system:monitor, and lets it retry and resolve the entry",
-          "line": 337,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d00db59b70c6f675bb3f159fb9e5a894bc28487becec6bb1a1ea348958c86793"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to a role with neither system permission, reading and writing nothing",
-          "line": 346,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a7c25bf34cfb43a4dd362776c7720cd35e0947c6845b3c3cd15595aafa4ad99"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to a role whose only stored permission is webhook:manage, a value outside the catalog",
-          "line": 355,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6a044d32af3ce4e0d00722c076be221312772ff1b396f23ac51281c5230360e5"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes with the unauthenticated admin answer when the request carries no bearer token",
-          "line": 364,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b9833527d9c8ae95ef63cd54a718f37954943679bc785c8a46d2f38d60d96da5"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets SUPER_ADMIN list, retry and resolve",
-          "line": 375,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1d4c888d160e6e89ce8cf6b3c3144be74c5ef9efb7a9282213df7283b4298f2f"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets the seeded ADMIN, which holds system:monitor and not system:configure, list, and refuses it the retry and the resolve",
-          "line": 388,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cb1b23613411d0dcce99a6305d526b9d782e140dbb6ad87307e52d444d77df8a"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to the seeded SUPPORT, which holds neither system permission",
-          "line": 395,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8a79fd6888be3575217eeb02837f29936215df170c54df3590573983b83fc5e6"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses HEAD of the list to a role with system:configure and without system:monitor with the status and headers GET receives, reading nothing",
-          "line": 402,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9e3e5f38fa3145a91c9e918a5608a7c5474204470ec68f6791f2615695dd5b0e"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes, reading and writing nothing, to a role whose only stored permission is %j, a spelling the catalog does not hold",
-          "line": 416,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a915ea066783a0f2e1676f5257c1ceb4407481b13060da5ab750763487c18a7e"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends, for a stored row that holds every column, exactly the seven columns the page shows and nothing of the payload",
-          "line": 430,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8d55698375d5db0cf49e2c39015dce028bedeec0f33fadb6d8ce1c988aaaffbc"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::asks the store for exactly the seven columns the page shows",
-          "line": 453,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2d2ea997794edaca805bc85d3c7a3c42cdb27b6f3e88e98755d332adcbfc6467"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::keeps its pagination: the unresolved entries, newest archived first, the page and limit asked for, and their total",
-          "line": 463,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9c13326ea996346bb5ce4abdb8921d01cae0fd5dac2c5ab2d46902941b8df268"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends exactly the seven columns the page shows, and asks the store for no other, when the query string adds %s=%s",
-          "line": 514,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "63aac8b2de6d860b82ecc5bfa68f1f692bb25ffba0700df90c8d633c1c9eb375"
-        },
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends the stored payload back to the outbox and marks the entry resolved by the administrator",
-          "line": 532,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0eba408ab12a1e6e399acd3de799354e035b09ae7693741ca361a060be971cd5"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "outboxAdminRoutes",
-        "module": "apps/api/src/outbox/outboxAdminRoutes.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 1,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts::refuses the list, the retry and the resolve with the unauthenticated administrator answer when the bearer token is %s, reading and writing nothing",
-          "line": 263,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a33e589e65410fb21a4bc0f16003e20fb6f3edef041f39295db60daf1ab86f41"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
       "path": "apps/api/tests/unit/performanceMonitor.init.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -63858,6 +64029,337 @@
       },
       "duplicate": null,
       "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 10,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should broadcast event to account connections",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ad4f3bc77897dbe913493833c45e02362a17549e388ca906837b04c47d1a3af0"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should broadcast event to project connections",
+          "line": 67,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7cad7164965b5c770c04e63181453b631d32ba7bffba352a834d33652a06041c"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should not broadcast to unrelated connections",
+          "line": 94,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a097e6f45d0bfe13995ea60f760fe8ec50a310b84a37b6af217138a9df38d296"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should filter by event type",
+          "line": 118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "83b4defa727da3a2d83a4ffeea8f6ed8b46486405ad50f72a71eff091a8da267"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should filter by provider",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "232210739c2d3a7ac8f01f3a6f184f7b56a49d71e12bce69e57ba937e46452c9"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should broadcast when filters match",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "afc61be41a654216566c662c322a70462b421254e84412bccd761f54b18635c5"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should broadcast to all when no filters set",
+          "line": 198,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13e8241fd6dee866263c542ad1644b6ebd09cf3caea057538d4562764b72ae47"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should remove dead connections during broadcast",
+          "line": 223,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7bb29c66bcba908c920ca18e417a1ef977541f13900c414759a37cbfe82c766a"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::should publish to Redis for cross-server broadcasting",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "89b1604eaece210ea15bede2c67bbd92682c1a7b0689d4c2380f41e2aa31bd41"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.broadcasting.test.ts::builds its Redis subscriber via the canonical duplicateForSubscriber helper",
+          "line": 271,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "32940df630fa8456c71dcaf69db094eb9199bdb533ce4d89d7c838816adfb1c6"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "realtimeWebhookBroadcaster",
+        "module": "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 14,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should accept new WebSocket connections",
+          "line": 34,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f4d18854189d0a8c71b2f5ccd36a05712963ba993dc96304dd7f17f7d147f164"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should send connection_established message on new connection",
+          "line": 47,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3f3953e816fe2e2e349df3ea88141e7312db603cdefd62e92a553946da12ecc5"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should handle multiple connections from same account",
+          "line": 58,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "93301ab44da68bf6fbab85ae2ed48636855ff5fb5203e6da7bc785ad1a77e12c"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should handle multiple projects in single connection",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bcfaf8fd17824596ce7404f9b76c8064f1a85f97d04e3e58b53c7525ca08a5b2"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should remove connection when disconnected",
+          "line": 83,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3e5629a9e6b8f6bd79b0ae1dc2d225b6d6e949a976295df043c30a7cf1e642db"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should clean up indexes when removing connection",
+          "line": 98,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "18ed0ebe2bdf2e410729c5973867cdc7a2464ca387e62477cfeea5b6d66d8987"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should handle socket close event",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "700b7aa9854091cd18f375bf400155d0efb2d8b738c20761d13c7f8f76f63161"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should handle socket error event",
+          "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c4c5b798c9a05cfd63e9bedc8fa0ccdc38e4e5bd856e4ec7dfc1163e2fe504b9"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should respond to ping with pong",
+          "line": 148,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "400251c886e2e3110d43573b44d96ef59ddee07a0792f0b3f50aae4a2a4c9286"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should update project subscriptions",
+          "line": 161,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fa5d131c765f86a3c601317364be8f3d622f097a6ed904c5b1a1b9a389c94088"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should update event type subscriptions",
+          "line": 186,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f31e8d6d8843a2ef5db292f0fd8edcb63989cbcf98f0b4f18abc8e855f03e3d9"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should update provider subscriptions",
+          "line": 207,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a4a019d94c8c0f2d9a54d10e2daca9d75d270f1b817cbd2a8653fc6d3be97669"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should handle malformed JSON messages gracefully",
+          "line": 225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "deffadf953fb7dc130539dccb6e81f7dfc872a615f223ce1cb14e3a713f8801f"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should ignore unknown message types",
+          "line": 236,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cb982c41e7ce300cb38c61032efe5664cd0ad051424144f2e77d6709a432adcc"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "realtimeWebhookBroadcaster",
+        "module": "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 8,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should broadcast to multiple matching connections",
+          "line": 39,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2d9e8568dc301c83a54e752bd1c3cd7792c064200c06d06ac536d8c602461cf5"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should filter by combined event type and provider",
+          "line": 80,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "af175fd09c7756deeadee25e642b23db15cf89cfd89a100631ee2ee9309cd1b3"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should broadcast system alert to account",
+          "line": 126,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "82a7cccf89a8e57514841c6bea477ab7aaecbcc1ccc1c38b6480884fff79b88c"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should track total connections",
+          "line": 163,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8b8cbe7bfca7b3e138fd1059ed4db1b64ba1d59a37a12beaa2e77cf8385ccef5"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should track connections by account",
+          "line": 174,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bb1118e763b03a7de8e3100f73660581a85800f4115d032bdb8abf0dc1b7255e"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should track connections by project",
+          "line": 188,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "189413ab9bc495929f99f8492763d41346baf8e4b80a7e7b041dff99e1d93c03"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should close all connections on shutdown",
+          "line": 219,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "268bb4eb34c31b0892573b3183e803326892b81416a31021c8b5cee7241f748f"
+        },
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.stats-shutdown.test.ts::should clear all connection data on shutdown",
+          "line": 232,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9851c953f40f52fbba0b0eb4aed1127b9324b26a03dd4c8a092391da0a1cd63f"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "realtimeWebhookBroadcaster",
+        "module": "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/realtimeWebhookBroadcaster.subscriberErrors.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/realtimeWebhookBroadcaster.subscriberErrors.test.ts::logs one line for two errors of its subscriber connection",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "59cd7ad95823c85c6ca22c0a73e2cbb006ccdc4ce84a027743eebd8484058a50"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "realtimeWebhookBroadcaster",
+        "module": "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/realtimeWebhookBroadcaster.test-helpers.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/recurring/RecurrenceScheduler.test.ts",
@@ -69475,6 +69977,51 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/dependabotConfig.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::declares the npm, github-actions and docker entries in that order",
+          "line": 36,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "87b81bebba05003cfd4481df929c3b31577cff656de305f12c11de9c27f2aca2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::gives the %s entry a seven-day cooldown at entry level",
+          "line": 40,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f5444aef421b4e61b0b6695f51161bbeaa37419357ed477e24e49845da66c84"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::configures no cooldown anywhere in the docker entry",
+          "line": 44,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a42f99d40a03bf8c7ae82a5385cca6e574443403a8cb1c04dfd81d8690327e63"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::leaves the reviewers key out of the %s entry",
+          "line": 48,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "99ca0c9b26fb91146281e69ad9b06e7507909eee641bb30e3b22a966ef2beac9"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/dependencyLedger.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -70135,6 +70682,548 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "371ace01de685305f88c50cf31ec06ea666103866fac94189ab2f37bcd03b360"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 75,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes one row with every due lag, taken or left, when each has a decision",
+          "line": 511,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6cb161c24381c861fe5a53fb1877633fb92739433d449ea85c906e0cb53c0cdc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::defaults a held lag to left with its hold row",
+          "line": 535,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "00502abf1f63c42e40d4e472fdce600dff1ca8036b42a09f362576727a2f4afe"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses when a due lag has no decision, naming it",
+          "line": 546,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ab1882fe94163d7703e8ba8c64a566de88c7bb587b14329dc920f6b857af34f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --take for a pull request that is not open",
+          "line": 562,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "81966a26041990c367495986c62990851f38ad99d170fea22423f1245264483a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --leave for a last-window lag with no hold row",
+          "line": 576,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "50c04d0720aa2c13fc73e34b508a5ecb8f6ef55c6a99ff38848569bab9e8297e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a name that is no current lag",
+          "line": 591,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c6e1bd6b781f7a5767cc126e1a880813677b1dc277bad00743d308784eeb1a64"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a second row for the week without --supersedes",
+          "line": 605,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d15694340a968a9e29223ac82753c58504b99bf8fabf52b010b6d53d9db305b6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes a superseding row that names the first and its reason",
+          "line": 627,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "364eb10c2675b5c30cf248bfdea6abbec9534faf41af204a5f06b06f8bf04d22"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::never overwrites an existing row",
+          "line": 663,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2dfc05e0da96d8c8e6ba222fbe4cdbd2e0ef570eae5b98eecb714975c9837ca6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a history that holds a row dated after the instant",
+          "line": 688,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0aa97476a41cf9a414e0cb33bb94a6caf787d75738450cec34d63089d47a073b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --take for a pull request that is not open, whatever the lag's age",
+          "line": 705,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43f9975732d30b9da73eabbbac8f57d00bc085daef2d42b313da0ae7eee1b73c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --supersedes naming a row of another week, naming the row that stands",
+          "line": 717,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92432e269cc1613c2da97f5f4a51029c91ac3ab837942d59624d33b5b63fde7b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --supersedes when the week has no row, even when the open listing cannot be read",
+          "line": 748,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bb452802c5f781e97097045d5e87c3ec9c00e70ef19d791b998a2a4783cd9458"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes a lag not yet due when a flag names it",
+          "line": 776,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6173e3f5f34439923f129b1e0283b4228e9a6e6f57791ddecf0ae0b88f01c7f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes every shape of row in the form Prettier keeps under the repository's configuration",
+          "line": 798,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c16faee74be717631473cf13bc2292a0f5062a12cd7a78a58e8b8dda66eb530c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::leaves the history holding the row alone, whole, and no other file when it records",
+          "line": 838,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b7632feb4a27b455a659d981540a60c12ff78084101ef12e26dc4e75acb069e3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses a second run for the same week, leaving the first row's bytes and no other file",
+          "line": 857,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0b37f9bba9db114f14a24eaa48323bcbc9fed8f7855a24634a430a44bfea45ee"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 and leaves no file in the history when the write fails after the sibling exists: %s",
+          "line": 915,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2b298794bfd47301fc594c92f1c6e9f6dea476afff5a170ccf276be1fdf0ff3d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 naming a file system that refuses hard links, and leaves no file in the history, when the link is refused: %s",
+          "line": 942,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "322abf9abf4a7c285df1c3bc0fe2802e9a2afb4389273126434a4ae6d00ba3bd"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::prints the recorded line, names the sibling left behind and exits 3 when the sibling cannot be removed",
+          "line": 965,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "11470d6e48bd25cb58581837e54f3df7d074ff9e98ab1b385a147bd5fab08877"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::records the row and exits 0 when the sibling is already gone by the time it is removed",
+          "line": 990,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df778145c6cedd5dc50638e6941db9f13687c6a5342287c6fa64dbe07ca73a1f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 with no row recorded, and leaves no file in the history, when the link fails for a reason that is no refusal of hard links: EIO",
+          "line": 1006,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79082181324d4622ba490c5ec45627dd55bc6f5c3877ca404575e981c6388d30"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 and neither links nor removes anything when the sibling cannot be created",
+          "line": 1024,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c8ba407a023e87018d8f1929732f32026e8aacfaec84eebb4d6669b9ded0b486"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at Thursday 00:00:00Z when the only row is the previous week's",
+          "line": 1055,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ee7924d8d9783c0081b8b7e518d3f2ecd291dff8bc4035840635d191b592783"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 at Thursday 00:00:00Z when the week's row is dated Tuesday 00:00:00.000Z",
+          "line": 1071,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "011f3631741811512fcba22b1c9c22cb7c27fc51cbcf792536d25d8094b7dfcc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::counts a lag that matured at Tuesday 00:00:00.000Z as due at the opening",
+          "line": 1084,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f53fdbc9cd7ecdcc9c811c5e9430065feb23b83426448a6a87a66049f19d9a89"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 on a Wednesday with due lags and no row",
+          "line": 1096,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bef51cf698e0b268e9cc266d7472c252990b4cb33a0d9ed9228782a8b7d0c6ef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at Thursday 00:00:00Z with a due lag and no row for the week",
+          "line": 1102,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d7a04983c8ec3e263dd56b34ab10edbb8587fefeae1f9dbf0384c8e48e03f87"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 one millisecond before",
+          "line": 1112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "760acc58f252bb0b7823b1dc66a25e45de5aefd3e7f9a2597fadca18ff69b4ff"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::reads the week in UTC whatever the time zone of its environment",
+          "line": 1118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9257e42338d27ca11efbf167d9fe47d34011d84b3cff02833476f62d2570610e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 on a Thursday when every lag matured after Tuesday 00:00Z",
+          "line": 1128,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "af33b69872eff392e2fdb3c1bf14779fa640b1a2809afca08ce53fecf8196a91"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when the week has a row dated on its Friday",
+          "line": 1134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "34bb74fb4f46ccac9e4fe8be90b6e47625982129dcd5dae0714494816eb2e02c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when the governing row omits a lag that was due at its week's opening",
+          "line": 1152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "07143e2c236bc5f60053221660a8dfe4247b7f77e8d49fa7ad4c2c0540c36d92"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when an entry's maturedAt differs from the measurement's for the same installed version",
+          "line": 1164,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ce27eaf0b523974d44a58b525fefb97fa30d68070963180f40c55dbfda47786"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when left.hold names a hold row the table does not hold",
+          "line": 1177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "44f9e806c583c4f7b60fa3d7c76ea6aa2f47ea3ce85c03c1df439f9b757ddd32"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a last-window lag is left with no hold row",
+          "line": 1194,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76056703dceca99552079b28489de8f6aa1260f79407f9d3bada25cf0639a416"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when a hold row names the last-window lag",
+          "line": 1211,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "31366a06187c13bf6f4ec6af5bd1f3c4cb1050f2b461a5423b7706dfd4071797"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 when the last-window lag is taken by an open pull request",
+          "line": 1225,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5baf29e229ab350f266354c5e0811ad1851b0a5affb552e559f51b018b424e48"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when its pull request is not in the open listing",
+          "line": 1236,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dbae174a57a06276593a811fde8b68978e2f6e0cf72f816079e7c9f4bb4de596"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::counts last-window from the week's opening: a lag of 22 days 23 hours at Tuesday 00:00Z is not one, a lag of 23 days is",
+          "line": 1251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df556e13531891da18cfda2bb2cc631b8384142c16c7aa72ca2dc4b4656d2464"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::makes no call to GitHub when no last-window lag is taken",
+          "line": 1273,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "551eccd0baa992cf0a93e39baa0b3d4d3dbae25181520461b11b3b855071554b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::lists the open pull requests through one gh call whose arguments are an array, asking for their numbers alone",
+          "line": 1292,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fc52f5dd50b7fde72b3391e5d5779e2511dcd065e0ccc5babf9e1f3f9a07ba6c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row is dated after the instant",
+          "line": 1314,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "733deb027216eb50aa5036a0565e1194c4e4000f92b249ffe7f0d0f88f667603"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when a base row is edited",
+          "line": 1326,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ff52e54917c1224cec16ba855d753b70ee08babc972d5f99b1d50148838388b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when a base row is deleted",
+          "line": 1347,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b90535c8657d3d45e564a767db1f63532c15c12e600efb1e77901caff83744d6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 against a base when the head adds a row dated in an earlier week",
+          "line": 1365,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4ec9ad9ec06a534d14ee8d93cecdc25206af4f32127e526ddb77f7f751ab9f75"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::skips the base rules and says so when no base is given",
+          "line": 1378,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cb558052370f6012532e88da0fe6018ac250d68b20ca7434080d98147f6bc64f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::names the base it compared against when a base is given and nothing differs",
+          "line": 1391,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba0266d8fdf05598e44bf90a13e37713944be5df777ee70ed07f214e9eba4a6a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 against a base when the head adds a row dated inside the current week",
+          "line": 1400,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c641afc18f03941ad5440722208ae15026d65a229247303929d99d01080dafc2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a base row's place holds a directory",
+          "line": 1409,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dee4d776ea4d030a278c4ce4ba8f9564857cb46254f63d639b4127b372d58245"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 naming its own removal when ADR-0036 is superseded",
+          "line": 1427,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2b54280648736c72895cc4e7f13282eff20de35aa4d67396705f549d4f21baef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when ADR-0036 cannot be read, since its death condition cannot be",
+          "line": 1439,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0ba02d7f4f69a032e6c8e1535527a14d57aafd9c169c84b1a634749f1a29e217"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when ADR-0036 holds no Superseded by line",
+          "line": 1449,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ac2cecd695fef0a8060a42ab2c27f4b2ddb130c67f15d57df01b5181a72ee69a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses --record with R0's verdict and writes no row when ADR-0036 is superseded",
+          "line": 1461,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1cd156a0f1b08159a738df05b7f27478b2a2c14b86678880625ab8eacfa70055"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a history entry is not a row: %s",
+          "line": 1488,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2454f2ec1c92aa7a212043e93a2e0ed3335ea16217a1f8830c939f7fc71f1453"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row's bytes are not UTF-8 JSON text: %s",
+          "line": 1757,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8b9cd73768d73e37ed53d6cc3cb9a30390cb8e3af27296e38867df8a6cc30385"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement is incomplete",
+          "line": 1790,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "44ac88290fcc070b10eb1aad5d4c9ea1b63fe73e77d9a1f17fe2b49ade0d991d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 saying the measurement is incomplete when its keys are right and complete is not true",
+          "line": 1800,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6e564bdd2c3ec4b2a278fc914b31f8ec7306263f524625a9229c8d180bbd570"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 naming both key lists when the measurement holds another key than the holds gate's document",
+          "line": 1810,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ac130ea7e1836b0969b6601b2d14df3d489525aa588561300ad225f6ceecd9cc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement does not exist",
+          "line": 1820,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "27ea4cc884678b6f16544385fae6aed016b421250155184b6d327c4142a82966"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3, and leaves no scratch behind, when the holds gate writes no document",
+          "line": 1828,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8490f4bb92286c2d0594566c01cc756f83bee0bc3d70fd4b2e48f84e205b0b3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the open listing fills its page",
+          "line": 1842,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7854a52ef77a8c67a5a5f7edbdd563a15f8a2a442259363cfdeace02861ff84c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the base does not resolve",
+          "line": 1858,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f24d3b17e8b7c998c6a921638c6c29df662c86f3ba02b95eed87e1180cfb45fc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the measurement is not version 1",
+          "line": 1866,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "db822fea817dd1a1a3e5b265dad375722af62f0e3b150f909c7d7e5da7185cd3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the open listing cannot be read from GitHub",
+          "line": 1874,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6202f302f423e10bcb346792fc705411eb61bd40ab12aae5cbc0997040c734ad"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::passes on one line of what gh prints on stderr, its control characters escaped, cut at 200 characters",
+          "line": 1888,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3c8e55c999b0afca292276833587a75d360ce86bc6b05cd94aaa16574a882065"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when the holds gate measures at another instant than the one it was given",
+          "line": 1904,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6015871a474418edff1cf146a5406c3613fdfe9022b7236d629cbb20cdad840"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 3 when an entry of the open listing has no number",
+          "line": 1924,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e04a7f8df439d72bbc717aa9cd3adbb1222540c3d38e2d3af85da726603389a1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a rule is red and an input could not be read, naming both",
+          "line": 1941,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "358d306d7c01e5210a0bbf4fdad392e9b639837358166884d348989794cce677"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row is dated after the instant and the measurement cannot be read, naming both",
+          "line": 1968,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dadf92839020725bd126e420b59aef0d22a24b3ea42b9b4ecbf8687dab8db2c7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses to record over a row dated after the instant when the measurement cannot be read, naming both",
+          "line": 1983,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4908b39ce1e06c0278bc4af786084957b30f476edf3c078041150cc3f4a10a3a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 when --lags comes without --instant, or with another instant: %s",
+          "line": 2001,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6ad81e435271d6a14ec7071151d646268be9dd4ca0d56ad0838e73592861be0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on an unknown flag",
+          "line": 2024,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4cd0fdbd994ab1fb064bd375fd7f8d03a737e16a6c09df341658cd2be3b59be"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on a malformed command line, echoing no control character raw: %s",
+          "line": 2030,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "00f0cb3bdfd6058a5febba1f6826032a98f4158d8daee0df265e4b45538b7cc0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes its row and nothing else, a reason with shell and path characters kept as text",
+          "line": 2095,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1945ae40a9e5bd7f4ce9d924f0c876dfc150e55a5726dba24133c9603fa98e54"
         }
       ],
       "verdict": "KEEP",
@@ -73667,343 +74756,476 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 48,
+      "blockCount": 67,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the package, its installed version and its latest-mature target",
-          "line": 305,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "076f9feedc3dede32c90b60c213a0c53fc5e0bee3ed46a4c2b78b8929b5c329e"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the row when a hold row names a lag past the budget",
-          "line": 321,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38dcea0194ca78115f3cd7dd095a88942c40cfb6aac762c5027a5dbf1267b372"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a family hold row names the package by glob",
-          "line": 334,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40e131066156a3fd05e099f51b79cd67121cd9b8667c80efcb5af87521932899"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a hold row outlives the lag it was written for",
-          "line": 356,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "907cc07434dd781cfe79d09cf66a26673cb429645d47f0cd5a708bb9942ef355"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::does not treat a newer prerelease as a lag",
-          "line": 373,
+          "line": 391,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67fbd8baa62003a25b8d9747031af9c2a20a7740aaf36ef04bfeeeff04eb2b55"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::does not treat a version published inside the maturity buffer as a lag",
-          "line": 391,
+          "line": 409,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b66cfd8323d972477a5b41cef1d26d17d31ef2f686f6c4b00a387c27e1853a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the CLI sits on 7.9.1 past the budget of 7.10.0, under a prerelease latest",
-          "line": 427,
+          "line": 445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff8eadec48aa02d0c485d74103b0114876bea29ef1b2458a912566fcc56645e5"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when the CLI sits on the latest stable release although latest is a candidate",
-          "line": 445,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8875a59d7307f23c1082cc49c184d9e5a6702b59a9bbf5f90901968f403759c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::names the CLI in the tracked population, with no declared absence",
-          "line": 459,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5761dde53a87fceea5652d97c1e508b1c97d23ef4af3d9c974d517dcb25a220"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::declares the CLI, the client and the adapter as one family in the tracked population",
-          "line": 475,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19bbec3e210fa5bdad6095fa8e6854f4340fdddb7db78b7d68066a0c10077f90"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the family in lockstep when every member resolves to one version",
-          "line": 538,
+          "line": 556,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ee72edc95a0eef22dd53df3321573c8bbe530c51f1d77f9d6fb1a083cd67917"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming both versions and the importer when one member is a patch apart",
-          "line": 548,
+          "line": 566,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "196dcffc127c411ffa48c6daf0ab6370a0b9618e0b688e6213d009a51adcdcf8"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a member keeps an older sibling as its peer although every declaration agrees",
-          "line": 562,
+          "line": 580,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "136cba7fe8b4e85e069881ddddb9d00028bb378dd516445b67686e557879662f"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reads a deduplicated copy through the copy that was expanded, naming its own importer",
-          "line": 575,
+          "line": 593,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf713dedc3cda282bce1a588e8c14273ea377efcf748f5e9c17715b0521c866f"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a deduplicated copy has no expanded copy in the listing",
-          "line": 607,
+          "line": 625,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "154023ce1d74d765ae18c0b434ba488c4ef75b1164e536f6aff975dc843fd79c"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a family member that no importer declares",
-          "line": 627,
+          "line": 645,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82189d9217f569f6ff6d0bbc49594c8da810e6ff62846bd70815d6a040f957ee"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family with fewer than two members",
-          "line": 638,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e5de1d7a8063fdecde383d3945ab31c895789b8e2c563cdcac4dca01e6138e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family field the gate does not read",
-          "line": 650,
+          "line": 668,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "136673b7121d87912b08af32423a2fb5a95bb59bf8fcff4d48125666be5f4625"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a family with no note saying why its members move together",
-          "line": 661,
+          "line": 679,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3cbc2403845651c981a68d9b771934a1b464af269373ef80f6a3226b7273162"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when one package is a member of two families",
-          "line": 672,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c37b2607b6fcdafe4e59f1d729f55bcc6e41f6ad2dc52ed1222af66316564d5"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on a population key the gate does not read",
-          "line": 686,
+          "line": 704,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9854440e9e0397f4648899f40f2ad8f55e45f49842f92c5b26ceb7778e3cd65"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the package when an unheld lag has been mature for 31 days",
-          "line": 700,
+          "line": 718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d096e5f52bdd9e39c0366cfd91d2bcb76cf97c909b4e85059ef6b85b2877db"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 reporting the days used when an unheld lag has been mature for 29 days",
-          "line": 715,
+          "line": 733,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "968b7a3c25165d4101592ff1a3890d850c8b593604ddb3052d98000c84cae21b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 one second before the budget runs out",
-          "line": 728,
+          "line": 746,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0714919fd3e8be38ab7be55da513f81476a967bde3af71b574bf63756b7f368e"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 one second after the budget runs out",
-          "line": 743,
+          "line": 761,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bcb05d6211649c0d44704bb618c5949f929bd037cb2ed96bf98e6c7114e2011"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the oldest unmet release is past the budget although the newest is not",
-          "line": 757,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee0bbc0d7e1fa13e29df41c82a140f07a2a7daa6435a1de5b003f1a75e2284f6"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::counts the days from the oldest unmet release, not the newest",
-          "line": 779,
+          "line": 797,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "694ca6ed031f3a889ddcc5ace9ab137227f994621c65addc21fd6644515c0abf"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::splits the summary's lag count into within budget, held and undocumented",
-          "line": 799,
+          "line": 817,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "518f07fc5de4e8edbdbf2469e02e3a6ae662991d45ca160990de9d5d7ee6b9e6"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a row whose cells say Scheduled, with no lag at all",
-          "line": 826,
+          "line": 844,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0b78793994720fa7e5b36229cf6e1a915be9ec4c6a7fa586676904458d07187"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on the retired words in any case and in any column",
-          "line": 847,
+          "line": 865,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df695e2bb076a06e0a9fd4bae350794a115ad44857ed74a1dee6080a041db23"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reads it from the dependency audit record when no path is given",
-          "line": 880,
+          "line": 898,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7740bb19c10960595d71cff9f0537584a9fee037321f4f8963f916687aa600e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 with the usage text when given --canon, the name the option had before",
-          "line": 899,
+          "line": 917,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e80ea5e09c95b5d4e2c1f17a8e4cf0f1faa5d34177a3c0b952df29657a961ea"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 and names the path when the record given does not exist",
-          "line": 909,
+          "line": 927,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a6943857ada4ba22b700126a2a52fc2677e1324f7d81a4c7a15ef6fe4c2cea8"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when zero hold rows parse from the record table",
-          "line": 926,
+          "line": 944,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fe0e70375a8699c24e42d77c45ee20df3802b420fbf97f6955ca5d348562355"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a hold row carries no remove-when",
-          "line": 941,
+          "line": 959,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e31142f7a9600461860bb790938e05eda45ad8f7ecf6e63e4afff95a66f2748"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a population package that is not installed and declares no absence",
-          "line": 953,
+          "line": 971,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e823b956a462c8e2032a97447fe115faf0eb36b44f84f63771bcce87348076b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the registry document of a reported lag cannot be read",
-          "line": 966,
+          "line": 984,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e060dd9f727fd0d9e9368bba8f381d38fefa2f611ee0f12ac128d471fe4c664"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 without printing a summary when the holds table cannot be read at all",
-          "line": 987,
+          "line": 1005,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "376400b34685e94fcb68c0057f7d90c8d0496a5a3705e461e0d64b6872548919"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when the population file lists no packages",
-          "line": 1006,
+          "line": 1024,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bb87b892528991a7e400ee35d221843493eae3ac54e8e6e2aaa2dab33ae2ad0"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when one direct dependency is installed at two different versions",
-          "line": 1018,
+          "line": 1036,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "770f08135a8436ef17c9ab5622c66497a401f171490f50cba2096c50f8750199"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::accepts a candidate that is deliberately not installed yet",
-          "line": 1037,
+          "line": 1055,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f8c946596a8657718615eb1fa6fa71ae82bee37063c41f315cc6db958ff7836"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a declared absence is stale because the package is installed",
-          "line": 1050,
+          "line": 1068,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b8a23bf96a8ec89a3dc61e0b8fd607112a8f571aa1b9e476a3efde9c4130d41"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 on an absence reason the gate does not recognise",
-          "line": 1062,
+          "line": 1080,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2146c9d4fe3d3853b31aa170cb586e7c0849c560589d868e1311df65266ac81"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 when a five-column row's remove-when cell is empty",
-          "line": 1080,
+          "line": 1098,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e34ea2623b5858ad203746f3599808b780ee5bb237570cf6c495b22fb1a7f9b"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the header when the table declares no remove-when column",
-          "line": 1100,
+          "line": 1118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae9b4466a97795cef4effc362a16d3283b845853880604e4ddfd219f25502781"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming a row whose cell count disagrees with the header",
-          "line": 1120,
+          "line": 1138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb9b1227592ec1ad2a219d486a6d78a32aec01f6055c5347205bc6f45cba8622"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 naming the separator when its cell count disagrees with the header",
-          "line": 1141,
+          "line": 1159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb4ce16ad92405b830cfe9a13f953b75202c01b556619b1744b815509009cee9"
         },
         {
           "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 0 when a cell carries an escaped pipe",
-          "line": 1166,
+          "line": 1184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5904a86cce3b22a10ef2f009d41e18d1b54783d28083e31f8a7bdaaca494c21b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes one entry per population package, with maturedAt and days for every lag, when --json names a path",
+          "line": 1394,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b196086dfcc81a3a13fb2ffdc5d649609b5334b74630d1227f286792833fb2b3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reports heldBy for a lag inside the budget that a hold row names",
+          "line": 1431,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7b11b2814a570bfa07f496f0557fbc0f9a54021dadfdb50b6fc34a272cf6a47b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::reports the same days the line prints for a lag within budget",
+          "line": 1443,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "42fa49b11c42fa50eda08d2efd789b6168817337d1bc69007ba74feb62fdafa9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::prints the same stdout, stderr and exit code with and without --json",
+          "line": 1484,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4c911bf70f3f15203326c77098ca88c1c2112a5c5131491eb0ba8fe26057f19a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::marks the document incomplete when a package's publish times cannot be read",
+          "line": 1498,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a1109f97120c8a28d8224c09e2b23f2b3c22010a8034f9593763b41096e4cf6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::marks the document incomplete when a lag past the budget has no release it can date",
+          "line": 1523,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e14e1d22702cf82785c169ba409b05d82c3e9c04e74a62206b0a8975970e2f43"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes no document when the holds table cannot be read",
+          "line": 1546,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "92c69f060f6e26ec1a11ed7929588600dce4bd46103566e26dc88683c04139a5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 with the usage line when --json carries no value",
+          "line": 1569,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5cb94289cea3ed18f1314e5319e23b87e32e956f053486df3ef646b310599c4b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::replaces a file already at the path with the whole document",
+          "line": 1582,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "478c78752fecb0cefb85cc10f2785d503dbfdd6f0a82b097a6acf14cbe96f964"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::keeps every printed line and exits 1 when the document's directory does not exist",
+          "line": 1594,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e9e3c3e7c7c32feed6e8ccb784cc798794b7f6ee02939c89a1f6dd28a028c133"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::exits 1 and leaves the directory as it was when --json names a directory",
+          "line": 1608,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3e728d6627728d8142a7dd4b984c129f6bfcdcc1d7c1f3bd782fede7785edb92"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::runs on an engine that refuses the token the two cases below call uncompilable",
+          "line": 1625,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cf65dfc8328e142e79bd7cc7cce419af9c9ef6ad4f6b05b643e6150b0ff58d63"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::gives the base's verdict without --json when a hold row cannot be compiled and every lag is inside the budget",
+          "line": 1631,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf3653a1de9d2b470c137b64f629d77089d8ce3354f6d01816440915aee367c0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::marks the document incomplete, and changes no verdict, when the hold row of a lag inside the budget cannot be compiled",
+          "line": 1637,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8844c347dd6f4c99b527a5bca55265b26fb78870ed140c07f87e585e251d0211"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes no document when the population lists no packages",
+          "line": 1651,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a214c4f531795ddee04a5d7fe4bdde4bf093f5dd653922de360ef27a4b035a8"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::writes no document when --instant does not parse",
+          "line": 1660,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dc07dc85f672feb9f5e509d44107a5998d5286a0bc1a421264efb19045a64778"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::leaves a file already at the path as it was when the run measures nothing",
+          "line": 1672,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e0cdc1ff16be1d9203132171694bef3398d9ae0009bd26f12642490fe655ff61"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::orders the entries by code unit, a scoped and an underscored name included",
+          "line": 1682,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4c4010c068b390773a110befaca1c56c491b52fcb0799f1b948556d078e25566"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/holdsGate.test.ts::replaces a symbolic link at the path and leaves the file it pointed to as it was",
+          "line": 1711,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "43a7d7d8d22ee4f560fc74bc2a9c83b847a99823805a6f45448ce7bc4e716014"
         }
       ],
       "verdict": "KEEP",
@@ -91241,6 +92463,853 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/webhookDashboardRoutes.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 41,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should return metrics with valid authentication",
+          "line": 299,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c1b06ca1fffb3908823d78ec59d9c10f3e632b512f35350aaa4cc9ded238684d"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept valid timeRange query parameter",
+          "line": 318,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "86f696ffec7657706c1d0d8733351232445340df4ae52d9de17a9f679ac7f45b"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept valid provider filter",
+          "line": 328,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f29c43285cd939486401d3e4b2514fc66e5c53af50f7e5bc5c7ffe7fa9b35ecd"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept valid projectId filter",
+          "line": 338,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "be2ad98fd7a28531b8e1fa5e213a5a6c991ddb0e33a7381598c7dc23c6b95d27"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept valid status filter",
+          "line": 348,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fbb4b40bd36acbb328bab7787c7f78f8d38bed34ebcb14b3a12179e1f6d92bec"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid timeRange",
+          "line": 358,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "71b28216f70fd12e4549b86addb04808fb3391323821528e5e1de8550b552081"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid provider",
+          "line": 368,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d2358c39f9e700efb156c04be3adbc32e7fa96427490dfba36121919d47576a"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid projectId format",
+          "line": 378,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d465faca9c23e64eb3ef482a160db0e15aa1d75558b90b09fd121114b977ed9e"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid status",
+          "line": 388,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7e5a5b78585b78d0c2bd1a4d30ccfd5e6bdf7f27eb80ce6038e71b9d0d691ffb"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject without authentication",
+          "line": 398,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f72c3938893f1a8a98b0af4e4adf95c897bca3695b7543814e129698b0281903"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should return paginated events",
+          "line": 409,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ae067de818d89b26eb3aba4b814253aa2a33a4c403751aa2a7e6f4e876555cea"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept page parameter",
+          "line": 427,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "54fd89f0d2c5250397a40f950feb5ed2f6c34de1ab2a5d6a5ca7677fbd322f80"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept limit parameter",
+          "line": 437,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "03a9b981ed7798031ed27703e61e519bf002bf2a260936add0b8f932b3d29231"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept provider filter",
+          "line": 447,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "effa563644d6c0c4aa64fcaf99f8a473c05051749692fe454d3d731ee87d4dd8"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept status filter",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a6f2a5d295601f7ed203110512fab580717b458565890dda833ff09b1cb86860"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept search parameter",
+          "line": 467,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d6afbc0d5a5e2c3dc98282d13a28337919b00b50a7348467a43772aaa6652297"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject page less than 1",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "01dec73236338202ff3c585b301e12fa7ba9e6e2158475ccb162295e6989fddf"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject limit greater than 100",
+          "line": 487,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a1ee067799a1e530aa3fcd1d4b15e5bf8e46e174f81b0627297a348061bb431"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid provider in events",
+          "line": 497,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9c68801e3b0448792af23a9e6269a44d9b2c67ed11282c295f59da1f4b9263c4"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject without authentication #2",
+          "line": 507,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "64bc0b3aaa16f18d70d2f652ccb2a205bbaa0ced24c23d45ad8ab9bdaf3a32ab"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should return event details with valid UUID",
+          "line": 518,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b628d7173a9d686c28ea29108011bf9f246889d0f35069c55299eb15285dbfd1"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid UUID format",
+          "line": 536,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7b5a8297a766842064cee0f3b2e59ad981a61734ead17f9525e401bd8e581554"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject without authentication #3",
+          "line": 546,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "822b2b633d788abf5828cf823f0998ca7c74350089332d42b5af259ab5fdc8a8"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should return subscriptions list",
+          "line": 557,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b936209dc0bfe37262273831b648f7eb62080acaa7a4f47c09638a2fdae77766"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject without authentication #4",
+          "line": 574,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3f1f83ad4caa0c1a0d81b440f0c62da2e7f6366005e8b4169a3f89fc239847f4"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should return dead letter queue events",
+          "line": 585,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b070387fb4fdfa886c36b0abf04332e478b414c7191cd703af68cf50f5aae2a9"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept pagination for dead letter queue",
+          "line": 600,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "22335b269dd5bb67af7afb7c067a09de658d319e7fe34107d74a09e3c982cb1c"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept provider filter for DLQ",
+          "line": 610,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7056cdbeb9fb5854db0b4df77fcfe51382fb973db71b960203c5ab6e0a5b9f00"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid pagination parameters",
+          "line": 620,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e104890a77fec24b115efaa699efd083a372cf7ae88829f42857bc1bb7dd7562"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject without authentication #5",
+          "line": 630,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ac79b4b977031589cd2e0f15a118a8d626a1fc8c1f9a8c0e8c3cf664754cf25"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should retry dead letter event successfully",
+          "line": 641,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e28337a32a88369c1a7119f85ec24232dcc502183cfc26ceedcf107ed653a787"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid event ID for retry",
+          "line": 656,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "28e3d5350fb6686035572aa9e5bbf4ac9a72023a5b9a9932e29220d7fbd0ec89"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject retry without authentication",
+          "line": 666,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "66bc3a769df04fe3f5bff2dd891f8229254e41316b2c7fd25c070a93a897c84f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::opens the event stream with no Access-Control header for a foreign Origin",
+          "line": 677,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d0eff2ef8db90036462af4c23fc0f7a79ea9298defec33ec871be4e5efdc9c9d"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::drops its heartbeat task and its broadcaster subscription once the connection closes",
+          "line": 707,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f1bd259f3088e0079d5dc98f0e2d37f724d8048f03e4eeb865abc1dd71ea1cf"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject SSE without authentication",
+          "line": 747,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3e2d3ebf75b477e4ddb64884513d5f8a4e057fb08e1d050aca65770dbc4e21d7"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should export webhook events as CSV",
+          "line": 758,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4c542ab33be8da1ff7d8baedabc1d125d1fe9fd74f3105188cf22378ddaa9414"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept timeRange for export",
+          "line": 772,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6c7e45955c7fb0b71277494ed0e1e836aab19bc52874d95717414432dddb59f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should accept provider filter for export",
+          "line": 786,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8b0a33e9bed8b8ac2df5a1d0c52ec6577c241dcb4ab55947923080acf46d59fd"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject invalid query params for export",
+          "line": 796,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2523b2231738945b26da317987eb7800bd31b798a307fbb915c308f1358fa6c0"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardRoutes.test.ts::should reject export without authentication",
+          "line": 806,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7769c34b34cf449ba052ed2797838cf4afa19b1d8de46908fea2cd3e32a89634"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "webhookDashboardRoutes",
+        "module": "apps/api/src/webhooks/webhookDashboardRoutes.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/webhookDashboardService.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 37,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should calculate overall metrics correctly for 24h",
+          "line": 715,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "58af25b9219706c4f9f4341b50057c63e439848921c479bf88f7bd04f98469ec"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should calculate metrics for 1h time range",
+          "line": 729,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "21046a81841cfc09d5d44df18ed7c21968576483034054fcd5afdf89c3f87e10"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should calculate metrics for 6h time range",
+          "line": 739,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "78bbb7001bc934267ac12ba7c36c935e0c41d9bc78780d13c204e2de0ea695d6"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter metrics by provider",
+          "line": 749,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8ea791a9376f4c2de288b4cc8f0322e33070665e3f60711fa5e20bfadce2e2bb"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter metrics by projectId",
+          "line": 760,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "460360b45a0154ea4685891524b522ba2be9495252a51d90df08e1ed30417933"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should aggregate metrics by provider",
+          "line": 769,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4e475d4c9538fbbcf9a8144fffd1e9f108a5030a04d21520a9636eabc51a3fa7"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should aggregate metrics by event type",
+          "line": 788,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff6cf47fddd9fe478e65d5e06f339fa96d7f81f42e1332eb6b1fab9e58374a7f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should generate timeline with 24 intervals",
+          "line": 799,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "faf758c86c9c1370c0ef7d350dca7399f854528926278c0cd685374099d9301a"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retrieve paginated events",
+          "line": 819,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "766dd898e12ddea4465426f1cd31141c6241197b6876f0b2d67f4dce0e3ef189"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retrieve second page of events",
+          "line": 832,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "955567a5ec8f94a45a56e92f4e02d0a31ab80b91d2e25cb5e69e0c78d1e0998c"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter events by provider",
+          "line": 842,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6302a17d7ef0b2d6956bccc62cb76ff8feca6a2e54e36d39a43c38d18be52230"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter events by status",
+          "line": 855,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "50067406433bf70ab5866e8d753b8f3e1482e92f19022aa1782226dd760070d6"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter events by status FAILED",
+          "line": 868,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8836bd3644ccb3769f0a11e2db03905977fac7cf35c94c51d7e096415c26c4b"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should search events by eventId",
+          "line": 881,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f71f36aa6bacc789f76082ff4e26e4c36a6fd15b1f38232191cb8ef41fdbc8d1"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should search events by eventType",
+          "line": 893,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd6b3c8dae18ac26a66cf5103e2446f315d76b4151109d5befa7140a5fcdcb24"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should return events ordered by receivedAt desc",
+          "line": 906,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5e89d3e91c413ae803607bb757b25420ad1a716647965f88ad70cceab6e869ae"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retrieve event details with relations",
+          "line": 921,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b825d7ee9cfc5c7ba644ed599aa0262a32cd18e4bc4ab347e76b8c532bdec541"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should return error for non-existent event",
+          "line": 931,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fddbac9e29f6c607f042068e99d82b116d8bac06c3cbe18af115ab93022bc192"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should not retrieve events from other accounts",
+          "line": 940,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a40e82fdc5c147b56182de9be1e365b24765d0963ebae2a76143ad35d1b30e39"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retrieve subscriptions with stats",
+          "line": 952,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "003c08de221feb8887c06c86db3e1540fae128f965302bd55c09fc5b38af220b"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should return empty array for account with no subscriptions",
+          "line": 971,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fbf3e9eb6ebd2fb5703d05b5dcf9471a238d6529a1360737c5deefec3457dba8"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retrieve dead letter events",
+          "line": 989,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ab2b6515ebbfb1b8b242fc3e8de798ab6d947a5c627722c8b68bfbce23c8a35"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should filter DLQ events by search term",
+          "line": 1008,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "74f69c5d159dc50f46126c7702c5f4fe4371ef84ed0b990599061c89bc80100a"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should paginate DLQ events correctly",
+          "line": 1020,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0d23dff47e47b295e86b59d308b2beff34347e0c1abbbe9f155e16325fdb6f24"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should retry dead letter event successfully",
+          "line": 1034,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6ac7c3e70e8e829c27f7ba4196dad6ca4f6560e433758c09d89611a1796d9309"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should return error for non-existent DLQ event",
+          "line": 1048,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf9383d6c839b205ee32f4839c6d7f1bf445e677c1556cf765fe611bfab56de3"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should not retry events from other accounts",
+          "line": 1057,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d1bf0b0c1f0c07a55fef9a97192c45a9c5822d324d8109514a0c92f400380adb"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should export events as CSV",
+          "line": 1071,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "311f7f5e75f30c53477a07b70e2d6cd34f287303b3be75f2b0d28573e82543ea"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should export filtered events by provider",
+          "line": 1089,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3efdee9736186a0c8234769da4123f1af6c80281084815ab2bd4cec452414107"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should export filtered events by projectId",
+          "line": 1101,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "485c103d40af9d42ab639b73c98108894dd9272398e66fda7087856dfce4e8e9"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should export events for different time ranges",
+          "line": 1110,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9c2209add41854b743c43de80b663b0dd7fe22db71bc06ba4f753b0413780242"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should properly escape CSV fields",
+          "line": 1124,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "afa75c976b20743d7388f6b4dade09d57732999cbbcca4cf5bcedaaaf6c8d5ca"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should calculate average processing time correctly",
+          "line": 1160,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9f5c5cd2fab8bd1458017d9b2ee30dcc96eb1f37f75ee561f1440c63ac82b34d"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should calculate provider-specific average processing time",
+          "line": 1170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "38dff5f724da0f9a9a1bcee3891ed129dc66237a1cbb604f756508f5d8094046"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should handle account with no events",
+          "line": 1184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "199cb9e4ad5dde9182d52d8bfae0fd1c739a99ba9e0449b8e26f9fe18f15edb4"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should handle invalid time range with default 24h",
+          "line": 1208,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "09d51e2cfebbd00f88399832bf1804eb9e37403e6e8ea43347a8a43f815a0cd3"
+        },
+        {
+          "id": "apps/api/tests/unit/webhookDashboardService.test.ts::should handle pagination beyond available events",
+          "line": 1216,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f61f4f07561e21b00a2f7f6d44014f91b53fd866ca05e1b19e4e9011b0ef0407"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "webhookDashboardService",
+        "module": "apps/api/src/webhooks/webhookDashboardService.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 10,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::archives resolved events older than retentionDays",
+          "line": 36,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f4c61f4f098bfe9e426865db0b6a9fb24dca4a884b3fb5f334938e07024a4f2f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::uses correct cutoff date based on retentionDays",
+          "line": 51,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "81b056e534fc361b72a626453cbf3e22936b75341bf42459896ac9fbaedd78a4"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns count from port result",
+          "line": 65,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2c63aca2910265e4a0160bd15a0565744de1200e57883f8f2863ac5b03c7acb6"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns 0 when no events qualify for archival",
+          "line": 76,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d496af44327e78f0ea43e36086ee5ce345f72e13ff0fedbc2f4ed4feb6a48cbc"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns 0 when the port fails (DATABASE_ERROR)",
+          "line": 87,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6cb5d9f326611846bc69652869c225cad1c9dc70edba8845d901913c301d0e3f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns the stale events and warns through the injected logger when unresolved events are older than staleAfterDays",
+          "line": 115,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c9be4aa050ca88c0e6da95de0f58c37e472f77ee990a8f6c7fc5a4df0534766c"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::delegates to the archival port with a cutoff Date",
+          "line": 145,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "88395f358a3297676460ee410d7a64372b006e40273ba7f89e0df892df812d61"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::uses correct cutoff date for staleAfterDays",
+          "line": 154,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "325a442e3ba81f51f1e6ce0341545983f1c1c04ec63cfa0d9c4dd7a47d774675"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns count and IDs of stale events",
+          "line": 168,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8c4064df8905d4adba66b5f78320b793f34e89a635f728ab48ec7483b0d14d92"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns empty result when no stale events exist",
+          "line": 183,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d386d58a62ac5df91f25ae0215e00d8860e8a9207e3f15588c5173cb20d5a88e"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "DlqArchivalService",
+        "module": "packages/core/webhooks/src/DlqArchivalService.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 21,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should add a new connection with required fields",
+          "line": 44,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4587a2be3d777dd2cab2046ce757f6dd9c980e82a2c68d581803b954066a2f1"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should index connection by project IDs",
+          "line": 78,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ec928936bbee71e061daa7e40eb6f8a359817b7e22e0ba8f9bf28aee2b9d68ca"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should send connection confirmation message",
+          "line": 97,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2e382adc60fd21b5e6b963873ed1619bfba6a19091aea686ad62db09df2077ee"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should remove connection from all indexes",
+          "line": 118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3eab3f641a786f698ec3f703bbc4b58d5b36fde546498622901889d7fe572e88"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should handle non-existent connection gracefully",
+          "line": 169,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "adb7bae4a54e87dae252de3dec4fe6935493f75d6a181fa544d0a62ee20db98e"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should broadcast event to relevant connections",
+          "line": 181,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c0aca7d097f57be94ed4c22b0464f0f81af7ec87f8c70857c8e18f5af5c75d52"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should filter by event types if specified",
+          "line": 251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eafe1e422bf175c28e8f20e474e05c78e33d234e6bf814557adc3c412f5b4dd0"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should filter by providers if specified",
+          "line": 275,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "083de7c88a3c8fd05f595201e0178b775b252fd31f90c45a49dc5f57e2957dca"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should remove dead connections during broadcast",
+          "line": 299,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8dd1c6905b694d72205b3b6977b290133a1971d5ef66634fcef9079b644563cb"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should format engagement metrics correctly",
+          "line": 320,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d3c52d7e3ecaeb509e02beed924b4d33fba90a9f9081ee4233b157c77ca5c310"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should create correct event for rate limit alert",
+          "line": 348,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b8e20ab2e0d10d45334c679b44799f149761903282ecb6cf15584cdd83acaf92"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should create correct event for API error alert",
+          "line": 374,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "965938fde7bb7558ef8a0d192474712391b22e8121594f80efa355281c467b71"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should update project subscriptions correctly",
+          "line": 386,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "781d37947358b7c9c2d5ee097fb5460b2d975e1aac713a0f7f335cd49209544c"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should send subscription confirmation",
+          "line": 433,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "631670ba878ac0f24f0f8bee1353266a948442809f72484bc933506bee255110"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should respond to ping with pong",
+          "line": 460,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a46ada09d7066cdc22131f624acde9d1dc48cab2aa701a4c2051242b59e83711"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should update last activity on message",
+          "line": 480,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "434b2d4a4787bb166d2be3a3d9e8a1998124ca2c07f7bf69f66ad5c815155446"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should return correct total connections",
+          "line": 496,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "db4723a8b643511249fce6645cfa13d7a1840832807d07bccac1b2653a9a4822"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should count connections by account",
+          "line": 506,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4572b39f171632073c971d409d949e5df07bd5c7aa88acbe9c872a6f1eff0ba3"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should count connections by project",
+          "line": 524,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a79ebe7e9a638832332030f75c123e87f79c8ec4819ad74db7376de7613f86f"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should identify inactive connections",
+          "line": 546,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6b817c0e7b26c8aa50826d54d2371f70345fda0c60a2e9996f98227280547ead"
+        },
+        {
+          "id": "apps/api/tests/unit/webhooks/realtimeWebhookBroadcaster.test.ts::should close all WebSocket connections on shutdown",
+          "line": 570,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5c022cbf16167359c4de1b346f34eb19b8d80b60810b2303a3a1ed73a2b8a707"
+        }
+      ],
+      "verdict": "ADJUDICATE",
+      "basis": "subject-not-imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "realtimeWebhookBroadcaster",
+        "module": "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
+        "imported": false
+      },
       "duplicate": null,
       "importers": null
     },
@@ -110989,6 +113058,55 @@
       "subject": {
         "stem": "GenerateUTMLinksUseCase",
         "module": "packages/core/utm/src/GenerateUTMLinksUseCase.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/core/webhooks/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts::returns the new secret key and expiry when the subscription exists",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f3f5b1aeb4a26695768c6d94b858676a01c90a130f3792a2dc5cd283f6c31750"
+        },
+        {
+          "id": "packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts::returns VALIDATION_FAILED when webhookSubscriptionId is empty",
+          "line": 54,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3e6f67ec91099803ffdacfcb861eb35bcc76eb8cb3a92342325eac8f3ffe40d"
+        },
+        {
+          "id": "packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts::returns VALIDATION_FAILED when graceWindowHours is out of range",
+          "line": 62,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "881869b7b90c5b138fd8f82f26fb979cf230c68cc032c5241576dfa1a916caf1"
+        },
+        {
+          "id": "packages/core/webhooks/tests/unit/RotateWebhookSecretKeyUseCase.test.ts::returns NOT_FOUND when the subscription does not exist",
+          "line": 70,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5ca9f9938d9761f06a9b5b41d0257ab45d291beaa25837f9be658af288bb5bc4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "RotateWebhookSecretKeyUseCase",
+        "module": "packages/core/webhooks/src/RotateWebhookSecretKeyUseCase.ts",
         "imported": true
       },
       "duplicate": null,
