@@ -1282,11 +1282,16 @@ describe("testing toolchain holds gate", () => {
       "(1 within budget, 0 held, 0 undocumented)\n";
 
     /**
-     * A row whose one token is longer than the largest pattern V8 compiles: on Node 26 a literal of
-     * 32,766 characters compiles, and one of 32,767 throws "Regular expression too large" when the
-     * lookup first tests it. It comes before the row that names `widget`, so a lookup meets it first.
+     * A token longer than the largest pattern V8 compiles: on Node 26 a literal of 32,766 characters
+     * compiles, and one of 32,767 throws "Regular expression too large" when it is first tested.
      */
-    const UNCOMPILABLE_HOLD: HoldRow = { ...WIDGET_HOLD, packages: `\`${"x".repeat(100_000)}\`` };
+    const UNCOMPILABLE_TOKEN = "x".repeat(100_000);
+
+    /**
+     * A row whose one token the engine refuses when the lookup first tests it. It comes before the
+     * row that names `widget`, so a lookup meets it first.
+     */
+    const UNCOMPILABLE_HOLD: HoldRow = { ...WIDGET_HOLD, packages: `\`${UNCOMPILABLE_TOKEN}\`` };
 
     /**
      * One package in each of the seven states, listed out of name order so the document's own
@@ -1615,6 +1620,12 @@ describe("testing toolchain holds gate", () => {
       });
       expect(readdirSync(scratch)).toStrictEqual(["out"]);
       expect(readdirSync(target)).toStrictEqual(["keep.txt"]);
+    });
+
+    it("runs on an engine that refuses the token the two cases below call uncompilable", () => {
+      // The two cases hold only while the engine cannot compile the fixture's token. When an engine
+      // lifts that limit they fail on a row that is found, and this case says why.
+      expect(() => new RegExp(`^${UNCOMPILABLE_TOKEN}$`).test("widget")).toThrow(SyntaxError);
     });
 
     it("gives the base's verdict without --json when a hold row cannot be compiled and every lag is inside the budget", () => {

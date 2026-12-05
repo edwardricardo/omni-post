@@ -985,14 +985,16 @@ function evaluate(options) {
         );
         continue;
       }
-      const inside = options.json === null ? null : rowInsideBudget(holds, name);
+      // `null` is a row that is unknown: no document was asked for, so nothing looked it up, or the
+      // lookup threw.
+      const lookup = options.json === null ? null : rowInsideBudget(holds, name);
       measured(
         {
           name,
           installed,
           target,
           state: STATE.WITHIN_BUDGET,
-          lag: { dated, heldBy: inside === null ? null : inside.heldBy, rowKnown: inside !== null },
+          lag: { dated, heldBy: lookup === null ? null : lookup.heldBy, rowKnown: lookup !== null },
         },
         `${name}\t${installed}\t${target}\tlag: within budget (${String(dated.days)} d of ${String(BUDGET_DAYS)})`
       );
