@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1207  |
+| Files                   | 1209  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1054  |
+| KEEP                    | 1056  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1195  |
+| Machine rows            | 1197  |
 | Confirmed rows          | 12    |
-| Blocks                  | 14885 |
+| Blocks                  | 14892 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -362,6 +362,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/instrumentation.test.ts`                                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/lib/jsonFetch.test.ts`                                                      | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx`                                      | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx`                           | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/outboxPage.test.tsx`                                                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/proxy.test.ts`                                                              | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/setup.ts`                                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
@@ -901,7 +902,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/outbox/OutboxCleaner.test.ts`                                                 | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/outbox/OutboxRelay.test.ts`                                                   | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/outbox/PrismaOutboxWriter.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts`                                             | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts`                                             | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts`                                       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/performanceMonitor.test-helpers.ts`                                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/postRoutes.listFlags.test.ts`                                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/postRoutes.test.ts`                                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

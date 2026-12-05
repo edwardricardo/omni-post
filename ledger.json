@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1207,
+      "total": 1209,
       "byShape": {
-        "test": 966,
+        "test": 968,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1054,
+        "KEEP": 1056,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1195,
+      "machine": 1197,
       "confirmed": 12,
-      "total": 1207
+      "total": 1209
     },
     "blocks": {
-      "total": 14885,
+      "total": 14892,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14595
+        "BEHAVIOURAL": 14602
       }
     },
     "deleted": {
@@ -2917,6 +2917,44 @@
         "module": "apps/admin/components/outbox/OutboxDeadLetterPanel.tsx",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows neither the retry nor the resolve action while the current user's permissions are loading",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e8f9ba330812e2f0c319ff905268edb4e94982ce46fe3234a9d274b93964e4f2"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows neither the retry nor the resolve action when the permissions request fails",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "684b86bd887eb8b0023d6e502297d0c25038769d1d3d3a930ba5c6716ddeeea4"
+        },
+        {
+          "id": "apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx::shows the retry and the resolve actions once the permissions request answers with system:configure",
+          "line": 202,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5ecfd856575020f25c442041f022e995196a0fab313176ded3ee200ac2ac72c1"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -48677,7 +48715,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 1
+      "importers": 2
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryAuditEmitter.ts",
@@ -48709,7 +48747,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 22
+      "importers": 23
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts",
@@ -48939,7 +48977,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 40
+      "importers": 41
     },
     {
       "path": "apps/api/tests/unit/helpers/prismaKnownRequestErrors.ts",
@@ -60897,88 +60935,109 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets a role with system:monitor and without system:configure list, and refuses it the retry and the resolve without reading the entry",
-          "line": 281,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96758ba5907ded600e96084079916638f23571005b3bef2afeeb14e367637b00"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the list to a role with system:configure and without system:monitor, and lets it retry and resolve the entry",
-          "line": 290,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d00db59b70c6f675bb3f159fb9e5a894bc28487becec6bb1a1ea348958c86793"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to a role with neither system permission, reading and writing nothing",
-          "line": 299,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a7c25bf34cfb43a4dd362776c7720cd35e0947c6845b3c3cd15595aafa4ad99"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to a role whose only stored permission is webhook:manage, a value outside the catalog",
-          "line": 308,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a044d32af3ce4e0d00722c076be221312772ff1b396f23ac51281c5230360e5"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes with the unauthenticated admin answer when the request carries no bearer token",
-          "line": 317,
+          "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9833527d9c8ae95ef63cd54a718f37954943679bc785c8a46d2f38d60d96da5"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets SUPER_ADMIN list, retry and resolve",
-          "line": 328,
+          "line": 375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d4c888d160e6e89ce8cf6b3c3144be74c5ef9efb7a9282213df7283b4298f2f"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::lets the seeded ADMIN, which holds system:monitor and not system:configure, list, and refuses it the retry and the resolve",
-          "line": 341,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb1b23613411d0dcce99a6305d526b9d782e140dbb6ad87307e52d444d77df8a"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes to the seeded SUPPORT, which holds neither system permission",
-          "line": 348,
+          "line": 395,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a79fd6888be3575217eeb02837f29936215df170c54df3590573983b83fc5e6"
         },
         {
+          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses HEAD of the list to a role with system:configure and without system:monitor with the status and headers GET receives, reading nothing",
+          "line": 402,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9e3e5f38fa3145a91c9e918a5608a7c5474204470ec68f6791f2615695dd5b0e"
+        },
+        {
+          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::refuses the three routes, reading and writing nothing, to a role whose only stored permission is %j, a spelling the catalog does not hold",
+          "line": 416,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a915ea066783a0f2e1676f5257c1ceb4407481b13060da5ab750763487c18a7e"
+        },
+        {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends, for a stored row that holds every column, exactly the seven columns the page shows and nothing of the payload",
-          "line": 357,
+          "line": 430,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d55698375d5db0cf49e2c39015dce028bedeec0f33fadb6d8ce1c988aaaffbc"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::asks the store for exactly the seven columns the page shows",
-          "line": 380,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d2ea997794edaca805bc85d3c7a3c42cdb27b6f3e88e98755d332adcbfc6467"
         },
         {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::keeps its pagination: the unresolved entries, newest archived first, the page and limit asked for, and their total",
-          "line": 390,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c13326ea996346bb5ce4abdb8921d01cae0fd5dac2c5ab2d46902941b8df268"
         },
         {
+          "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends exactly the seven columns the page shows, and asks the store for no other, when the query string adds %s=%s",
+          "line": 514,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63aac8b2de6d860b82ecc5bfa68f1f692bb25ffba0700df90c8d633c1c9eb375"
+        },
+        {
           "id": "apps/api/tests/unit/outbox/outboxAdminRoutes.test.ts::sends the stored payload back to the outbox and marks the entry resolved by the administrator",
-          "line": 443,
+          "line": 532,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0eba408ab12a1e6e399acd3de799354e035b09ae7693741ca361a060be971cd5"
@@ -60993,6 +61052,30 @@
         "module": "apps/api/src/outbox/outboxAdminRoutes.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts::refuses the list, the retry and the resolve with the unauthenticated administrator answer when the bearer token is %s, reading and writing nothing",
+          "line": 263,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a33e589e65410fb21a4bc0f16003e20fb6f3edef041f39295db60daf1ab86f41"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
