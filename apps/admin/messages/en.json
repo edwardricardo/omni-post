@@ -70,7 +70,6 @@
     "tryAgain": "Try again",
     "goHome": "Go Home",
     "logout": "Logout",
-    "allProviders": "All Providers",
     "page": "Page {current} of {total}",
     "showingRange": "Showing {from} to {to} of {total}",
     "errorId": "Error ID: {id}",

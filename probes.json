@@ -6375,47 +6375,6 @@
       "subjectHash": "76be57b4055647dd34c30623900d8617ef504f8bd5735f650c08fcc0a8532ed5",
       "testHash": "2cdf6ba107c5f0a0905c30dbeaab9289e36456fa99d55c22de4cf7b3140ac711"
     },
-    "apps/api/tests/unit/admin/webhookAdminRoutes.test.ts::returns 200 + emits audit success when use case succeeds": {
-      "blockClass": "TITLE-CONTRADICTION",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/admin/webhookAdminRoutes.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^webhookAdminRoutes plugin returns 200 \\+ emits audit success when use case succeeds$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 71,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "targeted",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/admin/webhookAdminRoutes.ts",
-        "apps/api/src/infrastructure/container/types.ts",
-        "apps/api/src/lib/route-handler/BaseRouteHandler.ts",
-        "packages/core/application/src/UseCase.ts",
-        "packages/shared/src/cqrs.ts",
-        "packages/shared/src/csv.ts",
-        "packages/shared/src/errors.ts",
-        "packages/shared/src/events.ts",
-        "packages/shared/src/index.ts",
-        "packages/shared/src/providers/providerConfig.ts",
-        "packages/shared/src/saga.ts",
-        "packages/shared/src/templates/BaseTemplateEngine.ts",
-        "packages/shared/src/types.ts"
-      ],
-      "subjectHash": "eddaa167fa72fe6e053c8ebc38ec8ddc5cd7cbc3e286141ac29ff611bac829dd",
-      "testHash": "9bfd8bc62c99ed6aea2d4d17ca9fd9663e12ba78bd18f0b90c2e64c5370057ba"
-    },
     "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated engagement slice": {
       "blockClass": "BEHAVIOURAL",
       "command": {
@@ -22390,38 +22349,6 @@
       "subjectHash": "fc9981837c415eaf24ac971f6d81fedbb9ebec21da9a70bb093d20c27a6c2bbd",
       "testHash": "651ee8a19d8e6690c387f231673eb1262fed358905221968a2846c72093bca72"
     },
-    "apps/api/tests/unit/realtimeWebhookBroadcaster.connections.test.ts::should accept new WebSocket connections": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/realtimeWebhookBroadcaster.connections.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^RealtimeWebhookBroadcaster - Connection Management should accept new WebSocket connections$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 19,
-      "outcome": "LOAD-ERROR",
-      "partial": [],
-      "reason": "hook-failure",
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/webhooks/realtimeWebhookBroadcaster.ts",
-        "packages/observability/background-scheduler/src/default-scheduler.ts",
-        "packages/observability/background-scheduler/src/index.ts",
-        "packages/observability/background-scheduler/src/noop-scheduler.ts"
-      ],
-      "subjectHash": "6a0406dc43621a7a8ec4b36079f170d116096954a9cde2dcff9c251783236b1e",
-      "testHash": "7b2bd9fa2ce6a03ce5249ccd57d8a4730c54e6b4b437f57ee739c8a418f90c8e"
-    },
     "apps/api/tests/unit/saga/runTestsGate.static.test.ts::orders a random run by the sha256 of its seed and each path, with no shuffling tool": {
       "blockClass": "BEHAVIOURAL",
       "command": null,
@@ -25418,63 +25345,6 @@
       "subject": ["apps/api/src/video/videoProcessor.ts"],
       "subjectHash": "d0cf51d827ec550bf0b991fd08f66c502149c59f90433feff7ec022e78817fde",
       "testHash": "0c2506b96f4ba2d8d178346d3ec4e17af85b9cb16a97888069de707e08e40598"
-    },
-    "apps/api/tests/unit/webhookDashboardService.test.ts::should aggregate metrics by event type": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/webhookDashboardService.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^WebhookDashboardService getDashboardMetrics should aggregate metrics by event type$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 9,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/api/src/services/BaseService.ts",
-        "apps/api/src/webhooks/webhookDashboardService.ts"
-      ],
-      "subjectHash": "f4e4b954cbda61a14dfc0df24593bcd930e49731a86ebdabcc6f0f89cebfd4a8",
-      "testHash": "b53563582ea598616eff305f01d764c8f5328dd678df142fcb0e3771143cde34"
-    },
-    "apps/api/tests/unit/webhooks/DlqArchivalService.test.ts::returns count and IDs of stale events": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/webhooks/DlqArchivalService.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^DlqArchivalService - flagStaleEvents returns count and IDs of stale events$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/api"
-      },
-      "gutted": 2,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["packages/core/webhooks/src/DlqArchivalService.ts"],
-      "subjectHash": "6522e00d866a38601fd0876d3bebada430d31f219c904eb776fc7da2668e041c",
-      "testHash": "3cbf0bfbb9469b81b4945240cb15fbbc315bc694c27bc481d05f6956804b0f88"
     },
     "apps/client/lib/api/__tests__/client.test.ts::should fetch post analytics with date range": {
       "blockClass": "BEHAVIOURAL",
@@ -31416,12 +31286,12 @@
   "summary": {
     "BEHAVIOURAL": {
       "GREEN": 34,
-      "LOAD-ERROR": 177,
-      "RED": 429,
-      "conclusive": 463,
-      "greenRate": 0.0734,
+      "LOAD-ERROR": 176,
+      "RED": 427,
+      "conclusive": 461,
+      "greenRate": 0.0738,
       "lintRule": false,
-      "probes": 640
+      "probes": 637
     },
     "CONDITIONAL-ONLY": {
       "GREEN": 0,
@@ -31444,11 +31314,11 @@
     "TITLE-CONTRADICTION": {
       "GREEN": 6,
       "LOAD-ERROR": 6,
-      "RED": 14,
-      "conclusive": 20,
-      "greenRate": 0.3,
+      "RED": 13,
+      "conclusive": 19,
+      "greenRate": 0.3158,
       "lintRule": false,
-      "probes": 26
+      "probes": 25
     }
   },
   "version": 1

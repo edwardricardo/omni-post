@@ -70,7 +70,6 @@
     "tryAgain": "Intentar de nuevo",
     "goHome": "Ir al inicio",
     "logout": "Cerrar sesión",
-    "allProviders": "Todos los proveedores",
     "page": "Página {current} de {total}",
     "showingRange": "Mostrando {from} a {to} de {total}",
     "errorId": "ID de error: {id}",

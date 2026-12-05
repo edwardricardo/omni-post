@@ -208,10 +208,10 @@ describe("SecurityManager Tests", () => {
     });
 
     it("leaves a Cache-Control the route already chose, instead of overwriting it", () => {
-      // Three route families set their own policy deliberately (notifications,
-      // analytics, the webhook dashboard). `reply.header()` overwrites, so the
-      // default is guarded by `hasHeader` — without that guard this middleware
-      // would trade one defect for another, silently.
+      // Two route families set their own policy deliberately (notifications,
+      // analytics). `reply.header()` overwrites, so the default is guarded by
+      // `hasHeader` — without that guard this middleware would trade one defect
+      // for another, silently.
       securityManager = new SecurityManager({});
 
       const request = createMockRequest();
