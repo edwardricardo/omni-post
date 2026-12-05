@@ -1658,6 +1658,37 @@ describe("a red rule and an input it could not read", () => {
       )
     );
   });
+
+  it("exits 1 when a row is dated after the instant and the measurement cannot be read, naming both", () => {
+    const future = "2026-12-12T10:00:00.000Z";
+    writeRow("2026-12-12-window.json", makeRow({ instant: future }));
+    const missing = path.join(scratch, "no-lags.json");
+
+    const result = run(["--root", root, "--instant", FRIDAY, "--lags", missing]);
+
+    expect(result).toStrictEqual(
+      refused(
+        `R2 ${HISTORY}/2026-12-12-window.json: its instant ${future} is after now, ${FRIDAY}: a row is never dated in the future`,
+        `the measurement ${missing} could not be read (ENOENT)`
+      )
+    );
+  });
+
+  it("refuses to record over a row dated after the instant when the measurement cannot be read, naming both", () => {
+    const future = "2026-12-12T10:00:00.000Z";
+    writeRow("2026-12-12-window.json", makeRow({ instant: future }));
+    const missing = path.join(scratch, "no-lags.json");
+
+    const result = run(["--root", root, "--instant", FRIDAY, "--lags", missing, "--record"]);
+
+    expect(result).toStrictEqual(
+      refused(
+        `R2 ${HISTORY}/2026-12-12-window.json: its instant ${future} is after now, ${FRIDAY}: a row is never dated in the future`,
+        `the measurement ${missing} could not be read (ENOENT)`
+      )
+    );
+    expect(readdirSync(path.join(root, HISTORY))).toStrictEqual(["2026-12-12-window.json"]);
+  });
 });
 
 describe("the command line (exit 2)", () => {
