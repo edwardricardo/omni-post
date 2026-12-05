@@ -23,7 +23,7 @@
 | ---------------------- | -------------------------------------------------- |
 | apps/api               | Fastify backend — all business logic, 709 TS files |
 | apps/client            | Next.js customer product — 45 pages                |
-| apps/admin             | Next.js owner portal — 13 pages                    |
+| apps/admin             | Next.js owner portal — 25 pages                    |
 | apps/workers           | BullMQ background job workers — 6 active           |
 | packages/ports         | Technology-free interface definitions              |
 | packages/shared        | Shared types, events, CQRS primitives              |
@@ -241,7 +241,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 ## Frontend — Owner Portal (apps/admin)
 
-Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts). 13 pages focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, webhooks, executive dashboard.
+Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts), without the utilities listed under the customer product: this portal declares no `date-fns` (`apps/admin/package.json`, read on 2026-12-05). 25 pages (counted on 2026-12-05 with `fd page.tsx apps/admin/app`) focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, the outbox's dead letters, executive dashboard.
 
 ---
 

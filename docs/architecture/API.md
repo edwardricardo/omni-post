@@ -918,7 +918,7 @@ X-RateLimit-Reset: 1643723400000
 
 ## Streaming Endpoints
 
-The API registers no WebSocket route. Real-time delivery uses Server-Sent Events: `GET /analytics/stream` is described under [Real-time Analytics](#real-time-analytics-server-sent-events), and `GET /notifications/stream` and `GET /webhooks/dashboard/stream` are in the generated route table.
+The API registers no WebSocket route. Real-time delivery uses Server-Sent Events: `GET /analytics/stream` is described under [Real-time Analytics](#real-time-analytics-server-sent-events), and `GET /notifications/stream` is in the generated route table.
 
 ## Security Features
 

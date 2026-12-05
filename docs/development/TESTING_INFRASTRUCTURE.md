@@ -225,7 +225,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@core/embeddings`                    | 1          | 5     | 0.8                 |                         |
 | `@observability/logger`               | 1          | 4     | 0.1                 |                         |
 | `@core/inbox`                         | 1          | 4     | 0.8                 |                         |
-| `@core/webhooks`                      | 1          | 4     | 0.8                 |                         |
+| `@core/webhooks`                      | 1          | 4     | 0.8                 | left the tree           |
 | `@core/utm`                           | 1          | 4     | 1.1                 |                         |
 | `@core/channels`                      | 1          | 4     | 1.1                 |                         |
 | `@core/trends`                        | 1          | 4     | 0.8                 |                         |

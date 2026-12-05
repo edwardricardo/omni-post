@@ -1898,6 +1898,10 @@ Recorded here so they cannot be lost; none is a live exploit today.
    `shortcode-uniqueness-probe`
    (`apps/api/src/infrastructure/repositories/PrismaTrackedLinkRepository.ts:286`)
    and `recurrence-sweep` (`apps/api/src/recurring/RecurrenceScheduler.ts:82`).
+   Two of these left on 2026-12-05 with the webhook dashboard surface: the
+   interpolated reason of the webhook secret rotation, whose route is gone, and one
+   of the ten scheduler ticks, the dead-letter archival; the counts and the lines of
+   this item are the measurement of 2026-10-28.
    None widens what a query may reach: nothing reads the reason at runtime, and the
    bypass comes from the wrap, not from its string. The cost is review: an inline
    literal is found only by searching every call site, and an interpolated one makes
