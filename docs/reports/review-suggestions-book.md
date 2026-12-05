@@ -1118,6 +1118,7 @@
 | SB-1101 | the holds gate's `--json` document, `d108a8b1a`, review-57383526118da83a                    | R3-001                                                           | `apps/api/tests/unit/scripts/holdsGate.test.ts:1628`                                                                                        | reliability                  | closed: the gate exports no builder a suite can call (see Closed with a reason)                                                                                 |
 | SB-1102 | the dependency window's gate, `0ab741eb9`, review-724042a167df5f44                          | R2-003                                                           | `scripts/testing/dependency-window-gate.mjs:286-290`                                                                                        | readability                  | closed: the plan row DUPLICATES-GATE-READS-NO-GATE-SCRIPT holds it (see Closed with a reason)                                                                   |
 | SB-1103 | the dependency window's gate, `6858ab682`, review-3af0b1ef934515a3                          | R3-recorded-but-exit-3-untested                                  | `scripts/testing/dependency-window-gate.mjs:1556-1559`                                                                                      | reliability                  | closed: taken in `a6cac3abc` (see Implemented)                                                                                                                  |
+| SB-1104 | the dependency window's gate, `0714c0208`, review-71465616fc2b0430                          | R3-non-refused-link-error-branch-unproved                        | `scripts/testing/dependency-window-gate.mjs:1539-1541`                                                                                      | reliability                  | closed: taken in `906246ca8` (see Implemented)                                                                                                                  |
 
 ## Entries — code and prose
 
@@ -3103,6 +3104,7 @@
 | SB-1098                                                                | `a00b4edf7`, the holds gate's `--json` document      | the local is `lookup`, and a comment says its `null` is a row that is unknown                                  |
 | SB-1099                                                                | `a00b4edf7`, the holds gate's `--json` document      | a case holds that the engine refuses the fixture's token; the cases that rely on it fail beside it             |
 | SB-1103                                                                | `a6cac3abc`, the dependency window's gate            | a case holds the recorded line, the named sibling and exit 3 when the sibling cannot be removed                |
+| SB-1104                                                                | `906246ca8`, the dependency window's gate            | two cases hold a link that fails for another reason (EIO) and a sibling that cannot be created                 |
 
 ## Closed with a reason
 
