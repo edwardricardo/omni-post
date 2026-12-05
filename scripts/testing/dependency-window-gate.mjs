@@ -1545,9 +1545,12 @@ export function createRow({ directory, day, copies, text, counts }, fileSystem =
   try {
     fileSystem.unlinkSync(staging);
   } catch (error) {
-    problems.push(
-      `${HISTORY}/${sibling} could not be removed (${codeOf(error)}): it is no row, so R1 refuses the history until it is removed`
-    );
+    // A sibling that is already gone leaves nothing in the history for R1 to refuse.
+    if (codeOf(error) !== "ENOENT") {
+      problems.push(
+        `${HISTORY}/${sibling} could not be removed (${codeOf(error)}): it is no row, so R1 refuses the history until it is removed`
+      );
+    }
   }
   const recorded = name === null ? [] : [`${PREFIX}recorded ${HISTORY}/${name}: ${counts}`];
   if (problems.length > 0) return { ...failed(EXIT.UNREAD, problems), stdout: recorded };

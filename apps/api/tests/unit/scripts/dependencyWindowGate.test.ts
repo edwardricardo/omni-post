@@ -986,6 +986,69 @@ describe("--record's file-system steps, in process", () => {
     expect(historyFiles()).toStrictEqual([sibling, ROW_NAME]);
     expect(readRow(ROW_NAME)).toBe(ROW);
   });
+
+  it("records the row and exits 0 when the sibling is already gone by the time it is removed", () => {
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      unlinkSync: (file) => {
+        ROW_FILE_SYSTEM.unlinkSync(file);
+        throw systemError("ENOENT");
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(0, [`recorded ${HISTORY}/${ROW_NAME}: 0 taken, 1 left (0 held)`], [])
+    );
+    expect(historyFiles()).toStrictEqual([ROW_NAME]);
+    expect(readRow(ROW_NAME)).toBe(ROW);
+  });
+
+  it("exits 3 with no row recorded, and leaves no file in the history, when the link fails for a reason that is no refusal of hard links: EIO", () => {
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      linkSync: () => {
+        throw systemError("EIO");
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(
+        3,
+        [],
+        [`the row for 2026-12-09 could not be written to ${HISTORY} (EIO), so none was recorded`]
+      )
+    );
+    expect(historyFiles()).toStrictEqual([]);
+  });
+
+  it("exits 3 and neither links nor removes anything when the sibling cannot be created", () => {
+    const touched: string[] = [];
+
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      openSync: () => {
+        throw systemError("EACCES");
+      },
+      linkSync: (existing, target) => {
+        touched.push(`link ${String(target)}`);
+        ROW_FILE_SYSTEM.linkSync(existing, target);
+      },
+      unlinkSync: (file) => {
+        touched.push(`unlink ${String(file)}`);
+        ROW_FILE_SYSTEM.unlinkSync(file);
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(
+        3,
+        [],
+        [`the row for 2026-12-09 could not be written to ${HISTORY} (EACCES), so none was recorded`]
+      )
+    );
+    expect(touched).toStrictEqual([]);
+    expect(historyFiles()).toStrictEqual([]);
+  });
 });
 
 describe("the gate: the window left a row (R3)", () => {
