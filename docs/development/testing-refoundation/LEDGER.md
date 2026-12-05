@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1222  |
+| Files                   | 1223  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1066  |
+| KEEP                    | 1067  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1210  |
+| Machine rows            | 1211  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15139 |
+| Blocks                  | 15144 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -958,6 +958,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/canonChildDocsStep.test.ts`                                              | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts`                                      | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/coverageFloorGate.test.ts`                                               | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/dependabotConfig.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyLedger.test.ts`                                                | test             | 68     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                                 | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyWindowGate.test.ts`                                            | test             | 65     | 0          | KEEP       | machine                         | behavioural          |
@@ -971,7 +972,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                       | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                       | test             | 66     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                       | test             | 67     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/i18nLint.test.ts`                                                        | test             | 27     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/imageSupply.test.ts`                                                     | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/instructionContextGate.test.ts`                                          | test             | 91     | 0          | KEEP       | machine                         | behavioural          |
