@@ -29,7 +29,7 @@
     "date-fns": "catalog:",
     "lucide-react": "catalog:",
     "radix-ui": "1.8.1",
-    "tailwind-merge": "2.6.0"
+    "tailwind-merge": "3.7.1"
   },
   "devDependencies": {
     "@storybook/react": "catalog:",
