@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1221  |
+| Files                   | 1222  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1065  |
+| KEEP                    | 1066  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1209  |
+| Machine rows            | 1210  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15056 |
+| Blocks                  | 15059 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -958,6 +958,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/canonChildDocsStep.test.ts`                                              | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts`                                      | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/coverageFloorGate.test.ts`                                               | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/dependabotConfig.test.ts`                                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyLedger.test.ts`                                                | test             | 68     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                                 | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/deploymentChecklist.test.ts`                                             | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
