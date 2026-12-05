@@ -259,6 +259,53 @@ async function answersOf(
   };
 }
 
+/** The scalar `select` that names exactly the columns the page shows. */
+const PAGE_SELECT = Object.fromEntries(PAGE_COLUMNS.map((column) => [column, true]));
+
+/** What the list sends of a stored row: the page's columns, each date as JSON writes it. */
+function listEntryOf(row: DeadLetterRow): Record<string, unknown> {
+  return Object.fromEntries(
+    PAGE_COLUMNS.map((column) => {
+      const value: unknown = row[column];
+      return [column, value instanceof Date ? value.toISOString() : value];
+    })
+  );
+}
+
+/**
+ * Parameters a caller may add to the list's query string, each with a value that names a column
+ * of the stored row the list never sends.
+ */
+const LIST_QUERY_ADDITIONS: ReadonlyArray<readonly [string, string]> = [
+  ["select", "payload"],
+  ["include", "payload"],
+  ["fields", "payload,resolvedBy"],
+  ["sort", "originalEventId"],
+  ["where", "aggregateType"],
+];
+
+/**
+ * Stored spellings of the two system permissions that differ from the catalog's exact value: in
+ * another case, with surrounding spaces, and as the enum's key name.
+ */
+const NEAR_MISS_PERMISSIONS = [
+  "SYSTEM:MONITOR",
+  "SYSTEM:CONFIGURE",
+  " system:monitor ",
+  " system:configure ",
+  "SYSTEM_MONITOR",
+  "SYSTEM_CONFIGURE",
+] as const;
+
+/** The status and the headers that describe a reply's body, which a HEAD reply shares with GET's. */
+function replyHeadOf(response: Awaited<ReturnType<FastifyInstance["inject"]>>) {
+  return {
+    status: response.statusCode,
+    contentType: response.headers["content-type"],
+    contentLength: response.headers["content-length"],
+  };
+}
+
 describe("outbox dead-letter routes", () => {
   let app: FastifyInstance;
 
@@ -351,6 +398,32 @@ describe("outbox dead-letter routes", () => {
       expect(answers).toEqual({ list: DENIED, retry: DENIED, resolve: DENIED });
       expect(storeCalls()).toEqual(UNTOUCHED);
     });
+
+    it("refuses HEAD of the list to a role with system:configure and without system:monitor with the status and headers GET receives, reading nothing", async () => {
+      storeRole("OUTBOX_OPERATOR", ["system:configure"]);
+      const headers = { authorization: `Bearer ${tokenFor("OUTBOX_OPERATOR")}` };
+
+      const head = await app.inject({ method: "HEAD", url: ROUTES.list.url, headers });
+      const get = await app.inject({ ...ROUTES.list, headers });
+
+      const getBody = JSON.parse(get.body) as { error?: { code?: string } };
+      expect({ status: get.statusCode, code: getBody.error?.code ?? null }).toEqual(DENIED);
+      expect(replyHeadOf(head)).toEqual(replyHeadOf(get));
+      expect(head.body).toBe("");
+      expect(storeCalls()).toEqual(UNTOUCHED);
+    });
+
+    it.each(NEAR_MISS_PERMISSIONS)(
+      "refuses the three routes, reading and writing nothing, to a role whose only stored permission is %j, a spelling the catalog does not hold",
+      async (permission) => {
+        storeRole("OUTBOX_NEAR_MISS", [permission]);
+
+        const answers = await answersOf(app, tokenFor("OUTBOX_NEAR_MISS"));
+
+        expect(answers).toEqual({ list: DENIED, retry: DENIED, resolve: DENIED });
+        expect(storeCalls()).toEqual(UNTOUCHED);
+      }
+    );
   });
 
   describe("what the list sends", () => {
@@ -437,6 +510,22 @@ describe("outbox dead-letter routes", () => {
       });
       expect(body.ok).toBe(true);
     });
+
+    it.each(LIST_QUERY_ADDITIONS)(
+      "sends exactly the seven columns the page shows, and asks the store for no other, when the query string adds %s=%s",
+      async (parameter, value) => {
+        const response = await app.inject({
+          ...ROUTES.list,
+          query: { [parameter]: value },
+          headers: { authorization: `Bearer ${tokenFor("SUPER_ADMIN")}` },
+        });
+
+        const body = JSON.parse(response.body) as { data: { items: Record<string, unknown>[] } };
+        expect(response.statusCode).toBe(200);
+        expect(body.data.items).toEqual([listEntryOf(makeDeadLetterRow())]);
+        expect(deadLetters.findMany.mock.calls[0]?.[0]?.select).toEqual(PAGE_SELECT);
+      }
+    );
   });
 
   describe("what the retry does", () => {
