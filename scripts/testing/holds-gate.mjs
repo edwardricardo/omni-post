@@ -16,7 +16,7 @@
  *   version, so a lag turns red 37 days after that release was published, to the second (30 days
  *   of maturity after the 7 of the buffer). Counting from the newest release would restart the
  *   clock on every release, and a package that ships weekly would never reach it. A lag inside the
- *   budget prints `lag: within budget (<n> d of 30)` and is not looked up in the table.
+ *   budget prints `lag: within budget (<n> d of 30)`, and the table does not decide its verdict.
  *
  *   A row whose cells say `scheduled` or `pre-registered`, in any case, is refused. ADR-0036
  *   retired the scheduled row: nothing reads the date written in its text, so it exempted its
@@ -47,6 +47,33 @@
  *   rather than being ignored, because an ignored flag would silently read the live tree in a suite
  *   that must not reach it.
  *
+ *   `--json <path>` also writes the measurement as one JSON document at `<path>`, for a program that
+ *   needs it without parsing the printed lines, which carry no day count for a held or undocumented
+ *   lag and no hold row for a lag inside the budget. The document is
+ *   `{ version: 1, instant, complete, packages }`. `instant` is the instant measured against, in ISO
+ *   form. `packages` holds one entry per population package measured, sorted by name by code unit:
+ *   its `name`, `installed` and `target` (`null` where the line prints `—`) and its `state`, one of
+ *   `at-latest`, `at-or-above`, `absent`, `no-mature`, `within-budget`, `held` and `undocumented`.
+ *   An entry of the three lag states adds `maturedAt`, the maturity instant of its oldest unmet
+ *   stable release, `days`, the whole days from then to `instant` (the number a lag within budget
+ *   prints), and `heldBy`, the `Package` cell of the hold row that covers it or `null`. Inside the
+ *   budget that row is looked up for the document alone, so a row whose token does not compile
+ *   leaves `heldBy` `null` there and decides nothing. `complete` is `false` in three cases: a
+ *   population entry was refused rather than measured, such as a package whose registry document
+ *   cannot be read, and it is absent from `packages`; a lag has no release it can date, and its
+ *   `maturedAt` and `days` are `null`; or the row of a lag inside the budget could not be looked up.
+ *
+ *   With the flag, stdout, stderr and the exit code are what they are without it, with one
+ *   exception: a document that cannot be written is named on stderr and the run exits 1. The usage
+ *   line lists the flag. The document is written after the lines, to a sibling file created
+ *   exclusively and renamed onto `<path>`, so a reader finds the whole document or none: the rename
+ *   replaces a file at `<path>`, replaces a symlink there rather than writing through it, and fails
+ *   on a directory, and no directory is created. A run that measures nothing (no hold row parsed, no
+ *   population package, an instant that does not parse) or stops on an input it cannot read (the
+ *   record, the population, the installed listing, the outdated report, or a hold row that a lag
+ *   past the budget is looked up in and whose token does not compile) writes no document and leaves
+ *   `<path>` as it was, so a caller that reads the document names a fresh path for each run.
+ *
  *   RESIDUALS, stated rather than discovered later. (1) The population is DIRECT dependencies: the
  *   gate reads the importer level of `pnpm ls -r --depth 1`, where a transitive does not appear, so
  *   `playwright-core` carries `absence: "transitive"` and is documented rather than gated. The one
@@ -63,16 +90,18 @@
  *   CLI, `prisma`: a toolchain devDependency (generate, migrate, studio) that moves in lockstep with
  *   `@prisma/client` and `@prisma/adapter-pg`. The CLI's freshness is measured; the family `prisma`
  *   is checked for LOCKSTEP, so the two production members are read for equality with the CLI and
- *   each other, and their freshness is still not measured. (4) Inside the budget a lag is not
- *   looked up in the table, so a real hold and a lag the next window takes read the same until the
- *   budget runs out. (5) The retired words are matched as whole words; a scheduled row phrased
- *   without them passes, and review is what reads it.
+ *   each other, and their freshness is still not measured. (4) Inside the budget the table does not
+ *   decide a lag's verdict, so a real hold and a lag the next window takes print the same line until
+ *   the budget runs out; only the `--json` document names the row that covers one. (5) The retired
+ *   words are matched as whole words; a scheduled row phrased without them passes, and review is
+ *   what reads it.
  *
- *   Usage: `node scripts/testing/holds-gate.mjs`
+ *   Usage: `node scripts/testing/holds-gate.mjs [--json <path>]`
  * @layer infrastructure
  */
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { randomBytes } from "node:crypto";
+import { closeSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const UNKNOWN = "—";
@@ -87,6 +116,20 @@ const POPULATION_FIELDS = new Set(["packages", "families"]);
 const FAMILY_FIELDS = new Set(["name", "members", "note"]);
 const DEPENDENCY_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies"];
 const SEMVER = /^(\d+)\.(\d+)\.(\d+)(?:[-+].*)?$/;
+const DOCUMENT_VERSION = 1;
+
+/** The state of a measured population package in the `--json` document, one per printed verdict. */
+const STATE = /** @type {const} */ ({
+  AT_LATEST: "at-latest",
+  AT_OR_ABOVE: "at-or-above",
+  ABSENT: "absent",
+  NO_MATURE: "no-mature",
+  WITHIN_BUDGET: "within-budget",
+  HELD: "held",
+  UNDOCUMENTED: "undocumented",
+});
+
+/** @typedef {(typeof STATE)[keyof typeof STATE]} PackageState */
 
 /** @type {string | null} */
 let repoRootCache = null;
@@ -115,6 +158,39 @@ function repoRoot() {
  * @property {string | null} population
  * @property {string | null} record
  * @property {string | null} instant
+ * @property {string | null} json Where the measurement is written as a document.
+ */
+
+/**
+ * @typedef {object} Dated When a lag's oldest unmet stable release matured, and since how long.
+ * @property {number} maturedAt Epoch milliseconds.
+ * @property {number} days Whole days from `maturedAt` to the instant measured against.
+ */
+
+/**
+ * @typedef {object} Lag
+ * @property {Dated | null} dated `null` when no release above the installed version carries a
+ *   publish instant that parses.
+ * @property {string | null} heldBy The `Package` cell of the hold row that covers the lag.
+ * @property {boolean} rowKnown `false` when the row of a lag inside the budget was not looked up,
+ *   because no document is asked for, or could not be, because a token does not compile.
+ */
+
+/**
+ * @typedef {object} PackageEntry One measured population package, as the document reports it.
+ * @property {string} name
+ * @property {string | null} installed `null` for a declared absence.
+ * @property {string | null} target The latest mature version, `null` when none is known.
+ * @property {PackageState} state
+ * @property {Lag} [lag] Present exactly for the three lag states.
+ */
+
+/**
+ * @typedef {object} Measurement What the `--json` document is written from.
+ * @property {number} instant Epoch milliseconds measured against.
+ * @property {boolean} complete Whether every population entry was measured, and every lag dated
+ *   and its row known.
+ * @property {PackageEntry[]} packages In population order.
  */
 
 /**
@@ -646,6 +722,36 @@ function oldestUnmetPublish(times, installed, boundary) {
 }
 
 /**
+ * The first hold row with a token that matches `name`. Each token is compiled when it is tested,
+ * so a token too large for the regular-expression engine throws here.
+ *
+ * @param {HoldRow[]} holds
+ * @param {string} name
+ * @returns {HoldRow | undefined}
+ */
+function coveringRow(holds, name) {
+  return holds.find((hold) => hold.patterns.some((token) => tokenToPattern(token).test(name)));
+}
+
+/**
+ * The hold row that covers a lag inside the budget, looked up for the document alone. The verdict
+ * of such a lag reads no row, so a lookup that throws must not fail the run: the row is reported
+ * unknown, which marks the document incomplete.
+ *
+ * @param {HoldRow[]} holds
+ * @param {string} name
+ * @returns {{ heldBy: string | null } | null} `null` when the lookup threw.
+ */
+function rowInsideBudget(holds, name) {
+  try {
+    const row = coveringRow(holds, name);
+    return { heldBy: row === undefined ? null : row.packages };
+  } catch {
+    return null;
+  }
+}
+
+/**
  * @param {string[]} argv
  * @returns {Options | null}
  */
@@ -658,6 +764,7 @@ function parseOptions(argv) {
     population: null,
     record: null,
     instant: null,
+    json: null,
   };
   for (let i = 0; i < argv.length; i += 2) {
     const flag = (argv[i] ?? "").replace(/^--/, "");
@@ -673,6 +780,8 @@ function parseOptions(argv) {
  * @property {string[]} lines One per population package.
  * @property {string[]} familyLines One per declared family, printed after the population summary.
  * @property {string[]} violations
+ * @property {Measurement | null} measurement `null` when the run returned before measuring any
+ *   package, so no document is written.
  */
 
 /**
@@ -686,6 +795,19 @@ function evaluate(options) {
   const familyLines = [];
   /** @type {string[]} */
   const violations = [];
+  /** @type {PackageEntry[]} */
+  const entries = [];
+  /**
+   * A measured package prints one line and gives the document one entry, recorded here together
+   * so the two stay one set.
+   *
+   * @param {PackageEntry} entry
+   * @param {string} line
+   */
+  const measured = (entry, line) => {
+    entries.push(entry);
+    lines.push(line);
+  };
 
   const recordPath =
     options.record ?? path.join(repoRoot(), "docs", "security", "DEPENDENCY_AUDIT_RECORD.md");
@@ -700,7 +822,7 @@ function evaluate(options) {
         `heading moved, the table moved, or it was commented out. Failing closed rather than ` +
         `reporting a clean zero over a table that was never read.`
     );
-    return { lines, familyLines, violations };
+    return { lines, familyLines, violations, measurement: null };
   }
   for (const row of holds) {
     if (row.removeWhen.length === 0 || row.removeWhen === UNKNOWN) {
@@ -720,7 +842,7 @@ function evaluate(options) {
     violations.push(
       `zero packages parsed from ${populationPath} — the gate would measure nothing and pass.`
     );
-    return { lines, familyLines, violations };
+    return { lines, familyLines, violations, measurement: null };
   }
   for (const key of Object.keys(population)) {
     if (!POPULATION_FIELDS.has(key)) {
@@ -752,7 +874,7 @@ function evaluate(options) {
   const instant = options.instant ? Date.parse(options.instant) : Date.now();
   if (Number.isNaN(instant)) {
     violations.push(`--instant ${String(options.instant)} is not a parseable instant.`);
-    return { lines, familyLines, violations };
+    return { lines, familyLines, violations, measurement: null };
   }
   const boundary = instant - MATURITY_MS;
 
@@ -778,7 +900,10 @@ function evaluate(options) {
         );
         continue;
       }
-      lines.push(`${name}\t${UNKNOWN}\t${UNKNOWN}\tdeclared absent: ${absence}`);
+      measured(
+        { name, installed: null, target: null, state: STATE.ABSENT },
+        `${name}\t${UNKNOWN}\t${UNKNOWN}\tdeclared absent: ${absence}`
+      );
       continue;
     }
     if (absence !== undefined) {
@@ -791,7 +916,10 @@ function evaluate(options) {
 
     const reported = outdatedDocument[name];
     if (reported === undefined || reported.current === reported.latest) {
-      lines.push(`${name}\t${installed}\t${installed}\tat latest`);
+      measured(
+        { name, installed, target: installed, state: STATE.AT_LATEST },
+        `${name}\t${installed}\t${installed}\tat latest`
+      );
       continue;
     }
 
@@ -816,11 +944,17 @@ function evaluate(options) {
 
     const target = latestMature(times, boundary);
     if (target === null) {
-      lines.push(`${name}\t${installed}\t${UNKNOWN}\tno mature release published yet`);
+      measured(
+        { name, installed, target: null, state: STATE.NO_MATURE },
+        `${name}\t${installed}\t${UNKNOWN}\tno mature release published yet`
+      );
       continue;
     }
     if (compareVersions(installed, target) >= 0) {
-      lines.push(`${name}\t${installed}\t${target}\tat or above latest mature`);
+      measured(
+        { name, installed, target, state: STATE.AT_OR_ABOVE },
+        `${name}\t${installed}\t${target}\tat or above latest mature`
+      );
       continue;
     }
 
@@ -830,9 +964,17 @@ function evaluate(options) {
     // Installed below it, the floor itself has outlived the budget: past budget, and the row lookup
     // below decides.
     const budgetFloor = latestMature(times, boundary - BUDGET_MS);
+    const oldest = oldestUnmetPublish(times, installed, boundary);
+    /** @type {Dated | null} */
+    const dated =
+      oldest === null
+        ? null
+        : {
+            maturedAt: oldest + MATURITY_MS,
+            days: Math.floor((instant - (oldest + MATURITY_MS)) / DAY_MS),
+          };
     if (budgetFloor === null || compareVersions(installed, budgetFloor) >= 0) {
-      const oldest = oldestUnmetPublish(times, installed, boundary);
-      if (oldest === null) {
+      if (dated === null) {
         // Unreachable while the two helpers agree: the target is itself a stable release above
         // `installed`, published on or before the boundary, and a target whose publish time does not
         // parse is taken as the budget floor by `latestMature` too, so it never lands here. The guard
@@ -843,26 +985,51 @@ function evaluate(options) {
         );
         continue;
       }
-      const days = Math.floor((instant - (oldest + MATURITY_MS)) / DAY_MS);
-      lines.push(
-        `${name}\t${installed}\t${target}\tlag: within budget (${String(days)} d of ${String(BUDGET_DAYS)})`
+      // `null` is a row that is unknown: no document was asked for, so nothing looked it up, or the
+      // lookup threw.
+      const lookup = options.json === null ? null : rowInsideBudget(holds, name);
+      measured(
+        {
+          name,
+          installed,
+          target,
+          state: STATE.WITHIN_BUDGET,
+          lag: { dated, heldBy: lookup === null ? null : lookup.heldBy, rowKnown: lookup !== null },
+        },
+        `${name}\t${installed}\t${target}\tlag: within budget (${String(dated.days)} d of ${String(BUDGET_DAYS)})`
       );
       continue;
     }
 
-    const row = holds.find((hold) =>
-      hold.patterns.some((token) => tokenToPattern(token).test(name))
-    );
+    const row = coveringRow(holds, name);
     if (row === undefined) {
       violations.push(
         `${name} is installed at ${installed}, below its latest-mature target ${target}, and ` +
           `${budgetFloor} has been mature for ${String(BUDGET_DAYS)} days or more with no hold row ` +
           `naming ${name} in ${recordPath} §"${HOLDS_HEADING.replace(/^#+\s*/, "")}".`
       );
-      lines.push(`${name}\t${installed}\t${target}\tlag: UNDOCUMENTED`);
+      measured(
+        {
+          name,
+          installed,
+          target,
+          state: STATE.UNDOCUMENTED,
+          lag: { dated, heldBy: null, rowKnown: true },
+        },
+        `${name}\t${installed}\t${target}\tlag: UNDOCUMENTED`
+      );
       continue;
     }
-    lines.push(`${name}\t${installed}\t${target}\tlag: held by ${row.packages}`);
+    measured(
+      {
+        name,
+        installed,
+        target,
+        state: STATE.HELD,
+        lag: { dated, heldBy: row.packages, rowKnown: true },
+      },
+      `${name}\t${installed}\t${target}\tlag: held by ${row.packages}`
+    );
   }
 
   const listing = listedEntries(installedDocument);
@@ -872,7 +1039,105 @@ function evaluate(options) {
     violations.push(...diverging);
   }
 
-  return { lines, familyLines, violations };
+  const complete =
+    entries.length === packages.length &&
+    entries.every(
+      (entry) => entry.lag === undefined || (entry.lag.dated !== null && entry.lag.rowKnown)
+    );
+  return { lines, familyLines, violations, measurement: { instant, complete, packages: entries } };
+}
+
+/**
+ * Orders two names by UTF-16 code unit, the same on every machine, where `localeCompare` would
+ * follow the collation of the Node that runs it.
+ *
+ * @param {string} left
+ * @param {string} right
+ * @returns {number}
+ */
+function byCodeUnit(left, right) {
+  if (left < right) return -1;
+  return left > right ? 1 : 0;
+}
+
+/**
+ * The `--json` document of one measurement, its packages sorted by name. Every value reaches the
+ * file through `JSON.stringify` alone, so a name or a version read from the registry cannot change
+ * the document's shape.
+ *
+ * @param {Measurement} measurement
+ * @returns {Record<string, unknown>}
+ */
+function documentOf(measurement) {
+  return {
+    version: DOCUMENT_VERSION,
+    instant: new Date(measurement.instant).toISOString(),
+    complete: measurement.complete,
+    packages: [...measurement.packages]
+      .sort((left, right) => byCodeUnit(left.name, right.name))
+      .map(({ name, installed, target, state, lag }) => ({
+        name,
+        installed,
+        target,
+        state,
+        ...(lag !== undefined && {
+          maturedAt: lag.dated === null ? null : new Date(lag.dated.maturedAt).toISOString(),
+          days: lag.dated === null ? null : lag.dated.days,
+          heldBy: lag.heldBy,
+        }),
+      })),
+  };
+}
+
+/**
+ * @param {unknown} error
+ * @returns {string} The system error code when there is one, which names the cause without the
+ *   sibling file's random name, else the message.
+ */
+function failureOf(error) {
+  if (error instanceof Error && "code" in error && typeof error.code === "string") {
+    return error.code;
+  }
+  return error instanceof Error ? error.message : String(error);
+}
+
+/**
+ * Writes the `--json` document whole or not at all. The text goes to a sibling file opened with
+ * `wx`, which refuses a file or a symlink already at that name rather than following it, and the
+ * sibling is renamed onto `target`: the rename replaces a file or a symlink at `target` without
+ * writing through it, and fails on a directory. On a failure the sibling is removed and `target`
+ * holds what it held before.
+ *
+ * @param {string} target The path `--json` names.
+ * @param {Measurement} measurement
+ * @returns {string | null} Why the document could not be written, or `null` once it is.
+ */
+function writeDocument(target, measurement) {
+  const staging = path.join(
+    path.dirname(target),
+    `.${path.basename(target)}.${String(process.pid)}.${randomBytes(6).toString("hex")}.partial`
+  );
+  let created = false;
+  try {
+    const text = `${JSON.stringify(documentOf(measurement), null, 2)}\n`;
+    const fd = openSync(staging, "wx");
+    created = true;
+    try {
+      writeFileSync(fd, text);
+    } finally {
+      closeSync(fd);
+    }
+    renameSync(staging, target);
+    return null;
+  } catch (error) {
+    if (!created) return failureOf(error);
+    try {
+      rmSync(staging, { force: true });
+      return failureOf(error);
+    } catch (cleanup) {
+      return `${failureOf(error)}, and ${staging} is left behind: ${failureOf(cleanup)}`;
+    }
+  }
 }
 
 /**
@@ -885,7 +1150,7 @@ function main(argv) {
     process.stderr.write(
       "usage: node scripts/testing/holds-gate.mjs " +
         "[--installed <path>] [--outdated <path>] [--registry <dir>] [--population <path>] " +
-        "[--record <path>] [--instant <iso>]\n"
+        "[--record <path>] [--instant <iso>] [--json <path>]\n"
     );
     return 1;
   }
@@ -916,7 +1181,13 @@ function main(argv) {
   for (const violation of result.violations) {
     process.stderr.write(`holds-gate: ${violation}\n`);
   }
-  return result.violations.length > 0 ? 1 : 0;
+  // The verdict is fixed before the document is written: a write can add a failure, never clear one.
+  const verdict = result.violations.length > 0 ? 1 : 0;
+  if (options.json === null || result.measurement === null) return verdict;
+  const failure = writeDocument(options.json, result.measurement);
+  if (failure === null) return verdict;
+  process.stderr.write(`holds-gate: --json ${options.json} could not be written: ${failure}\n`);
+  return 1;
 }
 
 process.exitCode = main(process.argv.slice(2));
