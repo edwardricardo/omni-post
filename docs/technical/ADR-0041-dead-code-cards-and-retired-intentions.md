@@ -581,9 +581,10 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      the decision of the Product Owner and the Maintainer of the same day, and the dashboard's quick
      action titled "System Logs" leads to `/logs` while the help page gained an outbox section, by
      the Product Owner's. OUTBOX-ROUTES-GATED-BY-THE-WEBHOOKS-PERMISSION and
-     OUTBOX-ADMIN-GUARDED-BY-THE-WEBHOOK-PERMISSION closed with it, and the first holds the question
-     that stays open: the seeded `ADMIN` role holds `system:monitor` and not `system:configure`, so
-     it lists and cannot retry or resolve.
+     OUTBOX-ADMIN-GUARDED-BY-THE-WEBHOOK-PERMISSION closed with it. The question that stays open has
+     a row of its own, SEEDED-ADMIN-CANNOT-RETRY-OR-RESOLVE-OUTBOX-DEAD-LETTERS: the seeded `ADMIN`
+     role holds `system:monitor` and not `system:configure`, so it lists and cannot retry or
+     resolve.
 
 ## Legal impact
 

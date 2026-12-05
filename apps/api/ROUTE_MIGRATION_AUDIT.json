@@ -382,7 +382,7 @@
     },
     {
       "enhancement": "CSV export utility",
-      "reason": "5 different CSV implementations with varying escape logic",
+      "reason": "CSV built by hand in several route files, with varying escape logic",
       "files": ["analyticsRoutes.ts", "auditRoutes.ts", "subscriptionRoutes.ts"],
       "priority": "medium",
       "details": "Shared CSV generator with proper RFC 4180 compliance and type-safe column definitions"
