@@ -4,10 +4,10 @@
  * @file OutboxDeadLetterPanel.tsx
  * @description Page section listing the outbox events that exhausted their retries: a loading
  *   state, an empty state, a table of entries with when each first failed and reached the
- *   dead-letter table, its failure reason and a retry and a resolve action, and pagination once
- *   the entries span more than one page. Its texts come from the `outbox.deadLetter` catalog
- *   namespace, its dates are relative, in the interface's language, and an entry's payload is
- *   never rendered.
+ *   dead-letter table, its failure reason and, for a viewer who holds `system:configure`, a retry
+ *   and a resolve action, and pagination once the entries span more than one page. Its texts come
+ *   from the `outbox.deadLetter` catalog namespace and its dates are relative, in the interface's
+ *   language.
  * @component OutboxDeadLetterPanel
  * @layer infrastructure
  */
@@ -16,6 +16,7 @@ import { useId } from "react";
 import { useFormatter, useNow, useTranslations } from "next-intl";
 import { Archive, ChevronLeft, ChevronRight, Inbox, RotateCcw } from "lucide-react";
 import type { OutboxDeadLetterPage } from "@/hooks/api/useOutboxDeadLetter";
+import { useCurrentUser } from "@/providers/AuthProvider";
 import { LoadingSpinner } from "@/components/shared/LoadingSpinner";
 import { ActionButton } from "@/components/ui/ActionButton";
 import { Badge } from "@/components/ui/Badge";
@@ -73,6 +74,10 @@ export function OutboxDeadLetterPanel({
   const format = useFormatter();
   const now = useNow();
   const headingId = useId();
+  const { hasPermission } = useCurrentUser();
+  // The server answers the retry and the resolve only for this permission; the panel hides what
+  // the viewer would be refused, and the server stays the authority.
+  const canChangeEntries = hasPermission("system:configure");
 
   const relativeDate = (iso: string) => {
     const date = new Date(iso);
@@ -156,25 +161,27 @@ export function OutboxDeadLetterPanel({
                         </Badge>
                       </td>
                       <td className="px-3 py-2">
-                        <div className="flex items-center space-x-2">
-                          <ActionButton
-                            variant="secondary"
-                            size="sm"
-                            aria-label={t("retry")}
-                            onClick={() => onRetry(item.id)}
-                            disabled={isRetrying}
-                          >
-                            <RotateCcw aria-hidden="true" className="h-4 w-4" />
-                          </ActionButton>
-                          <ActionButton
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => onResolve(item.id)}
-                            disabled={isResolving}
-                          >
-                            {t("resolve")}
-                          </ActionButton>
-                        </div>
+                        {canChangeEntries && (
+                          <div className="flex items-center space-x-2">
+                            <ActionButton
+                              variant="secondary"
+                              size="sm"
+                              aria-label={t("retry")}
+                              onClick={() => onRetry(item.id)}
+                              disabled={isRetrying}
+                            >
+                              <RotateCcw aria-hidden="true" className="h-4 w-4" />
+                            </ActionButton>
+                            <ActionButton
+                              variant="secondary"
+                              size="sm"
+                              onClick={() => onResolve(item.id)}
+                              disabled={isResolving}
+                            >
+                              {t("resolve")}
+                            </ActionButton>
+                          </div>
+                        )}
                       </td>
                     </tr>
                   ))}

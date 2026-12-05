@@ -2,11 +2,12 @@
  * @file OutboxDeadLetterPanel.test.tsx
  * @description Pins the outbox dead-letter panel: its loading, empty and filled states for entries
  *   of the shape the list endpoint sends, with the failure reason and when each event first failed
- *   and reached the dead-letter table, a dash for a date that does not parse, nothing of the
- *   payload, the total beside its heading, the retry and resolve actions called with the entry's
- *   id and disabled while one is in flight, the pagination it shows only past one page, and its
- *   texts and relative dates read in the interface's language on both locales. Dates are built
- *   from local wall-clock parts against a fixed `now`, so the assertions hold in any time zone.
+ *   and reached the dead-letter table, a dash for a date that does not parse, the total beside its
+ *   heading, the retry and resolve actions shown only to a viewer who holds `system:configure`,
+ *   called with the entry's id and disabled while one is in flight, the pagination it shows only
+ *   past one page, and its texts and relative dates read in the interface's language on both
+ *   locales. Dates are built from local wall-clock parts against a fixed `now`, so the assertions
+ *   hold in any time zone. The current user is a stand-in whose permissions each test sets.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -17,6 +18,21 @@ import enMessages from "@/messages/en.json";
 import esMessages from "@/messages/es.json";
 import { OutboxDeadLetterPanel } from "@/components/outbox/OutboxDeadLetterPanel";
 import type { OutboxDeadLetterEntry, OutboxDeadLetterPage } from "@/hooks/api/useOutboxDeadLetter";
+
+/** The permissions the viewing administrator holds, as `useCurrentUser` reports them. */
+const viewer = vi.hoisted(() => ({ permissions: [] as string[] }));
+
+vi.mock("@/providers/AuthProvider", () => ({
+  useCurrentUser: () => ({
+    hasPermission: (permission: string) => viewer.permissions.includes(permission),
+  }),
+}));
+
+/** An administrator who monitors the system and changes it: the server lets them retry and resolve. */
+const OPERATOR_PERMISSIONS = ["system:monitor", "system:configure"];
+
+/** An administrator who monitors the system only: the server lets them list and nothing more. */
+const MONITOR_PERMISSIONS = ["system:monitor"];
 
 const CATALOGS = { en: enMessages, es: esMessages } as const;
 const EN = enMessages.outbox.deadLetter;
@@ -36,17 +52,12 @@ type PanelProps = ComponentProps<typeof OutboxDeadLetterPanel>;
 function makeEntry(overrides: Partial<OutboxDeadLetterEntry> = {}): OutboxDeadLetterEntry {
   return {
     id: "ob-1",
-    originalEventId: "evt-1",
     eventType: "PostScheduled",
     aggregateId: "post-0123456789abcdef",
-    aggregateType: "Post",
-    payload: { postId: "post-0123456789abcdef" },
     failureReason: FAILURE_REASON,
     retryCount: 3,
     firstFailedAt: TWO_DAYS_AGO,
     archivedAt: ONE_DAY_AGO,
-    resolvedAt: null,
-    resolvedBy: null,
     ...overrides,
   };
 }
@@ -95,6 +106,7 @@ beforeEach(() => {
   onRetry.mockReset();
   onResolve.mockReset();
   onPageChange.mockReset();
+  viewer.permissions = [...OPERATOR_PERMISSIONS];
 });
 
 afterEach(() => {
@@ -155,17 +167,6 @@ describe("OutboxDeadLetterPanel states", () => {
     expect(consoleError).not.toHaveBeenCalled();
   });
 
-  it("renders nothing of the entry's payload", () => {
-    renderPanel(
-      makeProps({
-        data: makePage({ items: [makeEntry({ payload: { note: "<b>payload-marker-7731</b>" } })] }),
-      })
-    );
-
-    const region = screen.getByRole("region", { name: EN.title });
-    expect(region.innerHTML).not.toContain("payload-marker-7731");
-  });
-
   it("shows the total of unresolved entries beside its heading", () => {
     renderPanel(makeProps({ data: makePage({ total: 45 }) }));
 
@@ -175,6 +176,36 @@ describe("OutboxDeadLetterPanel states", () => {
 });
 
 describe("OutboxDeadLetterPanel actions", () => {
+  it("shows each entry's retry and resolve actions to a viewer who holds system:configure", () => {
+    viewer.permissions = [...OPERATOR_PERMISSIONS];
+
+    renderPanel(makeProps());
+
+    expect(
+      within(rowOf("PostScheduled"))
+        .getAllByRole("button")
+        .map((button) => button.getAttribute("aria-label") ?? button.textContent)
+    ).toEqual([EN.retry, EN.resolve]);
+  });
+
+  it("shows neither the retry nor the resolve action to a viewer without system:configure, and still lists the entry", () => {
+    viewer.permissions = [...MONITOR_PERMISSIONS];
+
+    renderPanel(makeProps());
+
+    expect(tableText()[1]).toEqual([
+      "2 days ago",
+      "1 day ago",
+      "PostScheduled",
+      "post-0123456...",
+      FAILURE_REASON,
+      "3",
+      "",
+    ]);
+    expect(screen.queryAllByRole("button", { name: EN.retry })).toEqual([]);
+    expect(screen.queryAllByRole("button", { name: EN.resolve })).toEqual([]);
+  });
+
   it("calls retry with the entry's id when that entry's retry action is pressed", () => {
     renderPanel(
       makeProps({

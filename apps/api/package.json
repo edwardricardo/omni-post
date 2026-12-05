@@ -84,7 +84,6 @@
     "@core/trends": "workspace:*",
     "@core/usage": "workspace:*",
     "@core/utm": "workspace:*",
-    "@core/webhooks": "workspace:*",
     "@fastify/cookie": "11.0.2",
     "@fastify/helmet": "13.0.1",
     "@fastify/swagger": "9.7.0",
@@ -134,7 +133,6 @@
     "qrcode": "1.5.4",
     "stripe": "21.0.1",
     "uuid": "catalog:",
-    "ws": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
@@ -144,7 +142,6 @@
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "catalog:",
     "@types/qrcode": "1.5.5",
-    "@types/ws": "8.18.1",
     "@vitest/coverage-v8": "catalog:",
     "fast-check": "catalog:",
     "msw": "catalog:",

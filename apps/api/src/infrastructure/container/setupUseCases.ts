@@ -22,7 +22,6 @@ import { setupUsageUseCases } from "./setupUsageUseCases.js";
 import { setupBrandVoiceUseCases } from "./setupBrandVoiceUseCases.js";
 import { setupBrandKitUseCases } from "./setupBrandKitUseCases.js";
 import { setupSecretsRotationUseCases } from "./setupSecretsRotationUseCases.js";
-import { setupWebhookAdminUseCases } from "./setupWebhookAdminUseCases.js";
 import { setupProviderAdminUseCases } from "./setupProviderAdminUseCases.js";
 import { setupAssetUseCases } from "./setupAssetUseCases.js";
 import { setupIntegrationUseCases } from "./setupIntegrationUseCases.js";
@@ -43,6 +42,7 @@ import { setupLocalizedGenerationUseCases } from "./setupLocalizedGenerationUseC
 /**
  * @method setupUseCases
  * @description Register all use cases by delegating to domain-specific sub-modules.
+ * @param container - The composition root's container the use cases are registered in
  */
 export function setupUseCases(container: Container): void {
   // Guardrails first so downstream use cases can resolve the registry.
@@ -68,7 +68,6 @@ export function setupUseCases(container: Container): void {
   setupBrandVoiceUseCases(container);
   setupBrandKitUseCases(container);
   setupSecretsRotationUseCases(container);
-  setupWebhookAdminUseCases(container);
   setupProviderAdminUseCases(container);
   setupAssetUseCases(container);
   setupIntegrationUseCases(container);

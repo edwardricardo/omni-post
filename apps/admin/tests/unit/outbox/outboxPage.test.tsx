@@ -4,7 +4,8 @@
  *   with the entries the list request returns, the retry, resolve and next-page requests it sends
  *   through the portal's backend proxy with the session cookie and the entry's id, and the
  *   access-denied screen and the error with a working retry it shows in place of the panel when
- *   the list request fails. Mocks `global.fetch`; next-intl's navigation is a stand-in.
+ *   the list request fails. Mocks `global.fetch`; next-intl's navigation and the current user, an
+ *   administrator who holds `system:monitor` and `system:configure`, are stand-ins.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,6 +26,15 @@ vi.mock("@/i18n/navigation", () => ({
   ),
 }));
 
+/** The permissions of an administrator who lists the entries and retries or resolves them. */
+const viewer = vi.hoisted(() => ({ permissions: ["system:monitor", "system:configure"] }));
+
+vi.mock("@/providers/AuthProvider", () => ({
+  useCurrentUser: () => ({
+    hasPermission: (permission: string) => viewer.permissions.includes(permission),
+  }),
+}));
+
 const PANEL = enMessages.outbox.deadLetter;
 const LIST_URL = "/api/backend/admin/outbox/dead-letter?page=1&limit=20";
 const NOW = new Date(2026, 11, 4, 12, 0);
@@ -34,17 +44,12 @@ const mockFetch = vi.fn();
 function makeEntry(overrides: Partial<OutboxDeadLetterEntry> = {}): OutboxDeadLetterEntry {
   return {
     id: "ob-1",
-    originalEventId: "evt-1",
     eventType: "PostScheduled",
     aggregateId: "post-0123456789abcdef",
-    aggregateType: "Post",
-    payload: { postId: "post-0123456789abcdef" },
     failureReason: "connection refused",
     retryCount: 3,
     firstFailedAt: new Date(2026, 11, 2, 12, 0).toISOString(),
     archivedAt: new Date(2026, 11, 3, 12, 0).toISOString(),
-    resolvedAt: null,
-    resolvedBy: null,
     ...overrides,
   };
 }

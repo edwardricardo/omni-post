@@ -676,31 +676,27 @@ async function createApp(): Promise<FastifyInstance> {
   const { providerRoutes } = await import("./providers/providerRoutes.js");
   await typedApp.register(providerRoutes);
 
-  // Register template, content, webhook dashboard, dashboard, and trend routes
+  // Register template, content, dashboard, and trend routes
   const { templateRoutes } = await import("./templates/templateRoutes.js");
   const { contentRoutes } = await import("./content/contentRoutes.js");
   const { dashboardRoutes } = await import("./admin/dashboardRoutes.js");
   const { secretsRotationRoutes } = await import("./admin/secretsRotationRoutes.js");
   const { channelReauthRoutes } = await import("./admin/channelReauthRoutes.js");
-  const { webhookAdminRoutes } = await import("./admin/webhookAdminRoutes.js");
   const { oidcAdminRoutes } = await import("./admin/oidcAdminRoutes.js");
   const { apiKeyAdminRoutes } = await import("./admin/apiKeyAdminRoutes.js");
   const { massReauthRoutes } = await import("./admin/massReauthRoutes.js");
   const { trendRadarRoutes } = await import("./trends/trendRadarRoutes.js");
   const { aiLocalizedRoutes } = await import("./ai/aiLocalizedRoutes.js");
-  const { registerWebhookDashboardRoutes } = await import("./webhooks/webhookDashboardRoutes.js");
   await typedApp.register(templateRoutes);
   await typedApp.register(contentRoutes);
   await typedApp.register(dashboardRoutes);
   await typedApp.register(secretsRotationRoutes);
   await typedApp.register(channelReauthRoutes);
-  await typedApp.register(webhookAdminRoutes);
   await typedApp.register(oidcAdminRoutes);
   await typedApp.register(apiKeyAdminRoutes);
   await typedApp.register(massReauthRoutes);
   await typedApp.register(trendRadarRoutes);
   await typedApp.register(aiLocalizedRoutes);
-  await registerWebhookDashboardRoutes(typedApp);
 
   // Register cache monitoring routes
   const { cacheStatsRoutes } = await import("./monitoring/cacheStatsRoutes.js");
@@ -950,22 +946,6 @@ async function start() {
     // Pinned by `tests/unit/bootstrap/schedulerTickTenantScope.test.ts`.
     const scheduler = app.container!.resolve<BackgroundTaskScheduler>(
       TOKENS.BackgroundTaskScheduler
-    );
-
-    // DLQ archival — daily
-    const { DlqArchivalService: _DlqArchivalType } =
-      await import("@core/webhooks/DlqArchivalService.js");
-    const dlqArchival = app.container!.resolve<InstanceType<typeof _DlqArchivalType>>(
-      TOKENS.DlqArchivalService
-    );
-    scheduler.register(
-      "dlq-archival",
-      () =>
-        withSystemContext("system:dlq-archival", async () => {
-          await dlqArchival.archiveResolvedEvents(90);
-          await dlqArchival.flagStaleEvents(30);
-        }),
-      24 * 60 * 60 * 1000
     );
 
     // Data retention cleanup — daily

@@ -2,7 +2,7 @@
  * @file apiClient.ts
  * @description Facade for the admin app's API surface. Composes per-domain
  *              clients (Health, Dashboard, Audit, Auth, MFA, RBAC, Secrets,
- *              Channels, Webhooks, OIDC, API keys, Providers) into the single
+ *              Channels, OIDC, API keys, Providers) into the single
  *              `api` object used across the admin app, exposing them under a
  *              nested shape (`api.admin.X`, `api.audit.X`,
  *              `api.security.mfa.X`, `api.security.rbac.X`). Types are
@@ -19,7 +19,6 @@ import { mfaClient } from "./api/clients/mfaClient";
 import { rbacClient } from "./api/clients/rbacClient";
 import { secretsClient } from "./api/clients/secretsClient";
 import { channelsAdminClient } from "./api/clients/channelsAdminClient";
-import { webhooksAdminClient } from "./api/clients/webhooksAdminClient";
 import { oidcAdminClient } from "./api/clients/oidcAdminClient";
 import { apiKeysAdminClient } from "./api/clients/apiKeysAdminClient";
 import { providersAdminClient } from "./api/clients/providersAdminClient";
@@ -36,7 +35,7 @@ export type {
 } from "./api/types";
 
 /**
- * @const api
+ * @constant api
  * @description Flat facade with a nested per-domain shape. Each property is
  *              backed by a per-domain client; this object only re-exposes
  *              their methods.
@@ -93,9 +92,6 @@ export const api = {
     },
     channels: {
       forceReauth: channelsAdminClient.forceReauth,
-    },
-    webhooks: {
-      rotateSecret: webhooksAdminClient.rotateSecret,
     },
     oidc: {
       replaceClientSecret: oidcAdminClient.replaceClientSecret,

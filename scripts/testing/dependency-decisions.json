@@ -127,14 +127,6 @@
       "decidedOn": "2026-10-25",
       "note": "Plan row F2-API-12 (typed fetchAnalytics contract on ProviderAdapter and the analytics model) wires it; the Product Owner's decision of 2026-10-25. Declared in packages/providers/youtube (dependencies)."
     },
-    "ws": {
-      "status": "remove",
-      "utility": "WebSocket.WebSocket.OPEN and its types in the WebSocket half of RealtimeWebhookBroadcaster, which the API loads at boot; addConnection, the only way a socket enters it, has no caller outside its tests, so that half never holds a socket.",
-      "replacement": "None: the WebSocket half has no caller. Taking it out means deciding what broadcastWebhookEvent does without it, which the unit that rebuilds the broadcaster's delivery decides.",
-      "decidedOn": "2026-11-13",
-      "note": "Removal approved on 2026-11-13: it leaves with the unit that rebuilds the broadcaster's delivery, plan rows BROADCAST-GATED-ON-WEBSOCKETS and DEF-21 (docs/product/plan/areas.md), not before, because the API imports it at boot. Declared in apps/api (dependencies).",
-      "slice": "BROADCAST-GATED-ON-WEBSOCKETS"
-    },
     "@formatjs/icu-messageformat-parser": {
       "status": "kept",
       "grounds": "tool",
@@ -142,14 +134,6 @@
       "replacement": "None: the ICU MessageFormat parser the i18n check is built on.",
       "decidedOn": "2026-10-25",
       "note": "Declared in the root (devDependencies) as the literal 3.5.18 since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. 3.5.18 is the newest version the tree holds as one copy: intl-messageformat pins this parser exactly, and use-intl declares intl-messageformat ^11.1.0, whose newest release, 11.2.15, pins 3.5.18 (measured 2026-10-15)."
-    },
-    "@types/ws": {
-      "status": "remove",
-      "utility": "Types of ws at its one site, realtimeWebhookBroadcaster.ts.",
-      "replacement": "None: it follows ws.",
-      "decidedOn": "2026-11-13",
-      "note": "Follows ws into BROADCAST-GATED-ON-WEBSOCKETS, with DEF-21. Declared in apps/api (devDependencies).",
-      "slice": "BROADCAST-GATED-ON-WEBSOCKETS"
     },
     "autocannon": {
       "status": "remove",

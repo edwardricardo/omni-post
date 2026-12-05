@@ -483,7 +483,6 @@ async function main() {
         "analytics:export",
         "system:monitor",
         "audit:read",
-        "webhook:manage",
         "dashboard:view",
         "post:manage",
       ],

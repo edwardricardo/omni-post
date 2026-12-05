@@ -157,9 +157,9 @@ export class SecurityManager {
     // "Storable and Cacheable Content" (10049) against it.
     //
     // `hasHeader` is the load-bearing half. `reply.header()` overwrites, and
-    // three route families already set their own policy deliberately
-    // (notifications, analytics, the webhook dashboard); silently replacing
-    // theirs would trade one defect for another.
+    // two route families already set their own policy deliberately
+    // (notifications, analytics); silently replacing theirs would trade one
+    // defect for another.
     if (!reply.hasHeader("Cache-Control")) {
       reply.header("Cache-Control", "no-store");
     }

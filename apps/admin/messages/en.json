@@ -20,7 +20,6 @@
     "security": "Security",
     "compliance": "Compliance",
     "logs": "Logs",
-    "webhooks": "Webhooks",
     "outbox": "Outbox",
     "expandSidebar": "Expand sidebar",
     "collapseSidebar": "Collapse sidebar",
@@ -687,8 +686,7 @@
         "pricing": "Pricing",
         "analytics": "Analytics",
         "system": "System",
-        "auditCompliance": "Audit & Compliance",
-        "webhooks": "Webhooks"
+        "auditCompliance": "Audit & Compliance"
       }
     },
     "createRole": {
@@ -801,233 +799,6 @@
       "title": "Compliance Checklist",
       "passing": "Passing",
       "failing": "Failing"
-    }
-  },
-  "webhooks": {
-    "title": "Webhook Dashboard",
-    "description": "Monitor and manage your webhook integrations",
-    "errorTitle": "Failed to load webhook dashboard",
-    "timeRange": {
-      "lastHour": "Last Hour",
-      "last6Hours": "Last 6 Hours",
-      "last24Hours": "Last 24 Hours",
-      "last7Days": "Last 7 Days",
-      "last30Days": "Last 30 Days"
-    },
-    "metrics": {
-      "totalEvents": "Total Events",
-      "successRate": "Success Rate",
-      "avgProcessingTime": "Avg Processing Time",
-      "failedEvents": "Failed Events",
-      "timeframe": "{range} timeframe",
-      "perEvent": "Per webhook event",
-      "requiringAttention": "Requiring attention"
-    },
-    "tabs": {
-      "overview": "Overview",
-      "events": "Events",
-      "subscriptions": "Subscriptions",
-      "analytics": "Analytics",
-      "deadLetter": "Dead Letter"
-    },
-    "providerPerformance": {
-      "title": "Provider Performance",
-      "description": "Webhook processing statistics by social media platform",
-      "events": "{count} events",
-      "avgTime": "{time}ms avg",
-      "failed": "{count} failed"
-    },
-    "eventTypes": {
-      "title": "Event Types",
-      "description": "Distribution of webhook events by type"
-    },
-    "metricsPanel": {
-      "performanceOverview": "Performance Overview",
-      "performanceDescription": "Webhook processing health and performance metrics",
-      "successRate": "Success Rate",
-      "successOf": "{success} successful out of {total} total",
-      "avgProcessingTime": "Avg Processing Time",
-      "excellentResponse": "Excellent response times",
-      "acceptableResponse": "Acceptable response times",
-      "slowResponse": "Slow response times",
-      "queueDepth": "Queue Depth",
-      "noPending": "No pending events",
-      "eventsPending": "{count} events pending",
-      "activeConnections": "Active Connections",
-      "realtimeConnections": "Real-time dashboard connections",
-      "providerPerformance": "Provider Performance",
-      "providerDescription": "Webhook processing by social media platform",
-      "noEvents": "No webhook events in this time period",
-      "success": "{count} success",
-      "failedCount": "{count} failed",
-      "avgMs": "{time}ms avg",
-      "eventTypesDistribution": "Event Types Distribution",
-      "eventTypesDescription": "Most common webhook event types received",
-      "percentOfTotal": "{percent}% of total events",
-      "noEventTypes": "No event types to display",
-      "systemHealth": "System Health",
-      "systemHealthDescription": "Overall webhook system status and recommendations",
-      "systemStatus": "System Status",
-      "reliability": "Reliability",
-      "excellent": "Excellent",
-      "good": "Good",
-      "fair": "Fair",
-      "poor": "Poor",
-      "performance": "Performance",
-      "fast": "Fast",
-      "moderate": "Moderate",
-      "slow": "Slow",
-      "load": "Load",
-      "light": "Light",
-      "heavy": "Heavy",
-      "recommendations": "Recommendations",
-      "reviewDeadLetter": "Review failed events in Dead Letter queue",
-      "optimizeProcessors": "Optimize webhook processors for faster response",
-      "scaleWorkers": "Consider scaling webhook workers",
-      "operatingOptimally": "System operating optimally"
-    },
-    "events": {
-      "title": "Webhook Events",
-      "description": "Recent webhook events and their processing status",
-      "searchPlaceholder": "Search events...",
-      "allStatus": "All Status",
-      "completed": "Completed",
-      "processing": "Processing",
-      "failed": "Failed",
-      "retrying": "Retrying",
-      "deadLetter": "Dead Letter",
-      "noEvents": "No webhook events found",
-      "table": {
-        "event": "Event",
-        "provider": "Provider",
-        "type": "Type",
-        "status": "Status",
-        "processingTime": "Processing Time",
-        "received": "Received",
-        "actions": "Actions"
-      },
-      "retried": "Retried {count} times",
-      "details": {
-        "title": "Webhook Event Details",
-        "eventId": "Event ID: {id}",
-        "provider": "Provider",
-        "status": "Status",
-        "eventType": "Event Type",
-        "verified": "Verified",
-        "notVerified": "Not Verified",
-        "lastError": "Last Error",
-        "receivedAt": "Received At",
-        "processedAt": "Processed At",
-        "nextRetry": "Next Retry",
-        "retryCount": "Retry Count",
-        "relatedEntities": "Related Entities",
-        "project": "Project: {id}",
-        "post": "Post: {id}",
-        "channel": "Channel: {id}"
-      },
-      "pagination": {
-        "showing": "Showing {from} to {to} of {total} events"
-      }
-    },
-    "subscriptionsPanel": {
-      "title": "Webhook Subscriptions",
-      "description": "Manage your webhook subscriptions for real-time social media events",
-      "addSubscription": "Add Subscription",
-      "createTitle": "Create Webhook Subscription",
-      "createDescription": "Set up a new webhook subscription to receive real-time events from social media platforms.",
-      "provider": "Provider",
-      "selectProvider": "Select a provider",
-      "projectOptional": "Project (Optional)",
-      "allProjects": "All projects",
-      "eventTypes": "Event Types",
-      "verifyToken": "Verify Token (Optional)",
-      "verifyTokenPlaceholder": "Custom verification token",
-      "createSubscription": "Create Subscription",
-      "noSubscriptions": "No webhook subscriptions configured",
-      "createFirst": "Create your first subscription",
-      "table": {
-        "provider": "Provider",
-        "project": "Project",
-        "events": "Events",
-        "status": "Status",
-        "health": "Health",
-        "lastEvent": "Last Event",
-        "actions": "Actions"
-      },
-      "moreEvents": "+{count} more",
-      "setupTitle": "Webhook Setup Instructions",
-      "setupDescription": "Configure {provider} to send webhooks to your endpoint",
-      "webhookUrl": "Webhook URL",
-      "verificationToken": "Verification Token",
-      "subscribedEvents": "Subscribed Events",
-      "statistics": "Statistics",
-      "totalEvents": "Total Events",
-      "last24h": "Last 24h",
-      "failedEvents": "Failed",
-      "successRate": "Success Rate",
-      "deleteTitle": "Delete Webhook Subscription",
-      "deleteDescription": "Are you sure you want to delete this webhook subscription? This action cannot be undone."
-    },
-    "timeline": {
-      "title": "Webhook Timeline",
-      "description": "Event processing over time ({range})",
-      "successRate": "Success Rate",
-      "pause": "Pause",
-      "totalEvents": "Total Events",
-      "successful": "Successful",
-      "failed": "Failed",
-      "noData": "No data available for this time range",
-      "legendSuccessful": "Successful",
-      "legendFailed": "Failed",
-      "receivingLive": "Receiving live updates",
-      "tooltipTotal": "Total: {count}",
-      "tooltipSuccess": "Success: {count}",
-      "tooltipFailed": "Failed: {count}"
-    },
-    "deadLetter": {
-      "title": "Dead Letter Queue",
-      "description": "Failed webhook events that require manual intervention",
-      "retryAll": "Retry All",
-      "retryAllTitle": "Retry All Failed Events",
-      "retryAllDescription": "This will attempt to reprocess all failed events in the dead letter queue. Are you sure you want to continue?",
-      "retryAllEvents": "Retry All Events",
-      "searchPlaceholder": "Search by error or event type...",
-      "noFailed": "No failed events",
-      "allProcessing": "All webhook events are processing successfully!",
-      "resolved": "Resolved",
-      "retries": "{count} retries",
-      "table": {
-        "provider": "Provider",
-        "eventType": "Event Type",
-        "failureReason": "Failure Reason",
-        "retryCount": "Retry Count",
-        "firstFailed": "First Failed",
-        "status": "Status",
-        "actions": "Actions"
-      },
-      "details": {
-        "title": "Dead Letter Event Details",
-        "eventId": "Event ID: {id}",
-        "provider": "Provider",
-        "eventType": "Event Type",
-        "retryCount": "Retry Count",
-        "attempts": "{count} attempts",
-        "status": "Status",
-        "failureReason": "Failure Reason",
-        "finalError": "Final Error",
-        "firstFailedAt": "First Failed At",
-        "lastRetryAt": "Last Retry At",
-        "resolvedAt": "Resolved At",
-        "resolvedBy": "Resolved By",
-        "requestHeaders": "Request Headers",
-        "payload": "Payload"
-      },
-      "retryTitle": "Retry Failed Event",
-      "retryDescription": "This will attempt to reprocess the failed webhook event. Are you sure you want to retry this event?",
-      "retryEvent": "Retry Event",
-      "pagination": {
-        "showing": "Showing {from} to {to} of {total} failed events"
-      }
     }
   },
   "outbox": {
@@ -1461,29 +1232,24 @@
         }
       ]
     },
-    "webhooks": {
-      "title": "Webhooks",
+    "outbox": {
+      "title": "Outbox",
       "shows": [
-        "Real-time webhook event processing metrics",
-        "Success rate, processing time, and failure counts",
-        "Provider performance breakdown",
-        "Event type distribution and timeline"
+        "Outbox events that failed five delivery attempts and were set aside, most recently set aside first",
+        "For each one: when it was written, when it was set aside, its type, the record it concerns and its last failure"
       ],
       "actions": [
-        "Monitor webhook health and performance",
-        "View and search individual webhook events",
-        "Manage webhook subscriptions per provider",
-        "Retry failed events from the dead letter queue",
-        "Pause/resume live timeline updates"
+        "Retry an entry: its event goes back to the outbox and the platform tries to deliver it again",
+        "Resolve an entry: it leaves the list and its event is never sent"
       ],
       "concepts": [
         {
-          "term": "Webhook",
-          "definition": "An HTTP callback triggered by an event on a social media platform"
+          "term": "Outbox event",
+          "definition": "A message the platform writes when something happens, such as a post change or an incoming social message, so the parts that react to it are told"
         },
         {
-          "term": "Dead Letter Queue",
-          "definition": "Failed webhook events that exhausted retry attempts and need manual intervention"
+          "term": "Dead-lettered event",
+          "definition": "An outbox event set aside after five failed delivery attempts. It waits here until an administrator retries or resolves it; a retry that fails five more times sets it aside again as a new entry"
         }
       ]
     },

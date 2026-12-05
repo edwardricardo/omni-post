@@ -962,10 +962,10 @@ node scripts/testing/coverage-floor-gate.mjs   # expect exit 0 and:
 #   - SchedulingPostHandlers.ts: whereClause seeded `deletedAt: null` at the
 #     builder top (fixed in this sweep), calls beyond the window (audited-safe).
 #   - CustomerAccountBillingService.ts + gatewaySwitchProcessor.ts +
-#     realtimeWebhookBroadcaster.ts + PrismaAccountBillingRepository.ts:
-#     FLAGGED deliberate-candidates — billing webhooks, gateway switches and
-#     realtime broadcasts may legitimately resolve a deleted row. Product Owner
-#     decision pending; each gets the filter or the marker when adjudicated.
+#     PrismaAccountBillingRepository.ts: FLAGGED deliberate-candidates —
+#     billing webhooks and gateway switches may legitimately resolve a deleted
+#     row. Product Owner decision pending; each gets the filter or the marker
+#     when adjudicated.
 # RESIDUAL LIMITS, stated honestly (the form every check of this suite follows):
 #   (1) a where built by a distant builder or variable is invisible — that
 #   limit IS the builder-file exceptions above, made explicit; (2) soft-delete
@@ -1005,7 +1005,7 @@ for m in $SWEPT $UNSWEPT; do
   printf '%s\n' "$ALL" | grep -qx "$m" || { echo "fitness #38 scope error: '$m' is listed but no longer carries deletedAt in $SCHEMA — delete the stale name so a future model cannot inherit its slot."; exit 1; }
 done
 MODELS=$(printf '%s|' $SWEPT); MODELS=${MODELS%|}
-EXCEPTIONS='/PrismaPostRepository\.ts:|/PrismaPostQueryRepository\.ts:|/SchedulingPostHandlers\.ts:|/CustomerAccountBillingService\.ts:|/gatewaySwitchProcessor\.ts:|/realtimeWebhookBroadcaster\.ts:|/PrismaAccountBillingRepository\.ts:'
+EXCEPTIONS='/PrismaPostRepository\.ts:|/PrismaPostQueryRepository\.ts:|/SchedulingPostHandlers\.ts:|/CustomerAccountBillingService\.ts:|/gatewaySwitchProcessor\.ts:|/PrismaAccountBillingRepository\.ts:'
 # ONE detection, two streams: the swept tree is hard-zero, db-prisma is the
 # same scan held against its baseline. Identical logic by construction — a
 # second copy would drift.

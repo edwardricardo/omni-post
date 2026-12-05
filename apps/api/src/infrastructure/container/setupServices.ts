@@ -55,8 +55,6 @@ import { SubscriptionStatsService } from "@core/billing/SubscriptionStatsService
 import { SubscriptionService } from "@core/billing/SubscriptionService.js";
 import { AuditEmitterAdapter } from "../../services/AuditEmitterAdapter.js";
 import type { AuditEmitterPort } from "@core/domain/repositories/AuditEmitterPort.js";
-import { WebhookDashboardService } from "../../webhooks/webhookDashboardService.js";
-import { RealtimeWebhookBroadcaster } from "../../webhooks/realtimeWebhookBroadcaster.js";
 import { ProviderService } from "../../providers/providerService.js";
 import { providerRegistry } from "../../providers/providerRegistry.js";
 import { SyncEngine } from "../../content/SyncEngine.js";
@@ -69,9 +67,6 @@ import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
-import { DlqArchivalService } from "@core/webhooks/DlqArchivalService.js";
-import { PrismaWebhookDeadLetterArchivalRepository } from "../repositories/PrismaWebhookDeadLetterArchivalRepository.js";
-import type { WebhookDeadLetterArchivalPort } from "@core/domain/repositories/WebhookDeadLetterArchivalPort.js";
 import { RedisCacheManager, RedisCacheAdapter, createCacheManager } from "@adapters/cache-redis";
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
@@ -514,14 +509,6 @@ export function setupServices(container: Container): void {
       ),
     true
   );
-  container.register<WebhookDashboardService>(
-    TOKENS.WebhookDashboardService,
-    () =>
-      new WebhookDashboardService(
-        container.resolve<import("@infra/prisma").PrismaClient>(TOKENS.PrismaClient)
-      ),
-    true
-  );
 
   // Compliance ports (GdprSettings, SecuritySettings, DsarRequest,
   // DataBreachReport, AuditLogRetention, AccountNotification).
@@ -571,20 +558,6 @@ export function setupServices(container: Container): void {
       ),
     true
   );
-  container.register<WebhookDeadLetterArchivalPort>(
-    TOKENS.WebhookDeadLetterArchivalPort,
-    () => new PrismaWebhookDeadLetterArchivalRepository(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
-  container.register<DlqArchivalService>(
-    TOKENS.DlqArchivalService,
-    () =>
-      new DlqArchivalService(
-        container.resolve<WebhookDeadLetterArchivalPort>(TOKENS.WebhookDeadLetterArchivalPort),
-        createLogger("dlq-archival")
-      ),
-    true
-  );
   container.register<DataRetentionService>(
     TOKENS.DataRetentionService,
     () =>
@@ -594,21 +567,6 @@ export function setupServices(container: Container): void {
         container.resolve<DsarRequestRepository>(TOKENS.DsarRequestRepository),
         container.resolve(TOKENS.AuditEmitterPort)
       ),
-    true
-  );
-
-  // Register RealtimeWebhookBroadcaster (F4D — SSE stream integration)
-  container.register<RealtimeWebhookBroadcaster>(
-    TOKENS.RealtimeWebhookBroadcaster,
-    () => {
-      const redis = createRedisConnection();
-      logConnectionErrors(redis, redisLogger, "redis:realtime-webhook-broadcaster");
-      return new RealtimeWebhookBroadcaster(
-        container.resolve<import("@infra/prisma").PrismaClient>(TOKENS.PrismaClient),
-        redis,
-        container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler)
-      );
-    },
     true
   );
 

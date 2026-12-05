@@ -24,7 +24,6 @@ const ALL_PERMISSIONS = [
   "system:monitor",
   "audit:read",
   "audit:export",
-  "webhook:manage",
 ];
 
 const ADMIN_PERMISSIONS = [
@@ -39,7 +38,6 @@ const ADMIN_PERMISSIONS = [
   "analytics:export",
   "system:monitor",
   "audit:read",
-  "webhook:manage",
 ];
 
 const SUPPORT_PERMISSIONS = [
@@ -91,8 +89,10 @@ const SYSTEM_ROLES: RoleDef[] = [
 ];
 
 /**
- * Seed the mock stores with the 3 system roles and their permissions.
- * Call this in `beforeAll` / `beforeEach` of any test that needs RBAC.
+ * @description Seeds the mock stores with the three system roles and their permissions, after
+ *   clearing the roles and permissions they held. A suite that needs RBAC calls it in `beforeAll`
+ *   or `beforeEach`.
+ * @param stores - The in-memory stores of the mock Prisma module
  */
 export function seedSystemRoles(stores: MockPrismaStores): void {
   // Clear existing role data
@@ -122,7 +122,11 @@ export function seedSystemRoles(stores: MockPrismaStores): void {
   }
 }
 
-/** Get the roleId for a given role name. */
+/**
+ * @description Gives the id a role is seeded under.
+ * @param roleName - The role's name, a system role or any other
+ * @returns The fixed id of a system role, or `role-<name in lower case>` for any other name
+ */
 export function getRoleId(roleName: string): string {
   const map: Record<string, string> = {
     SUPER_ADMIN: "role-super-admin",

@@ -1,8 +1,9 @@
 /**
- * @file dashboardOutboxQuickAction.test.tsx
- * @description Pins where the admin dashboard's quick actions lead: the last one to the outbox
- *   page, and none to the webhooks page. The dashboard statistics hook, the chart colours, the
- *   charts, the setup banner and next-intl's navigation are stand-ins.
+ * @file dashboardQuickActions.test.tsx
+ * @description Pins the admin dashboard's quick actions: the four it shows, in order, each named
+ *   by its catalog label and leading to its page, the one titled "System Logs" to the audit-log
+ *   page its title describes. The dashboard statistics hook, the chart colours, the charts, the
+ *   setup banner and next-intl's navigation are stand-ins.
  * @layer infrastructure
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -69,20 +70,24 @@ beforeEach(() => {
 });
 
 describe("dashboard quick actions", () => {
-  it("leads the last quick action to the outbox page and none to the webhooks page", () => {
+  it("leads the System Logs quick action to the audit-log page and none to the outbox page", () => {
     render(
       <NextIntlClientProvider locale="en" messages={enMessages}>
         <Dashboard />
       </NextIntlClientProvider>
     );
 
-    const quickActions = screen.getByRole("navigation", {
-      name: enMessages.pages.dashboard.quickActions.title,
-    });
+    const quick = enMessages.pages.dashboard.quickActions;
+    const quickActions = screen.getByRole("navigation", { name: quick.title });
     expect(
       within(quickActions)
         .getAllByRole("link")
-        .map((link) => link.getAttribute("href"))
-    ).toEqual(["/accounts", "/subscriptions", "/analytics", "/outbox"]);
+        .map((link) => [link.getAttribute("aria-label"), link.getAttribute("href")])
+    ).toEqual([
+      [quick.manageAccounts, "/accounts"],
+      [quick.subscriptions, "/subscriptions"],
+      [quick.analytics, "/analytics"],
+      [quick.systemLogs, "/logs"],
+    ]);
   });
 });

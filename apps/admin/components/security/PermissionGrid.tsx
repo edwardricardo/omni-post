@@ -28,7 +28,6 @@ const CATEGORY_KEYS: Record<PermissionCategory, string[]> = {
   analytics: ["analytics:read", "analytics:export"],
   system: ["system:configure", "system:monitor"],
   auditCompliance: ["audit:read", "audit:export"],
-  webhooks: ["webhook:manage"],
 };
 
 interface PermissionGridProps {
