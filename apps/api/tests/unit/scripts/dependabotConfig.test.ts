@@ -41,6 +41,10 @@ describe("the Dependabot configuration", () => {
     expect(entries.get(name)).toMatch(/^ {4}cooldown:\n {6}default-days: 7$/m);
   });
 
+  it("configures no cooldown anywhere in the docker entry", () => {
+    expect(entries.get("docker")).not.toMatch(/^\s*cooldown:/m);
+  });
+
   it.each(ECOSYSTEMS)("leaves the reviewers key out of the %s entry", (name) => {
     expect(entries.get(name)).not.toMatch(/^ {4}reviewers:/m);
   });

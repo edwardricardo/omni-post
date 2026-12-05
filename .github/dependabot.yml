@@ -91,7 +91,9 @@ updates:
       time: "06:00"
       timezone: "UTC"
     # No cooldown is configured here: Dependabot opens no security update for Docker, so one would
-    # also delay a base image that carries a security fix. Dependabot's default of three days applies.
+    # also delay a base image that carries a security fix. With none configured Dependabot waits
+    # three days, the default its options reference gives for version updates:
+    # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
     assignees:
       - "edwardricardo"
     commit-message:
