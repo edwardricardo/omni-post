@@ -27,7 +27,7 @@
       "total": 1222
     },
     "blocks": {
-      "total": 15059,
+      "total": 15060,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14768
+        "BEHAVIOURAL": 14769
       }
     },
     "deleted": {
@@ -69982,7 +69982,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::declares the npm, github-actions and docker entries in that order",
@@ -69999,8 +69999,15 @@
           "bodyHash": "5f5444aef421b4e61b0b6695f51161bbeaa37419357ed477e24e49845da66c84"
         },
         {
-          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::leaves the reviewers key out of the %s entry",
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::configures no cooldown anywhere in the docker entry",
           "line": 44,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a42f99d40a03bf8c7ae82a5385cca6e574443403a8cb1c04dfd81d8690327e63"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::leaves the reviewers key out of the %s entry",
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99ca0c9b26fb91146281e69ad9b06e7507909eee641bb30e3b22a966ef2beac9"
