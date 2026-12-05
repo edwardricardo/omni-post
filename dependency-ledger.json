@@ -3107,6 +3107,7 @@
       "decision": "kept",
       "sites": {
         "config-string": {
+          "test": ["apps/api/tests/unit/scripts/dependencyWindowGate.test.ts"],
           "config": ["scripts/testing/jscpd-baseline-gate.mjs"]
         },
         "binary": {
@@ -4743,6 +4744,9 @@
       "sites": {
         "type-only": {
           "config": ["apps/admin/.storybook/preview.tsx", "apps/client/.storybook/preview.tsx"]
+        },
+        "config-string": {
+          "test": ["apps/api/tests/unit/scripts/dependencyWindowGate.test.ts"]
         }
       }
     },
