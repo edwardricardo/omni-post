@@ -46,7 +46,15 @@
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -1252,9 +1260,38 @@ describe("testing toolchain holds gate", () => {
       "1 population packages measured, 1 below latest mature " +
       "(0 within budget, 1 held, 0 undocumented)\n";
 
+    /** `widget` 1.0.0 behind 2.0.0, which matured on 2026-08-29: 29 days, inside the budget. */
+    const WITHIN_BUDGET: Fixture = {
+      ...HELD_WIDGET,
+      published: widgetPublishedAt("2026-08-22T00:00:00Z"),
+    };
+
+    const WITHIN_BUDGET_ENTRY: DocumentEntry = {
+      name: "widget",
+      installed: "1.0.0",
+      target: "2.0.0",
+      state: "within-budget",
+      maturedAt: "2026-08-29T00:00:00.000Z",
+      days: 29,
+      heldBy: null,
+    };
+
+    const WITHIN_BUDGET_STDOUT =
+      "widget\t1.0.0\t2.0.0\tlag: within budget (29 d of 30)\n\n" +
+      "1 population packages measured, 1 below latest mature " +
+      "(1 within budget, 0 held, 0 undocumented)\n";
+
+    /**
+     * A row whose one token is longer than the largest pattern V8 compiles: on Node 26 a literal of
+     * 32,766 characters compiles, and one of 32,767 throws "Regular expression too large" when the
+     * lookup first tests it. It comes before the row that names `widget`, so a lookup meets it first.
+     */
+    const UNCOMPILABLE_HOLD: HoldRow = { ...WIDGET_HOLD, packages: `\`${"x".repeat(100_000)}\`` };
+
     /**
      * One package in each of the seven states, listed out of name order so the document's own
-     * order is what a case reads. `gizmo` is a lag past the budget with no row, so the run is red.
+     * order is what a case reads. `gizmo` is a lag past the budget with no row, so the run is red;
+     * its release is four days younger than `widget`'s, so the two lags carry different dates.
      */
     const EVERY_STATE: Fixture = {
       installed: {
@@ -1269,7 +1306,7 @@ describe("testing toolchain holds gate", () => {
         ...WIDGET_MATURE_LAG,
         sprocket: { "1.0.0": "2026-01-01T00:00:00Z" },
         nut: { "1.0.0-beta.1": "2026-01-01T00:00:00Z", "1.0.0-beta.2": "2026-09-01T00:00:00Z" },
-        gizmo: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-08-01T00:00:00Z" },
+        gizmo: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-08-05T00:00:00Z" },
         gadget: { "1.0.0": "2026-01-01T00:00:00Z", "2.0.0": "2026-09-01T00:00:00Z" },
         cog: {
           "1.0.0": "2026-01-01T00:00:00Z",
@@ -1373,8 +1410,8 @@ describe("testing toolchain holds gate", () => {
               installed: "1.0.0",
               target: "2.0.0",
               state: "undocumented",
-              maturedAt: "2026-08-08T00:00:00.000Z",
-              days: 50,
+              maturedAt: "2026-08-12T00:00:00.000Z",
+              days: 46,
               heldBy: null,
             },
             { name: "nut", installed: "1.0.0-beta.1", target: null, state: "no-mature" },
@@ -1389,31 +1426,12 @@ describe("testing toolchain holds gate", () => {
     it("reports heldBy for a lag inside the budget that a hold row names", () => {
       const target = path.join(outputDir(), "holds.json");
 
-      const result = runGate(
-        { ...HELD_WIDGET, published: widgetPublishedAt("2026-08-22T00:00:00Z") },
-        ["--json", target]
-      );
+      const result = runGate(WITHIN_BUDGET, ["--json", target]);
 
       expect(result.status).toBe(0);
-      expect(result.stdout).toBe(
-        "widget\t1.0.0\t2.0.0\tlag: within budget (29 d of 30)\n\n" +
-          "1 population packages measured, 1 below latest mature " +
-          "(1 within budget, 0 held, 0 undocumented)\n"
-      );
+      expect(result.stdout).toBe(WITHIN_BUDGET_STDOUT);
       expect(readDocument(target)).toStrictEqual({
-        document: makeDocument({
-          packages: [
-            {
-              name: "widget",
-              installed: "1.0.0",
-              target: "2.0.0",
-              state: "within-budget",
-              maturedAt: "2026-08-29T00:00:00.000Z",
-              days: 29,
-              heldBy: "`widget`",
-            },
-          ],
-        }),
+        document: makeDocument({ packages: [{ ...WITHIN_BUDGET_ENTRY, heldBy: "`widget`" }] }),
       });
     });
 
@@ -1597,6 +1615,107 @@ describe("testing toolchain holds gate", () => {
       });
       expect(readdirSync(scratch)).toStrictEqual(["out"]);
       expect(readdirSync(target)).toStrictEqual(["keep.txt"]);
+    });
+
+    it("gives the base's verdict without --json when a hold row cannot be compiled and every lag is inside the budget", () => {
+      const result = runGate({ ...WITHIN_BUDGET, holds: [UNCOMPILABLE_HOLD, WIDGET_HOLD] });
+
+      expect(result).toStrictEqual({ status: 0, stdout: WITHIN_BUDGET_STDOUT, stderr: "" });
+    });
+
+    it("marks the document incomplete, and changes no verdict, when the hold row of a lag inside the budget cannot be compiled", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate({ ...WITHIN_BUDGET, holds: [UNCOMPILABLE_HOLD, WIDGET_HOLD] }, [
+        "--json",
+        target,
+      ]);
+
+      expect(result).toStrictEqual({ status: 0, stdout: WITHIN_BUDGET_STDOUT, stderr: "" });
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({ complete: false, packages: [WITHIN_BUDGET_ENTRY] }),
+      });
+    });
+
+    it("writes no document when the population lists no packages", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate({ ...HELD_WIDGET, population: [] }, ["--json", target]);
+
+      expect(result.status).toBe(1);
+      expect(readDocument(target)).toStrictEqual({ error: "ENOENT" });
+    });
+
+    it("writes no document when --instant does not parse", () => {
+      const target = path.join(outputDir(), "holds.json");
+
+      const result = runGate({ ...HELD_WIDGET, instant: "not an instant" }, ["--json", target]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toBe(
+        "holds-gate: --instant not an instant is not a parseable instant.\n"
+      );
+      expect(readDocument(target)).toStrictEqual({ error: "ENOENT" });
+    });
+
+    it("leaves a file already at the path as it was when the run measures nothing", () => {
+      const target = path.join(outputDir(), "holds.json");
+      writeFileSync(target, '{ "version": 0 }\n');
+
+      const result = runGate({ ...HELD_WIDGET, instant: "not an instant" }, ["--json", target]);
+
+      expect(result.status).toBe(1);
+      expect(readFileSync(target, "utf8")).toBe('{ "version": 0 }\n');
+    });
+
+    it("orders the entries by code unit, a scoped and an underscored name included", () => {
+      // Code-unit order puts `-` (0x2d) before `_` (0x5f) before `c` (0x63); a locale collation
+      // puts `_` first and could change with the ICU of the Node that runs the gate.
+      const target = path.join(outputDir(), "holds.json");
+      const names = ["bc", "b_c", "@a/b", "b-c"];
+
+      const result = runGate(
+        {
+          installed: Object.fromEntries(names.map((name) => [name, "1.0.0"])),
+          published: {},
+          population: names.map((name) => ({ name })),
+          holds: [WIDGET_HOLD],
+        },
+        ["--json", target]
+      );
+
+      expect(result.status).toBe(0);
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({
+          packages: ["@a/b", "b-c", "b_c", "bc"].map((name) => ({
+            name,
+            installed: "1.0.0",
+            target: "1.0.0",
+            state: "at-latest",
+          })),
+        }),
+      });
+    });
+
+    it("replaces a symbolic link at the path and leaves the file it pointed to as it was", () => {
+      const scratch = outputDir();
+      const pointedTo = path.join(scratch, "kept.txt");
+      writeFileSync(pointedTo, "kept\n");
+      const target = path.join(scratch, "holds.json");
+      symlinkSync(pointedTo, target);
+
+      const result = runGate(HELD_WIDGET, ["--json", target]);
+
+      expect(result.status).toBe(0);
+      expect(
+        readdirSync(scratch, { withFileTypes: true })
+          .map((entry) => `${entry.name}: regular file ${String(entry.isFile())}`)
+          .sort()
+      ).toStrictEqual(["holds.json: regular file true", "kept.txt: regular file true"]);
+      expect(readFileSync(pointedTo, "utf8")).toBe("kept\n");
+      expect(readDocument(target)).toStrictEqual({
+        document: makeDocument({ packages: [HELD_WIDGET_ENTRY] }),
+      });
     });
   });
 });
