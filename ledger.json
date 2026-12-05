@@ -27,7 +27,7 @@
       "total": 1222
     },
     "blocks": {
-      "total": 15137,
+      "total": 15139,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14846
+        "BEHAVIOURAL": 14848
       }
     },
     "deleted": {
@@ -70653,7 +70653,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 63,
+      "blockCount": 65,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes one row with every due lag, taken or left, when each has a decision",
@@ -71062,36 +71062,50 @@
           "bodyHash": "358d306d7c01e5210a0bbf4fdad392e9b639837358166884d348989794cce677"
         },
         {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 when a row is dated after the instant and the measurement cannot be read, naming both",
+          "line": 1662,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dadf92839020725bd126e420b59aef0d22a24b3ea42b9b4ecbf8687dab8db2c7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::refuses to record over a row dated after the instant when the measurement cannot be read, naming both",
+          "line": 1677,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4908b39ce1e06c0278bc4af786084957b30f476edf3c078041150cc3f4a10a3a"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 when --lags comes without --instant, or with another instant: %s",
-          "line": 1664,
+          "line": 1695,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6ad81e435271d6a14ec7071151d646268be9dd4ca0d56ad0838e73592861be0"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on an unknown flag",
-          "line": 1687,
+          "line": 1718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4cd0fdbd994ab1fb064bd375fd7f8d03a737e16a6c09df341658cd2be3b59be"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 on a malformed command line: %s",
-          "line": 1693,
+          "line": 1724,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00f0cb3bdfd6058a5febba1f6826032a98f4158d8daee0df265e4b45538b7cc0"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 2 when a --take or --leave name carries a control character, never echoing it raw: %s",
-          "line": 1738,
+          "line": 1769,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00f0cb3bdfd6058a5febba1f6826032a98f4158d8daee0df265e4b45538b7cc0"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes its row and nothing else, a reason with shell and path characters kept as text",
-          "line": 1765,
+          "line": 1796,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1945ae40a9e5bd7f4ce9d924f0c876dfc150e55a5726dba24133c9603fa98e54"
