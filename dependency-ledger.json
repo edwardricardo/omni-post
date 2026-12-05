@@ -4746,7 +4746,10 @@
           "config": ["apps/admin/.storybook/preview.tsx", "apps/client/.storybook/preview.tsx"]
         },
         "config-string": {
-          "test": ["apps/api/tests/unit/scripts/dependencyWindowGate.test.ts"]
+          "test": [
+            "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts",
+            "apps/api/tests/unit/scripts/redCheck.test.ts"
+          ]
         }
       }
     },
