@@ -18,15 +18,7 @@
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import {
-  copyFileSync,
-  mkdirSync,
-  mkdtempSync,
-  readdirSync,
-  readFileSync,
-  rmSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -43,6 +35,8 @@ const { gitEnvironment: withoutForeignGit } = (await import(
 const { renderJson } = (await import(
   path.join(REPO_ROOT, "scripts/testing/lib/record-helpers.mjs")
 )) as { renderJson: (file: string, value: unknown) => Promise<string> };
+/** The gate's row writer and the operations of Node it calls unless a case hands it others. */
+const { createRow, ROW_FILE_SYSTEM } = (await import(GATE_SCRIPT)) as RowWriter;
 const HISTORY = "scripts/testing/dependency-window-history";
 const ADR = "docs/technical/ADR-0036-dependency-update-cadence.md";
 const PREFIX = "dependency-window-gate: ";
@@ -108,6 +102,37 @@ interface Call {
   readonly environment?: NodeJS.ProcessEnv;
   /** Fields that replace the measurement's own, for the cases about its shape. */
   readonly document?: Readonly<Record<string, unknown>>;
+}
+
+/** The operations of `node:fs` the gate's row writer calls, each of which a case may replace. */
+interface RowFileSystem {
+  readonly openSync: (file: string, flags: string) => number;
+  readonly writeFileSync: (descriptor: number, text: string) => void;
+  readonly fsyncSync: (descriptor: number) => void;
+  readonly closeSync: (descriptor: number) => void;
+  readonly linkSync: (existing: string, link: string) => void;
+  readonly unlinkSync: (file: string) => void;
+}
+
+/** A row the gate's row writer puts in a history directory. */
+interface RowRequest {
+  readonly directory: string;
+  readonly day: string;
+  readonly copies: number;
+  readonly text: string;
+  readonly counts: string;
+}
+
+/** What the command prints and exits with, as the gate's functions return it. */
+interface Outcome {
+  readonly exitCode: number;
+  readonly stdout: readonly string[];
+  readonly stderr: readonly string[];
+}
+
+interface RowWriter {
+  readonly createRow: (row: RowRequest, fileSystem?: RowFileSystem) => Outcome;
+  readonly ROW_FILE_SYSTEM: RowFileSystem;
 }
 
 const makeLag = (overrides: Partial<Lag> = {}): Lag => ({
@@ -345,6 +370,21 @@ const recorded = (name: string, counts: string): Run => ({
   stderr: "",
 });
 
+/** A failure as `node:fs` raises it, carrying the code a case chooses. */
+const systemError = (code: string): NodeJS.ErrnoException =>
+  Object.assign(new Error(`${code}: raised by the case`), { code });
+
+/** The outcome the gate's row writer returns, every line prefixed as the command prints it. */
+const rowOutcome = (
+  exitCode: number,
+  stdout: readonly string[],
+  stderr: readonly string[]
+): Outcome => ({
+  exitCode,
+  stdout: stdout.map((line) => `${PREFIX}${line}`),
+  stderr: stderr.map((line) => `${PREFIX}${line}`),
+});
+
 /** The environment of the suite's own git calls: the root's repository and no host configuration. */
 const gitEnvironment = (): NodeJS.ProcessEnv => ({
   ...withoutForeignGit(process.env),
@@ -422,24 +462,38 @@ const withGh = (bin: string): NodeJS.ProcessEnv => ({
   PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
 });
 
+/** A static `import` or `export ... from` of a relative specifier, which starts its line. */
+const RELATIVE_IMPORT =
+  /^(?:import|export)\b[^;]*?\bfrom\s*["'](\.{1,2}\/[^"']+)["']|^import\s*["'](\.{1,2}\/[^"']+)["']/gm;
+
+/** The files a module's text imports by a relative static specifier, resolved from its own path. */
+const relativeImportsOf = (file: string, text: string): string[] =>
+  [...text.matchAll(RELATIVE_IMPORT)].flatMap((match) => {
+    const specifier = match[1] ?? match[2];
+    return specifier === undefined ? [] : [path.resolve(path.dirname(file), specifier)];
+  });
+
 /**
- * A copy of the gate and the modules it imports, beside a holds gate of the case's own, so a case
- * can hand the gate a measurement the real holds gate would never write. Returns the copy's path.
+ * A copy of the gate and of every module it reaches by relative static imports, read from the
+ * files themselves and placed as the repository places them, beside a holds gate of the case's
+ * own, so a case can hand the gate a measurement the real holds gate would never write. A package
+ * specifier is left to the resolution of the scratch directory. Returns the copy's path.
  */
 const gateBeside = (holdsGate: string): string => {
-  const testing = path.join(scratch, "tool", "scripts", "testing");
-  mkdirSync(path.join(testing, "lib"), { recursive: true });
-  for (const file of [
-    "dependency-window-gate.mjs",
-    "error-sites-gate.mjs",
-    "lib/error-scope.mjs",
-    "lib/git-environment.mjs",
-    "lib/issue-reminder.mjs",
-  ]) {
-    copyFileSync(path.join(REPO_ROOT, "scripts", "testing", file), path.join(testing, file));
+  const tool = path.join(scratch, "tool");
+  const pending = [GATE_SCRIPT];
+  const copied = new Set<string>();
+  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
+    if (copied.has(file)) continue;
+    copied.add(file);
+    const text = readFileSync(file, "utf8");
+    const copy = path.join(tool, path.relative(REPO_ROOT, file));
+    mkdirSync(path.dirname(copy), { recursive: true });
+    writeFileSync(copy, text);
+    pending.push(...relativeImportsOf(file, text));
   }
-  writeFileSync(path.join(testing, "holds-gate.mjs"), holdsGate);
-  return path.join(testing, "dependency-window-gate.mjs");
+  writeFileSync(path.join(tool, "scripts", "testing", "holds-gate.mjs"), holdsGate);
+  return path.join(tool, path.relative(REPO_ROOT, GATE_SCRIPT));
 };
 
 beforeEach(() => {
@@ -779,6 +833,221 @@ describe("--record, the row of a window", () => {
       WEDNESDAY_FILE,
     ]);
     expect(rendered).toStrictEqual(names.map(readRow));
+  });
+
+  it("leaves the history holding the row alone, whole, and no other file when it records", () => {
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    expect(result).toStrictEqual(recorded(WEDNESDAY_FILE, "0 taken, 1 left (0 held)"));
+    expect(historyFiles()).toStrictEqual([WEDNESDAY_FILE]);
+    expect(readRow(WEDNESDAY_FILE)).toBe(
+      rowText(
+        makeRow({
+          instant: WEDNESDAY,
+          updates: [entryOf(KNIP, WEDNESDAY, { left: { reason: "goes with the group" } })],
+        })
+      )
+    );
+  });
+
+  it("refuses a second run for the same week, leaving the first row's bytes and no other file", () => {
+    const morning = "2026-12-09T08:00:00.000Z";
+    const first = record({
+      instant: morning,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    const second = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group after next"],
+    });
+
+    expect(first).toStrictEqual(recorded(WEDNESDAY_FILE, "0 taken, 1 left (0 held)"));
+    expect(second).toStrictEqual(
+      refused(
+        `the week opened ${TUESDAY} already has ${HISTORY}/${WEDNESDAY_FILE}: a correction names it with --supersedes ${WEDNESDAY_FILE} --reason <text>`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([WEDNESDAY_FILE]);
+    expect(readRow(WEDNESDAY_FILE)).toBe(
+      rowText(
+        makeRow({
+          instant: morning,
+          updates: [entryOf(KNIP, morning, { left: { reason: "goes with the group" } })],
+        })
+      )
+    );
+  });
+});
+
+describe("--record's file-system steps, in process", () => {
+  const ROW = rowText(
+    makeRow({ instant: WEDNESDAY, updates: [entryOf(KNIP, WEDNESDAY, LEAVE_KNIP)] })
+  );
+  const ROW_NAME = WEDNESDAY_FILE;
+  /** The row of the week as `recordWindow` hands it over, into the root's history. */
+  const request = (): RowRequest => {
+    const directory = path.join(root, HISTORY);
+    mkdirSync(directory, { recursive: true });
+    return {
+      directory,
+      day: "2026-12-09",
+      copies: 1,
+      text: ROW,
+      counts: "0 taken, 1 left (0 held)",
+    };
+  };
+  /** Node's own operations, the one that opens the sibling logging each path it opens. */
+  const loggingOpens = (opened: string[]): RowFileSystem => ({
+    ...ROW_FILE_SYSTEM,
+    openSync: (file, flags) => {
+      opened.push(file);
+      return ROW_FILE_SYSTEM.openSync(file, flags);
+    },
+  });
+
+  it.each(["EFBIG", "ENOSPC"])(
+    "exits 3 and leaves no file in the history when the write fails after the sibling exists: %s",
+    (code) => {
+      const opened: string[] = [];
+      const row = request();
+
+      const result = createRow(row, {
+        ...loggingOpens(opened),
+        writeFileSync: () => {
+          throw systemError(code);
+        },
+      });
+
+      expect(result).toStrictEqual(
+        rowOutcome(
+          3,
+          [],
+          [
+            `the row for 2026-12-09 could not be written to ${HISTORY} (${code}), so none was recorded`,
+          ]
+        )
+      );
+      expect(opened.map((file) => path.dirname(file))).toStrictEqual([row.directory]);
+      expect(historyFiles()).toStrictEqual([]);
+    }
+  );
+
+  it.each(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS"])(
+    "exits 3 naming a file system that refuses hard links, and leaves no file in the history, when the link is refused: %s",
+    (code) => {
+      const result = createRow(request(), {
+        ...ROW_FILE_SYSTEM,
+        linkSync: () => {
+          throw systemError(code);
+        },
+      });
+
+      expect(result).toStrictEqual(
+        rowOutcome(
+          3,
+          [],
+          [
+            `the file system of ${HISTORY} refuses hard links (${code}), so no row was recorded: --record needs one that accepts a hard link inside the history directory`,
+          ]
+        )
+      );
+      expect(historyFiles()).toStrictEqual([]);
+    }
+  );
+
+  it("prints the recorded line, names the sibling left behind and exits 3 when the sibling cannot be removed", () => {
+    const opened: string[] = [];
+
+    const result = createRow(request(), {
+      ...loggingOpens(opened),
+      unlinkSync: () => {
+        throw systemError("EBUSY");
+      },
+    });
+    const sibling = path.basename(opened[0] ?? "");
+
+    expect(sibling).toMatch(/^\.2026-12-09-window\.\d+\.[0-9a-f]{12}\.partial$/);
+    expect(result).toStrictEqual(
+      rowOutcome(
+        3,
+        [`recorded ${HISTORY}/${ROW_NAME}: 0 taken, 1 left (0 held)`],
+        [
+          `${HISTORY}/${sibling} could not be removed (EBUSY): it is no row, so R1 refuses the history until it is removed`,
+        ]
+      )
+    );
+    expect(historyFiles()).toStrictEqual([sibling, ROW_NAME]);
+    expect(readRow(ROW_NAME)).toBe(ROW);
+  });
+
+  it("records the row and exits 0 when the sibling is already gone by the time it is removed", () => {
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      unlinkSync: (file) => {
+        ROW_FILE_SYSTEM.unlinkSync(file);
+        throw systemError("ENOENT");
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(0, [`recorded ${HISTORY}/${ROW_NAME}: 0 taken, 1 left (0 held)`], [])
+    );
+    expect(historyFiles()).toStrictEqual([ROW_NAME]);
+    expect(readRow(ROW_NAME)).toBe(ROW);
+  });
+
+  it("exits 3 with no row recorded, and leaves no file in the history, when the link fails for a reason that is no refusal of hard links: EIO", () => {
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      linkSync: () => {
+        throw systemError("EIO");
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(
+        3,
+        [],
+        [`the row for 2026-12-09 could not be written to ${HISTORY} (EIO), so none was recorded`]
+      )
+    );
+    expect(historyFiles()).toStrictEqual([]);
+  });
+
+  it("exits 3 and neither links nor removes anything when the sibling cannot be created", () => {
+    const touched: string[] = [];
+
+    const result = createRow(request(), {
+      ...ROW_FILE_SYSTEM,
+      openSync: () => {
+        throw systemError("EACCES");
+      },
+      linkSync: (existing, target) => {
+        touched.push(`link ${String(target)}`);
+        ROW_FILE_SYSTEM.linkSync(existing, target);
+      },
+      unlinkSync: (file) => {
+        touched.push(`unlink ${String(file)}`);
+        ROW_FILE_SYSTEM.unlinkSync(file);
+      },
+    });
+
+    expect(result).toStrictEqual(
+      rowOutcome(
+        3,
+        [],
+        [`the row for 2026-12-09 could not be written to ${HISTORY} (EACCES), so none was recorded`]
+      )
+    );
+    expect(touched).toStrictEqual([]);
+    expect(historyFiles()).toStrictEqual([]);
   });
 });
 
@@ -1188,6 +1457,23 @@ describe("the gate: its death condition (R0)", () => {
       )
     );
   });
+
+  it("refuses --record with R0's verdict and writes no row when ADR-0036 is superseded", () => {
+    writeAdr("[ADR-0099](ADR-0099-weekly-window-retired.md)");
+
+    const result = record({
+      instant: WEDNESDAY,
+      lags: [KNIP],
+      args: ["--leave", "knip=goes with the group"],
+    });
+
+    expect(result).toStrictEqual(
+      refused(
+        `R0 ${ADR} names [ADR-0099](ADR-0099-weekly-window-retired.md) under "Superseded by": the weekly window is retired, so delete this gate (scripts/testing/dependency-window-gate.mjs), its history (${HISTORY}/) and its script check:dependency-window in package.json`
+      )
+    );
+    expect(historyFiles()).toStrictEqual([]);
+  });
 });
 
 describe("the gate: every history entry is a row (R1)", () => {
@@ -1506,7 +1792,27 @@ describe("the gate: an input it could not read (exit 3)", () => {
 
     expect(result).toStrictEqual(
       unread(
-        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: false): a package was refused or a lag was not dated, so the lags it leaves out cannot be judged`
+        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: false, not true), so the measurement is not whole and the lags it misses cannot be judged`
+      )
+    );
+  });
+
+  it("exits 3 saying the measurement is incomplete when its keys are right and complete is not true", () => {
+    const result = gate({ instant: FRIDAY, lags: [KNIP], document: { complete: "yes" } });
+
+    expect(result).toStrictEqual(
+      unread(
+        `the measurement ${path.join(scratch, "lags.json")} is incomplete (complete: "yes", not true), so the measurement is not whole and the lags it misses cannot be judged`
+      )
+    );
+  });
+
+  it("exits 3 naming both key lists when the measurement holds another key than the holds gate's document", () => {
+    const result = gate({ instant: FRIDAY, lags: [KNIP], document: { note: "by hand" } });
+
+    expect(result).toStrictEqual(
+      unread(
+        `the measurement ${path.join(scratch, "lags.json")} is not the holds gate's document: it holds version, instant, complete, packages, note, not version, instant, complete, packages`
       )
     );
   });
@@ -1760,13 +2066,6 @@ describe("the command line (exit 2)", () => {
     ],
     ["a flag given twice", ["--instant", FRIDAY, "--instant", FRIDAY], "--instant is given twice"],
     ["a flag with no value", ["--instant"], "--instant needs a value"],
-  ])("exits 2 on a malformed command line: %s", (_label, args, problem) => {
-    const result = run(["--root", root, ...args]);
-
-    expect(result).toStrictEqual(usage(problem));
-  });
-
-  it.each<[string, readonly string[], string]>([
     [
       "a newline in a --take name",
       ["--record", "--take", "kn\nip=1092"],
@@ -1783,7 +2082,7 @@ describe("the command line (exit 2)", () => {
       "--take \\u001b[2Jknip=1092: a package name holds no control character",
     ],
   ])(
-    "exits 2 when a --take or --leave name carries a control character, never echoing it raw: %s",
+    "exits 2 on a malformed command line, echoing no control character raw: %s",
     (_label, args, problem) => {
       const result = run(["--root", root, ...args]);
 

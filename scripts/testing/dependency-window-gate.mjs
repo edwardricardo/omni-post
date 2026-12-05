@@ -35,19 +35,27 @@
  *   is the effective row of the latest week that has a row dated no later than now; `Tr` is that
  *   week's opening.
  *
- *   `--record` writes one row for the week that holds now, opened with `wx`, so it never writes over
- *   a file; its name is built from the instant and the fixed slug alone. Every lag due at `T` needs
- *   a decision, `--take <name>=<pull>` or `--leave <name>=<reason>`; a lag a hold row covers is left
- *   by default, with the reason `held` and its hold. A lag not yet due enters only when a flag names
- *   it. It refuses, exit 1: a flag that names no current lag; a due lag with no decision; a `--take`
- *   whose pull request is not open, whatever the lag's age; a `--leave` of a last-window lag no hold
- *   row covers, since the gate would be red on the row it writes; a week that already has a row,
- *   unless `--supersedes` names the row that stands for it, with `--reason`; and a history R1 or R2
- *   refuses. It prints `recorded <path>: <n> taken, <m> left (<k> held)`.
+ *   `--record` writes one row for the week that holds now, whole or not at all, and never over a
+ *   file: the text goes to a sibling file of an unpredictable name, opened with `wx` and flushed to
+ *   the disk, which is hard-linked to the row's name and then removed; a link fails when its name
+ *   exists, so two runs at once never take one name. The row's name is built from the instant and
+ *   the fixed slug alone. Every lag due at `T` needs a decision, `--take <name>=<pull>` or
+ *   `--leave <name>=<reason>`; a lag a hold row covers is left by default, with the reason `held`
+ *   and its hold. A lag not yet due enters only when a flag names it. It refuses, exit 1: R0's
+ *   verdict, read first and alone, as the gate reads it; a flag that names no current lag; a due
+ *   lag with no decision; a `--take` whose pull request is not open, whatever the lag's age; a
+ *   `--leave` of a last-window lag no hold row covers, since the gate would be red on the row it
+ *   writes; a week that already has a row, unless `--supersedes` names the row that stands for it,
+ *   with `--reason`; and a history R1 or R2 refuses. It prints
+ *   `recorded <path>: <n> taken, <m> left (<k> held)`. A row it cannot write, on a full disk or an
+ *   I/O error, exits 3 with no row recorded and its sibling removed, or named when it cannot be; a
+ *   row written whose sibling cannot be removed prints its recorded line and exits 3, naming the
+ *   sibling. `createRow` takes the file-system operations it calls as a parameter that exists for
+ *   the suite alone: its default is Node's own, and the command line never sets it.
  *
  *   THE GATE is red, exit 1, when:
  *   - R0: the `Superseded by` header line of ADR-0036 names an ADR, or reads neither `—` nor one.
- *     R0 is read first, and alone.
+ *     R0 is read first, and alone, by the gate and by `--record`.
  *   - R1: a history entry is no row: an entry that is no regular file named as a row, text that is
  *     not UTF-8, not JSON or not in the form `--record` writes, not `version: 1`, a file date that
  *     is not the UTC day of the instant,
@@ -76,11 +84,12 @@
  *
  *   FAIL-CLOSED. A missing or empty history can only turn red, by R3: it never passes a week that has
  *   a due lag. Exit 3 is what lies outside the tree and a retry can change: a measurement that is
- *   absent, is not the holds gate's version 1, says `complete: false` or was taken at another
- *   instant than the one asked for; the open listing failing, unreadable, or filling its page of
- *   100; a base that does not resolve or cannot be read. A verdict wins over it: a rule that is red
- *   is certain whatever else could not be read, so the run exits 1 and names the unread input after
- *   the verdicts, and exits 3 only when no rule is red; `--record` does the same with its refusals.
+ *   absent, is not the holds gate's version 1 document, does not say `complete: true` or was taken
+ *   at another instant than the one asked for; the open listing failing, unreadable, or filling its
+ *   page of 100; a base that does not resolve or cannot be read; a row `--record` cannot write. A
+ *   verdict wins over it: a rule that is red is certain whatever else could not be read, so the run
+ *   exits 1 and names the unread input after the verdicts, and exits 3 only when no rule is red;
+ *   `--record` does the same with its refusals.
  *   A malformed row is R1, exit 1, a state of the tree a retry meets unchanged. Exit 2 is a usage
  *   error, `--lags` without `--instant` or measured at another instant among them, so a stale
  *   measurement is never read in silence, and a `--take` or `--leave` whose package name holds a
@@ -101,7 +110,10 @@
  *   entry without a `hold` is not refused when a hold row covers the lag, because a hold row added
  *   in mid-week would otherwise force a correction; (10) `--root` chooses the data and the tree the
  *   holds gate measures, and a history directory that is a symbolic link is read and written
- *   through.
+ *   through; (11) a `--record` killed between creating its sibling file and removing it leaves the
+ *   sibling in the history, which R1 refuses as no row until it is removed; (12) `--record` needs a
+ *   file system that accepts a hard link inside the history directory; where it does not, it
+ *   refuses with exit 3, names the cause and records nothing.
  *
  *   RETIRES WHEN an ADR supersedes ADR-0036's weekly window (updates merging with no window run by a
  *   person, or the holds gate's population leaving): R0 reads the `Superseded by` line of
@@ -114,12 +126,16 @@
  *   [--instant <iso>] [--lags <file>] [--pulls <file>]`. `--instant` is an ISO instant in UTC;
  *   `--lags` is a holds gate document taken at that instant; `--pulls` is a JSON list of objects
  *   that each carry an open pull request's `number`. Exit 0 clean or recorded, 1 a verdict or a
- *   refusal, 2 a usage error, 3 an input it could not read and no verdict.
+ *   refusal, 2 a usage error, 3 an input it could not read or a row it could not write, and no
+ *   verdict.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import {
   closeSync,
+  fsyncSync,
+  linkSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -127,6 +143,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -150,7 +167,8 @@ export const GRACE_DAYS = 2;
 
 /**
  * The exit codes. A verdict wins over an input that could not be read: a red rule is certain
- * whatever else is unread, so 3 means that no rule is red and something could not be read.
+ * whatever else is unread, so 3 means that no rule is red and something could not be read, or a
+ * row could not be written.
  */
 const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
 const PREFIX = "dependency-window-gate: ";
@@ -271,6 +289,19 @@ const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
  * @property {string | undefined} reason
  * @property {{ name: string, pull: number }[]} takes
  * @property {{ name: string, reason: string }[]} leaves
+ */
+/**
+ * @typedef {object} RowRequest A row `createRow` puts in the history.
+ * @property {string} directory The history's directory.
+ * @property {string} day The UTC day of the row's instant, `YYYY-MM-DD`.
+ * @property {number} copies How many names of that day the row may take, in order:
+ *   `<day>-window.json`, then `<day>-window-2.json` and on.
+ * @property {string} text The row's text.
+ * @property {string} counts What the recorded line says the row holds.
+ */
+/**
+ * @typedef {Pick<typeof import("node:fs"), "openSync" | "writeFileSync" | "fsyncSync" |
+ *   "closeSync" | "linkSync" | "unlinkSync">} RowFileSystem The operations `createRow` calls.
  */
 
 /** @type {(error: unknown) => string} */
@@ -574,10 +605,19 @@ function parseMeasurement(text, where) {
   }
   const document = fieldsOf(data);
   if (document.version !== 1) return { unread: [`${where} is not version 1`] };
-  if (document.complete === false) {
+  const keys = Object.keys(document);
+  if (!sameKeys(keys, DOCUMENT_KEYS)) {
     return {
       unread: [
-        `${where} is incomplete (complete: false): a package was refused or a lag was not dated, so the lags it leaves out cannot be judged`,
+        `${where} is not the holds gate's document: it holds ${keyList(keys)}, not ${DOCUMENT_KEYS.join(", ")}`,
+      ],
+    };
+  }
+  // Read before the packages: an incomplete document may hold a lag with no maturity instant.
+  if (document.complete !== true) {
+    return {
+      unread: [
+        `${where} is incomplete (complete: ${JSON.stringify(document.complete)}, not true), so the measurement is not whole and the lags it misses cannot be judged`,
       ],
     };
   }
@@ -589,15 +629,11 @@ function parseMeasurement(text, where) {
 }
 
 /**
- * @param {Record<string, unknown>} document A document of version 1.
+ * @param {Record<string, unknown>} document A document of version 1 that holds the document's keys
+ *   and says it is complete.
  * @returns {{ measurement: Measurement } | { problem: string }}
  */
 function lagsOf(document) {
-  if (!sameKeys(Object.keys(document), DOCUMENT_KEYS) || document.complete !== true) {
-    return {
-      problem: `it holds ${keyList(Object.keys(document))}, not ${DOCUMENT_KEYS.join(", ")}`,
-    };
-  }
   const instant = instantOf(document.instant);
   if (instant === null) return { problem: "its instant is no ISO instant" };
   if (!Array.isArray(document.packages)) return { problem: "its packages are no list" };
@@ -1433,13 +1469,110 @@ function decidedUpdates(measurement, options, opened) {
 }
 
 /**
+ * What `link` answers on a file system that makes no hard link, whatever the name: a network,
+ * FUSE or overlay mount may refuse one with any of them.
+ */
+const LINK_REFUSED = new Set(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS"]);
+
+/**
+ * Node's own operations, which `createRow` calls unless the suite hands it others.
+ * @type {RowFileSystem}
+ */
+export const ROW_FILE_SYSTEM = Object.freeze({
+  openSync,
+  writeFileSync,
+  fsyncSync,
+  closeSync,
+  linkSync,
+  unlinkSync,
+});
+
+/**
+ * @description Puts a row in the history whole or not at all, and never over an entry. The text
+ *   goes to a sibling file of an unpredictable name, opened with `wx` so it neither follows nor
+ *   replaces what is there, and flushed to the disk; the sibling is then hard-linked to the first
+ *   free name of the day. A link fails when its name exists, so the row's name appears with the
+ *   whole text or not at all, and two runs at once never take one name. The sibling is removed
+ *   whether the row was written or not.
+ * @param {RowRequest} row
+ * @param {RowFileSystem} [fileSystem] The operations it calls; Node's own unless the suite hands
+ *   it others to make one of them fail.
+ * @returns {Outcome} 0 recorded, 1 every name of the day taken, 3 the row not written, or written
+ *   with its sibling left in the history.
+ */
+export function createRow({ directory, day, copies, text, counts }, fileSystem = ROW_FILE_SYSTEM) {
+  const sibling = `.${day}-window.${String(process.pid)}.${randomBytes(6).toString("hex")}.partial`;
+  const staging = path.join(directory, sibling);
+  /** @type {(error: unknown) => string} */
+  const notWritten = (error) =>
+    `the row for ${day} could not be written to ${HISTORY} (${codeOf(error)}), so none was recorded`;
+  /** @type {number} */
+  let descriptor;
+  try {
+    descriptor = fileSystem.openSync(staging, "wx");
+  } catch (error) {
+    return failed(EXIT.UNREAD, [notWritten(error)]);
+  }
+  /** @type {string[]} */
+  const problems = [];
+  try {
+    try {
+      fileSystem.writeFileSync(descriptor, text);
+      fileSystem.fsyncSync(descriptor);
+    } finally {
+      fileSystem.closeSync(descriptor);
+    }
+  } catch (error) {
+    problems.push(notWritten(error));
+  }
+  /** @type {string | null} */
+  let name = null;
+  for (let copy = 1; copy <= copies && name === null && problems.length === 0; copy += 1) {
+    const candidate = `${day}-window${copy === 1 ? "" : `-${String(copy)}`}.json`;
+    try {
+      fileSystem.linkSync(staging, path.join(directory, candidate));
+      name = candidate;
+    } catch (error) {
+      const code = codeOf(error);
+      if (code === "EEXIST") continue;
+      problems.push(
+        LINK_REFUSED.has(code)
+          ? `the file system of ${HISTORY} refuses hard links (${code}), so no row was recorded: --record needs one that accepts a hard link inside the history directory`
+          : notWritten(error)
+      );
+    }
+  }
+  try {
+    fileSystem.unlinkSync(staging);
+  } catch (error) {
+    // A sibling that is already gone leaves nothing in the history for R1 to refuse.
+    if (codeOf(error) !== "ENOENT") {
+      problems.push(
+        `${HISTORY}/${sibling} could not be removed (${codeOf(error)}): it is no row, so R1 refuses the history until it is removed`
+      );
+    }
+  }
+  const recorded = name === null ? [] : [`${PREFIX}recorded ${HISTORY}/${name}: ${counts}`];
+  if (problems.length > 0) return { ...failed(EXIT.UNREAD, problems), stdout: recorded };
+  if (name === null) {
+    return failed(EXIT.VERDICT, [
+      `every name of a row for ${day} the history leaves free is taken: a row is never written over`,
+    ]);
+  }
+  return { exitCode: EXIT.CLEAN, stdout: recorded, stderr: [] };
+}
+
+/**
  * @description `--record`: writes the row of the week that holds now from the measurement and the
- *   decisions the flags carry, and never writes over a file.
+ *   decisions the flags carry, whole or not at all, and never writes over a file. R0 is read first,
+ *   and alone, as the gate reads it: a retired window takes no row.
  * @param {Options} options
  * @returns {Outcome} 0 recorded, 1 a refusal, 2 a stale measurement, 3 an input it could not read
- *   and no refusal.
+ *   or a row it could not write, and no refusal.
  */
 export function recordWindow(options) {
+  const death = deathVerdict(options.root);
+  if (death !== null) return failed(EXIT.VERDICT, [death]);
   const obtained = obtainMeasurement(options);
   if ("usage" in obtained) return usageOutcome(obtained.usage);
   const { now } = obtained;
@@ -1475,30 +1608,7 @@ export function recordWindow(options) {
   mkdirSync(directory, { recursive: true });
   const left = updates.filter((entry) => entry.left !== undefined);
   const counts = `${String(updates.length - left.length)} taken, ${String(left.length)} left (${String(left.filter((entry) => entry.left?.hold !== undefined).length)} held)`;
-  for (let copy = 1; copy <= history.rows.length + 1; copy += 1) {
-    const name = `${utcDay(now)}-window${copy === 1 ? "" : `-${String(copy)}`}.json`;
-    /** @type {number} */
-    let descriptor;
-    try {
-      descriptor = openSync(path.join(directory, name), "wx");
-    } catch (error) {
-      if (codeOf(error) === "EEXIST") continue;
-      return failed(EXIT.UNREAD, [`${HISTORY}/${name} could not be created (${codeOf(error)})`]);
-    }
-    try {
-      writeFileSync(descriptor, text);
-    } finally {
-      closeSync(descriptor);
-    }
-    return {
-      exitCode: EXIT.CLEAN,
-      stdout: [`${PREFIX}recorded ${HISTORY}/${name}: ${counts}`],
-      stderr: [],
-    };
-  }
-  return failed(EXIT.VERDICT, [
-    `every name of a row for ${utcDay(now)} the history leaves free is taken: a row is never written over`,
-  ]);
+  return createRow({ directory, day: utcDay(now), copies: history.rows.length + 1, text, counts });
 }
 
 /**
