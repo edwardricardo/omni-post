@@ -9,9 +9,9 @@ updates:
       day: "tuesday"
       time: "06:00"
       timezone: "UTC"
-    # A release is proposed once it is seven days old, the maturity buffer the holds gate measures
-    # (MATURITY_MS in scripts/testing/holds-gate.mjs). A cooldown delays version updates only, so
-    # a security update never waits for it.
+    # A release is proposed only once it is seven days old, the maturity buffer the holds gate
+    # measures (MATURITY_MS in scripts/testing/holds-gate.mjs), at the first scheduled run after
+    # that day. A cooldown delays version updates only, so a security update never waits for it.
     cooldown:
       default-days: 7
     assignees:
@@ -90,6 +90,8 @@ updates:
       day: "wednesday"
       time: "06:00"
       timezone: "UTC"
+    # Dependabot opens no security update for Docker, so every base image it proposes waits the
+    # cooldown; a base-image fix that cannot wait is pinned by hand (docs/deployment/base-images.md).
     cooldown:
       default-days: 7
     assignees:
