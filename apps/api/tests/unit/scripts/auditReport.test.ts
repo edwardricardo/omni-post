@@ -154,4 +154,26 @@ describe("classifyAudit", () => {
       reason: "pnpm exited 1 with a report that names no advisory",
     });
   });
+
+  it("returns UNMEASURED given an advisories array or a report without metadata.vulnerabilities", () => {
+    const reason =
+      "stdout is JSON but not an audit report: no advisories map and metadata.vulnerabilities";
+    const asArray = JSON.stringify({ ...report, advisories: [] });
+    const withoutCounts = JSON.stringify({ advisories: RECORDED_ADVISORIES, metadata: {} });
+
+    const fromArray = classifyAudit(asArray, 0);
+    const fromNoCounts = classifyAudit(withoutCounts, 1);
+
+    expect(fromArray).toStrictEqual({ verdict: "UNMEASURED", reason });
+    expect(fromNoCounts).toStrictEqual({ verdict: "UNMEASURED", reason });
+  });
+
+  it("returns UNMEASURED when a signal ended pnpm with a report that names no advisory", () => {
+    const verdict = classifyAudit(JSON.stringify(report), null);
+
+    expect(verdict).toStrictEqual({
+      verdict: "UNMEASURED",
+      reason: "pnpm was ended by a signal with a report that names no advisory",
+    });
+  });
 });

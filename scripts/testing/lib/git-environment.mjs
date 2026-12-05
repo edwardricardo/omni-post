@@ -1,24 +1,49 @@
 // @ts-check
 /**
  * @file git-environment.mjs
- * @description The environment a gate runs `git` in. A git hook exports `GIT_DIR`,
- *   `GIT_WORK_TREE` and `GIT_INDEX_FILE` to everything it starts, and each of them points git at a
- *   repository, a work tree or an index other than the one the gate's root holds: a gate run from
- *   a hook, or from a shell that exported one of them, would list, diff and show another tree and
- *   judge it as the root's. The gates that read git drop the three, so git finds the repository
- *   from the root it runs in. It imports nothing, so a gate that must load no package can use it.
+ * @description The environment a gate runs `git` in. A git hook exports variables such as
+ *   `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE` to everything it starts, and a shell may export
+ *   any of the variables git reads as local to one repository; each points git at a repository, a
+ *   common directory, a work tree, an index, an object store or a configuration other than the one
+ *   the gate's root holds, so a gate run under one would list, diff, show and write beside another
+ *   tree and judge it as the root's. The gates that read git drop every one of them, so git finds
+ *   the repository from the root it runs in. It imports nothing, so a gate that must load no
+ *   package can use it.
  * @layer infrastructure
  */
 
-/** The git variables that point git at a repository other than the one the root holds. */
-const FOREIGN_GIT_VARIABLES = Object.freeze(["GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE"]);
+/**
+ * The variables git reads as local to one repository, exactly the list
+ * `git rev-parse --local-env-vars` prints ("List the GIT_* environment variables that are local to
+ * the repository (e.g. GIT_DIR or GIT_WORK_TREE, but not GIT_EDITOR)",
+ * https://git-scm.com/docs/git-rev-parse#Documentation/git-rev-parse.txt---local-env-vars). A git
+ * that lists another one turns the module's suite red until it is added here.
+ */
+const FOREIGN_GIT_VARIABLES = Object.freeze([
+  "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+  "GIT_CONFIG",
+  "GIT_CONFIG_PARAMETERS",
+  "GIT_CONFIG_COUNT",
+  "GIT_OBJECT_DIRECTORY",
+  "GIT_DIR",
+  "GIT_WORK_TREE",
+  "GIT_IMPLICIT_WORK_TREE",
+  "GIT_GRAFT_FILE",
+  "GIT_INDEX_FILE",
+  "GIT_NO_REPLACE_OBJECTS",
+  "GIT_REPLACE_REF_BASE",
+  "GIT_PREFIX",
+  "GIT_INTERNAL_SUPER_PREFIX",
+  "GIT_SHALLOW_FILE",
+  "GIT_COMMON_DIR",
+]);
 
 /**
  * @description The environment for a `git` call, without the variables that would point it at
  *   another repository.
  * @param {NodeJS.ProcessEnv} [environment] The environment to start from; the process's own by
  *   default.
- * @returns {NodeJS.ProcessEnv} A copy of it without `GIT_DIR`, `GIT_WORK_TREE` and `GIT_INDEX_FILE`.
+ * @returns {NodeJS.ProcessEnv} A copy of it without any variable of `FOREIGN_GIT_VARIABLES`.
  */
 export function gitEnvironment(environment = process.env) {
   return Object.fromEntries(

@@ -3,17 +3,20 @@
  * @description Pins `scripts/testing/red-check.mjs` (`pnpm check:red`), the command that runs the
  *   five gates the clock can turn red (`audit`, `holds`, `watchlist`, `dedupe`, `window`), prints
  *   one line each and a summary, and exits 0 when all are green, 1 when one is red, 3 when none is
- *   red and one could not be measured. A local run writes the state file the turn-start hook reads,
- *   in the main checkout's `.claude/state/`; `--remind` keeps one issue per red gate and closes the
- *   issue of a gate that is green again.
+ *   red and one could not be measured. A gate is GREEN only on its own evidence: a clean report, a
+ *   complete document, or the line the gate prints when it passes. A local run writes the state
+ *   file under the main checkout's `.claude/state/`; `--remind` keeps one issue per red gate and
+ *   closes the issue of a gate that is green again.
  *
- *   Every case drives the command as a process over a scratch tree of its own: a copy of the command
- *   and of the modules it imports, beside doubles of the three node gates, committed in a git
- *   repository the case builds, so the command finds its gates where it finds the real ones, beside
- *   itself. `pnpm` and `gh` are doubles of the case's own on `PATH`, the clock is `--instant`, and
- *   `TMPDIR` names a directory the case watches. Every double logs its arguments and working
- *   directory. No case reads the network, the clock, the real registry or the repository's own
- *   state file.
+ *   Every case but two drives the command as a process over a scratch tree of its own: a copy of
+ *   the command and of every module it imports, read from the files themselves, beside doubles of
+ *   the three node gates, committed in a git repository the case builds, so the command finds its
+ *   gates where it finds the real ones, beside itself. `PATH` is a directory of the case's own
+ *   alone: links to `node` and `git`, and doubles of `pnpm` and `gh`, so no case can reach the real
+ *   `pnpm`. The clock is `--instant`, and `TMPDIR` names a directory the case watches. Every double
+ *   logs its arguments and working directory. The two cases about a gate's bounds call the
+ *   command's gate reader in process with bounds of their own. No case reads the network, the
+ *   clock, the real registry or the repository's own state file.
  * @layer infrastructure
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -32,21 +35,45 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { scriptBeside } from "./scriptBeside.test-helpers.js";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = findMonorepoRoot(HERE);
 const TESTING = path.join(REPO_ROOT, "scripts", "testing");
+const COMMAND = path.join(TESTING, "red-check.mjs");
 /** The function the command's own git calls run through, which drops the variables of another repository. */
 const { gitEnvironment: withoutForeignGit } = (await import(
   path.join(TESTING, "lib/git-environment.mjs")
 )) as { gitEnvironment: (environment?: NodeJS.ProcessEnv) => NodeJS.ProcessEnv };
-/** The command and every module it imports, copied into each scratch tree. */
-const COPIED = Object.freeze([
-  "red-check.mjs",
-  "lib/audit-report.mjs",
-  "lib/git-environment.mjs",
-  "lib/issue-reminder.mjs",
-]);
+
+/** The bounds a gate runs within. */
+interface Limits {
+  readonly timeoutMs: number;
+  readonly maxBuffer: number;
+}
+
+/** A gate the command reads by its exit code and its pass line. */
+interface ExitCodeGate {
+  readonly name: string;
+  readonly file: string;
+  readonly args: readonly string[];
+  readonly pass: RegExp;
+}
+
+interface Reading {
+  readonly gate: string;
+  readonly verdict: string;
+  readonly detail: string;
+}
+
+interface RedCheckModule {
+  readonly GATE_LIMITS: Limits;
+  readonly readExitCodeGate: (gate: ExitCodeGate, limits?: Limits) => Reading;
+}
+
+/** The command's reader of a gate by its exit code, called in process with bounds of a case's own. */
+const { GATE_LIMITS, readExitCodeGate } = (await import(COMMAND)) as RedCheckModule;
+
 /** What `pnpm audit --audit-level moderate --json` printed for a lockfile holding `minimist@1.2.5`. */
 const RECORDED_AUDIT = readFileSync(
   path.join(HERE, "fixtures/audit-report-with-an-advisory.json"),
@@ -91,11 +118,14 @@ const LABEL_CALL = Object.freeze([
   "--color",
   "b60205",
   "--description",
-  "A clock-driven gate that a scheduled run of red-check.mjs found red",
+  "A clock-driven gate that red-check.mjs found red",
   "--force",
 ]);
 /** A token the environment carries under `--remind`, which no line, argument or issue may hold. */
 const TOKEN = "red-check-suite-sentinel-value";
+/** The lines the watchlist and the window gate print when they pass. */
+const WATCHLIST_PASS = "maturity-watchlist: 12 entries, all valid";
+const WINDOW_PASS = "dependency-window-gate: PASS";
 
 /** How a double ends: what it prints, then its exit code or the signal it sends itself. */
 interface Reply {
@@ -158,11 +188,25 @@ interface Run {
   readonly stderr: string;
 }
 
+interface RunOptions {
+  readonly environment?: NodeJS.ProcessEnv;
+  /** The checkout whose copy of the command runs. */
+  readonly root?: string;
+  /** The directory the command is started in. */
+  readonly cwd?: string;
+}
+
+interface Call {
+  readonly program: string;
+  readonly args: readonly string[];
+}
+
 const daysTo = (maturedAt: string): number =>
   Math.floor((Date.parse(NOW) - Date.parse(maturedAt)) / DAY_MS);
 
+/** A lag as the holds gate writes it, its keys in the document's order. */
 const makeLag = (overrides: Partial<Lag> = {}): Lag => {
-  const lag = {
+  const fields = {
     name: "knip",
     installed: "6.48.0",
     target: "6.49.0",
@@ -171,7 +215,15 @@ const makeLag = (overrides: Partial<Lag> = {}): Lag => {
     heldBy: null,
     ...overrides,
   };
-  return { ...lag, days: overrides.days ?? daysTo(lag.maturedAt) };
+  return {
+    name: fields.name,
+    installed: fields.installed,
+    target: fields.target,
+    state: fields.state,
+    maturedAt: fields.maturedAt,
+    days: overrides.days ?? daysTo(fields.maturedAt),
+    heldBy: fields.heldBy,
+  };
 };
 
 /** A package of the measurement that is no lag. */
@@ -228,9 +280,9 @@ const makeAuditReport = (advisories: Readonly<Record<string, unknown>> = {}): st
 const makeGates = (overrides: Partial<Gates> = {}): Gates => ({
   audit: { stdout: makeAuditReport(), exit: 0 },
   holds: { document: makeHoldsDocument(), exit: 0 },
-  watchlist: { stdout: "maturity-watchlist: 12 entries, all valid\n", exit: 0 },
+  watchlist: { stdout: `${WATCHLIST_PASS}\n`, exit: 0 },
   dedupe: { exit: 0 },
-  window: { stdout: "dependency-window-gate: PASS\n", exit: 0 },
+  window: { stdout: `${WINDOW_PASS}\n`, exit: 0 },
   ...overrides,
 });
 
@@ -250,6 +302,24 @@ const makeState = (overrides: Partial<State> = {}): State => ({
 
 const stateText = (state: State): string => `${JSON.stringify(state, null, 2)}\n`;
 
+/** The file a name resolves to through the suite's own `PATH`, its links followed. */
+const onPath = (name: string): string => {
+  for (const directory of (process.env.PATH ?? "").split(path.delimiter)) {
+    if (directory === "") continue;
+    try {
+      return realpathSync(path.join(directory, name));
+    } catch (error) {
+      const absent =
+        error instanceof Error &&
+        "code" in error &&
+        (error.code === "ENOENT" || error.code === "ENOTDIR");
+      if (!absent) throw error;
+    }
+  }
+  throw new Error(`${name} is not on the suite's PATH`);
+};
+const GIT = onPath("git");
+
 let scratch = "";
 let tree = "";
 let bin = "";
@@ -264,8 +334,26 @@ const isolatedGit = (): NodeJS.ProcessEnv => ({
   GIT_CONFIG_NOSYSTEM: "1",
 });
 
-const git = (...args: readonly string[]): string =>
-  execFileSync("git", args, { cwd: tree, env: isolatedGit(), encoding: "utf8" });
+const gitIn = (directory: string, ...args: readonly string[]): string =>
+  execFileSync("git", args, { cwd: directory, env: isolatedGit(), encoding: "utf8" });
+
+const git = (...args: readonly string[]): string => gitIn(tree, ...args);
+
+/** Commits everything in `directory` as one commit, with no author of the host's. */
+const commitAll = (directory: string): void => {
+  gitIn(directory, "add", "--all");
+  gitIn(
+    directory,
+    "-c",
+    "user.email=red-check@example.test",
+    "-c",
+    "user.name=Red check",
+    "commit",
+    "--quiet",
+    "-m",
+    "tree"
+  );
+};
 
 const write = (file: string, text: string): void => {
   const full = path.join(tree, file);
@@ -321,7 +409,8 @@ const executable = (program: string, log: string, replies: readonly GhReply[]): 
     "const reply = found === undefined ? { exit: 64 } : found.reply;",
     'process.stdout.write(reply.stdout ?? "");',
     'process.stderr.write(reply.stderr ?? "");',
-    "process.exitCode = reply.exit ?? 0;",
+    "if (reply.signal === undefined) process.exitCode = reply.exit ?? 0;",
+    "else process.kill(process.pid, reply.signal);",
     "",
   ].join("\n");
 
@@ -329,28 +418,34 @@ const writeGh = (replies: readonly GhReply[]): void => {
   writeFileSync(path.join(bin, "gh"), executable("gh", ghLog, replies), { mode: 0o755 });
 };
 
+interface Planted {
+  readonly rows?: readonly string[];
+  readonly pulls?: Reply;
+  /** A directory to hold the repository, outside the tree, so its common directory is not `.git`. */
+  readonly store?: string;
+}
+
 /**
- * Builds the scratch tree: the command, its modules and the gates' doubles, committed, with
- * `origin/main` at that commit; `pnpm` and `gh` doubles on the case's `PATH`.
+ * Builds the scratch tree: the command and the modules it reaches, the gates' doubles and the
+ * history's rows, committed, with `origin/main` at that commit; `pnpm` and `gh` doubles in the
+ * case's `PATH`.
  * @returns The commit `HEAD` names.
  */
-const plant = (
-  gates: Gates = makeGates(),
-  rows: readonly string[] = [],
-  pulls: Reply = { stdout: "[]" }
-): string => {
-  for (const file of COPIED) {
-    write(path.join("scripts/testing", file), readFileSync(path.join(TESTING, file), "utf8"));
-  }
-  write("scripts/testing/holds-gate.mjs", holdsGate(gates.holds));
-  write(
-    "scripts/testing/maturity-watchlist.mjs",
-    nodeGate("maturity-watchlist.mjs", gates.watchlist)
-  );
-  write(
-    "scripts/testing/dependency-window-gate.mjs",
-    nodeGate("dependency-window-gate.mjs", gates.window)
-  );
+const plant = (gates: Gates = makeGates(), planted: Planted = {}): string => {
+  const { rows = [], pulls = { stdout: "[]" }, store } = planted;
+  scriptBeside({
+    repoRoot: REPO_ROOT,
+    script: COMMAND,
+    into: tree,
+    beside: {
+      "scripts/testing/holds-gate.mjs": holdsGate(gates.holds),
+      "scripts/testing/maturity-watchlist.mjs": nodeGate("maturity-watchlist.mjs", gates.watchlist),
+      "scripts/testing/dependency-window-gate.mjs": nodeGate(
+        "dependency-window-gate.mjs",
+        gates.window
+      ),
+    },
+  });
   for (const row of rows) write(`${HISTORY}/${row}`, "{}\n");
   writeFileSync(
     path.join(bin, "pnpm"),
@@ -361,40 +456,26 @@ const plant = (
     { mode: 0o755 }
   );
   writeGh([{ match: PULLS_CALL, reply: pulls }]);
-  git("init", "--quiet", "--initial-branch=main");
-  git("add", "--all");
   git(
-    "-c",
-    "user.email=red-check@example.test",
-    "-c",
-    "user.name=Red check",
-    "commit",
+    "init",
     "--quiet",
-    "-m",
-    "tree"
+    "--initial-branch=main",
+    ...(store === undefined ? [] : [`--separate-git-dir=${store}`])
   );
+  commitAll(tree);
   git("update-ref", "refs/remotes/origin/main", "HEAD");
   return git("rev-parse", "HEAD").trim();
 };
 
-const run = (
-  args: readonly string[] = [],
-  environment: NodeJS.ProcessEnv = {},
-  root = tree
-): Run => {
+const run = (args: readonly string[] = [], options: RunOptions = {}): Run => {
+  const { environment = {}, root = tree, cwd = root } = options;
   const result = spawnSync(
     process.execPath,
     [path.join(root, "scripts/testing/red-check.mjs"), "--instant", NOW, ...args],
     {
-      cwd: root,
+      cwd,
       encoding: "utf8",
-      env: {
-        ...isolatedGit(),
-        PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
-        TMPDIR: tmpRoot,
-        FITNESS_BASE_REF: "",
-        ...environment,
-      },
+      env: { ...isolatedGit(), PATH: bin, TMPDIR: tmpRoot, FITNESS_BASE_REF: "", ...environment },
     }
   );
   return { status: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
@@ -412,16 +493,14 @@ const logOf = (log: string): string => {
   }
 };
 
-const logged = (
-  calls: readonly { readonly program: string; readonly args: readonly string[] }[],
-  cwd = tree
-): string => lines(...calls.map((call) => JSON.stringify({ ...call, cwd })));
+const logged = (calls: readonly Call[], cwd = tree): string =>
+  lines(...calls.map((call) => JSON.stringify({ ...call, cwd })));
 
 /** The path the holds gate's double was handed with `--json`. */
 const holdsPath = (): string => /"--json","([^"]+)"/.exec(logOf(gatesLog))?.[1] ?? "";
 
 /** The five gates' calls, in the order the command runs them. */
-const gateCalls = (): { readonly program: string; readonly args: readonly string[] }[] => [
+const gateCalls = (): Call[] => [
   { program: "pnpm", args: ["audit", "--audit-level", "moderate", "--json"] },
   { program: "holds-gate.mjs", args: ["--json", holdsPath()] },
   { program: "maturity-watchlist.mjs", args: ["--check"] },
@@ -435,9 +514,9 @@ const gateLine = (gate: string, verdict: string, detail: string): string =>
 const GREEN = Object.freeze({
   audit: gateLine("audit", "GREEN", "exit 0: no advisory at moderate or above"),
   holds: gateLine("holds", "GREEN", "exit 0: 1 lag, 0 held"),
-  watchlist: gateLine("watchlist", "GREEN", "exit 0"),
+  watchlist: gateLine("watchlist", "GREEN", `exit 0: ${WATCHLIST_PASS}`),
   dedupe: gateLine("dedupe", "GREEN", "exit 0"),
-  window: gateLine("window", "GREEN", "exit 0"),
+  window: gateLine("window", "GREEN", `exit 0: ${WINDOW_PASS}`),
 });
 
 const summary = (
@@ -450,16 +529,29 @@ const summary = (
 
 const statePath = (): string => path.join(tree, STATE);
 
-const wroteState = (): string => `red-check: wrote the state file ${statePath()}`;
+const wroteState = (file = statePath()): string => `red-check: wrote the state file ${file}`;
 
 const remindEnvironment = (): NodeJS.ProcessEnv => ({ GH_TOKEN: TOKEN });
 
-/** The gh calls a run of `--remind` made; the pull request listing of a local run among them. */
+/** The gh calls a run made. */
 const ghCalls = (): string => logOf(ghLog);
 
 /** The issues of the label as `gh issue list --json number,title` answers. */
 const openIssues = (...issues: readonly { readonly number: number; readonly title: string }[]) =>
   JSON.stringify(issues);
+
+/** The variables git reads as local to one repository. */
+const localGitVariables = (): string[] =>
+  gitIn(tree, "rev-parse", "--local-env-vars")
+    .split("\n")
+    .filter((line) => line !== "");
+
+/** The first line that holds text of what node prints when its script does not exist. */
+const nodeMissingLine = (file: string): string =>
+  spawnSync(process.execPath, [file], { encoding: "utf8" })
+    .stderr.split("\n")
+    .map((line) => line.trim())
+    .find((line) => line !== "") ?? "";
 
 beforeEach(() => {
   scratch = realpathSync(mkdtempSync(path.join(tmpdir(), "red-check-")));
@@ -471,6 +563,8 @@ beforeEach(() => {
   mkdirSync(tree);
   mkdirSync(bin);
   mkdirSync(tmpRoot);
+  symlinkSync(process.execPath, path.join(bin, "node"));
+  symlinkSync(GIT, path.join(bin, "git"));
 });
 
 afterEach(() => {
@@ -584,6 +678,22 @@ describe("the five gates and the exit code", () => {
     });
     expect(logOf(gatesLog)).toBe("");
   });
+
+  it("refuses --state beside --remind, and runs no gate", () => {
+    plant();
+
+    const result = run(["--remind", "--state", path.join(scratch, "state.json")]);
+
+    expect(result).toStrictEqual({
+      status: 2,
+      stdout: "",
+      stderr: lines(
+        "red-check: --state belongs to a local run: --remind writes no state file",
+        ...USAGE
+      ),
+    });
+    expect(logOf(gatesLog)).toBe("");
+  });
 });
 
 describe("a gate that could not be measured", () => {
@@ -598,12 +708,111 @@ describe("a gate that could not be measured", () => {
     expect(result.stdout).toBe(
       lines(
         GREEN.audit,
-        gateLine("holds", "UNMEASURED", "exit 1: its document says complete: false"),
+        gateLine(
+          "holds",
+          "UNMEASURED",
+          "exit 1: its document is incomplete (complete: false, not true), so the measurement is not whole and the lags it misses cannot be judged"
+        ),
         GREEN.watchlist,
         GREEN.dedupe,
         GREEN.window,
         summary([], ["holds"], head)
       )
+    );
+  });
+
+  it("reads the holds gate as red, naming each undocumented lag, when it exits 1 with a complete document", () => {
+    const undocumented = makeLag({
+      name: "eslint",
+      installed: "9.39.5",
+      target: "10.16.0",
+      state: "undocumented",
+      maturedAt: "2026-10-01T10:00:00.000Z",
+    });
+    const head = plant(
+      makeGates({
+        holds: { document: makeHoldsDocument({ packages: [undocumented, PRETTIER] }), exit: 1 },
+      })
+    );
+
+    const result = run();
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        gateLine("holds", "RED", "exit 1: undocumented past the budget: eslint"),
+        GREEN.watchlist,
+        GREEN.dedupe,
+        GREEN.window,
+        summary(["holds"], [], head)
+      )
+    );
+  });
+
+  it("reads the holds gate as unmeasured when it ends with another code beside a complete document", () => {
+    const head = plant(makeGates({ holds: { document: makeHoldsDocument(), exit: 2 } }));
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        gateLine("holds", "UNMEASURED", "exit 2"),
+        GREEN.watchlist,
+        GREEN.dedupe,
+        GREEN.window,
+        summary([], ["holds"], head)
+      )
+    );
+  });
+
+  it("reads the holds gate as unmeasured when its document holds a package in a state the holds gate never writes", () => {
+    const head = plant(
+      makeGates({
+        holds: {
+          document: makeHoldsDocument({ packages: [makeLag({ state: "UNDOCUMENTED" }), PRETTIER] }),
+          exit: 0,
+        },
+      })
+    );
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout.split("\n")[1]).toBe(
+      gateLine(
+        "holds",
+        "UNMEASURED",
+        "exit 0: its document is not the holds gate's document: knip is in no state the holds gate writes"
+      )
+    );
+    expect(result.stdout.split("\n").at(-2)).toBe(summary([], ["holds"], head));
+  });
+
+  it("reads the holds gate as unmeasured, and writes no held count, when a lag's name is no npm package name", () => {
+    const head = plant(
+      makeGates({
+        holds: {
+          document: makeHoldsDocument({ packages: [makeLag({ name: "../outside" }), PRETTIER] }),
+          exit: 0,
+        },
+      })
+    );
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout.split("\n")[1]).toBe(
+      gateLine(
+        "holds",
+        "UNMEASURED",
+        "exit 0: its document names the lag ../outside, which is no npm package name"
+      )
+    );
+    expect(readFileSync(statePath(), "utf8")).toBe(
+      stateText(makeState({ head, unmeasured: ["holds"], held: null, oldestLag: null }))
     );
   });
 
@@ -633,7 +842,44 @@ describe("a gate that could not be measured", () => {
     );
   });
 
-  it("reads a gate that is missing, killed or silent as unmeasured, never green", () => {
+  it("reads dedupe as unmeasured when it is killed", () => {
+    const head = plant(makeGates({ dedupe: { signal: "SIGKILL" } }));
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        GREEN.holds,
+        GREEN.watchlist,
+        gateLine("dedupe", "UNMEASURED", "killed by SIGKILL"),
+        GREEN.window,
+        summary([], ["dedupe"], head)
+      )
+    );
+  });
+
+  it("reads the audit and dedupe as unmeasured when pnpm cannot be started", () => {
+    const head = plant();
+    rmSync(path.join(bin, "pnpm"));
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout).toBe(
+      lines(
+        gateLine("audit", "UNMEASURED", "could not be started (ENOENT)"),
+        GREEN.holds,
+        GREEN.watchlist,
+        gateLine("dedupe", "UNMEASURED", "could not be started (ENOENT)"),
+        GREEN.window,
+        summary([], ["audit", "dedupe"], head)
+      )
+    );
+  });
+
+  it("reads the holds gate missing, the watchlist killed and a silent audit as unmeasured, never green", () => {
     const head = plant(makeGates({ audit: { exit: 0 }, watchlist: { signal: "SIGKILL" } }));
     rmSync(path.join(tree, "scripts/testing/holds-gate.mjs"));
 
@@ -653,11 +899,43 @@ describe("a gate that could not be measured", () => {
     expect(readdirSync(tmpRoot)).toStrictEqual([]);
   });
 
+  it("reads a node gate that exits 0 and prints nothing as unmeasured, never green", () => {
+    const head = plant(makeGates({ watchlist: { exit: 0 }, window: { exit: 0 } }));
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        GREEN.holds,
+        gateLine("watchlist", "UNMEASURED", "exit 0: no pass line on stdout"),
+        GREEN.dedupe,
+        gateLine("window", "UNMEASURED", "exit 0: no pass line on stdout"),
+        summary([], ["watchlist", "window"], head)
+      )
+    );
+  });
+
+  it("reads a pass line only whole, and only on stdout", () => {
+    const head = plant(
+      makeGates({
+        watchlist: { stderr: `${WATCHLIST_PASS}\n`, exit: 0 },
+        window: { stdout: `note: ${WINDOW_PASS}\n${WINDOW_PASS}, or so\n`, exit: 0 },
+      })
+    );
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout.split("\n").at(-2)).toBe(summary([], ["watchlist", "window"], head));
+  });
+
   it("exits 3, never 1, when the run itself fails", () => {
     plant();
     const missing = path.join(scratch, "no-such-directory");
 
-    const result = run([], { TMPDIR: missing });
+    const result = run([], { environment: { TMPDIR: missing } });
 
     expect(result).toStrictEqual({
       status: 3,
@@ -668,8 +946,51 @@ describe("a gate that could not be measured", () => {
     });
   });
 
+  it("stops a gate that runs past its time and reads it as unmeasured", () => {
+    const sleeper = path.join(scratch, "sleeper.mjs");
+    writeFileSync(sleeper, "setTimeout(() => process.stdout.write('late'), 30_000);\n");
+    const gate: ExitCodeGate = {
+      name: "window",
+      file: process.execPath,
+      args: [sleeper],
+      pass: /^never$/,
+    };
+
+    const reading = readExitCodeGate(gate, { timeoutMs: 200, maxBuffer: GATE_LIMITS.maxBuffer });
+
+    expect(reading).toStrictEqual({
+      gate: "window",
+      verdict: "UNMEASURED",
+      detail: "stopped after 0.2 s",
+    });
+    expect(GATE_LIMITS).toStrictEqual({ timeoutMs: 300_000, maxBuffer: 67_108_864 });
+  });
+
+  it("reads a gate that prints more than the command reads as unmeasured, saying so", () => {
+    const talker = path.join(scratch, "talker.mjs");
+    writeFileSync(talker, "process.stdout.write('x'.repeat(4096));\n");
+    const gate: ExitCodeGate = {
+      name: "watchlist",
+      file: process.execPath,
+      args: [talker],
+      pass: /^never$/,
+    };
+
+    const reading = readExitCodeGate(gate, { timeoutMs: GATE_LIMITS.timeoutMs, maxBuffer: 1024 });
+
+    expect(reading).toStrictEqual({
+      gate: "watchlist",
+      verdict: "UNMEASURED",
+      detail: "printed more than 1024 bytes on one stream, more than the command reads (ENOBUFS)",
+    });
+  });
+});
+
+describe("what a line says", () => {
   it("prints the text of a report with its control characters escaped", () => {
-    const advisory = makeAdvisory({ module_name: "minimist\u001b[2J\nwindow\tGREEN" });
+    const advisory = makeAdvisory({
+      module_name: "minimist\u001b[2J\nwindow\tGREEN\u2028\u202eneerg",
+    });
     const head = plant(
       makeGates({ audit: { stdout: makeAuditReport({ 1097678: advisory }), exit: 1 } })
     );
@@ -680,10 +1001,154 @@ describe("a gate that could not be measured", () => {
       gateLine(
         "audit",
         "RED",
-        "exit 1: 1 advisory: minimist\\u001b[2J\\u000awindow\\u0009GREEN GHSA-xvch-5gv4-984h (critical)"
+        "exit 1: 1 advisory: minimist\\u001b[2J\\u000awindow\\u0009GREEN\\u2028\\u202eneerg GHSA-xvch-5gv4-984h (critical)"
       ),
     ]);
     expect(result.stdout.split("\n").at(-2)).toBe(summary(["audit"], [], head));
+  });
+
+  it("names at most ten advisories, then how many more there are", () => {
+    const advisories = Object.fromEntries(
+      Array.from({ length: 12 }, (_unused, index) => {
+        const number = String(index + 1).padStart(2, "0");
+        return [
+          String(1000 + index),
+          makeAdvisory({ module_name: `m${number}`, github_advisory_id: `GHSA-${number}` }),
+        ];
+      })
+    );
+    plant(makeGates({ audit: { stdout: makeAuditReport(advisories), exit: 1 } }));
+
+    const result = run();
+
+    expect(result.stdout.split("\n")[0]).toBe(
+      gateLine(
+        "audit",
+        "RED",
+        `exit 1: 12 advisories: ${Array.from({ length: 10 }, (_unused, index) => {
+          const number = String(index + 1).padStart(2, "0");
+          return `m${number} GHSA-${number} (critical)`;
+        }).join(", ")} and 2 more`
+      )
+    );
+  });
+
+  it("says why a gate read by its exit code is red: the first line it printed on stderr", () => {
+    const watchlistLine =
+      "maturity-watchlist: picomatch-ghsa: review final was due 2026-12-01, 4 days ago, and is not recorded";
+    const windowLine =
+      "dependency-window-gate: R3 the week opened 2026-12-01T00:00:00.000Z reached its deadline with knip due";
+    const head = plant(
+      makeGates({
+        watchlist: { stderr: `\n${watchlistLine}\nsecond line\n`, exit: 1 },
+        window: { stdout: "a line on stdout\n", stderr: `${windowLine}\n`, exit: 1 },
+      })
+    );
+
+    const result = run();
+
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        GREEN.holds,
+        gateLine("watchlist", "RED", `exit 1: ${watchlistLine}`),
+        GREEN.dedupe,
+        gateLine("window", "RED", `exit 1: ${windowLine}`),
+        summary(["watchlist", "window"], [], head)
+      )
+    );
+  });
+
+  it("reads a node gate whose file is missing as red, naming node's own first line", () => {
+    const head = plant();
+    const missing = path.join(tree, "scripts/testing/maturity-watchlist.mjs");
+    rmSync(missing);
+
+    const result = run();
+
+    expect(result.stdout).toBe(
+      lines(
+        GREEN.audit,
+        GREEN.holds,
+        gateLine("watchlist", "RED", `exit 1: ${nodeMissingLine(missing)}`),
+        GREEN.dedupe,
+        GREEN.window,
+        summary(["watchlist"], [], head)
+      )
+    );
+  });
+});
+
+describe("where the command runs", () => {
+  it("runs every gate and the pull request listing in the checkout's root, wherever it is started", () => {
+    const head = plant();
+    const elsewhere = path.join(scratch, "elsewhere");
+    mkdirSync(elsewhere);
+
+    const result = run([], { cwd: elsewhere });
+
+    expect(result.status).toBe(0);
+    expect(result.stdout.split("\n").at(-2)).toBe(summary([], [], head));
+    expect(logOf(gatesLog)).toBe(logged(gateCalls()));
+    expect(ghCalls()).toBe(logged([{ program: "gh", args: [...PULLS_CALL] }]));
+  });
+
+  it("drops the variables that point git at another repository, for its own git and for every gate", () => {
+    const foreign = path.join(scratch, "foreign");
+    mkdirSync(foreign);
+    writeFileSync(path.join(foreign, "README.md"), "another repository\n");
+    gitIn(foreign, "init", "--quiet", "--initial-branch=main");
+    commitAll(foreign);
+    const head = plant();
+    const environmentLog = path.join(scratch, "environment.log");
+    write(
+      "scripts/testing/dependency-window-gate.mjs",
+      [
+        'import { appendFileSync } from "node:fs";',
+        `const local = ${JSON.stringify(localGitVariables())};`,
+        `appendFileSync(${JSON.stringify(environmentLog)}, JSON.stringify(local.filter((name) => process.env[name] !== undefined)) + "\\n");`,
+        `process.stdout.write(${JSON.stringify(`${WINDOW_PASS}\n`)});`,
+        "",
+      ].join("\n")
+    );
+    const foreignGit = path.join(foreign, ".git");
+
+    const result = run([], {
+      environment: {
+        GIT_DIR: foreignGit,
+        GIT_WORK_TREE: foreign,
+        GIT_COMMON_DIR: foreignGit,
+        GIT_INDEX_FILE: path.join(foreignGit, "index"),
+      },
+    });
+
+    expect(result).toStrictEqual({
+      status: 0,
+      stdout: lines(
+        GREEN.audit,
+        GREEN.holds,
+        GREEN.watchlist,
+        GREEN.dedupe,
+        GREEN.window,
+        summary([], [], head)
+      ),
+      stderr: lines(wroteState()),
+    });
+    expect(readFileSync(statePath(), "utf8")).toBe(stateText(makeState({ head })));
+    expect(readdirSync(foreign).sort()).toStrictEqual([".git", "README.md"]);
+    expect(logOf(environmentLog)).toBe("[]\n");
+  });
+
+  it("writes the state file under the root when git's common directory is not named .git", () => {
+    const store = path.join(scratch, "store");
+    const head = plant(makeGates(), { store });
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe(lines(wroteState()));
+    expect(readFileSync(statePath(), "utf8")).toBe(stateText(makeState({ head })));
+    expect(readdirSync(scratch).includes(".claude")).toBe(false);
   });
 });
 
@@ -722,8 +1187,10 @@ describe("the state file of a local run", () => {
       makeGates({
         holds: { document: makeHoldsDocument({ packages: [...lags, PRETTIER] }), exit: 0 },
       }),
-      ["2026-12-01-window.json", "2026-12-03-window.json", "2026-12-03-window-2.json"],
-      { stdout: JSON.stringify(pulls) }
+      {
+        rows: ["2026-12-01-window.json", "2026-12-03-window.json", "2026-12-03-window-2.json"],
+        pulls: { stdout: JSON.stringify(pulls) },
+      }
     );
 
     const result = run();
@@ -744,11 +1211,58 @@ describe("the state file of a local run", () => {
     expect(ghCalls()).toBe(logged([{ program: "gh", args: [...PULLS_CALL] }]));
   });
 
+  it("writes onMain false, the unmeasured gates, and no held count or oldest lag when the holds gate gives no complete document", () => {
+    const head = plant(
+      makeGates({ holds: { document: makeHoldsDocument({ complete: false }), exit: 1 } })
+    );
+    git("update-ref", "-d", "refs/remotes/origin/main");
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(readFileSync(statePath(), "utf8")).toBe(
+      stateText(
+        makeState({ head, onMain: false, unmeasured: ["holds"], held: null, oldestLag: null })
+      )
+    );
+  });
+
+  it("reads the last window from the files named as rows alone", () => {
+    const head = plant(makeGates(), {
+      rows: ["2026-12-01-window.json", "2026-12-08-window-1.json", "2026-12-09-notes.json"],
+    });
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(readFileSync(statePath(), "utf8")).toBe(
+      stateText(makeState({ head, lastWindow: "2026-12-01" }))
+    );
+  });
+
+  it("names a history it cannot read on stderr, writes no last window, and keeps its exit code", () => {
+    write(HISTORY, "a file where the history's directory stands\n");
+    const head = plant();
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe(
+      lines(
+        `red-check: ${HISTORY} could not be read as a directory (ENOTDIR): the state file reads lastWindow null`,
+        wroteState()
+      )
+    );
+    expect(readFileSync(statePath(), "utf8")).toBe(stateText(makeState({ head })));
+  });
+
   it("writes dependabot unread, and keeps its exit code, when the listing fails", () => {
-    const head = plant(makeGates({ window: { exit: 1 } }), [], {
-      stderr:
-        "HTTP 502: Bad Gateway (https://api.github.com/repos/{owner}/{repo}/pulls)\nsecond line\n",
-      exit: 1,
+    const head = plant(makeGates({ window: { exit: 1 } }), {
+      pulls: {
+        stderr:
+          "HTTP 502: Bad Gateway (https://api.github.com/repos/{owner}/{repo}/pulls)\nsecond line\n",
+        exit: 1,
+      },
     });
 
     const result = run();
@@ -756,7 +1270,7 @@ describe("the state file of a local run", () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toBe(
       lines(
-        "red-check: the open pull requests could not be listed (HTTP 502: Bad Gateway (https://api.github.com/repos/{owner}/{repo}/pulls)), so the state file reads dependabot unread",
+        "red-check: the open pull requests could not be listed (HTTP 502: Bad Gateway (https://api.github.com/repos/{owner}/{repo}/pulls)): the state file reads dependabot unread",
         wroteState()
       )
     );
@@ -770,19 +1284,36 @@ describe("the state file of a local run", () => {
       number: 1001 + index,
       author: "dependabot[bot]",
     }));
-    const head = plant(makeGates(), [], { stdout: JSON.stringify(page) });
+    const head = plant(makeGates(), { pulls: { stdout: JSON.stringify(page) } });
 
     const result = run();
 
     expect(result.status).toBe(0);
     expect(result.stderr).toBe(
       lines(
-        "red-check: the open pull requests fill the page of 100, so the state file reads dependabot unread",
+        "red-check: the open pull requests fill the page of 100, so an open pull request could lie past it: the state file reads dependabot unread",
         wroteState()
       )
     );
     expect(readFileSync(statePath(), "utf8")).toBe(
       stateText(makeState({ head, dependabot: { unread: "full-page" } }))
+    );
+  });
+
+  it("writes dependabot unread when the listing is not JSON", () => {
+    const head = plant(makeGates(), { pulls: { stdout: "<html>rate limited</html>" } });
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe(
+      lines(
+        "red-check: the open pull requests are not JSON: the state file reads dependabot unread",
+        wroteState()
+      )
+    );
+    expect(readFileSync(statePath(), "utf8")).toBe(
+      stateText(makeState({ head, dependabot: { unread: "not-json" } }))
     );
   });
 
@@ -795,7 +1326,7 @@ describe("the state file of a local run", () => {
     mkdirSync(path.dirname(statePath()), { recursive: true });
     symlinkSync(outside, statePath());
 
-    const result = run([], {}, linked);
+    const result = run([], { root: linked });
 
     expect(result.status).toBe(0);
     expect(result.stderr).toBe(lines(wroteState()));
@@ -812,7 +1343,7 @@ describe("--remind", () => {
     plant();
     writeGh([{ match: OPEN_ISSUES_CALL, reply: { stdout: openIssues() } }]);
 
-    const result = run(["--remind"], remindEnvironment());
+    const result = run(["--remind"], { environment: remindEnvironment() });
 
     expect(result.status).toBe(0);
     expect(readdirSync(tree).includes(".claude")).toBe(false);
@@ -841,10 +1372,10 @@ describe("--remind", () => {
         "",
         `Reproduce it on a checkout of \`main\` with \`${reproduce}\`; \`pnpm check:red\` runs the five clock-driven gates.`,
         "",
-        "Opened by `node scripts/testing/red-check.mjs --remind`: it comments here once a day while the gate stays red, and closes this issue on the first run that finds the gate green.",
+        "Opened by `node scripts/testing/red-check.mjs --remind`. A run of it that finds the gate still red comments here, once a day at most, and the first run that finds the gate green closes this issue.",
       ].join("\n");
 
-    const result = run(["--remind"], remindEnvironment());
+    const result = run(["--remind"], { environment: remindEnvironment() });
 
     expect(result.status).toBe(1);
     expect(result.stdout.split("\n").slice(5)).toStrictEqual([
@@ -893,6 +1424,51 @@ describe("--remind", () => {
     expect(`${result.stdout}${result.stderr}${ghCalls()}`.includes(TOKEN)).toBe(false);
   });
 
+  it("comments on the open issue of a gate still red, with the day and the detail", () => {
+    const head = plant(makeGates({ window: { exit: 1 } }));
+    const comments = [
+      "api",
+      "repos/{owner}/{repo}/issues/50/comments?since=2026-12-05T00:00:00Z&per_page=100",
+    ];
+    writeGh([
+      {
+        match: ISSUES_CALL,
+        reply: {
+          stdout: JSON.stringify([
+            {
+              number: 50,
+              title: "Clock-driven gate red: window",
+              state: "open",
+              created_at: "2026-12-01T06:00:00Z",
+            },
+          ]),
+        },
+      },
+      { match: comments, reply: { stdout: "[]" } },
+      { match: ["issue", "comment"], reply: {} },
+      {
+        match: OPEN_ISSUES_CALL,
+        reply: { stdout: openIssues({ number: 50, title: "Clock-driven gate red: window" }) },
+      },
+    ]);
+
+    const result = run(["--remind"], { environment: remindEnvironment() });
+
+    expect(result.status).toBe(1);
+    expect(ghCalls()).toBe(
+      logged([
+        { program: "gh", args: [...ISSUES_CALL] },
+        { program: "gh", args: comments },
+        {
+          program: "gh",
+          args: ["issue", "comment", "50", "--body", `Still red on ${TODAY}: \` window: exit 1 \``],
+        },
+        { program: "gh", args: [...OPEN_ISSUES_CALL] },
+      ])
+    );
+    expect(result.stdout.split("\n").at(-2)).toBe(summary(["window"], [], head));
+  });
+
   it("closes the open issue of a gate that is green again", () => {
     const head = plant();
     writeGh([
@@ -909,7 +1485,7 @@ describe("--remind", () => {
       { match: ["issue", "close"], reply: {} },
     ]);
 
-    const result = run(["--remind"], remindEnvironment());
+    const result = run(["--remind"], { environment: remindEnvironment() });
 
     expect(result.status).toBe(0);
     expect(result.stdout.split("\n").slice(5)).toStrictEqual([
@@ -937,7 +1513,7 @@ describe("--remind", () => {
       },
     ]);
 
-    const result = run(["--remind"], remindEnvironment());
+    const result = run(["--remind"], { environment: remindEnvironment() });
 
     expect(result.status).toBe(3);
     expect(result.stdout.split("\n").slice(5)).toStrictEqual([
@@ -959,7 +1535,7 @@ describe("--remind", () => {
       { match: ["issue", "close"], reply: {} },
     ]);
 
-    const result = run(["--remind"], remindEnvironment());
+    const result = run(["--remind"], { environment: remindEnvironment() });
 
     expect(result).toStrictEqual({
       status: 3,
@@ -976,5 +1552,27 @@ describe("--remind", () => {
       ),
     });
     expect(ghCalls()).toBe(logged([{ program: "gh", args: [...OPEN_ISSUES_CALL] }]));
+  });
+
+  it("runs every gh call of --remind in the checkout's root, wherever it is started", () => {
+    const head = plant(makeGates({ window: { exit: 1 } }));
+    writeGh([
+      { match: ISSUES_CALL, reply: { stdout: "[]" } },
+      { match: ["label"], reply: {} },
+      { match: ["issue", "create"], reply: {} },
+      { match: OPEN_ISSUES_CALL, reply: { stdout: openIssues() } },
+    ]);
+    const elsewhere = path.join(scratch, "elsewhere");
+    mkdirSync(elsewhere);
+
+    const result = run(["--remind"], { environment: remindEnvironment(), cwd: elsewhere });
+
+    expect(result.stdout.split("\n").at(-2)).toBe(summary(["window"], [], head));
+    expect(
+      ghCalls()
+        .split("\n")
+        .filter((line) => line !== "")
+        .map((line) => /"cwd":("[^"]*")/.exec(line)?.[1])
+    ).toStrictEqual(Array.from({ length: 4 }, () => JSON.stringify(tree)));
   });
 });
