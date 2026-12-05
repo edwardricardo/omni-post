@@ -48,7 +48,10 @@
  *   writes; a week that already has a row, unless `--supersedes` names the row that stands for it,
  *   with `--reason`; and a history R1 or R2 refuses. It prints
  *   `recorded <path>: <n> taken, <m> left (<k> held)`. A row it cannot write, on a full disk or an
- *   I/O error, exits 3 with no row recorded and its sibling removed, or named when it cannot be.
+ *   I/O error, exits 3 with no row recorded and its sibling removed, or named when it cannot be; a
+ *   row written whose sibling cannot be removed prints its recorded line and exits 3, naming the
+ *   sibling. `createRow` takes the file-system operations it calls as a parameter that exists for
+ *   the suite alone: its default is Node's own, and the command line never sets it.
  *
  *   THE GATE is red, exit 1, when:
  *   - R0: the `Superseded by` header line of ADR-0036 names an ADR, or reads neither `—` nor one.
@@ -108,7 +111,9 @@
  *   in mid-week would otherwise force a correction; (10) `--root` chooses the data and the tree the
  *   holds gate measures, and a history directory that is a symbolic link is read and written
  *   through; (11) a `--record` killed between creating its sibling file and removing it leaves the
- *   sibling in the history, which R1 refuses as no row until it is removed.
+ *   sibling in the history, which R1 refuses as no row until it is removed; (12) `--record` needs a
+ *   file system that accepts a hard link inside the history directory; where it does not, it
+ *   refuses with exit 3, names the cause and records nothing.
  *
  *   RETIRES WHEN an ADR supersedes ADR-0036's weekly window (updates merging with no window run by a
  *   person, or the holds gate's population leaving): R0 reads the `Superseded by` line of
@@ -138,6 +143,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  unlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -283,6 +289,19 @@ const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
  * @property {string | undefined} reason
  * @property {{ name: string, pull: number }[]} takes
  * @property {{ name: string, reason: string }[]} leaves
+ */
+/**
+ * @typedef {object} RowRequest A row `createRow` puts in the history.
+ * @property {string} directory The history's directory.
+ * @property {string} day The UTC day of the row's instant, `YYYY-MM-DD`.
+ * @property {number} copies How many names of that day the row may take, in order:
+ *   `<day>-window.json`, then `<day>-window-2.json` and on.
+ * @property {string} text The row's text.
+ * @property {string} counts What the recorded line says the row holds.
+ */
+/**
+ * @typedef {Pick<typeof import("node:fs"), "openSync" | "writeFileSync" | "fsyncSync" |
+ *   "closeSync" | "linkSync" | "unlinkSync">} RowFileSystem The operations `createRow` calls.
  */
 
 /** @type {(error: unknown) => string} */
@@ -1450,61 +1469,94 @@ function decidedUpdates(measurement, options, opened) {
 }
 
 /**
+ * What `link` answers on a file system that makes no hard link, whatever the name: a network,
+ * FUSE or overlay mount may refuse one with any of them.
+ */
+const LINK_REFUSED = new Set(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS"]);
+
+/**
+ * Node's own operations, which `createRow` calls unless the suite hands it others.
+ * @type {RowFileSystem}
+ */
+export const ROW_FILE_SYSTEM = Object.freeze({
+  openSync,
+  writeFileSync,
+  fsyncSync,
+  closeSync,
+  linkSync,
+  unlinkSync,
+});
+
+/**
  * @description Puts a row in the history whole or not at all, and never over an entry. The text
  *   goes to a sibling file of an unpredictable name, opened with `wx` so it neither follows nor
  *   replaces what is there, and flushed to the disk; the sibling is then hard-linked to the first
  *   free name of the day. A link fails when its name exists, so the row's name appears with the
  *   whole text or not at all, and two runs at once never take one name. The sibling is removed
  *   whether the row was written or not.
- * @param {string} directory The history's directory.
- * @param {string} day The UTC day of the row's instant, `YYYY-MM-DD`.
- * @param {number} copies How many names of that day the row may take, in order:
- *   `<day>-window.json`, then `<day>-window-2.json` and on.
- * @param {string} text The row's text.
- * @returns {{ name: string | null, problems: string[] }} The name the row took, `null` when it took
- *   none; and why it could not be written, or why its sibling is left in the history.
+ * @param {RowRequest} row
+ * @param {RowFileSystem} [fileSystem] The operations it calls; Node's own unless the suite hands
+ *   it others to make one of them fail.
+ * @returns {Outcome} 0 recorded, 1 every name of the day taken, 3 the row not written, or written
+ *   with its sibling left in the history.
  */
-function createRow(directory, day, copies, text) {
+export function createRow({ directory, day, copies, text, counts }, fileSystem = ROW_FILE_SYSTEM) {
   const sibling = `.${day}-window.${String(process.pid)}.${randomBytes(6).toString("hex")}.partial`;
   const staging = path.join(directory, sibling);
-  /** @type {string | null} */
-  let name = null;
+  /** @type {(error: unknown) => string} */
+  const notWritten = (error) =>
+    `the row for ${day} could not be written to ${HISTORY} (${codeOf(error)}), so none was recorded`;
+  /** @type {number} */
+  let descriptor;
+  try {
+    descriptor = fileSystem.openSync(staging, "wx");
+  } catch (error) {
+    return failed(EXIT.UNREAD, [notWritten(error)]);
+  }
   /** @type {string[]} */
   const problems = [];
-  let created = false;
   try {
-    const descriptor = openSync(staging, "wx");
-    created = true;
     try {
-      writeFileSync(descriptor, text);
-      fsyncSync(descriptor);
+      fileSystem.writeFileSync(descriptor, text);
+      fileSystem.fsyncSync(descriptor);
     } finally {
-      closeSync(descriptor);
-    }
-    for (let copy = 1; copy <= copies && name === null; copy += 1) {
-      const candidate = `${day}-window${copy === 1 ? "" : `-${String(copy)}`}.json`;
-      try {
-        linkSync(staging, path.join(directory, candidate));
-        name = candidate;
-      } catch (error) {
-        if (codeOf(error) !== "EEXIST") throw error;
-      }
+      fileSystem.closeSync(descriptor);
     }
   } catch (error) {
-    problems.push(
-      `the row for ${day} could not be written to ${HISTORY} (${codeOf(error)}), so none was recorded`
-    );
+    problems.push(notWritten(error));
   }
-  if (created) {
+  /** @type {string | null} */
+  let name = null;
+  for (let copy = 1; copy <= copies && name === null && problems.length === 0; copy += 1) {
+    const candidate = `${day}-window${copy === 1 ? "" : `-${String(copy)}`}.json`;
     try {
-      rmSync(staging, { force: true });
+      fileSystem.linkSync(staging, path.join(directory, candidate));
+      name = candidate;
     } catch (error) {
+      const code = codeOf(error);
+      if (code === "EEXIST") continue;
       problems.push(
-        `${HISTORY}/${sibling} could not be removed (${codeOf(error)}): it is no row, so R1 refuses the history until it is removed`
+        LINK_REFUSED.has(code)
+          ? `the file system of ${HISTORY} refuses hard links (${code}), so no row was recorded: --record needs one that accepts a hard link inside the history directory`
+          : notWritten(error)
       );
     }
   }
-  return { name, problems };
+  try {
+    fileSystem.unlinkSync(staging);
+  } catch (error) {
+    problems.push(
+      `${HISTORY}/${sibling} could not be removed (${codeOf(error)}): it is no row, so R1 refuses the history until it is removed`
+    );
+  }
+  const recorded = name === null ? [] : [`${PREFIX}recorded ${HISTORY}/${name}: ${counts}`];
+  if (problems.length > 0) return { ...failed(EXIT.UNREAD, problems), stdout: recorded };
+  if (name === null) {
+    return failed(EXIT.VERDICT, [
+      `every name of a row for ${day} the history leaves free is taken: a row is never written over`,
+    ]);
+  }
+  return { exitCode: EXIT.CLEAN, stdout: recorded, stderr: [] };
 }
 
 /**
@@ -1553,17 +1605,7 @@ export function recordWindow(options) {
   mkdirSync(directory, { recursive: true });
   const left = updates.filter((entry) => entry.left !== undefined);
   const counts = `${String(updates.length - left.length)} taken, ${String(left.length)} left (${String(left.filter((entry) => entry.left?.hold !== undefined).length)} held)`;
-  const row = createRow(directory, utcDay(now), history.rows.length + 1, text);
-  const recorded = row.name === null ? [] : [`${PREFIX}recorded ${HISTORY}/${row.name}: ${counts}`];
-  if (row.problems.length > 0) {
-    return { ...failed(EXIT.UNREAD, row.problems), stdout: recorded };
-  }
-  if (row.name === null) {
-    return failed(EXIT.VERDICT, [
-      `every name of a row for ${utcDay(now)} the history leaves free is taken: a row is never written over`,
-    ]);
-  }
-  return { exitCode: EXIT.CLEAN, stdout: recorded, stderr: [] };
+  return createRow({ directory, day: utcDay(now), copies: history.rows.length + 1, text, counts });
 }
 
 /**

@@ -35,6 +35,8 @@ const { gitEnvironment: withoutForeignGit } = (await import(
 const { renderJson } = (await import(
   path.join(REPO_ROOT, "scripts/testing/lib/record-helpers.mjs")
 )) as { renderJson: (file: string, value: unknown) => Promise<string> };
+/** The gate's row writer and the operations of Node it calls unless a case hands it others. */
+const { createRow, ROW_FILE_SYSTEM } = (await import(GATE_SCRIPT)) as RowWriter;
 const HISTORY = "scripts/testing/dependency-window-history";
 const ADR = "docs/technical/ADR-0036-dependency-update-cadence.md";
 const PREFIX = "dependency-window-gate: ";
@@ -100,6 +102,37 @@ interface Call {
   readonly environment?: NodeJS.ProcessEnv;
   /** Fields that replace the measurement's own, for the cases about its shape. */
   readonly document?: Readonly<Record<string, unknown>>;
+}
+
+/** The operations of `node:fs` the gate's row writer calls, each of which a case may replace. */
+interface RowFileSystem {
+  readonly openSync: (file: string, flags: string) => number;
+  readonly writeFileSync: (descriptor: number, text: string) => void;
+  readonly fsyncSync: (descriptor: number) => void;
+  readonly closeSync: (descriptor: number) => void;
+  readonly linkSync: (existing: string, link: string) => void;
+  readonly unlinkSync: (file: string) => void;
+}
+
+/** A row the gate's row writer puts in a history directory. */
+interface RowRequest {
+  readonly directory: string;
+  readonly day: string;
+  readonly copies: number;
+  readonly text: string;
+  readonly counts: string;
+}
+
+/** What the command prints and exits with, as the gate's functions return it. */
+interface Outcome {
+  readonly exitCode: number;
+  readonly stdout: readonly string[];
+  readonly stderr: readonly string[];
+}
+
+interface RowWriter {
+  readonly createRow: (row: RowRequest, fileSystem?: RowFileSystem) => Outcome;
+  readonly ROW_FILE_SYSTEM: RowFileSystem;
 }
 
 const makeLag = (overrides: Partial<Lag> = {}): Lag => ({
@@ -298,20 +331,6 @@ const gate = ({ instant, lags, pulls, args = [], environment = {}, document = {}
 
 const record = (call: Call): Run => gate({ ...call, args: ["--record", ...(call.args ?? [])] });
 
-/**
- * Runs the command with a file size limit of zero bytes, through `prlimit`: a file can still be
- * created, and its first byte written fails with `EFBIG`, as a write meets a full disk. Node ignores
- * the signal the limit raises, and a pipe is no file, so the outcome still reaches the case.
- */
-const runOnFullDisk = (args: readonly string[]): Run => {
-  const result = spawnSync("prlimit", ["--fsize=0", "--", process.execPath, GATE_SCRIPT, ...args], {
-    cwd: root,
-    encoding: "utf8",
-    env: { ...process.env, FITNESS_BASE_REF: "" },
-  });
-  return { status: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
-};
-
 const lines = (...texts: readonly string[]): string => texts.map((text) => `${text}\n`).join("");
 
 const passed = (
@@ -349,6 +368,21 @@ const recorded = (name: string, counts: string): Run => ({
   status: 0,
   stdout: `${PREFIX}recorded ${HISTORY}/${name}: ${counts}\n`,
   stderr: "",
+});
+
+/** A failure as `node:fs` raises it, carrying the code a case chooses. */
+const systemError = (code: string): NodeJS.ErrnoException =>
+  Object.assign(new Error(`${code}: raised by the case`), { code });
+
+/** The outcome the gate's row writer returns, every line prefixed as the command prints it. */
+const rowOutcome = (
+  exitCode: number,
+  stdout: readonly string[],
+  stderr: readonly string[]
+): Outcome => ({
+  exitCode,
+  stdout: stdout.map((line) => `${PREFIX}${line}`),
+  stderr: stderr.map((line) => `${PREFIX}${line}`),
 });
 
 /** The environment of the suite's own git calls: the root's repository and no host configuration. */
@@ -850,28 +884,107 @@ describe("--record, the row of a window", () => {
       )
     );
   });
+});
 
-  it("exits 3 and leaves no file in the history when the row cannot be written whole", () => {
-    const lags = writeLags(WEDNESDAY, [KNIP]);
+describe("--record's file-system steps, in process", () => {
+  const ROW = rowText(
+    makeRow({ instant: WEDNESDAY, updates: [entryOf(KNIP, WEDNESDAY, LEAVE_KNIP)] })
+  );
+  const ROW_NAME = WEDNESDAY_FILE;
+  /** The row of the week as `recordWindow` hands it over, into the root's history. */
+  const request = (): RowRequest => {
+    const directory = path.join(root, HISTORY);
+    mkdirSync(directory, { recursive: true });
+    return {
+      directory,
+      day: "2026-12-09",
+      copies: 1,
+      text: ROW,
+      counts: "0 taken, 1 left (0 held)",
+    };
+  };
+  /** Node's own operations, the one that opens the sibling logging each path it opens. */
+  const loggingOpens = (opened: string[]): RowFileSystem => ({
+    ...ROW_FILE_SYSTEM,
+    openSync: (file, flags) => {
+      opened.push(file);
+      return ROW_FILE_SYSTEM.openSync(file, flags);
+    },
+  });
 
-    const result = runOnFullDisk([
-      "--record",
-      "--root",
-      root,
-      "--instant",
-      WEDNESDAY,
-      "--lags",
-      lags,
-      "--leave",
-      "knip=goes with the group",
-    ]);
+  it.each(["EFBIG", "ENOSPC"])(
+    "exits 3 and leaves no file in the history when the write fails after the sibling exists: %s",
+    (code) => {
+      const opened: string[] = [];
+      const row = request();
 
+      const result = createRow(row, {
+        ...loggingOpens(opened),
+        writeFileSync: () => {
+          throw systemError(code);
+        },
+      });
+
+      expect(result).toStrictEqual(
+        rowOutcome(
+          3,
+          [],
+          [
+            `the row for 2026-12-09 could not be written to ${HISTORY} (${code}), so none was recorded`,
+          ]
+        )
+      );
+      expect(opened.map((file) => path.dirname(file))).toStrictEqual([row.directory]);
+      expect(historyFiles()).toStrictEqual([]);
+    }
+  );
+
+  it.each(["EPERM", "ENOTSUP", "EOPNOTSUPP", "ENOSYS"])(
+    "exits 3 naming a file system that refuses hard links, and leaves no file in the history, when the link is refused: %s",
+    (code) => {
+      const result = createRow(request(), {
+        ...ROW_FILE_SYSTEM,
+        linkSync: () => {
+          throw systemError(code);
+        },
+      });
+
+      expect(result).toStrictEqual(
+        rowOutcome(
+          3,
+          [],
+          [
+            `the file system of ${HISTORY} refuses hard links (${code}), so no row was recorded: --record needs one that accepts a hard link inside the history directory`,
+          ]
+        )
+      );
+      expect(historyFiles()).toStrictEqual([]);
+    }
+  );
+
+  it("prints the recorded line, names the sibling left behind and exits 3 when the sibling cannot be removed", () => {
+    const opened: string[] = [];
+
+    const result = createRow(request(), {
+      ...loggingOpens(opened),
+      unlinkSync: () => {
+        throw systemError("EBUSY");
+      },
+    });
+    const sibling = path.basename(opened[0] ?? "");
+
+    expect(sibling).toMatch(/^\.2026-12-09-window\.\d+\.[0-9a-f]{12}\.partial$/);
     expect(result).toStrictEqual(
-      unread(
-        `the row for 2026-12-09 could not be written to ${HISTORY} (EFBIG), so none was recorded`
+      rowOutcome(
+        3,
+        [`recorded ${HISTORY}/${ROW_NAME}: 0 taken, 1 left (0 held)`],
+        [
+          `${HISTORY}/${sibling} could not be removed (EBUSY): it is no row, so R1 refuses the history until it is removed`,
+        ]
       )
     );
-    expect(historyFiles()).toStrictEqual([]);
+    expect(historyFiles()).toStrictEqual([sibling, ROW_NAME]);
+    expect(readRow(ROW_NAME)).toBe(ROW);
   });
 });
 
