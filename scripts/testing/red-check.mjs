@@ -39,7 +39,7 @@
  *   anchored, and only on stdout, so exit 0 without it is UNMEASURED, as is any code but 0 and 1;
  *   the detail of a red or an unmeasured one carries the first line the gate printed on stderr,
  *   where both print their verdicts, cut at 200 characters. A gate that cannot be started, is
- *   killed, runs past `GATE_LIMITS.timeoutMs` (5 minutes) or prints more than
+ *   killed, runs past `GATE_LIMITS.timeoutMs` (10 minutes) or prints more than
  *   `GATE_LIMITS.maxBuffer` (64 MiB) on one stream is UNMEASURED, and its detail says which. Each
  *   gate is the file beside this one, or `pnpm` from `PATH`, started from an argument array with
  *   no shell, in the root, without any variable git reads as local to another repository
@@ -155,11 +155,16 @@ const VERDICT = Object.freeze({ GREEN: "GREEN", RED: "RED", UNMEASURED: "UNMEASU
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HOLDS_GATE = fileURLToPath(new URL("./holds-gate.mjs", import.meta.url));
 /**
- * The bounds every gate runs within. Five minutes is well above the slowest gate's run against a
- * slow registry, so a hung network call ends the run instead of holding it; 64 MiB is far above
- * what any gate prints, so a gate past it is a fault, not a report.
+ * The bounds every gate runs within. Ten minutes is well above the slowest gate's run, `dedupe`,
+ * which fetches the registry's metadata of the whole lockfile into an empty cache and takes
+ * between one and a little over two minutes, so a hung network call ends the run instead of
+ * holding it; 64 MiB is far above what any gate prints, so a gate past it is a fault, not a
+ * report.
  */
-export const GATE_LIMITS = Object.freeze({ timeoutMs: 5 * 60 * 1000, maxBuffer: 64 * 1024 * 1024 });
+export const GATE_LIMITS = Object.freeze({
+  timeoutMs: 10 * 60 * 1000,
+  maxBuffer: 64 * 1024 * 1024,
+});
 /** How many advisories a red audit's detail names before it says how many more there are. */
 const ADVISORIES_NAMED = 10;
 /** An npm package name, the form a name must have to reach the state file. */
@@ -556,7 +561,7 @@ function readDedupe(name, limits) {
       ? reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`)
       : reading(name, VERDICT.GREEN, end);
   } finally {
-    rmSync(cache, { recursive: true, force: true });
+    rmSync(cache, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
   }
 }
 

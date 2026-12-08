@@ -1208,7 +1208,7 @@ describe("a gate that could not be measured", () => {
       verdict: "UNMEASURED",
       detail: "stopped after 0.2 s",
     });
-    expect(GATE_LIMITS).toStrictEqual({ timeoutMs: 300_000, maxBuffer: 67_108_864 });
+    expect(GATE_LIMITS).toStrictEqual({ timeoutMs: 600_000, maxBuffer: 67_108_864 });
   });
 
   it("reads a gate that prints more than the command reads as unmeasured, saying so", () => {
