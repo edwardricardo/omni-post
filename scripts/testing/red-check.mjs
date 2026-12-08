@@ -23,8 +23,9 @@
  *   - `watchlist`: `node scripts/testing/maturity-watchlist.mjs --check`: GREEN on exit 0 with the
  *     line `maturity-watchlist: <n> entries, all valid` on stdout; RED on exit 1.
  *   - `dedupe`: `pnpm dedupe --check --loglevel=error`, with pnpm's default cache
- *     (`XDG_CACHE_HOME`) and its `cacheDir` setting (`pnpm_config_cache_dir`, which wins over the
- *     default) both naming an empty directory made for the run under the system's temporary
+ *     (`XDG_CACHE_HOME`) and its `cacheDir` setting (`pnpm_config_cache_dir` and
+ *     `PNPM_CONFIG_CACHE_DIR`, which win over the default, the second over the first) all
+ *     naming an empty directory made for the run under the system's temporary
  *     directory and removed after it, so pnpm fetches the registry's metadata as CI's job does: on
  *     a machine's own cache the check passes a lockfile that lacks a deprecation the registry
  *     added after the cache was filled, and that lockfile fails in CI. Exit 0 GREEN; a non-zero
@@ -226,7 +227,7 @@ const GATES = Object.freeze([
     name: "dedupe",
     read: (name, limits) => withoutLags(readDedupe(name, limits)),
     reproduce:
-      'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" pnpm dedupe --check; rm -rf "$c"',
+      'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" PNPM_CONFIG_CACHE_DIR="$c" pnpm dedupe --check; rm -rf "$c"',
   },
   {
     name: "window",
@@ -534,6 +535,7 @@ function readDedupe(name, limits) {
     const ran = start("pnpm", ["dedupe", "--check", "--loglevel=error"], limits, {
       XDG_CACHE_HOME: cache,
       pnpm_config_cache_dir: cache,
+      PNPM_CONFIG_CACHE_DIR: cache,
     });
     const end = endOf(ran, limits);
     if (ran.error !== undefined || ran.status === null) {

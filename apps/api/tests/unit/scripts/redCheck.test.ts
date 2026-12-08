@@ -438,11 +438,12 @@ const executable = (
 
 /**
  * The cache directory a `dedupe` call was handed as pnpm's default, the one its `cacheDir` setting
- * named, and the names the first held when the call started.
+ * named under each of its two names, and the names the first held when the call started.
  */
 interface DedupeCache {
   readonly cache: string;
   readonly setting: string | null;
+  readonly upper: string | null;
   readonly held: readonly string[];
 }
 
@@ -455,8 +456,9 @@ const logDedupeCache = (fills: boolean): string[] => [
   'const { readdirSync, writeFileSync } = require("node:fs");',
   'const cache = process.env.XDG_CACHE_HOME ?? "";',
   "const setting = process.env.pnpm_config_cache_dir ?? null;",
+  "const upper = process.env.PNPM_CONFIG_CACHE_DIR ?? null;",
   'if (args[0] === "dedupe") {',
-  `  appendFileSync(${JSON.stringify(cacheLog)}, JSON.stringify({ cache, setting, held: readdirSync(cache) }) + "\\n");`,
+  `  appendFileSync(${JSON.stringify(cacheLog)}, JSON.stringify({ cache, setting, upper, held: readdirSync(cache) }) + "\\n");`,
   ...(fills ? ['  writeFileSync(require("node:path").join(cache, "metadata"), "");'] : []),
   "}",
 ];
@@ -547,6 +549,7 @@ const run = (args: readonly string[] = [], options: RunOptions = {}): Run => {
         TMPDIR: tmpRoot,
         XDG_CACHE_HOME: callerCache,
         pnpm_config_cache_dir: callerCache,
+        PNPM_CONFIG_CACHE_DIR: callerCache,
         FITNESS_BASE_REF: "",
         ...environment,
       },
@@ -745,7 +748,7 @@ describe("the five gates and the exit code", () => {
     const caches = dedupeCaches();
     const handed = caches[0]?.cache ?? "";
     expect(result.status).toBe(0);
-    expect(caches).toStrictEqual([{ cache: handed, setting: handed, held: [] }]);
+    expect(caches).toStrictEqual([{ cache: handed, setting: handed, upper: handed, held: [] }]);
     expect(path.dirname(handed)).toBe(tmpRoot);
     expect(path.basename(handed).startsWith("red-check-dedupe-")).toBe(true);
     expect(readdirSync(callerCache)).toStrictEqual([]);
@@ -857,6 +860,19 @@ describe("the five gates and the exit code", () => {
     expect(result.status).toBe(0);
     expect(readdirSync(outside)).toStrictEqual(["keep"]);
     expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it("reads dedupe as unmeasured when its cache directory is gone after the run", () => {
+    plant(makeGates(), {
+      onDedupe: ['  require("node:fs").rmSync(cache, { recursive: true, force: true });'],
+    });
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout.split("\n")[3]).toBe(
+      gateLine("dedupe", "UNMEASURED", `exit 0: ${NOTHING_CACHED}`)
+    );
   });
 
   it("reads dedupe as unmeasured, and removes nothing outside, when a link stands where its cache directory was", () => {
@@ -1723,7 +1739,7 @@ describe("--remind", () => {
               head,
               "dedupe",
               "` dedupe: exit 1: ERR_PNPM_DEDUPE_CHECK_ISSUES `",
-              'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" pnpm dedupe --check; rm -rf "$c"'
+              'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" PNPM_CONFIG_CACHE_DIR="$c" pnpm dedupe --check; rm -rf "$c"'
             ),
             "--label",
             LABEL,
