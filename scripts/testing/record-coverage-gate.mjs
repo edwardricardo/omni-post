@@ -222,16 +222,25 @@ function messageOf(error) {
   return error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error);
 }
 
+/** How much of what git printed on stderr a failure's reason carries. */
+const GIT_REASON_LIMIT = 400;
+
 /**
- * @description Why a git call failed: the first line git printed on stderr, which names the cause,
- *   else the message of the thrown value, which names the command alone.
+ * @description Why a git call failed: what git printed on stderr, its lines joined, cut at
+ *   `GIT_REASON_LIMIT` characters, since the line that names the cause can follow a warning; else
+ *   the message of the thrown value, which names the command alone.
  * @param {unknown} error
  * @returns {string}
  */
 function gitReasonOf(error) {
   const printed =
     error instanceof Error && "stderr" in error && typeof error.stderr === "string"
-      ? (error.stderr.trim().split("\n")[0] ?? "")
+      ? error.stderr
+          .split("\n")
+          .map((line) => line.trim())
+          .filter((line) => line !== "")
+          .join("; ")
+          .slice(0, GIT_REASON_LIMIT)
       : "";
   return printed === "" ? messageOf(error) : printed;
 }
@@ -368,10 +377,7 @@ function baseFileIn(entryOf, sha) {
     }
     if (entry.kind === "absent") return { error: `${where} cannot be read: failing closed` };
     if (entry.kind !== "file") {
-      return {
-        error: `${file} at the base (${sha}) is not a regular file: failing closed`,
-        closed: true,
-      };
+      return { error: `${where} is not a regular file: failing closed`, closed: true };
     }
     return { value: entry.value };
   };
@@ -496,9 +502,10 @@ function evaluate({ root, baseRef, retireCheck }) {
     for (const file of [...head.value.tests].sort()) {
       const text = readTree(root, file);
       if ("error" in text) {
-        const reason = text.closed === true ? "it leaves the root" : text.error;
         return unread(
-          `${file}, a test file of the head ${LEDGER}, cannot be read (${reason}): failing closed`
+          text.closed === true
+            ? text.error
+            : `${file}, a test file of the head ${LEDGER}, cannot be read (${text.error}): failing closed`
         );
       }
       if (isSelfContained(file, text.value, treeAliases.value)) selfContainedTests += 1;
@@ -598,6 +605,7 @@ function evaluate({ root, baseRef, retireCheck }) {
     return isSelfContained(block.path, text.value, aliasesAt.base);
   };
   const entries = classify(bound, { imports, hops, literals, records }, selfContainedAt);
+  // A read that failed above left an entry that is no verdict: nothing reads `entries` before this.
   if (failure !== null) return unread(failure);
   const counts = countsOf(entries);
   const summary =
