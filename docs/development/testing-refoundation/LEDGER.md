@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1211  |
+| Files                   | 1212  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1058  |
+| KEEP                    | 1059  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1199  |
+| Machine rows            | 1200  |
 | Confirmed rows          | 12    |
-| Blocks                  | 14990 |
+| Blocks                  | 14991 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -1030,6 +1030,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/seedChannelCredentials.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/seedGuard.test.ts`                                                            | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/seedPasswordHashing.test.ts`                                                  | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/seededRolesSystemPermissions.test.ts`                                         | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/services/AnalyticsStreamBroadcaster.test.ts`                                  | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/services/NotificationBroadcaster.test.ts`                                     | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/services/StreamConnectionTracker.test.ts`                                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |

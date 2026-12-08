@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1211,
+      "total": 1212,
       "byShape": {
-        "test": 970,
+        "test": 971,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1058,
+        "KEEP": 1059,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1199,
+      "machine": 1200,
       "confirmed": 12,
-      "total": 1211
+      "total": 1212
     },
     "blocks": {
-      "total": 14990,
+      "total": 14991,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14700
+        "BEHAVIOURAL": 14701
       }
     },
     "deleted": {
@@ -48977,7 +48977,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 41
+      "importers": 42
     },
     {
       "path": "apps/api/tests/unit/helpers/prismaKnownRequestErrors.ts",
@@ -49154,7 +49154,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 1
+      "importers": 2
     },
     {
       "path": "apps/api/tests/unit/helpers/statefulAdminUserPrismaFake.ts",
@@ -87868,6 +87868,30 @@
         "module": "infra/prisma/src/seedPasswordHashing.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::gives %s exactly %j, in the seed and in the suites' copy of it",
+          "line": 45,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "30f81fb9adca265d5f8fe62ac07584c8d485156b773c9823dd4655bab3065938"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },
