@@ -27,7 +27,7 @@
       "total": 1223
     },
     "blocks": {
-      "total": 15186,
+      "total": 15188,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14895
+        "BEHAVIOURAL": 14897
       }
     },
     "deleted": {
@@ -82223,550 +82223,564 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 78,
+      "blockCount": 80,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes a pull request that deletes and rewrites no block",
-          "line": 216,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "400cb1220b55c3a90649f490d52d4c83bf1a5e57b54004db7403e58691025f93"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::covers a deleted block with a SAFE record whose hashes equal the ledgers",
-          "line": 221,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae153db53641dbc0bc29a29b9369689c357d7521735ebb770efc8abf6bd38181"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::covers a rewritten block with a GAIN record whose hashes equal the ledgers",
-          "line": 232,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f0375b458cc42eefd8ed91279a38b0b5a5b92408227122d4793be8305f2c508"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a %s block with a BEHAVIOUR-CHANGED record as a behaviour change, exit 0",
-          "line": 243,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05c2929aacf1c41e4be0390fb4ea0986aaae81912b6fb65a3bc84484ac194ad2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block with no record, exit 1, though no mutations directory exists",
-          "line": 265,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bcc5c357d2e7820ddb22bf431c003f4b27c93c64d26777a987f82c55a16e7b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a stale record when %s",
-          "line": 273,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "659b1fe031de72b3f542de330db9210341e4c393447cc7b00b27eb26fe014b62"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a record of the wrong kind",
-          "line": 291,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c921b3dd3425400f786b5bfcb302d05c5693b2cdd33f7d1cf74b31bd8e6a5681"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a %s whose record says %s",
-          "line": 305,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8c400553fce001c83852e2e08075892e18bc6e4d98fb8dedea3fe643b97e011"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 1 on a record that %s, naming it",
-          "line": 327,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8057b65e386ecd931b2001e1491bc31c78d1e6ba94533fe988bb69455f3b0df3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a deleted block whose bodyHash reappears under another id as moved",
-          "line": 349,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4298fe6a9a8a331c900c753089ad17f16ae1015d267a31c5c5eb4e3bfe880092"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block whose bodyHash the head holds only under an id the base held too",
-          "line": 362,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "69229796900f0d3e1adf01896b209c3b8e0304dc3ebae6d6f78960488b521d42"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a node:test integration block with no record, exit 1",
-          "line": 373,
+          "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24ce94ecf74be21d0d43c5c27163834c95ef4da0352823547d1522c55b80ce03"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists a %s block, counted, never refused",
-          "line": 385,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5363cd6a594a3a1416f82d34fce7fa2741cfae709d082cf14326dc6e71d659cf"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::fails under --retire-check, exit 1, once the head ledger holds no row of the %s class",
-          "line": 410,
+          "line": 419,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dd08c46cdbebf3447e761b37542ecc3143e04c73a34b5905325b44829c8ee93"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes under --retire-check a head ledger that holds a live-tier row and a row no collector runs",
-          "line": 432,
+          "line": 441,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0ee63d1a5bdada9c013b5caecd3f4e462cad43d2a588d6f91c742b2ff5888e7"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::skips the class check without --retire-check, so a head ledger with neither row passes",
-          "line": 442,
+          "line": 451,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcc23ae487b8e7711aa57cbee611715dd4b453631953dd4ff4bc652432c71f0e"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted file whose base text imports a changed source by a relative specifier",
-          "line": 450,
+          "line": 459,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a66c5ca46e8654ffae2138e92956f64763729fbd612ad2934ee6699fb499ac7"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose head text imports a changed source by a path-mapped specifier",
-          "line": 466,
+          "line": 475,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af1a896c6798e16d13d241f186e4b71f5104c49f9ce77982790f22a7fc719300"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a rewrite whose head text names a changed source only in a string literal",
-          "line": 489,
+          "line": 498,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e03e57bd0d5a614720eb06174db49c3d247177ce3462007a6967157efeded37"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose scripts suite names a changed script in a string literal",
-          "line": 504,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3aebe92c89fa376da801341de8946c6d0ac0af7a8f17c08ede6fb325eefb2e2a"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses a deleted block whose scripts suite names the changed script only in its comments",
-          "line": 525,
+          "line": 534,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a053b90c3137bfb1377e339e26c576b0b869325f547eeb7b014fe6c2b508f0b"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::keeps a literal that holds a comment marker, so a file URL to the changed script still counts",
-          "line": 543,
+          "line": 552,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d34dbb43b1c9b65adb2aae288bc612669475a524a21556afd40d97fd2d99cce1"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the script its scripts suite names is unchanged",
-          "line": 564,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5920cfa3a2e1aab92ac1454286f3ac634e7887bcf0b89eaea26bb264d28b5591"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose scripts suite names a changed script only through the literal arguments of path.join",
-          "line": 592,
+          "line": 601,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a022441d72f9ea6724c9c2177f228b8f2f6e80824af8988ebafef16a17aa22f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when a non-literal argument of path.join breaks the run",
-          "line": 607,
+          "line": 616,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f564e666181be8d94c60752e7690cdef43fff6ba0aa0234e3b7a2ded3d48da67"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join call sits only in a comment",
-          "line": 617,
+          "line": 626,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1e8cf765f240dcff5154adaea03029d2e8bc4de9ce4d6e29e13e3ac25742bca"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join text sits only inside a single-quoted string literal",
-          "line": 627,
+          "line": 636,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86d364eaac7247f3bfdce76e60d9909b1789f744adf4f73ae28af753faa783c2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the path.join text sits only inside a template literal",
-          "line": 637,
+          "line": 646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e00b424f7db04ba953f83560e7ba4f7c332636d0cec1c94b69d8d2696f1fa6f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the literal run of path.join names no changed source",
-          "line": 647,
+          "line": 656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7a5c2d42836b807ea1555b8d9cfe698f93532586950171856197e376b16dd4d"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses that deletion when the callee only ends with the name path.join",
-          "line": 657,
+          "line": 666,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da154d568f3bcab01f6d87f2a459b4c8ff7c13dea27ac0b7bd4818e290fc002b"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::reads a rewrite's imports at the head, so an import only the base held excludes nothing",
-          "line": 667,
+          "line": 676,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "abbf8fa15d994aab78a9c7ec3ae15a21ecb93ac622a5dec1c8f4086086e40ccc"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block of a portal test that imports by @/ a source the change deletes",
-          "line": 721,
+          "line": 730,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8871bb6b06e5bb6b87ea815621e6b9affb8985b74e8f092927570554c9c6cd3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block of a portal test whose @/ imports name only sources the change does not touch",
-          "line": 734,
+          "line": 743,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0999d3d96aff0bb0b4627200b9031c6627a74582122b4fb3b9acf7ce7e11af3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record %s that imports by @/ the path of the administrator portal's deleted source",
-          "line": 742,
+          "line": 751,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67607800910e7623896344e0abef0b379341d353ccb98196a0a5b1b4c0cbc1d9"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a portal test that imports by @/ a deleted source when the portal has no tsconfig.json",
-          "line": 757,
+          "line": 766,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a97b894a1c51c8e5b5a1c7c8a064e3a3684c9fa7578319b75ec1f09ee0228cc"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block of a client test that %s a source the change modifies, through a mapping of the client's config other than @/*",
-          "line": 765,
+          "line": 774,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c996d87778d2a0e863628a616d033f168c19f28716f07cc224dd0c4db464fd6"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imports a deleted helper row that imports a deleted source",
-          "line": 833,
+          "line": 842,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f18387d4017260ea1ac8e1ce158ef6cdedcd68e9ed4759cf418163ed7dcc4d8"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose test imports a helper row the head changes, which imports a changed source at the head",
-          "line": 851,
+          "line": 860,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30450b99dbffbf307ff9d7c701100e8ff867b14629c7d0bded742da9a306e119"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewrite whose test reaches the changed source only through a helper row the change adds",
-          "line": 877,
+          "line": 886,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96eb4f12ab19daa15cfbc2e144b6b67e3b0b9c28974dec9fe13d73f1b81da998"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a helper row the change does not touch",
-          "line": 893,
+          "line": 902,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb20b777167410f27e0f664ebb3f6feb71f080a5c39b4c76bfb44635ed62a554"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a deleted helper row that imports no changed source",
-          "line": 906,
+          "line": 915,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98538a4250b7f3b5ef26cab3571a0e5c3aa86ac8c6abd8ecbe1846a39964ba83"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test reaches the deleted source only through a second deleted helper row",
-          "line": 922,
+          "line": 931,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afb486ef2efc1a3d40f73dfebed91def263095ee619e0244f654e75e1aa7af02"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a deleted test-shaped row that imports the deleted source",
-          "line": 935,
+          "line": 944,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f55a05841242828755c9ccfaccb5ec3d66b8c7631af4ccc1072377243b9bdd3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s is not JSON",
-          "line": 953,
+          "line": 962,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a77a7faee8084016c62978a98b376ad460cb4195611a94b28e25c685d383569f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when the base does not resolve to a commit",
-          "line": 964,
+          "line": 973,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe0f9b2c074f810fb2146c32045cff7f9f66fab6a469fb5656c4925445a42db3"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s",
-          "line": 972,
+          "line": 981,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cef25642feb396314652684e948a6486c8a2bc983f472d683d014cde29f9fa2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 2 on the usage error %j",
-          "line": 987,
+          "line": 996,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98f0b6b40830583e6292bc554360950e3970a95b42b41f33e49267529bfc797a"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints the lines and writes them to --summary as a Markdown table",
-          "line": 999,
+          "line": 1008,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "428a212a7e232615d388497ca8a8a5b2c786053084c50d4907548537eb9c4062"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imported a deleted source through a mapping the pull request removes from tsconfig.base.json",
-          "line": 1052,
+          "line": 1061,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73031707e1a8eedc1a69c1e39e11587681c84871eeede6c6ac30a5c302b28513"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block of a portal test that imported a deleted source by @/ when the pull request %s",
-          "line": 1069,
+          "line": 1078,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "acf8a7ee14777f26a6ddbbefc7fb339be9d068695b31acdfdb85c9798e710e4f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports a changed source only through %s the pull request adds",
-          "line": 1088,
+          "line": 1097,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15c95bee6ad3ed929306f3e31a7ac72237bba10839a4f41c8afe9e7b3f4ce535"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a rewrite whose head text imports a changed source through a mapping only the head holds",
-          "line": 1106,
+          "line": 1115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0f3b48090c798c65fc93e2e841aad4abff6ac2ef1a27220c2334c1c69d0b7ca"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewrite whose head text imports a changed source through a mapping only the base holds",
-          "line": 1119,
+          "line": 1128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c3b76c67ff2c1813090a332791820e157468166d35b3284c0d30b6e01549f56"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists as a behaviour change a deleted block whose test imports a deleted helper that imported a deleted source through a mapping the pull request removes",
-          "line": 1127,
+          "line": 1136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e94a3baa122ab9c5b69e4eef32179f10f6645620416aabc14f0624bd148dc515"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when %s is not JSON at the base, naming the base",
-          "line": 1145,
+          "line": 1154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ac7034142df98fb5ba90dce5497b54586ee436b023d05aade9231177e0fb5e4"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::maps nothing at the base for a directory in tsconfig.base.json's place, so the deleted block is refused with no-record",
-          "line": 1159,
+          "line": 1168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18fab159ead1187fcf447ec777f4f1d58e38f65a1679200cd019f7161a2af5d2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists in the self-contained class, exit 0, a deleted block whose test imports only %s",
-          "line": 1296,
+          "line": 1305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b54d50a4b8263efd2427107749bc148c325480ae1d7df170c2a4f86a88b2c29"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test %s",
-          "line": 1366,
+          "line": 1375,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41b23bba32341ba29e90e89b959f8cbf46da8d54413404a5dd51c06e58301ce7"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a rewritten block whose test reaches nothing outside itself",
-          "line": 1497,
+          "line": 1506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60bb6f51623761eeaae8291b111ff9da03301e47ba31b82343dc1b6a1bfc403b"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::keeps a deleted block of a test that reaches nothing outside itself %s",
-          "line": 1505,
+          "line": 1514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "428a6dc307f77c930fd75eb891fb82d29cda7215577c3e8001b1128d515090c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints no text of the test it reads, so a gate's line held in a string is never printed",
-          "line": 1516,
+          "line": 1525,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6baeab54522c9997f2d5900c8ba27a51c1e0a3f26d1d0e7bf113117995993bfc"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::prints a self-contained block and writes it to --summary as a row of the Markdown table",
-          "line": 1529,
+          "line": 1538,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97587642c8cd865b12d4ea5742b2581df1ae0db68436c2d27a0f93dcd069d21a"
         },
         {
-          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test, which the self-contained class reads at the base, %s",
-          "line": 1552,
+          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test, which the self-contained class reads at the base, is missing at the base",
+          "line": 1561,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "013e373f7a8bb59e7ea60e4f34982d1db7cdc7b0d7728afd7899cc5ff66c6a0d"
+          "bodyHash": "edabec77692274f5a39fc9cd31ca067f8546d41a5eb08b4ed61808f889c7669b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3, with what git said, when a deleted block's test, which the self-contained class reads at the base, climbs out of the repository root",
+          "line": 1574,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fe05c88cfb4f81bb961200033a2e6520bb128641f6363afb8eac45a52a3cda8e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses %j as the count of self-contained test files, where a count left out would read as a class still in use",
+          "line": 1592,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "64669778f486d25c6c2526506691e94b732f62f4a5839a2d942d6cfc8cc92d2d"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::passes under --retire-check while a test file of the head ledger reaches nothing outside itself",
-          "line": 1569,
+          "line": 1603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7aed98842f0e652dc5d8ab312a3441fea00891b633fc60f329de6d38d1a99db2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::fails under --retire-check, exit 1, once every test file of the head ledger reaches something outside itself",
-          "line": 1580,
+          "line": 1614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e244154cd0915c01437ab21cac23534e453cdec23eb5680684e913e84fc98ac"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger is missing from the tree",
-          "line": 1593,
+          "line": 1627,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ac2247f7546ca2a04cc37a20aba17c3d4065e86101f0cee4037ac725acb58ec7"
+          "bodyHash": "650ea8d1d52edec557e90d0b689e53eb9b4828e625c0e997c6a0860b19976dac"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger climbs out of the repository root",
-          "line": 1605,
+          "line": 1639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9d535f53ed93fdeb2f07fb50a5791d8d102ffda13b6a459408edd397947e6edc"
+          "bodyHash": "d2ae69d00110832cd13fa862c9b2af461612d31ffff6cb20347db2aa75daf2c9"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 under --retire-check when a test file of the head ledger is a link that points out of the repository root",
-          "line": 1618,
+          "line": 1652,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "00e841e60fc2b81184c5d179001ee968f16243c4b7b4a955f2d86b243a3dcba5"
+          "bodyHash": "5447b660d4fdd4f20e47eca746f8df39a396ca22af7102367d43c2e4d8712539"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::refuses with no-record a deleted block whose test imports an allowlisted name that a mapping of the base maps",
-          "line": 1630,
+          "line": 1664,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "669ace636fbda0c646a31eaba541a65313f1459cb652109dd450f8b728e6b36f"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::lists every class in its order, the self-contained class between no-collector and moved",
-          "line": 1642,
+          "line": 1676,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea8bae5c3fa5d27ec62c7e94eaac57aa9964f3212a11f3e5bee1196f23184e72"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test is a symbolic link at the base",
-          "line": 1738,
+          "line": 1772,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f17a44e556fd2d40b36b7186e1453cfceb0b4ea8ece21b51ff3c7034be9febc2"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a deleted block's test is a directory at the base",
-          "line": 1752,
+          "line": 1786,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f4c1c5f9ad7be5675b778a609dbc6516616a412bdeb33ceb31bc14e1d9dcb8a"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when tsconfig.base.json is a link in the working tree",
-          "line": 1768,
+          "line": 1802,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6aa1ff5fdc5a2ab0f9ad0a62581225eed275f0c9103a0839c32b83859dced9e"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a portal's tsconfig.json resolves out of the root in the working tree",
-          "line": 1777,
+          "line": 1811,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74ba70c4c68483e9dee974ffb98efab5199bc827f8052d8b2ecb2710256a1861"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when tsconfig.base.json is a link at the base",
-          "line": 1787,
+          "line": 1821,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa2c919e189ac3220977faced134242e679fe5cb9a28ae38a35fd747bb48001c"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 without --retire-check when a rewritten block's head path climbs out of the root",
-          "line": 1801,
+          "line": 1835,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d0ac945d731d593deddb73ab120476a337f68782fef69a01a563903eddfa771"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 without --retire-check when a rewritten block's test is a link out of the root",
-          "line": 1811,
+          "line": 1845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd7aac8975730e0ed05cd0d7dcec8c1fb8ca88f1bb0a46f67fed070dc6e95f84"
         },
         {
           "id": "apps/api/tests/unit/scripts/recordCoverageGate.test.ts::exits 3 when a changed helper that a rewritten block's test imports is a link out of the root",
-          "line": 1821,
+          "line": 1855,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6295a71406f9aad9ab9fb796512618f336c97ac131476d3f903c8adcd9056c01"
