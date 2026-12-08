@@ -187,6 +187,8 @@ const WINDOW = Object.freeze({
 });
 /** @type {(reading: Reading) => Measured} */
 const withoutLags = (reading) => ({ reading, lags: null });
+/** The gate whose document the state file's `held` and `oldestLag` are read from. */
+const LAGS_GATE = "holds";
 /**
  * Each gate, named once, in the order it runs, which its line, the state file's lists and the
  * issues of `--remind` follow: its name, how it is read, and the command that reproduces it on a
@@ -199,7 +201,7 @@ const GATES = Object.freeze([
     read: (name, limits) => withoutLags(readAudit(name, limits)),
     reproduce: "pnpm audit --audit-level moderate --json",
   },
-  { name: "holds", read: readHolds, reproduce: "node scripts/testing/holds-gate.mjs" },
+  { name: LAGS_GATE, read: readHolds, reproduce: "node scripts/testing/holds-gate.mjs" },
   {
     name: "watchlist",
     read: (name, limits) => withoutLags(readExitCodeGate({ name, ...WATCHLIST }, limits)),
@@ -858,7 +860,7 @@ function main(argv) {
   const { now } = parsed.options;
   const measured = GATES.map((gate) => gate.read(gate.name, GATE_LIMITS));
   const readings = measured.map((entry) => entry.reading);
-  const lags = measured.find((entry) => entry.lags !== null)?.lags ?? null;
+  const lags = measured.find((entry) => entry.reading.gate === LAGS_GATE)?.lags ?? null;
   const red = readings.filter((entry) => entry.verdict === VERDICT.RED).map((entry) => entry.gate);
   const unmeasured = readings
     .filter((entry) => entry.verdict === VERDICT.UNMEASURED)
