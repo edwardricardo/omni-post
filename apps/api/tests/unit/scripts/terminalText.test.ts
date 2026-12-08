@@ -57,12 +57,12 @@ describe("escapeControls", () => {
   });
 
   it("escapes C0, DEL and C1 and keeps every other character, a right-to-left letter among them", () => {
-    const raw = `${text.before}\u0000\n\t\u001b\u007f\u0085\u009f é ש ✓ \u00a0${text.after}`;
+    const raw = `${text.before}\u0000\n\t\u001b\u007f\u0085\u009f \u00e9 ש ✓ \u00a0${text.after}`;
 
     const result = escapeControls(raw);
 
     expect(result).toBe(
-      `${text.before}\\u0000\\u000a\\u0009\\u001b\\u007f\\u0085\\u009f é ש ✓ \u00a0${text.after}`
+      `${text.before}\\u0000\\u000a\\u0009\\u001b\\u007f\\u0085\\u009f \u00e9 ש ✓ \u00a0${text.after}`
     );
   });
 });
