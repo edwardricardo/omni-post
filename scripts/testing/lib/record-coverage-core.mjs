@@ -79,41 +79,56 @@ const SELF_CONTAINED_MODULES = Object.freeze([
   "node:events",
 ]);
 
-/** Whitespace and comments: what the read passes through between two tokens of one form. */
-const GAP = String.raw`(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*`;
-
-/** What opens a call after a name: `(`, `?.(` or a tagged template's backtick. */
-const CALL_OPEN = String.raw`${GAP}(?:\?\.${GAP})?[(\x60]`;
-
 /**
- * The ways to a file or a process that need no specifier: `import.meta`, `process.`, `__dirname`,
- * `__filename`, `fetch(`, `new WebSocket(`, `new Worker(`, `eval(` and `new Function(`, each read
- * through whitespace and comments between its tokens, with `?.` read as `.` and a call opened by
- * `?.(` or a tagged template too, so neither a comment nor a spacing hides one.
+ * The names through which a test reaches a file, a process, the network or a module loader
+ * wherever they stand: a word of the text that is one of them, in a comment and a string too,
+ * keeps the test out of the self-contained class, and so does a word that begins `__vite`.
  */
-const WAYS_OUT = new RegExp(
-  [
-    String.raw`import${GAP}\.${GAP}meta`,
-    String.raw`process${GAP}\??\.`,
-    "__dirname",
-    "__filename",
-    `fetch${CALL_OPEN}`,
-    `new${GAP}WebSocket${CALL_OPEN}`,
-    `new${GAP}Worker${CALL_OPEN}`,
-    `eval${CALL_OPEN}`,
-    `new${GAP}Function${CALL_OPEN}`,
-  ].join("|")
-);
+const WAY_OUT_NAMES = Object.freeze([
+  "eval",
+  "Function",
+  "Reflect",
+  "globalThis",
+  "getBuiltinModule",
+  "XMLHttpRequest",
+  "EventSource",
+  "importScripts",
+  "require",
+  "__dirname",
+  "__filename",
+]);
 
-/**
- * The words that open a form naming a module: the `import` and `export` keywords, `require`, and
- * the calls of vitest's `vi` that take one, on `vi` or any other receiver.
- */
-const SPECIFIER_WORD =
-  /(?<![\w$])(importActual|importMock|import|export|require|doUnmock|unmock|doMock|mock)(?![\w$])/g;
+/** The globals that reach a process or the network once a member, an index or a call follows. */
+const REACHING_GLOBALS = Object.freeze(["process", "fetch"]);
+
+/** The constructors that open a process or a connection when `new` reaches them. */
+const CONSTRUCTED = Object.freeze(["WebSocket", "Worker"]);
+
+/** The test frameworks' objects whose members load modules: vitest's `vi`, its alias `vitest`, and `jest`. */
+const LOADER_OBJECTS = Object.freeze(["vi", "vitest", "jest"]);
+
+/** The members of those objects that load or mock a module named by their first argument. */
+const LOADERS = Object.freeze([
+  "mock",
+  "doMock",
+  "unmock",
+  "doUnmock",
+  "importActual",
+  "importMock",
+]);
+
+/** A word of the text: a run of identifier characters that no identifier character precedes. */
+const WORD =
+  /(?<![\p{ID_Continue}$\p{Join_Control}])[\p{ID_Start}$_][\p{ID_Continue}$\p{Join_Control}]*/gu;
 
 /** An identifier, read where it starts: what a static import's clause is made of. */
 const IDENTIFIER = /[\p{ID_Continue}\p{Join_Control}$\\]+/uy;
+
+/**
+ * A Unicode escape: it can spell any name of the lists, so one that spells an ASCII letter, a
+ * digit, `_` or `$` keeps the test out.
+ */
+const UNICODE_ESCAPE = /\\u(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{4}))/g;
 
 /**
  * @typedef {"deletion" | "rewrite"} Kind
@@ -130,8 +145,8 @@ const IDENTIFIER = /[\p{ID_Continue}\p{Join_Control}$\\]+/uy;
  * @typedef {{ cls: string, id: string, kind: Kind, detail: string }} Entry
  * @typedef {{ id: string, kind: string, verdict: string, blocks: { id: string, bodyHash: Hashes }[] }} RecordCase
  * @typedef {{ file: string, cases: RecordCase[] }} CommittedRecord
- * @typedef {{ specifier: string } | { unreadable: true }} Site What a form names: its specifier,
- *   or a specifier that is not a string literal.
+ * @typedef {{ specifier: string, end: number }} Reach A form that names a module: its specifier and
+ *   the index its form ends at.
  * @typedef {{ imports: ReadonlyMap<string, readonly string[]>, hops?: ReadonlyMap<string, readonly Hop[]>, literals?: ReadonlyMap<string, readonly string[]> }} Reads
  *   Per block id, the changed sources its test imports directly, the changed test helpers through
  *   which it reaches one, and the changed scripts it names in a string literal.
@@ -319,6 +334,53 @@ export function changedHelperImports(file, text, helpers, sources, aliases) {
 }
 
 /**
+ * @description Says whether a character opens a quoted or a template literal.
+ * @param {string} char
+ * @returns {boolean}
+ */
+function isQuote(char) {
+  return char === '"' || char === "'" || char === "`";
+}
+
+/**
+ * @description Where the quoted or template literal that starts at `at` stops: the index of its
+ *   closing quote, of the line end that stops a quoted literal never closed on its line, or past the
+ *   text's end. An escaped character never closes it. Every read of a literal here uses it.
+ * @param {string} text
+ * @param {number} at The index of its opening quote.
+ * @returns {number}
+ */
+function stringEndAt(text, at) {
+  const quote = text[at];
+  let end = at + 1;
+  while (end < text.length && text[end] !== quote && (quote === "`" || text[end] !== "\n")) {
+    end += text[end] === "\\" ? 2 : 1;
+  }
+  return end;
+}
+
+/**
+ * @description Where the comment that starts at `at` ends: at its line's end for `//`, the line end
+ *   left out, after its closing `*\/` for a block comment, at the text's end for a block comment
+ *   never closed, and at `at` itself when no comment starts there. Every read of a comment here
+ *   uses it.
+ * @param {string} text
+ * @param {number} at
+ * @returns {number}
+ */
+function commentEndAt(text, at) {
+  if (text.startsWith("//", at)) {
+    const end = text.indexOf("\n", at);
+    return end === -1 ? text.length : end;
+  }
+  if (text.startsWith("/*", at)) {
+    const end = text.indexOf("*/", at + 2);
+    return end === -1 ? text.length : end + 2;
+  }
+  return at;
+}
+
+/**
  * @description A module's text with its `//` and `/* … *\/` comments replaced by a space,
  *   string-aware: a comment marker inside a quoted or template literal is kept. A quoted literal
  *   ends at its line's end when it is not closed there.
@@ -330,21 +392,14 @@ function withoutComments(text) {
   let at = 0;
   while (at < text.length) {
     const char = text[at] ?? "";
-    if (char === '"' || char === "'" || char === "`") {
-      let end = at + 1;
-      while (end < text.length && text[end] !== char && (char === "`" || text[end] !== "\n")) {
-        end += text[end] === "\\" ? 2 : 1;
-      }
+    const comment = commentEndAt(text, at);
+    if (isQuote(char)) {
+      const end = stringEndAt(text, at);
       kept += text.slice(at, end + 1);
       at = end + 1;
-    } else if (char === "/" && text[at + 1] === "/") {
-      const end = text.indexOf("\n", at);
+    } else if (comment > at) {
       kept += " ";
-      at = end === -1 ? text.length : end;
-    } else if (char === "/" && text[at + 1] === "*") {
-      const end = text.indexOf("*/", at + 2);
-      kept += " ";
-      at = end === -1 ? text.length : end + 2;
+      at = comment;
     } else {
       kept += char;
       at += 1;
@@ -366,11 +421,8 @@ function withoutLiteralBodies(text) {
   let at = 0;
   while (at < text.length) {
     const char = text[at] ?? "";
-    if (char === '"' || char === "'" || char === "`") {
-      let end = at + 1;
-      while (end < text.length && text[end] !== char && (char === "`" || text[end] !== "\n")) {
-        end += text[end] === "\\" ? 2 : 1;
-      }
+    if (isQuote(char)) {
+      const end = stringEndAt(text, at);
       const close = Math.min(end, text.length - 1);
       masked +=
         char + " ".repeat(Math.max(close - at - 1, 0)) + (end < text.length ? text[end] : "");
@@ -403,12 +455,8 @@ function callArguments(text, open) {
   let at = open;
   while (at < text.length) {
     const char = text[at] ?? "";
-    if (char === '"' || char === "'" || char === "`") {
-      let end = at + 1;
-      while (end < text.length && text[end] !== char && (char === "`" || text[end] !== "\n")) {
-        end += text[end] === "\\" ? 2 : 1;
-      }
-      at = end + 1;
+    if (isQuote(char)) {
+      at = stringEndAt(text, at) + 1;
       continue;
     }
     if (char === "(" || char === "[" || char === "{") depth += 1;
@@ -502,81 +550,80 @@ export function changedLiterals(file, text, sources) {
 function skipGap(text, at) {
   let index = at;
   while (index < text.length) {
-    if (/\s/.test(text[index] ?? "")) {
-      index += 1;
-    } else if (text.startsWith("/*", index)) {
-      const end = text.indexOf("*/", index + 2);
-      index = end === -1 ? text.length : end + 2;
-    } else if (text.startsWith("//", index)) {
-      const end = text.indexOf("\n", index);
-      index = end === -1 ? text.length : end;
-    } else {
-      break;
-    }
+    const comment = commentEndAt(text, index);
+    if (comment > index) index = comment;
+    else if (/\s/.test(text[index] ?? "")) index += 1;
+    else break;
   }
   return index;
 }
 
 /**
- * @description The quoted string literal that starts at `at`, closed on its line and holding no
- *   escape, or `null` when none does: a template, an escape or an unclosed quote is no literal.
+ * @description The quoted literal that starts at `at` and closes on its line: its raw text between
+ *   the quotes, escapes left as written, so a literal holding an escape never equals an allowlisted
+ *   name; `null` when no such literal starts there (a template, an unclosed quote, anything else).
  * @param {string} text
  * @param {number} at
- * @returns {{ value: string, end: number } | null} Its value and the index after its closing quote.
+ * @returns {{ value: string, end: number } | null} Its raw value and the index after its quote.
  */
-function literalAt(text, at) {
+function quotedAt(text, at) {
   const quote = text[at];
   if (quote !== '"' && quote !== "'") return null;
-  let index = at + 1;
-  while (index < text.length && text[index] !== quote) {
-    if (text[index] === "\\" || text[index] === "\n") return null;
-    index += 1;
-  }
-  return index < text.length ? { value: text.slice(at + 1, index), end: index + 1 } : null;
+  const end = stringEndAt(text, at);
+  return text[end] === quote ? { value: text.slice(at + 1, end), end: end + 1 } : null;
 }
 
 /**
- * @description What the call whose `(` is at `open` names: a first argument that is one string
- *   literal, followed by `)` or `,`, is its specifier; any other first argument is unreadable.
+ * @description What the call whose `(` is at `open` names: a first argument that is one quoted
+ *   literal followed by `)` or `,`; `null` for any other first argument, which the read cannot follow.
  * @param {string} text
  * @param {number} open
- * @returns {Site}
+ * @returns {Reach | null}
  */
-function callSiteAt(text, open) {
-  const literal = literalAt(text, skipGap(text, open + 1));
-  if (literal === null) return { unreadable: true };
-  const after = text[skipGap(text, literal.end)];
-  return after === ")" || after === "," ? { specifier: literal.value } : { unreadable: true };
+function callAt(text, open) {
+  const literal = quotedAt(text, skipGap(text, open + 1));
+  if (literal === null) return null;
+  const after = skipGap(text, literal.end);
+  return text[after] === ")" || text[after] === ","
+    ? { specifier: literal.value, end: after }
+    : null;
 }
 
 /**
- * @description The specifier of the `… from "<specifier>"` whose clause starts at `at`, read
- *   through identifiers, `{`, `}`, `,`, `*`, string names, whitespace and comments, the only text a
- *   static import's or re-export's clause holds; `null` when other text comes first, so the words
- *   are no such form.
+ * @description The static import's or re-export's clause that starts at `at`, read through
+ *   identifiers, `{`, `}`, `,`, `*`, string names, whitespace and comments, the only text such a
+ *   clause holds, up to `from` and a quote: the form it opens, `"out"` when the read cannot follow
+ *   that form to its specifier or the clause renames a loader object (`vi as v`), and `null` when
+ *   other text comes first, so the words open no form.
  * @param {string} text
  * @param {number} at
- * @returns {string | null}
+ * @returns {Reach | "out" | null}
  */
-function fromClauseAt(text, at) {
+function clauseAt(text, at) {
   let index = skipGap(text, at);
+  let previous = "";
   while (index < text.length) {
     const char = text[index] ?? "";
     if (char === '"' || char === "'") {
-      const literal = literalAt(text, index);
-      if (literal === null) return null;
-      index = literal.end;
+      const name = quotedAt(text, index);
+      if (name === null) return null;
+      previous = name.value;
+      index = name.end;
     } else if ("{},*".includes(char)) {
+      previous = "";
       index += 1;
     } else {
       IDENTIFIER.lastIndex = index;
       const word = IDENTIFIER.exec(text)?.[0];
       if (word === undefined) return null;
+      if (word === "as" && LOADER_OBJECTS.includes(previous)) return "out";
       index += word.length;
-      if (word === "from") {
-        const literal = literalAt(text, skipGap(text, index));
-        if (literal !== null) return literal.value;
+      const quote = skipGap(text, index);
+      if (word === "from" && (text[quote] === '"' || text[quote] === "'")) {
+        const literal = quotedAt(text, quote);
+        return literal === null ? "out" : { specifier: literal.value, end: literal.end };
       }
+      previous = word;
     }
     index = skipGap(text, index);
   }
@@ -584,55 +631,135 @@ function fromClauseAt(text, at) {
 }
 
 /**
- * @description What the form a word of `SPECIFIER_WORD` opens names, or `null` when the word opens
- *   no such form (prose, an identifier, `import.meta`). `import` opens a bare import, a dynamic
- *   import or a static import's clause; `export` a re-export's clause; every other word a call,
- *   whose type argument or tagged template is unreadable.
+ * @description Says whether the text after a `new` reaches a constructor of `CONSTRUCTED`, read
+ *   through parentheses, whitespace, comments and the members of a qualified name.
+ * @param {string} text
+ * @param {number} at The index after the `new` and its gap.
+ * @returns {boolean}
+ */
+function constructsAWayOut(text, at) {
+  let index = at;
+  while (text[index] === "(") index = skipGap(text, index + 1);
+  while (index < text.length) {
+    IDENTIFIER.lastIndex = index;
+    const name = IDENTIFIER.exec(text)?.[0];
+    if (name === undefined) return false;
+    if (CONSTRUCTED.includes(name)) return true;
+    index = skipGap(text, index + name.length);
+    if (text.startsWith("?.", index)) index = skipGap(text, index + 2);
+    else if (text[index] === ".") index = skipGap(text, index + 1);
+    else return false;
+  }
+  return false;
+}
+
+/**
+ * @description What a loader object (`vi`, `vitest`, `jest`) at hand reaches: a member of
+ *   `LOADERS`, named or under a quoted key, called at once with a readable specifier is a form; any
+ *   other member loads nothing; the object named any other way (a value, a destructuring, an
+ *   argument), a computed key the read cannot follow and a loader not called at once are `"out"`.
+ * @param {string} text
+ * @param {number} at The index after the object's name and its gap.
+ * @returns {Reach | "out" | null}
+ */
+function loaderAt(text, at) {
+  let index = at;
+  if (text.startsWith("?.", index)) index = skipGap(text, index + 2);
+  else if (text[index] === ".") index = skipGap(text, index + 1);
+  else if (text[index] !== "[") return "out";
+  let member = "";
+  if (text[index] === "[") {
+    const key = quotedAt(text, skipGap(text, index + 1));
+    const close = key === null ? index : skipGap(text, key.end);
+    if (key === null || text[close] !== "]") return "out";
+    member = key.value;
+    index = close + 1;
+  } else {
+    IDENTIFIER.lastIndex = index;
+    member = IDENTIFIER.exec(text)?.[0] ?? "";
+    index += member.length;
+  }
+  if (!LOADERS.includes(member)) return null;
+  let open = skipGap(text, index);
+  if (text.startsWith("?.", open)) open = skipGap(text, open + 2);
+  return (text[open] === "(" ? callAt(text, open) : null) ?? "out";
+}
+
+/**
+ * @description What one word of a test reaches: `"out"` for a way out, or for a form that names a
+ *   module the read cannot follow to its specifier; the form and its specifier; or `null`.
  * @param {string} text
  * @param {string} word
  * @param {number} end The index after the word.
- * @returns {Site | null}
+ * @returns {Reach | "out" | null}
  */
-function siteAt(text, word, end) {
+function reachOf(text, word, end) {
+  if (WAY_OUT_NAMES.includes(word) || word.startsWith("__vite")) return "out";
   const next = skipGap(text, end);
-  const char = text[next];
+  const char = text[next] ?? "";
+  if (REACHING_GLOBALS.includes(word)) {
+    const reaches = char === "." || char === "[" || char === "(" || char === "`";
+    return reaches || text.startsWith("?.", next) ? "out" : null;
+  }
+  if (word === "new") return constructsAWayOut(text, next) ? "out" : null;
+  if (LOADER_OBJECTS.includes(word)) return loaderAt(text, next);
+  if (word === "import" && char === ".") return "out";
   if (word === "import" && (char === '"' || char === "'")) {
-    const literal = literalAt(text, next);
-    return literal === null ? { unreadable: true } : { specifier: literal.value };
+    const literal = quotedAt(text, next);
+    return literal === null ? "out" : { specifier: literal.value, end: literal.end };
   }
-  if (word === "import" || word === "export") {
-    if (word === "import" && char === "(") return callSiteAt(text, next);
-    if (word === "import" && char === "`") return { unreadable: true };
-    if (char === ".") return null;
-    const specifier = fromClauseAt(text, next);
-    return specifier === null ? null : { specifier };
-  }
-  const open = text.startsWith("?.", next) ? skipGap(text, next + 2) : next;
-  const opener = text[open];
-  if (opener === "(") return callSiteAt(text, open);
-  if (opener === "`" || (opener === "<" && word !== "require")) return { unreadable: true };
-  return null;
+  if (word === "import" && char === "(") return callAt(text, next) ?? "out";
+  if (word !== "import" && word !== "export") return null;
+  const opensAlways = (word === "import" && char === "{") || char === "*";
+  return clauseAt(text, next) ?? (opensAlways ? "out" : null);
 }
 
 /**
  * @description Says whether a test reaches nothing outside its own file, read on its raw text,
  *   comments and strings included, so a name written only in a comment counts and the read errs
- *   toward `false`. It holds when both hold: every module specifier the text names is one of
- *   `SELF_CONTAINED_MODULES`, and the text names none of `WAYS_OUT`. A specifier is what a static
- *   `import … from`, an `export … from`, a bare `import "…"`, a dynamic `import(…)`, a `require(…)`
- *   or a call of `mock`, `doMock`, `unmock`, `doUnmock`, `importActual` or `importMock` names; one
- *   that is not a single string literal (a variable, a template, a concatenation, a literal holding
- *   an escape, a type argument) makes it false. Whitespace and comments between the tokens of a
- *   form are read through, so a comment hides neither a specifier nor a way out.
+ *   toward `false`. It holds when every condition holds:
+ *
+ *   - every module specifier the text names is one of `SELF_CONTAINED_MODULES` and no mapping of
+ *     `aliases` that governs the test maps it, since a mapped name loads a file of the repository;
+ *   - every form that names a module is read to its specifier: a static `import … from` or
+ *     `export … from` (opened by `import {`, `import *` and `export *` always, by any other
+ *     `import` or `export` once its clause reaches `from` and a quote), a bare `import "…"`, a
+ *     dynamic `import(…)`, and a member of `LOADERS` on `vi`, `vitest` or `jest`, named or under a
+ *     quoted key, called at once; a form whose specifier is not one quoted literal closed on its
+ *     line (a variable, a template, a concatenation, a type argument), whose clause cannot be read,
+ *     or that renames a loader object, and a loader object named other than through a member, make
+ *     it false;
+ *   - the text names no way out: no word of `WAY_OUT_NAMES` and none that begins `__vite`; no
+ *     `import.meta`; no `process` or `fetch` with a member, an index, a call, a tagged template or
+ *     `?.` after it; no `new` that reaches `WebSocket` or `Worker`, bare, parenthesised or
+ *     qualified; and no Unicode escape that spells an ASCII letter, a digit, `_` or `$`, which
+ *     could spell any of them.
+ *
+ *   Whitespace and comments between the tokens of a form are read through, so a comment hides
+ *   neither a specifier nor a way out.
+ * @param {string} file The test, repository-relative: the mappings that govern it depend on it.
  * @param {string} text The test's text.
+ * @param {readonly Alias[]} [aliases] The mappings of the side the text is read at.
  * @returns {boolean}
  */
-export function isSelfContained(text) {
-  if (WAYS_OUT.test(text)) return false;
-  for (const match of text.matchAll(SPECIFIER_WORD)) {
-    const site = siteAt(text, match[1] ?? "", (match.index ?? 0) + match[0].length);
-    if (site === null) continue;
-    if ("unreadable" in site || !SELF_CONTAINED_MODULES.includes(site.specifier)) return false;
+export function isSelfContained(file, text, aliases = []) {
+  for (const escape of text.matchAll(UNICODE_ESCAPE)) {
+    const point = Number.parseInt(escape[1] ?? escape[2] ?? "", 16);
+    if (point < 0x80 && /[\w$]/.test(String.fromCharCode(point))) return false;
+  }
+  const governing = aliases.filter((alias) => governs(alias, file));
+  let skipUntil = 0;
+  for (const match of text.matchAll(WORD)) {
+    const at = match.index ?? 0;
+    if (at < skipUntil) continue;
+    const reach = reachOf(text, match[0], at + match[0].length);
+    if (reach === "out") return false;
+    if (reach === null) continue;
+    const allowed =
+      SELF_CONTAINED_MODULES.includes(reach.specifier) &&
+      aliasTargets(reach.specifier, governing).length === 0;
+    if (!allowed) return false;
+    skipUntil = reach.end;
   }
   return true;
 }
@@ -904,74 +1031,77 @@ function casesByBlock(records) {
 }
 
 /**
- * @description The deletions only their test's text decides: no class before covered takes them
- *   and no committed record names them, so each is self-contained or refused with `no-record`. A
- *   record that names a block decides it, whatever its test reaches.
+ * @description The class the committed records that name a block give it: covered, a behaviour
+ *   change or refused by the strongest of their reasons; a rewrite no record names is refused with
+ *   `no-record`, and a deletion no record names is `null`, which only its test's text decides.
+ * @param {Bound} block
+ * @param {readonly { file: string, kase: RecordCase, hashes: Hashes }[]} candidates
+ * @returns {Entry | null}
+ */
+function recordEntryOf(block, candidates) {
+  /** @type {(cls: string, detail: string) => Entry} */
+  const entry = (cls, detail) => ({ cls, id: block.id, kind: block.kind, detail });
+  let refusal = { rank: 0, detail: "no-record" };
+  /** @type {Entry | null} */
+  let changedBehaviour = null;
+  /** @type {(rank: number, detail: string) => void} */
+  const consider = (rank, detail) => {
+    if (rank > refusal.rank) refusal = { rank, detail };
+  };
+  for (const { file, kase, hashes } of candidates) {
+    if (hashes.base !== block.hashes.base || hashes.head !== block.hashes.head) {
+      consider(
+        1,
+        `stale-record (${file}): a bodyHash differs from the ledgers, re-run mutation-diff`
+      );
+    } else if (kase.kind !== block.kind) {
+      consider(2, `wrong-kind (${file}): recorded as a ${kase.kind}`);
+    } else if (!ACCEPTED[block.kind].includes(kase.verdict)) {
+      consider(3, `failing-verdict: ${kase.verdict} (${file})`);
+    } else if (kase.verdict === "BEHAVIOUR-CHANGED") {
+      changedBehaviour ??= entry("behaviour change", `BEHAVIOUR-CHANGED in ${file}`);
+    } else {
+      return entry("covered", `${kase.verdict} in ${file}`);
+    }
+  }
+  if (changedBehaviour !== null) return changedBehaviour;
+  if (candidates.length === 0 && block.kind === "deletion") return null;
+  return entry("refused", refusal.detail);
+}
+
+/**
+ * @description Gives each bound block its class, in the order the header states, reading its
+ *   early class and its records once; `imports` holds, per block id, the changed sources its test
+ *   names directly, and `hops` the changed test helpers through which it reaches a changed source.
+ *   A deletion that no class before covered takes and no record names is `null`: only its test's
+ *   text, read at the base, decides it, through `settledEntryOf`.
  * @param {readonly Bound[]} bound
  * @param {Reads & { records: readonly CommittedRecord[] }} input
- * @returns {Bound[]}
+ * @returns {(Entry | null)[]}
  */
-export function unclaimedDeletions(bound, { records, ...reads }) {
+export function classify(bound, { records, ...reads }) {
   const listed = casesByBlock(records);
-  return bound.filter(
-    (block) =>
-      block.kind === "deletion" && !listed.has(block.id) && earlyEntryOf(block, reads) === null
+  return bound.map(
+    (block) => earlyEntryOf(block, reads) ?? recordEntryOf(block, listed.get(block.id) ?? [])
   );
 }
 
 /**
- * @description Gives each bound block its class, in the order the header states; `imports` holds,
- *   per block id, the changed sources its test names directly, `hops` the changed test helpers
- *   through which it reaches a changed source, and `selfContained` the ids of the deletions of
- *   `unclaimedDeletions` whose test, read at the base, reaches nothing outside itself.
- * @param {readonly Bound[]} bound
- * @param {Reads & { records: readonly CommittedRecord[], selfContained?: ReadonlySet<string> }} input
- * @returns {Entry[]}
+ * @description The class of a deletion `classify` leaves to its test's text: self-contained when
+ *   that text, read at the base, reaches nothing outside itself, else refused with `no-record`.
+ * @param {Bound} block
+ * @param {boolean} selfContained What `isSelfContained` says of its test at the base.
+ * @returns {Entry}
  */
-export function classify(bound, { records, selfContained = new Set(), ...reads }) {
-  const listed = casesByBlock(records);
-  return bound.map((block) => {
-    /** @type {(cls: string, detail: string) => Entry} */
-    const entry = (cls, detail) => ({ cls, id: block.id, kind: block.kind, detail });
-    const early = earlyEntryOf(block, reads);
-    if (early !== null) return early;
-    const candidates = listed.get(block.id) ?? [];
-    /** @type {{ rank: number, detail: string } | null} */
-    let refusal = null;
-    /** @type {Entry | null} */
-    let changedBehaviour = null;
-    /** @type {(rank: number, detail: string) => void} */
-    const consider = (rank, detail) => {
-      if (refusal === null || rank > refusal.rank) refusal = { rank, detail };
-    };
-    for (const { file, kase, hashes } of candidates) {
-      if (hashes.base !== block.hashes.base || hashes.head !== block.hashes.head) {
-        consider(
-          1,
-          `stale-record (${file}): a bodyHash differs from the ledgers, re-run mutation-diff`
-        );
-      } else if (kase.kind !== block.kind) {
-        consider(2, `wrong-kind (${file}): recorded as a ${kase.kind}`);
-      } else if (!ACCEPTED[block.kind].includes(kase.verdict)) {
-        consider(3, `failing-verdict: ${kase.verdict} (${file})`);
-      } else if (kase.verdict === "BEHAVIOUR-CHANGED") {
-        changedBehaviour ??= entry("behaviour change", `BEHAVIOUR-CHANGED in ${file}`);
-      } else {
-        return entry("covered", `${kase.verdict} in ${file}`);
+export function settledEntryOf(block, selfContained) {
+  return selfContained
+    ? {
+        cls: "self-contained",
+        id: block.id,
+        kind: block.kind,
+        detail: `counted, not refused: ${block.path}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`,
       }
-    }
-    if (changedBehaviour !== null) return changedBehaviour;
-    if (candidates.length === 0 && block.kind === "deletion" && selfContained.has(block.id)) {
-      return entry(
-        "self-contained",
-        `counted, not refused: ${block.path}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`
-      );
-    }
-    return entry(
-      "refused",
-      refusal === null ? "no-record" : /** @type {{ detail: string }} */ (refusal).detail
-    );
-  });
+    : { cls: "refused", id: block.id, kind: block.kind, detail: "no-record" };
 }
 
 /**

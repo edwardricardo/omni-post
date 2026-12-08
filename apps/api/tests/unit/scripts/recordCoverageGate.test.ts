@@ -1185,6 +1185,14 @@ type Counts = Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "s" | "r", n
 /** A label, the head and the base a deletion of `TEST` applies, its counts, exit code and lines. */
 type KeptRow = readonly [string, Tree, Tree, Counts, number, readonly string[]];
 
+const H6 = "6".repeat(64);
+const H7 = "7".repeat(64);
+const H8 = "8".repeat(64);
+const HA = "a".repeat(64);
+const HB = "b".repeat(64);
+/** A tsconfig.base.json that maps `events`, an allowlisted name, to a file of the repository. */
+const EVENTS_MAPPED_CONFIG = `${JSON.stringify({ compilerOptions: { paths: { events: ["./pkg/src/events.ts"] } } })}\n`;
+
 /** The deletions of a self-contained test that an earlier class or a record decides. */
 const KEPT: readonly KeptRow[] = [
   [
@@ -1222,6 +1230,24 @@ const KEPT: readonly KeptRow[] = [
     { r: 1 },
     1,
     [`refused: ${TWO} (deletion): failing-verdict: LOST (${RECORD})`],
+  ],
+  [
+    "refused as the wrong kind when a rewrite's record names it",
+    { [RECORD]: record([caseOf(TWO, "rewrite", "GAIN", { base: H2, head: null })]) },
+    {},
+    { r: 1 },
+    1,
+    [`refused: ${TWO} (deletion): wrong-kind (${RECORD}): recorded as a rewrite`],
+  ],
+  [
+    "no-collector when no collector runs its row",
+    { [LEDGER]: ledger([row({ one: H1 }, TEST, [])]) },
+    { [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, [])]) },
+    { q: 1 },
+    0,
+    [
+      `no-collector: ${TWO} (deletion): counted, not refused: no collector runs it, so mutation-diff cannot`,
+    ],
   ],
   [
     "moved when its bodyHash reappears under another id",
@@ -1284,7 +1310,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
       [
         'import "node:assert/strict";',
         'export { strict } from "node:assert/strict";',
-        'const required = require("node:assert/strict");',
+        "export * from 'events';",
         'const loaded = await import("node:assert/strict");',
         'vi.mock("events");',
         'vi.doMock("events", () => ({}));',
@@ -1292,8 +1318,37 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
         'vi.doUnmock("events");',
         'const actual = await vi.importActual("events");',
         'const mocked = await vi.importMock("events");',
+        'jest.mock("events");',
       ].join("\n"),
     ],
+    [
+      "events, through an optional call of a loader",
+      'vi.mock?.("events");\nconst actual = await vi?.importActual("events");',
+    ],
+    ["events, through a loader named by a string key", 'vi["mock"]("events");'],
+    [
+      "events, its import's clause holding a line comment",
+      'import {\n  EventEmitter, // the emitter\n} from "events";',
+    ],
+    [
+      "events, its import's clause holding a string name with an escape",
+      'import { "on\\u00e9" as once } from "events";',
+    ],
+    [
+      "events, its import's clause holding a string name with an escaped quote",
+      "import { 'Event\\'Emitter' as Emitter } from \"events\";",
+    ],
+    ["vitest, calling a member of vi that loads nothing", "const spy = vi.fn();"],
+    ["vitest, naming process with no member or call", 'expect(typeof process).toBe("object");'],
+    [
+      "vitest, naming WebSocket and Worker apart from new",
+      'const title = "closes every WebSocket connection";\nconst kind = { Worker: 1 };',
+    ],
+    [
+      "vitest and events, constructing a class whose name ends with WebSocket",
+      'import { EventEmitter } from "events";\nclass MockWebSocket extends EventEmitter {}\nconst socket = new MockWebSocket();',
+    ],
+    ["vitest, a comment that names import from no module", "// tests can't import from apps/x"],
   ] as const)(
     "lists in the self-contained class, exit 0, a deleted block whose test imports only %s",
     (_label, lines) => {
@@ -1328,11 +1383,28 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     ["imports a module named by a variable", "const sub = await import(name);"],
     ["imports a module named by a template", "const sub = await import(`vitest`);"],
     ["requires a module named by a variable", "const sub = require(name);"],
-    ["requires a module named by a concatenation", 'const sub = require("vit" + "est");'],
     [
-      "requires a module named by a literal holding an escape",
-      'const sub = require("vi\\u0074est");',
+      "imports a module named by a concatenation after an allowlisted name",
+      'const sub = await import("events" + suffix);',
     ],
+    [
+      "imports a module after a string name holding an escape",
+      'import { "\\u00e9" as sub } from "../src/sub.js";',
+    ],
+    [
+      "imports a module after a string name holding an escaped quote",
+      "import { 'it\\'s' as sub } from \"../src/sub.js\";",
+    ],
+    [
+      "re-exports a module under a string name holding an escape",
+      'export { "\\u00e9" } from "../src/sub.js";',
+    ],
+    [
+      "re-exports a module as a namespace named by a string holding an escape",
+      'export * as "\\u00e9" from "../src/sub.js";',
+    ],
+    ["imports a module whose specifier is never closed", 'import sub from "../src/sub.js'],
+    ["opens an import clause that reaches no specifier", "import { sub };"],
     ["mocks a module named by a variable", "vi.mock(name);"],
     [
       "loads a module through a type argument",
@@ -1373,6 +1445,47 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
       'const quote = /"/; const sub = await vi.importActual/**/("../src/sub.js");',
     ],
     ["imports a module under a string name", 'import { "sub" as sub } from "../src/sub.js";'],
+    ["reads process through a line comment", "const env = process // the env\n  .env;"],
+    ["calls fetch by optional call", 'await fetch?.("http://localhost:3000");'],
+    ["indexes process", 'const env = process["env"];'],
+    ["reads a member of fetch", 'await fetch.call(null, "http://localhost:3000");'],
+    ["names eval as a value", '(0, eval)("1 + 1");'],
+    ["calls Function with no new", 'const run = Function("return 1");'],
+    ["constructs a parenthesised Function", 'const run = new (Function)("return 1");'],
+    ["names Reflect", "const run = Reflect.construct(Date, []);"],
+    ["names globalThis", 'await globalThis["fe" + "tch"]("http://localhost:3000");'],
+    ["names getBuiltinModule", 'const fs = getBuiltinModule("node:fs");'],
+    ["names XMLHttpRequest", "const request = new XMLHttpRequest();"],
+    ["names EventSource", 'const events = new EventSource("http://localhost:3000");'],
+    ["names importScripts", 'importScripts("./worker.js");'],
+    ["names require as a value", "const load = require;"],
+    ["calls a member of require", 'const fs = require.call(null, "node:fs");'],
+    [
+      "names an identifier that begins __vite",
+      'const sub = await __vite_ssr_dynamic_import__("../src/sub.js");',
+    ],
+    ["spells a name with a Unicode escape", "const env = \\u0070rocess.env;"],
+    ["constructs a qualified WebSocket", 'new window.WebSocket("ws://localhost:3000");'],
+    ["constructs a parenthesised WebSocket", 'new (WebSocket)("ws://localhost:3000");'],
+    ["constructs a WebSocket across lines", 'new\n  WebSocket(\n  "ws://localhost:3000");'],
+    ["constructs a Worker after a comment", 'new /* the pool */ Worker("./worker.js");'],
+    [
+      "calls a loader of vi as a value",
+      'const sub = await vi.importActual.call(vi, "../src/sub.js");',
+    ],
+    ["calls a loader of vi named by a string key", 'vi["mock"]("../src/sub.js");'],
+    ["reads a loader of vi by a computed key", "vi[loader](name);"],
+    ["destructures a loader of vi", 'const { mock } = vi;\nmock("../src/sub.js");'],
+    ["names vi as a value", 'const loaders = vi;\nloaders.mock("../src/sub.js");'],
+    [
+      "imports vi under another name",
+      'import { vi as v } from "vitest";\nconst sub = await v.importActual("../src/sub.js");',
+    ],
+    ["calls a loader of jest named by a string key", 'jest["importActual"]("../src/sub.js");'],
+    [
+      "reads a loader of vitest's vitest export",
+      'import { vitest } from "vitest";\nconst load = vitest["importActual"];',
+    ],
   ] as const)("refuses with no-record a deleted block whose test %s", (_label, lines) => {
     const base = plantDeletionIn(selfContainedText(lines), {}, { [BASE_CONFIG]: MAPPED_CONFIG });
     expect(runGate({ root, baseRef: base })).toEqual({
@@ -1511,6 +1624,215 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
       code: 3,
       stdout: "",
       stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+    });
+  });
+
+  it("refuses with no-record a deleted block whose test imports an allowlisted name that a mapping of the base maps", () => {
+    const base = plantDeletionIn(
+      selfContainedText('import { EventEmitter } from "events";'),
+      {},
+      { [BASE_CONFIG]: EVENTS_MAPPED_CONFIG }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
+  it("lists every class in its order, the self-contained class between no-collector and moved", () => {
+    const [moved, again, quarantined, live, behaviour, refused] = [
+      "pkg/tests/moved.test.ts",
+      "pkg/tests/again.test.ts",
+      "pkg/tests/quarantined-too.test.ts",
+      "pkg/tests/live-too.test.ts",
+      "pkg/tests/behaviour.test.ts",
+      "pkg/tests/refused.test.ts",
+    ] as const;
+    const base = plant(
+      {
+        [LEDGER]: ledger([row({ one: H1 }), row({ again: H6 }, again)]),
+        [SOURCE]: "export const sub = 2;\n",
+      },
+      {
+        ...BASE,
+        [TEST]: selfContainedText(),
+        [behaviour]: testText('import { sub } from "../src/sub.js";'),
+        [refused]: ordinaryTestText(),
+        [LEDGER]: ledger([
+          row({ one: H1, two: H2 }),
+          row({ moved: H6 }, moved),
+          row({ quarantined: H7 }, quarantined, []),
+          row({ live: H8 }, live, [LIVE_TIER]),
+          row({ behaviour: HA }, behaviour),
+          row({ refused: HB }, refused),
+        ]),
+      }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [
+        summary(base, { m: 1, l: 1, q: 1, b: 1, s: 1, r: 1 }),
+        line(`refused: ${refused}::refused (deletion): no-record`),
+        line(
+          `behaviour change: ${behaviour}::behaviour (deletion): its test imports ${SOURCE}, which this pull request changes`
+        ),
+        line(
+          `live: ${live}::live (deletion): counted, not refused: a live-tier test needs a running API, which mutation-diff does not start`
+        ),
+        line(
+          `no-collector: ${quarantined}::quarantined (deletion): counted, not refused: no collector runs it, so mutation-diff cannot`
+        ),
+        line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
+        line(`moved: ${moved}::moved (deletion): its bodyHash reappears as ${again}::again`),
+      ],
+    });
+  });
+});
+
+/** A path of the tree and the target its symbolic link points to. */
+type Links = Readonly<Record<string, string>>;
+
+/** Makes each path of `links` a symbolic link to its target, in place of whatever stood there. */
+const linkTree = (links: Links): void => {
+  for (const [file, target] of Object.entries(links)) {
+    const full = path.join(root, file);
+    rmSync(full, { recursive: true, force: true });
+    mkdirSync(path.dirname(full), { recursive: true });
+    symlinkSync(target, full);
+  }
+};
+
+/**
+ * Plants one commit per side, the base first: each side's tree is written over the last, a path
+ * it names replacing a link that stood there, then its links are made. Returns the base commit.
+ */
+const plantLinked = (sides: readonly { tree: Tree; links: Links }[]): string => {
+  root = mkdtempSync(path.join(tmpdir(), "record-coverage-"));
+  scratch.push(root);
+  const setup = [
+    ["init", "-q", "-b", "main"],
+    ["config", "user.email", "suite@example.invalid"],
+    ["config", "user.name", "suite"],
+  ];
+  for (const args of setup) git(...args);
+  const commits = sides.map(({ tree, links }, index) => {
+    for (const file of Object.keys(tree)) rmSync(path.join(root, file), { force: true });
+    writeTree(tree);
+    linkTree(links);
+    git("add", "-A");
+    git("commit", "-q", "--allow-empty", "-m", `side ${index}`);
+    return git("rev-parse", "HEAD").trim();
+  });
+  return commits[0] ?? "";
+};
+
+/** A directory outside every scratch repository, holding `files`. */
+const outsideDir = (files: Readonly<Record<string, string>>): string => {
+  const dir = mkdtempSync(path.join(tmpdir(), "record-coverage-outside-"));
+  scratch.push(dir);
+  for (const [file, content] of Object.entries(files)) writeFileSync(path.join(dir, file), content);
+  return dir;
+};
+
+describe("record-coverage-gate: a file it reads that is a link, a directory or out of the root", () => {
+  it("exits 3 when a deleted block's test is a symbolic link at the base", () => {
+    const base = plantLinked([
+      {
+        tree: { ...BASE, [TEST]: null, "pkg/tests/real.test.ts": selfContainedText() },
+        links: { [TEST]: "real.test.ts" },
+      },
+      { tree: DELETED, links: {} },
+    ]);
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${TEST} at the base (${base}) is not a regular file: failing closed`)],
+    });
+  });
+
+  it("exits 3 when a deleted block's test is a directory at the base", () => {
+    const directory = "pkg/tests/directory.test.ts";
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
+      {
+        ...BASE,
+        [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, directory)]),
+        [`${directory}/inner.ts`]: selfContainedText(),
+      }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${directory} at the base (${base}) is not a regular file: failing closed`)],
+    });
+  });
+
+  it("exits 3 when tsconfig.base.json is a link in the working tree", () => {
+    const base = plant({}, { ...BASE, "pkg/config.json": MAPPED_CONFIG });
+    symlinkSync("pkg/config.json", path.join(root, BASE_CONFIG));
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${BASE_CONFIG} is a link: failing closed`)],
+    });
+  });
+
+  it("exits 3 when a portal's tsconfig.json resolves out of the root in the working tree", () => {
+    const base = plant({}, BASE);
+    mkdirSync(path.join(root, "apps"), { recursive: true });
+    symlinkSync(outsideDir({ "tsconfig.json": PORTAL_CONFIG }), path.join(root, "apps/admin"));
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${ADMIN_CONFIG} leaves the root: failing closed`)],
+    });
+  });
+
+  it("exits 3 when tsconfig.base.json is a link at the base", () => {
+    const base = plantLinked([
+      {
+        tree: { ...BASE, "pkg/config.json": MAPPED_CONFIG },
+        links: { [BASE_CONFIG]: "pkg/config.json" },
+      },
+      { tree: { [BASE_CONFIG]: UNMAPPED_CONFIG }, links: {} },
+    ]);
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${BASE_CONFIG} at the base (${base}) is a link: failing closed`)],
+    });
+  });
+
+  it("exits 3 without --retire-check when a rewritten block's head path climbs out of the root", () => {
+    const outside = outsideDir({ "x.test.ts": MAPPED_TEST });
+    const file = path.posix.join("..", path.basename(outside), "x.test.ts");
+    const base = plant({ [LEDGER]: ledger([{ ...row({ one: H1, two: H3 }), path: file }]) });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${file} leaves the root: failing closed`)],
+    });
+  });
+
+  it("exits 3 without --retire-check when a rewritten block's test is a link out of the root", () => {
+    const base = plant(REWRITTEN);
+    rmSync(path.join(root, TEST));
+    symlinkSync(outsideTest(), path.join(root, TEST));
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${TEST} leaves the root: failing closed`)],
+    });
+  });
+
+  it("exits 3 when a changed helper that a rewritten block's test imports is a link out of the root", () => {
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1, two: H3 }), helperRow(HELPER)]) },
+      {
+        ...BASE,
+        [TEST]: testText('import { makeJob } from "./a.test-helpers.js";'),
+        [HELPER]: REEXPORTS_SOURCE,
+        [LEDGER]: ledger([row({ one: H1, two: H2 }), helperRow(HELPER)]),
+      }
+    );
+    rmSync(path.join(root, HELPER));
+    symlinkSync(outsideTest(), path.join(root, HELPER));
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${HELPER} leaves the root: failing closed`)],
     });
   });
 });
