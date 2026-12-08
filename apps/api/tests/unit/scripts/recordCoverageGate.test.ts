@@ -4,16 +4,18 @@
  *   `pnpm check:record-coverage`: every test block a pull request deletes or rewrites, read from
  *   the base and head `ledger.json`, is moved, a live-tier or no-collector block, a behaviour change by a direct
  *   import of a changed source (a portal's own `@/` alias included, no other mapping of a portal
- *   config) or by one hop through a test helper of the base ledger that the change modifies or
- *   deletes, or covered by a committed mutation-diff record with the same
- *   hashes and a GAIN, SAFE or BEHAVIOUR-CHANGED verdict; anything else is refused by name. Every
+ *   config, each mapping read on the side the block is read at) or by one hop through a test
+ *   helper of the base ledger that the change modifies or deletes, covered by a committed
+ *   mutation-diff record with the same hashes and a GAIN, SAFE or BEHAVIOUR-CHANGED verdict, or a
+ *   deletion no record names in a test that reaches nothing outside itself (self-contained);
+ *   anything else is refused by name. Every
  *   case builds its own git repository in a scratch directory, a base commit and a head commit
  *   carrying fixture ledgers, records and test files, so the suite measures the rule and never
  *   this repository.
  * @layer infrastructure
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -72,7 +74,11 @@ const TWO = `${TEST}::two`;
 const H1 = "1".repeat(64);
 const H2 = "2".repeat(64);
 const H3 = "3".repeat(64);
+const H4 = "4".repeat(64);
+const H5 = "5".repeat(64);
 const H9 = "9".repeat(64);
+const LIVE_TEST = "pkg/tests/live.test.ts";
+const QUARANTINED_TEST = "pkg/tests/quarantined.test.ts";
 
 let root = "";
 let scratch: string[] = [];
@@ -108,9 +114,10 @@ const row = (
   })),
 });
 /** A row of node:test's live tier and a row no collector runs, the population the gate's
- *  `--retire-check` reads on the head ledger. */
-const LIVE_ROW = row({}, "pkg/tests/live.test.ts", [LIVE_TIER]);
-const QUARANTINED_ROW = row({}, "pkg/tests/quarantined.test.ts", []);
+ *  `--retire-check` reads on the head ledger. Each holds one block of a file `BASE` holds as a
+ *  self-contained text, so a head ledger built from either keeps the self-contained class alive. */
+const LIVE_ROW = row({ live: H4 }, LIVE_TEST, [LIVE_TIER]);
+const QUARANTINED_ROW = row({ quarantined: H5 }, QUARANTINED_TEST, []);
 const helperRow = (file: string): HelperRow => ({
   path: file,
   shape: "helper",
@@ -120,8 +127,22 @@ const helperRow = (file: string): HelperRow => ({
 });
 const ledger = (rows: readonly (Row | HelperRow)[], population: readonly Row[] = []): string =>
   `${JSON.stringify({ version: 1, summary: {}, slices: {}, files: [...rows, ...population] }, null, 2)}\n`;
+/**
+ * A test text as the script suites write it: beside its framework it imports `node:child_process`
+ * and `node:path`, to drive a script as a process by its path, so it reaches outside itself; `lines`
+ * add what a case needs.
+ */
 const testText = (lines = ""): string =>
-  `import { describe, expect, it } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
+  `import { execFileSync } from "node:child_process";\nimport path from "node:path";\nimport { describe, expect, it } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
+/** An ordinary test: it imports its subject, a source no case changes, by a relative specifier. */
+const ordinaryTestText = (): string =>
+  `import { describe, expect, it } from "vitest";\nimport { subject } from "../src/subject.js";\n\ndescribe("s", () => {\n  it("one", () => {\n    expect(subject).toBe(1);\n  });\n});\n`;
+/**
+ * A test that reaches nothing outside itself: it imports its framework alone and tests a value it
+ * declares; `lines` add what a case needs.
+ */
+const selfContainedText = (lines = ""): string =>
+  `import { describe, expect, it, vi } from "vitest";\n${lines}\ndescribe("s", () => {\n  it("one", () => {\n    expect(1).toBe(1);\n  });\n});\n`;
 const caseOf = (
   id: string,
   kind: string,
@@ -141,8 +162,10 @@ const record = (cases: readonly Record<string, unknown>[]): string =>
 
 const BASE: Tree = {
   [LEDGER]: ledger([row({ one: H1, two: H2 })]),
-  [TEST]: testText(),
+  [TEST]: ordinaryTestText(),
   [SOURCE]: "export const sub = 1;\n",
+  [LIVE_TEST]: selfContainedText(),
+  [QUARANTINED_TEST]: selfContainedText(),
 };
 const DELETED: Tree = { [LEDGER]: ledger([row({ one: H1 })]) };
 const REWRITTEN: Tree = { [LEDGER]: ledger([row({ one: H1, two: H3 })]) };
@@ -178,12 +201,13 @@ const plant = (head: Tree, base: Tree = BASE): string => {
 
 const summary = (
   base: string,
-  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "r", number>>>
+  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "s" | "r", number>>>
 ): string => {
-  const { c = 0, m = 0, l = 0, q = 0, b = 0, r = 0 } = counts;
+  const { c = 0, m = 0, l = 0, q = 0, b = 0, s = 0, r = 0 } = counts;
   return (
-    `record-coverage-gate: ${c + m + l + q + b + r} bound blocks against ${base} (${base}): ` +
-    `${c} covered, ${m} moved, ${l} live, ${q} no-collector, ${b} behaviour change, ${r} refused`
+    `record-coverage-gate: ${c + m + l + q + b + s + r} bound blocks against ${base} (${base}): ` +
+    `${c} covered, ${m} moved, ${l} live, ${q} no-collector, ${b} behaviour change, ` +
+    `${s} self-contained, ${r} refused`
   );
 };
 const line = (text: string): string => `record-coverage-gate: ${text}`;
@@ -993,5 +1017,500 @@ describe("record-coverage-gate: the environment and the command", () => {
         "",
       ].join("\n")
     );
+  });
+});
+
+/** A tsconfig.base.json that maps `@pkg/*` into `pkg/src/`, and one that maps nothing. */
+const MAPPED_CONFIG = `${JSON.stringify({ compilerOptions: { paths: { "@pkg/*": ["./pkg/src/*"] } } })}\n`;
+const UNMAPPED_CONFIG = `${JSON.stringify({ compilerOptions: { paths: {} } })}\n`;
+/** A test of `TEST` that imports `SOURCE` by the bare specifier `@pkg/sub`. */
+const MAPPED_TEST = testText('import { sub } from "@pkg/sub";');
+
+/**
+ * Plants `TEST` holding `text` at the base, both its blocks in the ledger, with `base` beside it;
+ * the head deletes block `two` and applies `head`.
+ */
+const plantDeletionIn = (text: string, head: Tree = {}, base: Tree = {}): string =>
+  plant({ ...DELETED, ...head }, { ...BASE, [TEST]: text, ...base });
+
+/**
+ * Plants a rewrite of block `two` whose head text imports `SOURCE`, which the head changes, by
+ * `@pkg/sub`, with `tsconfig.base.json` as `baseConfig` at the base and `headConfig` at the head.
+ */
+const plantMappedRewrite = (baseConfig: string | null, headConfig: string | null): string =>
+  plant(
+    {
+      ...REWRITTEN,
+      [TEST]: MAPPED_TEST,
+      [SOURCE]: "export const sub = 2;\n",
+      [BASE_CONFIG]: headConfig,
+    },
+    { ...BASE, [BASE_CONFIG]: baseConfig }
+  );
+
+describe("record-coverage-gate: the mappings of the side a block is read at", () => {
+  it("lists as a behaviour change a deleted block whose test imported a deleted source through a mapping the pull request removes from tsconfig.base.json", () => {
+    const base = plantDeletionIn(
+      MAPPED_TEST,
+      { [BASE_CONFIG]: UNMAPPED_CONFIG, [SOURCE]: null },
+      { [BASE_CONFIG]: MAPPED_CONFIG }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${TWO} (deletion): its test imports ${SOURCE}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it.each([
+    ["removes @/* from the portal's tsconfig.json", { [ADMIN_CONFIG]: UNMAPPED_CONFIG }],
+    ["deletes the portal's tsconfig.json", { [ADMIN_CONFIG]: null }],
+  ] as const)(
+    "lists as a behaviour change a deleted block of a portal test that imported a deleted source by @/ when the pull request %s",
+    (_label, config) => {
+      const base = plantPortalSuite(ADMIN_TEST, { [ADMIN_SUBJECT]: null, ...config });
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 0,
+        lines: [
+          summary(base, { b: 1 }),
+          line(
+            `behaviour change: ${ADMIN_TEST}::two (deletion): its test imports ${ADMIN_SUBJECT}, which this pull request changes`
+          ),
+        ],
+      });
+    }
+  );
+
+  it.each([
+    ["the config", {}],
+    ["a mapping of the config", { [BASE_CONFIG]: UNMAPPED_CONFIG }],
+  ] as const)(
+    "refuses with no-record a deleted block whose test imports a changed source only through %s the pull request adds",
+    (_label, baseConfig) => {
+      const base = plantDeletionIn(
+        MAPPED_TEST,
+        { [BASE_CONFIG]: MAPPED_CONFIG, [SOURCE]: "export const sub = 2;\n" },
+        baseConfig
+      );
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 1,
+        lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+      });
+    }
+  );
+
+  it("lists as a behaviour change a rewrite whose head text imports a changed source through a mapping only the head holds", () => {
+    const base = plantMappedRewrite(null, MAPPED_CONFIG);
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${TWO} (rewrite): its test imports ${SOURCE}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it("refuses with no-record a rewrite whose head text imports a changed source through a mapping only the base holds", () => {
+    const base = plantMappedRewrite(MAPPED_CONFIG, UNMAPPED_CONFIG);
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (rewrite): no-record`)],
+    });
+  });
+
+  it("lists as a behaviour change a deleted block whose test imports a deleted helper that imported a deleted source through a mapping the pull request removes", () => {
+    const base = plantHelperSuite(
+      { [HELPER]: 'export * from "@pkg/sub";\n', [BASE_CONFIG]: MAPPED_CONFIG },
+      [helperRow(HELPER)],
+      { [HELPER]: null, [SOURCE]: null, [BASE_CONFIG]: UNMAPPED_CONFIG },
+      []
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { b: 1 }),
+        line(
+          `behaviour change: ${TWO} (deletion): its test imports ${HELPER}, a changed test helper that imports ${SOURCE}, which this pull request changes`
+        ),
+      ],
+    });
+  });
+
+  it.each([[BASE_CONFIG], [ADMIN_CONFIG], [CLIENT_CONFIG]] as const)(
+    "exits 3 when %s is not JSON at the base, naming the base",
+    (file) => {
+      const base = plant(
+        { [file]: UNMAPPED_CONFIG },
+        { ...BASE, ...PORTAL_CONFIGS, [file]: "{\n" }
+      );
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 3,
+        lines: [line(`${file} at the base (${base}) is not JSON: failing closed`)],
+      });
+    }
+  );
+
+  it("maps nothing at the base for a directory in tsconfig.base.json's place, so the deleted block is refused with no-record", () => {
+    const inside = `${BASE_CONFIG}/paths.json`;
+    const base = plantDeletionIn(
+      MAPPED_TEST,
+      { [inside]: null, [SOURCE]: null },
+      { [inside]: MAPPED_CONFIG }
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+});
+
+/**
+ * A live-tier row and a row no collector runs that hold no block, so the retire check reads no
+ * file of theirs and `TEST` alone decides whether the self-contained class stays.
+ */
+const BLOCKLESS_POPULATION: readonly Row[] = [
+  row({}, "pkg/tests/live-tier.test.ts", [LIVE_TIER]),
+  row({}, "pkg/tests/no-collector.test.ts", []),
+];
+/** What the gate says of a deleted block of `file` that the self-contained class takes. */
+const selfContainedDetail = (file: string): string =>
+  `counted, not refused: ${file}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`;
+type Counts = Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "s" | "r", number>>>;
+/** A label, the head and the base a deletion of `TEST` applies, its counts, exit code and lines. */
+type KeptRow = readonly [string, Tree, Tree, Counts, number, readonly string[]];
+
+/** The deletions of a self-contained test that an earlier class or a record decides. */
+const KEPT: readonly KeptRow[] = [
+  [
+    "covered when a SAFE record names it",
+    { [RECORD]: record([caseOf(TWO, "deletion", "SAFE", { base: H2, head: null })]) },
+    {},
+    { c: 1 },
+    0,
+    [],
+  ],
+  [
+    "a behaviour change when a BEHAVIOUR-CHANGED record names it",
+    {
+      [RECORD]: record([caseOf(TWO, "deletion", "BEHAVIOUR-CHANGED", { base: H2, head: null })]),
+    },
+    {},
+    { b: 1 },
+    0,
+    [`behaviour change: ${TWO} (deletion): BEHAVIOUR-CHANGED in ${RECORD}`],
+  ],
+  [
+    "refused as stale when a record with another hash names it",
+    { [RECORD]: record([caseOf(TWO, "deletion", "SAFE", { base: H9, head: null })]) },
+    {},
+    { r: 1 },
+    1,
+    [
+      `refused: ${TWO} (deletion): stale-record (${RECORD}): a bodyHash differs from the ledgers, re-run mutation-diff`,
+    ],
+  ],
+  [
+    "refused by its verdict when a LOST record names it",
+    { [RECORD]: record([caseOf(TWO, "deletion", "LOST", { base: H2, head: null })]) },
+    {},
+    { r: 1 },
+    1,
+    [`refused: ${TWO} (deletion): failing-verdict: LOST (${RECORD})`],
+  ],
+  [
+    "moved when its bodyHash reappears under another id",
+    { [LEDGER]: ledger([row({ one: H1 }), row({ two: H2 }, MOVED_TO)]) },
+    {},
+    { m: 1 },
+    0,
+    [`moved: ${TWO} (deletion): its bodyHash reappears as ${MOVED_TO}::two`],
+  ],
+  [
+    "live when node:test's live tier runs its row",
+    { [LEDGER]: ledger([row({ one: H1 }, TEST, [LIVE_TIER])]) },
+    { [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, [LIVE_TIER])]) },
+    { l: 1 },
+    0,
+    [
+      `live: ${TWO} (deletion): counted, not refused: a live-tier test needs a running API, which mutation-diff does not start`,
+    ],
+  ],
+];
+
+/**
+ * Plants a head ledger that binds nothing and holds `file` as a test row beside `TEST`, a live and
+ * a no-collector row, lets `prepare` shape the tree, and runs the gate under --retire-check.
+ */
+const retireCheckWith = (file: string, prepare: () => void = () => undefined): Run => {
+  const base = plant({
+    [LEDGER]: ledger(
+      [row({ one: H1, two: H2 }), row({ x: H9 }, file)],
+      [LIVE_ROW, QUARANTINED_ROW]
+    ),
+  });
+  prepare();
+  return main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
+};
+/** A test outside every scratch repository whose text reaches nothing outside itself. */
+const outsideTest = (): string => {
+  const dir = mkdtempSync(path.join(tmpdir(), "record-coverage-outside-"));
+  scratch.push(dir);
+  const file = path.join(dir, "outside.test.ts");
+  writeFileSync(file, selfContainedText());
+  return file;
+};
+
+describe("record-coverage-gate: a deleted block of a test that reaches nothing outside itself", () => {
+  it.each([
+    ["vitest", ""],
+    ["vitest and events", 'import { EventEmitter } from "events";'],
+    ["vitest and node:events", 'import { once } from "node:events";'],
+    [
+      "vitest, node:test and node:assert",
+      'import { mock } from "node:test";\nimport assert from "node:assert";',
+    ],
+    [
+      "vitest, assert and assert/strict",
+      'import assert from "assert";\nimport strict from "assert/strict";',
+    ],
+    [
+      "vitest, events and node:assert/strict, named by every form of a specifier",
+      [
+        'import "node:assert/strict";',
+        'export { strict } from "node:assert/strict";',
+        'const required = require("node:assert/strict");',
+        'const loaded = await import("node:assert/strict");',
+        'vi.mock("events");',
+        'vi.doMock("events", () => ({}));',
+        'vi.unmock("events");',
+        'vi.doUnmock("events");',
+        'const actual = await vi.importActual("events");',
+        'const mocked = await vi.importMock("events");',
+      ].join("\n"),
+    ],
+  ] as const)(
+    "lists in the self-contained class, exit 0, a deleted block whose test imports only %s",
+    (_label, lines) => {
+      const base = plantDeletionIn(selfContainedText(lines));
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 0,
+        lines: [
+          summary(base, { s: 1 }),
+          line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
+        ],
+      });
+    }
+  );
+
+  it.each([
+    ["imports a module by a relative specifier", 'import { sub } from "../src/sub.js";'],
+    ["imports a module by a bare specifier a mapping maps", 'import { sub } from "@pkg/sub";'],
+    ["imports another package", 'import { z } from "zod";'],
+    ["imports node:fs", 'import { readFileSync } from "node:fs";'],
+    ["imports node:child_process", 'import { execFileSync } from "node:child_process";'],
+    ["imports node:path", 'import path from "node:path";'],
+    ["imports a module for its effects alone", 'import "../src/setup.js";'],
+    ["re-exports a module", 'export { sub } from "../src/sub.js";'],
+    ["requires a module", 'const fs = require("fs");'],
+    ["imports a module dynamically", 'const sub = await import("../src/sub.js");'],
+    ["mocks a module with vi.mock", 'vi.mock("../src/sub.js");'],
+    ["mocks a module with vi.doMock", 'vi.doMock("../src/sub.js", () => ({}));'],
+    ["unmocks a module with vi.unmock", 'vi.unmock("../src/sub.js");'],
+    ["unmocks a module with vi.doUnmock", 'vi.doUnmock("../src/sub.js");'],
+    ["loads a module with vi.importActual", 'const sub = await vi.importActual("../src/sub.js");'],
+    ["loads a module with vi.importMock", 'const sub = await vi.importMock("../src/sub.js");'],
+    ["imports a module named by a variable", "const sub = await import(name);"],
+    ["imports a module named by a template", "const sub = await import(`vitest`);"],
+    ["requires a module named by a variable", "const sub = require(name);"],
+    ["requires a module named by a concatenation", 'const sub = require("vit" + "est");'],
+    [
+      "requires a module named by a literal holding an escape",
+      'const sub = require("vi\\u0074est");',
+    ],
+    ["mocks a module named by a variable", "vi.mock(name);"],
+    [
+      "loads a module through a type argument",
+      'const sub = await vi.importActual<typeof sub>("vitest");',
+    ],
+    ["names import.meta", "const url = import.meta.url;"],
+    ["names process.", "const env = process.env;"],
+    ["names __dirname", "const dir = __dirname;"],
+    ["names __filename", "const file = __filename;"],
+    ["calls fetch(", 'await fetch("http://localhost:3000");'],
+    ["calls new WebSocket(", 'new WebSocket("ws://localhost:3000");'],
+    ["calls new Worker(", 'new Worker("./worker.js");'],
+    ["calls eval(", 'eval("1 + 1");'],
+    ["calls new Function(", 'new Function("return 1");'],
+    ["names process. only in a comment", "// process.env is never read here"],
+    ["imports a relative module only in a comment", '/* import { sub } from "../src/sub.js"; */'],
+    ["writes a comment between process and its dot", "const env = process /* the env */ .env;"],
+    ["reads process by optional chaining", "const env = process?.env;"],
+    [
+      "writes a comment between fetch and its call",
+      'await fetch /* the API */ ("http://localhost:3000");',
+    ],
+    ["calls fetch as a tagged template", "await fetch`http://localhost:3000`;"],
+    [
+      "writes a comment between vi.importActual and its call",
+      'const sub = await vi.importActual/* real */("../src/sub.js");',
+    ],
+    [
+      "writes a quote in a comment inside an import's clause",
+      'import { sub /* "vitest" */ } from "../src/sub.js";',
+    ],
+    [
+      "writes a comment between from and the specifier",
+      'import { sub } from /* "vitest" */ "../src/sub.js";',
+    ],
+    [
+      "writes a regular expression holding a quote before a commented call",
+      'const quote = /"/; const sub = await vi.importActual/**/("../src/sub.js");',
+    ],
+    ["imports a module under a string name", 'import { "sub" as sub } from "../src/sub.js";'],
+  ] as const)("refuses with no-record a deleted block whose test %s", (_label, lines) => {
+    const base = plantDeletionIn(selfContainedText(lines), {}, { [BASE_CONFIG]: MAPPED_CONFIG });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
+  it("refuses with no-record a rewritten block whose test reaches nothing outside itself", () => {
+    const base = plant(REWRITTEN, { ...BASE, [TEST]: selfContainedText() });
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (rewrite): no-record`)],
+    });
+  });
+
+  it.each(KEPT)(
+    "keeps a deleted block of a test that reaches nothing outside itself %s",
+    (_label, head, baseTree, counts, exitCode, listed) => {
+      const base = plantDeletionIn(selfContainedText(), head, baseTree);
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode,
+        lines: [summary(base, counts), ...listed.map((text) => line(text))],
+      });
+    }
+  );
+
+  it("prints no text of the test it reads, so a gate's line held in a string is never printed", () => {
+    const base = plantDeletionIn(
+      selfContainedText(`const forged = "record-coverage-gate: covered: ${TWO} (deletion): SAFE";`)
+    );
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 0,
+      lines: [
+        summary(base, { s: 1 }),
+        line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`),
+      ],
+    });
+  });
+
+  it("prints a self-contained block and writes it to --summary as a row of the Markdown table", () => {
+    const base = plantDeletionIn(selfContainedText());
+    const file = path.join(root, "summary.md");
+    const result = main(["--summary", file], { root, env: { FITNESS_BASE_REF: base } });
+    expect(result).toEqual({
+      code: 0,
+      stdout: `${summary(base, { s: 1 })}\n${line(`self-contained: ${TWO} (deletion): ${selfContainedDetail(TEST)}`)}\n`,
+      stderr: "",
+    });
+    expect(readFileSync(file, "utf8")).toBe(
+      [
+        "### Fitness #54: record coverage",
+        "",
+        summary(base, { s: 1 }).replace("record-coverage-gate: ", ""),
+        "",
+        "| Class | Block | Kind | Detail |",
+        "| --- | --- | --- | --- |",
+        `| self-contained | \`${TWO}\` | deletion | ${selfContainedDetail(TEST)} |`,
+        "",
+      ].join("\n")
+    );
+  });
+
+  it.each([
+    ["is missing at the base", "pkg/tests/missing.test.ts"],
+    ["climbs out of the repository root", "../outside.test.ts"],
+  ] as const)(
+    "exits 3 when a deleted block's test, which the self-contained class reads at the base, %s",
+    (_label, file) => {
+      const base = plant(
+        { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
+        { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
+      );
+      expect(runGate({ root, baseRef: base })).toEqual({
+        exitCode: 3,
+        lines: [line(`${file} at the base (${base}) cannot be read: failing closed`)],
+      });
+    }
+  );
+
+  it("passes under --retire-check while a test file of the head ledger reaches nothing outside itself", () => {
+    const base = plant({
+      [LEDGER]: ledger([row({ one: H1, two: H2 })], BLOCKLESS_POPULATION),
+      [TEST]: selfContainedText(),
+    });
+
+    const result = main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
+
+    expect([result.code, result.stdout]).toEqual([0, `${summary(base, {})}\n`]);
+  });
+
+  it("fails under --retire-check, exit 1, once every test file of the head ledger reaches something outside itself", () => {
+    const base = plant({
+      [LEDGER]: ledger([row({ one: H1, two: H2 })], BLOCKLESS_POPULATION),
+    });
+
+    const result = main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
+
+    expect([result.code, result.stdout]).toEqual([
+      1,
+      `${summary(base, {})}\n${line("the self-contained class matches no ledger row: delete it (every test file of the ledger reaches something outside itself)")}\n`,
+    ]);
+  });
+
+  it("exits 3 under --retire-check when a test file of the head ledger is missing from the tree", () => {
+    const file = "pkg/tests/gone.test.ts";
+
+    const result = retireCheckWith(file);
+
+    expect(result).toEqual({
+      code: 3,
+      stdout: "",
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+    });
+  });
+
+  it("exits 3 under --retire-check when a test file of the head ledger climbs out of the repository root", () => {
+    const outside = outsideTest();
+    const file = path.posix.join("..", path.basename(path.dirname(outside)), "outside.test.ts");
+
+    const result = retireCheckWith(file);
+
+    expect(result).toEqual({
+      code: 3,
+      stdout: "",
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+    });
+  });
+
+  it("exits 3 under --retire-check when a test file of the head ledger is a link that points out of the repository root", () => {
+    const file = "pkg/tests/link.test.ts";
+
+    const result = retireCheckWith(file, () => symlinkSync(outsideTest(), path.join(root, file)));
+
+    expect(result).toEqual({
+      code: 3,
+      stdout: "",
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+    });
   });
 });

@@ -16,8 +16,10 @@
  *   changed row of shape `helper` of the base ledger that itself imports a changed source directly, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
  *   covered (a record case lists it with both hashes equal to the ledgers and SAFE for a deletion
- *   or GAIN for a rewrite), and refused, named by its reason: `no-record`, `stale-record`,
- *   `wrong-kind` or `failing-verdict: <verdict>`. The two counted classes retire themselves:
+ *   or GAIN for a rewrite), self-contained (a deletion no earlier class takes and no record names,
+ *   whose test, read at the base, reaches nothing outside itself as `isSelfContained` reads it),
+ *   and refused, named by its reason: `no-record`, `stale-record`, `wrong-kind` or
+ *   `failing-verdict: <verdict>`. The three counted classes retire themselves:
  *   `retiredClassesOf` names each one no row of the head ledger matches any more.
  * @layer infrastructure
  */
@@ -49,10 +51,69 @@ const ACCEPTED = Object.freeze({
 });
 
 /** The order the gate prints its listed and refused blocks in. */
-const CLASS_ORDER = Object.freeze(["refused", "behaviour change", "live", "no-collector", "moved"]);
+const CLASS_ORDER = Object.freeze([
+  "refused",
+  "behaviour change",
+  "live",
+  "no-collector",
+  "self-contained",
+  "moved",
+]);
 
 /** node:test's live tier, whose tests need a running API. */
 const LIVE_TIER = /^node:.*#live$/;
+
+/**
+ * The modules through which a test reaches nothing outside its own file: the test frameworks and
+ * Node's event emitter. A test whose every specifier is one of them exercises no source of the
+ * repository, so no mutation of a source can turn it red.
+ */
+const SELF_CONTAINED_MODULES = Object.freeze([
+  "vitest",
+  "node:test",
+  "node:assert",
+  "node:assert/strict",
+  "assert",
+  "assert/strict",
+  "events",
+  "node:events",
+]);
+
+/** Whitespace and comments: what the read passes through between two tokens of one form. */
+const GAP = String.raw`(?:\s|/\*[\s\S]*?\*/|//[^\n]*)*`;
+
+/** What opens a call after a name: `(`, `?.(` or a tagged template's backtick. */
+const CALL_OPEN = String.raw`${GAP}(?:\?\.${GAP})?[(\x60]`;
+
+/**
+ * The ways to a file or a process that need no specifier: `import.meta`, `process.`, `__dirname`,
+ * `__filename`, `fetch(`, `new WebSocket(`, `new Worker(`, `eval(` and `new Function(`, each read
+ * through whitespace and comments between its tokens, with `?.` read as `.` and a call opened by
+ * `?.(` or a tagged template too, so neither a comment nor a spacing hides one.
+ */
+const WAYS_OUT = new RegExp(
+  [
+    String.raw`import${GAP}\.${GAP}meta`,
+    String.raw`process${GAP}\??\.`,
+    "__dirname",
+    "__filename",
+    `fetch${CALL_OPEN}`,
+    `new${GAP}WebSocket${CALL_OPEN}`,
+    `new${GAP}Worker${CALL_OPEN}`,
+    `eval${CALL_OPEN}`,
+    `new${GAP}Function${CALL_OPEN}`,
+  ].join("|")
+);
+
+/**
+ * The words that open a form naming a module: the `import` and `export` keywords, `require`, and
+ * the calls of vitest's `vi` that take one, on `vi` or any other receiver.
+ */
+const SPECIFIER_WORD =
+  /(?<![\w$])(importActual|importMock|import|export|require|doUnmock|unmock|doMock|mock)(?![\w$])/g;
+
+/** An identifier, read where it starts: what a static import's clause is made of. */
+const IDENTIFIER = /[\p{ID_Continue}\p{Join_Control}$\\]+/uy;
 
 /**
  * @typedef {"deletion" | "rewrite"} Kind
@@ -61,13 +122,19 @@ const LIVE_TIER = /^node:.*#live$/;
  *   mapping resolves a specifier of a module under that directory only.
  * @typedef {{ base: string | null, head: string | null }} Hashes
  * @typedef {{ id: string, path: string, framework: string, collectors: readonly string[] | null, bodyHash: string }} LedgerBlock
- * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
+ * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tests: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
+ *   `tests` holds the path of every row that holds a block.
  * @typedef {{ helper: string, sources: string[] }} Hop A changed test helper a test imports, with
  *   the changed sources the helper imports.
  * @typedef {{ id: string, path: string, headPath: string, framework: string, collectors: readonly string[] | null, kind: Kind, hashes: Hashes, movedTo: string | null }} Bound
  * @typedef {{ cls: string, id: string, kind: Kind, detail: string }} Entry
  * @typedef {{ id: string, kind: string, verdict: string, blocks: { id: string, bodyHash: Hashes }[] }} RecordCase
  * @typedef {{ file: string, cases: RecordCase[] }} CommittedRecord
+ * @typedef {{ specifier: string } | { unreadable: true }} Site What a form names: its specifier,
+ *   or a specifier that is not a string literal.
+ * @typedef {{ imports: ReadonlyMap<string, readonly string[]>, hops?: ReadonlyMap<string, readonly Hop[]>, literals?: ReadonlyMap<string, readonly string[]> }} Reads
+ *   Per block id, the changed sources its test imports directly, the changed test helpers through
+ *   which it reaches one, and the changed scripts it names in a string literal.
  */
 
 /**
@@ -426,9 +493,154 @@ export function changedLiterals(file, text, sources) {
 }
 
 /**
+ * @description The index after the whitespace and comments that start at `at`; an unclosed block
+ *   comment runs to the text's end.
+ * @param {string} text
+ * @param {number} at
+ * @returns {number}
+ */
+function skipGap(text, at) {
+  let index = at;
+  while (index < text.length) {
+    if (/\s/.test(text[index] ?? "")) {
+      index += 1;
+    } else if (text.startsWith("/*", index)) {
+      const end = text.indexOf("*/", index + 2);
+      index = end === -1 ? text.length : end + 2;
+    } else if (text.startsWith("//", index)) {
+      const end = text.indexOf("\n", index);
+      index = end === -1 ? text.length : end;
+    } else {
+      break;
+    }
+  }
+  return index;
+}
+
+/**
+ * @description The quoted string literal that starts at `at`, closed on its line and holding no
+ *   escape, or `null` when none does: a template, an escape or an unclosed quote is no literal.
+ * @param {string} text
+ * @param {number} at
+ * @returns {{ value: string, end: number } | null} Its value and the index after its closing quote.
+ */
+function literalAt(text, at) {
+  const quote = text[at];
+  if (quote !== '"' && quote !== "'") return null;
+  let index = at + 1;
+  while (index < text.length && text[index] !== quote) {
+    if (text[index] === "\\" || text[index] === "\n") return null;
+    index += 1;
+  }
+  return index < text.length ? { value: text.slice(at + 1, index), end: index + 1 } : null;
+}
+
+/**
+ * @description What the call whose `(` is at `open` names: a first argument that is one string
+ *   literal, followed by `)` or `,`, is its specifier; any other first argument is unreadable.
+ * @param {string} text
+ * @param {number} open
+ * @returns {Site}
+ */
+function callSiteAt(text, open) {
+  const literal = literalAt(text, skipGap(text, open + 1));
+  if (literal === null) return { unreadable: true };
+  const after = text[skipGap(text, literal.end)];
+  return after === ")" || after === "," ? { specifier: literal.value } : { unreadable: true };
+}
+
+/**
+ * @description The specifier of the `… from "<specifier>"` whose clause starts at `at`, read
+ *   through identifiers, `{`, `}`, `,`, `*`, string names, whitespace and comments, the only text a
+ *   static import's or re-export's clause holds; `null` when other text comes first, so the words
+ *   are no such form.
+ * @param {string} text
+ * @param {number} at
+ * @returns {string | null}
+ */
+function fromClauseAt(text, at) {
+  let index = skipGap(text, at);
+  while (index < text.length) {
+    const char = text[index] ?? "";
+    if (char === '"' || char === "'") {
+      const literal = literalAt(text, index);
+      if (literal === null) return null;
+      index = literal.end;
+    } else if ("{},*".includes(char)) {
+      index += 1;
+    } else {
+      IDENTIFIER.lastIndex = index;
+      const word = IDENTIFIER.exec(text)?.[0];
+      if (word === undefined) return null;
+      index += word.length;
+      if (word === "from") {
+        const literal = literalAt(text, skipGap(text, index));
+        if (literal !== null) return literal.value;
+      }
+    }
+    index = skipGap(text, index);
+  }
+  return null;
+}
+
+/**
+ * @description What the form a word of `SPECIFIER_WORD` opens names, or `null` when the word opens
+ *   no such form (prose, an identifier, `import.meta`). `import` opens a bare import, a dynamic
+ *   import or a static import's clause; `export` a re-export's clause; every other word a call,
+ *   whose type argument or tagged template is unreadable.
+ * @param {string} text
+ * @param {string} word
+ * @param {number} end The index after the word.
+ * @returns {Site | null}
+ */
+function siteAt(text, word, end) {
+  const next = skipGap(text, end);
+  const char = text[next];
+  if (word === "import" && (char === '"' || char === "'")) {
+    const literal = literalAt(text, next);
+    return literal === null ? { unreadable: true } : { specifier: literal.value };
+  }
+  if (word === "import" || word === "export") {
+    if (word === "import" && char === "(") return callSiteAt(text, next);
+    if (word === "import" && char === "`") return { unreadable: true };
+    if (char === ".") return null;
+    const specifier = fromClauseAt(text, next);
+    return specifier === null ? null : { specifier };
+  }
+  const open = text.startsWith("?.", next) ? skipGap(text, next + 2) : next;
+  const opener = text[open];
+  if (opener === "(") return callSiteAt(text, open);
+  if (opener === "`" || (opener === "<" && word !== "require")) return { unreadable: true };
+  return null;
+}
+
+/**
+ * @description Says whether a test reaches nothing outside its own file, read on its raw text,
+ *   comments and strings included, so a name written only in a comment counts and the read errs
+ *   toward `false`. It holds when both hold: every module specifier the text names is one of
+ *   `SELF_CONTAINED_MODULES`, and the text names none of `WAYS_OUT`. A specifier is what a static
+ *   `import … from`, an `export … from`, a bare `import "…"`, a dynamic `import(…)`, a `require(…)`
+ *   or a call of `mock`, `doMock`, `unmock`, `doUnmock`, `importActual` or `importMock` names; one
+ *   that is not a single string literal (a variable, a template, a concatenation, a literal holding
+ *   an escape, a type argument) makes it false. Whitespace and comments between the tokens of a
+ *   form are read through, so a comment hides neither a specifier nor a way out.
+ * @param {string} text The test's text.
+ * @returns {boolean}
+ */
+export function isSelfContained(text) {
+  if (WAYS_OUT.test(text)) return false;
+  for (const match of text.matchAll(SPECIFIER_WORD)) {
+    const site = siteAt(text, match[1] ?? "", (match.index ?? 0) + match[0].length);
+    if (site === null) continue;
+    if ("unreadable" in site || !SELF_CONTAINED_MODULES.includes(site.specifier)) return false;
+  }
+  return true;
+}
+
+/**
  * @description Indexes a parsed `ledger.json`: every block by id with its row's path, framework and
- *   collectors, every row's path, the paths of the rows of shape `helper`, and how many rows
- *   node:test's live tier runs and no collector runs.
+ *   collectors, every row's path, the paths of the rows of shape `helper` and of the rows that hold
+ *   a block, and how many rows node:test's live tier runs and no collector runs.
  * @param {unknown} ledger
  * @returns {{ value: LedgerIndex } | { error: string }}
  */
@@ -440,6 +652,7 @@ export function ledgerIndexOf(ledger) {
     blocks: new Map(),
     paths: new Set(),
     helpers: new Set(),
+    tests: new Set(),
     tiers: { live: 0, noCollector: 0 },
   };
   for (const row of files.filter(isObject)) {
@@ -455,6 +668,7 @@ export function ledgerIndexOf(ledger) {
     for (const block of blocks.filter(isObject)) {
       const { id, bodyHash } = block;
       if (typeof id !== "string" || typeof bodyHash !== "string") continue;
+      index.tests.add(file);
       index.blocks.set(id, {
         id,
         path: file,
@@ -626,14 +840,54 @@ function countedClassOf(collectors) {
 }
 
 /**
- * @description Gives each bound block its class, in the order the header states; `imports` holds,
- *   per block id, the changed sources its test names directly, and `hops` the changed test helpers
- *   through which it reaches a changed source.
- * @param {readonly Bound[]} bound
- * @param {{ imports: ReadonlyMap<string, readonly string[]>, hops?: ReadonlyMap<string, readonly Hop[]>, literals?: ReadonlyMap<string, readonly string[]>, records: readonly CommittedRecord[] }} input
- * @returns {Entry[]}
+ * @description The class a block takes before any record is read: moved, live, no-collector, or
+ *   a behaviour change by a direct import, one hop through a changed helper or a string literal;
+ *   `null` when none of them takes it.
+ * @param {Bound} block
+ * @param {Reads} reads
+ * @returns {Entry | null}
  */
-export function classify(bound, { imports, hops = new Map(), literals = new Map(), records }) {
+function earlyEntryOf(block, { imports, hops = new Map(), literals = new Map() }) {
+  /** @type {(cls: string, detail: string) => Entry} */
+  const entry = (cls, detail) => ({ cls, id: block.id, kind: block.kind, detail });
+  if (block.movedTo !== null) {
+    return entry("moved", `its bodyHash reappears as ${block.movedTo}`);
+  }
+  const counted = countedClassOf(block.collectors);
+  if (counted !== null) return entry(counted.cls, counted.detail);
+  const changed = imports.get(block.id) ?? [];
+  if (changed.length > 0) {
+    return entry(
+      "behaviour change",
+      `its test imports ${changed.join(", ")}, which this pull request changes`
+    );
+  }
+  const reached = hops.get(block.id) ?? [];
+  if (reached.length > 0) {
+    const through = reached.map(
+      (hop) => `${hop.helper}, a changed test helper that imports ${hop.sources.join(", ")}`
+    );
+    return entry(
+      "behaviour change",
+      `its test imports ${through.join("; ")}, which this pull request changes`
+    );
+  }
+  const named = literals.get(block.id) ?? [];
+  if (named.length > 0) {
+    return entry(
+      "behaviour change",
+      `its test names ${named.join(", ")} in a string literal, which this pull request changes`
+    );
+  }
+  return null;
+}
+
+/**
+ * @description The cases of the committed records by the id of each block they list.
+ * @param {readonly CommittedRecord[]} records
+ * @returns {Map<string, { file: string, kase: RecordCase, hashes: Hashes }[]>}
+ */
+function casesByBlock(records) {
   /** @type {Map<string, { file: string, kase: RecordCase, hashes: Hashes }[]>} */
   const listed = new Map();
   for (const { file, cases } of records) {
@@ -646,38 +900,41 @@ export function classify(bound, { imports, hops = new Map(), literals = new Map(
       }
     }
   }
+  return listed;
+}
+
+/**
+ * @description The deletions only their test's text decides: no class before covered takes them
+ *   and no committed record names them, so each is self-contained or refused with `no-record`. A
+ *   record that names a block decides it, whatever its test reaches.
+ * @param {readonly Bound[]} bound
+ * @param {Reads & { records: readonly CommittedRecord[] }} input
+ * @returns {Bound[]}
+ */
+export function unclaimedDeletions(bound, { records, ...reads }) {
+  const listed = casesByBlock(records);
+  return bound.filter(
+    (block) =>
+      block.kind === "deletion" && !listed.has(block.id) && earlyEntryOf(block, reads) === null
+  );
+}
+
+/**
+ * @description Gives each bound block its class, in the order the header states; `imports` holds,
+ *   per block id, the changed sources its test names directly, `hops` the changed test helpers
+ *   through which it reaches a changed source, and `selfContained` the ids of the deletions of
+ *   `unclaimedDeletions` whose test, read at the base, reaches nothing outside itself.
+ * @param {readonly Bound[]} bound
+ * @param {Reads & { records: readonly CommittedRecord[], selfContained?: ReadonlySet<string> }} input
+ * @returns {Entry[]}
+ */
+export function classify(bound, { records, selfContained = new Set(), ...reads }) {
+  const listed = casesByBlock(records);
   return bound.map((block) => {
     /** @type {(cls: string, detail: string) => Entry} */
     const entry = (cls, detail) => ({ cls, id: block.id, kind: block.kind, detail });
-    if (block.movedTo !== null) {
-      return entry("moved", `its bodyHash reappears as ${block.movedTo}`);
-    }
-    const counted = countedClassOf(block.collectors);
-    if (counted !== null) return entry(counted.cls, counted.detail);
-    const changed = imports.get(block.id) ?? [];
-    if (changed.length > 0) {
-      return entry(
-        "behaviour change",
-        `its test imports ${changed.join(", ")}, which this pull request changes`
-      );
-    }
-    const reached = hops.get(block.id) ?? [];
-    if (reached.length > 0) {
-      const through = reached.map(
-        (hop) => `${hop.helper}, a changed test helper that imports ${hop.sources.join(", ")}`
-      );
-      return entry(
-        "behaviour change",
-        `its test imports ${through.join("; ")}, which this pull request changes`
-      );
-    }
-    const named = literals.get(block.id) ?? [];
-    if (named.length > 0) {
-      return entry(
-        "behaviour change",
-        `its test names ${named.join(", ")} in a string literal, which this pull request changes`
-      );
-    }
+    const early = earlyEntryOf(block, reads);
+    if (early !== null) return early;
     const candidates = listed.get(block.id) ?? [];
     /** @type {{ rank: number, detail: string } | null} */
     let refusal = null;
@@ -704,6 +961,12 @@ export function classify(bound, { imports, hops = new Map(), literals = new Map(
       }
     }
     if (changedBehaviour !== null) return changedBehaviour;
+    if (candidates.length === 0 && block.kind === "deletion" && selfContained.has(block.id)) {
+      return entry(
+        "self-contained",
+        `counted, not refused: ${block.path}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`
+      );
+    }
     return entry(
       "refused",
       refusal === null ? "no-record" : /** @type {{ detail: string }} */ (refusal).detail
@@ -714,7 +977,7 @@ export function classify(bound, { imports, hops = new Map(), literals = new Map(
 /**
  * @description Counts the entries of each class.
  * @param {readonly Entry[]} entries
- * @returns {{ covered: number, moved: number, live: number, noCollector: number, behaviour: number, refused: number }}
+ * @returns {{ covered: number, moved: number, live: number, noCollector: number, behaviour: number, selfContained: number, refused: number }}
  */
 export function countsOf(entries) {
   /** @type {(cls: string) => number} */
@@ -725,6 +988,7 @@ export function countsOf(entries) {
     live: count("live"),
     noCollector: count("no-collector"),
     behaviour: count("behaviour change"),
+    selfContained: count("self-contained"),
     refused: count("refused"),
   };
 }
@@ -733,15 +997,22 @@ export function countsOf(entries) {
  * @description The counted classes the head ledger no longer needs, each as the problem the gate
  *   fails on: a class that matches no row is deleted, never kept as an exemption of nothing.
  * @param {LedgerIndex} head
+ * @param {number} selfContainedTests How many test files of the head ledger, rows that hold a
+ *   block, reach nothing outside themselves as `isSelfContained` reads their working-tree text.
  * @returns {string[]}
  */
-export function retiredClassesOf(head) {
+export function retiredClassesOf(head, selfContainedTests) {
   return [
     ...(head.tiers.live === 0
       ? ["the live class matches no ledger row: delete it (its tier left the tree)"]
       : []),
     ...(head.tiers.noCollector === 0
       ? ["the no-collector class matches no ledger row: delete it (its files left the quarantine)"]
+      : []),
+    ...(selfContainedTests === 0
+      ? [
+          "the self-contained class matches no ledger row: delete it (every test file of the ledger reaches something outside itself)",
+        ]
       : []),
   ];
 }

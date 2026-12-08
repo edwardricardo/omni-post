@@ -2200,7 +2200,10 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # scripts/testing/lib/record-coverage-core.mjs, pinned by
 # apps/api/tests/unit/scripts/recordCoverageGate.test.ts. It runs no mutation. The base is
 # FITNESS_BASE_REF, origin/main when unset, resolved to its merge base with HEAD; the base ledger is
-# `git show <merge base>:ledger.json`, the head is the working tree (CI checks out HEAD). It binds each
+# `git show <merge base>:ledger.json`, and the base's configs and a test or a helper read at the base
+# come from git at the merge base; the head is the working tree (CI checks out HEAD), read only inside
+# the root (a file whose real path leaves it, through `..` or a link, is not read), and every path
+# reaches git as one argument of an argument list, never through a shell. It binds each
 # block id the head lost (a deletion) and each id whose bodyHash changed (a rewrite), and gives each
 # one class, in this order: moved (a deletion whose base bodyHash the head holds under an id the base did not hold); live
 # (a row whose collectors name node:test's live tier, which needs a running API mutation-diff does not
@@ -2209,9 +2212,12 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # tsconfig.base.json's `paths` maps or, for a test under apps/admin/ or apps/client/, that the portal's
 # own alias `@/*` maps, as its portal's tsconfig.json writes it, and no other mapping of a portal
 # config (a target resolved against its config's `baseUrl` or, with none, its config's directory), read at the
-# base for a deletion and at the head for a rewrite; or through one test helper: the test imports
+# base for a deletion and at the head for a rewrite, each mapping taken from that same side (the configs
+# as `git show <merge base>:<config>` gives them for a deletion, as the working tree holds them for a
+# rewrite); or through one test helper: the test imports
 # directly, by the same rules, a row of shape `helper` of the base ledger that the change modifies or
 # deletes, and that helper, read on the side the block is read at, imports a changed source directly,
+# through that side's mappings,
 # listed with the helper and the source, one hop only, never through a helper the change adds, a row
 # of another shape or from one helper to another; a
 # string literal holding the source's path is not an import, except in a test under
@@ -2222,7 +2228,21 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # docs/development/testing-refoundation/mutations/*.record.json lists the id with both bodyHash values
 # equal to the ledgers', `null` at the head for a deletion, its kind, and SAFE for a deletion or GAIN
 # for a rewrite; a BEHAVIOUR-CHANGED case, the tool's measured verdict for a test whose base form
-# fails on the new code while the head is green, is listed as a behaviour change); or refused.
+# fails on the new code while the head is green, is listed as a behaviour change); self-contained (a
+# deletion, never a rewrite, that no earlier class takes and that no case of a committed record names,
+# a record that names it deciding it, whose test file, read at the base, reaches nothing outside
+# itself, counted and listed with the file: the class takes it only when its raw text, comments and
+# strings included, names no module specifier but `vitest`, `node:test`, `node:assert`,
+# `node:assert/strict`, `assert`, `assert/strict`, `events` and `node:events`, and none of
+# `import.meta`, `process.`, `__dirname`, `__filename`, `fetch(`, `new WebSocket(`, `new Worker(`,
+# `eval(` and `new Function(`; a specifier is what a static `import … from`, an `export … from`, a
+# bare `import "…"`, a dynamic `import(…)`, a `require(…)` or a call of `mock`, `doMock`, `unmock`,
+# `doUnmock`, `importActual` or `importMock`, on `vi` or any other receiver, names, and one that is
+# not a single string literal (a variable, a template, a concatenation, a literal holding an escape,
+# a type argument) keeps the file out; whitespace and comments between the tokens of a form are read
+# through, `?.` reads as `.`, and `?.(` or a tagged template opens a call, so neither a comment nor a
+# spacing hides a specifier or a way out, and a name written only in a comment or a string keeps the
+# file out too); or refused.
 # WHERE IT RUNS, and why: in the `fitness` job of fitness.yml, which installs nothing, after #53: the
 # gate and its core import Node's own modules only. On pull_request only, like #37 and #47, because its
 # subject is the pull request's delta against its base; the step fetches the base in three bounded
@@ -2232,15 +2252,25 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # `no-record`; `stale-record` (a bodyHash of the record differs from the ledgers: re-run
 # mutation-diff); `wrong-kind`; `failing-verdict: <verdict>` (NO-GAIN, BROKEN, UNDECIDED, LOST,
 # VACUOUS, or a verdict of the other kind); and a record under mutations/ that is not the tool's
-# shape, named with its file. Moved, live, no-collector and behaviour-change blocks are listed, never
-# refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
+# shape, named with its file. Moved, live, no-collector, behaviour-change and self-contained blocks
+# are listed, never refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
 # on the head ledger.json: the live class once no row's collectors name the live tier, exit 1 with `the live class matches no ledger row: delete it (its tier left the
 # tree)`; the no-collector class once no row has `collectors: []`, exit 1 with `the no-collector class
-# matches no ledger row: delete it (its files left the quarantine)`.
+# matches no ledger row: delete it (its files left the quarantine)`; the self-contained class once no
+# test file of a row that holds a block, read in the working tree, reaches nothing outside itself by
+# the same rule, exit 1 with `the self-contained class matches no ledger row: delete it (every test
+# file of the ledger reaches something outside itself)`. The self-contained condition counts every
+# row of the head ledger that holds a block and whose file is such a file, whatever its collectors,
+# live-tier and no-collector rows included although their own class takes a deletion in them first,
+# so the count is not the set of files the class would take.
 # FAIL-CLOSED, exit 3: a base that does not resolve or shares no merge base with HEAD; ledger.json
 # unreadable, not JSON or with no `files` array on either side; a tsconfig.base.json, or a portal's
-# tsconfig.json (apps/admin, apps/client), that is not JSON, while one it cannot read, absent or a
-# directory in its place, maps nothing;
+# tsconfig.json (apps/admin, apps/client), that is not JSON in the working tree or at the base
+# (`<config> at the base (<sha>) is not JSON`), while one the working tree cannot give, absent or a
+# directory in its place, maps nothing there, and one absent at the base, or a directory in its
+# place, maps nothing there; the test of a deletion the self-contained class must read that git
+# cannot show at the base; under `--retire-check`, a test file of the head ledger the working tree
+# cannot give, its real path outside the root included;
 # git failing. No mutations/ directory with a refused block is exit 1, not 3. A usage error exits 2:
 # the command takes no argument but `--retire-check` and `--summary <file>`, which appends the lines as a Markdown table,
 # the job summary's way.
@@ -2259,9 +2289,9 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # concatenation, a template literal and a bare `join` import stay unseen), a path written only in a
 # comment, a literal outside apps/api/tests/unit/scripts/ or a changed file outside scripts/testing/
 # needs the tool's measured BEHAVIOUR-CHANGED verdict in a committed record; the mappings it reads are
-# every one of tsconfig.base.json's and, of each portal's own config, `@/*` alone, all read from the
-# working tree for both sides, as JSON, with no `extends` followed, so a pull request that edits one
-# of these configs changes what the gate maps on both sides, and a specifier that only another
+# every one of tsconfig.base.json's and, of each portal's own config, `@/*` alone, read on the side the
+# block is read at, as JSON, with no `extends` followed, so a pull request that edits one of these
+# configs changes what the gate maps for its rewrites and never for its deletions, and a specifier that only another
 # mapping of a portal config (the client's `@packages/ui` and `@providers/instagram/*`) or another
 # workspace's own tsconfig.json (each provider package declares one) maps imports nothing the gate
 # sees, and that test needs the same record; and the import read matches the raw text of the test and
@@ -2271,14 +2301,21 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
-# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier or no-collector block is listed, never measured;
+# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector or self-contained block is listed,
+# never measured, and the self-contained class reads names, not what a test does: a test that reaches
+# a file or a process through anything neither list names stays in it, such as a global reached under
+# another name or through a computed member (`const p = process`, `globalThis["process"]`,
+# `vi["importActual"]`), a loader taken as a value and called under another name
+# (`const load = vi.importActual`), an identifier written with a Unicode escape, node:test's `run()`,
+# which runs other test files, and a matcher that reads a file by its path (vitest's
+# `toMatchFileSnapshot`, node:test's file snapshots);
 # (8) the tool decides a case only when every other test of its scope is green at the base, so when a
 # pull request's own change of contract fails another block of the scope at the merge base, the record
 # is measured with `--base` against a commit of the pull request in which the listed block alone keeps
 # its earlier body; a record cites its base and this gate does not check that the base exists, so that
 # commit stays in the pull request's history (the Maintainer's decision of 2026-11-29).
 pnpm check:record-coverage   # expect exit 0, 0 refused, and first one line:
-#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <b> behaviour change, <r> refused
+#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <b> behaviour change, <s> self-contained, <r> refused
 
 # 55. The auto-loaded instruction files match their manifest and budget, and the hooks that enforce them are wired.
 # Threat: the instruction content every session loads by itself grows with nothing counting it,
