@@ -22,8 +22,12 @@
  *     UNMEASURED.
  *   - `watchlist`: `node scripts/testing/maturity-watchlist.mjs --check`: GREEN on exit 0 with the
  *     line `maturity-watchlist: <n> entries, all valid` on stdout; RED on exit 1.
- *   - `dedupe`: `pnpm dedupe --check --loglevel=error`: exit 0 GREEN; a non-zero exit whose output
- *     holds `ERR_PNPM_DEDUPE_CHECK_ISSUES` RED; any other failure UNMEASURED.
+ *   - `dedupe`: `pnpm dedupe --check --loglevel=error`, with `XDG_CACHE_HOME` naming an empty
+ *     directory made for the run under the system's temporary directory and removed after it, so
+ *     pnpm fetches the registry's metadata as CI's job does: on a machine's own cache the check
+ *     passes a lockfile that lacks a deprecation the registry added after the cache was filled, and
+ *     that lockfile fails in CI. Exit 0 GREEN; a non-zero exit whose output holds
+ *     `ERR_PNPM_DEDUPE_CHECK_ISSUES` RED; any other failure UNMEASURED.
  *   - `window`: `node scripts/testing/dependency-window-gate.mjs`: GREEN on exit 0 with the line
  *     `dependency-window-gate: PASS` on stdout; RED on exit 1 (that gate exits 1 whenever a rule is
  *     red, even beside an input it could not read).
@@ -98,7 +102,10 @@
  *   of the history's files, not their contents, which the window gate judges; (6) an issue of the
  *   label whose title was changed by hand is never closed by the command; (7) a run killed between
  *   writing the state file's sibling and renaming it leaves the sibling in the state directory; (8)
- *   a state directory that is a symbolic link is written through.
+ *   a state directory that is a symbolic link is written through; (9) `dedupe` fetches the
+ *   registry's metadata of every package of the lockfile into its cache directory, some hundreds of
+ *   MiB under the system's temporary directory, and a run killed before that gate returns leaves
+ *   the directory there.
  *
  *   Usage: `node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]` and `node
  *   scripts/testing/red-check.mjs --remind [--instant <iso>]`. `--instant` is an instant in UTC,
@@ -111,6 +118,7 @@ import { randomBytes } from "node:crypto";
 import {
   closeSync,
   mkdirSync,
+  mkdtempSync,
   openSync,
   readdirSync,
   realpathSync,
@@ -118,6 +126,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyAudit } from "./lib/audit-report.mjs";
@@ -153,6 +162,8 @@ const PACKAGE_NAME = /^(?:@[a-z0-9._-]+\/)?[a-z0-9._-]+$/;
 /** npm's longest package name. */
 const PACKAGE_NAME_LIMIT = 214;
 const DEDUPE_ISSUES = "ERR_PNPM_DEDUPE_CHECK_ISSUES";
+/** The start of the name of the cache directory a run of `dedupe` is handed. */
+const DEDUPE_CACHE_PREFIX = "red-check-dedupe-";
 /** The state file's place under the main checkout's root. */
 const STATE_FILE = path.join(".claude", "state", "dependency-window.json");
 /** The open pull requests, each reduced to its number and its author's login. */
@@ -210,7 +221,7 @@ const GATES = Object.freeze([
   {
     name: "dedupe",
     read: (name, limits) => withoutLags(readDedupe(name, limits)),
-    reproduce: "pnpm dedupe --check",
+    reproduce: 'XDG_CACHE_HOME="$(mktemp -d)" pnpm dedupe --check',
   },
   {
     name: "window",
@@ -322,13 +333,15 @@ function parseArguments(argv) {
  * @param {string} file
  * @param {readonly string[]} args
  * @param {Limits} limits
+ * @param {Readonly<Record<string, string>>} [environment] Variables the program is started with
+ *   over the command's own.
  * @returns {Ran}
  */
-function start(file, args, limits) {
+function start(file, args, limits, environment = {}) {
   return spawnSync(file, [...args], {
     cwd: ROOT,
     encoding: "utf8",
-    env: gitEnvironment(process.env),
+    env: { ...gitEnvironment(process.env), ...environment },
     maxBuffer: limits.maxBuffer,
     timeout: limits.timeoutMs,
   });
@@ -493,19 +506,27 @@ export function readExitCodeGate(gate, limits = GATE_LIMITS) {
 /**
  * @param {string} name The gate's name in the table of gates.
  * @param {Limits} limits
- * @returns {Reading} `pnpm dedupe --check`: red only when it fails with its own check error.
+ * @returns {Reading} `pnpm dedupe --check` on a cache directory made for this run and removed
+ *   after it, whatever the run left there: red only when it fails with its own check error.
  */
 function readDedupe(name, limits) {
-  const ran = start("pnpm", ["dedupe", "--check", "--loglevel=error"], limits);
-  const end = endOf(ran, limits);
-  if (ran.error !== undefined || ran.status === null) {
-    return reading(name, VERDICT.UNMEASURED, end);
+  const cache = mkdtempSync(path.join(tmpdir(), DEDUPE_CACHE_PREFIX));
+  try {
+    const ran = start("pnpm", ["dedupe", "--check", "--loglevel=error"], limits, {
+      XDG_CACHE_HOME: cache,
+    });
+    const end = endOf(ran, limits);
+    if (ran.error !== undefined || ran.status === null) {
+      return reading(name, VERDICT.UNMEASURED, end);
+    }
+    if (ran.status === 0) return reading(name, VERDICT.GREEN, end);
+    if (`${ran.stdout}\n${ran.stderr}`.includes(DEDUPE_ISSUES)) {
+      return reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`);
+    }
+    return reading(name, VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
+  } finally {
+    rmSync(cache, { recursive: true, force: true });
   }
-  if (ran.status === 0) return reading(name, VERDICT.GREEN, end);
-  if (`${ran.stdout}\n${ran.stderr}`.includes(DEDUPE_ISSUES)) {
-    return reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`);
-  }
-  return reading(name, VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
 }
 
 /**

@@ -339,6 +339,9 @@ let bin = "";
 let tmpRoot = "";
 let gatesLog = "";
 let ghLog = "";
+let cacheLog = "";
+/** The cache directory the command's own environment names, which no gate may be handed. */
+let callerCache = "";
 
 /** The environment of the suite's own git calls and of the command's: no host configuration. */
 const isolatedGit = (): NodeJS.ProcessEnv => ({
@@ -411,12 +414,18 @@ const holdsGate = (reply: HoldsReply): string =>
   );
 
 /** An executable on `PATH`: it logs each call and answers by its leading arguments. */
-const executable = (program: string, log: string, replies: readonly GhReply[]): string =>
+const executable = (
+  program: string,
+  log: string,
+  replies: readonly GhReply[],
+  extra: readonly string[] = []
+): string =>
   [
     `#!${process.execPath}`,
     'const { appendFileSync } = require("node:fs");',
     logCall(log, program),
     "const args = process.argv.slice(2);",
+    ...extra,
     `const replies = ${JSON.stringify(replies)};`,
     "const found = replies.find(({ match }) => match.every((word, index) => args[index] === word));",
     "const reply = found === undefined ? { exit: 64 } : found.reply;",
@@ -426,6 +435,33 @@ const executable = (program: string, log: string, replies: readonly GhReply[]): 
     "else process.kill(process.pid, reply.signal);",
     "",
   ].join("\n");
+
+/** The cache directory a `dedupe` call was handed, and the names it held when the call started. */
+interface DedupeCache {
+  readonly cache: string;
+  readonly held: readonly string[];
+}
+
+/**
+ * What the `pnpm` double does on `dedupe` beside answering: it logs the cache directory its
+ * environment names with what that directory holds, then leaves a file in it, as a resolution
+ * leaves the metadata it fetched.
+ */
+const logDedupeCache = (): string[] => [
+  'const { readdirSync, writeFileSync } = require("node:fs");',
+  'const cache = process.env.XDG_CACHE_HOME ?? "";',
+  'if (args[0] === "dedupe") {',
+  `  appendFileSync(${JSON.stringify(cacheLog)}, JSON.stringify({ cache, held: readdirSync(cache) }) + "\\n");`,
+  '  writeFileSync(require("node:path").join(cache, "metadata"), "");',
+  "}",
+];
+
+/** The cache directories the `dedupe` calls of the case were handed, in order. */
+const dedupeCaches = (): DedupeCache[] =>
+  logOf(cacheLog)
+    .split("\n")
+    .filter((line) => line !== "")
+    .map((line) => JSON.parse(line) as DedupeCache);
 
 const writeGh = (replies: readonly GhReply[]): void => {
   writeFileSync(path.join(bin, "gh"), executable("gh", ghLog, replies), { mode: 0o755 });
@@ -462,10 +498,15 @@ const plant = (gates: Gates = makeGates(), planted: Planted = {}): string => {
   for (const row of rows) write(`${HISTORY}/${row}`, "{}\n");
   writeFileSync(
     path.join(bin, "pnpm"),
-    executable("pnpm", gatesLog, [
-      { match: ["audit"], reply: gates.audit },
-      { match: ["dedupe"], reply: gates.dedupe },
-    ]),
+    executable(
+      "pnpm",
+      gatesLog,
+      [
+        { match: ["audit"], reply: gates.audit },
+        { match: ["dedupe"], reply: gates.dedupe },
+      ],
+      logDedupeCache()
+    ),
     { mode: 0o755 }
   );
   writeGh([{ match: PULLS_CALL, reply: pulls }]);
@@ -488,7 +529,14 @@ const run = (args: readonly string[] = [], options: RunOptions = {}): Run => {
     {
       cwd,
       encoding: "utf8",
-      env: { ...isolatedGit(), PATH: bin, TMPDIR: tmpRoot, FITNESS_BASE_REF: "", ...environment },
+      env: {
+        ...isolatedGit(),
+        PATH: bin,
+        TMPDIR: tmpRoot,
+        XDG_CACHE_HOME: callerCache,
+        FITNESS_BASE_REF: "",
+        ...environment,
+      },
     }
   );
   return { status: result.status ?? -1, stdout: result.stdout, stderr: result.stderr };
@@ -573,9 +621,12 @@ beforeEach(() => {
   tmpRoot = path.join(scratch, "tmp");
   gatesLog = path.join(scratch, "gates.log");
   ghLog = path.join(scratch, "gh.log");
+  cacheLog = path.join(scratch, "cache.log");
+  callerCache = path.join(scratch, "caller-cache");
   mkdirSync(tree);
   mkdirSync(bin);
   mkdirSync(tmpRoot);
+  mkdirSync(callerCache);
   symlinkSync(process.execPath, path.join(bin, "node"));
   symlinkSync(GIT, path.join(bin, "git"));
 });
@@ -667,6 +718,21 @@ describe("the five gates and the exit code", () => {
         summary(["dedupe"], ["window"], head)
       )
     );
+  });
+
+  it("hands dedupe an empty cache directory made for the run, never the caller's, and removes it with what dedupe left there", () => {
+    plant();
+
+    const result = run();
+
+    const caches = dedupeCaches();
+    const handed = caches[0]?.cache ?? "";
+    expect(result.status).toBe(0);
+    expect(caches).toStrictEqual([{ cache: handed, held: [] }]);
+    expect(path.dirname(handed)).toBe(tmpRoot);
+    expect(path.basename(handed).startsWith("red-check-dedupe-")).toBe(true);
+    expect(readdirSync(callerCache)).toStrictEqual([]);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
   });
 
   it("marks the summary (not origin/main) when HEAD is not the local origin/main", () => {
@@ -1387,6 +1453,16 @@ describe("the state file of a local run", () => {
 });
 
 describe("--remind", () => {
+  /** The body of the issue the reminder opens for a gate that is red at `head`. */
+  const issueBody = (head: string, gate: string, detail: string, reproduce: string): string =>
+    [
+      `The clock-driven gate \`${gate}\` is red on ${TODAY} at ${head.slice(0, 7)}: ${detail}`,
+      "",
+      `Reproduce it on a checkout of \`main\` with \`${reproduce}\`; \`pnpm check:red\` runs the five clock-driven gates.`,
+      "",
+      "Opened by `node scripts/testing/red-check.mjs --remind`. A run of it that finds the gate still red comments here, once a day at most, and the first run that finds the gate green closes this issue.",
+    ].join("\n");
+
   it("writes no state under --remind", () => {
     plant();
     writeGh([{ match: OPEN_ISSUES_CALL, reply: { stdout: openIssues() } }]);
@@ -1415,13 +1491,7 @@ describe("--remind", () => {
     const auditDetail =
       "audit: exit 1: 1 advisory: @platform-team/escalate``x\\u001b[2J GHSA-xvch-5gv4-984h (critical)";
     const body = (gate: string, detail: string, reproduce: string): string =>
-      [
-        `The clock-driven gate \`${gate}\` is red on ${TODAY} at ${head.slice(0, 7)}: ${detail}`,
-        "",
-        `Reproduce it on a checkout of \`main\` with \`${reproduce}\`; \`pnpm check:red\` runs the five clock-driven gates.`,
-        "",
-        "Opened by `node scripts/testing/red-check.mjs --remind`. A run of it that finds the gate still red comments here, once a day at most, and the first run that finds the gate green closes this issue.",
-      ].join("\n");
+      issueBody(head, gate, detail, reproduce);
 
     const result = run(["--remind"], { environment: remindEnvironment() });
 
@@ -1470,6 +1540,52 @@ describe("--remind", () => {
       ])
     );
     expect(`${result.stdout}${result.stderr}${ghCalls()}`.includes(TOKEN)).toBe(false);
+  });
+
+  it("tells, in the issue of a red dedupe, how to reproduce it on a cache directory of its own", () => {
+    const head = plant(
+      makeGates({
+        dedupe: {
+          stdout: "ERR_PNPM_DEDUPE_CHECK_ISSUES  Dedupe --check found changes to the lockfile\n",
+          exit: 1,
+        },
+      })
+    );
+    writeGh([
+      { match: ISSUES_CALL, reply: { stdout: "[]" } },
+      { match: ["label"], reply: {} },
+      { match: ["issue", "create"], reply: {} },
+      { match: OPEN_ISSUES_CALL, reply: { stdout: openIssues() } },
+    ]);
+
+    const result = run(["--remind"], { environment: remindEnvironment() });
+
+    expect(result.status).toBe(1);
+    expect(ghCalls()).toBe(
+      logged([
+        { program: "gh", args: [...ISSUES_CALL] },
+        { program: "gh", args: [...LABEL_CALL] },
+        {
+          program: "gh",
+          args: [
+            "issue",
+            "create",
+            "--title",
+            "Clock-driven gate red: dedupe",
+            "--body",
+            issueBody(
+              head,
+              "dedupe",
+              "` dedupe: exit 1: ERR_PNPM_DEDUPE_CHECK_ISSUES `",
+              'XDG_CACHE_HOME="$(mktemp -d)" pnpm dedupe --check'
+            ),
+            "--label",
+            LABEL,
+          ],
+        },
+        { program: "gh", args: [...OPEN_ISSUES_CALL] },
+      ])
+    );
   });
 
   it("comments on the open issue of a gate still red, with the day and the detail", () => {
