@@ -121,7 +121,12 @@ const LOADERS = Object.freeze([
 const WORD =
   /(?<![\p{ID_Continue}$\p{Join_Control}])[\p{ID_Start}$_][\p{ID_Continue}$\p{Join_Control}]*/gu;
 
-/** An identifier, read where it starts: what a static import's clause is made of. */
+/**
+ * What a static import's clause, a loader's member and a constructor's name are read with, where
+ * each starts: a run of identifier characters, wider than `WORD` on purpose. It takes a digit
+ * first and a backslash anywhere, so a name written with an escape is read whole, as one name no
+ * list holds, instead of ending at the backslash as a shorter name a list might hold.
+ */
 const IDENTIFIER = /[\p{ID_Continue}\p{Join_Control}$\\]+/uy;
 
 /**
@@ -1073,27 +1078,32 @@ function recordEntryOf(block, candidates) {
  * @description Gives each bound block its class, in the order the header states, reading its
  *   early class and its records once; `imports` holds, per block id, the changed sources its test
  *   names directly, and `hops` the changed test helpers through which it reaches a changed source.
- *   A deletion that no class before covered takes and no record names is `null`: only its test's
- *   text, read at the base, decides it, through `settledEntryOf`.
+ *   A deletion that no class before covered takes and no record names is left to its test's
+ *   text, read at the base through `selfContainedAt`, which is asked of no other block.
  * @param {readonly Bound[]} bound
  * @param {Reads & { records: readonly CommittedRecord[] }} input
- * @returns {(Entry | null)[]}
+ * @param {(block: Bound) => boolean} selfContainedAt What `isSelfContained` says of the block's
+ *   test as the base holds it.
+ * @returns {Entry[]}
  */
-export function classify(bound, { records, ...reads }) {
+export function classify(bound, { records, ...reads }, selfContainedAt) {
   const listed = casesByBlock(records);
   return bound.map(
-    (block) => earlyEntryOf(block, reads) ?? recordEntryOf(block, listed.get(block.id) ?? [])
+    (block) =>
+      earlyEntryOf(block, reads) ??
+      recordEntryOf(block, listed.get(block.id) ?? []) ??
+      settledEntryOf(block, selfContainedAt(block))
   );
 }
 
 /**
- * @description The class of a deletion `classify` leaves to its test's text: self-contained when
- *   that text, read at the base, reaches nothing outside itself, else refused with `no-record`.
+ * @description The class of a deletion left to its test's text: self-contained when that text,
+ *   read at the base, reaches nothing outside itself, else refused with `no-record`.
  * @param {Bound} block
  * @param {boolean} selfContained What `isSelfContained` says of its test at the base.
  * @returns {Entry}
  */
-export function settledEntryOf(block, selfContained) {
+function settledEntryOf(block, selfContained) {
   return selfContained
     ? {
         cls: "self-contained",
@@ -1130,8 +1140,15 @@ export function countsOf(entries) {
  * @param {number} selfContainedTests How many test files of the head ledger, rows that hold a
  *   block, reach nothing outside themselves as `isSelfContained` reads their working-tree text.
  * @returns {string[]}
+ * @throws {TypeError} When the count is no whole number from zero up: a count left out would read
+ *   as a class that still has its rows.
  */
 export function retiredClassesOf(head, selfContainedTests) {
+  if (!Number.isInteger(selfContainedTests) || selfContainedTests < 0) {
+    throw new TypeError(
+      `retiredClassesOf needs the count of self-contained test files, a whole number from zero up, and got ${String(selfContainedTests)}`
+    );
+  }
   return [
     ...(head.tiers.live === 0
       ? ["the live class matches no ledger row: delete it (its tier left the tree)"]

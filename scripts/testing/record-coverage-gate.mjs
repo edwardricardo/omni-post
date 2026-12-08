@@ -176,7 +176,6 @@ import {
   parseRecord,
   pathAliasesOf,
   retiredClassesOf,
-  settledEntryOf,
 } from "./lib/record-coverage-core.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
@@ -211,7 +210,7 @@ const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
  * @typedef {import("./lib/record-coverage-core.mjs").Hop} Hop
  * @typedef {import("./lib/record-coverage-core.mjs").LedgerIndex} LedgerIndex
  * @typedef {import("./lib/record-coverage-core.mjs").CommittedRecord} CommittedRecord
- * @typedef {import("./lib/record-coverage-core.mjs").Entry} Entry
+ * @typedef {import("./lib/record-coverage-core.mjs").Bound} Bound
  */
 
 /**
@@ -221,6 +220,20 @@ const EXIT = Object.freeze({ CLEAN: 0, VERDICT: 1, USAGE: 2, UNREAD: 3 });
  */
 function messageOf(error) {
   return error instanceof Error ? (error.message.split("\n")[0] ?? "") : String(error);
+}
+
+/**
+ * @description Why a git call failed: the first line git printed on stderr, which names the cause,
+ *   else the message of the thrown value, which names the command alone.
+ * @param {unknown} error
+ * @returns {string}
+ */
+function gitReasonOf(error) {
+  const printed =
+    error instanceof Error && "stderr" in error && typeof error.stderr === "string"
+      ? (error.stderr.trim().split("\n")[0] ?? "")
+      : "";
+  return printed === "" ? messageOf(error) : printed;
 }
 
 /**
@@ -239,7 +252,7 @@ function gitIn(root) {
       });
       return { value };
     } catch (error) {
-      return { error: messageOf(error) };
+      return { error: gitReasonOf(error) };
     }
   };
 }
@@ -327,8 +340,11 @@ function treeConfigIn(root) {
 function baseConfigIn(entryOf, sha) {
   return (file) => {
     const entry = entryOf(file);
-    if ("error" in entry)
-      return { error: `${file} at the base (${sha}) cannot be read: failing closed` };
+    if ("error" in entry) {
+      return {
+        error: `${file} at the base (${sha}) cannot be read (${entry.error}): failing closed`,
+      };
+    }
     if (entry.kind === "link")
       return { error: `${file} at the base (${sha}) is a link: failing closed` };
     return entry.kind === "file" ? { value: entry.value } : { value: null };
@@ -346,9 +362,11 @@ function baseConfigIn(entryOf, sha) {
 function baseFileIn(entryOf, sha) {
   return (file) => {
     const entry = entryOf(file);
-    const unreadable = `${file} at the base (${sha}) cannot be read: failing closed`;
-    if ("error" in entry) return { error: unreadable, closed: true };
-    if (entry.kind === "absent") return { error: unreadable };
+    const where = `${file} at the base (${sha})`;
+    if ("error" in entry) {
+      return { error: `${where} cannot be read (${entry.error}): failing closed`, closed: true };
+    }
+    if (entry.kind === "absent") return { error: `${where} cannot be read: failing closed` };
     if (entry.kind !== "file") {
       return {
         error: `${file} at the base (${sha}) is not a regular file: failing closed`,
@@ -478,7 +496,10 @@ function evaluate({ root, baseRef, retireCheck }) {
     for (const file of [...head.value.tests].sort()) {
       const text = readTree(root, file);
       if ("error" in text) {
-        return unread(`${file}, a test file of the head ${LEDGER}, cannot be read: failing closed`);
+        const reason = text.closed === true ? "it leaves the root" : text.error;
+        return unread(
+          `${file}, a test file of the head ${LEDGER}, cannot be read (${reason}): failing closed`
+        );
       }
       if (isSelfContained(file, text.value, treeAliases.value)) selfContainedTests += 1;
     }
@@ -562,24 +583,22 @@ function evaluate({ root, baseRef, retireCheck }) {
     literals.set(block.id, changedLiterals(file, text, sources));
   }
   if (failure !== null) return unread(failure);
-  const classified = classify(bound, { imports, hops, literals, records });
   /**
-   * Each bound block's entry; a deletion `classify` leaves to its test's text is read at the base,
-   * where an empty text would read as reaching nothing, so a test git cannot give there fails the
-   * gate closed instead.
-   * @type {Entry[]}
+   * What the text of a deleted block's test says, read at the base. An empty text would read as
+   * reaching nothing, so a test git cannot give there is kept in `failure` and fails the gate
+   * closed instead.
+   * @type {(block: Bound) => boolean}
    */
-  const entries = [];
-  for (const [index, block] of bound.entries()) {
-    const entry = classified[index] ?? null;
-    if (entry !== null) {
-      entries.push(entry);
-      continue;
-    }
+  const selfContainedAt = (block) => {
     const text = readAt("base", block.path);
-    if ("error" in text) return unread(text.error);
-    entries.push(settledEntryOf(block, isSelfContained(block.path, text.value, aliasesAt.base)));
-  }
+    if ("error" in text) {
+      failure ??= text.error;
+      return false;
+    }
+    return isSelfContained(block.path, text.value, aliasesAt.base);
+  };
+  const entries = classify(bound, { imports, hops, literals, records }, selfContainedAt);
+  if (failure !== null) return unread(failure);
   const counts = countsOf(entries);
   const summary =
     `${bound.length} bound blocks against ${baseRef} (${sha}): ${counts.covered} covered, ` +

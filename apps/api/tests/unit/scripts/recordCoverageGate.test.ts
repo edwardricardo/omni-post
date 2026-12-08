@@ -54,6 +54,15 @@ const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)))
 const { runGate, main } = (await import(
   path.join(REPO_ROOT, "scripts/testing/record-coverage-gate.mjs")
 )) as GateModule;
+const { retiredClassesOf } = (await import(
+  path.join(REPO_ROOT, "scripts/testing/lib/record-coverage-core.mjs")
+)) as {
+  /** The classes the head ledger no longer needs; the count is typed loosely to hand it a wrong one. */
+  readonly retiredClassesOf: (
+    head: { readonly tiers: { readonly live: number; readonly noCollector: number } },
+    selfContainedTests: unknown
+  ) => string[];
+};
 
 const LEDGER = "ledger.json";
 const RECORD = "docs/development/testing-refoundation/mutations/slice.record.json";
@@ -1549,20 +1558,45 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     );
   });
 
-  it.each([
-    ["is missing at the base", "pkg/tests/missing.test.ts"],
-    ["climbs out of the repository root", "../outside.test.ts"],
-  ] as const)(
-    "exits 3 when a deleted block's test, which the self-contained class reads at the base, %s",
-    (_label, file) => {
-      const base = plant(
-        { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
-        { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
+  it("exits 3 when a deleted block's test, which the self-contained class reads at the base, is missing at the base", () => {
+    const file = "pkg/tests/missing.test.ts";
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
+      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
+    );
+
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 3,
+      lines: [line(`${file} at the base (${base}) cannot be read: failing closed`)],
+    });
+  });
+
+  it("exits 3, with what git said, when a deleted block's test, which the self-contained class reads at the base, climbs out of the repository root", () => {
+    const file = "../outside.test.ts";
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1, two: H2 })]) },
+      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }), row({ gone: H9 }, file)]) }
+    );
+
+    const result = runGate({ root, baseRef: base });
+
+    expect(result.exitCode).toBe(3);
+    expect(result.lines).toHaveLength(1);
+    expect(result.lines[0]).toMatch(
+      new RegExp(
+        `^record-coverage-gate: \\.\\./outside\\.test\\.ts at the base \\(${base}\\) cannot be read \\(fatal: .+\\): failing closed$`
+      )
+    );
+  });
+
+  it.each([[undefined], [-1], [1.5], ["2"]])(
+    "refuses %j as the count of self-contained test files, where a count left out would read as a class still in use",
+    (count) => {
+      expect(() => retiredClassesOf({ tiers: { live: 1, noCollector: 1 } }, count)).toThrow(
+        new TypeError(
+          `retiredClassesOf needs the count of self-contained test files, a whole number from zero up, and got ${String(count)}`
+        )
       );
-      expect(runGate({ root, baseRef: base })).toEqual({
-        exitCode: 3,
-        lines: [line(`${file} at the base (${base}) cannot be read: failing closed`)],
-      });
     }
   );
 
@@ -1598,7 +1632,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(result).toEqual({
       code: 3,
       stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (ENOENT: no such file or directory, lstat '${path.join(root, file)}'): failing closed`)}\n`,
     });
   });
 
@@ -1611,7 +1645,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(result).toEqual({
       code: 3,
       stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (it leaves the root): failing closed`)}\n`,
     });
   });
 
@@ -1623,7 +1657,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(result).toEqual({
       code: 3,
       stdout: "",
-      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read: failing closed`)}\n`,
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (it leaves the root): failing closed`)}\n`,
     });
   });
 
