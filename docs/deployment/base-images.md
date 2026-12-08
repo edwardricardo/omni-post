@@ -530,9 +530,13 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    `var/lib/dpkg/status.d` before proposing it, the way the table above was
    built. A tag name is not evidence of what is inside.
 2. **Re-pinning the digest** → prefer letting Dependabot find the digest. Pin by
-   hand only to move generations, or to take Dependabot's digest into all four
-   services at once when its pull requests move fewer than four (item 3), and
-   say why here.
+   hand only in three cases, and say why here: to move generations; to take
+   Dependabot's digest into all four services at once when its pull requests
+   move fewer than four (item 3); or to take a digest that carries a security
+   fix that cannot wait. Dependabot proposes a base image only once it is seven
+   days old (`cooldown` of the Docker entry of `.github/dependabot.yml`) and
+   opens no security update for Docker, so a fix the container scan is already
+   failing on reaches the images by hand or not before that week ends.
 3. **A base re-pin reaches all four services in one change.**
    `.github/dependabot.yml` has one Docker entry over the four service
    directories, with a group by dependency name (`group-by: dependency-name`).

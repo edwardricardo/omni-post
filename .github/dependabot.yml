@@ -90,10 +90,13 @@ updates:
       day: "wednesday"
       time: "06:00"
       timezone: "UTC"
-    # No cooldown is configured here: Dependabot opens no security update for Docker, so one would
-    # also delay a base image that carries a security fix. With none configured Dependabot waits
-    # three days, the default its options reference gives for version updates:
+    # A base image is proposed only once it is seven days old, as every other entry's releases are.
+    # Dependabot opens no security update for Docker, so the cooldown also delays an image that
+    # carries a security fix: that one is pinned by hand (docs/deployment/base-images.md, "How to
+    # extend", item 2). `default-days` is the one cooldown key the options reference gives Docker:
     # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+    cooldown:
+      default-days: 7
     assignees:
       - "edwardricardo"
     commit-message:

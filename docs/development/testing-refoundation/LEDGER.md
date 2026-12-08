@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1219  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15229 |
+| Blocks                  | 15228 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -959,7 +959,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/canonChildDocsStep.test.ts`                                              | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts`                                      | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/coverageFloorGate.test.ts`                                               | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/dependabotConfig.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/dependabotConfig.test.ts`                                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyLedger.test.ts`                                                | test             | 68     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                                 | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyWindowGate.test.ts`                                            | test             | 77     | 0          | KEEP       | machine                         | behavioural          |
