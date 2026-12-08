@@ -64,7 +64,13 @@
         "maturity": "2026-12-05",
         "final": "2026-12-12"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-08",
+          "outcome": "flagged",
+          "note": "Reviewed 2026-12-08, three days after its milestone. OSV, read 2026-12-08T19:14Z: nothing for 7.1.1 or 7.1.2. GitHub's advisory database and upstream's repository advisories name 7.1.1 as the patched release of GHSA-w3gc-668g-rf8f and list nothing that affects it. Upstream since 7.1.1: 7.1.2 (2026-11-29T03:57Z) fixes a regression that 7.1.0 introduced, on Windows only: a batch file found in PATH and run by its name got the current directory in %~dp0, which broke batch files that find their own files through it (upstream issue #203, on Gradle; fixed by #204). 8.0.0 (2026-11-29T05:12Z) is a rewrite as ES modules that needs Node.js 22.13, a major no consumer in the lockfile admits. No other issue was opened against 7.1.x since. Not reachable here: no workflow runs on Windows (searched .github/workflows on 2026-12-08), the four images are Linux, and every changed line of 7.1.0 and 7.1.1 is reached on Windows only (the diff of the published tarball, read on 2026-12-01). Works here: the lockfile holds one copy, 7.1.1, and the local battery of 2026-12-08 is green on it. Flagged because a fixed patch exists: 7.1.2 is inside the consumers' ^7.0.6 and mature since 2026-12-06T03:57Z, and the weekly dependency window takes it and measures the override cross-spawn@<7.1.1 again."
+        }
+      }
     },
     {
       "kind": "package",
@@ -81,7 +87,13 @@
         "maturity": "2026-12-07",
         "final": "2026-12-14"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-08",
+          "outcome": "flagged",
+          "note": "Reviewed 2026-12-08, one day after its milestone. OSV, read 2026-12-08T19:14Z: nothing for 11.0.10 or 11.0.12, and GitHub's advisory database lists nothing that affects 11.0.10. Upstream's repository advisories list two that do, both low: GHSA-2mvf-44v5-7m6v (published 2026-12-07: cache poisoning through defaults(), the JSON key of the shared matcher cache omits inherited options; >=11.0.6 <=11.0.10, fixed in 11.0.11) and GHSA-49wm-jrhm-7jr8 (published 2026-12-08: cache poisoning through that key, which maps null, NaN and the infinities to one value; >=11.0.3 <=11.0.11, fixed in 11.0.12). Both continue GHSA-3924-r96c-gp9w, the advisory 11.0.10 was taken for. Whether a caller in this tree passes minimatch options a request controls was not measured in this review. Upstream since 11.0.10: 11.0.11 (2026-12-07T18:05Z) and 11.0.12 (2026-12-08T18:07Z, latest), which carry the two fixes; one issue was opened since, #347, on a test snapshot file, and is closed. Works here: the lockfile holds 11.0.10 beside the 3.1.5 of the ESLint chain, and the local battery of 2026-12-08 is green on it. Flagged: 11.0.12 is the first release outside both ranges and is mature from 2026-12-15T18:07Z; whether its floor moves before that, as a security-tied deviation, is the Maintainer's decision."
+        }
+      }
     },
     {
       "kind": "date",
