@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1230,
+      "total": 1231,
       "byShape": {
-        "test": 986,
+        "test": 987,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1074,
+        "KEEP": 1075,
         "ADJUDICATE": 89,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1218,
+      "machine": 1219,
       "confirmed": 12,
-      "total": 1230
+      "total": 1231
     },
     "blocks": {
-      "total": 15219,
+      "total": 15220,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14928
+        "BEHAVIOURAL": 14929
       }
     },
     "deleted": {
@@ -74376,6 +74376,30 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0931666fd3a1c83c01d41564c777d577e0bb7af29d537d53b9b1512cd0845f24"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts::starts gh from ghIn with the options createGh passes, plus the directory as its working directory",
+          "line": 48,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "af8cf3b17d09e52f410300e6864bdeb5d2876fb7fbe936439f9a1ffcc1fa461d"
         }
       ],
       "verdict": "KEEP",

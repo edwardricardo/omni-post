@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1230  |
+| Files                   | 1231  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1074  |
+| KEEP                    | 1075  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1218  |
+| Machine rows            | 1219  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15219 |
+| Blocks                  | 15220 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -972,6 +972,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/errorSitesGate.test.ts`                                                  | test             | 132    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/firstAdministratorCommandProcess.test.ts`                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/fitnessInventoryGate.test.ts`                                            | test             | 71     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/ghRunnerOptions.test.ts`                                                 | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/gitEnvironment.test.ts`                                                  | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/hardProbe.test.ts`                                                       | test             | 63     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/holdsGate.test.ts`                                                       | test             | 67     | 0          | KEEP       | machine                         | behavioural          |
