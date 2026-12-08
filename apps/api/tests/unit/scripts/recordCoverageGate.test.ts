@@ -1645,7 +1645,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(result).toEqual({
       code: 3,
       stdout: "",
-      stderr: `${line(`${file} leaves the root: failing closed`)}\n`,
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (${file} leaves the root): failing closed`)}\n`,
     });
   });
 
@@ -1657,7 +1657,7 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
     expect(result).toEqual({
       code: 3,
       stdout: "",
-      stderr: `${line(`${file} leaves the root: failing closed`)}\n`,
+      stderr: `${line(`${file}, a test file of the head ledger.json, cannot be read (${file} leaves the root): failing closed`)}\n`,
     });
   });
 

@@ -502,10 +502,10 @@ function evaluate({ root, baseRef, retireCheck }) {
     for (const file of [...head.value.tests].sort()) {
       const text = readTree(root, file);
       if ("error" in text) {
+        // The read's own reason, whichever it is, without the ending this message gives it.
+        const reason = text.error.replace(/: failing closed$/, "");
         return unread(
-          text.closed === true
-            ? text.error
-            : `${file}, a test file of the head ${LEDGER}, cannot be read (${text.error}): failing closed`
+          `${file}, a test file of the head ${LEDGER}, cannot be read (${reason}): failing closed`
         );
       }
       if (isSelfContained(file, text.value, treeAliases.value)) selfContainedTests += 1;
