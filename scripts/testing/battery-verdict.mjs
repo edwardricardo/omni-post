@@ -54,7 +54,8 @@
  *   `record-coverage.log` at the top of the log directory, and only on a line that is, from its
  *   first character to its last, the gate's grammar
  *   `record-coverage-gate: <class>: <path>::<title> (<kind>): <detail>`, with `<class>` one of
- *   `refused`, `behaviour change`, `live`, `no-collector` and `moved`, and `<kind>` `deletion` or
+ *   `refused`, `behaviour change`, `live`, `no-collector`, `self-contained` and `moved`, and
+ *   `<kind>` `deletion` or
  *   `rewrite`. The title starts after the first `::` and runs to the last ` (<kind>): `, so it may
  *   hold `::`, parentheses and the gate's own words. A `moved` line's detail,
  *   `its bodyHash reappears as <path>::<title>`, names a second block whose title is not read either;
@@ -140,7 +141,7 @@ const COVERAGE_GATE_LOG = "record-coverage.log";
  * the last ` (<kind>): `.
  */
 const COVERAGE_BLOCK_LINE =
-  /^(record-coverage-gate: (?:refused|behaviour change|live|no-collector): [^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
+  /^(record-coverage-gate: (?:refused|behaviour change|live|no-collector|self-contained): [^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
 /**
  * The gate's `moved` line. The groups are the text before the first title and the text between the
  * two titles; the first title is greedy, so it runs to the last phrase a colon-free path and `::`
