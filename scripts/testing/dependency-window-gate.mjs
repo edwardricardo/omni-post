@@ -22,9 +22,10 @@
  *   superseded at most once, and the EFFECTIVE row of a week is the one nothing supersedes.
  *
  *   THE MEASUREMENT is the holds gate's `--json` document (`holds-gate.mjs`), never its printed
- *   lines. With no `--lags` the command runs the holds gate itself at the instant it reads as now,
- *   in the root, with `--json` on a file inside a fresh scratch directory it removes afterwards, so
- *   no path serves two runs. A LAG is a package in state `within-budget`, `held` or `undocumented`.
+ *   lines, read by the one strict parser the red check shares (`lib/holds-measurement.mjs`). With
+ *   no `--lags` the command runs the holds gate itself at the instant it reads as now, in the root,
+ *   with `--json` on a file inside a fresh scratch directory it removes afterwards, so no path
+ *   serves two runs. A LAG is a package in state `within-budget`, `held` or `undocumented`.
  *
  *   THE WEEK, in UTC. `now` is `--instant`, else the clock, read once; nothing in the environment
  *   moves it. A week opens at `T`, the latest Tuesday 00:00:00.000Z at or before an instant, and
@@ -78,9 +79,11 @@
  *     has its instant outside `[T(now), now]`.
  *   R6 reads GitHub only when a last-window lag no hold row covers is taken by the governing row:
  *   one call, `gh api repos/{owner}/{repo}/pulls?state=open&per_page=100 --jq 'map({number})'`, its
- *   arguments an array, through the issue reminder's `createGh`, which asks for each open pull
- *   request's number alone; `--pulls <file>` hands such a list in as a file. A pull request that
- *   does not exist, is closed or is merged reads as not open, so no error text is parsed.
+ *   arguments an array, which asks for each open pull request's number alone, through `ghIn`
+ *   (`lib/open-pulls.mjs`), a `gh` of the issue reminder's shape that starts `gh` with the root as
+ *   its working directory, so it reads the root's repository wherever the command is started;
+ *   `--pulls <file>` hands such a list in as a file. A pull request that does not exist, is closed
+ *   or is merged reads as not open, so no error text is parsed.
  *
  *   FAIL-CLOSED. A missing or empty history can only turn red, by R3: it never passes a week that has
  *   a due lag. Exit 3 is what lies outside the tree and a retry can change: a measurement that is
@@ -93,8 +96,10 @@
  *   A malformed row is R1, exit 1, a state of the tree a retry meets unchanged. Exit 2 is a usage
  *   error, `--lags` without `--instant` or measured at another instant among them, so a stale
  *   measurement is never read in silence, and a `--take` or `--leave` whose package name holds a
- *   control character. Every line the command prints has its control characters escaped, and of
- *   what `gh` prints on stderr it passes on the first line, cut at 200 characters.
+ *   character `escapeControls` escapes. Every line the command prints has its control characters,
+ *   its line and paragraph separators and its directional formatting characters escaped
+ *   (`lib/terminal-text.mjs`), and of what `gh` prints on stderr it passes on the first line, cut
+ *   at 200 characters.
  *
  *   RESIDUAL LIMITS: (1) it measures the holds gate's population alone: a production dependency, and
  *   a Dependabot proposal outside that population, are not measured here (ADR-0036's scope); (2) R6
@@ -130,32 +135,38 @@
  *   verdict.
  * @layer infrastructure
  */
-import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   closeSync,
   fsyncSync,
   linkSync,
   mkdirSync,
-  mkdtempSync,
   openSync,
   readdirSync,
   readFileSync,
-  realpathSync,
-  rmSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { TextDecoder } from "node:util";
 import { createGit } from "./error-sites-gate.mjs";
-import { gitEnvironment } from "./lib/git-environment.mjs";
-import { createGh, fieldsOf } from "./lib/issue-reminder.mjs";
+import {
+  isText,
+  keyList,
+  parseMeasurement,
+  runHoldsGate,
+  sameKeys,
+} from "./lib/holds-measurement.mjs";
+import { DAY_MS, daysBetween, flagInstant, instantOf, iso, utcDay } from "./lib/instants.mjs";
+import { fieldsOf } from "./lib/issue-reminder.mjs";
+import { ghIn, isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
+import { isEntryPoint } from "./lib/script-entry.mjs";
+import { codeOf, escapeControls, ghFailure } from "./lib/terminal-text.mjs";
+import { HISTORY, ROW_NAME, ROW_NAME_FORM, rowDay } from "./lib/window-history.mjs";
 
 /** The history's directory, relative to the root. */
-export const HISTORY = "scripts/testing/dependency-window-history";
+export { HISTORY };
 /** The decision record whose `Superseded by` header line is this gate's death condition. */
 export const ADR = "docs/technical/ADR-0036-dependency-update-cadence.md";
 /**
@@ -176,13 +187,10 @@ const USAGE = Object.freeze([
   "usage: node scripts/testing/dependency-window-gate.mjs [--base <ref>] [--root <dir>] [--instant <iso>] [--lags <file>] [--pulls <file>]",
   "       node scripts/testing/dependency-window-gate.mjs --record [--take <name>=<pull>]... [--leave <name>=<reason>]... [--supersedes <row> --reason <text>] [--root <dir>] [--instant <iso>] [--lags <file>] [--pulls <file>]",
 ]);
-/** How much of a line another program printed is passed on, so one line never floods the log. */
-const LINE_LIMIT = 200;
 const DEFAULT_ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const HOLDS_GATE = fileURLToPath(new URL("./holds-gate.mjs", import.meta.url));
 const RECORD_COMMAND = "node scripts/testing/dependency-window-gate.mjs --record";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
 const WEEK_DAYS = 7;
 /** The staleness budget of ADR-0036, point 3, which the holds gate counts. */
 const BUDGET_DAYS = 30;
@@ -190,25 +198,12 @@ const BUDGET_DAYS = 30;
 const LAST_WINDOW_DAYS = BUDGET_DAYS - WEEK_DAYS;
 /** Tuesday, as `Date.prototype.getUTCDay` numbers it. */
 const OPENING_WEEKDAY = 2;
-/** GitHub's largest page: a listing that fills it may leave an open pull request past it. */
-const PULL_PAGE = 100;
 /**
  * The one call R6 makes. `--jq` keeps the number of each open pull request alone: a whole pull
- * request object runs to kilobytes, and a page of them would overflow the output `createGh` reads.
+ * request object runs to kilobytes, and a page of them would overflow the output `ghIn` reads.
  */
-const OPEN_PULLS_CALL = Object.freeze([
-  "api",
-  `repos/{owner}/{repo}/pulls?state=open&per_page=${String(PULL_PAGE)}`,
-  "--jq",
-  "map({number})",
-]);
+const OPEN_PULLS_CALL = openPullsCall("{number}");
 
-const ROW_NAME = /^(\d{4}-\d{2}-\d{2})-window(?:-[2-9]|-[1-9]\d+)?\.json$/;
-const ROW_NAME_FORM = "<YYYY-MM-DD>-window[-<n>].json";
-/** The instant as `Date.prototype.toISOString` writes it, which every row and document holds. */
-const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
-/** The instant `--instant` accepts: UTC always, so no time zone of the machine reads into it. */
-const FLAG_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/;
 const TAKE = /^([^=]+)=([1-9]\d*)$/;
 const SUPERSEDED_BY = /^- \*\*Superseded by\*\*: (.*)$/m;
 const SUCCESSOR = /\bADR-\d{4}\b/;
@@ -217,11 +212,6 @@ const NO_SUCCESSOR = "—";
 const ROW_KEYS = Object.freeze(["version", "instant", "updates"]);
 const CORRECTION_KEYS = Object.freeze(["version", "instant", "supersedes", "reason", "updates"]);
 const ENTRY_KEYS = Object.freeze(["name", "installed", "target", "maturedAt", "days"]);
-const DOCUMENT_KEYS = Object.freeze(["version", "instant", "complete", "packages"]);
-const PACKAGE_KEYS = Object.freeze(["name", "installed", "target", "state"]);
-const LAG_KEYS = Object.freeze([...PACKAGE_KEYS, "maturedAt", "days", "heldBy"]);
-const LAG_STATES = new Set(["within-budget", "held", "undocumented"]);
-const STATES = new Set([...LAG_STATES, "at-latest", "at-or-above", "absent", "no-mature"]);
 const VALUED_FLAGS = new Set([
   "--root",
   "--base",
@@ -238,21 +228,8 @@ const RECORD_FLAGS = Object.freeze(["--take", "--leave", "--supersedes", "--reas
 const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 
 /** @typedef {{ exitCode: number, stdout: string[], stderr: string[] }} Outcome */
-/**
- * @typedef {object} Lag A package the measurement reads as a lag.
- * @property {string} name
- * @property {string} installed
- * @property {string} target
- * @property {string} maturedAt The maturity instant, in ISO form.
- * @property {number} matured The same instant, in epoch milliseconds.
- * @property {number} days
- * @property {string | null} heldBy The `Package` cell of the hold row that covers it.
- */
-/**
- * @typedef {object} Measurement
- * @property {number} instant Epoch milliseconds measured at.
- * @property {Lag[]} lags Sorted by name.
- */
+/** @typedef {import("./lib/holds-measurement.mjs").Lag} Lag */
+/** @typedef {import("./lib/holds-measurement.mjs").Measurement} Measurement */
 /**
  * @typedef {object} Entry One update of a row.
  * @property {string} name
@@ -307,71 +284,12 @@ const UTF8 = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
 /** @type {(error: unknown) => string} */
 const messageOf = (error) => (error instanceof Error ? error.message : String(error));
 
-/** @type {(error: unknown) => string} */
-const codeOf = (error) =>
-  error instanceof Error && "code" in error && typeof error.code === "string"
-    ? error.code
-    : messageOf(error);
-
 /** @type {(left: string, right: string) => number} */
 const byText = (left, right) => (left < right ? -1 : Number(left > right));
 
 /** @type {(names: readonly string[]) => string} */
 const joinAnd = (names) =>
   names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1) ?? ""}`;
-
-/** @type {(value: unknown) => value is string} */
-const isText = (value) => typeof value === "string" && value.trim() !== "";
-
-/** @type {(value: unknown) => value is number} */
-const isPositiveInteger = (value) =>
-  typeof value === "number" && Number.isSafeInteger(value) && value > 0;
-
-/** @type {(keys: readonly string[], expected: readonly string[]) => boolean} */
-const sameKeys = (keys, expected) => keys.join("\n") === expected.join("\n");
-
-/** @type {(keys: readonly string[]) => string} */
-const keyList = (keys) => (keys.length === 0 ? "(none)" : keys.join(", "));
-
-/** @type {(instant: number) => string} */
-const iso = (instant) => new Date(instant).toISOString();
-
-/** @type {(instant: number) => string} */
-const utcDay = (instant) => iso(instant).slice(0, "YYYY-MM-DD".length);
-
-/** @type {(from: number, to: number) => number} */
-const daysBetween = (from, to) => Math.floor((to - from) / DAY_MS);
-
-/**
- * @description Writes every control character (C0, DEL and C1) as its `\uXXXX` escape, so a value
- *   a flag, a row or another program carries can reach a line of output and never act on the
- *   terminal that shows it or start a line of its own.
- * @param {string} text
- * @returns {string} The text with its control characters escaped.
- */
-function escapeControls(text) {
-  return [...text]
-    .map((character) => {
-      const code = character.codePointAt(0) ?? 0;
-      const control = code < 0x20 || (code >= 0x7f && code <= 0x9f);
-      return control ? `\\u${code.toString(16).padStart(4, "0")}` : character;
-    })
-    .join("");
-}
-
-/**
- * @param {string} text What another program printed.
- * @returns {string} Its first line that holds text, cut at `LINE_LIMIT` characters; empty when it
- *   printed none.
- */
-function firstLine(text) {
-  const line =
-    text
-      .split("\n")
-      .map((part) => part.trim())
-      .find((part) => part !== "") ?? "";
-  return line.length > LINE_LIMIT ? `${line.slice(0, LINE_LIMIT)}…` : line;
-}
 
 /**
  * @param {string} expected
@@ -410,31 +328,6 @@ export function weekOpening(instant) {
   const day = Math.floor(instant / DAY_MS) * DAY_MS;
   const sinceOpening = (new Date(day).getUTCDay() - OPENING_WEEKDAY + WEEK_DAYS) % WEEK_DAYS;
   return day - sinceOpening * DAY_MS;
-}
-
-/**
- * @param {unknown} value
- * @returns {number | null} The instant a row or a document holds, in epoch milliseconds, when it is
- *   written exactly as `toISOString` writes it; `null` otherwise.
- */
-function instantOf(value) {
-  if (typeof value !== "string" || !ISO_INSTANT.test(value)) return null;
-  const instant = Date.parse(value);
-  return Number.isNaN(instant) || iso(instant) !== value ? null : instant;
-}
-
-/**
- * @param {string} text The value of `--instant`.
- * @returns {number | null} The instant in epoch milliseconds, or `null` when it is no calendar
- *   instant in UTC.
- */
-function flagInstant(text) {
-  if (!FLAG_INSTANT.test(text)) return null;
-  const instant = Date.parse(text);
-  const seconds = "YYYY-MM-DDThh:mm:ss".length;
-  return Number.isNaN(instant) || iso(instant).slice(0, seconds) !== text.slice(0, seconds)
-    ? null
-    : instant;
 }
 
 /** @type {(code: number, lines: readonly string[]) => Outcome} */
@@ -589,96 +482,6 @@ function parseArguments(argv) {
 }
 
 /**
- * @description Reads the holds gate's `--json` document: version 1, complete, every package with
- *   the keys its state carries, every lag dated with the days that follow from its maturity.
- * @param {string} text
- * @param {string} where What the document is, for the lines that refuse it.
- * @returns {{ measurement: Measurement } | { unread: string[] }}
- */
-function parseMeasurement(text, where) {
-  /** @type {unknown} */
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { unread: [`${where} is not JSON`] };
-  }
-  const document = fieldsOf(data);
-  if (document.version !== 1) return { unread: [`${where} is not version 1`] };
-  const keys = Object.keys(document);
-  if (!sameKeys(keys, DOCUMENT_KEYS)) {
-    return {
-      unread: [
-        `${where} is not the holds gate's document: it holds ${keyList(keys)}, not ${DOCUMENT_KEYS.join(", ")}`,
-      ],
-    };
-  }
-  // Read before the packages: an incomplete document may hold a lag with no maturity instant.
-  if (document.complete !== true) {
-    return {
-      unread: [
-        `${where} is incomplete (complete: ${JSON.stringify(document.complete)}, not true), so the measurement is not whole and the lags it misses cannot be judged`,
-      ],
-    };
-  }
-  const read = lagsOf(document);
-  if ("problem" in read) {
-    return { unread: [`${where} is not the holds gate's document: ${read.problem}`] };
-  }
-  return read;
-}
-
-/**
- * @param {Record<string, unknown>} document A document of version 1 that holds the document's keys
- *   and says it is complete.
- * @returns {{ measurement: Measurement } | { problem: string }}
- */
-function lagsOf(document) {
-  const instant = instantOf(document.instant);
-  if (instant === null) return { problem: "its instant is no ISO instant" };
-  if (!Array.isArray(document.packages)) return { problem: "its packages are no list" };
-  /** @type {Lag[]} */
-  const lags = [];
-  /** @type {Set<string>} */
-  const names = new Set();
-  for (const value of document.packages) {
-    const entry = fieldsOf(value);
-    const { name, state, installed, target, heldBy } = entry;
-    if (!isText(name) || names.has(name)) {
-      return { problem: "a package has no name, or the name of another" };
-    }
-    names.add(name);
-    if (typeof state !== "string" || !STATES.has(state)) {
-      return { problem: `${name} is in no state the holds gate writes` };
-    }
-    const lagging = LAG_STATES.has(state);
-    const keys = lagging ? LAG_KEYS : PACKAGE_KEYS;
-    if (!sameKeys(Object.keys(entry), keys)) {
-      return { problem: `${name} holds ${keyList(Object.keys(entry))}, not ${keys.join(", ")}` };
-    }
-    if (!lagging) continue;
-    const matured = instantOf(entry.maturedAt);
-    const days = matured === null ? null : daysBetween(matured, instant);
-    const hold = heldBy === null || isText(heldBy) ? heldBy : undefined;
-    if (
-      !isText(installed) ||
-      !isText(target) ||
-      matured === null ||
-      days === null ||
-      entry.days !== days ||
-      hold === undefined
-    ) {
-      return {
-        problem: `${name} is a lag without its installed version, its target, its maturity instant, the days that follow from it, or its hold row`,
-      };
-    }
-    lags.push({ name, installed, target, maturedAt: iso(matured), matured, days, heldBy: hold });
-  }
-  lags.sort((left, right) => byText(left.name, right.name));
-  return { measurement: { instant, lags } };
-}
-
-/**
  * @description Runs the holds gate in the root at `now`, with `--json` on a file inside a fresh
  *   scratch directory, reads the document once, and removes the directory. The holds gate's exit
  *   code is not the measurement: it exits 1 on its own verdicts and still writes the document.
@@ -687,43 +490,31 @@ function lagsOf(document) {
  * @returns {{ measurement: Measurement } | { unread: string[] }}
  */
 function measure(root, now) {
-  const directory = mkdtempSync(path.join(tmpdir(), "dependency-window-"));
-  try {
-    const document = path.join(directory, "measurement.json");
-    const run = spawnSync(
-      process.execPath,
-      [HOLDS_GATE, "--instant", iso(now), "--json", document],
-      {
-        cwd: root,
-        encoding: "utf8",
-        env: gitEnvironment(process.env),
-        maxBuffer: 64 * 1024 * 1024,
-      }
-    );
-    if (run.error !== undefined) {
-      return { unread: [`the holds gate could not be run: ${run.error.message}`] };
-    }
-    /** @type {string} */
-    let text;
-    try {
-      text = readFileSync(document, "utf8");
-    } catch (error) {
-      if (codeOf(error) !== "ENOENT") {
-        return { unread: [`the holds gate's document could not be read (${codeOf(error)})`] };
-      }
-      const ended =
-        run.status === null ? `signal ${String(run.signal)}` : `exit ${String(run.status)}`;
-      return {
-        unread: [
-          `the holds gate wrote no document (${ended}), so nothing was measured`,
-          ...run.stderr.split("\n").filter((line) => line !== ""),
-        ],
-      };
-    }
-    return parseMeasurement(text, "the holds gate's document");
-  } finally {
-    rmSync(directory, { recursive: true, force: true });
+  const measured = runHoldsGate({
+    gate: HOLDS_GATE,
+    root,
+    args: ["--instant", iso(now)],
+    prefix: "dependency-window-",
+    document: "measurement.json",
+  });
+  const run = measured.ran;
+  if (run.error !== undefined) {
+    return { unread: [`the holds gate could not be run: ${run.error.message}`] };
   }
+  if ("code" in measured) {
+    if (measured.code !== "ENOENT") {
+      return { unread: [`the holds gate's document could not be read (${measured.code})`] };
+    }
+    const ended =
+      run.status === null ? `signal ${String(run.signal)}` : `exit ${String(run.status)}`;
+    return {
+      unread: [
+        `the holds gate wrote no document (${ended}), so nothing was measured`,
+        ...run.stderr.split("\n").filter((line) => line !== ""),
+      ],
+    };
+  }
+  return parseMeasurement(measured.text, "the holds gate's document");
 }
 
 /**
@@ -1012,8 +803,8 @@ export function readHistory(root) {
   const problems = [];
   for (const entry of entries.sort((left, right) => byText(left.name, right.name))) {
     const file = `${HISTORY}/${entry.name}`;
-    const date = ROW_NAME.exec(entry.name)?.[1];
-    if (date === undefined) {
+    const date = rowDay(entry.name);
+    if (date === null) {
       problems.push(`R1 ${file}: is not named ${ROW_NAME_FORM}, so it is no row of the history`);
       continue;
     }
@@ -1093,32 +884,21 @@ function deathVerdict(root) {
 }
 
 /**
- * @param {unknown} error What `createGh`'s runner threw.
- * @returns {string} Why the call failed, in one line: the first line `gh` printed on stderr, else
- *   its exit status, else what kept it from running.
- */
-function ghFailure(error) {
-  const { stderr, status } = fieldsOf(error);
-  const said = typeof stderr === "string" ? firstLine(stderr) : "";
-  if (said !== "") return said;
-  if (typeof status === "number") return `gh exited ${String(status)}`;
-  return firstLine(messageOf(error));
-}
-
-/**
  * @description The open pull requests: the `--pulls` file when given, else one call of GitHub's
- *   CLI, which reads the repository from `GH_REPO` or from the working directory's remote. Both
- *   are a list of objects that each carry a pull request's `number`.
+ *   CLI with the root as its working directory, so it reads the repository from `GH_REPO` or from
+ *   the root's remote, wherever the command was started. Both are a list of objects that each
+ *   carry a pull request's `number`, shorter than a page.
  * @param {string | undefined} file
+ * @param {string} root
  * @returns {{ open: Set<number> } | { unread: string[] }}
  */
-function listOpenPulls(file) {
+function listOpenPulls(file, root) {
   const where =
     file === undefined ? "GitHub's open pull requests" : `the open pull requests ${file}`;
   /** @type {string} */
   let text;
   try {
-    text = file === undefined ? createGh()(OPEN_PULLS_CALL) : readFileSync(file, "utf8");
+    text = file === undefined ? ghIn(root)(OPEN_PULLS_CALL) : readFileSync(file, "utf8");
   } catch (error) {
     return {
       unread: [
@@ -1128,29 +908,9 @@ function listOpenPulls(file) {
       ],
     };
   }
-  /** @type {unknown} */
-  let data;
-  try {
-    data = JSON.parse(text);
-  } catch {
-    return { unread: [`${where} are not JSON`] };
-  }
-  if (!Array.isArray(data)) return { unread: [`${where} are no list`] };
-  if (data.length >= PULL_PAGE) {
-    return {
-      unread: [
-        `${where} fill the page of ${String(PULL_PAGE)}, so an open pull request could lie past it`,
-      ],
-    };
-  }
-  /** @type {Set<number>} */
-  const open = new Set();
-  for (const value of data) {
-    const { number } = fieldsOf(value);
-    if (!isPositiveInteger(number)) return { unread: [`${where} hold an entry with no number`] };
-    open.add(number);
-  }
-  return { open };
+  const read = readOpenPulls(text);
+  if ("refusal" in read) return { unread: [`${where} ${read.why}`] };
+  return { open: new Set(read.pulls.map((pull) => pull.number)) };
 }
 
 /**
@@ -1347,7 +1107,7 @@ export function runGate(options) {
       const judged = governingVerdicts(measurement, governing);
       verdicts.push(...judged.r4, ...judged.r5, ...judged.r6);
       if (judged.taken.length > 0) {
-        const listing = listOpenPulls(options.pulls);
+        const listing = listOpenPulls(options.pulls, options.root);
         if ("unread" in listing) unread.push(...listing.unread);
         else {
           for (const { lag, pull } of judged.taken) {
@@ -1586,7 +1346,7 @@ export function recordWindow(options) {
   const opened = weekOpening(now);
   const refusals = recordRefusals(options, measurement, history.rows, opened);
   if (options.takes.length > 0) {
-    const listing = listOpenPulls(options.pulls);
+    const listing = listOpenPulls(options.pulls, options.root);
     if ("unread" in listing) {
       return outcomeOf(refusals, listing.unread) ?? failed(EXIT.UNREAD, listing.unread);
     }
@@ -1627,18 +1387,7 @@ function main(argv, environment) {
   return runGate({ ...options, base });
 }
 
-/** @returns {boolean} True when the process runs this file, so importing it runs nothing. */
-function isEntryPoint() {
-  const entry = process.argv[1];
-  if (entry === undefined) return false;
-  try {
-    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
-  } catch {
-    return false;
-  }
-}
-
-if (isEntryPoint()) {
+if (isEntryPoint(import.meta.url)) {
   /** @type {Outcome} */
   let outcome;
   try {
