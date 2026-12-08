@@ -537,11 +537,12 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    seven-day `cooldown`, and Dependabot applies it only where the registry
    gives it a publication date, which is Docker Hub alone: the `node` build
    image waits seven days, a refresh of its digest under the same tag included,
-   and the distroless runtime image on `gcr.io` waits none and is proposed as
-   soon as it is published (`registry_tag_release_date` in
+   and the distroless runtime image on `gcr.io` waits none and is proposed at
+   the first weekly run after it is published (`registry_tag_release_date` in
    `docker/lib/dependabot/docker/update_checker.rb` of dependabot-core, read on
    2026-12-08: it reads Docker Hub and otherwise logs that it skips the
-   cooldown; read in the source, not seen in a run). Dependabot opens no
+   cooldown, as it does for a run in which Docker Hub does not answer; read in
+   the source, not seen in a run). Dependabot opens no
    security update for Docker
    (<https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories>,
    the row of Docker), so a fix in the build image that the container scan is
