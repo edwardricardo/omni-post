@@ -54,8 +54,9 @@
  *   `.git`, so every linked worktree writes the same file; else, or when git cannot name it, the
  *   root of this checkout. It holds `{ version: 1, measuredAt, head, onMain, red, unmeasured,
  *   lastWindow, held, oldestLag, dependabot }`: `lastWindow` is the UTC day the latest row of the
- *   window gate's history is named for, or `null`, a history that cannot be read being named on
- *   stderr; `held` counts the lags a hold row names, and `oldestLag`, `{ name, maturedAt }`, is the
+ *   window gate's history is named for, the layout both commands read from
+ *   `lib/window-history.mjs`, or `null`, a history that cannot be read being named on stderr;
+ *   `held` counts the lags a hold row names, and `oldestLag`, `{ name, maturedAt }`, is the
  *   earliest-matured lag no hold row names, both `null` when the holds gate gave no complete
  *   document; `dependabot` is `{ open: [<number>...] }` or `{ unread: <word> }`, the word one of
  *   `gh-failed`, `not-json`, `not-a-list`, `full-page`, `no-number` and `no-author`. Every field is
@@ -76,10 +77,11 @@
  *   detail reaches an issue inside a Markdown code span whose fence it cannot close, so a name in it
  *   mentions no person or team.
  *
- *   GITHUB. Every call goes through the issue reminder's `createGh`, with the checkout's root as the
- *   process's working directory for the call (`ghIn` of `lib/open-pulls.mjs`), so `gh` reads that
- *   checkout's repository wherever the command was started. The command reads no token and passes
- *   none in an argument: `gh` reads its own from its environment.
+ *   GITHUB. Every call goes through `ghIn` of `lib/open-pulls.mjs`, a `gh` of the issue reminder's
+ *   shape that starts GitHub's CLI with the checkout's root as `gh`'s working directory, so `gh`
+ *   reads that checkout's repository wherever the command was started, and the command's own
+ *   working directory never moves. The command reads no token and passes none in an argument: `gh`
+ *   reads its own from its environment.
  *
  *   OUTPUT. Every line has the control characters, the line and paragraph separators and the
  *   directional formatting characters of what a report, a document, a gate or GitHub carried
@@ -100,8 +102,8 @@
  *
  *   Usage: `node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]` and `node
  *   scripts/testing/red-check.mjs --remind [--instant <iso>]`. `--instant` is an instant in UTC,
- *   `<YYYY-MM-DD>T<hh:mm:ss>[.<ms>]Z`; `--state` names the state file of a local run. Exit 0 every
- *   gate green, 1 a red gate, 2 a usage error, 3 no red gate and one unmeasured.
+ *   `<YYYY-MM-DD>T<hh:mm:ss>[.<ms>]Z`; `--state` names the state file of a local run. Its exit codes
+ *   are the ones EXIT CODES gives.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
@@ -120,12 +122,13 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { classifyAudit } from "./lib/audit-report.mjs";
 import { gitEnvironment } from "./lib/git-environment.mjs";
-import { HISTORY, parseMeasurement, ROW_NAME, runHoldsGate } from "./lib/holds-measurement.mjs";
+import { parseMeasurement, runHoldsGate } from "./lib/holds-measurement.mjs";
 import { flagInstant, iso, utcDay } from "./lib/instants.mjs";
 import { fieldsOf, remindIssues } from "./lib/issue-reminder.mjs";
 import { ghIn, isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
 import { codeOf, escapeControls, firstLine, ghFailure } from "./lib/terminal-text.mjs";
+import { HISTORY, rowDay } from "./lib/window-history.mjs";
 
 const PREFIX = "red-check: ";
 const USAGE = Object.freeze([
@@ -163,9 +166,12 @@ const DEPENDABOT = "dependabot[bot]";
  * @property {readonly string[]} args
  * @property {RegExp} pass The line, whole, it prints on stdout when it passes.
  */
-/** @type {ExitCodeGate} */
+/**
+ * @typedef {Omit<ExitCodeGate, "name">} ExitCodeProgram What starts a gate read by its exit code,
+ *   and its pass line; the table of gates gives its name.
+ */
+/** @type {ExitCodeProgram} */
 const WATCHLIST = Object.freeze({
-  name: "watchlist",
   file: process.execPath,
   args: Object.freeze([
     fileURLToPath(new URL("./maturity-watchlist.mjs", import.meta.url)),
@@ -173,22 +179,43 @@ const WATCHLIST = Object.freeze({
   ]),
   pass: /^maturity-watchlist: \d+ entries, all valid$/,
 });
-/** @type {ExitCodeGate} */
+/** @type {ExitCodeProgram} */
 const WINDOW = Object.freeze({
-  name: "window",
   file: process.execPath,
   args: Object.freeze([fileURLToPath(new URL("./dependency-window-gate.mjs", import.meta.url))]),
   pass: /^dependency-window-gate: PASS$/,
 });
-/** Each gate, in the order it runs, with the command that reproduces it on a checkout of `main`. */
-const REPRODUCE = new Map([
-  ["audit", "pnpm audit --audit-level moderate --json"],
-  ["holds", "node scripts/testing/holds-gate.mjs"],
-  ["watchlist", "node scripts/testing/maturity-watchlist.mjs --check"],
-  ["dedupe", "pnpm dedupe --check"],
-  ["window", "node scripts/testing/dependency-window-gate.mjs"],
+/** @type {(reading: Reading) => Measured} */
+const withoutLags = (reading) => ({ reading, lags: null });
+/**
+ * Each gate, named once, in the order it runs, which its line, the state file's lists and the
+ * issues of `--remind` follow: its name, how it is read, and the command that reproduces it on a
+ * checkout of `main`.
+ * @type {readonly ClockGate[]}
+ */
+const GATES = Object.freeze([
+  {
+    name: "audit",
+    read: (name, limits) => withoutLags(readAudit(name, limits)),
+    reproduce: "pnpm audit --audit-level moderate --json",
+  },
+  { name: "holds", read: readHolds, reproduce: "node scripts/testing/holds-gate.mjs" },
+  {
+    name: "watchlist",
+    read: (name, limits) => withoutLags(readExitCodeGate({ name, ...WATCHLIST }, limits)),
+    reproduce: "node scripts/testing/maturity-watchlist.mjs --check",
+  },
+  {
+    name: "dedupe",
+    read: (name, limits) => withoutLags(readDedupe(name, limits)),
+    reproduce: "pnpm dedupe --check",
+  },
+  {
+    name: "window",
+    read: (name, limits) => withoutLags(readExitCodeGate({ name, ...WINDOW }, limits)),
+    reproduce: "node scripts/testing/dependency-window-gate.mjs",
+  },
 ]);
-const GATES = Object.freeze([...REPRODUCE.keys()]);
 /** The label of the issues `--remind` keeps, one per red gate. */
 const LABEL = Object.freeze({
   name: "clock-gate-red",
@@ -215,6 +242,18 @@ const OPEN_ISSUES_CALL = Object.freeze([
 /** @typedef {{ gate: string, verdict: Verdict, detail: string }} Reading */
 /** @typedef {{ timeoutMs: number, maxBuffer: number }} Limits */
 /** @typedef {import("./lib/holds-measurement.mjs").Lag} Lag */
+/**
+ * @typedef {object} Measured What reading one gate gave.
+ * @property {Reading} reading
+ * @property {Lag[] | null} lags The holds gate's lags when its document is complete and names every
+ *   lag as an npm package; `null` otherwise, and for every other gate.
+ */
+/**
+ * @typedef {object} ClockGate One of the gates the clock can turn red.
+ * @property {string} name Its name, on its line, in the state file and in its issue's title.
+ * @property {(name: string, limits: Limits) => Measured} read Runs it once and reads it.
+ * @property {string} reproduce The command that reproduces it on a checkout of `main`.
+ */
 /** @typedef {import("node:child_process").SpawnSyncReturns<string>} Ran */
 /** @typedef {import("./lib/issue-reminder.mjs").Gh} Gh */
 /**
@@ -223,7 +262,11 @@ const OPEN_ISSUES_CALL = Object.freeze([
  * @property {boolean} remind Whether the run keeps the issues of the red gates.
  * @property {string | undefined} state The state file `--state` names.
  */
-/** @typedef {{ open: number[] } | { unread: string, why: string }} Dependabot */
+/**
+ * @typedef {{ open: number[] } | { unread: string, why: string }} Dependabot The state file's
+ *   `dependabot` field, whose `unread` is the fixed word of why the listing was not read, with
+ *   `why`, the end of the line stderr carries.
+ */
 /** @typedef {{ exitCode: number, stdout: string[], stderr: string[] }} Outcome */
 
 /**
@@ -325,35 +368,37 @@ function namedAdvisories(names) {
 }
 
 /**
+ * @param {string} name The gate's name in the table of gates.
  * @param {Limits} limits
  * @returns {Reading} The audit, read by `classifyAudit` from the report pnpm prints.
  */
-function readAudit(limits) {
+function readAudit(name, limits) {
   const ran = start("pnpm", ["audit", "--audit-level", "moderate", "--json"], limits);
   const end = endOf(ran, limits);
-  if (ran.error !== undefined) return reading("audit", VERDICT.UNMEASURED, end);
+  if (ran.error !== undefined) return reading(name, VERDICT.UNMEASURED, end);
   const verdict = classifyAudit(ran.stdout, ran.status);
   if (verdict.verdict === "FOUND") {
     const count = verdict.advisories.length;
     return reading(
-      "audit",
+      name,
       VERDICT.RED,
       `${end}: ${String(count)} ${count === 1 ? "advisory" : "advisories"}: ${namedAdvisories(verdict.advisories)}`
     );
   }
   if (verdict.verdict === "CLEAN") {
-    return reading("audit", VERDICT.GREEN, `${end}: no advisory at moderate or above`);
+    return reading(name, VERDICT.GREEN, `${end}: no advisory at moderate or above`);
   }
-  return reading("audit", VERDICT.UNMEASURED, `${end}: ${verdict.reason}`);
+  return reading(name, VERDICT.UNMEASURED, `${end}: ${verdict.reason}`);
 }
 
 /**
  * @description Runs the holds gate once and reads its document with the one strict parser of it.
+ * @param {string} name The gate's name in the table of gates.
  * @param {Limits} limits
- * @returns {{ reading: Reading, lags: Lag[] | null }} The reading, and the document's lags when it
- *   is complete and names every lag as an npm package.
+ * @returns {Measured} The reading, and the document's lags when it is complete and names every lag
+ *   as an npm package.
  */
-function readHolds(limits) {
+function readHolds(name, limits) {
   const measured = runHoldsGate({
     gate: HOLDS_GATE,
     root: ROOT,
@@ -366,7 +411,7 @@ function readHolds(limits) {
   const end = endOf(ran, limits);
   /** @type {(detail: string) => { reading: Reading, lags: null }} */
   const unmeasured = (detail) => ({
-    reading: reading("holds", VERDICT.UNMEASURED, detail),
+    reading: reading(name, VERDICT.UNMEASURED, detail),
     lags: null,
   });
   if ("code" in measured) {
@@ -391,7 +436,7 @@ function readHolds(limits) {
     const held = lags.filter((lag) => lag.heldBy !== null).length;
     return {
       reading: reading(
-        "holds",
+        name,
         VERDICT.GREEN,
         `${end}: ${String(lags.length)} ${lags.length === 1 ? "lag" : "lags"}, ${String(held)} held`
       ),
@@ -402,7 +447,7 @@ function readHolds(limits) {
     const undocumented = lags.filter((lag) => lag.state === "undocumented").map((lag) => lag.name);
     return {
       reading: reading(
-        "holds",
+        name,
         VERDICT.RED,
         undocumented.length > 0
           ? `${end}: undocumented past the budget: ${undocumented.join(", ")}`
@@ -411,7 +456,7 @@ function readHolds(limits) {
       lags,
     };
   }
-  return { reading: reading("holds", VERDICT.UNMEASURED, end), lags };
+  return { reading: reading(name, VERDICT.UNMEASURED, end), lags };
 }
 
 /**
@@ -444,20 +489,21 @@ export function readExitCodeGate(gate, limits = GATE_LIMITS) {
 }
 
 /**
+ * @param {string} name The gate's name in the table of gates.
  * @param {Limits} limits
  * @returns {Reading} `pnpm dedupe --check`: red only when it fails with its own check error.
  */
-function readDedupe(limits) {
+function readDedupe(name, limits) {
   const ran = start("pnpm", ["dedupe", "--check", "--loglevel=error"], limits);
   const end = endOf(ran, limits);
   if (ran.error !== undefined || ran.status === null) {
-    return reading("dedupe", VERDICT.UNMEASURED, end);
+    return reading(name, VERDICT.UNMEASURED, end);
   }
-  if (ran.status === 0) return reading("dedupe", VERDICT.GREEN, end);
+  if (ran.status === 0) return reading(name, VERDICT.GREEN, end);
   if (`${ran.stdout}\n${ran.stderr}`.includes(DEDUPE_ISSUES)) {
-    return reading("dedupe", VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`);
+    return reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`);
   }
-  return reading("dedupe", VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
+  return reading(name, VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
 }
 
 /**
@@ -527,7 +573,7 @@ function lastWindow() {
     };
   }
   const days = names
-    .map((name) => ROW_NAME.exec(name)?.[1] ?? "")
+    .map((name) => rowDay(name) ?? "")
     .filter((day) => {
       const instant = Date.parse(`${day}T00:00:00.000Z`);
       return !Number.isNaN(instant) && utcDay(instant) === day;
@@ -550,7 +596,7 @@ function listDependabot() {
     return { unread: "gh-failed", why: `could not be listed (${ghFailure(error)})` };
   }
   const read = readOpenPulls(text);
-  if ("unread" in read) return { unread: read.unread, why: read.why };
+  if ("refusal" in read) return { unread: read.refusal, why: read.why };
   /** @type {number[]} */
   const open = [];
   for (const { number, fields } of read.pulls) {
@@ -683,7 +729,7 @@ function leaveState({ now, head, onMain, readings, lags, target }) {
 const titleOf = (gate) => `Clock-driven gate red: ${gate}`;
 
 /** Each gate's issue, by its fixed title: the only issues `--remind` closes. */
-const GATE_OF_TITLE = new Map(GATES.map((gate) => [titleOf(gate), gate]));
+const GATE_OF_TITLE = new Map(GATES.map((gate) => [titleOf(gate.name), gate.name]));
 
 /**
  * @description One line of text as a Markdown code span. Inside one, GitHub mentions no person or
@@ -764,7 +810,7 @@ function keepIssues({ readings, today, commit }) {
         body: [
           `The clock-driven gate \`${entry.gate}\` is red on ${today} at ${commit}: ${detail}`,
           "",
-          `Reproduce it on a checkout of \`main\` with \`${REPRODUCE.get(entry.gate) ?? "pnpm check:red"}\`; \`pnpm check:red\` runs the five clock-driven gates.`,
+          `Reproduce it on a checkout of \`main\` with \`${GATES.find((gate) => gate.name === entry.gate)?.reproduce ?? "pnpm check:red"}\`; \`pnpm check:red\` runs the five clock-driven gates.`,
           "",
           "Opened by `node scripts/testing/red-check.mjs --remind`. A run of it that finds the gate still red comments here, once a day at most, and the first run that finds the gate green closes this issue.",
         ].join("\n"),
@@ -810,15 +856,9 @@ function main(argv) {
     };
   }
   const { now } = parsed.options;
-  const audit = readAudit(GATE_LIMITS);
-  const holds = readHolds(GATE_LIMITS);
-  const readings = [
-    audit,
-    holds.reading,
-    readExitCodeGate(WATCHLIST),
-    readDedupe(GATE_LIMITS),
-    readExitCodeGate(WINDOW),
-  ];
+  const measured = GATES.map((gate) => gate.read(gate.name, GATE_LIMITS));
+  const readings = measured.map((entry) => entry.reading);
+  const lags = measured.find((entry) => entry.lags !== null)?.lags ?? null;
   const red = readings.filter((entry) => entry.verdict === VERDICT.RED).map((entry) => entry.gate);
   const unmeasured = readings
     .filter((entry) => entry.verdict === VERDICT.UNMEASURED)
@@ -843,9 +883,7 @@ function main(argv) {
     stderr.push(...kept.problems.map((problem) => escapeControls(`${PREFIX}${problem}`)));
     githubFailed = kept.problems.length > 0;
   } else {
-    stderr.push(
-      ...leaveState({ now, head, onMain, readings, lags: holds.lags, target: parsed.options.state })
-    );
+    stderr.push(...leaveState({ now, head, onMain, readings, lags, target: parsed.options.state }));
   }
   const stdout = [
     ...readings.map((entry) => `${entry.gate}\t${entry.verdict}\t${escapeControls(entry.detail)}`),

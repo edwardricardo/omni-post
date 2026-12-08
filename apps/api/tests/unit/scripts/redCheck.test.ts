@@ -2,11 +2,12 @@
  * @file redCheck.test.ts
  * @description Pins `scripts/testing/red-check.mjs` (`pnpm check:red`), the command that runs the
  *   five gates the clock can turn red (`audit`, `holds`, `watchlist`, `dedupe`, `window`), prints
- *   one line each and a summary, and exits 0 when all are green, 1 when one is red, 3 when none is
- *   red and one could not be measured. A gate is GREEN only on its own evidence: a clean report, a
- *   complete document, or the line the gate prints when it passes. A local run writes the state
- *   file under the main checkout's `.claude/state/`; `--remind` keeps one issue per red gate and
- *   closes the issue of a gate that is green again.
+ *   one line each and a summary, and exits 0 when every gate is green, 1 when at least one is red,
+ *   3 when none is red and at least one could not be measured or, under `--remind`, a GitHub call
+ *   failed or a listing was refused, and 2 on a usage error, which runs no gate. A gate is GREEN
+ *   only on its own evidence: a clean report, a complete document, or the line the gate prints
+ *   when it passes. A local run writes the state file under the main checkout's `.claude/state/`;
+ *   `--remind` keeps one issue per red gate and closes the issue of a gate that is green again.
  *
  *   Every case but two drives the command as a process over a scratch tree of its own: a copy of
  *   the command and of every module it imports, read from the files themselves, beside doubles of
@@ -301,6 +302,18 @@ const makeState = (overrides: Partial<State> = {}): State => ({
 });
 
 const stateText = (state: State): string => `${JSON.stringify(state, null, 2)}\n`;
+
+/** An open pull request as the listing keeps it: its number and its author's login. */
+interface Pull {
+  readonly number: number;
+  readonly author: string | null;
+}
+
+const makePull = (overrides: Partial<Pull> = {}): Pull => ({
+  number: 1050,
+  author: "dependabot[bot]",
+  ...overrides,
+});
 
 /** The file a name resolves to through the suite's own `PATH`, its links followed. */
 const onPath = (name: string): string => {
@@ -920,7 +933,11 @@ describe("a gate that could not be measured", () => {
   it("reads a pass line only whole, and only on stdout", () => {
     const head = plant(
       makeGates({
-        watchlist: { stderr: `${WATCHLIST_PASS}\n`, exit: 0 },
+        watchlist: {
+          stdout: `${WATCHLIST_PASS} (cached)\n`,
+          stderr: `${WATCHLIST_PASS}\n`,
+          exit: 0,
+        },
         window: { stdout: `note: ${WINDOW_PASS}\n${WINDOW_PASS}, or so\n`, exit: 0 },
       })
     );
@@ -1314,6 +1331,37 @@ describe("the state file of a local run", () => {
     );
     expect(readFileSync(statePath(), "utf8")).toBe(
       stateText(makeState({ head, dependabot: { unread: "not-json" } }))
+    );
+  });
+
+  it.each<[string, () => string, string, string]>([
+    ["is no list", () => JSON.stringify(makePull()), "are no list", "not-a-list"],
+    [
+      "holds an entry with no number",
+      () => JSON.stringify([makePull(), makePull({ number: 0 })]),
+      "hold an entry with no number",
+      "no-number",
+    ],
+    [
+      "holds an entry whose author is no login",
+      () => JSON.stringify([makePull(), { ...makePull({ number: 1054 }), author: 42 }]),
+      "hold an entry whose author is no login",
+      "no-author",
+    ],
+  ])("writes dependabot unread, naming why, when the listing %s", (_label, listing, why, word) => {
+    const head = plant(makeGates(), { pulls: { stdout: listing() } });
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(result.stderr).toBe(
+      lines(
+        `red-check: the open pull requests ${why}: the state file reads dependabot unread`,
+        wroteState()
+      )
+    );
+    expect(readFileSync(statePath(), "utf8")).toBe(
+      stateText(makeState({ head, dependabot: { unread: word } }))
     );
   });
 

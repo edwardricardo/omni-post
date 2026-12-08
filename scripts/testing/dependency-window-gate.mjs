@@ -79,11 +79,11 @@
  *     has its instant outside `[T(now), now]`.
  *   R6 reads GitHub only when a last-window lag no hold row covers is taken by the governing row:
  *   one call, `gh api repos/{owner}/{repo}/pulls?state=open&per_page=100 --jq 'map({number})'`, its
- *   arguments an array, through the issue reminder's `createGh`, which asks for each open pull
- *   request's number alone (`lib/open-pulls.mjs`); `gh` runs with the root as its working
- *   directory, so it reads the root's repository wherever the command is started; `--pulls <file>`
- *   hands such a list in as a file. A pull request that does not exist, is closed or is merged reads
- *   as not open, so no error text is parsed.
+ *   arguments an array, which asks for each open pull request's number alone, through `ghIn`
+ *   (`lib/open-pulls.mjs`), a `gh` of the issue reminder's shape that starts `gh` with the root as
+ *   its working directory, so it reads the root's repository wherever the command is started;
+ *   `--pulls <file>` hands such a list in as a file. A pull request that does not exist, is closed
+ *   or is merged reads as not open, so no error text is parsed.
  *
  *   FAIL-CLOSED. A missing or empty history can only turn red, by R3: it never passes a week that has
  *   a due lag. Exit 3 is what lies outside the tree and a retry can change: a measurement that is
@@ -152,11 +152,9 @@ import { fileURLToPath } from "node:url";
 import { TextDecoder } from "node:util";
 import { createGit } from "./error-sites-gate.mjs";
 import {
-  HISTORY,
   isText,
   keyList,
   parseMeasurement,
-  ROW_NAME,
   runHoldsGate,
   sameKeys,
 } from "./lib/holds-measurement.mjs";
@@ -165,6 +163,7 @@ import { fieldsOf } from "./lib/issue-reminder.mjs";
 import { ghIn, isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
 import { codeOf, escapeControls, ghFailure } from "./lib/terminal-text.mjs";
+import { HISTORY, ROW_NAME, ROW_NAME_FORM, rowDay } from "./lib/window-history.mjs";
 
 /** The history's directory, relative to the root. */
 export { HISTORY };
@@ -201,11 +200,10 @@ const LAST_WINDOW_DAYS = BUDGET_DAYS - WEEK_DAYS;
 const OPENING_WEEKDAY = 2;
 /**
  * The one call R6 makes. `--jq` keeps the number of each open pull request alone: a whole pull
- * request object runs to kilobytes, and a page of them would overflow the output `createGh` reads.
+ * request object runs to kilobytes, and a page of them would overflow the output `ghIn` reads.
  */
 const OPEN_PULLS_CALL = openPullsCall("{number}");
 
-const ROW_NAME_FORM = "<YYYY-MM-DD>-window[-<n>].json";
 const TAKE = /^([^=]+)=([1-9]\d*)$/;
 const SUPERSEDED_BY = /^- \*\*Superseded by\*\*: (.*)$/m;
 const SUCCESSOR = /\bADR-\d{4}\b/;
@@ -805,8 +803,8 @@ export function readHistory(root) {
   const problems = [];
   for (const entry of entries.sort((left, right) => byText(left.name, right.name))) {
     const file = `${HISTORY}/${entry.name}`;
-    const date = ROW_NAME.exec(entry.name)?.[1];
-    if (date === undefined) {
+    const date = rowDay(entry.name);
+    if (date === null) {
       problems.push(`R1 ${file}: is not named ${ROW_NAME_FORM}, so it is no row of the history`);
       continue;
     }
@@ -911,7 +909,7 @@ function listOpenPulls(file, root) {
     };
   }
   const read = readOpenPulls(text);
-  if ("unread" in read) return { unread: [`${where} ${read.why}`] };
+  if ("refusal" in read) return { unread: [`${where} ${read.why}`] };
   return { open: new Set(read.pulls.map((pull) => pull.number)) };
 }
 

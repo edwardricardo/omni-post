@@ -2,9 +2,8 @@
 /**
  * @file holds-measurement.mjs
  * @description The holds gate's measurement as the dependency window's gate and the red check read
- *   it: one run of the gate with `--json` on a path inside a directory made for that run, one
- *   strict parser of the document it writes, and the history where the weekly window records what
- *   it did with the lags the measurement found. The document is read whole or refused: version 1,
+ *   it: one run of the gate with `--json` on a path inside a directory made for that run, and one
+ *   strict parser of the document it writes. The document is read whole or refused: version 1,
  *   the keys `version`, `instant`, `complete` and `packages` in that order, `complete: true`, every
  *   package in a state the holds gate writes with the keys that state carries, and every lag dated
  *   with the days that follow from its maturity and the document's instant. A package in a state
@@ -20,13 +19,6 @@ import { daysBetween, instantOf, iso } from "./instants.mjs";
 import { fieldsOf } from "./issue-reminder.mjs";
 import { codeOf } from "./terminal-text.mjs";
 
-/** The dependency window's history, relative to the root. */
-export const HISTORY = "scripts/testing/dependency-window-history";
-/**
- * A row's file name: `<YYYY-MM-DD>-window.json`, or `-window-<n>.json` from 2 on when the day
- * already holds one; the first group is the day.
- */
-export const ROW_NAME = /^(\d{4}-\d{2}-\d{2})-window(?:-[2-9]|-[1-9]\d+)?\.json$/;
 /** The states of a package the measurement reads as a lag. */
 const LAG_STATES = new Set(["within-budget", "held", "undocumented"]);
 const STATES = new Set([...LAG_STATES, "at-latest", "at-or-above", "absent", "no-mature"]);

@@ -5,11 +5,12 @@
  *   one call of GitHub's CLI, its arguments an array, that keeps through `--jq` only what the
  *   caller needs of each pull request, since a page of whole pull request objects runs to
  *   megabytes; one reader of its answer, which refuses a full page rather than miss what lies past
- *   it; and the issue reminder's `gh`, run with a directory of the caller's as its working
- *   directory, so it reads that checkout's repository wherever the command was started.
+ *   it; and a `gh` of the issue reminder's shape that runs with a directory of the caller's as its
+ *   working directory, so it reads that checkout's repository wherever the command was started.
  * @layer infrastructure
  */
-import { createGh, fieldsOf } from "./issue-reminder.mjs";
+import { execFileSync } from "node:child_process";
+import { fieldsOf } from "./issue-reminder.mjs";
 
 /** GitHub's largest page: a listing that fills it may leave an open pull request past it. */
 const PULL_PAGE = 100;
@@ -18,7 +19,9 @@ const PULL_PAGE = 100;
 /** @typedef {{ number: number, fields: Record<string, unknown> }} OpenPull */
 /**
  * @typedef {{ pulls: OpenPull[] } |
- *   { unread: "not-json" | "not-a-list" | "full-page" | "no-number", why: string }} OpenPulls
+ *   { refusal: "not-json" | "not-a-list" | "full-page" | "no-number", why: string }} OpenPulls
+ *   The pull requests, or the listing refused: `refusal` the fixed word of why it could not be
+ *   read, and `why` the end of a sentence that starts with what the listing is.
  */
 
 /**
@@ -48,8 +51,7 @@ export function openPullsCall(keep) {
  * @description Reads the listing's answer: a JSON list shorter than a page, each entry an object
  *   with a pull request's number.
  * @param {string} text
- * @returns {OpenPulls} The pull requests, or why the answer was not read: a fixed word and the end
- *   of a sentence that starts with what the listing is.
+ * @returns {OpenPulls} The pull requests, or the fixed word of the refusal and why.
  */
 export function readOpenPulls(text) {
   /** @type {unknown} */
@@ -57,12 +59,12 @@ export function readOpenPulls(text) {
   try {
     data = JSON.parse(text);
   } catch {
-    return { unread: "not-json", why: "are not JSON" };
+    return { refusal: "not-json", why: "are not JSON" };
   }
-  if (!Array.isArray(data)) return { unread: "not-a-list", why: "are no list" };
+  if (!Array.isArray(data)) return { refusal: "not-a-list", why: "are no list" };
   if (data.length >= PULL_PAGE) {
     return {
-      unread: "full-page",
+      refusal: "full-page",
       why: `fill the page of ${String(PULL_PAGE)}, so an open pull request could lie past it`,
     };
   }
@@ -72,7 +74,7 @@ export function readOpenPulls(text) {
     const fields = fieldsOf(value);
     const { number } = fields;
     if (!isPositiveInteger(number)) {
-      return { unread: "no-number", why: "hold an entry with no number" };
+      return { refusal: "no-number", why: "hold an entry with no number" };
     }
     pulls.push({ number, fields });
   }
@@ -80,23 +82,20 @@ export function readOpenPulls(text) {
 }
 
 /**
- * @description The issue reminder's `gh`, each call made with `directory` as the process's working
- *   directory and the previous one restored after it, so `gh` reads the repository of that
- *   directory's checkout and never the one the command was started in. The reminder's module is
- *   used as it is: it starts `gh` in the working directory, and a call is synchronous, so nothing
- *   else runs while the directory is changed.
+ * @description A `gh` of the issue reminder's shape that starts GitHub's CLI with `directory` as
+ *   `gh`'s own working directory, so `gh` reads the repository of that directory's checkout and
+ *   never the one the command was started in, and the process's working directory never moves.
+ *   It does not call the reminder's `createGh`, which takes no working directory and is edited only
+ *   under the Maintainer's grant; it starts `gh` as that runner does, the arguments an array,
+ *   `encoding: "utf8"` and `stdio: ["ignore", "pipe", "pipe"]`, with `cwd` beside them.
  * @param {string} directory
- * @returns {Gh}
+ * @returns {Gh} A runner that returns the call's standard output and throws when it fails.
  */
 export function ghIn(directory) {
-  const gh = createGh();
-  return (args) => {
-    const previous = process.cwd();
-    process.chdir(directory);
-    try {
-      return gh(args);
-    } finally {
-      process.chdir(previous);
-    }
-  };
+  return (args) =>
+    execFileSync("gh", [...args], {
+      cwd: directory,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+    });
 }

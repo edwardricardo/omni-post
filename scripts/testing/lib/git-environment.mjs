@@ -7,8 +7,12 @@
  *   common directory, a work tree, an index, an object store or a configuration other than the one
  *   the gate's root holds, so a gate run under one would list, diff, show and write beside another
  *   tree and judge it as the root's. The gates that read git drop every one of them, so git finds
- *   the repository from the root it runs in. It imports nothing, so a gate that must load no
- *   package can use it.
+ *   the repository from the root it runs in. Configuration handed to git through the environment,
+ *   by `git -c` (`GIT_CONFIG_PARAMETERS`) or by `GIT_CONFIG_COUNT` with its numbered keys and
+ *   values, therefore never reaches a gate's git, since a `core.worktree` passed that way would
+ *   point it at another tree: a caller that needs a setting there writes it to a configuration file
+ *   git reads, such as the repository's own or the one `GIT_CONFIG_GLOBAL` names. It imports
+ *   nothing, so a gate that must load no package can use it.
  * @layer infrastructure
  */
 

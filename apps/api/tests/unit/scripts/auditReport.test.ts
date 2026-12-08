@@ -125,9 +125,35 @@ describe("classifyAudit", () => {
 
     expect(verdict).toStrictEqual({
       verdict: "UNMEASURED",
-      reason:
-        "stdout is JSON but not an audit report: no advisories map and metadata.vulnerabilities",
+      reason: "stdout is JSON but holds no advisories map, so it is no audit report",
     });
+  });
+
+  it.each<[string, () => string, string]>([
+    [
+      "no object",
+      () => JSON.stringify([report]),
+      "stdout is JSON but no object, so it is no audit report",
+    ],
+    [
+      "no advisories map",
+      () => JSON.stringify({ metadata: report.metadata }),
+      "stdout is JSON but holds no advisories map, so it is no audit report",
+    ],
+    [
+      "no metadata",
+      () => JSON.stringify({ advisories: {} }),
+      "stdout is JSON but holds no metadata, so it is no audit report",
+    ],
+    [
+      "no vulnerabilities in its metadata",
+      () => JSON.stringify({ advisories: {}, metadata: { dependencies: 1 } }),
+      "stdout is JSON but its metadata holds no vulnerabilities, so it is no audit report",
+    ],
+  ])("returns UNMEASURED naming what the report lacks: %s", (_label, answer, reason) => {
+    const verdict = classifyAudit(answer(), 0);
+
+    expect(verdict).toStrictEqual({ verdict: "UNMEASURED", reason });
   });
 
   it("does not read metadata.vulnerabilities to decide", () => {
@@ -156,16 +182,20 @@ describe("classifyAudit", () => {
   });
 
   it("returns UNMEASURED given an advisories array or a report without metadata.vulnerabilities", () => {
-    const reason =
-      "stdout is JSON but not an audit report: no advisories map and metadata.vulnerabilities";
     const asArray = JSON.stringify({ ...report, advisories: [] });
     const withoutCounts = JSON.stringify({ advisories: RECORDED_ADVISORIES, metadata: {} });
 
     const fromArray = classifyAudit(asArray, 0);
     const fromNoCounts = classifyAudit(withoutCounts, 1);
 
-    expect(fromArray).toStrictEqual({ verdict: "UNMEASURED", reason });
-    expect(fromNoCounts).toStrictEqual({ verdict: "UNMEASURED", reason });
+    expect(fromArray).toStrictEqual({
+      verdict: "UNMEASURED",
+      reason: "stdout is JSON but holds no advisories map, so it is no audit report",
+    });
+    expect(fromNoCounts).toStrictEqual({
+      verdict: "UNMEASURED",
+      reason: "stdout is JSON but its metadata holds no vulnerabilities, so it is no audit report",
+    });
   });
 
   it("returns UNMEASURED when a signal ended pnpm with a report that names no advisory", () => {

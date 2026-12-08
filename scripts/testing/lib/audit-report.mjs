@@ -7,8 +7,9 @@
  *   - FOUND, naming each advisory, when the `advisories` map holds one, whatever pnpm exited with;
  *   - CLEAN when the map is empty and pnpm exited 0;
  *   - UNMEASURED for anything else: no JSON on stdout (a request error such as
- *     `ERR_PNPM_AUDIT_BAD_RESPONSE` goes to stderr), JSON that is not the report, or a report that
- *     names no advisory from a run that did not exit 0.
+ *     `ERR_PNPM_AUDIT_BAD_RESPONSE` goes to stderr), JSON that is not the report, its reason naming
+ *     the first part that is wrong (no object, no `advisories` map, no `metadata`, or no
+ *     `vulnerabilities` in it), or a report that names no advisory from a run that did not exit 0.
  *   The map holds the advisories at or above `--audit-level` that `auditConfig.ignoreGhsas` does not
  *   ignore. `metadata.vulnerabilities` counts every advisory, the ignored and the below-level ones
  *   too, so its counts never decide a verdict: only its presence marks the document as the report.
@@ -54,17 +55,16 @@ export function classifyAudit(stdout, exitCode) {
   } catch {
     return { verdict: "UNMEASURED", reason: "stdout is not JSON" };
   }
-  if (
-    !isObject(report) ||
-    !isObject(report.advisories) ||
-    !isObject(report.metadata) ||
-    !isObject(report.metadata.vulnerabilities)
-  ) {
-    return {
-      verdict: "UNMEASURED",
-      reason:
-        "stdout is JSON but not an audit report: no advisories map and metadata.vulnerabilities",
-    };
+  /** @type {(fault: string) => AuditVerdict} */
+  const noReport = (fault) => ({
+    verdict: "UNMEASURED",
+    reason: `stdout is JSON but ${fault}, so it is no audit report`,
+  });
+  if (!isObject(report)) return noReport("no object");
+  if (!isObject(report.advisories)) return noReport("holds no advisories map");
+  if (!isObject(report.metadata)) return noReport("holds no metadata");
+  if (!isObject(report.metadata.vulnerabilities)) {
+    return noReport("its metadata holds no vulnerabilities");
   }
   const advisories = Object.entries(report.advisories).map(([key, value]) =>
     advisoryName(key, value)
