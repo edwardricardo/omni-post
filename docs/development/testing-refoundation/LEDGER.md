@@ -6,13 +6,13 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1231  |
+| Files                   | 1230  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1075  |
+| KEEP                    | 1074  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1219  |
+| Machine rows            | 1218  |
 | Confirmed rows          | 12    |
 | Blocks                  | 15263 |
 | Blocks with a criterion | 283   |
@@ -1387,7 +1387,6 @@ Deleted: 0 files, 31 blocks.
 | `performance/monitoring/regression-detector-output.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/monitoring/regression-detector-types.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/monitoring/regression-detector.ts`                                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `performance/scripts/baseline-capture.ts`                                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports-parsers.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports-renderers.ts`                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports.ts`                                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |

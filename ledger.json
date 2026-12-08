@@ -2,7 +2,7 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1231,
+      "total": 1230,
       "byShape": {
         "test": 987,
         "integration-test": 92,
@@ -10,21 +10,21 @@
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 119,
+        "helper": 118,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1075,
+        "KEEP": 1074,
         "ADJUDICATE": 89,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1219,
+      "machine": 1218,
       "confirmed": 12,
-      "total": 1231
+      "total": 1230
     },
     "blocks": {
       "total": 15263,
@@ -129844,22 +129844,6 @@
     },
     {
       "path": "performance/monitoring/regression-detector.ts",
-      "shape": "helper",
-      "framework": null,
-      "collectors": null,
-      "quarantined": null,
-      "blockCount": 0,
-      "blocks": [],
-      "verdict": "KEEP",
-      "basis": "imported",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": 3
-    },
-    {
-      "path": "performance/scripts/baseline-capture.ts",
       "shape": "helper",
       "framework": null,
       "collectors": null,

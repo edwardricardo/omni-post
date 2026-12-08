@@ -151,14 +151,6 @@
       "note": "Follows ws into BROADCAST-GATED-ON-WEBSOCKETS, with DEF-21. Declared in apps/api (devDependencies).",
       "slice": "BROADCAST-GATED-ON-WEBSOCKETS"
     },
-    "autocannon": {
-      "status": "remove",
-      "utility": "The HTTP load generator performance/scripts/baseline-capture.ts imports (pnpm perf:baseline), and quality/scripts/run-quality-checks.sh runs it from PATH when present; both are manual commands that no workflow, hook or battery step runs.",
-      "replacement": "k6, which the performance workflow already runs, is the load tool; the package leaves with baseline-capture.ts.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan row 6.P2 (docs/product/plan/cross-cutting.md) retires perf:baseline, perf:regression and perf:test with their files, or keeps them by a recorded decision; removal approved on 2026-11-13, with that row, not before. Declared in the root manifest (devDependencies).",
-      "slice": "6.P2"
-    },
     "@tanstack/react-query-devtools": {
       "status": "kept",
       "grounds": "in-use",
