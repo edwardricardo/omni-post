@@ -22,12 +22,15 @@
  *     UNMEASURED.
  *   - `watchlist`: `node scripts/testing/maturity-watchlist.mjs --check`: GREEN on exit 0 with the
  *     line `maturity-watchlist: <n> entries, all valid` on stdout; RED on exit 1.
- *   - `dedupe`: `pnpm dedupe --check --loglevel=error`, with `XDG_CACHE_HOME` naming an empty
- *     directory made for the run under the system's temporary directory and removed after it, so
- *     pnpm fetches the registry's metadata as CI's job does: on a machine's own cache the check
- *     passes a lockfile that lacks a deprecation the registry added after the cache was filled, and
- *     that lockfile fails in CI. Exit 0 GREEN; a non-zero exit whose output holds
- *     `ERR_PNPM_DEDUPE_CHECK_ISSUES` RED; any other failure UNMEASURED.
+ *   - `dedupe`: `pnpm dedupe --check --loglevel=error`, with pnpm's default cache
+ *     (`XDG_CACHE_HOME`) and its `cacheDir` setting (`pnpm_config_cache_dir`, which wins over the
+ *     default) both naming an empty directory made for the run under the system's temporary
+ *     directory and removed after it, so pnpm fetches the registry's metadata as CI's job does: on
+ *     a machine's own cache the check passes a lockfile that lacks a deprecation the registry
+ *     added after the cache was filled, and that lockfile fails in CI. Exit 0 GREEN; a non-zero
+ *     exit whose output holds `ERR_PNPM_DEDUPE_CHECK_ISSUES` RED; any other failure UNMEASURED. A
+ *     run that leaves nothing in that directory read another cache, whatever moved it there, and
+ *     is UNMEASURED on either exit.
  *   - `window`: `node scripts/testing/dependency-window-gate.mjs`: GREEN on exit 0 with the line
  *     `dependency-window-gate: PASS` on stdout; RED on exit 1 (that gate exits 1 whenever a rule is
  *     red, even beside an input it could not read).
@@ -117,6 +120,7 @@ import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   closeSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -221,7 +225,8 @@ const GATES = Object.freeze([
   {
     name: "dedupe",
     read: (name, limits) => withoutLags(readDedupe(name, limits)),
-    reproduce: 'XDG_CACHE_HOME="$(mktemp -d)" pnpm dedupe --check',
+    reproduce:
+      'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" pnpm dedupe --check; rm -rf "$c"',
   },
   {
     name: "window",
@@ -504,26 +509,50 @@ export function readExitCodeGate(gate, limits = GATE_LIMITS) {
 }
 
 /**
+ * @param {string} directory
+ * @returns {boolean} Whether it is still a directory and holds an entry: one that is gone, or that
+ *   a link or a file replaced, holds none.
+ */
+function holdsAnEntry(directory) {
+  try {
+    return lstatSync(directory).isDirectory() && readdirSync(directory).length > 0;
+  } catch {
+    return false;
+  }
+}
+
+/**
  * @param {string} name The gate's name in the table of gates.
  * @param {Limits} limits
  * @returns {Reading} `pnpm dedupe --check` on a cache directory made for this run and removed
- *   after it, whatever the run left there: red only when it fails with its own check error.
+ *   after it, whatever the run left there: red only when it fails with its own check error, and
+ *   neither red nor green when the run left nothing in that directory.
  */
 function readDedupe(name, limits) {
   const cache = mkdtempSync(path.join(tmpdir(), DEDUPE_CACHE_PREFIX));
   try {
     const ran = start("pnpm", ["dedupe", "--check", "--loglevel=error"], limits, {
       XDG_CACHE_HOME: cache,
+      pnpm_config_cache_dir: cache,
     });
     const end = endOf(ran, limits);
     if (ran.error !== undefined || ran.status === null) {
       return reading(name, VERDICT.UNMEASURED, end);
     }
-    if (ran.status === 0) return reading(name, VERDICT.GREEN, end);
-    if (`${ran.stdout}\n${ran.stderr}`.includes(DEDUPE_ISSUES)) {
-      return reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`);
+    const red = ran.status !== 0 && `${ran.stdout}\n${ran.stderr}`.includes(DEDUPE_ISSUES);
+    if (ran.status !== 0 && !red) {
+      return reading(name, VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
     }
-    return reading(name, VERDICT.UNMEASURED, `${end}: no ${DEDUPE_ISSUES} in its output`);
+    if (!holdsAnEntry(cache)) {
+      return reading(
+        name,
+        VERDICT.UNMEASURED,
+        `${end}: pnpm left nothing in the cache directory it was handed, so it read another cache`
+      );
+    }
+    return red
+      ? reading(name, VERDICT.RED, `${end}: ${DEDUPE_ISSUES}`)
+      : reading(name, VERDICT.GREEN, end);
   } finally {
     rmSync(cache, { recursive: true, force: true });
   }

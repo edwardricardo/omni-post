@@ -436,23 +436,28 @@ const executable = (
     "",
   ].join("\n");
 
-/** The cache directory a `dedupe` call was handed, and the names it held when the call started. */
+/**
+ * The cache directory a `dedupe` call was handed as pnpm's default, the one its `cacheDir` setting
+ * named, and the names the first held when the call started.
+ */
 interface DedupeCache {
   readonly cache: string;
+  readonly setting: string | null;
   readonly held: readonly string[];
 }
 
 /**
  * What the `pnpm` double does on `dedupe` beside answering: it logs the cache directory its
- * environment names with what that directory holds, then leaves a file in it, as a resolution
- * leaves the metadata it fetched.
+ * environment names, as the default and as the setting, with what that directory holds and, when
+ * it `fills` it, leaves a file there, as a resolution leaves the metadata it fetched.
  */
-const logDedupeCache = (): string[] => [
+const logDedupeCache = (fills: boolean): string[] => [
   'const { readdirSync, writeFileSync } = require("node:fs");',
   'const cache = process.env.XDG_CACHE_HOME ?? "";',
+  "const setting = process.env.pnpm_config_cache_dir ?? null;",
   'if (args[0] === "dedupe") {',
-  `  appendFileSync(${JSON.stringify(cacheLog)}, JSON.stringify({ cache, held: readdirSync(cache) }) + "\\n");`,
-  '  writeFileSync(require("node:path").join(cache, "metadata"), "");',
+  `  appendFileSync(${JSON.stringify(cacheLog)}, JSON.stringify({ cache, setting, held: readdirSync(cache) }) + "\\n");`,
+  ...(fills ? ['  writeFileSync(require("node:path").join(cache, "metadata"), "");'] : []),
   "}",
 ];
 
@@ -472,6 +477,10 @@ interface Planted {
   readonly pulls?: Reply;
   /** A directory to hold the repository, outside the tree, so its common directory is not `.git`. */
   readonly store?: string;
+  /** Whether the `pnpm` double leaves a file in the cache directory of `dedupe`; it does unless `false`. */
+  readonly fillsCache?: boolean;
+  /** Statements the `pnpm` double runs on `dedupe` after that, with `cache` naming the directory. */
+  readonly onDedupe?: readonly string[];
 }
 
 /**
@@ -481,7 +490,7 @@ interface Planted {
  * @returns The commit `HEAD` names.
  */
 const plant = (gates: Gates = makeGates(), planted: Planted = {}): string => {
-  const { rows = [], pulls = { stdout: "[]" }, store } = planted;
+  const { rows = [], pulls = { stdout: "[]" }, store, fillsCache = true, onDedupe = [] } = planted;
   scriptBeside({
     repoRoot: REPO_ROOT,
     script: COMMAND,
@@ -505,7 +514,10 @@ const plant = (gates: Gates = makeGates(), planted: Planted = {}): string => {
         { match: ["audit"], reply: gates.audit },
         { match: ["dedupe"], reply: gates.dedupe },
       ],
-      logDedupeCache()
+      [
+        ...logDedupeCache(fillsCache),
+        ...(onDedupe.length === 0 ? [] : ['if (args[0] === "dedupe") {', ...onDedupe, "}"]),
+      ]
     ),
     { mode: 0o755 }
   );
@@ -534,6 +546,7 @@ const run = (args: readonly string[] = [], options: RunOptions = {}): Run => {
         PATH: bin,
         TMPDIR: tmpRoot,
         XDG_CACHE_HOME: callerCache,
+        pnpm_config_cache_dir: callerCache,
         FITNESS_BASE_REF: "",
         ...environment,
       },
@@ -571,6 +584,10 @@ const gateCalls = (): Call[] => [
 
 const gateLine = (gate: string, verdict: string, detail: string): string =>
   `${gate}\t${verdict}\t${detail}`;
+
+/** What the command says of a dedupe run that left nothing in the cache directory it was handed. */
+const NOTHING_CACHED =
+  "pnpm left nothing in the cache directory it was handed, so it read another cache";
 
 const GREEN = Object.freeze({
   audit: gateLine("audit", "GREEN", "exit 0: no advisory at moderate or above"),
@@ -728,10 +745,139 @@ describe("the five gates and the exit code", () => {
     const caches = dedupeCaches();
     const handed = caches[0]?.cache ?? "";
     expect(result.status).toBe(0);
-    expect(caches).toStrictEqual([{ cache: handed, held: [] }]);
+    expect(caches).toStrictEqual([{ cache: handed, setting: handed, held: [] }]);
     expect(path.dirname(handed)).toBe(tmpRoot);
     expect(path.basename(handed).startsWith("red-check-dedupe-")).toBe(true);
     expect(readdirSync(callerCache)).toStrictEqual([]);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it.each<[string, Reply, string]>([
+    ["exits 0", { exit: 0 }, "exit 0"],
+    [
+      "fails with its check error",
+      {
+        stdout: "ERR_PNPM_DEDUPE_CHECK_ISSUES  Dedupe --check found changes to the lockfile\n",
+        exit: 1,
+      },
+      "exit 1",
+    ],
+  ])(
+    "reads dedupe as unmeasured when pnpm %s and leaves nothing in the cache directory it was handed",
+    (_label, dedupe, end) => {
+      const head = plant(makeGates({ dedupe }), { fillsCache: false });
+
+      const result = run();
+
+      expect(result.status).toBe(3);
+      expect(result.stdout).toBe(
+        lines(
+          GREEN.audit,
+          GREEN.holds,
+          GREEN.watchlist,
+          gateLine("dedupe", "UNMEASURED", `${end}: ${NOTHING_CACHED}`),
+          GREEN.window,
+          summary([], ["dedupe"], head)
+        )
+      );
+    }
+  );
+
+  it.each<[string, Reply, number]>([
+    [
+      "is red",
+      {
+        stdout: "ERR_PNPM_DEDUPE_CHECK_ISSUES  Dedupe --check found changes to the lockfile\n",
+        exit: 1,
+      },
+      1,
+    ],
+    ["fails without its check error", { stderr: " ERR_PNPM_META_FETCH_FAIL  503\n", exit: 1 }, 3],
+    ["is killed", { signal: "SIGKILL" }, 3],
+  ])("removes the cache directory when dedupe %s", (_label, dedupe, status) => {
+    plant(makeGates({ dedupe }));
+
+    const result = run();
+
+    expect(result.status).toBe(status);
+    expect(dedupeCaches().map((entry) => entry.held)).toStrictEqual([[]]);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it("removes the cache directory when pnpm cannot be started", () => {
+    plant();
+    rmSync(path.join(bin, "pnpm"));
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it("exits 3 and judges no gate when the cache directory cannot be made", () => {
+    plant();
+    write(
+      "scripts/testing/maturity-watchlist.mjs",
+      nodeGate("maturity-watchlist.mjs", makeGates().watchlist, [
+        'const { rmSync } = await import("node:fs");',
+        `rmSync(${JSON.stringify(tmpRoot)}, { recursive: true, force: true });`,
+        `writeFileSync(${JSON.stringify(tmpRoot)}, "");`,
+      ])
+    );
+
+    const result = run();
+
+    expect(result).toStrictEqual({
+      status: 3,
+      stdout: "",
+      stderr: lines(
+        `red-check: the run failed, so no gate is judged: ENOTDIR: not a directory, mkdtemp '${tmpRoot}/red-check-dedupe-XXXXXX'`
+      ),
+    });
+    expect(logOf(gatesLog).includes('"dedupe"')).toBe(false);
+    expect(readdirSync(tree).includes(".claude")).toBe(false);
+  });
+
+  it("removes no file outside the cache directory through a link dedupe left in it", () => {
+    const outside = path.join(scratch, "outside");
+    mkdirSync(outside);
+    writeFileSync(path.join(outside, "keep"), "");
+    plant(makeGates(), {
+      onDedupe: [
+        '  const { mkdirSync, symlinkSync } = require("node:fs");',
+        '  const { join } = require("node:path");',
+        '  mkdirSync(join(cache, "nested"));',
+        `  symlinkSync(${JSON.stringify(outside)}, join(cache, "nested", "link"));`,
+        `  symlinkSync(${JSON.stringify(path.join(outside, "keep"))}, join(cache, "file-link"));`,
+      ],
+    });
+
+    const result = run();
+
+    expect(result.status).toBe(0);
+    expect(readdirSync(outside)).toStrictEqual(["keep"]);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it("reads dedupe as unmeasured, and removes nothing outside, when a link stands where its cache directory was", () => {
+    const outside = path.join(scratch, "outside");
+    mkdirSync(outside);
+    writeFileSync(path.join(outside, "keep"), "");
+    plant(makeGates(), {
+      onDedupe: [
+        '  const { rmSync, symlinkSync } = require("node:fs");',
+        "  rmSync(cache, { recursive: true, force: true });",
+        `  symlinkSync(${JSON.stringify(outside)}, cache);`,
+      ],
+    });
+
+    const result = run();
+
+    expect(result.status).toBe(3);
+    expect(result.stdout.split("\n")[3]).toBe(
+      gateLine("dedupe", "UNMEASURED", `exit 0: ${NOTHING_CACHED}`)
+    );
+    expect(readdirSync(outside)).toStrictEqual(["keep"]);
     expect(readdirSync(tmpRoot)).toStrictEqual([]);
   });
 
@@ -1577,7 +1723,7 @@ describe("--remind", () => {
               head,
               "dedupe",
               "` dedupe: exit 1: ERR_PNPM_DEDUPE_CHECK_ISSUES `",
-              'XDG_CACHE_HOME="$(mktemp -d)" pnpm dedupe --check'
+              'c="$(mktemp -d)"; XDG_CACHE_HOME="$c" pnpm_config_cache_dir="$c" pnpm dedupe --check; rm -rf "$c"'
             ),
             "--label",
             LABEL,
