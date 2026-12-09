@@ -70080,28 +70080,28 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::declares the npm, github-actions and docker entries in that order",
-          "line": 36,
+          "line": 35,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87b81bebba05003cfd4481df929c3b31577cff656de305f12c11de9c27f2aca2"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::gives the %s entry a seven-day cooldown at entry level",
-          "line": 40,
+          "line": 39,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f5444aef421b4e61b0b6695f51161bbeaa37419357ed477e24e49845da66c84"
         },
         {
-          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::configures no cooldown anywhere in the docker entry",
-          "line": 44,
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::gives the %s entry's cooldown no key but default-days",
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a42f99d40a03bf8c7ae82a5385cca6e574443403a8cb1c04dfd81d8690327e63"
+          "bodyHash": "e58d8ddb0ffecc68403e5cebf236926b97e8eb59f79e6b382f9b82712c473e6c"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::leaves the reviewers key out of the %s entry",
-          "line": 48,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99ca0c9b26fb91146281e69ad9b06e7507909eee641bb30e3b22a966ef2beac9"

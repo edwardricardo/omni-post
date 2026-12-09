@@ -1,0 +1,31 @@
+{
+  "base": "bfbdeae42eb2432a522b6e420042e88ce8f00e5f",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a42f99d40a03bf8c7ae82a5385cca6e574443403a8cb1c04dfd81d8690327e63",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/dependabotConfig.test.ts::configures no cooldown anywhere in the docker entry"
+        }
+      ],
+      "id": "docker-entry-takes-the-cooldown",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/dependabotConfig.test.ts::the Dependabot configuration > configures no cooldown anywhere in the docker entry"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/dependabotConfig.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/dependabotConfig.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
