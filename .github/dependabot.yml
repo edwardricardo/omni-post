@@ -78,7 +78,9 @@ updates:
   # Enable version updates for Docker. The four Dockerfiles pin one build digest and one runtime
   # digest (apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts), so a pull request that
   # moves one of them fails by construction: one entry covers the four directories, and its group
-  # moves each base image in all four in a single pull request.
+  # moves each base image in all four in a single pull request. While a stage takes a Debian
+  # package, the four also pin its `debian` image by one digest
+  # (apps/api/tests/unit/scripts/imageSupply.test.ts).
   - package-ecosystem: "docker"
     directories:
       - "/apps/api"

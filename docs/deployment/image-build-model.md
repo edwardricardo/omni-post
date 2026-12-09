@@ -40,7 +40,9 @@ app's runtime plus every other app's dependencies, plus every package's source.
 `pnpm deploy --prod --filter <app> <target>` writes ONE tree for ONE app: its
 production closure only, with each workspace dependency **materialised into the
 target's own store** rather than symlinked back at the monorepo. The result is
-self-contained, so the production stage copies the app with a single `COPY`,
+self-contained, so the production stage copies the app with a single `COPY`
+(beside the `libc6` package, until a digest of the runtime image holds Debian's fix:
+[base-images.md](base-images.md#libc6-from-debians-archive-on-2026-12-09)),
 and the target's root IS the app — which is why the `CMD` is `dist/index.js` and not
 `apps/<name>/dist/index.js`.
 
