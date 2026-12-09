@@ -65,25 +65,27 @@ const textOf = (value: Quoted | undefined): string => {
   return typeof value.value === "string" ? value.value : value.value.join(" ");
 };
 
-/** Every word a run hands its shell, each by its last path segment, quotes and operators left out. */
+/**
+ * Every word a run hands its shell, quotes and operators left out, each by its last path segment
+ * and without the extension a Windows launcher carries (`npx.cmd`).
+ */
 const wordsOf = ({ command, args = [] }: TaskRun): string[] =>
   [textOf(command), ...args.map(textOf)]
     .join(" ")
     .split(/[\s;&|()'"`]+/)
-    .map((word) => word.split("/").at(-1) ?? "")
+    .map((word) => (word.split(/[/\\]/).at(-1) ?? "").replace(/\.(?:cmd|exe|ps1)$/i, ""))
     .filter((word) => word !== "");
 
-/** Whether a run names a launcher that fetches the program it runs. */
+/**
+ * Whether a run names a launcher that fetches the program it runs. A pair counts when its
+ * subcommand stands anywhere after its manager: a flag between them may take a value of its own.
+ */
 const fetchesItsProgram = (run: TaskRun): boolean => {
   const words = wordsOf(run);
   return (
     words.some((word) => FETCHING_WORDS.has(word)) ||
     FETCHING_PAIRS.some(([manager, subcommand]) =>
-      words.some(
-        (word, at) =>
-          word === manager &&
-          words.slice(at + 1).find((next) => !next.startsWith("-")) === subcommand
-      )
+      words.some((word, at) => word === manager && words.slice(at + 1).includes(subcommand))
     )
   );
 };
