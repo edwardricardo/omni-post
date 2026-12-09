@@ -97,6 +97,25 @@ ENV NEXT_PUBLIC_SENTRY_DSN=${NEXT_PUBLIC_SENTRY_DSN}
 ARG NEXT_BUILD_FLAGS=""
 RUN pnpm --filter @apps/client exec next build ${NEXT_BUILD_FLAGS}
 
+# ---- libc6: Debian's fix, until a distroless digest holds it -------------------
+# DSA-6693-1 fixes CVE-2026-136270 and seven more in glibc, as libc6
+# 2.41-12+deb13u6, and no digest of the distroless image holds that version. This
+# stage takes the package from Debian's archive, which apt verifies, and refuses
+# anything older. The production stage copies its files over the image's, with the
+# status entry a scanner reads.
+# Remove-when: a digest of the distroless image holds that version or a later one.
+# The record and the measurements: docs/deployment/base-images.md
+FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS libc6-patched
+RUN apt-get update -qq \
+  && cd /tmp \
+  && apt-get download libc6 \
+  && dpkg --compare-versions "$(dpkg-deb -f libc6_*.deb Version)" ge "2.41-12+deb13u6" \
+  && dpkg-deb -x libc6_*.deb /out \
+  && dpkg-deb -e libc6_*.deb /tmp/control \
+  && mkdir -p /out/var/lib/dpkg/status.d \
+  && cp /tmp/control/control /out/var/lib/dpkg/status.d/libc6 \
+  && cp /tmp/control/md5sums /out/var/lib/dpkg/status.d/libc6.md5sums
+
 # ==============================================================================
 # Production Runtime
 # ==============================================================================
@@ -108,6 +127,8 @@ RUN pnpm --filter @apps/client exec next build ${NEXT_BUILD_FLAGS}
 # The measurements, the glibc-direction reading and what the CI smoke proves:
 # docs/deployment/base-images.md
 FROM gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84 AS production
+# Debian's libc6 over the image's, before the app and before any USER (the stage above).
+COPY --from=libc6-patched /out/ /
 
 WORKDIR /app
 

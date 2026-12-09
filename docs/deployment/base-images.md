@@ -350,6 +350,56 @@ No image was built from this change and Trivy was not run on the host. The gate
 is the `Container Security` job of the pull request, which builds and scans the
 four images; this section records the local read.
 
+### libc6 from Debian's archive on 2026-12-09
+
+CVE-2026-136270 (reported HIGH by the scanner) turned all four Container Security
+jobs red on 2026-12-09 with no change of ours: the jobs of the main branch passed
+at 18:26Z, and from 19:30Z on they failed on two pull requests that touch no image.
+The flaw is in glibc: the `OUTPUT_CHARSET` environment variable is not sanitized
+and reaches `AT_SECURE` programs, so someone who can influence the environment and
+run a setuid program may raise their privileges. Debian fixes it, with seven more
+CVEs, in `libc6` `2.41-12+deb13u6`
+([DSA-6693-1](https://security-tracker.debian.org/tracker/DSA-6693-1)). No digest
+of the distroless image held that version: read on `linux/amd64` that day, the
+pinned `13e3ac17`, the `8a1239ac` an open Dependabot pull request proposes and the
+`latest` index `f85ef944` all hold `2.41-12+deb13u5`.
+
+The image cannot reach the flaw: its 1,770 files hold no setuid or setgid file and
+no shell, and its processes run as `nonroot`. The record admits an ignored image
+CVE only when the image's Debian release has no fixed package
+(`docs/security/DEPENDENCY_AUDIT_RECORD.md`, "Ignored image CVEs"), and this one
+has it, so the images take the fix as they took `zlib1g`'s on 2026-11-07. All four
+Dockerfiles gain a stage, `libc6-patched`, on the same `debian:trixie-slim` digest.
+It downloads the package apt verifies from Debian's archive, refuses a version
+below the fix, unpacks it to `/out` and writes the `status.d` entry from the
+package's own `control` and `md5sums`. The production stage runs
+`COPY --from=libc6-patched /out/ /` right after its `FROM`, before the app and
+before any `USER`. The version is a floor, for the reason given for `zlib1g`.
+
+This package is not `zlib1g`: every program of the image loads it. Measured on
+2026-12-09 on a scratch build of the stage over `13e3ac17`:
+
+- The package the stage took is `2.41-12+deb13u6`: 300 paths, all under `usr/lib`,
+  `usr/lib64`, `usr/share` and `etc/ld.so.conf.d`. The status entry reads that
+  version, and the patched image holds exactly the paths of the base, none more
+  and none fewer.
+- `/nodejs/bin/node` runs v26.13.1 as `nonroot` on the patched image and answers
+  as it does on the base to a script that reads the runtime glibc (2.41),
+  compresses and expands with zlib, hashes on a worker thread, resolves
+  `localhost`, formats a date and writes and reads a file.
+- Trivy 0.76.2, the version the jobs pin, with this repository's `.trivyignore`:
+  the base exits 1 with one finding, CVE-2026-136270, and the patched image exits
+  0 with none.
+
+The Container Security jobs of the pull request build the four real images and
+hold the verdict.
+
+**Remove-when.** A digest of the distroless image holds `libc6` `2.41-12+deb13u6`
+or a later version. The entry `libc6-stage-remove` of
+`scripts/testing/maturity-watchlist.json` reads the newest digest in each weekly
+window, from 2026-12-15 on. The day the images move to such a digest, the stage
+and its `COPY` leave all four Dockerfiles and the entry leaves with them.
+
 ### pnpm in the build stage
 
 Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
