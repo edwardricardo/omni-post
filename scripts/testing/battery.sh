@@ -71,7 +71,7 @@ set -uo pipefail
 # The verdict refuses a steps.tsv holding any other number of rows, so a step
 # added below without raising this number turns the battery RED, loudly. A full
 # run hands it to battery-state.mjs as --expected-steps, at the end of this file.
-PLANNED_STEPS=40
+PLANNED_STEPS=41
 
 USAGE="usage: scripts/testing/battery.sh [--static] [--list] [<worktree>]"
 usage() {
@@ -168,10 +168,12 @@ battery_steps() {
   step static typecheck env NODE_OPTIONS=--max-old-space-size=6144 pnpm exec turbo run typecheck --concurrency=1
   step static syncpack pnpm dlx syncpack@15.3.3 lint --dependency-types prod,dev,peer,overrides
   # The dedupe gate of CI's Dependency Consistency job: without it only CI sees a
-  # flattenable duplicate, after a push (measured on pull request #408). It runs at
-  # error level: a resolution prints pnpm's deprecation and peer notices as warnings,
-  # which the frozen install never shows; a failing check still prints its duplicates.
-  step static dedupe pnpm dedupe --check --loglevel=error
+  # flattenable duplicate, after a push (measured on pull request #408). CI's job runs
+  # it with no metadata cache, and on a machine's own cache the check passes a lockfile
+  # that lacks a deprecation the registry added since, so the step reads it through the
+  # red check's reading of that one gate, on an empty cache directory made for the run;
+  # the red check owns that reading, and this step does not restate it.
+  step static dedupe node scripts/testing/red-check.mjs --gate dedupe
   step static knip node scripts/knip-ratchet.mjs
   # The duplicate-code gate of CI's code-quality job: it fails a new clone and a
   # stale baseline entry, and without it here only CI would see either.
@@ -208,6 +210,13 @@ battery_steps() {
   # branch's, is seen by CI, and here only once the branch takes the main branch.
   errors_base() { git merge-base HEAD origin/main 2>/dev/null || echo origin/main; }
   step static errors env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:errors
+  # Fitness #59: the weekly dependency window left its row and the row accounts for every due
+  # update. It takes the errors step's base, so its rule that no row of the base is rewritten runs
+  # before a branch is published; it measures the holds gate itself, as CI's step does. That
+  # measurement reads the registry, and the gate reads GitHub through `gh` when the governing row
+  # takes a last-window lag no hold row covers: with neither reachable the step cannot measure and
+  # fails, as it does in CI.
+  step static window env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:dependency-window
   # The architecture gate of audit.yml: dependency-cruiser's layer rules and its
   # `no-circular` cycle check over one resolved import graph. Its `warn`-severity
   # rules print `warn` lines, which this battery reads as RED.
@@ -291,8 +300,8 @@ battery_steps() {
 # and a run starts only once every declaration has named its kind, so a
 # malformed one refuses the run before any gate has run. The walk runs no gate,
 # but it expands each declaration's arguments as the shell does: one names a file
-# in the log directory, which no run has chosen yet, and the errors step's base
-# is a command substitution, so the walk runs `git merge-base HEAD origin/main`
+# in the log directory, which no run has chosen yet, and the base of the errors
+# and window steps is a command substitution, so the walk runs `git merge-base HEAD origin/main`
 # in the directory the battery was started from, before it changes to the
 # worktree's root, whichever repository that directory belongs to. Its result is
 # discarded; outside a repository git fails, silently, and the substitution

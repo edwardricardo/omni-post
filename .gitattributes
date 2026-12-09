@@ -15,7 +15,7 @@
 
 # Lockfiles: suppress diff (PR review noise) and exclude from language stats.
 # Canon: GitHub linguist-generated + Git -diff attribute. Lockfile changes
-# are better reviewed via tooling (Renovate, pnpm-audit) than line diff.
+# are better reviewed via tooling (pnpm audit, frozen install, dedupe --check) than line diff.
 pnpm-lock.yaml -diff linguist-generated=true
 
 # Generated Unicode tables for the DeletionRecord name digest. Reviewing the
