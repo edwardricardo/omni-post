@@ -356,6 +356,19 @@ class NpxGateTests(_Gate):
         self.assertEqual(self._verdict(pre_bash.gate_no_npm_yarn_or_npx, NPM_INSTALL), "blocked(2)")
         self.assertEqual(self._verdict(pre_bash.gate_no_npm_yarn_or_npx, "pnpm dlx cowsay hi"), "allowed")
 
+    def test_the_refusal_of_npx_says_what_fp_060_says(self):
+        # The message is the convention a session reads, so it holds FP-060's words: the
+        # workspace's copy through `pnpm exec`, and no launcher that fetches for a gate or a script.
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr), self.assertRaises(SystemExit):
+            pre_bash.gate_no_npm_yarn_or_npx("npx cowsay hi")
+        self.assertEqual(
+            stderr.getvalue(),
+            "BLOCKED [pre-bash]: OmniPost convention: a tool the workspace installs runs with `pnpm exec`,"
+            " never npx; a launcher that fetches its tool (npx, `pnpm dlx`) runs no gate and no script."
+            " Rewrite the command.\n",
+        )
+
     def test_a_package_tool_run_in_command_position_or_in_code_stays_refused(self):
         for command in (
             "npx lint-staged",

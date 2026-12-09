@@ -166,7 +166,7 @@ battery_steps() {
   # two such compilers side by side exhaust a 9 GB machine; turbo hands
   # NODE_OPTIONS to its tasks in strict environment mode.
   step static typecheck env NODE_OPTIONS=--max-old-space-size=6144 pnpm exec turbo run typecheck --concurrency=1
-  step static syncpack pnpm dlx syncpack@15.3.3 lint --dependency-types prod,dev,peer,overrides
+  step static syncpack pnpm exec syncpack lint --dependency-types prod,dev,peer,overrides
   # The dedupe gate of CI's Dependency Consistency job: without it only CI sees a
   # flattenable duplicate, after a push (measured on pull request #408). CI's job runs
   # it with no metadata cache, and on a machine's own cache the check passes a lockfile

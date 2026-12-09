@@ -105,6 +105,7 @@
     "react": "catalog:",
     "secretlint": "14.1.0",
     "size-limit": "14.3.0",
+    "syncpack": "15.3.5",
     "tsx": "catalog:",
     "turbo": "2.11.13",
     "typescript": "catalog:",

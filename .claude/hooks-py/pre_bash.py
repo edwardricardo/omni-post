@@ -644,7 +644,11 @@ def gate_no_npm_yarn_or_npx(command: str) -> None:
     if npm:
         block("OmniPost convention: use pnpm, never npm/yarn. Rewrite the command with 'pnpm'.")
     if npx:
-        block("OmniPost convention: use `pnpm dlx` / `pnpm exec`, never npx. Rewrite the command.")
+        block(
+            "OmniPost convention: a tool the workspace installs runs with `pnpm exec`, never npx;"
+            " a launcher that fetches its tool (npx, `pnpm dlx`) runs no gate and no script."
+            " Rewrite the command."
+        )
 
 
 def gate_no_co_authored_in_commit(command: str) -> None:

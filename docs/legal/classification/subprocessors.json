@@ -709,6 +709,10 @@
       "productionPath": "yes",
       "note": "`StripePaymentAdapter` creates customers and manages subscriptions."
     },
+    "syncpack": {
+      "status": "library",
+      "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
+    },
     "tailwind-merge": {
       "status": "library",
       "note": "Runs in the portals' browser code or their build; no third-party endpoint of its own."
