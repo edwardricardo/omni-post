@@ -2,16 +2,16 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 148,
+    "names": 147,
     "production": 90,
-    "devOnly": 58,
+    "devOnly": 57,
     "types": 6,
-    "aboveFloor": 49,
+    "aboveFloor": 48,
     "underFloor": 99,
     "atZero": 12,
     "underFloorWithSites": 87,
     "kept": 98,
-    "remove": 1,
+    "remove": 0,
     "pending": 1
   },
   "names": [
@@ -2354,23 +2354,6 @@
       }
     },
     {
-      "name": "autocannon",
-      "scope": "dev-only",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "package.json",
-          "block": "devDependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": ["autocannon"],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": "remove",
-      "sites": null
-    },
-    {
       "name": "aws-sdk-client-mock",
       "scope": "dev-only",
       "typedTarget": null,
@@ -4709,7 +4692,10 @@
           "config": ["apps/admin/.storybook/preview.tsx", "apps/client/.storybook/preview.tsx"]
         },
         "config-string": {
-          "test": ["apps/api/tests/unit/scripts/dependencyWindowGate.test.ts"]
+          "test": [
+            "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts",
+            "apps/api/tests/unit/scripts/redCheck.test.ts"
+          ]
         }
       }
     },

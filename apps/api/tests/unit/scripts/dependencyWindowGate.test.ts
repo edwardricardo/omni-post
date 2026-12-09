@@ -24,6 +24,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { scriptBeside } from "./scriptBeside.test-helpers.js";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 const GATE_SCRIPT = path.join(REPO_ROOT, "scripts/testing/dependency-window-gate.mjs");
@@ -462,39 +463,18 @@ const withGh = (bin: string): NodeJS.ProcessEnv => ({
   PATH: `${bin}${path.delimiter}${process.env.PATH ?? ""}`,
 });
 
-/** A static `import` or `export ... from` of a relative specifier, which starts its line. */
-const RELATIVE_IMPORT =
-  /^(?:import|export)\b[^;]*?\bfrom\s*["'](\.{1,2}\/[^"']+)["']|^import\s*["'](\.{1,2}\/[^"']+)["']/gm;
-
-/** The files a module's text imports by a relative static specifier, resolved from its own path. */
-const relativeImportsOf = (file: string, text: string): string[] =>
-  [...text.matchAll(RELATIVE_IMPORT)].flatMap((match) => {
-    const specifier = match[1] ?? match[2];
-    return specifier === undefined ? [] : [path.resolve(path.dirname(file), specifier)];
-  });
-
 /**
- * A copy of the gate and of every module it reaches by relative static imports, read from the
- * files themselves and placed as the repository places them, beside a holds gate of the case's
- * own, so a case can hand the gate a measurement the real holds gate would never write. A package
- * specifier is left to the resolution of the scratch directory. Returns the copy's path.
+ * A copy of the gate and of every module it reaches, beside a holds gate of the case's own, so a
+ * case can hand the gate a measurement the real holds gate would never write. Returns the copy's
+ * path.
  */
-const gateBeside = (holdsGate: string): string => {
-  const tool = path.join(scratch, "tool");
-  const pending = [GATE_SCRIPT];
-  const copied = new Set<string>();
-  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
-    if (copied.has(file)) continue;
-    copied.add(file);
-    const text = readFileSync(file, "utf8");
-    const copy = path.join(tool, path.relative(REPO_ROOT, file));
-    mkdirSync(path.dirname(copy), { recursive: true });
-    writeFileSync(copy, text);
-    pending.push(...relativeImportsOf(file, text));
-  }
-  writeFileSync(path.join(tool, "scripts", "testing", "holds-gate.mjs"), holdsGate);
-  return path.join(tool, path.relative(REPO_ROOT, GATE_SCRIPT));
-};
+const gateBeside = (holdsGate: string): string =>
+  scriptBeside({
+    repoRoot: REPO_ROOT,
+    script: GATE_SCRIPT,
+    into: path.join(scratch, "tool"),
+    beside: { "scripts/testing/holds-gate.mjs": holdsGate },
+  });
 
 beforeEach(() => {
   scratch = mkdtempSync(path.join(tmpdir(), "dependency-window-gate-"));
@@ -2124,5 +2104,87 @@ describe("what the command trusts", () => {
         makeRow({ instant: WEDNESDAY, updates: [entryOf(KNIP, WEDNESDAY, { left: { reason } })] })
       )
     );
+  });
+});
+
+describe("where the command runs and what it prints", () => {
+  /** A `gh` of the case's own that logs each call's arguments and working directory. */
+  const ghLoggingWhere = (answer: string): string => {
+    const bin = path.join(scratch, "bin");
+    mkdirSync(bin);
+    writeFileSync(
+      path.join(bin, "gh"),
+      [
+        `#!${process.execPath}`,
+        'const fs = require("node:fs");',
+        'const path = require("node:path");',
+        'fs.appendFileSync(path.join(__dirname, "calls.log"), JSON.stringify({ args: process.argv.slice(2), cwd: process.cwd() }) + "\\n");',
+        `process.stdout.write(${JSON.stringify(answer)});`,
+      ].join("\n"),
+      { mode: 0o755 }
+    );
+    return bin;
+  };
+
+  it("lists the open pull requests with the root as gh's working directory, wherever the gate is started", () => {
+    writeRow(
+      FRIDAY_FILE,
+      makeRow({ updates: [entryOf(AUTOCANNON, FRIDAY_ROW, { taken: { pull: 1091 } })] })
+    );
+    const bin = ghLoggingWhere(JSON.stringify([{ number: 1091 }]));
+    const elsewhere = path.join(scratch, "elsewhere");
+    mkdirSync(elsewhere);
+
+    const started = spawnSync(
+      process.execPath,
+      [GATE_SCRIPT, "--root", root, "--instant", FRIDAY, "--lags", writeLags(FRIDAY, [AUTOCANNON])],
+      {
+        cwd: elsewhere,
+        encoding: "utf8",
+        env: { ...process.env, FITNESS_BASE_REF: "", ...withGh(bin) },
+      }
+    );
+
+    expect({
+      status: started.status,
+      stdout: started.stdout,
+      stderr: started.stderr,
+    }).toStrictEqual(passed(THIS_WEEK, { measured: 1, due: 1 }, FRIDAY_FILE));
+    expect(callsOf(bin)).toBe(
+      `${JSON.stringify({
+        args: [
+          "api",
+          "repos/{owner}/{repo}/pulls?state=open&per_page=100",
+          "--jq",
+          "map({number})",
+        ],
+        cwd: root,
+      })}\n`
+    );
+  });
+
+  it("refuses a --take name that holds a directional formatting character, printing it escaped", () => {
+    const lags = writeLags(FRIDAY, [KNIP]);
+    const bin = fakeGh("[]");
+
+    const result = run(
+      [
+        "--root",
+        root,
+        "--instant",
+        FRIDAY,
+        "--lags",
+        lags,
+        "--record",
+        "--take",
+        "kn\u202eip=1092",
+      ],
+      withGh(bin)
+    );
+
+    expect(result).toStrictEqual(
+      usage("--take kn\\u202eip=1092: a package name holds no control character")
+    );
+    expect(callsOf(bin)).toBe("");
   });
 });

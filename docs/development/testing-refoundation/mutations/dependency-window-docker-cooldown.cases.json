@@ -1,0 +1,14 @@
+[
+  {
+    "id": "docker-entry-takes-the-cooldown",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/dependabotConfig.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/dependabotConfig.test.ts::configures no cooldown anywhere in the docker entry"
+    ],
+    "subject": ".github/dependabot.yml",
+    "search": "dependabot-options-reference\n    cooldown:\n      default-days: 7",
+    "replace": "dependabot-options-reference",
+    "note": "The Docker entry of `.github/dependabot.yml` takes the seven-day cooldown the other two entries hold, by the Maintainer's decision of 2026-12-08. The deleted block asserted the opposite, that the entry configures none, so it fails on the new file: the rule it held is the one that changed. The block `gives the %s entry a seven-day cooldown at entry level` now runs over the three entries, and the mutation, the Docker entry losing its cooldown, turns its Docker row red."
+  }
+]

@@ -209,7 +209,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | lucide-react             | 1.80.0  | Icon library                              |
 | radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
-| recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
+| recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
 | fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
 
@@ -217,17 +217,17 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.35.0  | Rich text editor framework |
-| @tiptap/react                     | 3.35.0  | React integration          |
-| @tiptap/pm                        | 3.35.0  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.35.0  | Basic editor features      |
-| @tiptap/extension-character-count | 3.35.0  | Character counting         |
-| @tiptap/extension-color           | 3.35.0  | Text color                 |
-| @tiptap/extension-highlight       | 3.35.0  | Text highlighting          |
-| @tiptap/extension-link            | 3.35.0  | Link handling              |
-| @tiptap/extension-placeholder     | 3.35.0  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.35.0  | Text styling               |
-| @tiptap/extension-typography      | 3.35.0  | Smart typography           |
+| @tiptap/core                      | 3.35.1  | Rich text editor framework |
+| @tiptap/react                     | 3.35.1  | React integration          |
+| @tiptap/pm                        | 3.35.1  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.1  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.1  | Character counting         |
+| @tiptap/extension-color           | 3.35.1  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.1  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.1  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.1  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.1  | Text styling               |
+| @tiptap/extension-typography      | 3.35.1  | Smart typography           |
 
 ### Utilities
 
@@ -266,7 +266,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 
 | Platform    | SDK/Library                                                                                 | Capabilities                                 |
 | ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| X (Twitter) | twitter-api-v2 1.27.0                                                                       | Publish, analytics, inbox, threads           |
+| X (Twitter) | twitter-api-v2 1.31.0                                                                       | Publish, analytics, inbox, threads           |
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
@@ -313,7 +313,7 @@ Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 7.0.1   | Custom matchers                      |
 | jsdom                     | 31.0.1  | Browser environment simulation       |
-| @playwright/test          | 1.65.1  | E2E testing                          |
+| @playwright/test          | 1.65.2  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |
@@ -364,8 +364,8 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 | @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.1  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.6.2  | Pre-commit staged file linting                              |
-| knip                             | 6.48.0  | Dead code detection                                         |
+| lint-staged                      | 17.6.3  | Pre-commit staged file linting                              |
+| knip                             | 6.50.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
 

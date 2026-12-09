@@ -34,7 +34,7 @@
     "@tiptap/core": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.0) of every @tiptap extension the editors use; the family moves atomically.",
+      "utility": "Exact peer (3.35.1) of every @tiptap extension the editors use; the family moves atomically.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
@@ -42,7 +42,7 @@
     "@tiptap/pm": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.0) of every @tiptap extension; the ProseMirror layer the editors run on.",
+      "utility": "Exact peer (3.35.1) of every @tiptap extension; the ProseMirror layer the editors run on.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
@@ -134,14 +134,6 @@
       "replacement": "None: the ICU MessageFormat parser the i18n check is built on.",
       "decidedOn": "2026-10-25",
       "note": "Declared in the root (devDependencies) as the literal 3.5.18 since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. 3.5.18 is the newest version the tree holds as one copy: intl-messageformat pins this parser exactly, and use-intl declares intl-messageformat ^11.1.0, whose newest release, 11.2.15, pins 3.5.18 (measured 2026-10-15)."
-    },
-    "autocannon": {
-      "status": "remove",
-      "utility": "The HTTP load generator performance/scripts/baseline-capture.ts imports (pnpm perf:baseline), and quality/scripts/run-quality-checks.sh runs it from PATH when present; both are manual commands that no workflow, hook or battery step runs.",
-      "replacement": "k6, which the performance workflow already runs, is the load tool; the package leaves with baseline-capture.ts.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan row 6.P2 (docs/product/plan/cross-cutting.md) retires perf:baseline, perf:regression and perf:test with their files, or keeps them by a recorded decision; removal approved on 2026-11-13, with that row, not before. Declared in the root manifest (devDependencies).",
-      "slice": "6.P2"
     },
     "@tanstack/react-query-devtools": {
       "status": "kept",

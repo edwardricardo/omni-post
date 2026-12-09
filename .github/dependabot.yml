@@ -90,10 +90,16 @@ updates:
       day: "wednesday"
       time: "06:00"
       timezone: "UTC"
-    # No cooldown is configured here: Dependabot opens no security update for Docker, so one would
-    # also delay a base image that carries a security fix. With none configured Dependabot waits
-    # three days, the default its options reference gives for version updates:
+    # Dependabot waits seven days for an image whose registry gives it a publication date, which
+    # is Docker Hub alone: the `node` build image. It reads no date for gcr.io, so it skips the
+    # cooldown for the distroless runtime image and proposes that digest at the first scheduled run
+    # after it is published. It opens no security update for Docker either, so an image that carries
+    # a security fix and does wait is pinned by hand (docs/deployment/base-images.md, "How to
+    # extend", item 2).
+    # `default-days` is the one cooldown key the options reference gives Docker:
     # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+    cooldown:
+      default-days: 7
     assignees:
       - "edwardricardo"
     commit-message:
