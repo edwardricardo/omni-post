@@ -1172,6 +1172,7 @@
 | SB-1155 | dead-code group 15, what it added since its last review, review of `75c9f3427`              | R3-seed-regex-literal-only                                       | `apps/api/tests/unit/seededRolesSystemPermissions.test.ts:24-29`                                                                            | reliability                  | implemented (see Implemented)                                                                                                                                   |
 | SB-1156 | dead-code group 15, the correction of its seeded roles case, review of `a3b17397b`          | R3-lazy-role-match-can-bind-next-role-list                       | `apps/api/tests/unit/seededRolesSystemPermissions.test.ts:34-35`                                                                            | reliability                  | implemented (see Implemented)                                                                                                                                   |
 | SB-1157 | dead-code group 15, the correction of its seeded roles case, review of `a3b17397b`          | R2-webhook-area-remap-without-context                            | `.claude/scripts/migrate-canon-index.py:99`                                                                                                 | readability                  | implemented (see Implemented)                                                                                                                                   |
+| SB-1158 | dead-code group 15, the secrets document after the surface left, review of `8610db3f7`      | R2-secrets-procedure-status-ambiguous                            | `docs/security/SECRETS.md:389-391`                                                                                                          | readability                  | implemented (see Implemented)                                                                                                                                   |
 
 ## Entries — code and prose
 
@@ -3186,6 +3187,7 @@
 | SB-1155                                                                | `2f4e8b087`                                          | a case holds each list to quoted literals alone; red with a spread in the seed's list                          |
 | SB-1156                                                                | `3cc553f76`                                          | the reader stops at the next role's name; red with a role's list under another key                             |
 | SB-1157                                                                | `3cc553f76`                                          | a comment beside the entry says where a webhook is received in this tree                                       |
+| SB-1158                                                                | `35d90e29f`                                          | the rotation steps are named as what the rebuild must provide, not a runbook an operator can follow now        |
 
 ## Closed with a reason
 
