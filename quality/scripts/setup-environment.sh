@@ -331,35 +331,12 @@ validate_installation() {
     fi
 }
 
-# Install development tools
-install_dev_tools() {
-    log_info "Installing development tools..."
-
-    # Global tools
-    local tools=(
-        "@playwright/test"
-        "tsx"
-        "lighthouse"
-        "@lhci/cli"
-        "clinic"
-        "k6"
-    )
-
-    for tool in "${tools[@]}"; do
-        if ! command_exists "${tool##*/}"; then
-            log_info "Installing $tool..."
-            npm install -g "$tool" 2>/dev/null || log_warning "Failed to install $tool globally"
-        fi
-    done
-
-    # Setup Git hooks
+# Set up the Git hooks
+setup_git_hooks() {
     if [ -d ".git" ]; then
-        log_info "Setting up Git hooks..."
         pnpm prepare >/dev/null 2>&1 || true
         log_success "Git hooks configured"
     fi
-
-    log_success "Development tools installed"
 }
 
 # Generate development summary
@@ -443,9 +420,9 @@ main() {
     log_info "Step 6/9: Setting up database..."
     setup_database
 
-    # Development tools
-    log_info "Step 7/9: Installing development tools..."
-    install_dev_tools
+    # Git hooks
+    log_info "Step 7/9: Setting up Git hooks..."
+    setup_git_hooks
 
     # Validation
     log_info "Step 8/9: Validating installation..."
