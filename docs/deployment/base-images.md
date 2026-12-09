@@ -27,7 +27,9 @@ security release of 2026-10-21, on 2026-10-22 (§"Moved to Node 26.12.1 on
 2026-10-22"), and to 26.13.1, the security release of 2026-11-11, on 2026-11-14
 (§"Moved to Node 26.13.1 on 2026-11-14"). The production digest moved again on
 2026-11-26, for Debian's `libzstd1` fix, with Node unchanged (§"Re-pinned on
-2026-11-26: libzstd1 `1.5.7+dfsg-1+deb13u1`").
+2026-11-26: libzstd1 `1.5.7+dfsg-1+deb13u1`"). Since 2026-12-09 the production
+stage also copies Debian's fixed `libc6` over the image, until a digest holds it
+(§"libc6 from Debian's archive on 2026-12-09").
 
 ---
 
@@ -51,7 +53,8 @@ its files and the `status.d` entry written from its own `control` and
 option for `zlib1g` from 2026-11-07, while no digest held Debian's fix, to
 2026-11-14, the day they moved to a digest that holds it: the first such digest,
 `e2a8b92e` (Node 26.13.0), was uploaded on 2026-11-08T21:54:58Z
-(§"zlib1g from Debian's archive on 2026-11-07").
+(§"zlib1g from Debian's archive on 2026-11-07"). They take it again for `libc6`
+since 2026-12-09 (§"libc6 from Debian's archive on 2026-12-09").
 
 ---
 
@@ -354,35 +357,48 @@ four images; this section records the local read.
 
 CVE-2026-136270 (reported HIGH by the scanner) turned all four Container Security
 jobs red on 2026-12-09 with no change of ours: the jobs of the main branch passed
-at 18:26Z, and from 19:30Z on they failed on two pull requests that touch no image.
-The flaw is in glibc: the `OUTPUT_CHARSET` environment variable is not sanitized
-and reaches `AT_SECURE` programs, so someone who can influence the environment and
-run a setuid program may raise their privileges. Debian fixes it, with seven more
-CVEs, in `libc6` `2.41-12+deb13u6`
+at 19:06Z, in the run that started at 18:26Z, and from 19:28Z on they failed on two
+pull requests that touch no image. The flaw is in glibc: the `OUTPUT_CHARSET`
+environment variable is not sanitized and reaches `AT_SECURE` programs, so someone
+who can influence the environment and run a setuid program may raise their
+privileges. Debian fixes it, with seven more CVEs, in `libc6` `2.41-12+deb13u6`
 ([DSA-6693-1](https://security-tracker.debian.org/tracker/DSA-6693-1)). No digest
 of the distroless image held that version: read on `linux/amd64` that day, the
 pinned `13e3ac17`, the `8a1239ac` an open Dependabot pull request proposes and the
 `latest` index `f85ef944` all hold `2.41-12+deb13u5`.
 
-The image cannot reach the flaw: its 1,770 files hold no setuid or setgid file and
-no shell, and its processes run as `nonroot`. The record admits an ignored image
-CVE only when the image's Debian release has no fixed package
-(`docs/security/DEPENDENCY_AUDIT_RECORD.md`, "Ignored image CVEs"), and this one
-has it, so the images take the fix as they took `zlib1g`'s on 2026-11-07. All four
-Dockerfiles gain a stage, `libc6-patched`, on the same `debian:trixie-slim` digest.
-It downloads the package apt verifies from Debian's archive, refuses a version
-below the fix, unpacks it to `/out` and writes the `status.d` entry from the
-package's own `control` and `md5sums`. The production stage runs
+The image cannot reach the flaw: its 1,762 paths (1,297 regular files) hold no
+setuid or setgid file, no file capability and no shell, and its processes run as
+`nonroot`. The record admits an ignored image CVE only when the image's Debian
+release has no fixed package (`docs/security/DEPENDENCY_AUDIT_RECORD.md`, "Ignored
+image CVEs"), and this one has it, so the images take the fix as they took
+`zlib1g`'s on 2026-11-07. All four Dockerfiles gain a stage, `libc6-patched`, on
+the same `debian:trixie-slim` digest. It downloads the package apt verifies from
+Debian's archive, accepts it only from the fix up to, and not including,
+`2.41-13`, unpacks it to `/out` and writes the `status.d` entry from the package's
+own `control` and `md5sums`. The production stage runs
 `COPY --from=libc6-patched /out/ /` right after its `FROM`, before the app and
-before any `USER`. The version is a floor, for the reason given for `zlib1g`.
+before any `USER`.
+
+The accepted range has two ends for two reasons. The lower end is a floor and not
+a pin, for the reason given for `zlib1g`: Debian's archive drops a superseded
+security upload. The upper end keeps out a `libc6` of a later glibc line, which
+trixie does not ship: a floor alone accepts any higher version an index offers.
+A version outside the range stops the build with a line that names it. A build
+takes the next security upload only when it runs the stage again: Docker reuses
+the layer of a `RUN` while its text and its parent stay the same, and a build that
+reuses it keeps the package that layer downloaded.
 
 This package is not `zlib1g`: every program of the image loads it. Measured on
 2026-12-09 on a scratch build of the stage over `13e3ac17`:
 
 - The package the stage took is `2.41-12+deb13u6`: 300 paths, all under `usr/lib`,
   `usr/lib64`, `usr/share` and `etc/ld.so.conf.d`. The status entry reads that
-  version, and the patched image holds exactly the paths of the base, none more
-  and none fewer.
+  version. The patched image holds exactly the paths of the base, none more and
+  none fewer, and ten files differ in content, all of the package: the loader
+  `ld-linux-x86-64.so.2`, `libc.so.6`, four `gconv` modules (`IBM1390`, `IBM1399`,
+  `ISO-2022-CN-EXT`, `UHC`), the package's `NEWS.gz` and Debian changelog, and its
+  two `status.d` files.
 - `/nodejs/bin/node` runs v26.13.1 as `nonroot` on the patched image and answers
   as it does on the base to a script that reads the runtime glibc (2.41),
   compresses and expands with zlib, hashes on a worker thread, resolves
@@ -390,9 +406,16 @@ This package is not `zlib1g`: every program of the image loads it. Measured on
 - Trivy 0.76.2, the version the jobs pin, with this repository's `.trivyignore`:
   the base exits 1 with one finding, CVE-2026-136270, and the patched image exits
   0 with none.
+- The stage stops with its line when its floor is raised to `deb13u7`, and when
+  its ceiling is lowered to the fix. `dpkg --compare-versions` puts `2.43-8`, the
+  version Debian's tracker lists for forky, outside the range, and
+  `2.41-12+deb13u10` inside it.
+- The copied layer adds 13 MB to each image: the files it replaces stay in the
+  layer below.
 
-The Container Security jobs of the pull request build the four real images and
-hold the verdict.
+An image build that runs the stage needs Debian's archive: out of reach, the build
+stops there. The Container Security jobs of the pull request build the four real
+images and hold the verdict.
 
 **Remove-when.** A digest of the distroless image holds `libc6` `2.41-12+deb13u6`
 or a later version. The entry `libc6-stage-remove` of
@@ -627,3 +650,14 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    tag, with the digest of its index read twice and alike: from Docker Hub's tag
    API and from the registry's `Docker-Content-Digest` header, as
    §"The Dockerfile frontend" did.
+8. **A base CVE Debian has fixed while no digest holds the fix** → the record
+   admits no ignore for it (`docs/security/DEPENDENCY_AUDIT_RECORD.md`, "Ignored
+   image CVEs", its first condition). Read the newest digest's own
+   `var/lib/dpkg/status.d` first: if it holds the fix, re-pin (item 2). If none
+   does, take the whole Debian package in a stage, as §"zlib1g from Debian's
+   archive on 2026-11-07" and §"libc6 from Debian's archive on 2026-12-09" did: the
+   same stage in all four Dockerfiles, an accepted range of versions, its copy
+   first in the production stage, a watchlist entry that reads for the digest that
+   ends it and a plan row that holds its removal.
+   `apps/api/tests/unit/scripts/imageSupply.test.ts` holds the stage equal in the
+   four files, on a digest, and its copy first.

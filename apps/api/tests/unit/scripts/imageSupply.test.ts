@@ -527,6 +527,68 @@ describe("the Dockerfile frontend", () => {
   });
 });
 
+/** The Dockerfile of every image, by its path from the repository's root. */
+const imageDockerfiles = (): string[] =>
+  readdirSync(path.join(REPO_ROOT, "apps"))
+    .map((app) => `apps/${app}/Dockerfile`)
+    .filter((file) => existsSync(path.join(REPO_ROOT, file)));
+
+/** The opening line of a stage that takes a Debian package: a `debian` image by digest, named `<package>-patched`. */
+const PINNED_DEBIAN_STAGE = /^FROM debian:[a-z-]+@sha256:[0-9a-f]{64} AS [a-z0-9]+-patched$/;
+
+/** The stages of a Dockerfile on a `debian` image, each from its `FROM` to the blank line that ends it. */
+const debianStages = (dockerfile: string): string[] => {
+  const lines = dockerfile.split("\n");
+  return lines.flatMap((line, at) => {
+    if (!line.startsWith("FROM debian:")) return [];
+    const end = lines.indexOf("", at);
+    return [lines.slice(at, end === -1 ? lines.length : end).join("\n")];
+  });
+};
+
+/** The name a stage is given on its opening line. */
+const stageName = (stage: string): string => stage.split("\n")[0]?.split(" AS ")[1] ?? "";
+
+/** The lines of the production stage from its `FROM` on, comments and blank lines left out. */
+const productionLines = (dockerfile: string, file: string): string[] => {
+  const lines = dockerfile.split("\n");
+  const from = lines.findIndex((line) => /^FROM \S+ AS production$/.test(line));
+  if (from === -1) throw new Error(`${file} holds no production stage`);
+  return lines.slice(from).filter((line) => line !== "" && !line.startsWith("#"));
+};
+
+describe("the stages that take a Debian package into the images", () => {
+  it("are the same text in all four Dockerfiles, each on a debian image pinned by digest", () => {
+    const perFile = imageDockerfiles().map((file) => ({
+      file,
+      stages: debianStages(textOf(file)),
+    }));
+    const first = perFile[0]?.stages ?? [];
+
+    expect(perFile).toHaveLength(4);
+    expect(perFile).toEqual(perFile.map(({ file }) => ({ file, stages: first })));
+    expect(first.map((stage) => PINNED_DEBIAN_STAGE.test(stage.split("\n")[0] ?? ""))).toEqual(
+      first.map(() => true)
+    );
+  });
+
+  it("are each copied over the production image right after its FROM, before any other instruction", () => {
+    const perFile = imageDockerfiles().map((file) => {
+      const text = textOf(file);
+      const names = debianStages(text).map(stageName);
+      return { file, names, opening: productionLines(text, file).slice(1, 1 + names.length) };
+    });
+
+    expect(perFile).toEqual(
+      perFile.map(({ file, names }) => ({
+        file,
+        names,
+        opening: names.map((name) => `COPY --from=${name} /out/ /`),
+      }))
+    );
+  });
+});
+
 describe("the service containers of the jobs", () => {
   it.each(WORKFLOWS)("are started by no services block in any job of %s", (workflow) => {
     const withServices = [...jobsOf(workflow).keys()].filter((id) =>

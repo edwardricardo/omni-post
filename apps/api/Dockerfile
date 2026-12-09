@@ -120,16 +120,21 @@ WORKDIR /app
 # ---- libc6: Debian's fix, until a distroless digest holds it -------------------
 # DSA-6693-1 fixes CVE-2026-136270 and seven more in glibc, as libc6
 # 2.41-12+deb13u6, and no digest of the distroless image holds that version. This
-# stage takes the package from Debian's archive, which apt verifies, and refuses
-# anything older. The production stage copies its files over the image's, with the
-# status entry a scanner reads.
+# stage takes the package from Debian's archive, which apt verifies, and accepts it
+# only from the fix up to, and not including, 2.41-13: nothing older, and no libc6
+# of a later glibc line, which trixie does not ship. It names the version it
+# refuses. The production stage copies its files over the image's, with the status
+# entry a scanner reads.
 # Remove-when: a digest of the distroless image holds that version or a later one.
 # The record and the measurements: docs/deployment/base-images.md
 FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS libc6-patched
 RUN apt-get update -qq \
   && cd /tmp \
   && apt-get download libc6 \
-  && dpkg --compare-versions "$(dpkg-deb -f libc6_*.deb Version)" ge "2.41-12+deb13u6" \
+  && version="$(dpkg-deb -f libc6_*.deb Version)" \
+  && if ! dpkg --compare-versions "$version" ge "2.41-12+deb13u6" || ! dpkg --compare-versions "$version" lt "2.41-13"; then \
+       echo "libc6 $version is outside what this stage accepts: at least 2.41-12+deb13u6 and below 2.41-13" >&2; exit 1; \
+     fi \
   && dpkg-deb -x libc6_*.deb /out \
   && dpkg-deb -e libc6_*.deb /tmp/control \
   && mkdir -p /out/var/lib/dpkg/status.d \
