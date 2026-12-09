@@ -27,7 +27,7 @@
       "total": 1219
     },
     "blocks": {
-      "total": 15100,
+      "total": 15101,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14810
+        "BEHAVIOURAL": 14811
       }
     },
     "deleted": {
@@ -88775,14 +88775,21 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 1,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::gives %s exactly %j, in the seed and in the suites' copy of it",
-          "line": 45,
+          "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::writes the permissions of %s in the seed as double-quoted literals alone",
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "30f81fb9adca265d5f8fe62ac07584c8d485156b773c9823dd4655bab3065938"
+          "bodyHash": "c46fc7f84d1a9b1ddaa320728dc0e4508ef56f02c85d5eb456c383b30629ffde"
+        },
+        {
+          "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::gives %s exactly %j, in the seed and in the suites' copy of it",
+          "line": 77,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3afb0f39803148af07860d582bfaa33a7fdd813472bb809f9f8273b8dcce126c"
         }
       ],
       "verdict": "KEEP",
