@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 147,
+    "names": 148,
     "production": 90,
-    "devOnly": 57,
+    "devOnly": 58,
     "types": 6,
     "aboveFloor": 48,
-    "underFloor": 99,
+    "underFloor": 100,
     "atZero": 12,
-    "underFloorWithSites": 87,
-    "kept": 98,
+    "underFloorWithSites": 88,
+    "kept": 99,
     "remove": 0,
     "pending": 1
   },
@@ -4014,6 +4014,33 @@
             "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts",
             "apps/api/tests/unit/settings/settingsSchemas.test.ts"
           ]
+        }
+      }
+    },
+    {
+      "name": "syncpack",
+      "scope": "dev-only",
+      "typedTarget": null,
+      "declarations": [
+        {
+          "manifest": "package.json",
+          "block": "devDependencies",
+          "specifier": "literal"
+        }
+      ],
+      "bins": ["syncpack"],
+      "verdict": "under-floor",
+      "real": 2,
+      "decision": "kept",
+      "sites": {
+        "config-string": {
+          "test": [
+            "apps/api/tests/unit/scripts/batteryModes.test.ts",
+            "apps/api/tests/unit/scripts/singleVersionGate.test.ts"
+          ]
+        },
+        "binary": {
+          "config": [".github/workflows/fitness.yml", "scripts/testing/battery.sh"]
         }
       }
     },
