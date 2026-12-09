@@ -122,6 +122,9 @@
       "name": "storybook"
     },
     {
+      "name": "syncpack"
+    },
+    {
       "name": "tsx"
     },
     {

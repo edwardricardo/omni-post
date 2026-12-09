@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1222  |
+| Files                   | 1223  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1069  |
+| KEEP                    | 1070  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1210  |
+| Machine rows            | 1211  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15133 |
+| Blocks                  | 15143 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -1004,6 +1004,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts`                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                        | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/shardReporters.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/singleVersionGate.test.ts`                                            | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts`                              | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/storyPerComponentGate.test.ts`                                        | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/subprocessorsInventory.test.ts`                                       | test             | 14     | 0          | KEEP       | machine                         | behavioural          |

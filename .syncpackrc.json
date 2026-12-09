@@ -1,5 +1,5 @@
 {
-  "$schema": "https://unpkg.com/syncpack@15.3.3/schema.json",
+  "$schema": "./node_modules/syncpack/schema.json",
   "versionGroups": [
     {
       "label": "workspace protocol (local @core/@adapters/... packages keep workspace:* — not version-checked)",
