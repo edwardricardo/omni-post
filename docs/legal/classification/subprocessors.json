@@ -384,10 +384,6 @@
       "status": "library",
       "note": "Runs inside the API, the workers or a shared package; no third-party endpoint of its own."
     },
-    "autocannon": {
-      "status": "library",
-      "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
-    },
     "aws-sdk-client-mock": {
       "status": "library",
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
