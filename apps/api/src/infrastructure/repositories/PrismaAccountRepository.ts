@@ -348,10 +348,6 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
    * docs/architecture/schema-conventions.md, "Choosing the ON DELETE
    * action").
    *
-   * The one explicit step left is GDPR erasure of inbound webhook payloads
-   * (tenant social data): their FKs are SET NULL so they survive narrower
-   * deletions as audit records, but account erasure keeps destroying them.
-   *
    * Tombstones (`DeletionRecord`) are written FIRST — one for the account and
    * one for every project the cascade drags along — from snapshots read inside
    * the same transaction. The projects have to be captured BEFORE the delete:
@@ -402,7 +398,6 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
         where: { accountId },
         select: { id: true, name: true, createdAt: true },
       });
-      const projectIds = projects.map((p) => p.id);
 
       const clientUntil = new Date();
       // One clock for the whole cascade: the account tombstone and every project
@@ -456,15 +451,6 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
         );
       }
 
-      await tx.webhookEvent.deleteMany({
-        where: {
-          OR: [
-            { accountId },
-            ...(projectIds.length > 0 ? [{ projectId: { in: projectIds } }] : []),
-          ],
-        },
-      });
-
       await tx.account.delete({ where: { id: accountId } });
       return true;
     };
@@ -500,16 +486,13 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
    * and a tenant with few posts and a large child population sails past a
    * posts-only ceiling and then cannot finish inside the budget.
    *
-   * `Task` and `WebhookEvent` are the child populations counted here because they
-   * are the two that (a) carry `accountId` themselves, so an index answers the
-   * count without joining through the posts we are trying not to touch, and (b)
-   * measured as the largest per-post triggers in the cascade. The webhook count
-   * uses the SAME predicate as the erasure below (`accountId`, or a project of this
-   * account), so the guard bounds the rows the delete will actually remove rather
-   * than a narrower set. The rest of `Post`'s children carry no tenant column; see
+   * `Task` is the child population counted here because it (a) carries `accountId`
+   * itself, so an index answers the count without joining through the posts we are
+   * trying not to touch, and (b) measured among the largest per-post triggers in the
+   * cascade. The rest of `Post`'s children carry no tenant column; see
    * `HardDeleteImpact` for what that leaves uncounted.
    *
-   * Cheap by construction: three indexed aggregates, no rows materialized. They run
+   * Cheap by construction: two indexed aggregates, no rows materialized. They run
    * concurrently rather than in one batched transaction because this is a pre-flight
    * estimate that never needs a consistent snapshot — and because a batch
    * `$transaction` here would nest if a caller ever ran the use case inside a Unit
@@ -522,16 +505,13 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
    */
   async countHardDeleteImpact(id: AccountId): Promise<HardDeleteImpact> {
     const accountId = id.value;
-    const [posts, tasks, webhookEvents] = await Promise.all([
+    const [posts, tasks] = await Promise.all([
       // DELIBERATE soft-delete-sweep exception: the impact estimate counts every
       // row the cascade will destroy, soft-deleted ones included.
       this.prisma.post.count({ where: { project: { accountId } } }),
       this.prisma.task.count({ where: { accountId } }),
-      this.prisma.webhookEvent.count({
-        where: { OR: [{ accountId }, { project: { accountId } }] },
-      }),
     ]);
-    const impact: HardDeleteImpact = { posts, childRows: tasks + webhookEvents };
+    const impact: HardDeleteImpact = { posts, childRows: tasks };
     // Published here, at the measurement, rather than at the ceiling check: the counts are
     // otherwise discarded on every attempt that stays under the limits, which is exactly
     // the population that shows a tenant approaching them.

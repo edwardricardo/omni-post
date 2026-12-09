@@ -80,7 +80,7 @@ export class TenantContextMismatchError extends Error {
 }
 
 /**
- * The 61 Prisma models with `accountId` directly on the row. Names are
+ * The 58 Prisma models with `accountId` directly on the row. Names are
  * lowerCamelCase model accessors on the Prisma client
  * (`prisma.<name>.findMany`, etc.).
  *
@@ -117,7 +117,6 @@ const TENANT_SCOPED_MODELS = new Set<string>([
   "gatewaySwitchEvent",
   "generatedImage",
   "glossary",
-  "instagramAnalytics",
   "instagramStoryProject",
   "integrationApiKey",
   "integrationSubscription",
@@ -148,8 +147,6 @@ const TENANT_SCOPED_MODELS = new Set<string>([
   "trendRadarResult",
   "usageMetric",
   "videoProcessingJob",
-  "webhookEvent",
-  "webhookSubscription",
 ]);
 
 const WHERE_OPERATIONS = new Set<string>([

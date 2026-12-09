@@ -1,11 +1,10 @@
 /**
  * @file mentionIngest.integration.test.ts
- * @description Integration tests for the brand-mention listening corpus. Validates
- *   the DoD's "idempotente; menciones aterrizan normalizadas" (idempotent;
- *   mentions land normalized) against a real database: a normalized mention
- *   persists with nullable enrichment fields, and the (provider, externalId)
- *   unique constraint plus the worker's findFirst-then-create dedup pattern both
- *   yield exactly one row.
+ * @description Integration tests for the brand-mention listening corpus, against a
+ *   real database: ingestion is idempotent and mentions land normalized. A
+ *   normalized mention persists with nullable enrichment fields, and the
+ *   (provider, externalId) unique constraint plus the worker's
+ *   findFirst-then-create dedup pattern both yield exactly one row.
  * @layer infrastructure
  */
 
@@ -44,7 +43,6 @@ describe("Mention listening corpus integration (idempotency)", () => {
     projectId,
     provider: "X" as const,
     externalId,
-    source: "SEARCH" as const,
     authorName: "Fan",
     authorProviderId: "u-1",
     body: "loving acme",
@@ -55,7 +53,6 @@ describe("Mention listening corpus integration (idempotency)", () => {
     const created = await prisma.mention.create({ data: makeMention(`${tag}-e1`) });
 
     assert.ok(created.id, "mention should be created");
-    assert.strictEqual(created.source, "SEARCH");
     assert.strictEqual(created.sentimentScore, null, "sentiment is enriched later, not at ingest");
     assert.strictEqual(created.sentimentLabel, null);
     assert.strictEqual(created.trackedTermId, null);

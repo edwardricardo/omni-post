@@ -76,7 +76,7 @@ function makeMockPrisma() {
       deleteMany: vi.fn(async () => ({ count: 0 })),
       count: vi.fn(async () => 0),
     },
-    // The CHILD dimension of the pre-flight size probe. Both are read on every
+    // The CHILD dimension of the pre-flight size probe. It is read on every
     // `countHardDeleteImpact` call, so an absent accessor is a TypeError inside the
     // method rather than a wrong number.
     task: {
@@ -93,13 +93,7 @@ function makeMockPrisma() {
     contentTemplate: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     instagramStoryProject: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     videoProcessingJob: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    instagramAnalytics: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     schedulingRule: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    webhookEvent: {
-      deleteMany: vi.fn(async () => ({ count: 0 })),
-      count: vi.fn(async () => 0),
-    },
-    webhookSubscription: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     template: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     apiKey: { deleteMany: vi.fn(async () => ({ count: 0 })) },
   };
@@ -615,39 +609,20 @@ describe("PrismaAccountRepository", () => {
     it("countHardDeleteImpact measures BOTH dimensions the transaction budget is spent on", async () => {
       prisma.post.count.mockResolvedValue(4210);
       prisma.task.count.mockResolvedValue(900);
-      prisma.webhookEvent.count.mockResolvedValue(100);
       const id = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
 
       const impact = await repo.countHardDeleteImpact(id);
 
       expect(impact.posts).toBe(4210);
-      // The child dimension is the SUM of the countable child populations, not one of
-      // them: the guard bounds the rows the cascade touches, and reporting only tasks
-      // would let a webhook-heavy tenant through the exact hole this closes.
-      expect(impact.childRows).toBe(1000);
+      // The child dimension is the countable child population, the account's tasks:
+      // the guard bounds the rows the cascade touches beside the posts.
+      expect(impact.childRows).toBe(900);
       // Counts across every project of the account (relation filter), soft-deleted
       // included — the cascade takes them too.
       const where = prisma.post.count.mock.calls[0]?.[0] as { where?: Record<string, unknown> };
       expect(where?.where).toEqual({ project: { accountId: id.value } });
       const taskWhere = prisma.task.count.mock.calls[0]?.[0] as { where?: Record<string, unknown> };
       expect(taskWhere?.where).toEqual({ accountId: id.value });
-    });
-
-    it("counts webhook events with the SAME predicate the erasure deletes them by", async () => {
-      const id = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
-
-      await repo.countHardDeleteImpact(id);
-
-      // `hardDelete` removes webhook events matching `accountId` OR a project of this
-      // account. A probe that counted only the `accountId` half would bound a narrower
-      // set than the transaction actually destroys — a ceiling measuring something
-      // other than the work is not a ceiling.
-      const hookWhere = prisma.webhookEvent.count.mock.calls[0]?.[0] as {
-        where?: Record<string, unknown>;
-      };
-      expect(hookWhere?.where).toEqual({
-        OR: [{ accountId: id.value }, { project: { accountId: id.value } }],
-      });
     });
 
     it("returns err(EntityNotFoundError) when account is not found at all", async () => {

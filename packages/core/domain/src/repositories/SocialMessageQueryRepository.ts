@@ -28,7 +28,6 @@ export interface SocialMessageDTO {
   authorProviderId: string;
   body: string;
   mediaUrls: string[];
-  webhookEventId: string | null;
   relatedPostId: string | null;
   status: string;
   assigneeId: string | null;

@@ -37,7 +37,6 @@ const VALID_INPUT = {
   projectId: PROJECT_ID,
   provider: "TWITTER" as const,
   externalId: EXTERNAL_ID,
-  source: "SEARCH" as const,
   authorName: "Test User",
   authorProviderId: "twitter-user-001",
   body: "This is a test mention about @omnipost",

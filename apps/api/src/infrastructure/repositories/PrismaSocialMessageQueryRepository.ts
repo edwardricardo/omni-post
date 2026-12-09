@@ -258,7 +258,6 @@ export class PrismaSocialMessageQueryRepository implements SocialMessageQueryRep
       authorProviderId: row.authorProviderId,
       body: row.body,
       mediaUrls: [...row.mediaUrls],
-      webhookEventId: row.webhookEventId,
       relatedPostId: row.relatedPostId,
       status: row.status,
       assigneeId: row.assigneeId,
@@ -295,7 +294,6 @@ interface PrismaSocialMessageRow {
   authorProviderId: string;
   body: string;
   mediaUrls: string[];
-  webhookEventId: string | null;
   relatedPostId: string | null;
   status: string;
   assigneeId: string | null;

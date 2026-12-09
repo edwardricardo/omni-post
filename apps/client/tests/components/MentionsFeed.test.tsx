@@ -16,7 +16,6 @@ function makeMention(overrides: Partial<Mention> = {}): Mention {
   return {
     id: "m1",
     provider: "X",
-    source: "SEARCH",
     trackedTermKind: "BRAND",
     authorName: "Jane Fan",
     authorHandle: "janefan",

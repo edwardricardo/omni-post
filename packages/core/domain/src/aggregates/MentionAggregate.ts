@@ -1,7 +1,7 @@
 /**
  * @file MentionAggregate.ts
  * @description Aggregate root for the brand-listening Mention. Represents a single
- *   brand mention ingested from a provider search or inbound webhook. Identity +
+ *   brand mention ingested from a provider search. Identity +
  *   provider dedup key (provider, externalId) are immutable; sentiment is enriched
  *   later. No domain events are emitted on ingest — nothing consumes one today.
  * @layer domain
@@ -10,12 +10,9 @@
 import { type Result, ok, err } from "@shared/types";
 import { AggregateRoot } from "./AggregateRoot.js";
 import { MentionId } from "../value-objects/MentionId.js";
-import { AccountId, ProjectId, ChannelId } from "../value-objects/EntityId.js";
+import { AccountId, ProjectId } from "../value-objects/EntityId.js";
 import { type ProviderType } from "../value-objects/Provider.js";
 import { type DomainError, InvalidValueError } from "../errors/index.js";
-
-/** How a mention entered the system. */
-export type MentionSource = "SEARCH" | "WEBHOOK";
 
 /** Sentiment classification (enriched after ingest; null until scored). */
 export type MentionSentimentLabel = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
@@ -26,10 +23,8 @@ export type MentionSentimentLabel = "POSITIVE" | "NEUTRAL" | "NEGATIVE";
 export interface CreateMentionInput {
   accountId: AccountId;
   projectId: ProjectId;
-  channelId?: ChannelId;
   provider: ProviderType;
   externalId: string;
-  source: MentionSource;
   trackedTermId?: string;
   authorName: string;
   authorHandle?: string;
@@ -49,10 +44,8 @@ export interface MentionState {
   id: MentionId;
   accountId: AccountId;
   projectId: ProjectId;
-  channelId: ChannelId | null;
   provider: ProviderType;
   externalId: string;
-  source: MentionSource;
   trackedTermId: string | null;
   authorName: string;
   authorHandle: string | null;
@@ -79,10 +72,8 @@ export interface MentionState {
 export class MentionAggregate extends AggregateRoot<MentionId> {
   private _accountId: AccountId;
   private _projectId: ProjectId;
-  private _channelId: ChannelId | null;
   private _provider: ProviderType;
   private _externalId: string;
-  private _source: MentionSource;
   private _trackedTermId: string | null;
   private _authorName: string;
   private _authorHandle: string | null;
@@ -100,10 +91,8 @@ export class MentionAggregate extends AggregateRoot<MentionId> {
     super(id, state.createdAt, state.version);
     this._accountId = state.accountId;
     this._projectId = state.projectId;
-    this._channelId = state.channelId;
     this._provider = state.provider;
     this._externalId = state.externalId;
-    this._source = state.source;
     this._trackedTermId = state.trackedTermId;
     this._authorName = state.authorName;
     this._authorHandle = state.authorHandle;
@@ -156,10 +145,8 @@ export class MentionAggregate extends AggregateRoot<MentionId> {
       new MentionAggregate(MentionId.generate(), {
         accountId: input.accountId,
         projectId: input.projectId,
-        channelId: input.channelId ?? null,
         provider: input.provider,
         externalId: input.externalId.trim(),
-        source: input.source,
         trackedTermId: input.trackedTermId ?? null,
         authorName: input.authorName,
         authorHandle: input.authorHandle ?? null,
@@ -196,17 +183,11 @@ export class MentionAggregate extends AggregateRoot<MentionId> {
   get projectId(): ProjectId {
     return this._projectId;
   }
-  get channelId(): ChannelId | null {
-    return this._channelId;
-  }
   get provider(): ProviderType {
     return this._provider;
   }
   get externalId(): string {
     return this._externalId;
-  }
-  get source(): MentionSource {
-    return this._source;
   }
   get trackedTermId(): string | null {
     return this._trackedTermId;
@@ -250,16 +231,18 @@ export class MentionAggregate extends AggregateRoot<MentionId> {
     return "Mention";
   }
 
-  /** @method toJSON @description Serializes the aggregate to a plain object. */
+  /**
+   * @method toJSON
+   * @description Serializes the aggregate to a plain object.
+   * @returns The aggregate's state as primitive values, optional fields omitted when null
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this.id.value,
       accountId: this._accountId.value,
       projectId: this._projectId.value,
-      ...(this._channelId !== null && { channelId: this._channelId.value }),
       provider: this._provider,
       externalId: this._externalId,
-      source: this._source,
       ...(this._trackedTermId !== null && { trackedTermId: this._trackedTermId }),
       authorName: this._authorName,
       ...(this._authorHandle !== null && { authorHandle: this._authorHandle }),

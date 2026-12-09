@@ -1279,8 +1279,8 @@ describe("tenantGuardExtension", () => {
   });
 
   describe("model classification", () => {
-    it("getTenantScopedModels returns 61 entries", () => {
-      expect(getTenantScopedModels().size).toBe(61);
+    it("getTenantScopedModels returns 58 entries", () => {
+      expect(getTenantScopedModels().size).toBe(58);
     });
 
     it("includes well-known tenant tables (project, apiKey, mediaAsset)", () => {

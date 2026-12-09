@@ -7,7 +7,7 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient, $Enums } from "@infra/prisma";
+import type { PrismaClient, $Enums, Mention } from "@infra/prisma";
 import {
   SYSTEM_TENANT_SCOPE,
   withGucBoundTransaction,
@@ -17,40 +17,11 @@ import { type MentionRepository } from "@core/domain/repositories/MentionReposit
 import {
   MentionAggregate,
   type MentionState,
-  type MentionSource,
   type MentionSentimentLabel,
 } from "@core/domain/aggregates/MentionAggregate.js";
 import { MentionId } from "@core/domain/value-objects/MentionId.js";
-import { AccountId, ProjectId, ChannelId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { type ProviderType } from "@core/domain/value-objects/Provider.js";
-
-/**
- * Shape of a raw Mention row returned by Prisma, typed locally so the
- * generated model types never leak into the domain.
- */
-interface PrismaMentionRow {
-  id: string;
-  accountId: string;
-  projectId: string;
-  channelId: string | null;
-  provider: string;
-  externalId: string;
-  trackedTermId: string | null;
-  source: string;
-  authorName: string;
-  authorHandle: string | null;
-  authorAvatarUrl: string | null;
-  authorProviderId: string;
-  url: string | null;
-  body: string;
-  lang: string | null;
-  mediaUrls: string[];
-  sentimentScore: { toString(): string } | null;
-  sentimentLabel: string | null;
-  providerCreatedAt: Date;
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 /**
  * @class PrismaMentionRepository
@@ -92,7 +63,7 @@ export class PrismaMentionRepository implements MentionRepository {
     if (!row) {
       return null;
     }
-    return this.toDomain(row as unknown as PrismaMentionRow);
+    return this.toDomain(row);
   }
 
   /**
@@ -119,9 +90,7 @@ export class PrismaMentionRepository implements MentionRepository {
             projectId: mention.projectId.value,
             provider: mention.provider as $Enums.Provider,
             externalId: mention.externalId,
-            source: mention.source as $Enums.MentionSource,
             ...(mention.trackedTermId !== null && { trackedTermId: mention.trackedTermId }),
-            ...(mention.channelId !== null && { channelId: mention.channelId.value }),
             authorName: mention.authorName,
             ...(mention.authorHandle !== null && { authorHandle: mention.authorHandle }),
             ...(mention.authorAvatarUrl !== null && {
@@ -152,18 +121,16 @@ export class PrismaMentionRepository implements MentionRepository {
 
   /**
    * @method toDomain
-   * @description Reconstitutes a Mention aggregate from a raw row. Uses
-   *   fromStringUnsafe for IDs (already validated in the DB).
+   * @description Reconstitutes a Mention aggregate from a row of the generated `Mention` model,
+   *   which stays inside this adapter. Uses fromStringUnsafe for IDs (already validated in the DB).
    */
-  private toDomain(row: PrismaMentionRow): MentionAggregate {
+  private toDomain(row: Mention): MentionAggregate {
     const state: MentionState = {
       id: MentionId.fromStringUnsafe(row.id),
       accountId: AccountId.fromStringUnsafe(row.accountId),
       projectId: ProjectId.fromStringUnsafe(row.projectId),
-      channelId: row.channelId !== null ? ChannelId.fromStringUnsafe(row.channelId) : null,
       provider: row.provider as ProviderType,
       externalId: row.externalId,
-      source: row.source as MentionSource,
       trackedTermId: row.trackedTermId,
       authorName: row.authorName,
       authorHandle: row.authorHandle,

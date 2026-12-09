@@ -196,8 +196,8 @@ const serverSchema = {
   // that ends a provider connection.
   CLIENT_URL: publicOrigin,
   // The API itself, for every caller that comes back to it: the OIDC `redirect_uri` and the SAML
-  // ACS URL an identity provider calls, and the URL a webhook subscription names. One address, one
-  // name, so no callback can start on a host the others do not.
+  // ACS URL an identity provider calls. One address, one name, so no callback can start on a host
+  // the others do not.
   API_BASE_URL: publicOrigin,
 
   // ── Media ───────────────────────────────────────────────────────────

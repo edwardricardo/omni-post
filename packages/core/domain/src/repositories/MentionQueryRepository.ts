@@ -3,8 +3,8 @@
  * @description Read-model query repository port for the brand-listening corpus.
  *   Returns flat DTOs (CQRS read side) for the mention feed and computes Share
  *   of Voice over the normalized corpus. SoV is `mentions_brand / mentions_market`
- *   where brand = BRAND-attributed or own-brand (webhook) mentions and market =
- *   MARKET-attributed mentions.
+ *   where brand = BRAND-attributed mentions and market = MARKET-attributed
+ *   mentions.
  * @layer domain
  */
 
@@ -31,10 +31,8 @@ export interface MentionDTO {
   projectId: string;
   provider: string;
   externalId: string;
-  source: string;
   trackedTermId: string | null;
   trackedTermKind: string | null;
-  channelId: string | null;
   authorName: string;
   authorHandle: string | null;
   authorAvatarUrl: string | null;

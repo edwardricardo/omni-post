@@ -318,7 +318,7 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
    * approvals; channels with their inbox and analytics history; the
    * project-scoped Cascade children — is removed by `ON DELETE CASCADE`,
    * and every reference with its own lifetime (tasks, content templates,
-   * webhook events, custom reports, media assets) detaches via
+   * custom reports, media assets) detaches via
    * `ON DELETE SET NULL` (see docs/architecture/schema-conventions.md,
    * "Choosing the ON DELETE action").
    *
@@ -430,30 +430,29 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
    * and a large child population sails past a posts-only ceiling and then cannot
    * finish inside the budget.
    *
-   * `Task` and `WebhookEvent` are the child populations counted here because they
-   * are the two that (a) carry `projectId` themselves, so an index answers the count
-   * without joining through the posts we are trying not to touch, and (b) measured
-   * as the largest per-post triggers in the cascade. The rest of `Post`'s children
-   * carry no tenant column; see `HardDeleteImpact` for what that leaves uncounted.
+   * `Task` is the child population counted here because it (a) carries `projectId`
+   * itself, so an index answers the count without joining through the posts we are
+   * trying not to touch, and (b) measured among the largest per-post triggers in the
+   * cascade. The rest of `Post`'s children carry no tenant column; see
+   * `HardDeleteImpact` for what that leaves uncounted.
    *
-   * Cheap by construction: three indexed aggregates, no rows materialized. They run
+   * Cheap by construction: two indexed aggregates, no rows materialized. They run
    * concurrently rather than in one batched transaction because this is a pre-flight
    * estimate that never needs a consistent snapshot — and because a batch
    * `$transaction` here would nest if a caller ever ran the use case inside a Unit
    * of Work.
    * @param id - Identifier of the project about to be hard-deleted
-   * @returns The post count and the combined task and webhook-event count, also published as a metric
+   * @returns The post count and the task count, also published as a metric
    */
   async countHardDeleteImpact(id: ProjectId): Promise<HardDeleteImpact> {
     const projectId = id.value;
-    const [posts, tasks, webhookEvents] = await Promise.all([
+    const [posts, tasks] = await Promise.all([
       // DELIBERATE soft-delete-sweep exception: the impact estimate counts every
       // row the cascade will destroy, soft-deleted ones included.
       this.prisma.post.count({ where: { projectId } }),
       this.prisma.task.count({ where: { projectId } }),
-      this.prisma.webhookEvent.count({ where: { projectId } }),
     ]);
-    const impact: HardDeleteImpact = { posts, childRows: tasks + webhookEvents };
+    const impact: HardDeleteImpact = { posts, childRows: tasks };
     // Published here, at the measurement, rather than at the ceiling check: the counts are
     // otherwise discarded on every attempt that stays under the limits, which is exactly
     // the population that shows a project approaching them.
