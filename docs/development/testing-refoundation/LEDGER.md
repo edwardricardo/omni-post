@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1230  |
+| Files                   | 1232  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1074  |
+| KEEP                    | 1076  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1218  |
+| Machine rows            | 1220  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15280 |
+| Blocks                  | 15287 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -983,6 +983,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/jscpdBaselineGate.test.ts`                                               | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/jsdocRules.test.ts`                                                      | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/jsdocTouchedGate.test.ts`                                                | test             | 18     | 0          | ADJUDICATE | machine                         | opaque               |
+| `apps/api/tests/unit/scripts/knipRatchet.test.ts`                                                     | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/ledger.test.ts`                                                          | test             | 92     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/legalInventoryLib.test.ts`                                               | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/legalSourceScan.test.ts`                                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -996,6 +997,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/openPulls.test.ts`                                                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/overrideBandsGate.test.ts`                                               | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/patchedDependenciesGate.test.ts`                                         | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts`                                   | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/personalDataInventory.test.ts`                                           | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/planClosureGate.test.ts`                                                 | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/planQueryCommand.test.ts`                                                | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
