@@ -421,7 +421,11 @@ images and hold the verdict.
 or a later version. The entry `libc6-stage-remove` of
 `scripts/testing/maturity-watchlist.json` reads the newest digest in each weekly
 window, from 2026-12-15 on. The day the images move to such a digest, the stage
-and its `COPY` leave all four Dockerfiles and the entry leaves with them.
+and its `COPY` leave all four Dockerfiles and the entry leaves with them. So do the
+sentences that say the stage stands: the one of §"What the four images run on",
+the one of §"Why distroless", the parenthesis of
+[image-build-model.md](image-build-model.md) and the last sentence of the comment
+over the `docker` entry of `.github/dependabot.yml`.
 
 ### pnpm in the build stage
 
