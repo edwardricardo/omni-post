@@ -31,8 +31,8 @@
   },
   "dependencies": {
     "@core/bulk-scheduling": "workspace:*",
-    "@git-diff-view/file": "0.1.4",
-    "@git-diff-view/react": "0.1.4",
+    "@git-diff-view/file": "0.1.8",
+    "@git-diff-view/react": "0.1.8",
     "@observability/browser-logger": "workspace:*",
     "@observability/sentry-next": "workspace:*",
     "@packages/api-errors": "workspace:*",
