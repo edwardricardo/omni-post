@@ -1,57 +1,121 @@
 /**
  * @file editorTasks.test.ts
  * @description Holds the tasks of the editor (`.vscode/tasks.json`) to the workspace's own tools: no
- *              task starts its program through a launcher that fetches it outside the lockfile, and
- *              the type-check task runs the root type check, which checks every package.
+ *              task names, in its command or its arguments on any platform, a launcher that fetches
+ *              the program it runs, and the type-check task runs the root type check from the root.
+ *              What a script that a task starts does in its turn is not read here.
  * @layer infrastructure
  */
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { findMonorepoRoot } from "@packages/vitest-shared";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 
-/** What this suite reads of one task of the editor. */
-interface EditorTask {
-  readonly label: string;
-  readonly command?: string;
-  readonly args?: readonly string[];
+/** A value the editor takes as text, or as an object that holds the text. */
+type Quoted = string | { readonly value: string | readonly string[] };
+
+/** What a task runs and where. A platform block of a task overrides these same keys. */
+interface TaskRun {
+  readonly command?: Quoted;
+  readonly args?: readonly Quoted[];
+  readonly options?: { readonly cwd?: string };
 }
 
-/** The commands that fetch the program they run: it is a copy no lockfile records. */
-const FETCHING_COMMANDS = ["npx", "bunx"] as const;
-/** The package managers whose `dlx` subcommand does the same. */
-const PACKAGE_MANAGERS = ["pnpm", "yarn"] as const;
+/** What this suite reads of one task of the editor. */
+interface EditorTask extends TaskRun {
+  readonly label: string;
+  readonly windows?: TaskRun;
+  readonly linux?: TaskRun;
+  readonly osx?: TaskRun;
+}
 
-const textOf = (file: string): string => readFileSync(path.join(REPO_ROOT, file), "utf8");
+/** The words that fetch the program they run: a copy no lockfile records. */
+const FETCHING_WORDS: ReadonlySet<string> = new Set(["npx", "bunx", "pnpx", "dlx"]);
+/** The pairs that do the same: a package manager and its subcommand, whatever flags stand between. */
+const FETCHING_PAIRS: readonly (readonly [string, string])[] = [
+  ["npm", "exec"],
+  ["npm", "x"],
+  ["bun", "x"],
+];
+
+/** A file of the repository as strict JSON: a comment or a trailing comma is refused by name. */
+const jsonOf = (file: string): unknown => {
+  const text = readFileSync(path.join(REPO_ROOT, file), "utf8");
+  try {
+    return JSON.parse(text) as unknown;
+  } catch (cause) {
+    throw new Error(`${file} is read as strict JSON, with no comment and no trailing comma`, {
+      cause,
+    });
+  }
+};
 
 const editorTasks = (): EditorTask[] =>
-  (JSON.parse(textOf(".vscode/tasks.json")) as { tasks: EditorTask[] }).tasks;
+  (jsonOf(".vscode/tasks.json") as { tasks: EditorTask[] }).tasks;
 
 const rootScripts = (): Record<string, string> =>
-  (JSON.parse(textOf("package.json")) as { scripts: Record<string, string> }).scripts;
+  (jsonOf("package.json") as { scripts: Record<string, string> }).scripts;
 
-/** Whether a task starts its program through a launcher that fetches it. */
-const fetchesItsProgram = ({ command = "", args = [] }: EditorTask): boolean =>
-  FETCHING_COMMANDS.some((name) => name === command) ||
-  (PACKAGE_MANAGERS.some((name) => name === command) && args[0] === "dlx");
+const textOf = (value: Quoted | undefined): string => {
+  if (value === undefined) return "";
+  if (typeof value === "string") return value;
+  return typeof value.value === "string" ? value.value : value.value.join(" ");
+};
+
+/** Every word a run hands its shell, each by its last path segment, quotes and operators left out. */
+const wordsOf = ({ command, args = [] }: TaskRun): string[] =>
+  [textOf(command), ...args.map(textOf)]
+    .join(" ")
+    .split(/[\s;&|()'"`]+/)
+    .map((word) => word.split("/").at(-1) ?? "")
+    .filter((word) => word !== "");
+
+/** Whether a run names a launcher that fetches the program it runs. */
+const fetchesItsProgram = (run: TaskRun): boolean => {
+  const words = wordsOf(run);
+  return (
+    words.some((word) => FETCHING_WORDS.has(word)) ||
+    FETCHING_PAIRS.some(([manager, subcommand]) =>
+      words.some(
+        (word, at) =>
+          word === manager &&
+          words.slice(at + 1).find((next) => !next.startsWith("-")) === subcommand
+      )
+    )
+  );
+};
+
+/** The runs of a task: its own and the one of each platform block it holds. */
+const runsOf = (task: EditorTask): TaskRun[] =>
+  [task, task.windows, task.linux, task.osx].filter((run) => run !== undefined);
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+});
 
 describe("the tasks of the editor", () => {
-  it("start no program through a launcher that fetches it outside the lockfile", () => {
+  it("name no launcher that fetches the program it runs, in a command or an argument on any platform", () => {
     const tasks = editorTasks();
+    const offenders = tasks.filter((task) => runsOf(task).some(fetchesItsProgram));
 
     expect(tasks.length).toBeGreaterThan(0);
-    expect(tasks.filter(fetchesItsProgram).map(({ label }) => label)).toEqual([]);
+    expect(offenders.map(({ label }) => label)).toEqual([]);
   });
 
-  it("run the root type check, a script the root manifest declares, in the task that checks types", () => {
+  it("run the root type check, as the root script declares it, from the root and on every platform", () => {
     const typeChecks = editorTasks().filter(({ label }) => label.includes("Type Check"));
 
-    expect(typeChecks.map(({ command, args }) => ({ command, args }))).toEqual([
-      { command: "pnpm", args: ["typecheck"] },
-    ]);
-    expect(Object.keys(rootScripts())).toContain("typecheck");
+    expect(
+      typeChecks.map((task) => ({
+        command: task.command,
+        args: task.args,
+        cwd: task.options?.cwd,
+        platformBlocks: runsOf(task).length - 1,
+      }))
+    ).toEqual([{ command: "pnpm", args: ["typecheck"], cwd: undefined, platformBlocks: 0 }]);
+    expect(rootScripts().typecheck).toBe("turbo run typecheck");
   });
 });

@@ -71230,18 +71230,18 @@
       "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::start no program through a launcher that fetches it outside the lockfile",
-          "line": 42,
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::name no launcher that fetches the program it runs, in a command or an argument on any platform",
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "05c1d14d0591c2b421cecfd48a02b6a67289f317563ba8b308f8ccf5cc5a4a19"
+          "bodyHash": "2a8eaecbb1afd3baa6565cc7cb70e7562438eab38815b5569758990a2cfec494"
         },
         {
-          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::run the root type check, a script the root manifest declares, in the task that checks types",
-          "line": 49,
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::run the root type check, as the root script declares it, from the root and on every platform",
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "cd703a3e3ee9ddbe5752255592f82bb6a27d773fd52ff2efe3b6b959f7ee8f10"
+          "bodyHash": "99c3f7663e56a2e122267776b1d48033523f9938166ff938b1f06ad7fdf8dada"
         }
       ],
       "verdict": "KEEP",
