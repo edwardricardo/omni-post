@@ -53,8 +53,13 @@ const jsonOf = (file: string): unknown => {
   }
 };
 
-const editorTasks = (): EditorTask[] =>
-  (jsonOf(".vscode/tasks.json") as { tasks: EditorTask[] }).tasks;
+/** The keys that, at the level of the file, give every task a default for what it runs or where. */
+const FILE_LEVEL_DEFAULTS = ["command", "args", "options", "windows", "linux", "osx"] as const;
+
+const editorFile = (): Record<string, unknown> =>
+  jsonOf(".vscode/tasks.json") as Record<string, unknown>;
+
+const editorTasks = (): EditorTask[] => (editorFile() as { tasks: EditorTask[] }).tasks;
 
 const rootScripts = (): Record<string, string> =>
   (jsonOf("package.json") as { scripts: Record<string, string> }).scripts;
@@ -105,6 +110,12 @@ describe("the tasks of the editor", () => {
 
     expect(tasks.length).toBeGreaterThan(0);
     expect(offenders.map(({ label }) => label)).toEqual([]);
+  });
+
+  it("take no default from the level of the file for what they run or where", () => {
+    const file = editorFile();
+
+    expect(FILE_LEVEL_DEFAULTS.filter((key) => key in file)).toEqual([]);
   });
 
   it("run the root type check, as the root script declares it, from the root and on every platform", () => {
