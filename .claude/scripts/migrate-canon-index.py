@@ -96,7 +96,7 @@ AREA_TO_PATHS = {
     "oidc": ["apps/api/src/auth/"],
     "jwt": ["apps/api/src/auth/"],
     "password": ["apps/api/src/auth/passwordHashing.ts"],
-    "webhook": ["apps/api/src/webhooks/", "packages/core/webhooks/"],
+    "webhook": ["apps/api/src/billing/billingWebhookRoutes.ts"],
     "fastify": ["apps/api/src/"],
     "next": ["apps/admin/", "apps/client/"],
     "next.js": ["apps/admin/", "apps/client/"],
