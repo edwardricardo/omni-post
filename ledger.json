@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1221,
+      "total": 1222,
       "byShape": {
-        "test": 980,
+        "test": 981,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1068,
+        "KEEP": 1069,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1209,
+      "machine": 1210,
       "confirmed": 12,
-      "total": 1221
+      "total": 1222
     },
     "blocks": {
-      "total": 15128,
+      "total": 15131,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14838
+        "BEHAVIOURAL": 14841
       }
     },
     "deleted": {
@@ -55168,6 +55168,34 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/infrastructure/repositories/PrismaSocialMessageQueryRepository.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSocialMessageQueryRepository.test.ts::returns a DTO holding exactly the port's fields when the stored row carries one more",
+          "line": 60,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f593e3650e55124e123bc1cf9823797980dbae7e39303b5e47292f84ed9122b"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "PrismaSocialMessageQueryRepository",
+        "module": "apps/api/src/infrastructure/repositories/PrismaSocialMessageQueryRepository.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -59197,42 +59225,49 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::rejects an unauthenticated share-of-voice request with 401",
-          "line": 77,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08f1f3a53439400ff9003446128e07949f26ac27070f0ec6b4d26fc0ecafdfbe"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns Share of Voice for an authenticated request",
-          "line": 85,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07e8d719f95bd70eab0b72e495d8c95aabad7c4cdb3defc0391b614d495ae7f1"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns 400 when projectId is missing",
-          "line": 103,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f389ed8c2ff146696d1d9a868c942e25367dd9cf99ad6488be9adea6d0e55bb6"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns the mention feed for an authenticated request",
-          "line": 112,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b72b172a4fac8b8d2b40b255d1c42cb3a5156d822f995a5fd970acc47d0aedf6"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns 400 for an invalid kind filter",
-          "line": 128,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60db9b601266ce3b7ab59a540405842e8287580d90c9f7567ab630f523e0eec7"
+        },
+        {
+          "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns each mention item with exactly the feed's fields when the stored row holds more",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9273b6a9a2a023f1cbc9a226f424d3eb291dfd0c593f19b207518200110ad60b"
         }
       ],
       "verdict": "KEEP",
@@ -87225,7 +87260,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 83,
+      "blockCount": 84,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::bypasses for Account model",
@@ -87795,15 +87830,22 @@
           "bodyHash": "934ffe014a63340c95959f5c1735bcb3fb402224c700d41285c376e48c2ad958"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, apiKey, mediaAsset)",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 58 tenant-scoped models, by name",
           "line": 1286,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3c9487d9cb1cd2ad2097f26916b7a9217fec169aed7edb9307521cdcf4bb6a59"
+        },
+        {
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, apiKey, mediaAsset)",
+          "line": 1352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d9963f6f010478052592ef440526c236b5d9c9999c367d26ff4d1eab14d9584"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::excludes global tables (account, auditLog, providerBundle, linkClick)",
-          "line": 1294,
+          "line": 1360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3090a7151779e07ad4450d6e9de53ee0a651196dd3363d16bedb92f1d6bf723"

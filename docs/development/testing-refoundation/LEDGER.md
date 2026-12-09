@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1221  |
+| Files                   | 1222  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1068  |
+| KEEP                    | 1069  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1209  |
+| Machine rows            | 1210  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15128 |
+| Blocks                  | 15131 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -847,6 +847,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/repositories/PrismaProjectQueryRepository.test.ts`             | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaRoleRepository.test.ts`                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaSemanticRetrievalAdapter.test.ts`           | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/infrastructure/repositories/PrismaSocialMessageQueryRepository.test.ts`       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts`           | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaSubscriptionStatsQueryRepository.test.ts`   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaSystemRoleRepository.test.ts`               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
@@ -887,7 +888,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/lib/retry/backoff.test.ts`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/retry/retryAfter.test.ts`                                                 | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lint/architecturePolicies.test.ts`                                            | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/listening/listeningRoutes.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/listening/listeningRoutes.test.ts`                                            | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/metrics/deletionMetrics.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/metrics/guardrailMetrics.test.ts`                                             | test             | 3      | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/metrics/publishQueueAttendance.test.ts`                                       | test             | 6      | 0          | ADJUDICATE | machine                         | title-contradiction  |
@@ -1030,7 +1031,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/resolveClientIp.test.ts`                                             | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/sanitizerOutputs.test.ts`                                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantContext.test.ts`                                               | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/tenantGuard.test.ts`                                                 | test             | 83     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/tenantGuard.test.ts`                                                 | test             | 84     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantGuc.test.ts`                                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantGucBinding.test.ts`                                            | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantParamPreHandler.test.ts`                                       | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
