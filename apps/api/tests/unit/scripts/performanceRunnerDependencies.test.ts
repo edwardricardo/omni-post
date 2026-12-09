@@ -134,7 +134,8 @@ describe("performance/scripts/run-performance-tests.sh without tsx", () => {
     const run = runWithoutTsx();
 
     expect(standInCalls()).toEqual([`date ${LOG_FORMAT}`]);
-    // A command with no stand-in leaves no record of its call: the shell reports it as not found.
-    expect(run.stderr).not.toContain("command not found");
+    // A command with no stand-in leaves no record of its call: the shell reports it on standard
+    // error, in words that depend on the shell and its locale, so the stream is held empty.
+    expect(run.stderr).toBe("");
   });
 });
