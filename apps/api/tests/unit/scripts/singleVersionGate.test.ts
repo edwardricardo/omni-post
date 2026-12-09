@@ -195,6 +195,18 @@ const singleVersionStepKeys = (workflow: string): string[] => {
   });
 };
 
+/** A workflow of the job and its single-version step alone, with `lines` between its name and its run. */
+const workflowWithStepLines = (lines: readonly string[]): string =>
+  [
+    "jobs:",
+    `  ${JOB}:`,
+    "    runs-on: ubuntu-latest",
+    "    steps:",
+    `${GATE_STEP_OPENING} (a fixture)"`,
+    ...lines,
+    `${RUN_KEY}${PLANNED_COMMAND}`,
+  ].join("\n");
+
 /** The `default:` of one input of a composite action read as text; it throws unless there is one. */
 const inputDefault = (action: string, input: string): string => {
   const lines = action.split("\n");
@@ -326,6 +338,28 @@ describe("the single-version gate's two steps", () => {
     const keys = singleVersionStepKeys(readFileSync(WORKFLOW, "utf8"));
 
     expect(keys).toEqual(["name", "run"]);
+  });
+
+  it.each([
+    ["a quoted key", '        "continue-on-error": true'],
+    ["a key with a space before its colon", "        if : false"],
+  ])("refuses %s on the single-version step as a line it cannot read", (_spelling, line) => {
+    const workflow = workflowWithStepLines([line]);
+
+    expect(() => singleVersionStepKeys(workflow)).toThrow(
+      `the single-version step holds a line at its own depth that is no plain key: ${line.trim()}`
+    );
+  });
+
+  it("reads the step's own keys in order and neither a comment nor a line nested under a key", () => {
+    const workflow = workflowWithStepLines([
+      "        # a comment at the step's depth",
+      "        env:",
+      "          NAME: value",
+      "        continue-on-error: true",
+    ]);
+
+    expect(singleVersionStepKeys(workflow)).toEqual(["name", "env", "continue-on-error", "run"]);
   });
 
   it("runs the workflow's single-version step after the job's one install, whose lockfile is frozen by default", () => {
