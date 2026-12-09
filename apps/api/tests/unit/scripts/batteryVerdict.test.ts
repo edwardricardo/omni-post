@@ -651,6 +651,31 @@ describe("battery verdict", () => {
       expect(verdict.status).toBe("GREEN");
     });
 
+    /** The gate's line for a deleted block of a test that reaches nothing outside itself. */
+    const selfContainedLine = (file: string): string =>
+      `record-coverage-gate: self-contained: ${file}::warns once (deletion): counted, not refused: ${file}, read at the base, reaches nothing outside itself, so no mutation of a source can turn it red`;
+
+    it("reads a self-contained line without its block title", async () => {
+      const outDir = makeLogDir({
+        logs: { [GATE_LOG]: `ok\n${selfContainedLine("pkg/tests/a.test.ts")}\n` },
+      });
+
+      const verdict = await evaluate(outDir);
+
+      expect(verdict.warnings).toEqual([]);
+      expect(verdict.status).toBe("GREEN");
+    });
+
+    it("returns RED over a warning word in the path of a self-contained line", async () => {
+      const line = selfContainedLine("a warn b.ts");
+      const outDir = makeLogDir({ logs: { [GATE_LOG]: `ok\n${line}\n` } });
+
+      const verdict = await evaluate(outDir);
+
+      expect(verdict.status).toBe("RED");
+      expect(verdict.warnings).toEqual([{ log: GATE_LOG, line: 2, text: line }]);
+    });
+
     it.each([
       [
         "::",
