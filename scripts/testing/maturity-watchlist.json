@@ -201,6 +201,17 @@
           "note": "Reviewed 2026-11-24, three days after the due date, in the weekly dependency window (issue #964). Read at 23:12Z: 3.4.18 was published 2026-11-14T14:18:25Z and is mature since 2026-11-21T14:18Z; the only later release, 3.5.0 (2026-11-22T14:32:04Z, now `latest`), is mature from 2026-11-29T14:32Z and its release notes say there will be no further 3.4.x release. The repository advisory is still published and not withdrawn, vulnerable < 3.4.18, patched in 3.4.18; GitHub's global endpoint still answers 404, and OSV lists nothing for 3.4.17, 3.4.18 or 3.5.0. Taken: `pnpm update -r dompurify --config.minimum-release-age=10080` moved the lockfile's one copy from 3.4.17 to 3.4.18 inside isomorphic-dompurify 4.7.0's ^3.4.17, with no override band, and nothing else in the lockfile moved; `pnpm --filter @apps/api why dompurify --prod` finds one version, 3.4.18, and `pnpm audit --audit-level low` reports no known vulnerability. Reachability unchanged: the one call, apps/api/src/lib/templates/ServerTemplateEngine.ts:190, is `DOMPurify.sanitize(content)` with the default profile, no file under apps/ or packages/ sets SAFE_FOR_TEMPLATES, and none of the 102 tracked package.json files declares vue or angular. The record's row `dompurify` (§\"CVE-floor pins\") holds 3.4.18 and its §\"Floor history\" block the dated measurements. The entry stays as a date entry with this review as its evidence, the shape the list's description gives a reviewed date entry, and carries no later date: isomorphic-dompurify 4.8.0, which declares dompurify ^3.4.18, is a separate unit."
         }
       }
+    },
+    {
+      "kind": "date",
+      "id": "libc6-stage-remove",
+      "title": "Does a distroless digest hold libc6 2.41-12+deb13u6 or later? When one does, take it and delete the libc6-patched stage of the four Dockerfiles",
+      "due": "2026-12-15",
+      "refs": [
+        "docs/deployment/base-images.md, \"libc6 from Debian's archive on 2026-12-09\": DSA-6693-1 fixes CVE-2026-136270 and seven more CVEs in glibc, and the images take libc6 from Debian's archive because no digest of the image held the fixed version. Container Security stays green while the stage stands, whether or not a digest has caught up, so this entry is what says when the stage can leave.",
+        "The read, in each weekly window: the `Version:` of `var/lib/dpkg/status.d/libc6` in the newest digest of `gcr.io/distroless/nodejs26-debian13` (`docker create` and `docker cp` of that file, or `podman image mount`). A new digest alone proves nothing: `f85ef944`, the `latest` index read on 2026-12-09, still carries `2.41-12+deb13u5`. If a digest holds the fixed version or a later one, take that digest, delete the stage and its `COPY` from all four Dockerfiles, confirm Container Security stays green on the pull request, and delete this entry; if not, move `due` to the next weekly window."
+      ],
+      "reviews": {}
     }
   ]
 }

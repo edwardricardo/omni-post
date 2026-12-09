@@ -527,6 +527,83 @@ describe("the Dockerfile frontend", () => {
   });
 });
 
+/** The Dockerfile of every image, by its path from the repository's root. */
+const imageDockerfiles = (): string[] =>
+  readdirSync(path.join(REPO_ROOT, "apps"))
+    .map((app) => `apps/${app}/Dockerfile`)
+    .filter((file) => existsSync(path.join(REPO_ROOT, file)));
+
+/** The opening line of a stage that takes a Debian package: a `debian` image by digest, named `<package>-patched`. */
+const PINNED_DEBIAN_STAGE = /^FROM debian:[a-z-]+@sha256:[0-9a-f]{64} AS [a-z0-9]+-patched$/;
+
+/** One stage of a Dockerfile: the name its `FROM` gives it and its lines, comments and blank lines left out. */
+interface DockerfileStage {
+  readonly name: string;
+  readonly lines: readonly string[];
+}
+
+/** The named stages of a Dockerfile, each from its `FROM` to the next one, whatever image it starts on. */
+const stagesOf = (dockerfile: string): DockerfileStage[] => {
+  const stages: { name: string; lines: string[] }[] = [];
+  for (const line of dockerfile.split("\n")) {
+    if (line === "" || line.startsWith("#")) continue;
+    const name = /^FROM \S+ AS (\S+)$/.exec(line)?.[1];
+    if (name === undefined) stages.at(-1)?.lines.push(line);
+    else stages.push({ name, lines: [line] });
+  }
+  return stages;
+};
+
+/** Whether a stage is one that takes a Debian package: the Dockerfiles name those `<package>-patched`. */
+const takesAPackage = ({ name }: DockerfileStage): boolean => name.endsWith("-patched");
+
+/** The stages a line copies from, when they are stages that take a Debian package. */
+const packageStagesCopied = (line: string): string[] => {
+  const name = /^COPY --from=(\S+-patched) /.exec(line)?.[1];
+  return name === undefined ? [] : [name];
+};
+
+describe("the stages that take a Debian package into the images", () => {
+  it("are the same lines in all four Dockerfiles, each on a debian image pinned by digest", () => {
+    const perFile = imageDockerfiles().map((file) => ({
+      file,
+      stages: stagesOf(textOf(file)).filter(takesAPackage),
+    }));
+    const first = perFile[0]?.stages ?? [];
+
+    expect(perFile).toHaveLength(4);
+    expect(perFile).toEqual(perFile.map(({ file }) => ({ file, stages: first })));
+    expect(first.map(({ lines }) => PINNED_DEBIAN_STAGE.test(lines[0] ?? ""))).toEqual(
+      first.map(() => true)
+    );
+  });
+
+  it("are each copied once, over the production image right after its FROM and before any other instruction", () => {
+    const perFile = imageDockerfiles().map((file) => {
+      const stages = stagesOf(textOf(file));
+      const names = stages.filter(takesAPackage).map(({ name }) => name);
+      const production = stages.find(({ name }) => name === "production")?.lines ?? [];
+      return {
+        file,
+        names,
+        hasProduction: production.length > 0,
+        opening: production.slice(1, 1 + names.length),
+        copied: stages.flatMap(({ lines }) => lines.flatMap(packageStagesCopied)),
+      };
+    });
+
+    expect(perFile).toEqual(
+      perFile.map(({ file, names }) => ({
+        file,
+        names,
+        hasProduction: true,
+        opening: names.map((name) => `COPY --from=${name} /out/ /`),
+        copied: names,
+      }))
+    );
+  });
+});
+
 describe("the service containers of the jobs", () => {
   it.each(WORKFLOWS)("are started by no services block in any job of %s", (workflow) => {
     const withServices = [...jobsOf(workflow).keys()].filter((id) =>
