@@ -64,9 +64,6 @@
       "name": "@vitest/eslint-plugin"
     },
     {
-      "name": "autocannon"
-    },
-    {
       "name": "dependency-cruiser"
     },
     {

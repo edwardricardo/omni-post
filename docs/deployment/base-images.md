@@ -530,9 +530,24 @@ request that brought `production-ci.yml` to the branch list of `ci.yml`.
    `var/lib/dpkg/status.d` before proposing it, the way the table above was
    built. A tag name is not evidence of what is inside.
 2. **Re-pinning the digest** → prefer letting Dependabot find the digest. Pin by
-   hand only to move generations, or to take Dependabot's digest into all four
-   services at once when its pull requests move fewer than four (item 3), and
-   say why here.
+   hand only in three cases, and say why here: to move generations; to take
+   Dependabot's digest into all four services at once when its pull requests
+   move fewer than four (item 3); or to take a digest that carries a security
+   fix that cannot wait. The Docker entry of `.github/dependabot.yml` holds a
+   seven-day `cooldown`, and Dependabot applies it only where the registry
+   gives it a publication date, which is Docker Hub alone: the `node` build
+   image waits seven days, a refresh of its digest under the same tag included,
+   and the distroless runtime image on `gcr.io` waits none and is proposed at
+   the first weekly run after it is published (`registry_tag_release_date` in
+   `docker/lib/dependabot/docker/update_checker.rb` of dependabot-core, read on
+   2026-12-08: it reads Docker Hub and otherwise logs that it skips the
+   cooldown, as it does for a run in which Docker Hub does not answer; read in
+   the source, not seen in a run). Dependabot opens no
+   security update for Docker
+   (<https://docs.github.com/en/code-security/reference/supply-chain-security/supported-ecosystems-and-repositories>,
+   the row of Docker), so a fix in the build image that the container scan is
+   already failing on reaches the images by hand or not before those seven days
+   end.
 3. **A base re-pin reaches all four services in one change.**
    `.github/dependabot.yml` has one Docker entry over the four service
    directories, with a group by dependency name (`group-by: dependency-name`).

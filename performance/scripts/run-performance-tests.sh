@@ -169,7 +169,6 @@ check_dependencies() {
 # setup_environment because reporting needs the directories but not a live API.
 prepare_output_dirs() {
     mkdir -p "$OUTPUT_DIR"/{k6,memory,reports}
-    mkdir -p "$OUTPUT_DIR"/baselines
 }
 
 # Setup test environment
@@ -247,21 +246,6 @@ run_memory_tests() {
         "$OUTPUT_DIR/memory/memory-leak-$(date +%Y%m%d-%H%M%S).log"
 }
 
-# Capture performance baseline
-capture_baseline() {
-    log "Capturing performance baseline..."
-
-    local version="${1:-$(date +%Y%m%d-%H%M%S)}"
-
-    # A missed capture is a failure, not a warning: regression detection compares
-    # against the stored baseline, so a run that believes it captured one and did
-    # not leaves every later comparison silently anchored to stale numbers.
-    run_tsx_stage "Performance baseline capture for version $version" \
-        "$PERFORMANCE_DIR/scripts/baseline-capture.ts" \
-        "$OUTPUT_DIR/baselines/baseline-capture-$(date +%Y%m%d-%H%M%S).log" \
-        "$version" "$TEST_ENV"
-}
-
 # Run regression detection
 run_regression_detection() {
     log "Running performance regression detection..."
@@ -324,11 +308,6 @@ run_all_tests() {
     check_dependencies
     setup_environment
 
-    # Capture baseline if requested
-    if [[ "${CAPTURE_BASELINE:-false}" == "true" ]]; then
-        capture_baseline "${VERSION:-}"
-    fi
-
     # Run test suites
     if [[ "${SKIP_K6:-false}" != "true" ]]; then
         run_k6_tests
@@ -338,7 +317,7 @@ run_all_tests() {
         run_memory_tests
     fi
 
-    # Run regression detection if baseline exists
+    # Run regression detection if requested
     if [[ "${RUN_REGRESSION:-false}" == "true" ]]; then
         run_regression_detection "${VERSION:-}"
     fi
@@ -369,7 +348,6 @@ Commands:
     all              Run all performance tests (default)
     k6               Run only k6 load tests
     memory           Run only memory leak detection
-    baseline         Capture performance baseline
     regression       Run regression detection
     report           Generate comprehensive report
     help             Show this help message
@@ -378,8 +356,7 @@ Environment Variables:
     BASE_URL         API base URL (default: http://localhost:3000)
     TEST_ENV         Test environment (default: development)
     OUTPUT_DIR       Output directory for reports (default: ./performance/reports)
-    VERSION          Version identifier for baseline/regression
-    CAPTURE_BASELINE Set to 'true' to capture baseline before tests
+    VERSION          Version identifier for regression
     RUN_REGRESSION   Set to 'true' to run regression detection after tests
     SKIP_K6          Set to 'true' to skip k6 tests
     SKIP_MEMORY      Set to 'true' to skip memory tests
@@ -388,9 +365,6 @@ Environment Variables:
 Examples:
     # Run all tests
     $0
-
-    # Run all tests with baseline capture
-    CAPTURE_BASELINE=true VERSION=v1.2.0 $0
 
     # Run only k6 tests against staging
     BASE_URL=https://staging.api.example.com TEST_ENV=staging $0 k6
@@ -419,12 +393,6 @@ case "${1:-all}" in
         setup_environment
         run_memory_tests
         finish "Memory tests"
-        ;;
-    "baseline")
-        check_dependencies
-        setup_environment
-        capture_baseline "${VERSION:-}"
-        finish "Baseline capture"
         ;;
     "regression")
         check_dependencies

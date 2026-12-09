@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1231  |
+| Files                   | 1230  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1075  |
+| KEEP                    | 1074  |
 | ADJUDICATE              | 89    |
 | unmeasured              | 0     |
-| Machine rows            | 1219  |
+| Machine rows            | 1218  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15245 |
+| Blocks                  | 15279 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -955,7 +955,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/batteryModes.test.ts`                                                    | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryState.test.ts`                                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/batteryStatic.test.ts`                                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                                  | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/batteryVerdict.test.ts`                                                  | test             | 49     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/canonChildDocsStep.test.ts`                                              | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts`                                      | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/coverageFloorGate.test.ts`                                               | test             | 31     | 0          | KEEP       | machine                         | behavioural          |
@@ -1003,7 +1003,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/planRecords.test.ts`                                                     | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/platformStart.test.ts`                                                   | test             | 189    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/pullImage.test.ts`                                                       | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/recordCoverageGate.test.ts`                                              | test             | 48     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/recordCoverageGate.test.ts`                                              | test             | 80     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/redCheck.test.ts`                                                        | test             | 62     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts`                                            | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                           | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
@@ -1387,7 +1387,6 @@ Deleted: 0 files, 31 blocks.
 | `performance/monitoring/regression-detector-output.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/monitoring/regression-detector-types.ts`                                                 | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/monitoring/regression-detector.ts`                                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `performance/scripts/baseline-capture.ts`                                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports-parsers.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports-renderers.ts`                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `performance/scripts/generate-reports.ts`                                                             | helper           | 0      | 0          | KEEP       | machine                         | imported             |
