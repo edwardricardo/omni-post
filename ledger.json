@@ -27,7 +27,7 @@
       "total": 1230
     },
     "blocks": {
-      "total": 15279,
+      "total": 15280,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14988
+        "BEHAVIOURAL": 14989
       }
     },
     "deleted": {
@@ -70806,7 +70806,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 81,
+      "blockCount": 82,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes one row with every due lag, taken or left, when each has a decision",
@@ -71355,22 +71355,29 @@
           "bodyHash": "de0c21f527b30dbdcfb11f1c6cbaaeaaa2f9a08428954f210c0100eac364e3b0"
         },
         {
-          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at the week's deadline with a due lag and no row, and 0 one millisecond before",
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at the week's deadline with a due lag and no row",
           "line": 2287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9dedf59e4d956cee863fc2c963f0e398a8bc9a6312e417e78e3a99807e2b096e"
+          "bodyHash": "46a1bc7fb169ce981fc596ec489f9ef205cd20c10eb7acb6d4e44b578dca366e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 one millisecond before the week's deadline, with the same lag and no row",
+          "line": 2294,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "153c4f4a5512ce76aada2e67d781c6673c62529e9a2376f71c7af6c6db58955f"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 after three fetch attempts when the base does not resolve, and runs no gate",
-          "line": 2298,
+          "line": 2301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b590c5360a189ce054da572832c6e18b1d79a9cc435090d855123672b4a9dca"
         },
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::retries an incomplete measurement three times, 30 s then 60 s apart, then exits 3",
-          "line": 2308,
+          "line": 2311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87c688ef967d5178f930e19b60f2e4e7486467eb7f6ca01e9f4c189ac06c0f5c"

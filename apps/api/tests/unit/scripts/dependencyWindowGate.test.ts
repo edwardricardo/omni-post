@@ -2284,14 +2284,17 @@ describe("step #59 of the fitness workflow", () => {
     expect(result.stdout).toContain("::error title=Fitness #59 violation::");
   });
 
-  it("exits 1 at the week's deadline with a due lag and no row, and 0 one millisecond before", () => {
+  it("exits 1 at the week's deadline with a due lag and no row", () => {
     const late = runStep(THURSDAY, [KNIP]);
-    rmSync(path.join(scratch, "stubs"), { recursive: true, force: true });
-    rmSync(path.join(scratch, "step-calls.log"), { force: true });
+
+    expect(late.status).toBe(1);
+    expect(late.stderr).toContain(`${PREFIX}R3 the week opened ${TUESDAY} reached its deadline`);
+  });
+
+  it("exits 0 one millisecond before the week's deadline, with the same lag and no row", () => {
     const onTime = runStep(BEFORE_THURSDAY, [KNIP]);
 
-    expect([late.status, onTime.status]).toStrictEqual([1, 0]);
-    expect(late.stderr).toContain(`${PREFIX}R3 the week opened ${TUESDAY} reached its deadline`);
+    expect(onTime.status).toBe(0);
     expect(onTime.stdout).toContain(`${PREFIX}PASS`);
   });
 
