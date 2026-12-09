@@ -386,9 +386,9 @@ upgrade on next login.
 Since the inbound webhook pipeline left the tree on 2026-12-04, no code verifies either
 secret. Its rebuild verifies the signature over the raw body, and the verify token where
 the provider uses one, before it trusts a payload or resolves a tenant: the requirement is
-in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`). The rotation below still
-runs on the stored rows from the admin's webhook section, which is decided to leave in a
-change of its own.
+in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`). The rotation described below
+ran from the admin's webhook section, which left the tree on 2026-12-05 with the webhook
+dashboard surface: nothing rotates the stored rows today, and the procedure stays as the rebuild's.
 
 Shared secrets — omni-post generates, the provider stores. Rotation
 procedure: regenerate locally, push to provider via their API or UI,
