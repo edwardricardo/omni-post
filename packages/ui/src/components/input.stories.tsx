@@ -9,6 +9,7 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { action } from "storybook/actions";
 import { expect } from "storybook/test";
 import { Eye, EyeOff, Search, Mail, Lock, DollarSign, Phone, Globe, AtSign } from "lucide-react";
+import { MOBILE_VIEWPORT_WIDTH } from "../storybook";
 import { Input } from "./input";
 import { Label } from "./label";
 import { Button } from "./button";
@@ -427,8 +428,7 @@ export const ResponsiveBehavior: Story = {
     },
   },
   play: async ({ canvasElement }) => {
-    // The shared preview's `mobile` viewport is 375 pixels wide. A viewport setting Storybook does
-    // not read renders the story at the runner's 1200-pixel default and fails nothing else.
-    await expect(canvasElement.ownerDocument.defaultView?.innerWidth).toBe(375);
+    // The layouts above are the mobile ones only at the mobile viewport's width.
+    await expect(canvasElement.ownerDocument.defaultView?.innerWidth).toBe(MOBILE_VIEWPORT_WIDTH);
   },
 };
