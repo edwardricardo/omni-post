@@ -133,7 +133,7 @@ catalog:
   # latest 10.x and mature. Taken with the API's db.user-stripping beforeSendSpan, because Sentry's
   # vendored database instrumentations set db.user; 11.x waits as its own unit (DEPENDENCY_AUDIT_RECORD.md,
   # row `@sentry/node` + `@sentry/nextjs`). Was 10.48.0.
-  "@sentry/node": 10.76.2
+  "@sentry/node": 11.22.0
   "@sentry/nextjs": 10.76.2
   "@t3-oss/env-core": 0.13.11
   "@t3-oss/env-nextjs": 0.13.11
