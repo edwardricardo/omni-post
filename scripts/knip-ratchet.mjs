@@ -29,10 +29,14 @@ const CATEGORIES = [
   "duplicates",
 ];
 
+// `pnpm exec` runs the knip the lockfile records and fails when the workspace is not installed; a
+// launcher that can download a package would run a copy no lockfile records.
+const KNIP_COMMAND = "pnpm exec knip --reporter json";
+
 function runKnip() {
   let out = "";
   try {
-    out = execSync("npx knip --reporter json", {
+    out = execSync(KNIP_COMMAND, {
       cwd: process.cwd(),
       maxBuffer: 64 * 1024 * 1024,
       encoding: "utf8",
@@ -43,7 +47,14 @@ function runKnip() {
   }
   const joined = out;
   const start = joined.indexOf("{");
-  if (start === -1) throw new Error("knip produced no JSON output");
+  if (start === -1) {
+    // A run that printed no report measured nothing, so it is never read as a run with no finding.
+    console.error(
+      `✖ knip produced nothing to read: \`${KNIP_COMMAND}\` printed no JSON report, so the ` +
+        `gate cannot compare the tree with its baseline. The launcher's own error, if any, is above.`
+    );
+    process.exit(1);
+  }
   return JSON.parse(joined.slice(start));
 }
 
