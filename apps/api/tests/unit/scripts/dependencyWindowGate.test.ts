@@ -2188,3 +2188,136 @@ describe("where the command runs and what it prints", () => {
     expect(callsOf(bin)).toBe("");
   });
 });
+
+describe("step #59 of the fitness workflow", () => {
+  /** The `run: |` body of the step named `#59 …` in `.github/workflows/fitness.yml`, unindented. */
+  const stepBody = (): string => {
+    const all = readFileSync(path.join(REPO_ROOT, ".github/workflows/fitness.yml"), "utf8").split(
+      "\n"
+    );
+    const named = all.findIndex((line) => /^\s*- name: "#59 /.test(line));
+    const opened = all.findIndex((line, at) => at > named && /^\s*run: \|$/.test(line));
+    const keyIndent = (all[opened] ?? "").length - (all[opened] ?? "").trimStart().length;
+    const body: string[] = [];
+    for (const line of all.slice(opened + 1)) {
+      if (line.trim() !== "" && line.length - line.trimStart().length <= keyIndent) break;
+      body.push(line);
+    }
+    const indent = Math.min(
+      ...body
+        .filter((line) => line.trim() !== "")
+        .map((line) => line.length - line.trimStart().length)
+    );
+    return body.map((line) => line.slice(indent)).join("\n");
+  };
+
+  interface StepRun extends Run {
+    /** The calls of `pnpm` and `sleep` the body made, in order. */
+    readonly calls: string;
+  }
+
+  /**
+   * Runs the step's body in the root, a git repository with no remote, with a `pnpm` that runs
+   * the real gate on the root at `instant` with the measurement of `lags`, and a `sleep` that only
+   * logs. Both log each call.
+   */
+  const runStep = (
+    instant: string,
+    lags: readonly Lag[],
+    options: { readonly base?: string; readonly document?: Readonly<Record<string, unknown>> } = {}
+  ): StepRun => {
+    git("init", "--quiet", "--initial-branch=main");
+    const stubs = path.join(scratch, "stubs");
+    mkdirSync(stubs);
+    const calls = path.join(scratch, "step-calls.log");
+    const measurement = writeLags(instant, lags, options.document);
+    writeFileSync(
+      path.join(stubs, "pnpm"),
+      [
+        "#!/bin/sh",
+        `echo "pnpm $*" >> ${JSON.stringify(calls)}`,
+        '[ "$1" = check:dependency-window ] || exit 99',
+        `exec ${JSON.stringify(process.execPath)} ${JSON.stringify(GATE_SCRIPT)} --root ${JSON.stringify(root)} --instant ${instant} --lags ${JSON.stringify(measurement)}`,
+        "",
+      ].join("\n"),
+      { mode: 0o755 }
+    );
+    writeFileSync(
+      path.join(stubs, "sleep"),
+      `#!/bin/sh\necho "sleep $*" >> ${JSON.stringify(calls)}\n`,
+      {
+        mode: 0o755,
+      }
+    );
+    // No startup file: one that moves PATH would put another program ahead of a stub.
+    const result = spawnSync("bash", ["--norc", "--noprofile", "-c", stepBody()], {
+      cwd: root,
+      encoding: "utf8",
+      env: {
+        ...gitEnvironment(),
+        PATH: `${stubs}:/usr/bin:/bin`,
+        HOME: scratch,
+        FITNESS_BASE_REF: options.base ?? "",
+      },
+    });
+    let logged = "";
+    try {
+      logged = readFileSync(calls, "utf8");
+    } catch (error) {
+      if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) throw error;
+    }
+    return {
+      status: result.status ?? -1,
+      stdout: result.stdout,
+      stderr: result.stderr,
+      calls: logged,
+    };
+  };
+
+  it("exits 1 on a row dated after now", () => {
+    writeRow("2026-12-10-window.json", makeRow({ instant: THURSDAY_NOON }));
+
+    const result = runStep(WEDNESDAY, [KNIP]);
+
+    expect(result.status).toBe(1);
+    expect(result.calls).toBe(lines("pnpm check:dependency-window"));
+    expect(result.stdout).toContain("::error title=Fitness #59 violation::");
+  });
+
+  it("exits 1 at the week's deadline with a due lag and no row, and 0 one millisecond before", () => {
+    const late = runStep(THURSDAY, [KNIP]);
+    rmSync(path.join(scratch, "stubs"), { recursive: true, force: true });
+    rmSync(path.join(scratch, "step-calls.log"), { force: true });
+    const onTime = runStep(BEFORE_THURSDAY, [KNIP]);
+
+    expect([late.status, onTime.status]).toStrictEqual([1, 0]);
+    expect(late.stderr).toContain(`${PREFIX}R3 the week opened ${TUESDAY} reached its deadline`);
+    expect(onTime.stdout).toContain(`${PREFIX}PASS`);
+  });
+
+  it("exits 1 after three fetch attempts when the base does not resolve, and runs no gate", () => {
+    const result = runStep(WEDNESDAY, [KNIP], { base: "0123456789abcdef0123456789abcdef01234567" });
+
+    expect(result.status).toBe(1);
+    expect(result.calls).toBe(lines("sleep 3", "sleep 6"));
+    expect(result.stdout).toContain(
+      "::error title=Fitness #59 violation::The pull request's base did not resolve"
+    );
+  });
+
+  it("retries an incomplete measurement three times, 30 s then 60 s apart, then exits 3", () => {
+    const result = runStep(WEDNESDAY, [KNIP], { document: { complete: false } });
+
+    expect(result.status).toBe(3);
+    expect(result.calls).toBe(
+      lines(
+        "pnpm check:dependency-window",
+        "sleep 30",
+        "pnpm check:dependency-window",
+        "sleep 60",
+        "pnpm check:dependency-window"
+      )
+    );
+    expect(result.stdout).toContain("::error title=Fitness #59 could not measure::");
+  });
+});

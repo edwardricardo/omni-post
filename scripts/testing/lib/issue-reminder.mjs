@@ -2,17 +2,20 @@
 /**
  * @file issue-reminder.mjs
  * @description The GitHub half of a scheduled gate's `--remind`, shared by the patched-dependencies
- *   gate and the sites gate's `--stalled` mode. Each reminder is one issue, found by its exact title
- *   among the issues of one label, open and closed. When none exists it opens one, creating the label
- *   first; while it stays open it comments on it once a day, never on the day it was opened; and when
- *   it was closed while the reminder still stands it reopens it with that day's comment. A second run
- *   on the same day therefore opens no second issue and posts no second comment, which is what makes
- *   a scheduled workflow's retry safe.
+ *   gate, the sites gate's `--stalled` mode and the red check. Each reminder is one issue, found by
+ *   its exact title among the issues of one label, open and closed. When none exists it opens one,
+ *   creating the label first; while it stays open it comments on it once a day, never on the day it
+ *   was opened; and when it was closed while the reminder still stands it reopens it with that day's
+ *   comment. A second run on the same day therefore opens no second issue and posts no second
+ *   comment, which is what makes a scheduled workflow's retry safe.
  *
  *   Every call goes through the `gh` the caller passes: a command passes `createGh()`, which runs
- *   GitHub's CLI with the repository and token of its environment, and a suite passes a double. The
- *   module imports nothing but Node's own modules, so a gate that uses it still runs with nothing
- *   installed.
+ *   GitHub's CLI with the repository and token of its environment, or `createGh(<directory>)`, which
+ *   runs it with that directory as `gh`'s working directory, so `gh` reads that checkout's repository
+ *   wherever the command was started (the red check and the gate of the weekly dependency window pass
+ *   their checkout's root); a suite passes a double. `createGh` is the one runner of `gh` of the
+ *   scripts under `scripts/testing/`. The module imports nothing but Node's own modules, so a gate
+ *   that uses it still runs with nothing installed.
  *
  *   FAIL-CLOSED: a listing that is not JSON or no list is refused, as `IssueListingUnreadableError`,
  *   rather than read as no issue or no comment, which would open a second issue or post a second
@@ -56,12 +59,19 @@ export function fieldsOf(value) {
 }
 
 /**
- * @description The `gh` a command reminds through: GitHub's CLI, run with the arguments.
+ * @description The `gh` a command runs GitHub's CLI through, with the arguments as an array and no
+ *   shell. With a directory, `gh` starts there, so it reads that checkout's repository, and the
+ *   process's own working directory never moves.
+ * @param {string} [directory] `gh`'s working directory; without one, the process's.
  * @returns {Gh} A runner that returns the call's standard output and throws when it fails.
  */
-export function createGh() {
+export function createGh(directory) {
   return (args) =>
-    execFileSync("gh", [...args], { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    execFileSync("gh", [...args], {
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "pipe"],
+      ...(directory === undefined ? {} : { cwd: directory }),
+    });
 }
 
 /** The page of issues one listing asks for; a listing that fills it may leave issues past it. */

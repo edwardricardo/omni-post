@@ -43,36 +43,44 @@
  *   `GATE_LIMITS.maxBuffer` (64 MiB) on one stream is UNMEASURED, and its detail says which. Each
  *   gate is the file beside this one, or `pnpm` from `PATH`, started from an argument array with
  *   no shell, in the root, without any variable git reads as local to another repository
- *   (`lib/git-environment.mjs`). No flag or variable of this command names, skips or replaces a
- *   gate, and none reaches one: `--instant` dates the report alone, and every gate reads its own
- *   clock. `readExitCodeGate` takes its bounds as a parameter that exists for the suite alone: its
- *   default is `GATE_LIMITS`, the command line never sets it, and a bound reached makes a gate
- *   UNMEASURED, never GREEN.
+ *   (`lib/git-environment.mjs`). No flag or variable of this command skips or replaces a gate, and
+ *   none reaches one: `--gate` chooses which gate runs, never how, `--instant` dates the report
+ *   alone, and every gate reads its own clock. `readExitCodeGate` takes its bounds as a parameter
+ *   that exists for the suite alone: its default is `GATE_LIMITS`, the command line never sets it,
+ *   and a bound reached makes a gate UNMEASURED, never GREEN.
  *
  *   EXIT CODES. 0 every gate GREEN; 1 at least one RED; 3 no RED and at least one UNMEASURED, or,
  *   under `--remind`, a GitHub call that failed or a listing it refused; 2 a usage error, which runs
  *   no gate. A gate that could not be measured is never counted GREEN and never opens an issue. A
  *   run that fails on its own exits 3, never 1.
  *
- *   A LOCAL RUN (no `--remind`) also lists the open pull requests in one call, the window gate's
- *   listing (`lib/open-pulls.mjs`) asking each pull request's number and author, and keeps
- *   Dependabot's. Then it writes the STATE FILE `<main checkout>/.claude/state/dependency-window.json`,
- *   or the path `--state` names. The main checkout is found by the rule the repository's hooks
- *   follow: the parent of git's common directory when that directory, its links resolved, is named
- *   `.git`, so every linked worktree writes the same file; else, or when git cannot name it, the
- *   root of this checkout. It holds `{ version: 1, measuredAt, head, onMain, red, unmeasured,
- *   lastWindow, held, oldestLag, dependabot }`: `lastWindow` is the UTC day the latest row of the
- *   window gate's history is named for, the layout both commands read from
- *   `lib/window-history.mjs`, or `null`, a history that cannot be read being named on stderr;
- *   `held` counts the lags a hold row names, and `oldestLag`, `{ name, maturedAt }`, is the
- *   earliest-matured lag no hold row names, both `null` when the holds gate gave no complete
- *   document; `dependabot` is `{ open: [<number>...] }` or `{ unread: <word> }`, the word one of
- *   `gh-failed`, `not-json`, `not-a-list`, `full-page`, `no-number` and `no-author`. Every field is
- *   typed (numbers, ISO instants, gate names, npm package names, fixed words), so no text of
- *   GitHub's reaches it. It is written whole: to a sibling file created with `wx` under a name no
- *   other run can predict, renamed onto the target, which replaces a file or a symbolic link there
- *   instead of writing through it. A listing that fails, a history that cannot be read and a state
- *   file that cannot be written are named on stderr and change no exit code: they are information.
+ *   ONE GATE. `--gate <name>`, the name one of the five, runs that gate alone and reads it as a run
+ *   of all five reads it, so a caller that runs the other gates as steps of its own still reads
+ *   this one as CI's job does, `dedupe` on an empty cache above all. It prints that gate's line and
+ *   the summary, whose red and unmeasured gates are that one or none, and exits by EXIT CODES over
+ *   it; it writes no state file, lists no pull request and keeps no issue, so it is refused beside
+ *   `--remind` and `--state`.
+ *
+ *   A LOCAL RUN (neither `--remind` nor `--gate`) also lists the open pull requests in one call,
+ *   the window gate's listing (`lib/open-pulls.mjs`) asking each pull request's number and author,
+ *   and keeps Dependabot's. Then it writes the STATE FILE
+ *   `<main checkout>/.claude/state/dependency-window.json`, or the path `--state` names. The main
+ *   checkout is found by the rule the repository's hooks follow: the parent of git's common
+ *   directory when that directory, its links resolved, is named `.git`, so every linked worktree
+ *   writes the same file; else, or when git cannot name it, the root of this checkout. It holds
+ *   `{ version: 1, measuredAt, head, onMain, red, unmeasured, lastWindow, held, oldestLag, dependabot }`:
+ *   `lastWindow` is the UTC day the latest row of the window gate's history is named for, the
+ *   layout both commands read from `lib/window-history.mjs`, or `null`, a history that cannot be
+ *   read being named on stderr; `held` counts the lags a hold row names, and `oldestLag`,
+ *   `{ name, maturedAt }`, is the earliest-matured lag no hold row names, both `null` when the
+ *   holds gate gave no complete document; `dependabot` is `{ open: [<number>...] }` or
+ *   `{ unread: <word> }`, the word one of `gh-failed`, `not-json`, `not-a-list`, `full-page`,
+ *   `no-number` and `no-author`. Every field is typed (numbers, ISO instants, gate names, npm
+ *   package names, fixed words), so no text of GitHub's reaches it. It is written whole: to a
+ *   sibling file created with `wx` under a name no other run can predict, renamed onto the target,
+ *   which replaces a file or a symbolic link there instead of writing through it. A listing that
+ *   fails, a history that cannot be read and a state file that cannot be written are named on
+ *   stderr and change no exit code: they are information.
  *
  *   `--remind` writes no state file and lists no pull request. It keeps one issue per RED gate
  *   through `remindIssues` (`lib/issue-reminder.mjs`): the label `clock-gate-red`, the fixed title
@@ -85,11 +93,10 @@
  *   detail reaches an issue inside a Markdown code span whose fence it cannot close, so a name in it
  *   mentions no person or team.
  *
- *   GITHUB. Every call goes through `ghIn` of `lib/open-pulls.mjs`, a `gh` of the issue reminder's
- *   shape that starts GitHub's CLI with the checkout's root as `gh`'s working directory, so `gh`
- *   reads that checkout's repository wherever the command was started, and the command's own
- *   working directory never moves. The command reads no token and passes none in an argument: `gh`
- *   reads its own from its environment.
+ *   GITHUB. Every call goes through `createGh` of `lib/issue-reminder.mjs`, handed the checkout's
+ *   root as `gh`'s working directory, so `gh` reads that checkout's repository wherever the command
+ *   was started, and the command's own working directory never moves. The command reads no token
+ *   and passes none in an argument: `gh` reads its own from its environment.
  *
  *   OUTPUT. Every line has the control characters, the line and paragraph separators and the
  *   directional formatting characters of what a report, a document, a gate or GitHub carried
@@ -111,10 +118,12 @@
  *   MiB under the system's temporary directory, and a run killed before that gate returns leaves
  *   the directory there.
  *
- *   Usage: `node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]` and `node
- *   scripts/testing/red-check.mjs --remind [--instant <iso>]`. `--instant` is an instant in UTC,
- *   `<YYYY-MM-DD>T<hh:mm:ss>[.<ms>]Z`; `--state` names the state file of a local run. Its exit codes
- *   are the ones EXIT CODES gives.
+ *   Usage: `node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]`, `node
+ *   scripts/testing/red-check.mjs --remind [--instant <iso>]` and `node
+ *   scripts/testing/red-check.mjs --gate <name> [--instant <iso>]`. `--instant` is an instant in
+ *   UTC, `<YYYY-MM-DD>T<hh:mm:ss>[.<ms>]Z`; `--state` names the state file of a local run; `--gate`
+ *   names one of `audit`, `holds`, `watchlist`, `dedupe` and `window`. Its exit codes are the ones
+ *   EXIT CODES gives.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
@@ -138,8 +147,8 @@ import { classifyAudit } from "./lib/audit-report.mjs";
 import { gitEnvironment } from "./lib/git-environment.mjs";
 import { parseMeasurement, runHoldsGate } from "./lib/holds-measurement.mjs";
 import { flagInstant, iso, utcDay } from "./lib/instants.mjs";
-import { fieldsOf, remindIssues } from "./lib/issue-reminder.mjs";
-import { ghIn, isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
+import { createGh, fieldsOf, remindIssues } from "./lib/issue-reminder.mjs";
+import { isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
 import { codeOf, escapeControls, firstLine, ghFailure } from "./lib/terminal-text.mjs";
 import { HISTORY, rowDay } from "./lib/window-history.mjs";
@@ -148,6 +157,7 @@ const PREFIX = "red-check: ";
 const USAGE = Object.freeze([
   "usage: node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]",
   "       node scripts/testing/red-check.mjs --remind [--instant <iso>]",
+  "       node scripts/testing/red-check.mjs --gate <name> [--instant <iso>]",
 ]);
 /** The exit codes: a red gate wins over one that could not be measured. */
 const EXIT = Object.freeze({ GREEN: 0, RED: 1, USAGE: 2, UNMEASURED: 3 });
@@ -285,6 +295,7 @@ const OPEN_ISSUES_CALL = Object.freeze([
  * @property {number} now The instant the run is dated with, in epoch milliseconds.
  * @property {boolean} remind Whether the run keeps the issues of the red gates.
  * @property {string | undefined} state The state file `--state` names.
+ * @property {string | undefined} gate The one gate `--gate` names.
  */
 /**
  * @typedef {{ open: number[] } | { unread: string, why: string }} Dependabot The state file's
@@ -294,9 +305,10 @@ const OPEN_ISSUES_CALL = Object.freeze([
 /** @typedef {{ exitCode: number, stdout: string[], stderr: string[] }} Outcome */
 
 /**
- * @description Reads the command line: `--remind` takes no value, `--state` and `--instant` take
- *   one each, each flag is given at most once, `--state` never beside `--remind`, and every other
- *   argument is refused, so no argument can name, skip or replace a gate.
+ * @description Reads the command line: `--remind` takes no value, `--state`, `--instant` and
+ *   `--gate` take one each, each flag is given at most once, `--state` never beside `--remind`,
+ *   `--gate` beside neither and only with the name of a gate of the table, and every other argument
+ *   is refused, so no argument can skip or replace a gate.
  * @param {readonly string[]} argv The arguments after the script.
  * @returns {{ options: Options } | { problem: string }}
  */
@@ -311,7 +323,7 @@ function parseArguments(argv) {
       remind = true;
       continue;
     }
-    if (flag !== "--state" && flag !== "--instant") {
+    if (flag !== "--state" && flag !== "--instant" && flag !== "--gate") {
       return { problem: `${flag} is not a flag of this command` };
     }
     const value = argv[index + 1];
@@ -330,11 +342,20 @@ function parseArguments(argv) {
     };
   }
   const state = values.get("--state");
+  const gate = values.get("--gate");
+  if (gate !== undefined && !GATES.some((entry) => entry.name === gate)) {
+    return {
+      problem: `--gate ${gate} names no gate: one of ${GATES.map((entry) => entry.name).join(", ")}`,
+    };
+  }
+  if (gate !== undefined && (remind || state !== undefined)) {
+    return { problem: "--gate runs one gate alone, beside neither --remind nor --state" };
+  }
   if (remind && state !== undefined) {
     return { problem: "--state belongs to a local run: --remind writes no state file" };
   }
   return {
-    options: { now, remind, state: state === undefined ? undefined : path.resolve(state) },
+    options: { now, remind, state: state === undefined ? undefined : path.resolve(state), gate },
   };
 }
 
@@ -650,7 +671,7 @@ function listDependabot() {
   /** @type {string} */
   let text;
   try {
-    text = ghIn(ROOT)(OPEN_PULLS_CALL);
+    text = createGh(ROOT)(OPEN_PULLS_CALL);
   } catch (error) {
     return { unread: "gh-failed", why: `could not be listed (${ghFailure(error)})` };
   }
@@ -855,7 +876,7 @@ function listOpenIssues(gh) {
  * @returns {{ log: string[], problems: string[] }} One line per action, and what failed.
  */
 function keepIssues({ readings, today, commit }) {
-  const gh = ghIn(ROOT);
+  const gh = createGh(ROOT);
   /** @type {string[]} */
   const log = [];
   /** @type {string[]} */
@@ -914,8 +935,10 @@ function main(argv) {
       stderr: [`${PREFIX}${escapeControls(parsed.problem)}`, ...USAGE],
     };
   }
-  const { now } = parsed.options;
-  const measured = GATES.map((gate) => gate.read(gate.name, GATE_LIMITS));
+  const { now, gate: alone } = parsed.options;
+  const measured = GATES.filter((gate) => alone === undefined || gate.name === alone).map((gate) =>
+    gate.read(gate.name, GATE_LIMITS)
+  );
   const readings = measured.map((entry) => entry.reading);
   const lags = measured.find((entry) => entry.reading.gate === LAGS_GATE)?.lags ?? null;
   const red = readings.filter((entry) => entry.verdict === VERDICT.RED).map((entry) => entry.gate);
@@ -941,7 +964,7 @@ function main(argv) {
     reminded.push(...kept.log.map((entry) => escapeControls(`remind: ${entry}`)));
     stderr.push(...kept.problems.map((problem) => escapeControls(`${PREFIX}${problem}`)));
     githubFailed = kept.problems.length > 0;
-  } else {
+  } else if (alone === undefined) {
     stderr.push(...leaveState({ now, head, onMain, readings, lags, target: parsed.options.state }));
   }
   const stdout = [

@@ -79,9 +79,9 @@
  *     has its instant outside `[T(now), now]`.
  *   R6 reads GitHub only when a last-window lag no hold row covers is taken by the governing row:
  *   one call, `gh api repos/{owner}/{repo}/pulls?state=open&per_page=100 --jq 'map({number})'`, its
- *   arguments an array, which asks for each open pull request's number alone, through `ghIn`
- *   (`lib/open-pulls.mjs`), a `gh` of the issue reminder's shape that starts `gh` with the root as
- *   its working directory, so it reads the root's repository wherever the command is started;
+ *   arguments an array, which asks for each open pull request's number alone, through `createGh`
+ *   (`lib/issue-reminder.mjs`) handed the root as `gh`'s working directory, so it reads the root's
+ *   repository wherever the command is started;
  *   `--pulls <file>` hands such a list in as a file. A pull request that does not exist, is closed
  *   or is merged reads as not open, so no error text is parsed.
  *
@@ -159,8 +159,8 @@ import {
   sameKeys,
 } from "./lib/holds-measurement.mjs";
 import { DAY_MS, daysBetween, flagInstant, instantOf, iso, utcDay } from "./lib/instants.mjs";
-import { fieldsOf } from "./lib/issue-reminder.mjs";
-import { ghIn, isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
+import { createGh, fieldsOf } from "./lib/issue-reminder.mjs";
+import { isPositiveInteger, openPullsCall, readOpenPulls } from "./lib/open-pulls.mjs";
 import { isEntryPoint } from "./lib/script-entry.mjs";
 import { codeOf, escapeControls, ghFailure } from "./lib/terminal-text.mjs";
 import { HISTORY, ROW_NAME, ROW_NAME_FORM, rowDay } from "./lib/window-history.mjs";
@@ -200,7 +200,7 @@ const LAST_WINDOW_DAYS = BUDGET_DAYS - WEEK_DAYS;
 const OPENING_WEEKDAY = 2;
 /**
  * The one call R6 makes. `--jq` keeps the number of each open pull request alone: a whole pull
- * request object runs to kilobytes, and a page of them would overflow the output `ghIn` reads.
+ * request object runs to kilobytes, and a page of them would overflow the output `createGh` reads.
  */
 const OPEN_PULLS_CALL = openPullsCall("{number}");
 
@@ -898,7 +898,7 @@ function listOpenPulls(file, root) {
   /** @type {string} */
   let text;
   try {
-    text = file === undefined ? ghIn(root)(OPEN_PULLS_CALL) : readFileSync(file, "utf8");
+    text = file === undefined ? createGh(root)(OPEN_PULLS_CALL) : readFileSync(file, "utf8");
   } catch (error) {
     return {
       unread: [
