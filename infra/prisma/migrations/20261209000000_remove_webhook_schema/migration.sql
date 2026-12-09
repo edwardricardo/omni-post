@@ -56,12 +56,12 @@
 -- - `IF EXISTS` would also pass over a misspelt name: `prisma migrate diff` reports no difference
 --   after this file (tables, columns, types), and pg_constraint held both constraints before it.
 -- - The order keeps an abort as harmless as it can be for a release that still runs on the old
---   structure. The four tables leave first: the previous release touches "WebhookEvent" only when
---   it erases an account and when it counts what a hard delete would destroy, and the other three
---   nowhere. A dropped table also locks the tables its foreign keys point to ("Account",
---   "Project", "Post"), so this is where a lock timeout is most likely to stop the file. The three
---   columns of "SocialMessage" and "Mention", which the previous release reads on every inbox and
---   mention query, leave last.
+--   structure. The four tables leave first: the code this file follows on the main branch touches
+--   "WebhookEvent" only when it erases an account and when it counts what a hard delete would
+--   destroy, and the other three nowhere. A dropped table also locks the tables its foreign keys
+--   point to ("Account", "Project", "Post"), so this is where a lock timeout is most likely to
+--   stop the file. The three columns of "SocialMessage" and "Mention", which the releases before
+--   this file read on their inbox and mention queries, leave last.
 --
 -- WHEN TO APPLY IT. With every process of the previous release stopped, and before a process of
 -- the release that ships this file starts. The previous release's client names the three columns
