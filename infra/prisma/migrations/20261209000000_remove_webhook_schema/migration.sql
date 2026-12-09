@@ -55,17 +55,24 @@
 --   and then `prisma migrate deploy`, which runs the file from its top.
 -- - `IF EXISTS` would also pass over a misspelt name: `prisma migrate diff` reports no difference
 --   after this file (tables, columns, types), and pg_constraint held both constraints before it.
+-- - The order keeps an abort as harmless as it can be for a release that still runs on the old
+--   structure. The four tables leave first: the previous release touches "WebhookEvent" only when
+--   it erases an account and when it counts what a hard delete would destroy, and the other three
+--   nowhere. A dropped table also locks the tables its foreign keys point to ("Account",
+--   "Project", "Post"), so this is where a lock timeout is most likely to stop the file. The three
+--   columns of "SocialMessage" and "Mention", which the previous release reads on every inbox and
+--   mention query, leave last.
+--
+-- WHEN TO APPLY IT. With every process of the previous release stopped, and before a process of
+-- the release that ships this file starts. The previous release's client names the three columns
+-- in its reads and writes "Mention"."source"; this release's client writes no "source", which the
+-- table requires until this file has run. There is no way back: an application rolled back after
+-- this file needs the columns restored by a new migration first.
 
 SET lock_timeout = '5s';
 SET statement_timeout = '60s';
 
 ALTER TABLE "SocialMessage" DROP CONSTRAINT IF EXISTS "SocialMessage_webhookEventId_fkey";
-ALTER TABLE "Mention" DROP CONSTRAINT IF EXISTS "Mention_channelId_fkey";
-
--- squawk-ignore ban-drop-column
-ALTER TABLE "SocialMessage" DROP COLUMN IF EXISTS "webhookEventId";
--- squawk-ignore ban-drop-column
-ALTER TABLE "Mention" DROP COLUMN IF EXISTS "channelId", DROP COLUMN IF EXISTS "source";
 
 -- squawk-ignore ban-drop-table
 DROP TABLE IF EXISTS "WebhookEvent";
@@ -78,9 +85,17 @@ DROP TABLE IF EXISTS "InstagramAnalytics";
 
 DROP TYPE IF EXISTS "WebhookEventType";
 DROP TYPE IF EXISTS "WebhookProcessingStatus";
-DROP TYPE IF EXISTS "MentionSource";
 
 DELETE FROM "RolePermission" WHERE "permission" IN ('webhooks:rotate_secret', 'webhook:manage');
+
+ALTER TABLE "Mention" DROP CONSTRAINT IF EXISTS "Mention_channelId_fkey";
+
+-- squawk-ignore ban-drop-column
+ALTER TABLE "SocialMessage" DROP COLUMN IF EXISTS "webhookEventId";
+-- squawk-ignore ban-drop-column
+ALTER TABLE "Mention" DROP COLUMN IF EXISTS "channelId", DROP COLUMN IF EXISTS "source";
+
+DROP TYPE IF EXISTS "MentionSource";
 
 RESET lock_timeout;
 RESET statement_timeout;
