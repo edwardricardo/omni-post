@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1221,
+      "total": 1222,
       "byShape": {
-        "test": 980,
+        "test": 981,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1068,
+        "KEEP": 1069,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1209,
+      "machine": 1210,
       "confirmed": 12,
-      "total": 1221
+      "total": 1222
     },
     "blocks": {
-      "total": 15130,
+      "total": 15132,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14840
+        "BEHAVIOURAL": 14842
       }
     },
     "deleted": {
@@ -71211,6 +71211,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "650d64a0b10e749aeb427884213ce552102e4edede0faa4167410969de7be100"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/editorTasks.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::start no program through a launcher that fetches it outside the lockfile",
+          "line": 42,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "05c1d14d0591c2b421cecfd48a02b6a67289f317563ba8b308f8ccf5cc5a4a19"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::run the root type check, a script the root manifest declares, in the task that checks types",
+          "line": 49,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd703a3e3ee9ddbe5752255592f82bb6a27d773fd52ff2efe3b6b959f7ee8f10"
         }
       ],
       "verdict": "KEEP",
