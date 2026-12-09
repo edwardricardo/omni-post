@@ -53,6 +53,8 @@ const SYNCPACK_ENTRY = path.join(REPO_ROOT, "node_modules", "syncpack", "index.c
 
 /** The gate's subcommand and flags: the dependency types it reads, npm's overrides among them. */
 const GATE_ARGUMENTS = ["lint", "--dependency-types", "prod,dev,peer,overrides"] as const;
+/** The longest one run of the declared syncpack may take on the scratch workspace before it is cut. */
+const SYNCPACK_TIMEOUT_MS = 30_000;
 /** What both places run: the workspace's syncpack through `pnpm exec`, with no version. */
 const PLANNED_COMMAND = ["pnpm", "exec", "syncpack", ...GATE_ARGUMENTS].join(" ");
 
@@ -172,6 +174,18 @@ const singleVersionRun = (workflow: string): string => {
   return run;
 };
 
+/**
+ * The keys the single-version step declares at its own depth, in the order written: the key of its
+ * opening line and each sibling of it. A key nested under one of them, and a comment, are not read.
+ */
+const singleVersionStepKeys = (workflow: string): string[] => {
+  const steps = jobSteps(workflow, JOB);
+  return (steps[gateStepAt(steps)] ?? []).flatMap((line) => {
+    const key = /^ {6}(?:- | {2})([A-Za-z-]+):/.exec(line)?.[1];
+    return key === undefined ? [] : [key];
+  });
+};
+
 /** The `default:` of one input of a composite action read as text; it throws unless there is one. */
 const inputDefault = (action: string, input: string): string => {
   const lines = action.split("\n");
@@ -248,7 +262,13 @@ const runDeclaredSyncpack = (workspace: FixtureWorkspace): SyncpackRun => {
     cwd: scratch,
     encoding: "utf8",
     env: {},
+    timeout: SYNCPACK_TIMEOUT_MS,
   });
+  if (result.error !== undefined) {
+    throw new Error(`the declared syncpack did not run to its end: ${result.error.message}`, {
+      cause: result.error,
+    });
+  }
   const report = `${result.stdout}${result.stderr}`
     .split("\n")
     .map((line) => line.trim())
@@ -291,6 +311,12 @@ describe("the single-version gate's two steps", () => {
       schema,
       onDisk: schema !== "" && existsSync(path.resolve(REPO_ROOT, schema)),
     }).toEqual({ schema: INSTALLED_SCHEMA, onDisk: true });
+  });
+
+  it("declares on the workflow's single-version step its name and its run alone, so no key skips it or lets it fail", () => {
+    const keys = singleVersionStepKeys(readFileSync(WORKFLOW, "utf8"));
+
+    expect(keys).toEqual(["name", "run"]);
   });
 
   it("runs the workflow's single-version step after the job's one install, whose lockfile is frozen by default", () => {
