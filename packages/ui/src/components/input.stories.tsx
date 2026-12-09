@@ -7,7 +7,9 @@
 import { useState, type ComponentProps } from "react";
 import type { Meta, StoryObj } from "@storybook/react";
 import { action } from "storybook/actions";
+import { expect } from "storybook/test";
 import { Eye, EyeOff, Search, Mail, Lock, DollarSign, Phone, Globe, AtSign } from "lucide-react";
+import { MOBILE_VIEWPORT_WIDTH } from "../storybook";
 import { Input } from "./input";
 import { Label } from "./label";
 import { Button } from "./button";
@@ -420,9 +422,13 @@ export const ResponsiveBehavior: Story = {
       </div>
     </div>
   ),
-  parameters: {
+  globals: {
     viewport: {
-      defaultViewport: "mobile",
+      value: "mobile",
     },
+  },
+  play: async ({ canvasElement }) => {
+    // The layouts above are the mobile ones only at the mobile viewport's width.
+    await expect(canvasElement.ownerDocument.defaultView?.innerWidth).toBe(MOBILE_VIEWPORT_WIDTH);
   },
 };

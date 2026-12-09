@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1219,
+      "total": 1221,
       "byShape": {
-        "test": 978,
+        "test": 980,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1066,
+        "KEEP": 1068,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1207,
+      "machine": 1209,
       "confirmed": 12,
-      "total": 1219
+      "total": 1221
     },
     "blocks": {
-      "total": 15101,
+      "total": 15128,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14811
+        "BEHAVIOURAL": 14838
       }
     },
     "deleted": {
@@ -3389,102 +3389,109 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::wraps the story in the light theme's class when the theme global is light",
-          "line": 84,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "101826971a289b896ada2659980cf7fa584d5360c1839b9b1294f57c59ad1551"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::wraps the story in the portal's default theme when the theme global is not a theme",
-          "line": 91,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29a2e7f953f3d2ff8bfafe2f9cd01d9b77c6fd40f7100fa670ce66431083ede9"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider the locale and the catalog whose file name ends in it when the locale is declared",
-          "line": 100,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1850d7cdf29604f4153538bb4db36e1b5f8dd687b67228c03b1f38ea0440b7ae"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider the routing's default locale and its catalog when the locale is not declared",
-          "line": 107,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "750099b3007509500e5e766002e35c34167cc2e8e07ab9d9b636db2ab2a8f8b7"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::hands the provider an empty catalog when the declared locale has none",
-          "line": 114,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc8a6c69c5cbdb8aecebb88cfa1505f955051b35fb81819c02d90b5a45df3a80"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::starts every story in the portal's default theme and the routing's default locale",
-          "line": 122,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3cf169b8a2dec7d1110e378aa9bfc452ce41b01502d3e1da031c2768b44980cd"
         },
         {
+          "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::gives the mobile viewport the width the stories compare the window's width with, in pixels",
+          "line": 128,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1cb1a33635037b1b4185080bf450e82bc1674483b2ecd3782dd78de7fa6f7a0d"
+        },
+        {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::offers every locale of the routing, each named in its own language",
-          "line": 127,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "033d4a850f7622749356e4d26066443dfb99c70a398eeacfc3d834ea73f3d7f3"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::offers exactly the themes the decorator renders in, each with its label and icon",
-          "line": 135,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5407e4c8351770a21c113e85d48052b5fd64d16b6b81792f6c4b61818b9c7bd7"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::returns the colour a token resolves to where the element renders, not the element's own",
-          "line": 161,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f1e9ab5c2b307a40e8d27078b3e6fdb974a3fdd469ce0f1fb87c76d63c1ef3c"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::returns the token's colour when the element is drawn in that same colour",
-          "line": 167,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b1e7371caa0bc0293ab32a0fd26d98749a46cd4e3e8e212daec5a447118d965"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::leaves the element's content as it found it after reading the token",
-          "line": 173,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12af96f749687739be58c64c7d37ee33b71245f726a4ccaf43dda214c547617b"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::throws naming the token when the token is not defined where the element renders",
-          "line": 182,
+          "line": 190,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81609606ea01bea914c4d1cb958aef3f51b93e4a8f3d79c17f21bd06aa5cdcb1"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::throws naming the token when the token's value is not a colour",
-          "line": 190,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67c4047d1f8a64d38cf57bc51a5548d532421a5504a9d17176acab1783ea8b9f"
         },
         {
           "id": "apps/admin/tests/unit/storybook/createStoryPreview.test.tsx::leaves the element's content as it found it after refusing a token that holds no colour",
-          "line": 198,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b94be82b4e630d6c79d85819597ff39aa13880883a5fa66c7a59902464b67ae8"
@@ -68293,207 +68300,221 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 31,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the names of the script's step declarations, in order, when --list is given alone",
-          "line": 379,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a7e12532a217aa0f0c2fea9ce801e97f7a49ddb1be6669cf72323a24f9578ce"
         },
         {
-          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 40, when --list is given alone",
-          "line": 386,
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints as many names as PLANNED_STEPS, which is 41, when --list is given alone",
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d6491081fee6cf0000c072f01ba354cc0eb02c1368159162797c08a676356f34"
+          "bodyHash": "b024695fab6e99e12085d8713109e5f4c5547f91d506b3e73fd1bcf52d6c6c74"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the static steps in the script's order when --static --list is given",
-          "line": 393,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "764906394e292bb591834cdbc2645f57c73872e397cb3b3312747f3ed612f48e"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns listings that differ by exactly the suite steps when both modes are listed",
-          "line": 404,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c54473e44e97862833197607be7712a43f3912ae3a482a7066d996434b1be17"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::declares errors-plugin right after scripts as a suite step that runs the errors plugin's own suite",
-          "line": 412,
+          "line": 413,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0eac6348cd715bb89fc65a30ae915831ed69290868f03d99d072db69cadc04c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the listing with exit 0 when the tree is dirty and no environment file exists",
-          "line": 427,
+          "line": 428,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3db6b703dab8ed38522cdec34357b99370cddeda5fc664f251353f2eb03f9a5"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 naming the missing kind when a step declaration names no kind",
-          "line": 437,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "add8abbc6b89c5e35ce8dbf1f73ba1e57ab8a8cba5957b114516fc3675f8869f"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage naming both flags when a flag is unknown",
-          "line": 455,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca8cccfc00604c9121403803ec4cbf10d72ae655e2e11b2d100d6887e9134d4b"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when two worktrees are given",
-          "line": 463,
+          "line": 464,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecf965ec184314ea5e61be240bd613724228ef77674ec3b4d466f454ab13bf00"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the usage when a flag is repeated",
-          "line": 470,
+          "line": 471,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19835cbd65382a2865f8358589c9c41e7951e9bb30dc15cbfdb4281fe42d2464"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the environment refusal when the full battery has no environment file",
-          "line": 479,
+          "line": 480,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdab860f3cb2d254f947fc4d1b163aa14fce0e335b97ecfc3ad61766d30e0e54"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::returns exit 2 and the dirty-tree refusal when the full battery runs on a dirty tree",
-          "line": 489,
+          "line": 490,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f37f671fca0f8596be0ff9c9f92eb0b755a7c0a61e1c357276979391ef267d39"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the deployment step pnpm check:deployment, after the support step, when --static runs",
-          "line": 505,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "927fc8a09fae409aefdf6b50cf6c24e0578aae8d52c8b1edda6e7d95bace27f9"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN with the step count and exits 0 when every static step exits 0 and no environment file exists",
-          "line": 518,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8adf9e8ac5c5a158373347be198a5faf99912fe00d511e94fc6b43de69b45b8a"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the merge base of HEAD and origin/main when FITNESS_BASE_REF is empty and origin/main is ahead of it",
-          "line": 532,
+          "line": 533,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28bcaaaf2f8a6d494c6b8dee1ffd283c48a9acd12f55efe904df91536cbc6460"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step origin/main, which the sites gate refuses when it does not resolve, when FITNESS_BASE_REF is empty and git finds no merge base",
-          "line": 545,
+          "line": 546,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e03b8a833602eaade50db444294f09b62c7c0d72f46c816f6a80f1385baaff1"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the errors step the FITNESS_BASE_REF the floors step reads when it is set, over the merge base",
-          "line": 556,
+          "line": 557,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a72cba3a936e2242eacbdd9aa0af89e868d5a1198116721486b38f4eadffbac"
         },
         {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the window step the base the errors step reads, right after the errors step, when --static runs",
+          "line": 569,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba7a0c34a0ddab2924377e8277036aff6dcb63d5470fc713b66d7ea12ca4960d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::hands the dedupe step the red check's own reading of dedupe, and no step runs pnpm dedupe or the whole red check, when --static runs",
+          "line": 583,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0309f739f002df6cabccb21beed69fbed5c9a3283d9a6b59f5817dd7159f9200"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the failing step and exits 1 when one static step fails",
-          "line": 568,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a69a16147596de319fd8e95130073b477276d625d3a505c587deb8df0e1061d3"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED naming the log and exits 1 when every step exits 0 but lint.log holds a warning line",
-          "line": 579,
+          "line": 606,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf8965b1bddaf14dcd06de4fa3714ecbf1f182a388d94e44179b5cc87197c449"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC GREEN when a static log holds only a path and a flag the verdict does not count as warnings",
-          "line": 594,
+          "line": 621,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b29e830d100c5822474731d75007c279deb56e327a23697c91e75b7787acf54c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records only the static steps in its own log directory and writes no verdict when --static runs",
-          "line": 608,
+          "line": 635,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0dd6b72d26b9d56c0e0ba910b4efeb08b464fa251b4e96f67309e5fbd04b808c"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::leaves a full run's log directory untouched when --static runs with BATTERY_OUT naming it",
-          "line": 621,
+          "line": 648,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dab84d95d05a0859280b7adfc0c57903cdb1681247aa340dc581c76aa9718f32"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints the dirty-tree notice and still runs when --static runs on a dirty tree",
-          "line": 635,
+          "line": 662,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1f0f98d60d412b2beb5cae03925ba9800bbd3022b320c8c8b8622fc51f15074"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module prints nothing and exits 0",
-          "line": 648,
+          "line": 675,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6dfda07428bd62df52ad718c97901e89fc1fe528ff2cef85b18575563e3b1fc"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::prints STATIC RED and exits 1 when the static-result module does not parse",
-          "line": 663,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2948fa32efb5ac6ac17012642e4411803b7b913f8aa9cb815c4b5b1635560b93"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::starts each portal's story run with that portal's Storybook dependency cache deleted when a stale one is on disk",
-          "line": 680,
+          "line": 707,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "392efb73ba89d515f6329a0f481f505f3ad28557d54cd30ebe10e34d87ccd7fd"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step and exit 0 for stories-admin when a story of the client fails its run",
-          "line": 693,
+          "line": 720,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83efe57b4b5c5f58fb4ecf4f11f1ce50c03e037412ec909adeb127deee0901c4"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 for the stories step, with the refusal in its log, and starts no client story run when the deletion of the client's stale cache fails",
-          "line": 702,
+          "line": 729,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bfe473ac0183019f45911891fcd80ca7967155081b2e71ce8c4973c60e8e161"
         },
         {
           "id": "apps/api/tests/unit/scripts/batteryModes.test.ts::records exit 1 with the probe's remedy and runs no admin story when the admin portal's Chromium probe fails",
-          "line": 730,
+          "line": 757,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5ff7e1b57cf34d5c2c15744ae079df3d6d9dad105b198dc8f76f5f5c5e8dfb0"
@@ -70290,7 +70311,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 77,
+      "blockCount": 82,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::writes one row with every due lag, taken or left, when each has a decision",
@@ -70830,6 +70851,41 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49746d88af730c0bcc575c2576e1df57bd0f01bbf6eadf18d8dee5651697dab4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 on a row dated after now",
+          "line": 2277,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "de0c21f527b30dbdcfb11f1c6cbaaeaaa2f9a08428954f210c0100eac364e3b0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 at the week's deadline with a due lag and no row",
+          "line": 2287,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "46a1bc7fb169ce981fc596ec489f9ef205cd20c10eb7acb6d4e44b578dca366e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 0 one millisecond before the week's deadline, with the same lag and no row",
+          "line": 2294,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "153c4f4a5512ce76aada2e67d781c6673c62529e9a2376f71c7af6c6db58955f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::exits 1 after three fetch attempts when the base does not resolve, and runs no gate",
+          "line": 2301,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8b590c5360a189ce054da572832c6e18b1d79a9cc435090d855123672b4a9dca"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/dependencyWindowGate.test.ts::retries an incomplete measurement three times, 30 s then 60 s apart, then exits 3",
+          "line": 2311,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "87c688ef967d5178f930e19b60f2e4e7486467eb7f6ca01e9f4c189ac06c0f5c"
         }
       ],
       "verdict": "KEEP",
@@ -73904,14 +73960,28 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 1,
+      "blockCount": 3,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts::starts gh from ghIn with the options createGh passes, plus the directory as its working directory",
-          "line": 48,
+          "id": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts::starts gh with the reminder's options and no working directory of its own when createGh names none",
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "af8cf3b17d09e52f410300e6864bdeb5d2876fb7fbe936439f9a1ffcc1fa461d"
+          "bodyHash": "cb0a00982b8c8e9b991bfdfc88b48b24056bd57ed5b6f6091b4a3e4a12aa1885"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts::starts gh with the same options plus the directory as its working directory when createGh names one",
+          "line": 75,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cb3dfe25762a19e9a26dfdd94d6eede8456ae53cae8ee4368168e1518ba0d0b5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/ghRunnerOptions.test.ts::leaves the process's working directory untouched when a call in a directory fails",
+          "line": 83,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2bbd2bcfe8cd68175be1fb3001c57146997dda56575494d84d6bbf2fde43663d"
         }
       ],
       "verdict": "KEEP",
@@ -76368,6 +76438,65 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/knipRatchet.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::starts knip once, through pnpm exec with the JSON reporter",
+          "line": 152,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1ad40d29662656485f94849b6118ca0846af19ed5edc4e11ab276c12b3435681"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 0 counting the baseline's findings, not the report's, when every reported one is in it",
+          "line": 161,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2583df2ddd2f3d2dcb4dd7b8b4cf87e8d09cf0be223bc52f3f100acdba279da7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 naming the one finding the baseline does not hold",
+          "line": 173,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "85dee14d6ffd8b0a4df8cca880819242dfcc6c1601a56a76a8cbe81b233c73c5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 saying knip produced nothing to read when its launcher prints nothing and %s",
+          "line": 187,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf823d3830aa380d0daa00d0d88bb8c61fa9fe1805d443cf910dbf3ce7141c8a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 with --write and leaves the baseline on disk unchanged when its launcher prints no report",
+          "line": 202,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3fe3c91fe25e187ae794600f464d198a761eda2c1f2fabc31609fbc46d7aaf36"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::writes the findings knip reports as the baseline with --write, replacing the one on disk",
+          "line": 214,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "29bc5df687b9e4545deadda9b1daefecf8a147713ecca318bcbc8cbe490ed98f"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/ledger.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -78780,28 +78909,21 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 2,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/openPulls.test.ts::returns each pull request's number and fields given a listing shorter than a page",
-          "line": 77,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d31c7ed1b184e96490ab290ee21e76ef41b44552fd8e093ea895bdc63ac038aa"
         },
         {
           "id": "apps/api/tests/unit/scripts/openPulls.test.ts::returns the fixed word of the refusal and why, given a listing it refuses: %s",
-          "line": 90,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a70ec5180595e749562737a5bcca63d447237dabdf4a4a7f7db85fe2bc9bfd89"
-        },
-        {
-          "id": "apps/api/tests/unit/scripts/openPulls.test.ts::leaves the process's working directory untouched when a call fails",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ae7388c7eb979ab6ab577f192993b92b56697acc575678509f9178258b99ef94"
         }
       ],
       "verdict": "KEEP",
@@ -79298,6 +79420,44 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e1d97f4f8635eaabf09fa17e41b4d940330093d8611780d40e3a7c2770ee2de"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::exits 1 on one line whose whole advice is pnpm install and pnpm perf:test",
+          "line": 118,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b6f1274946f7c7b853d69d898857dc5e8ade7c024e5e75bd310406d3468d93df"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::exits 1 at the tsx check advising no global install",
+          "line": 125,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf27398b8db519de1a84e98933a1a4ed098014c414b8c2e5201259dad5eca242"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::starts nothing but the date of its log line before it stops at the dependency check",
+          "line": 133,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c623212848835f005861fb50839843658024e7ffd010e847f78bdda6c3595cbd"
         }
       ],
       "verdict": "KEEP",
@@ -82516,378 +82676,441 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 53,
+      "blockCount": 62,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::prints one line per gate, in order, and exits 0 when all five are green",
-          "line": 659,
+          "line": 660,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6748435ad5e1a7fd7655d8bcd957268e243519c546c0f678eb4151d54bcaa3a2"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits 1 and names the gate when one is red",
-          "line": 681,
+          "line": 682,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae762ee0fd355f731411b58714d26a78017ed7c4850e153293abf1f3c4947669"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits 3 when none is red and one could not be measured",
-          "line": 699,
+          "line": 700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5002ca7a59a35b7b1f281624bf52bb0a7cf1b4a2e66f8fe483dd6237b7e5677a"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits 1 when one is red and another unmeasured, naming both",
-          "line": 717,
+          "line": 718,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "310565565508adee7d7aff59d6a843d2b0a67e6fc2a9ad551fbea3f0f06cea8b"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::hands dedupe an empty cache directory made for the run, never the caller's, and removes it with what dedupe left there",
-          "line": 743,
+          "line": 744,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1a397b3dac2b94b6f29cc20104bd441413200911d1be6c2347a5b8c31cc071e"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads dedupe as unmeasured when pnpm %s and leaves nothing in the cache directory it was handed",
-          "line": 758,
+          "line": 759,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "956d04c5d6fc2c029f3744523cbb9d11418d35528e9763d70d45959dc8af8883"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::removes the cache directory when dedupe %s",
-          "line": 789,
+          "line": 790,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "941922da795e9d5a043a98796f79063e7ef3c84116848e5dcfd183254ebce805"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::removes the cache directory when pnpm cannot be started",
-          "line": 810,
+          "line": 811,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "658af748ac60b40700ced0f831f5251d5bde5e9461861f7e9e31c95f7d559071"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits 3 and judges no gate when the cache directory cannot be made",
-          "line": 820,
+          "line": 821,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7024c63e61ed88970c84292286cf28e8ae5928ecf3a1682a647471a83cab395b"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::removes no file outside the cache directory through a link dedupe left in it",
-          "line": 844,
+          "line": 845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c415168b15bae83c053f4050b77dc70d9a04ca779a0e2e51fbca725bb4ffab7c"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads dedupe as unmeasured when its cache directory is gone after the run",
-          "line": 865,
+          "line": 866,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59c2821bb2f47dc916be0e9056e7b499f431ef1dccfbb5953b3e7a8660d922c1"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads dedupe as unmeasured, and removes nothing outside, when a link stands where its cache directory was",
-          "line": 878,
+          "line": 879,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "873fba115d5fb431a35f51adab4a7b640612d9024ce5f696af764f58cd7dbf55"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::marks the summary (not origin/main) when HEAD is not the local origin/main",
-          "line": 900,
+          "line": 901,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcf254abc4281562e007be1853d062b53c7be133f58c6c7b358c98d5d574f80b"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::refuses a flag it does not name, and runs no gate",
-          "line": 910,
+          "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2e569b0214d10870928c92980f0c7830fe0c2d943c0c7ab4d08128832bb4df2"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::refuses --state beside --remind, and runs no gate",
-          "line": 923,
+          "line": 924,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "820c0cbf7570bf1240e674a08bf5f67b5622010bc32a0f0ba518083a9dd639cc"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate as unmeasured when it exits 1 with no complete document",
-          "line": 941,
+          "line": 942,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4041128752342bbfe46ce976176e2169ced57106fe74e867172f2b96c6b0310c"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate as red, naming each undocumented lag, when it exits 1 with a complete document",
-          "line": 965,
+          "line": 966,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec2a976e42e38f4dce5cb956aed84232569bab4e8bdace374fb2a16771cb4e48"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate as unmeasured when it ends with another code beside a complete document",
-          "line": 994,
+          "line": 995,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ab9fe624bfb4791fba0e57d7d8a572bba8c5b7e6b56d53eee630dce5cfbcf6d"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate as unmeasured when its document holds a package in a state the holds gate never writes",
-          "line": 1012,
+          "line": 1013,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9a71fb65e910f69f0362a86097de38bea78edda66d9d8a5b1eb72c9959d632c"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate as unmeasured, and writes no held count, when a lag's name is no npm package name",
-          "line": 1035,
+          "line": 1036,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c18d100e470c89ae89a4ac4ca86dd3b7bbe82fd6611d860de3d6735563805473"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads dedupe as unmeasured when it fails without its check error",
-          "line": 1060,
+          "line": 1061,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a108b402d2da397ef2c29ff2d744a0707f1f3ed810c55b513776958cc805bd7c"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads dedupe as unmeasured when it is killed",
-          "line": 1086,
+          "line": 1087,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d99e69a193b05cca111a2d9b8ed50d482690b12d951acc59e3b459f9606f6626"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the audit and dedupe as unmeasured when pnpm cannot be started",
-          "line": 1104,
+          "line": 1105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0643c0153d2a598ffe11c16a0712f779cd3a5b7caf391e61ffdb88f9188c6ce7"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the holds gate missing, the watchlist killed and a silent audit as unmeasured, never green",
-          "line": 1123,
+          "line": 1124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3139cbe581e9d4e00e49048106e95a277d15908c3cb5839424f4acde338e3ba7"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads a node gate that exits 0 and prints nothing as unmeasured, never green",
-          "line": 1143,
+          "line": 1144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce9431d3e5f664a3360ce1922f296bead74605362f131f5b0f077b5342edfc2b"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads a pass line only whole, and only on stdout",
-          "line": 1161,
+          "line": 1162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57e2e05afb4c029976f90626eb32af0bb17df1f51f1079c732581781ab10d755"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits 3, never 1, when the run itself fails",
-          "line": 1179,
+          "line": 1180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61bf4742718b7a76b828e9ba6cb5f4895a4ab34289f57550afacf973cbda254e"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::stops a gate that runs past its time and reads it as unmeasured",
-          "line": 1194,
+          "line": 1195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b21dbd0bed12680994e872d9b478803c0ef908f6d14a95d9942f8022a3b694c9"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads a gate that prints more than the command reads as unmeasured, saying so",
-          "line": 1214,
+          "line": 1215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "288d423c85ba1c1c83d4bf6913b9c755798a00b47fb26d5f49832855bed821d9"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::prints the text of a report with its control characters escaped",
-          "line": 1235,
+          "line": 1236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c62461f0034f20781fcc3faeb0799282ff5fb2c7fcdc516fab1dbd4bcf65bccc"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::names at most ten advisories, then how many more there are",
-          "line": 1255,
+          "line": 1256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb3f324dda0a55eaf8812dc92b35d4b3e5787215c0b497bc940427aeb3d85357"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::says why a gate read by its exit code is red: the first line it printed on stderr",
-          "line": 1281,
+          "line": 1282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e972484a61f631eba7a7018fab667af4bd8b023cf8eb40b8e85cd2305f16394"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads a node gate whose file is missing as red, naming node's own first line",
-          "line": 1307,
+          "line": 1308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03c3afd061874686cefcc992873caacbffe8c8373ae014eaba213a636354ca83"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::runs every gate and the pull request listing in the checkout's root, wherever it is started",
-          "line": 1328,
+          "line": 1329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32018e8472bfcc5bf69af4d4d5d68665e41eab4959f3b9bc4c970f112ed63780"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::drops the variables that point git at another repository, for its own git and for every gate",
-          "line": 1341,
+          "line": 1342,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7996d2a2d4531245cc390d6e884ccf4d2f997db16659ff623b3cb91ca295ef3e"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes the state file under the root when git's common directory is not named .git",
-          "line": 1387,
+          "line": 1388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a935c333ebec9a7c1861c1b3e0818733b4b83028da57215464c6026a2f8983c"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes the state file with the oldest lag no hold row names, the last window and Dependabot's open pull requests",
-          "line": 1401,
+          "line": 1402,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a0bebd9fbd9ebe395ff4a3aed593db20229690e8f581c440d65a9558b413d2f"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes onMain false, the unmeasured gates, and no held count or oldest lag when the holds gate gives no complete document",
-          "line": 1459,
+          "line": 1460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "973b522c532145e1766f0f8e4da9010991ee5551b0e06e86f4571ba47fdc7795"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::reads the last window from the files named as rows alone",
-          "line": 1475,
+          "line": 1476,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b54ecf88b83158f762e9f93eae47e51f2bf47c82342003fe105846e559c83dba"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::names a history it cannot read on stderr, writes no last window, and keeps its exit code",
-          "line": 1488,
+          "line": 1489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d56d186cd02e601f1f1bd7d51bafbddf65f0a85a11a68532ee1ff68e6d370696"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes dependabot unread, and keeps its exit code, when the listing fails",
-          "line": 1504,
+          "line": 1505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b02d9b9a5a772c01a1dc77144e30019c9d34213858b3ca90b2614cb5bfc0907f"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes dependabot unread when the listing fills its page",
-          "line": 1527,
+          "line": 1528,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "547b87d5e98c677afd9889f415e3abd3c76c8a8094ec880c29e080d9ddb331c8"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes dependabot unread when the listing is not JSON",
-          "line": 1548,
+          "line": 1549,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0e70c30d381d1b298f98b24f60def0e6d91d37b241710c95c13912c619ff2d8"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes dependabot unread, naming why, when the listing %s",
-          "line": 1565,
+          "line": 1566,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d08274923a52f852d374ac166043a3bf7207af70c91537168b5d6f4eb5f39657"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes the state file whole in the main checkout's state directory from a linked worktree, replacing what stood there",
-          "line": 1596,
+          "line": 1597,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d96cef0ef1d8a2c9ec81f57d1200192bb4f292c07579c1d0fe62609fa738a173"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::writes no state under --remind",
-          "line": 1628,
+          "line": 1629,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9ab601ad9c1794262177742c15da86f09c025dee0f76fa72f08b1f61d2b749b"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::opens one issue per red gate through the reminder",
-          "line": 1639,
+          "line": 1640,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86e54c9626b089bba1552c869f610730377f47d529b5501442342a589619fcb0"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::tells, in the issue of a red dedupe, how to reproduce it on a cache directory of its own",
-          "line": 1707,
+          "line": 1708,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad95c96212f67eee746797bf0eed6ee0b3411c0a41f977bf2c0b257e80fdd19"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::comments on the open issue of a gate still red, with the day and the detail",
-          "line": 1753,
+          "line": 1754,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04837dc24d366f4979fd9db387627402fbe3ce27d0a12721800bc5371bb5a137"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::closes the open issue of a gate that is green again",
-          "line": 1798,
+          "line": 1799,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3c6d8e86cbffbf2c6314ef5fae7991b2d3077558dc50869c8eb2e03bcc9f1e2"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::leaves the issue of an unmeasured gate open and uncommented",
-          "line": 1833,
+          "line": 1834,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f5c1b532d60ba2b31ef72cc3a722fd8a9bdb1133b817100656bc0e052ac5ad6"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::refuses a full page of open issues",
-          "line": 1853,
+          "line": 1854,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af85abd9210bf27d63a1d43322534f493a3d18bb68836624f93dcdcd11e164b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/redCheck.test.ts::runs every gh call of --remind in the checkout's root, wherever it is started",
-          "line": 1883,
+          "line": 1884,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "244097d45a3af33f0313a87962cc53011c6c268b86c8f070357c5b3d772dec1e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::runs the named gate alone, on a cache directory of its own, and writes no state",
+          "line": 1908,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d07ebbc7b82d888626ecaf1e74b960c2e962ffb6be3a900fc4ae373cc6f22eb6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::exits by the one gate it runs when that gate %s",
+          "line": 1927,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "63008f8a3704793cfe5e7f7fd99087e94bde05b663c31188b6b803fce28eac2e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::refuses %s, and runs no gate",
+          "line": 1959,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1d94b777ac653a88fbe92d31a0e3d2ba57f243936104445dd7ed1f39be3ee71"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::the workflow has one branch for 0, one for 1 and a default, and retries exit 3 alone",
+          "line": 1992,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "229cfff4734d5e7057464d631825643b6726927d3b0dcc18643890e16b759f46"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::asks for no permission but reading the tree and the pull requests and writing issues",
+          "line": 2008,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a59d03a3f283bbb49024da353b263f3e7ae339e3dc0df36141d37220ebb9d97b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::names no secret but the job's own token",
+          "line": 2044,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e8cf47098ccef7e59eedca3e825e4a67b07de747568dbc7a9163f8cd8bb02736"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::holds no expression inside a run body, so no text of an event reaches the shell",
+          "line": 2052,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5069e23831c00025379107e70f6273eb49cea0dcb825e236310668455d1d1bda"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::bounds the job at three attempts of five gates at their limit, waits and setup included",
+          "line": 2059,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "15b350cd447913b35d427071bdc6a18b44692f988f1266ec3c15c3f1c5fe02cb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/redCheck.test.ts::ends the step as the red check's attempts %s say, waiting only between attempts of 3",
+          "line": 2072,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9531c8769abe874796cb3b917cacba7951a2ed4a69fbd008aeccf92cf20515c7"
         }
       ],
       "verdict": "KEEP",

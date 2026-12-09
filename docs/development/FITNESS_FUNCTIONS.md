@@ -72,6 +72,7 @@ Each check is one line below: its number, the name of its step in `fitness.yml`,
 - **#56** No closed feature has an open item — `node scripts/testing/plan-closure-gate.mjs`
 - **#57** The error registry is whole and the list of existing error sites only shrinks — `pnpm check:errors`
 - **#58** The deployment checklist holds every name the tree reads and its citations resolve — `pnpm check:deployment`
+- **#59** The weekly dependency window leaves a row that accounts for every due update — `pnpm check:dependency-window`
 
 **Not a numbered check: the integration-tier RLS coverage gate.** Whether row security covers every guard-enrolled table is database state, which no grep reads, so the gate is an integration test: `describe("pg_catalog coverage gate")` of `apps/api/tests/integration/rls-tenant-isolation.integration.test.ts`, run by the CI job `Integration Tests`. It is named here so the gate inventory stays complete; its record is in this document, under "Not a numbered check".
 
@@ -80,7 +81,7 @@ Each check is one line below: its number, the name of its step in `fitness.yml`,
 Adding a new fitness check requires four coordinated steps, in order:
 
 1. Add the regex to `docs/development/FITNESS_FUNCTIONS.md`, as a block under the next number, with a one-line description of the threat being prevented and a comment justifying any exclusions, and add the check's line to the list above and raise the count sentence of [CLAUDE.md](../../CLAUDE.md) §Automated Compliance Checks.
-2. Add the corresponding step in `.github/workflows/fitness.yml` mirroring the regex exactly (paste, don't paraphrase — drift between the doc and the workflow is the failure mode). A script-backed check (#30, #36, #37, #44 to #48, #50 to #58) is the same rule one level up: its step and its block call the same command, and the script, pinned by its own tests, is the rule's single source, so neither file restates it. A script-backed check also adds its script to the `paths:` of `.claude/rules/fitness-functions.md`.
+2. Add the corresponding step in `.github/workflows/fitness.yml` mirroring the regex exactly (paste, don't paraphrase — drift between the doc and the workflow is the failure mode). A script-backed check (#30, #36, #37, #44 to #48, #50 to #59) is the same rule one level up: its step and its block call the same command, and the script, pinned by its own tests, is the rule's single source, so neither file restates it. A script-backed check also adds its script to the `paths:` of `.claude/rules/fitness-functions.md`.
 3. Prove the red path — mandatory for every NEW or MODIFIED check or CI gate, fitness or otherwise: plant the violation, run the gate, and observe a REAL failure (non-zero exit / `core.setFailed`; an `::error` annotation alone leaves the job green and proves nothing), then restore the tree byte-exact (verify with `cmp` or a checksum) and re-confirm the count is 0. A gate whose red path was never demonstrated does not merge.
 4. Verify `count = 0` on `main` before merging the wire. If the count is non-zero on existing code, document the baseline + ramp-down plan as an item of the plan's cross-cutting part (`docs/product/plan/cross-cutting.md`) rather than locking in non-zero noise.
 
@@ -2847,6 +2848,76 @@ pnpm check:errors   # expect exit 0 and, on stdout:
 pnpm check:deployment   # expect exit 0 and, on stdout:
 #   deployment-checklist inventory: <n> names (<v> vars, <s> secrets, <k> in the schemas), <c> citations
 #   deployment-checklist inventory: docs/deployment/DEPLOYMENT_INVENTORY.md is current
+
+# 59. The weekly dependency window leaves a row that accounts for every due update.
+# Threat: ADR-0036 decides one weekly window for every bump that is not a security floor, and nothing
+# triggered it: the windows of 2026-11-24 and 2026-12-01 were not run, and on 2026-12-02 the holds
+# gate went red on main. The holds gate goes red only at day 30 of a lag's budget, so a missed
+# window, and a last window that passed a lag by, read green until the budget was already spent.
+# WHAT IT RUNS: `pnpm check:dependency-window`, which is `node scripts/testing/dependency-window-gate.mjs`,
+# pinned by apps/api/tests/unit/scripts/dependencyWindowGate.test.ts. It runs the holds gate itself
+# with `--json` at the instant it reads as now (scripts/testing/lib/holds-measurement.mjs reads the
+# document), reads the rows of scripts/testing/dependency-window-history/, which
+# `node scripts/testing/dependency-window-gate.mjs --record` writes, one per window, and judges them
+# against the week of the clock, in UTC: a week opens on Tuesday 00:00Z and its deadline is
+# Thursday 00:00Z (`GRACE_DAYS`, Tuesday and Wednesday standing for "every Tuesday, or the first day
+# worked after it"); a lag is due at a week's opening when it matured by then, and at its last
+# window when it was 23 days or more into its 30-day budget then. The rules, each exit 1: R0
+# ADR-0036's `Superseded by` line names an ADR (the death condition, below); R1 a history entry is no
+# row in the form `--record` writes, or the rows of a week do not leave one standing; R2 a row is
+# dated after now; R3 the week reached its deadline with a due lag and no row dated inside it; R4
+# the governing row, the effective row of the latest week that has one, omits a lag due at its
+# week's opening; R5 an entry of it misstates the measurement's `maturedAt` or hold row; R6 a lag at
+# its last window, with no hold row, has no `taken` entry whose pull request is open; R7, against a
+# base, a row of the base is absent or differs by a byte on the head, or a row the head adds is
+# dated outside the week that holds now. R6 lists the open pull requests through gh, one call, only
+# when the governing row takes a lag at its last window.
+# WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, after the holds step,
+# because both read the installed tree and the registry; #44 reads a `#N` step name from any job. It
+# runs on push and on pull_request: on a pull request the base is the event's base sha, fetched in
+# up to three bounded attempts as #57 fetches it, a base that does not resolve fails the step, and
+# R7 runs; on a push the variable is empty and R7 is skipped. The step sets GH_TOKEN to the job's
+# own token, and the job declares `contents: read` and `pull-requests: read` and nothing else. The
+# battery runs the same command as its static step `window`, right after `errors`, with the errors
+# step's base, so R7 runs before a branch is published. `pnpm check:red` runs it without a base, and
+# so does the scheduled `.github/workflows/clock-gates.yml`, which keeps an issue while it is red.
+# WHAT FAILS, exit 1, each printed as `dependency-window-gate: R<n> …` naming the row, the lag and
+# the repair: the eight rules above. A rule that is red is certain whatever else went unread, so the
+# run exits 1 and names the unread input after the verdicts.
+# FAIL-CLOSED: an empty or missing history can only turn red, by R3; it never passes a week that has a
+# due lag. Exit 3, retried by the step three times 30 s then 60 s apart and then failing it under its
+# own title, is what lies outside the tree and a retry can change: a measurement that is absent, not
+# the holds gate's version 1 document, not `complete: true` or of another instant; the open listing
+# failing, unreadable or filling its page of 100; a base that does not resolve or cannot be read. A
+# malformed row is R1, exit 1, a state of the tree a retry meets unchanged. Exit 2 is a usage error.
+# RED PATH, shown on 2026-12-08 against the tree this check landed in, each restored and the tree
+# clean again (`git status --porcelain` empty): (a) the step's body run as a script on a copy of the
+# tree with a well-formed row dated 2026-12-09 planted in the history: exit 1, "R2 … its instant
+# 2026-12-09T10:00:00.000Z is after now … a row is never dated in the future"; (b) the bare command
+# with `--instant 2026-12-10T00:00:00.000Z` and no row for the week: exit 1, "R3 the week opened
+# 2026-12-08T00:00:00.000Z reached its deadline 2026-12-10T00:00:00.000Z with … due at its opening
+# and no row dated inside it", and exit 0 at `2026-12-09T23:59:59.999Z`; (c) the step's body with a
+# base that does not resolve: exit 1 after three fetch attempts. On the tree, with no base and with
+# the base `origin/main`, the step exits 0 with 21 lags measured and 14 due at the opening.
+# RESIDUAL LIMITS, stated rather than implied: (1) it measures the holds gate's population alone, so
+# a production dependency and a Dependabot proposal outside that population are seen in the
+# turn-start hook's line only (ADR-0036's scope); (2) R6 proves the pull request is open, not that it
+# bumps the package, and the holds gate still turns red at day 30 whatever a row says; (3) a
+# `left.reason` is prose, which nothing reads; (4) with no base, on a push, on the schedule and by
+# hand, R7 does not run; (5) from a week's deadline until its row merges, every push and pull
+# request is red, by R3 itself; (6) a week nobody works is red from its Thursday while a lag is due,
+# and stays a visible hole in the history; (7) a clock set back by less than the distance to the
+# newest row reads an earlier day, which R2 does not see; the header of
+# scripts/testing/dependency-window-gate.mjs states the rest.
+# RETIRES WHEN an ADR supersedes ADR-0036's weekly window (updates merging with no window run by a
+# person, or the holds gate's population leaving): R0 reads the `Superseded by` line of
+# docs/technical/ADR-0036-dependency-update-cadence.md and fails naming its own removal, so the gate,
+# its history, its step and this block leave together.
+pnpm check:dependency-window   # expect exit 0 and, on stdout:
+#   dependency-window-gate: PASS
+#   dependency-window-gate: week opened <instant>, deadline <instant>, lags measured <n>, due at the opening <d>
+#   dependency-window-gate: governing row: <row or none>
+#   dependency-window-gate: base: <ref or none (R7 skipped)>
 ````
 
 ## Not a numbered check

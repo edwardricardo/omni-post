@@ -21,13 +21,6 @@ const config: StorybookConfig = {
       nextConfigPath: "../next.config.mjs",
     },
   },
-  typescript: {
-    reactDocgen: "react-docgen-typescript",
-    reactDocgenTypescriptOptions: {
-      shouldExtractLiteralValuesFromEnum: true,
-      propFilter: (prop) => (prop.parent ? !/node_modules/.test(prop.parent.fileName) : true),
-    },
-  },
   staticDirs: ["../public"],
   core: {
     disableTelemetry: true,

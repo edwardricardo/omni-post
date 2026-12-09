@@ -30,12 +30,12 @@ name: Architectural Fitness Functions
 # step does NOT mask later violations — every PR sees every check. The greps, and
 # the node scripts of #37, #44 and #53 to #56, which read only tracked files, run in the
 # `fitness` job, which installs nothing; a check that needs the installed
-# tree runs in a job that installs it: #45 to #48, #50, #51, #57 and #58 in `dependency-consistency`,
+# tree runs in a job that installs it: #45 to #48, #50, #51 and #57 to #59 in `dependency-consistency`,
 # #30, #36 and #52 in `test-contracts`. Three exceptions to `if: always()` alone: #37,
 # #47 and #54 gate the delta against the PR base, which only exists on pull_request
 # events — their `if` adds that event condition and the step is skipped
-# (visibly, not silently green) on push runs. #57 runs on both events: on a push it
-# checks the tree, and on a pull_request it also compares the tree with the base.
+# (visibly, not silently green) on push runs. #57 and #59 run on both events: on a push
+# each checks the tree, and on a pull_request each also compares the tree with the base.
 # Annotations are aggregated to one `::error` per check (bypasses the
 # 10-errors-per-step / 50-per-job silent cap of GitHub Actions).
 
@@ -1733,6 +1733,11 @@ jobs:
   dependency-consistency:
     name: Dependency Consistency (catalog single-version + lockfile)
     runs-on: ubuntu-latest
+    # #59 lists the open pull requests through GitHub's CLI with the job's own token, which needs
+    # them readable; no step of the job writes anything to GitHub.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -1790,6 +1795,60 @@ jobs:
             echo "::error title=Toolchain holds violation::A testing dependency has been below a mature release for 30 days or more with no hold row naming it in docs/security/DEPENDENCY_AUDIT_RECORD.md (Build-tool version holds & dated-debt overrides), a hold row still describes a scheduled hold, a family's members (scripts/testing/toolchain-population.json families) do not resolve to one version, or the gate could not read one of its inputs. The holds-gate lines above name each package with its installed version and its target, and each diverging family member with its version and importer: bump it in the weekly dependency window, move every member of a family in one change, or add a row carrying a measured reason, today's date and an observable remove-when (ADR-0036)."
             exit 1
           fi
+
+      - name: "#59 The weekly dependency window leaves a row that accounts for every due update"
+        if: always()
+        env:
+          FITNESS_BASE_REF: ${{ github.event.pull_request.base.sha }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # Mirrors docs/development/FITNESS_FUNCTIONS.md #59. `pnpm check:dependency-window` runs
+          # scripts/testing/dependency-window-gate.mjs, which measures the holds gate itself and
+          # judges the rows of scripts/testing/dependency-window-history/ against the week of the
+          # clock: a missed window from its Thursday, a governing row that omits or misstates a due
+          # lag, and a lag at its last window left with no open pull request and no hold row. Same
+          # job as the holds step because both read the installed tree and the registry. On a pull
+          # request the base is the event's base sha, fetched here in up to three bounded attempts
+          # as #57 fetches it, and the gate also refuses a row of the base that the head rewrote or
+          # deleted; on a push the variable is empty and that rule is skipped. The gate lists the
+          # open pull requests through gh, with this job's read-only token, only when the governing
+          # row takes a lag at its last window. Exit codes: 0 clean; 1 a rule is red; 2 a usage
+          # error; 3 an input it could not read (the measurement, the open listing, the base), which
+          # alone is retried, three attempts 30 s then 60 s apart. Pinned by
+          # apps/api/tests/unit/scripts/dependencyWindowGate.test.ts.
+          set -uo pipefail
+          if [ -n "${FITNESS_BASE_REF:-}" ]; then
+            if ! git rev-parse --verify --quiet "$FITNESS_BASE_REF^{commit}" >/dev/null; then
+              for attempt in 1 2 3; do
+                git fetch --quiet --depth=1 origin "$FITNESS_BASE_REF" && break
+                [ "$attempt" -eq 3 ] || sleep $((attempt * 3))
+              done
+            fi
+            if ! git rev-parse --verify --quiet "$FITNESS_BASE_REF^{commit}" >/dev/null; then
+              echo "fitness #59: base ref $FITNESS_BASE_REF did not resolve after 3 fetch attempts, so the rows of the base could not be compared with the head. Failing closed; re-run the job if the network was the cause."
+              echo "::error title=Fitness #59 violation::The pull request's base did not resolve, so the window history of the base could not be compared with the head."
+              exit 1
+            fi
+          fi
+          status=0
+          for attempt in 1 2 3; do
+            status=0
+            pnpm check:dependency-window || status=$?
+            [ "$status" -eq 3 ] || break
+            [ "$attempt" -eq 3 ] || sleep $((attempt * 30))
+          done
+          case "$status" in
+            0) ;;
+            1)
+              echo "::error title=Fitness #59 violation::The weekly dependency window broke one of its rules (R0 to R7). The dependency-window-gate lines above name each one: run the week's window and record it with node scripts/testing/dependency-window-gate.mjs --record, take a lag at its last window by an open pull request or name it in a hold row, correct a row by a new row that supersedes it, never by an edit, and delete the gate, its history, this step and block #59 once ADR-0036 is superseded (ADR-0036, Amendment of 2026-12-08)."
+              exit 1
+              ;;
+            *)
+              echo "::error title=Fitness #59 could not measure::The dependency window gate exited $status. Exit 3, after 3 attempts 30 s then 60 s apart, means the holds gate's measurement, the open pull requests or the base could not be read; any other code is a usage error or a crash of this step and is not retried. The dependency-window-gate lines above name each input it could not read."
+              exit "$status"
+              ;;
+          esac
 
       - name: "Node engines: every workspace manifest declares engines.node at the runtime major"
         # A manifest that declares no engines.node, or declares a major different from the runtime,

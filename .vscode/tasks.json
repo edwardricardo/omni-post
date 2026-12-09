@@ -132,21 +132,6 @@
       "detail": "Run performance test suite"
     },
     {
-      "label": "🔒 Run Security Tests",
-      "type": "shell",
-      "command": "bash",
-      "args": ["quality/scripts/run-security-tests.sh"],
-      "group": "test",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": true,
-        "panel": "new"
-      },
-      "problemMatcher": [],
-      "detail": "Run security scanning and tests"
-    },
-    {
       "label": "🏗️ Build All",
       "type": "shell",
       "command": "pnpm",
@@ -353,36 +338,6 @@
       "problemMatcher": [],
       "detail": "Start admin app only",
       "isBackground": true
-    },
-    {
-      "label": "📊 Generate Quality Report",
-      "type": "shell",
-      "command": "bash",
-      "args": ["quality/scripts/generate-quality-report.sh"],
-      "group": "test",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": true,
-        "panel": "new"
-      },
-      "problemMatcher": [],
-      "detail": "Generate comprehensive quality report"
-    },
-    {
-      "label": "🔧 Setup Development Environment",
-      "type": "shell",
-      "command": "bash",
-      "args": ["quality/scripts/setup-environment.sh"],
-      "group": "build",
-      "presentation": {
-        "echo": true,
-        "reveal": "always",
-        "focus": true,
-        "panel": "new"
-      },
-      "problemMatcher": [],
-      "detail": "Complete development environment setup"
     }
   ]
 }

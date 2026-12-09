@@ -67,6 +67,7 @@ const STATIC_STEPS = [
   "deps-ledger",
   "i18n",
   "errors",
+  "window",
   "architecture",
   "floors",
   "record-coverage",
@@ -383,11 +384,11 @@ describe("battery.sh --list", () => {
     expect(lines(result.stdout)).toEqual(declaredSteps().map((step) => step.name));
   });
 
-  it("prints as many names as PLANNED_STEPS, which is 40, when --list is given alone", () => {
+  it("prints as many names as PLANNED_STEPS, which is 41, when --list is given alone", () => {
     const result = runBattery(["--list"]);
 
     expect(lines(result.stdout)).toHaveLength(plannedSteps());
-    expect(plannedSteps()).toBe(40);
+    expect(plannedSteps()).toBe(41);
   });
 
   it("prints the static steps in the script's order when --static --list is given", () => {
@@ -563,6 +564,32 @@ describe("battery.sh --static run", () => {
     expect(calls.filter((call) => call.includes("pnpm check:errors"))).toEqual([
       "--kill-after=30 3600 env FITNESS_BASE_REF=feature-base pnpm check:errors",
     ]);
+  });
+
+  it("hands the window step the base the errors step reads, right after the errors step, when --static runs", () => {
+    const repo = createRepository();
+    const mergeBase = divergeFromMain(repo);
+
+    runStatic(repo, { FITNESS_BASE_REF: "" });
+
+    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
+    const at = (command: string): number => calls.findIndex((call) => call.endsWith(` ${command}`));
+    expect(calls.filter((call) => call.includes("check:dependency-window"))).toEqual([
+      `--kill-after=30 3600 env FITNESS_BASE_REF=${mergeBase} pnpm check:dependency-window`,
+    ]);
+    expect(at("pnpm check:dependency-window")).toBe(at("pnpm check:errors") + 1);
+  });
+
+  it("hands the dedupe step the red check's own reading of dedupe, and no step runs pnpm dedupe or the whole red check, when --static runs", () => {
+    const repo = createRepository();
+
+    runStatic(repo);
+
+    const calls = lines(readFileSync(path.join(scratchRoot, "timeout-calls.txt"), "utf8"));
+    expect(calls.filter((call) => call.includes("dedupe"))).toEqual([
+      "--kill-after=30 3600 node scripts/testing/red-check.mjs --gate dedupe",
+    ]);
+    expect(calls.filter((call) => call.includes("check:red"))).toEqual([]);
   });
 
   it("prints STATIC RED naming the failing step and exits 1 when one static step fails", () => {

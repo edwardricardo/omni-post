@@ -246,7 +246,6 @@ export default defineConfig([
       "infra/prisma/seed-*.ts",
       "infra/prisma/src/**/*.ts",
       "performance/**/*.ts",
-      "quality/**/*.ts",
       "security/**/*.ts",
     ],
     rules: {

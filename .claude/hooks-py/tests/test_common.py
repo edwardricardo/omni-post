@@ -4,7 +4,8 @@ stdlib only (`python3 -m unittest discover -s .claude/hooks-py/tests
 -t .claude/hooks-py`): the hooks have no runner of their own. Contracts
 covered: which branch a gate reads (`current_branch`) and the repository of
 each `git commit` (`commit_repos`, `git_invocations`); where the memory lives
-and which root it derives from (`memory_dir`, the index paths); the single
+and which root it derives from (`memory_dir`, the index paths,
+`main_repository_root`); the single
 shape of a hooks.log line; the missing-file notice, its per-session
 deduplication and the recovery notice; which hook is executable and wired;
 and what stop.py sees from a subdirectory.
@@ -36,6 +37,7 @@ from _common import (  # noqa: E402
     git_subcommand_index,
     git_subcommands,
     heredocs,
+    main_repository_root,
     memory_dir,
     notice_already_sent,
     notice_seen,
@@ -329,6 +331,76 @@ class MemoryDirTests(unittest.TestCase):
         with mock.patch.object(_common, "memory_dir", return_value=Path("/m")):
             self.assertEqual(canon_index_path(), Path("/m") / "canon-index.json")
             self.assertEqual(canon_research_index_path(), Path("/m") / "canon_research_index.md")
+
+
+class MainRepositoryRootTests(unittest.TestCase):
+    """The root of the main worktree, where the state shared by every linked
+    worktree lives: the root the memory directory is named after."""
+
+    def setUp(self):
+        _common._MAIN_ROOT_CACHE = None
+        _common._MEMORY_DIR_CACHE = None
+        _common._MEMORY_DIR_WARNED = False
+
+    def tearDown(self):
+        _common._MAIN_ROOT_CACHE = None
+        _common._MEMORY_DIR_CACHE = None
+        _common._MEMORY_DIR_WARNED = False
+
+    def _linked_worktree(self) -> tuple[Path, Path]:
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        main_root = tmp / "main"
+        main_root.mkdir()
+        _init(main_root, "workstream/x")
+        _commit(main_root)
+        linked = tmp / "linked"
+        _git(main_root, "worktree", "add", "-q", str(linked))
+        self.addCleanup(_git, main_root, "worktree", "remove", "--force", str(linked))
+        return main_root, linked
+
+    def test_the_main_root_is_the_main_worktree_from_a_linked_worktree(self):
+        main_root, linked = self._linked_worktree()
+        with mock.patch.object(_common, "PROJECT_ROOT", linked.resolve()):
+            self.assertEqual(main_repository_root(), main_root.resolve())
+            with mock.patch.object(_common.subprocess, "run", side_effect=AssertionError("git must not run again")):
+                self.assertEqual(main_repository_root(), main_root.resolve())
+
+    def test_a_project_root_that_moved_is_resolved_again(self):
+        first_main, first_linked = self._linked_worktree()
+        second_main, second_linked = self._linked_worktree()
+        with mock.patch.object(_common, "PROJECT_ROOT", first_linked.resolve()):
+            self.assertEqual(main_repository_root(), first_main.resolve())
+        with mock.patch.object(_common, "PROJECT_ROOT", second_linked.resolve()):
+            self.assertEqual(main_repository_root(), second_main.resolve())
+
+    def test_the_main_root_falls_back_to_the_project_root_without_git(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            fake_root = Path(tmp) / "repo"
+            fake_root.mkdir()
+            with mock.patch.object(_common, "PROJECT_ROOT", fake_root), mock.patch.object(
+                _common.subprocess, "run", side_effect=OSError("no git")
+            ) as run:
+                self.assertEqual(main_repository_root(), fake_root.resolve())
+                self.assertEqual(main_repository_root(), fake_root.resolve())
+            self.assertEqual(run.call_count, 2)
+
+    def test_the_main_root_and_the_memory_dir_share_one_git_call(self):
+        main_root, linked = self._linked_worktree()
+        calls = []
+        real_run = subprocess.run
+
+        def counting_run(*args, **kwargs):
+            calls.append(args[0])
+            return real_run(*args, **kwargs)
+
+        with mock.patch.object(_common, "PROJECT_ROOT", linked.resolve()), \
+                mock.patch.object(_common.subprocess, "run", side_effect=counting_run):
+            memory = memory_dir()
+            root = main_repository_root()
+        self.assertEqual(root, main_root.resolve())
+        self.assertEqual(memory.parent.name, str(main_root.resolve()).replace("/", "-"))
+        self.assertEqual(len(calls), 1)
 
 
 class EmitAdditionalContextTests(unittest.TestCase):

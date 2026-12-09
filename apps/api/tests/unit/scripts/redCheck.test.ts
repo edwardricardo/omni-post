@@ -89,6 +89,7 @@ const LABEL = "clock-gate-red";
 const USAGE = [
   "usage: node scripts/testing/red-check.mjs [--state <path>] [--instant <iso>]",
   "       node scripts/testing/red-check.mjs --remind [--instant <iso>]",
+  "       node scripts/testing/red-check.mjs --gate <name> [--instant <iso>]",
 ];
 const PULLS_CALL = Object.freeze([
   "api",
@@ -1901,4 +1902,224 @@ describe("--remind", () => {
         .map((line) => /"cwd":("[^"]*")/.exec(line)?.[1])
     ).toStrictEqual(Array.from({ length: 4 }, () => JSON.stringify(tree)));
   });
+});
+
+describe("--gate", () => {
+  it("runs the named gate alone, on a cache directory of its own, and writes no state", () => {
+    const head = plant();
+
+    const result = run(["--gate", "dedupe"]);
+
+    expect(result).toStrictEqual({
+      status: 0,
+      stdout: lines(GREEN.dedupe, summary([], [], head)),
+      stderr: "",
+    });
+    expect(logOf(gatesLog)).toBe(
+      logged([{ program: "pnpm", args: ["dedupe", "--check", "--loglevel=error"] }])
+    );
+    expect(dedupeCaches().map((entry) => path.dirname(entry.cache))).toStrictEqual([tmpRoot]);
+    expect(ghCalls()).toBe("");
+    expect(readdirSync(tree).includes(".claude")).toBe(false);
+    expect(readdirSync(tmpRoot)).toStrictEqual([]);
+  });
+
+  it.each<[string, Planted, Reply, number, string]>([
+    [
+      "is red",
+      {},
+      {
+        stdout: "ERR_PNPM_DEDUPE_CHECK_ISSUES  Dedupe --check found changes to the lockfile\n",
+        exit: 1,
+      },
+      1,
+      gateLine("dedupe", "RED", "exit 1: ERR_PNPM_DEDUPE_CHECK_ISSUES"),
+    ],
+    [
+      "read another cache",
+      { fillsCache: false },
+      { exit: 0 },
+      3,
+      gateLine("dedupe", "UNMEASURED", `exit 0: ${NOTHING_CACHED}`),
+    ],
+  ])("exits by the one gate it runs when that gate %s", (_label, planted, dedupe, status, line) => {
+    const head = plant(makeGates({ dedupe }), planted);
+
+    const result = run(["--gate", "dedupe"]);
+
+    const red = status === 1 ? ["dedupe"] : [];
+    const unmeasured = status === 3 ? ["dedupe"] : [];
+    expect(result).toStrictEqual({
+      status,
+      stdout: lines(line, summary(red, unmeasured, head)),
+      stderr: "",
+    });
+  });
+
+  it.each<[string, readonly string[], string]>([
+    [
+      "a name that is no gate",
+      ["--gate", "lint"],
+      "red-check: --gate lint names no gate: one of audit, holds, watchlist, dedupe, window",
+    ],
+    [
+      "--gate beside --remind",
+      ["--remind", "--gate", "dedupe"],
+      "red-check: --gate runs one gate alone, beside neither --remind nor --state",
+    ],
+    [
+      "--gate beside --state",
+      ["--gate", "dedupe", "--state", "state.json"],
+      "red-check: --gate runs one gate alone, beside neither --remind nor --state",
+    ],
+  ])("refuses %s, and runs no gate", (_label, args, problem) => {
+    plant();
+
+    const result = run(args);
+
+    expect(result).toStrictEqual({ status: 2, stdout: "", stderr: lines(problem, ...USAGE) });
+    expect(logOf(gatesLog)).toBe("");
+  });
+});
+
+describe("the scheduled workflow", () => {
+  /** The trimmed lines of `.github/workflows/clock-gates.yml`. */
+  const workflowLines = (): string[] =>
+    readFileSync(path.join(REPO_ROOT, ".github/workflows/clock-gates.yml"), "utf8")
+      .split("\n")
+      .map((line) => line.trim());
+
+  it("the workflow has one branch for 0, one for 1 and a default, and retries exit 3 alone", () => {
+    const workflow = workflowLines();
+    const body = workflow.slice(
+      workflow.indexOf('case "$status" in') + 1,
+      workflow.indexOf("esac")
+    );
+    const branches = body.flatMap((line) => /^(\d+|\*)\)/.exec(line)?.[1] ?? []);
+    const retries = workflow.filter(
+      (line) => /\$status"? -eq \d+/.test(line) && !line.includes("attempt")
+    );
+
+    expect(workflow).toContain("node scripts/testing/red-check.mjs --remind || status=$?");
+    expect(branches).toStrictEqual(["0", "1", "*"]);
+    expect(retries).toStrictEqual(['[ "$status" -eq 3 ] || break']);
+  });
+
+  it("asks for no permission but reading the tree and the pull requests and writing issues", () => {
+    const workflow = workflowLines();
+    const at = workflow.indexOf("permissions:");
+    const granted = workflow.slice(at + 1, workflow.indexOf("", at));
+
+    expect(workflow.filter((line) => line === "permissions:")).toHaveLength(1);
+    expect(granted).toStrictEqual(["contents: read", "issues: write", "pull-requests: read"]);
+    expect(workflow.filter((line) => line.startsWith("pull_request"))).toStrictEqual([]);
+  });
+
+  /** The text of `.github/workflows/clock-gates.yml`, as it is. */
+  const workflowText = (): string =>
+    readFileSync(path.join(REPO_ROOT, ".github/workflows/clock-gates.yml"), "utf8");
+
+  /** The body of each `run: |` block scalar, its indentation removed. */
+  const runBodies = (): string[] => {
+    const all = workflowText().split("\n");
+    const bodies: string[] = [];
+    all.forEach((line, at) => {
+      const opened = /^(\s*)(?:- )?run: \|$/.exec(line);
+      if (opened?.[1] === undefined) return;
+      const body: string[] = [];
+      for (const next of all.slice(at + 1)) {
+        if (next.trim() !== "" && next.length - next.trimStart().length <= opened[1].length) break;
+        body.push(next);
+      }
+      const indent = Math.min(
+        ...body
+          .filter((text) => text.trim() !== "")
+          .map((text) => text.length - text.trimStart().length)
+      );
+      bodies.push(body.map((text) => text.slice(indent)).join("\n"));
+    });
+    return bodies;
+  };
+
+  it("names no secret but the job's own token", () => {
+    const secrets = [...workflowText().matchAll(/secrets\s*(?:\.\s*(\w+)|\[)/g)].map(
+      (match) => match[1] ?? "an index"
+    );
+
+    expect(secrets).toStrictEqual(["GITHUB_TOKEN"]);
+  });
+
+  it("holds no expression inside a run body, so no text of an event reaches the shell", () => {
+    const bodies = runBodies();
+
+    expect(bodies).toHaveLength(1);
+    expect(bodies.filter((body) => body.includes("${{"))).toStrictEqual([]);
+  });
+
+  it("bounds the job at three attempts of five gates at their limit, waits and setup included", () => {
+    const workflow = workflowLines();
+    const timeout = workflow.find((line) => line.startsWith("timeout-minutes:"));
+    const gateMinutes = GATE_LIMITS.timeoutMs / 60_000;
+
+    expect(timeout).toBe("timeout-minutes: 165");
+    expect(3 * 5 * gateMinutes + 1.5 + 10).toBeLessThanOrEqual(165);
+    expect(workflow).toContain(
+      "# 3 attempts × 5 gates × 10 minutes = 150, + 1.5 of waits + 10 of checkout and install,"
+    );
+    expect(workflow).toContain("# rounded up: 165.");
+  });
+
+  it.each<[string, readonly number[], number, readonly string[]]>([
+    ["0", [0], 0, []],
+    ["1", [1], 1, []],
+    ["2", [2], 2, []],
+    ["3, 3 and 3", [3, 3, 3], 3, ["30", "60"]],
+    ["3 then 0", [3, 0], 0, ["30"]],
+    ["3 then 1", [3, 1], 1, ["30"]],
+  ])(
+    "ends the step as the red check's attempts %s say, waiting only between attempts of 3",
+    (_label, codes, status, waits) => {
+      const stubs = path.join(scratch, "stubs");
+      mkdirSync(stubs);
+      const codesFile = path.join(scratch, "codes");
+      const calls = path.join(scratch, "node-calls");
+      const sleeps = path.join(scratch, "sleeps");
+      writeFileSync(codesFile, lines(...codes.map(String)));
+      writeFileSync(
+        path.join(stubs, "node"),
+        [
+          "#!/bin/sh",
+          `printf '%s\\n' "$*" >> ${JSON.stringify(calls)}`,
+          `code=$(head -n 1 ${JSON.stringify(codesFile)})`,
+          `tail -n +2 ${JSON.stringify(codesFile)} > ${JSON.stringify(`${codesFile}.next`)}`,
+          `mv ${JSON.stringify(`${codesFile}.next`)} ${JSON.stringify(codesFile)}`,
+          'exit "$code"',
+          "",
+        ].join("\n"),
+        { mode: 0o755 }
+      );
+      writeFileSync(
+        path.join(stubs, "sleep"),
+        `#!/bin/sh\nprintf '%s\\n' "$1" >> ${JSON.stringify(sleeps)}\n`,
+        { mode: 0o755 }
+      );
+
+      // No startup file: one that moves PATH would put the real node ahead of the stub.
+      const result = spawnSync("bash", ["--norc", "--noprofile", "-c", runBodies()[0] ?? ""], {
+        cwd: scratch,
+        encoding: "utf8",
+        env: { PATH: `${stubs}:/usr/bin:/bin`, HOME: scratch },
+      });
+
+      expect(result.status).toBe(status);
+      expect(logOf(calls)).toBe(
+        lines(...codes.map(() => "scripts/testing/red-check.mjs --remind"))
+      );
+      expect(logOf(sleeps)).toBe(lines(...waits));
+      expect(result.stdout.includes("::error title=Clock-driven gate red::")).toBe(status === 1);
+      expect(result.stdout.includes("::error title=Clock-driven gates could not measure::")).toBe(
+        status === 2 || status === 3
+      );
+    }
+  );
 });

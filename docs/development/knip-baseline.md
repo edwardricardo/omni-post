@@ -6,7 +6,7 @@
 
 The ratchet:
 
-1. Runs `knip --reporter json`.
+1. Runs the workspace's own knip, `pnpm exec knip --reporter json`, and fails when it prints no report.
 2. Compares every finding against the committed ledger `knip-baseline.json`.
 3. **Fails CI on any finding NOT in the baseline** — i.e. newly introduced
    dead code, unused dependency, unlisted import, etc.

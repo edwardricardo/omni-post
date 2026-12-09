@@ -111,6 +111,34 @@ _MEMORY_DIR_WARNED = False
 MEMORY_DIR_FALLBACK_NOTE = "memory_dir: git did not resolve the main root; path derived from PROJECT_ROOT, not cached"
 
 
+# The main root git resolved, with the PROJECT_ROOT it was resolved from: only a
+# git resolution is memoized, as for `memory_dir`, and the key keeps a process
+# that moves PROJECT_ROOT from reading another repository's root. `memory_dir`
+# derives from it, so a hook that reads both runs git once.
+_MAIN_ROOT_CACHE: tuple[Path, Path] | None = None
+
+
+def _resolved_main_root() -> tuple[Path, bool]:
+    """The main worktree's root, resolved (no symlinks), and whether git named it."""
+    global _MAIN_ROOT_CACHE
+    if _MAIN_ROOT_CACHE is not None and _MAIN_ROOT_CACHE[0] == PROJECT_ROOT:
+        return _MAIN_ROOT_CACHE[1], True
+    root, resolved = _main_repository_root(PROJECT_ROOT)
+    if not resolved:
+        return root.resolve(), False
+    _MAIN_ROOT_CACHE = (PROJECT_ROOT, root)
+    return root, True
+
+
+def main_repository_root() -> Path:
+    """Root of the main worktree of this repository, where the state that every
+    linked worktree shares lives (`.claude/state/`): the parent of git's common
+    directory when that directory is named `.git`, the rule `red-check.mjs`
+    writes its state file by; else, or without git, PROJECT_ROOT. It is the
+    root the memory directory is named after, and one git call serves both."""
+    return _resolved_main_root()[0]
+
+
 def _resolve_memory_dir() -> tuple[Path, bool]:
     """The project's auto memory and whether git resolved the main root.
 
@@ -118,14 +146,12 @@ def _resolve_memory_dir() -> tuple[Path, bool]:
     -> "-">/memory` (`/root/omni-post` -> `-root-omni-post`), one directory per
     repository shared by its worktrees; canon-index.json and
     canon_research_index.md live there. It costs one `git rev-parse` (measured
-    0.8 ms). Both outcomes start from a RESOLVED path (no symlinks): the git
-    one is resolved by `_main_repository_root`; the fallback one is resolved
-    here, so a PROJECT_ROOT reached through a symlink does not invent a second
-    name.
+    0.8 ms), shared with `main_repository_root`. Both outcomes start from a
+    RESOLVED path (no symlinks): the git one is resolved by
+    `_main_repository_root`; the fallback one by `_resolved_main_root`, so a
+    PROJECT_ROOT reached through a symlink does not invent a second name.
     """
-    root, resolved = _main_repository_root(PROJECT_ROOT)
-    if not resolved:
-        root = root.resolve()
+    root, resolved = _resolved_main_root()
     slug = str(root).replace("/", "-")
     return Path.home() / ".claude" / "projects" / slug / "memory", resolved
 
