@@ -393,7 +393,7 @@ buffer stands on a mature release. The review is recorded in the watchlist entry
 
 ## Amendment of 2026-12-09: the story runs without the DEP0205 flag
 
-Taken on 2026-12-09, the case "A stable Storybook 11 is published" of §"Revisit if": the five
+Taken on 2026-12-09, the case of §"Revisit if" that read "A stable Storybook 11 is published" until this amendment: the five
 Storybook catalog members move from 10.6.9 to 11.0.0, the newest stable 11.x seven days old when the
 registry was read at 2026-12-09T08:05:13Z (published 2026-12-01 between 15:15:25Z and 15:23:53Z),
 and `--disable-warning=DEP0205` leaves the `test:stories` of `apps/client` and `apps/admin`, which
