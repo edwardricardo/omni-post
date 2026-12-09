@@ -30,11 +30,15 @@ const ROLES: [string, string[]][] = [
 /** A list of double-quoted literals and nothing else: no constant, spread, other quote or nested list. */
 const QUOTED_LITERALS_ALONE = /^(?:\s*"[^"]+"\s*,?)+\s*$/;
 
-/** The text between the brackets of the `permissions` list the seed gives the role of that name. */
+/**
+ * The text between the brackets of the `permissions` list the seed gives the role of that name. The
+ * list is looked for before the next role's name, so a role with no list of its own is not read
+ * with the list of the role that follows it.
+ */
 const seededPermissionListOf = (roleName: string): string => {
-  const list = new RegExp(`name: "${roleName}",[\\s\\S]*?permissions: \\[([\\s\\S]*?)\\]`).exec(
-    readFileSync(SEED, "utf8")
-  )?.[1];
+  const list = new RegExp(
+    `name: "${roleName}",(?:(?!name: ")[\\s\\S])*?permissions: \\[([\\s\\S]*?)\\]`
+  ).exec(readFileSync(SEED, "utf8"))?.[1];
   if (list === undefined) {
     throw new Error(`infra/prisma/seed.ts holds no permissions list for the role ${roleName}`);
   }

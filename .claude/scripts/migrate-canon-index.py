@@ -96,6 +96,8 @@ AREA_TO_PATHS = {
     "oidc": ["apps/api/src/auth/"],
     "jwt": ["apps/api/src/auth/"],
     "password": ["apps/api/src/auth/passwordHashing.ts"],
+    # Research on signatures, replays and idempotency applies where a webhook is received: the
+    # billing provider's inbound route is the tree's webhook code.
     "webhook": ["apps/api/src/billing/billingWebhookRoutes.ts"],
     "fastify": ["apps/api/src/"],
     "next": ["apps/admin/", "apps/client/"],
