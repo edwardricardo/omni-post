@@ -164,9 +164,9 @@ export interface ProviderAdapter {
   ): Promise<Result<unknown, "AUTH" | "NETWORK">>;
 
   /**
-   * Webhook payloads are signed by the provider with a shared HMAC secret
-   * stored on `WebhookSubscription`, NOT with the channel's OAuth credentials —
-   * so this method takes no `credentials` argument.
+   * Webhook payloads are signed by the provider with a shared HMAC secret,
+   * NOT with the channel's OAuth credentials — so this method takes no
+   * `credentials` argument.
    */
   handleWebhook?(payload: unknown): Promise<Result<unknown, "IGNORE" | "PARSE_ERROR">>;
 

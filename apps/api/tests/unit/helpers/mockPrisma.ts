@@ -463,9 +463,6 @@ export interface MockPrismaStores {
   account: ModelStore<Record<string, unknown>>;
   project: ModelStore<Record<string, unknown>>;
   apiKey: ModelStore<Record<string, unknown>>;
-  webhookEvent: ModelStore<Record<string, unknown>>;
-  webhookSubscription: ModelStore<Record<string, unknown>>;
-  webhookDeadLetter: ModelStore<Record<string, unknown>>;
   role: ModelStore<Record<string, unknown>>;
   rolePermission: ModelStore<Record<string, unknown>>;
 }
@@ -483,9 +480,6 @@ export function createMockPrismaModule() {
     account: createStore(),
     project: createStore(),
     apiKey: createStore(),
-    webhookEvent: createStore(),
-    webhookSubscription: createStore(),
-    webhookDeadLetter: createStore(),
     role: createStore(),
     rolePermission: createStore(),
   };
@@ -679,9 +673,6 @@ export function createMockPrismaModule() {
     account: buildModelMock(stores.account, {}, "id", accountIncludeResolver),
     project: buildModelMock(stores.project),
     apiKey: buildModelMock(stores.apiKey),
-    webhookEvent: buildModelMock(stores.webhookEvent),
-    webhookSubscription: buildModelMock(stores.webhookSubscription),
-    webhookDeadLetter: buildModelMock(stores.webhookDeadLetter),
     role: buildModelMock(stores.role, {}, "id", roleIncludeResolver),
     rolePermission: buildModelMock(stores.rolePermission),
     // Prisma client lifecycle methods

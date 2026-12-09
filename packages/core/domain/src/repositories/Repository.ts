@@ -12,8 +12,8 @@ import { EntityNotFoundError } from "../errors/index.js";
 /**
  * Base repository interface for all aggregates
  *
- * @typeParam T - The aggregate type
- * @typeParam TId - The aggregate's identifier type
+ * @template T - The aggregate type
+ * @template TId - The aggregate's identifier type
  */
 export interface Repository<T, TId extends EntityId> {
   /**
@@ -103,8 +103,8 @@ export interface HardDeleteContext {
  * WHAT `childRows` CAN AND CANNOT SEE. It counts the child populations that carry
  * a tenant column of their own and are therefore countable with an index scan
  * instead of a join through the very rows we are trying not to touch. On this
- * schema that is `Task` and `WebhookEvent`: the two whose size a post count does
- * not imply, and the two measured as the largest per-post triggers. The other
+ * schema that is `Task`: the one whose size a post count does not imply, and
+ * measured among the largest per-post triggers. The other
  * thirteen children of `Post` (`Analytics`, `PostContent`, `PublishLog`,
  * `PostMedia`, …) carry no `accountId` / `projectId`, so counting them means
  * joining through `Post` — which costs the scan the guard exists to avoid. Their

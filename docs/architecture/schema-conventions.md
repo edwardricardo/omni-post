@@ -133,11 +133,10 @@ Nullability tells you what the database _can_ do; it does not tell you what the 
 
 A **required (`NOT NULL`) FK is the schema author's own ownership signal** — it declares the child cannot exist without that parent. That is evidence for Cascade, not against it. A **nullable FK is the opposite signal**: the author has already said the child is valid without the parent, so `SET NULL` preserves exactly that.
 
-**Exception — nullable-as-variant FKs.** Sometimes `NULL` is not "detached reference" but a _discriminator_: the null and non-null forms are two different kinds of row. There the nullable-FK heuristic misreads, because `SET NULL` would not detach the row — it would silently _mutate it into the other variant_. Adjudicate these by ownership of the non-null variant (usually Cascade) and never `SET NULL`. The three live cases:
+**Exception — nullable-as-variant FKs.** Sometimes `NULL` is not "detached reference" but a _discriminator_: the null and non-null forms are two different kinds of row. There the nullable-FK heuristic misreads, because `SET NULL` would not detach the row — it would silently _mutate it into the other variant_. Adjudicate these by ownership of the non-null variant (usually Cascade) and never `SET NULL`. The two live cases:
 
 - `AIPromptTemplate.accountId` — `null` = global system template. `SET NULL` on account deletion would promote a tenant's private prompts into system templates: a cross-tenant content leak. Cascade.
 - `BundleFeatureFlag.bundleId` — `null` = platform-default flag. `SET NULL` on bundle deletion would promote bundle overrides into platform defaults (and `@@unique([bundleId, featureKey])` does not deduplicate NULLs). Cascade.
-- `WebhookSubscription.projectId` — `null` = account-level subscription (`@@unique([accountId, provider, projectId])`). `SET NULL` on project deletion would mutate a project-scoped subscription into an account-level one that keeps receiving provider events routed at nothing. Cascade. (Deleting the row does not unsubscribe at the provider — that cleanup belongs to the delete use case, not the FK.)
 
 When adding a nullable FK, state in a JSDoc above the field whether null means "no association" (SetNull territory) or "other variant" (this exception).
 

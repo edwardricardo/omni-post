@@ -10,7 +10,6 @@ ALTER TABLE "InstagramStoryProject" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "InstagramStory" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "VideoProcessingJob" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "VideoSegment" ENABLE ROW LEVEL SECURITY;
-ALTER TABLE "InstagramAnalytics" ENABLE ROW LEVEL SECURITY;
 ALTER TABLE "SchedulingRule" ENABLE ROW LEVEL SECURITY;
 
 -- Create application role for API access
@@ -79,16 +78,6 @@ CREATE POLICY "video_segment_isolation" ON "VideoSegment"
             WHERE account_id = current_setting('app.current_account_id')::uuid
         )
     );
-
--- ============================================================================
--- INSTAGRAM ANALYTICS POLICIES
--- ============================================================================
-
--- Policy: Users can only access analytics for their account
-CREATE POLICY "instagram_analytics_isolation" ON "InstagramAnalytics"
-    FOR ALL
-    TO instagram_api_user
-    USING (account_id = current_setting('app.current_account_id')::uuid);
 
 -- ============================================================================
 -- SCHEDULING RULE POLICIES
@@ -167,7 +156,7 @@ JOIN information_schema.constraint_column_usage ccu
     ON ccu.constraint_name = tc.constraint_name
     AND ccu.table_schema = tc.table_schema
 WHERE tc.constraint_type = 'FOREIGN KEY'
-  AND tc.table_name IN ('InstagramStory', 'VideoSegment', 'InstagramAnalytics', 'SchedulingRule')
+  AND tc.table_name IN ('InstagramStory', 'VideoSegment', 'SchedulingRule')
 ORDER BY tc.table_name, ccu.table_name;
 
 -- ============================================================================
@@ -310,7 +299,6 @@ WHERE tablename IN (
     'InstagramStory',
     'VideoProcessingJob',
     'VideoSegment',
-    'InstagramAnalytics',
     'SchedulingRule'
 )
 ORDER BY seq_tup_read + idx_tup_fetch DESC;

@@ -341,10 +341,10 @@ export class HardDeleteProjectUseCase implements CommandUseCase<
         return err(
           new UseCaseError(
             `Hard delete refused: this project's cascade would touch ${impact.childRows} ` +
-              `dependent rows (tasks and webhook events), above the ` +
+              `dependent rows (tasks), above the ` +
               `${HARD_DELETE_MAX_CASCADE_ROWS} ceiling for a single transaction — the cost is ` +
               `posts MULTIPLIED BY the rows that reference them, not posts alone. Reduce the ` +
-              `project (prune webhook events and tasks first) before erasing it.`,
+              `project (prune tasks first) before erasing it.`,
             USE_CASE_ERRORS.OPERATION_TOO_LARGE
           )
         );

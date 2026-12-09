@@ -62,7 +62,7 @@ const hardDeleteImpactPosts = getOrCreateHistogram(
 
 const hardDeleteImpactChildRows = getOrCreateHistogram(
   "hard_delete_impact_child_rows",
-  "Dependent rows (tasks, webhook events) the same cascade would destroy or detach. A SECOND " +
+  "Dependent rows (tasks) the same cascade would destroy or detach. A SECOND " +
     "series rather than a label on the first, because the two dimensions have different " +
     "ceilings and fail independently: a tenant far under the post limit can still be " +
     "unremovable on this one, and summing them would hide exactly that case",

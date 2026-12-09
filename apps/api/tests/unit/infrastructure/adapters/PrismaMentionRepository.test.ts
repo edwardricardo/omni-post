@@ -47,7 +47,6 @@ function makeMention() {
     projectId: ProjectId.fromStringUnsafe(PROJECT_ID),
     provider: "X" as ProviderType,
     externalId: "ext-1",
-    source: "SEARCH",
     authorName: "Jane",
     authorProviderId: "provider-user-1",
     body: "hello",
@@ -62,11 +61,9 @@ function makeRow() {
     id: "44444444-4444-4444-8444-444444444444",
     accountId: ACCOUNT_ID,
     projectId: PROJECT_ID,
-    channelId: null,
     provider: "X",
     externalId: "ext-1",
     trackedTermId: null,
-    source: "SEARCH",
     authorName: "Jane",
     authorHandle: null,
     authorAvatarUrl: null,
@@ -107,7 +104,6 @@ describe("PrismaMentionRepository", () => {
     assert.ok(result !== null);
     expect(result.externalId).toBe("ext-1");
     expect(result.body).toBe("hello");
-    expect(result.channelId).toBeNull();
   });
 
   it("binds the system scope for the dedup probe, which spans tenants by construction", async () => {

@@ -1032,7 +1032,7 @@ async function start() {
 
     // Mention search coordinator — frequent recent-window pass every 30 minutes,
     // plus a wide-window reconciliation every 12 hours as a safety net for
-    // mentions missed by webhooks or transient search failures. Both enqueue
+    // mentions missed by transient search failures. Both enqueue
     // jobs into QUEUE_NAMES.MENTION_INGEST consumed by the workers' bootstrap.
     const { DispatchMentionSearchUseCase: _DispatchMentionSearchType } =
       await import("@core/listening/DispatchMentionSearchUseCase.js");
