@@ -1,6 +1,6 @@
 /**
  * @file IngestSocialMessageUseCase.ts
- * @description Ingests a new social message from a webhook or provider sync.
+ * @description Ingests a new social message fetched by a provider sync.
  *   Performs deduplication by providerMessageId and groups messages into
  *   conversations when a providerParentId is present.
  * @layer application
@@ -22,7 +22,7 @@ import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 // ---------------------------------------------------------------------------
 
 /**
- * Input DTO for ingesting a social message from a webhook or sync.
+ * Input DTO for ingesting a social message fetched by a provider sync.
  */
 export interface IngestSocialMessageInput {
   accountId: string;
@@ -38,7 +38,6 @@ export interface IngestSocialMessageInput {
   authorProviderId: string;
   body: string;
   mediaUrls?: string[];
-  webhookEventId?: string;
   relatedPostId?: string;
   providerCreatedAt: Date;
 }
@@ -76,7 +75,7 @@ export class IngestSocialMessageUseCase implements UseCase<
   /**
    * @method execute
    * @description Ingests a social message with deduplication and conversation grouping.
-   * @param input - The raw message data from a provider webhook or sync
+   * @param input - The raw message data a provider sync fetched
    * @returns Result containing the message ID and newness flag, or a UseCaseError
    */
   async execute(
@@ -153,7 +152,6 @@ export class IngestSocialMessageUseCase implements UseCase<
       authorProviderId: input.authorProviderId,
       body: input.body,
       ...(input.mediaUrls !== undefined && { mediaUrls: input.mediaUrls }),
-      ...(input.webhookEventId !== undefined && { webhookEventId: input.webhookEventId }),
       ...(input.relatedPostId !== undefined && { relatedPostId: input.relatedPostId }),
       providerCreatedAt: input.providerCreatedAt,
     });

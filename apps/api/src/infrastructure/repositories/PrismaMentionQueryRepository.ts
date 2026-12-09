@@ -8,7 +8,7 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient, Prisma } from "@infra/prisma";
+import type { PrismaClient, Prisma, Mention } from "@infra/prisma";
 import { type $Enums } from "@infra/prisma";
 
 import {
@@ -21,11 +21,8 @@ import {
   type CursorPaginatedResult,
 } from "@core/domain/repositories/MentionQueryRepository.js";
 
-/** Where fragment selecting brand-attributed mentions (own-brand or BRAND term). */
-const brandOr = [
-  { source: "WEBHOOK" as $Enums.MentionSource },
-  { trackedTerm: { kind: "BRAND" as $Enums.TrackedTermKind } },
-];
+/** Where fragment selecting brand-attributed mentions: those matched by a BRAND term. */
+const brandOr = [{ trackedTerm: { kind: "BRAND" as $Enums.TrackedTermKind } }];
 
 export class PrismaMentionQueryRepository implements MentionQueryRepository {
   constructor(private readonly prisma: PrismaClient) {}
@@ -35,6 +32,8 @@ export class PrismaMentionQueryRepository implements MentionQueryRepository {
    * @description Computes SoV for a project over [since, until) from the corpus:
    *   counts + per-provider + per-sentiment breakdowns, all from one consistent
    *   set of where-clauses. `sov = brandCount / marketCount` (0 when market is 0).
+   * @param params - The tenant, the project and the half-open window [since, until)
+   * @returns The window's counts, ratio and per-provider and per-sentiment breakdowns
    */
   async getShareOfVoice(params: {
     accountId: string;
@@ -113,6 +112,9 @@ export class PrismaMentionQueryRepository implements MentionQueryRepository {
    * @method listMentions
    * @description Cursor-paginated mention feed (newest first) with optional
    *   provider / tracked-term-kind / sentiment / date-range filters.
+   * @param filter - The tenant and the optional project, provider, kind, sentiment and window
+   * @param pagination - The page size and the cursor of the previous page, if any
+   * @returns One page of mention DTOs, with the cursor of the next page when more remain
    */
   async listMentions(
     filter: MentionFilter,
@@ -215,10 +217,8 @@ export class PrismaMentionQueryRepository implements MentionQueryRepository {
       projectId: row.projectId,
       provider: row.provider,
       externalId: row.externalId,
-      source: row.source,
       trackedTermId: row.trackedTermId,
       trackedTermKind: row.trackedTerm?.kind ?? null,
-      channelId: row.channelId,
       authorName: row.authorName,
       authorHandle: row.authorHandle,
       authorAvatarUrl: row.authorAvatarUrl,
@@ -238,31 +238,9 @@ export class PrismaMentionQueryRepository implements MentionQueryRepository {
 }
 
 // ---------------------------------------------------------------------------
-// Internal row type (mirrors the Mention model + the included trackedTerm.kind)
+// Internal row type (the generated Mention model + the included trackedTerm.kind)
 // ---------------------------------------------------------------------------
 
-interface PrismaMentionRow {
-  id: string;
-  accountId: string;
-  projectId: string;
-  provider: string;
-  externalId: string;
-  source: string;
-  trackedTermId: string | null;
-  channelId: string | null;
-  authorName: string;
-  authorHandle: string | null;
-  authorAvatarUrl: string | null;
-  authorProviderId: string;
-  url: string | null;
-  body: string;
-  lang: string | null;
-  mediaUrls: string[];
-  sentimentScore: Prisma.Decimal | null;
-  sentimentLabel: string | null;
-  providerCreatedAt: Date;
-  ingestedAt: Date;
-  createdAt: Date;
-  updatedAt: Date;
+interface PrismaMentionRow extends Mention {
   trackedTerm: { kind: string } | null;
 }

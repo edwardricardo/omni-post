@@ -34,7 +34,6 @@ export interface InboxMessage {
   authorProviderId: string;
   body: string;
   mediaUrls: string[];
-  webhookEventId: string | null;
   relatedPostId: string | null;
   status: InboxMessageStatus;
   assigneeId: string | null;

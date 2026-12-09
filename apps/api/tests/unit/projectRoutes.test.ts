@@ -120,11 +120,10 @@ const postStore = createStore();
 const channelStore = createStore();
 prismaAny.post = buildModelMock(postStore);
 prismaAny.channel = buildModelMock(channelStore);
-// `task.count` and `webhookEvent.count` back the CHILD dimension of that same probe.
-// They are not optional decoration: the probe reads both, and an accessor the mock
-// does not define throws inside the use case's try/catch, which returns 500 — so a
-// missing count here would turn every hard-delete route test into a 500 that looks
-// like an unrelated regression.
+// `task.count` backs the CHILD dimension of that same probe. It is not optional
+// decoration: the probe reads it, and an accessor the mock does not define throws
+// inside the use case's try/catch, which returns 500 — so a missing count here would
+// turn every hard-delete route test into a 500 that looks like an unrelated regression.
 prismaAny.task = { count: vi.fn(async () => 0) };
 prismaAny.publishLog = { findMany: vi.fn(async () => []), deleteMany: noopDeleteMany };
 // The hard delete's own tombstone write (see PrismaProjectRepository.hardDelete):
@@ -146,7 +145,6 @@ for (const model of [
   "contentTemplate",
   "instagramStoryProject",
   "videoProcessingJob",
-  "instagramAnalytics",
   "schedulingRule",
   "template",
 ]) {

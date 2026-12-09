@@ -1,7 +1,7 @@
 /**
  * @file PrismaMentionQueryRepository.test.ts
  * @description Unit tests for PrismaMentionQueryRepository — verifies the SoV
- *   where-clauses (brand = webhook OR BRAND term; market = MARKET term), the
+ *   where-clauses (brand = BRAND term; market = MARKET term), the
  *   sov math (incl. divide-by-zero), the per-provider groupBy merge, the
  *   sentiment breakdown, and the cursor-paginated feed mapping. Prisma mocked.
  * @layer infrastructure
@@ -79,7 +79,7 @@ describe("PrismaMentionQueryRepository.getShareOfVoice", () => {
     assert.deepStrictEqual(dto.bySentiment, { positive: 0, neutral: 0, negative: 0, unscored: 12 });
   });
 
-  it("uses brand = (webhook OR BRAND term) and market = MARKET term where-clauses", async () => {
+  it("uses brand = BRAND term and market = MARKET term where-clauses", async () => {
     const { prisma, count, groupBy } = makeMockPrisma();
     count.mockResolvedValue(0);
     groupBy.mockResolvedValue([]);
@@ -98,10 +98,7 @@ describe("PrismaMentionQueryRepository.getShareOfVoice", () => {
 
     assert.deepStrictEqual(baseWhere.providerCreatedAt, { gte: SINCE, lt: UNTIL });
     assert.strictEqual(baseWhere.accountId, "acc-1");
-    assert.deepStrictEqual(brandWhere.OR, [
-      { source: "WEBHOOK" },
-      { trackedTerm: { kind: "BRAND" } },
-    ]);
+    assert.deepStrictEqual(brandWhere.OR, [{ trackedTerm: { kind: "BRAND" } }]);
     assert.deepStrictEqual(marketWhere.trackedTerm, { kind: "MARKET" });
   });
 
@@ -134,9 +131,7 @@ describe("PrismaMentionQueryRepository.listMentions", () => {
       projectId: "proj-1",
       provider: "X",
       externalId: "ext-1",
-      source: "SEARCH",
       trackedTermId: "t-1",
-      channelId: null,
       authorName: "Fan",
       authorHandle: "fan",
       authorAvatarUrl: null,
@@ -171,6 +166,40 @@ describe("PrismaMentionQueryRepository.listMentions", () => {
     assert.strictEqual(typeof dto.sentimentScore, "number");
     assert.strictEqual(page.hasMore, false);
     assert.strictEqual(page.nextCursor, null);
+  });
+
+  it("returns a MentionDTO holding exactly the feed's fields, with no source and no channel", async () => {
+    const { prisma, findMany } = makeMockPrisma();
+    findMany.mockResolvedValue([row()]);
+    const repo = new PrismaMentionQueryRepository(prisma);
+
+    const page = await repo.listMentions({ accountId: "acc-1" }, { limit: 20 });
+
+    // Strict equality on the whole object: a key the mapping adds, even one holding
+    // `undefined`, fails here, so a field the feed no longer carries cannot return.
+    assert.deepStrictEqual(page.items[0], {
+      id: "m-1",
+      accountId: "acc-1",
+      projectId: "proj-1",
+      provider: "X",
+      externalId: "ext-1",
+      trackedTermId: "t-1",
+      trackedTermKind: "BRAND",
+      authorName: "Fan",
+      authorHandle: "fan",
+      authorAvatarUrl: null,
+      authorProviderId: "u-1",
+      url: "https://x.com/i/web/status/ext-1",
+      body: "loving acme",
+      lang: "en",
+      mediaUrls: [],
+      sentimentScore: 0.8,
+      sentimentLabel: "POSITIVE",
+      providerCreatedAt: new Date("2026-04-10T00:00:00Z"),
+      ingestedAt: new Date("2026-04-10T01:00:00Z"),
+      createdAt: new Date("2026-04-10T01:00:00Z"),
+      updatedAt: new Date("2026-04-10T01:00:00Z"),
+    });
   });
 
   it("signals hasMore + nextCursor when more than `limit` rows return", async () => {

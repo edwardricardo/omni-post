@@ -47,7 +47,6 @@ export interface ShareOfVoice {
 export interface Mention {
   id: string;
   provider: string;
-  source: string;
   trackedTermKind: string | null;
   authorName: string;
   authorHandle: string | null;

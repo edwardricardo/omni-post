@@ -44,32 +44,26 @@ describe("Share of Voice integration (read model over the corpus)", () => {
       data: { accountId: accountAId, projectId: projectAId, term: "rival", kind: "MARKET" },
     });
 
-    const mk = (
-      provider: "X" | "INSTAGRAM",
-      externalId: string,
-      source: "SEARCH" | "WEBHOOK",
-      trackedTermId: string | null
-    ) => ({
+    const mk = (provider: "X" | "INSTAGRAM", externalId: string, trackedTermId: string) => ({
       accountId: accountAId,
       projectId: projectAId,
       provider,
       externalId: `${tag}-${externalId}`,
-      source,
-      ...(trackedTermId !== null && { trackedTermId }),
+      trackedTermId,
       authorName: "Author",
       authorProviderId: "u-1",
       body: "mention body",
       providerCreatedAt: now,
     });
 
-    // Brand = 3 (2 via BRAND term on X, 1 via WEBHOOK on IG); Market = 2 (X + IG).
+    // Brand = 3 (2 via BRAND term on X, 1 via BRAND term on IG); Market = 2 (X + IG).
     await prisma.mention.createMany({
       data: [
-        mk("X", "b1", "SEARCH", brandTerm.id),
-        mk("X", "b2", "SEARCH", brandTerm.id),
-        mk("INSTAGRAM", "b3", "WEBHOOK", null),
-        mk("X", "m1", "SEARCH", marketTerm.id),
-        mk("INSTAGRAM", "m2", "SEARCH", marketTerm.id),
+        mk("X", "b1", brandTerm.id),
+        mk("X", "b2", brandTerm.id),
+        mk("INSTAGRAM", "b3", brandTerm.id),
+        mk("X", "m1", marketTerm.id),
+        mk("INSTAGRAM", "m2", marketTerm.id),
       ],
     });
 
@@ -88,7 +82,6 @@ describe("Share of Voice integration (read model over the corpus)", () => {
         projectId: projectBId,
         provider: "X",
         externalId: `${tag}-tenantB`,
-        source: "SEARCH",
         authorName: "Other",
         authorProviderId: "u-b",
         body: "other tenant",
@@ -113,7 +106,7 @@ describe("Share of Voice integration (read model over the corpus)", () => {
     });
 
     assert.strictEqual(dto.totalCount, 5);
-    assert.strictEqual(dto.brandCount, 3, "2 BRAND-term + 1 WEBHOOK own-brand");
+    assert.strictEqual(dto.brandCount, 3, "3 BRAND-term mentions: 2 on X, 1 on Instagram");
     assert.strictEqual(dto.marketCount, 2);
     assert.strictEqual(dto.sov, 1.5);
   });

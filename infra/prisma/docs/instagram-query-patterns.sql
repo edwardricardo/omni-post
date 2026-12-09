@@ -154,64 +154,10 @@ WHERE vs."processingJobId" = $1
 ORDER BY vs.sequence ASC;
 
 -- ============================================================================
--- ANALYTICS AND REPORTING
--- ============================================================================
-
--- 10. Instagram Analytics Dashboard
--- Uses index: idx_instagram_analytics_project_content
-SELECT
-    ia."contentType",
-    COUNT(*) as contentCount,
-    AVG(ia.impressions) as avgImpressions,
-    AVG(ia.reach) as avgReach,
-    AVG(ia.likes) as avgLikes,
-    SUM(ia.impressions) as totalImpressions,
-    SUM(ia.reach) as totalReach
-FROM "InstagramAnalytics" ia
-WHERE ia."projectId" = $1
-    AND ia."capturedAt" >= NOW() - INTERVAL '30 days'
-GROUP BY ia."contentType"
-ORDER BY totalImpressions DESC;
-
--- 11. Time-series Analytics for Charts
--- Uses index: idx_instagram_analytics_metrics
-SELECT
-    DATE_TRUNC('day', ia."capturedAt") as date,
-    ia."contentType",
-    AVG(ia.impressions) as impressions,
-    AVG(ia.reach) as reach,
-    AVG(ia.likes) as likes,
-    AVG(ia.comments) as comments
-FROM "InstagramAnalytics" ia
-WHERE ia."projectId" = $1
-    AND ia."contentType" = $2
-    AND ia."capturedAt" >= NOW() - INTERVAL '90 days'
-GROUP BY DATE_TRUNC('day', ia."capturedAt"), ia."contentType"
-ORDER BY date ASC;
-
--- 12. Top Performing Content
--- Uses index: idx_instagram_analytics_content
-SELECT
-    ia."contentId",
-    ia."contentType",
-    ia.impressions,
-    ia.reach,
-    ia.likes,
-    ia.comments,
-    ia.shares,
-    ia.saves,
-    (ia.likes + ia.comments + ia.shares + ia.saves)::float / NULLIF(ia.impressions, 0) as engagementRate
-FROM "InstagramAnalytics" ia
-WHERE ia."projectId" = $1
-    AND ia."capturedAt" >= NOW() - INTERVAL '30 days'
-ORDER BY engagementRate DESC NULLS LAST
-LIMIT 20;
-
--- ============================================================================
 -- PUBLISHING QUEUE OPERATIONS
 -- ============================================================================
 
--- 13. Instagram Publishing Queue with Priority
+-- 10. Instagram Publishing Queue with Priority
 -- Uses index: idx_publishing_queue_instagram_scheduled
 SELECT
     pq.id,
@@ -236,7 +182,7 @@ ORDER BY
     pq."createdAt" ASC
 LIMIT 50;
 
--- 14. Story Publishing Queue Integration
+-- 11. Story Publishing Queue Integration
 -- Uses index: idx_publishing_queue_story_project
 SELECT
     pq.id as queueId,
@@ -255,7 +201,7 @@ ORDER BY pq.priority, pq."createdAt";
 -- SCHEDULING OPTIMIZATION
 -- ============================================================================
 
--- 15. Get Active Scheduling Rules for Instagram
+-- 12. Get Active Scheduling Rules for Instagram
 -- Uses index: idx_scheduling_rule_platforms
 SELECT
     sr.id,
@@ -271,7 +217,7 @@ WHERE sr."isActive" = true
     AND 'INSTAGRAM'::text = ANY(sr.platforms)
 ORDER BY sr."timesApplied" DESC;
 
--- 16. Check Posting Limits for Account
+-- 13. Check Posting Limits for Account
 -- Uses composite queries across multiple tables
 WITH recent_posts AS (
     SELECT COUNT(*) as posts_today
@@ -305,7 +251,7 @@ LIMIT 1;
 -- PERFORMANCE MONITORING QUERIES
 -- ============================================================================
 
--- 17. Video Processing Performance
+-- 14. Video Processing Performance
 -- Uses index: idx_video_processing_completed
 SELECT
     vpj."targetContentType",
@@ -318,7 +264,7 @@ WHERE vpj."completedAt" >= NOW() - INTERVAL '7 days'
 GROUP BY vpj."targetContentType"
 ORDER BY total_jobs DESC;
 
--- 18. Story Publishing Success Rate
+-- 15. Story Publishing Success Rate
 -- Uses index: idx_instagram_story_project_activity
 SELECT
     DATE_TRUNC('day', isp."createdAt") as date,
@@ -334,25 +280,13 @@ ORDER BY date DESC;
 -- MAINTENANCE AND CLEANUP QUERIES
 -- ============================================================================
 
--- 19. Archive Old Completed Video Processing Jobs
+-- 16. Archive Old Completed Video Processing Jobs
 -- Moves old data to archive table or marks for deletion
 UPDATE "VideoProcessingJob"
 SET status = 'ARCHIVED'
 WHERE status = 'COMPLETED'
     AND "completedAt" < NOW() - INTERVAL '90 days'
     AND status != 'ARCHIVED';
-
--- 20. Cleanup Expired Stories Analytics
--- Removes analytics data for expired stories
-DELETE FROM "InstagramAnalytics"
-WHERE "contentType" = 'STORIES'
-    AND "capturedAt" < NOW() - INTERVAL '30 days'
-    AND "contentId" IN (
-        SELECT "instagramStoryId"
-        FROM "InstagramStory"
-        WHERE status = 'EXPIRED'
-            AND "expiresAt" < NOW() - INTERVAL '7 days'
-    );
 
 -- ============================================================================
 -- MULTI-TENANT SECURITY EXAMPLES

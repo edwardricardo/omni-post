@@ -1,6 +1,6 @@
 /**
  * @file IngestMentionUseCase.ts
- * @description Ingests a brand mention from a provider search or inbound webhook.
+ * @description Ingests a brand mention from a provider search.
  *   Deduplicates by (provider, externalId); creates and persists the Mention
  *   aggregate when new. A single-aggregate insert — no Unit of Work or domain
  *   events are required (nothing consumes a mention-ingested event today).
@@ -10,20 +10,19 @@
 import { type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { type MentionRepository } from "@core/domain/repositories/MentionRepository.js";
-import { MentionAggregate, type MentionSource } from "@core/domain/aggregates/MentionAggregate.js";
+import { MentionAggregate } from "@core/domain/aggregates/MentionAggregate.js";
 import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { type ProviderType } from "@core/domain/value-objects/Provider.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 
 /**
- * Input DTO for ingesting a mention from a provider search or webhook.
+ * Input DTO for ingesting a mention from a provider search.
  */
 export interface IngestMentionInput {
   accountId: string;
   projectId: string;
   provider: ProviderType;
   externalId: string;
-  source: MentionSource;
   trackedTermId?: string;
   authorName: string;
   authorHandle?: string;
@@ -62,7 +61,7 @@ export class IngestMentionUseCase implements UseCase<
   /**
    * @method execute
    * @description Ingests a mention with deduplication.
-   * @param input - The normalized mention data from a provider search/webhook
+   * @param input - The normalized mention data from a provider search
    * @returns Result with the mention ID + newness flag, or a UseCaseError
    */
   async execute(input: IngestMentionInput): Promise<Result<IngestMentionOutput, UseCaseError>> {
@@ -104,7 +103,6 @@ export class IngestMentionUseCase implements UseCase<
       projectId: projectIdResult.value,
       provider: input.provider,
       externalId: input.externalId,
-      source: input.source,
       ...(input.trackedTermId !== undefined && { trackedTermId: input.trackedTermId }),
       authorName: input.authorName,
       ...(input.authorHandle !== undefined && { authorHandle: input.authorHandle }),

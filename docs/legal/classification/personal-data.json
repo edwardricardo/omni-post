@@ -1256,32 +1256,6 @@
     "UsageMetric.teamMemberCount": {
       "status": "not-personal",
       "note": "Number of team members in a tenant."
-    },
-    "WebhookDeadLetter.resolvedBy": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator who resolved the dead-lettered webhook, or a system marker."
-    },
-    "WebhookEvent.signature": {
-      "status": "not-personal",
-      "note": "Signature a platform sent with an inbound webhook, kept to verify it."
-    },
-    "WebhookSubscription.previousSecretKey": {
-      "status": "not-personal",
-      "note": "Signing secret replaced by the last rotation, accepted until its expiry."
-    },
-    "WebhookSubscription.previousSecretKeyExpiresAt": {
-      "status": "not-personal",
-      "note": "When the previous webhook signing secret stops being accepted."
-    },
-    "WebhookSubscription.secretKey": {
-      "status": "not-personal",
-      "note": "Signing secret of a webhook subscription."
-    },
-    "WebhookSubscription.verifyToken": {
-      "status": "not-personal",
-      "note": "Token that verifies the endpoint of a webhook subscription."
     }
   }
 }

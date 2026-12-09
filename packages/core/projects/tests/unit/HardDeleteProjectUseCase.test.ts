@@ -329,6 +329,10 @@ describe("HardDeleteProjectUseCase", () => {
     // hunting through posts that were never the problem.
     expect(result.error.message).toContain(String(HARD_DELETE_MAX_CASCADE_ROWS + 1));
     expect(result.error.message).toContain(String(HARD_DELETE_MAX_CASCADE_ROWS));
+    // The dependent rows it counts, and the ones it tells the operator to prune, are tasks.
+    expect(result.error.message).toMatch(
+      /dependent rows \(tasks\), above the [^(]*\(prune tasks first\)/
+    );
     // Nothing destructive ran.
     expect(uow.executeInTransaction).not.toHaveBeenCalled();
     expect(repo.hardDelete).not.toHaveBeenCalled();

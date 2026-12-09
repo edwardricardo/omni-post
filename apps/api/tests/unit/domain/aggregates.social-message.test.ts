@@ -110,7 +110,6 @@ describe("SocialMessageAggregate", () => {
           authorAvatarUrl: "https://img.com/avatar.jpg",
           providerParentId: "parent-123",
           mediaUrls: ["https://img.com/1.jpg"],
-          webhookEventId: "wh-evt-1",
           relatedPostId: "post-1",
         })
       );
@@ -119,7 +118,6 @@ describe("SocialMessageAggregate", () => {
       assert.equal(r.value.authorAvatarUrl, "https://img.com/avatar.jpg");
       assert.equal(r.value.providerParentId, "parent-123");
       assert.equal(r.value.mediaUrls.length, 1);
-      assert.equal(r.value.webhookEventId, "wh-evt-1");
       assert.equal(r.value.relatedPostId, "post-1");
     });
 
@@ -129,7 +127,6 @@ describe("SocialMessageAggregate", () => {
       assert.equal(r.value.authorHandle, null);
       assert.equal(r.value.authorAvatarUrl, null);
       assert.equal(r.value.providerParentId, null);
-      assert.equal(r.value.webhookEventId, null);
       assert.equal(r.value.relatedPostId, null);
     });
   });

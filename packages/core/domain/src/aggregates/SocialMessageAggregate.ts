@@ -32,7 +32,7 @@ import { BaseDomainEvent } from "../events/DomainEvent.js";
 // ---------------------------------------------------------------------------
 
 /**
- * Event raised when a new social message is received from a provider webhook.
+ * Event raised when a new social message is received from a provider sync.
  */
 export class SocialMessageReceived extends BaseDomainEvent {
   readonly eventType = "SocialMessageReceived";
@@ -52,7 +52,11 @@ export class SocialMessageReceived extends BaseDomainEvent {
     super(version);
   }
 
-  /** @method toPayload @description Serializes event data for outbox persistence. */
+  /**
+   * @method toPayload
+   * @description Serializes event data for outbox persistence.
+   * @returns The message's identity, tenant scope, channel, provider, type, author and body
+   */
   toPayload(): Record<string, unknown> {
     return {
       messageId: this.aggregateId,
@@ -81,7 +85,11 @@ export class SocialMessageRead extends BaseDomainEvent {
     super(version);
   }
 
-  /** @method toPayload @description Serializes event data for outbox persistence. */
+  /**
+   * @method toPayload
+   * @description Serializes event data for outbox persistence.
+   * @returns The id of the message the event concerns
+   */
   toPayload(): Record<string, unknown> {
     return { messageId: this.aggregateId };
   }
@@ -101,7 +109,11 @@ export class SocialMessageReplied extends BaseDomainEvent {
     super(version);
   }
 
-  /** @method toPayload @description Serializes event data for outbox persistence. */
+  /**
+   * @method toPayload
+   * @description Serializes event data for outbox persistence.
+   * @returns The id of the message the event concerns
+   */
   toPayload(): Record<string, unknown> {
     return { messageId: this.aggregateId };
   }
@@ -122,7 +134,11 @@ export class SocialMessageAssigned extends BaseDomainEvent {
     super(version);
   }
 
-  /** @method toPayload @description Serializes event data for outbox persistence. */
+  /**
+   * @method toPayload
+   * @description Serializes event data for outbox persistence.
+   * @returns The message id and the id of the team member it was assigned to
+   */
   toPayload(): Record<string, unknown> {
     return {
       messageId: this.aggregateId,
@@ -145,7 +161,11 @@ export class SocialMessageArchived extends BaseDomainEvent {
     super(version);
   }
 
-  /** @method toPayload @description Serializes event data for outbox persistence. */
+  /**
+   * @method toPayload
+   * @description Serializes event data for outbox persistence.
+   * @returns The id of the message the event concerns
+   */
   toPayload(): Record<string, unknown> {
     return { messageId: this.aggregateId };
   }
@@ -182,7 +202,6 @@ export interface CreateSocialMessageInput {
   authorProviderId: string;
   body: string;
   mediaUrls?: string[];
-  webhookEventId?: string;
   relatedPostId?: string;
   providerCreatedAt: Date;
 }
@@ -206,7 +225,6 @@ export interface SocialMessageState {
   authorProviderId: string;
   body: string;
   mediaUrls: string[];
-  webhookEventId: string | null;
   relatedPostId: string | null;
   status: SocialMessageStatus;
   assigneeId: string | null;
@@ -258,7 +276,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   private _authorProviderId: string;
   private _body: string;
   private _mediaUrls: string[];
-  private _webhookEventId: string | null;
   private _relatedPostId: string | null;
   private _status: SocialMessageStatus;
   private _assigneeId: string | null;
@@ -281,7 +298,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
     this._authorProviderId = state.authorProviderId;
     this._body = state.body;
     this._mediaUrls = [...state.mediaUrls];
-    this._webhookEventId = state.webhookEventId;
     this._relatedPostId = state.relatedPostId;
     this._status = state.status;
     this._assigneeId = state.assigneeId;
@@ -353,7 +369,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
       authorProviderId: input.authorProviderId.trim(),
       body: input.body,
       mediaUrls: input.mediaUrls ? [...input.mediaUrls] : [],
-      webhookEventId: input.webhookEventId ?? null,
       relatedPostId: input.relatedPostId ?? null,
       status: SocialMessageStatus.unread(),
       assigneeId: null,
@@ -468,11 +483,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   /** @method mediaUrls @description Returns a defensive copy of attached media URLs. */
   get mediaUrls(): readonly string[] {
     return [...this._mediaUrls];
-  }
-
-  /** @method webhookEventId @description Returns the originating webhook event ID, or null. */
-  get webhookEventId(): string | null {
-    return this._webhookEventId;
   }
 
   /** @method relatedPostId @description Returns the related OmniPost post ID, or null. */
@@ -692,7 +702,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
       authorProviderId: this._authorProviderId,
       body: this._body,
       mediaUrls: [...this._mediaUrls],
-      ...(this._webhookEventId !== null && { webhookEventId: this._webhookEventId }),
       ...(this._relatedPostId !== null && { relatedPostId: this._relatedPostId }),
       status: this._status.value,
       ...(this._assigneeId !== null && { assigneeId: this._assigneeId }),

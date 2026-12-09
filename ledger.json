@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1222,
+      "total": 1223,
       "byShape": {
-        "test": 981,
+        "test": 982,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1069,
+        "KEEP": 1070,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1210,
+      "machine": 1211,
       "confirmed": 12,
-      "total": 1222
+      "total": 1223
     },
     "blocks": {
-      "total": 15138,
+      "total": 15141,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14848
+        "BEHAVIOURAL": 14851
       }
     },
     "deleted": {
@@ -6922,28 +6922,28 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::persists a normalized mention with nullable enrichment fields",
-          "line": 54,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ffdf4a75899a0828f3e4984df800182bf2287355ecc3cdd3bd8aa5ce60978a42"
+          "bodyHash": "667efe2942aff6558d54dfacb9b6888af628acc66aad4028df996a45d9ba1da7"
         },
         {
           "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::rejects a duplicate (provider, externalId) — the idempotency backstop",
-          "line": 64,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97274e92064d8948f62b958db5ddbd4d38ff675edcfb72490077bc0ad6070725"
         },
         {
           "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::findFirst-then-create dedup (worker pattern) yields a single row",
-          "line": 79,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3687d0a274d10d9c3b246983f02ed21cb1fae764304ccf135371d1de90cbc426"
         },
         {
           "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::stores tracked-term attribution + sentiment when later enriched",
-          "line": 100,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09fa8b90e33d15f7bdeadefb78afd51b4d063a1dcb2926d849f24cddead5859d"
@@ -10606,28 +10606,28 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/shareOfVoice.integration.test.ts::computes SoV = brand/market from the normalized corpus",
-          "line": 107,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2ce2cf8ba2ecc1dfbcf3fa669a8380cf52ce5b3ce295c5e64c4d076bc334168a"
+          "bodyHash": "ad982c3e264f6d0a4f6ab0e3550a7a7902b3028a09781b881a6069f952340a32"
         },
         {
           "id": "apps/api/tests/integration/shareOfVoice.integration.test.ts::breaks SoV down per provider consistently across platforms",
-          "line": 121,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ced0158a83a4b6289d40d5cd9d3514729728ffa160c800d20da688b8d5c6d7a9"
         },
         {
           "id": "apps/api/tests/integration/shareOfVoice.integration.test.ts::does not count another tenant's mentions",
-          "line": 147,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33fb2b2b582c1227deeb3771bad0cd9e3913359869da4b1fd1c68e597520bb74"
         },
         {
           "id": "apps/api/tests/integration/shareOfVoice.integration.test.ts::lists mentions for the project and filters by tracked-term kind",
-          "line": 157,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6f3c4527d8af28de9710cbf6643cc436a200eeb2b39079d834d9e493780146c"
@@ -17074,203 +17074,203 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::returns the caller's own account with its live projects",
-          "line": 321,
+          "line": 319,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96e4782033520b12bfb20fa2f521977790b965226a945bcd1437d8425be4f59a"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should return 404 for non-existent account",
-          "line": 340,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba3079bf2907007f44157d223045101661ac8ab323776323e514d88298ac9b66"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should reject invalid account ID format",
-          "line": 352,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30de33ea9037b4e38d9ef648a37e4a08ef7299fd76baba270076b0a012f143a1"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should update account name successfully",
-          "line": 363,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f332f15bbab76b9fadbc6bfbe0ac9102460c7e316399ae06f5aa421273ebec2"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should return 404 for non-existent account #2",
-          "line": 382,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cf5d8cdf77e8b2df35e12c36d94e3a5a2b47cf445c491019b716f86617d9ed6"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::rejects an empty body with 400 and leaves the name unchanged",
-          "line": 394,
+          "line": 392,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e2c0b19e57407c68529cf0548b27264029e303ea10462eba104a5bd582df7d1"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should delete account successfully",
-          "line": 434,
+          "line": 432,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fecdd97bd9f7589cc31f99af58ce1541ae87bd8f6b61665f904c39d0266446f"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::soft-deletes: the account row survives with deletedAt set, asserted through the store",
-          "line": 444,
+          "line": 442,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df58e828829e0b89803184392b080dc38a0153b533d4fc9e525519f9f6227a68"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::does NOT cascade: the account's project survives and no destructive statement was issued",
-          "line": 459,
+          "line": 457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b92583f5feddd6b6c02c4269dabb5785cec69c69e1045586190bda6c17f00621"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::writes an audit record naming the customer principal and the soft mode",
-          "line": 470,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46bf77526c76b06a0212de4f51f3fa5fc5b17d42b17a5d416f1cd2643ddd8359"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should verify account is deleted",
-          "line": 493,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a65830fb0cd71642bbc92fa6c2454e5d725741eef626cecd23594d3cbae7a5d7"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should return 404 for an account id that is not the caller's own",
-          "line": 504,
+          "line": 502,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca0641c4ccb966f96f1f75a945c8997cd10ccbb1e1ea408eb003ac840e3b1e79"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::should return 404 when deleting already deleted account",
-          "line": 517,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f4348f155dd0dd77ae4e0c12a7433e6c553f34c06d67402076f349f6621bed0c"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses a member without account:delete with 403 and the account survives",
-          "line": 528,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b70432483948182e290d56502ffff6a1a909ea3c463c9c0239bba3733e7ac7e8"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::still lets an owner holding account:delete delete their own account",
-          "line": 566,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1dd4550ba0e46f00ff40b67a1bf32b9b13948a7efba57bd21767cfce4dcdba93"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::clears deletedAt for the owning customer and the account is served again",
-          "line": 619,
+          "line": 617,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dca571ed0f50bd05c391614ef7dcfa4fcee8a67d63b8d7ec4d083f90322f9c78"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::answers 404 for an account that is not the caller's own, which stays deleted",
-          "line": 640,
+          "line": 638,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e38dc3293239ec46976d439e10aa812c25bbd0d27cc876b8bbf9867c993dd9c"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses a customer without account:delete with 403 and leaves the account deleted",
-          "line": 656,
+          "line": 654,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01f426856680ad9932989f6711886eeeebe000aab962f7d24b8dd8ca023d577e"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses a SUPPORT admin lacking account:manage with 403 and leaves the account deleted",
-          "line": 675,
+          "line": 673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c9ad6a4fc97c4798950e42c1f9a675d71d8e4a5e8fca156f44c27ab59f26cea"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::restores for an admin who does hold account:manage, so the gate is capability and not blanket denial",
-          "line": 693,
+          "line": 691,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c730b77d21727cbb76903d6e6ab23773384731147f3a5700dfbc3ef7d7cd810b"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::answers 409 naming the active account that already holds the e-mail address",
-          "line": 706,
+          "line": 704,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7891681b90dbb72904566abb076985cf98f417a73575ccafd2f602a0cbf1b458"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::answers 401 and restores nothing when no token is presented",
-          "line": 739,
+          "line": 737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8277bcee5d81d3b483d50de04afa5d27b921611005397cc7cd720958367abd55"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::destroys the account row, unlike the soft path",
-          "line": 753,
+          "line": 751,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa15c5fedbd287aa64985e3b1cb112a532d74e462c4ccf8e288cbe41d3a0d4e2"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses a LIVE account with 409 and destroys nothing",
-          "line": 781,
+          "line": 779,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ea6061a5d761fd82d49c8cfd9c7a96d631cd01b2465d162122fae4ea507cb39"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::records the authenticated admin principal (request.auth.user.id) on the tombstone, not a placeholder",
-          "line": 813,
+          "line": 811,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95f427d973d676c9caf51b7549d1e5ac2d14ece5db3253b201596b44a89e0985"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::rejects the hard delete with 401 and destroys nothing when no admin token is present",
-          "line": 851,
+          "line": 849,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8de91f752b2b008334b00ae5c4762b0c1075b9cdbeb920ed9fd8a4db6a9922a7"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::refuses without a written reason, so the audit record can never be empty",
-          "line": 873,
+          "line": 871,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89a783f5a90a92cf430d96269397af3541667f85dee39d4ea6c5ffff0f49b40a"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::returns 404 for an unknown account",
-          "line": 904,
+          "line": 902,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdb24018f7384ad00661ec6d64189c3be5c6d5163fd399917b86d5e4b5f19966"
         },
         {
           "id": "apps/api/tests/unit/accountRoutes.test.ts::writes an audit record naming the admin and the reason",
-          "line": 915,
+          "line": 913,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85dd0e4336a39483a188868afa50a0a1898cd51209e8babc2332bbfc79a3d4ec"
@@ -27947,56 +27947,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::creates a new mention and returns isNew=true",
-          "line": 66,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a197406aa20d5e1d097ce666e68c9fdbdd5b4d07cb7fa5ff7c3dff95ff2283a"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::returns the existing mention when duplicate (isNew=false), without saving",
-          "line": 73,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "125e14a9822f1b28ec4d8a63e158e5c540ef5a622111e4c774bcb6f12f5a6d1f"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::rejects an invalid accountId",
-          "line": 81,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1e35ed233074bc84af1a8541e7a3ce6c980ced69384fe34ee7a601b6698ed2f"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::rejects an invalid projectId",
-          "line": 87,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c307958fc1401d26bad63ed2f698638a4c5511936de3017ab0bb6be7a0c130d8"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::rejects an empty body",
-          "line": 92,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24db42710ef74ee21cfeebf24fd0da1e0c8a3beaea99b3a95433e073ed822706"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::rejects an empty authorName",
-          "line": 97,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb48cc3244875dd58a050a69dac1eaf56eaab0848c6d5118b36325050e5b37c3"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::rejects an empty externalId",
-          "line": 102,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20e01ed52c4af2afbb49f4e125d8af17b5493f152d3c23eaef15ec9f647df784"
         },
         {
           "id": "apps/api/tests/unit/application/ingestMention.test.ts::returns an error when save fails",
-          "line": 107,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f998cabcee77837f9caf6428af9d7cd0662aa9e9126b134ff94741b6342ae7eb"
@@ -40189,158 +40189,158 @@
           "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a4a1320ae8dab452ebf9aa498145d62de46257397bda53e8ff4ce4cce602c389"
+          "bodyHash": "80aa7038aeb481ea2520c98c3e630acac34f87bb6d66982ca6daef706ee3a787"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::defaults optional fields to null when not provided",
-          "line": 126,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bba7588c54501b6ba93781369d07a1811e1adf95721b337fcd46dfdfec172996"
+          "bodyHash": "78a5ef4c1720cc0b31df11168424908cd6603d3b1edf754333341a8c0dccca11"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::transitions UNREAD to READ",
-          "line": 142,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "334c0814ceebb3d3e14a8dffced2553100c11691921bd85cc43404acab1ce63e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageRead event",
-          "line": 153,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5ba2ae9eccb7f939be32a7dc558657b9f337d60a270b7ff0fe5c45a2d07b40ab"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects transition from REPLIED",
-          "line": 164,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8813bc7f82dc2b9ebfc5a434e9eaf1f2c5c7bae8f3a8c0eb3407ed80fd1c3879"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::transitions READ to REPLIED",
-          "line": 180,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb1958f815f4f53b57a1a7c33a4db425540821ee4d85edd5b06ed52b34c5adf"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageReplied event",
-          "line": 190,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dedf33f62393245caddaf03a6878fd336691a9b27fa7530c985afc107d165ca"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects transition from UNREAD",
-          "line": 201,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33f50b7250654599a51a03327ffd709ec078ac64f53382814d5ff8457f31061e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from UNREAD",
-          "line": 215,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dcb90ffd6cb6e9f19c06fdfed660adf9575ff569212c6e3f4e7edaf9c650c46"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from READ",
-          "line": 224,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f54e3d7e83e54243a19c391fb3c255087ef9fa67bd28ea364513a697029d37e3"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from REPLIED",
-          "line": 233,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "369687e10e5461073b085e7af1c3f5ddf2d2e16c8cddd450181195d99e14a1de"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageArchived event",
-          "line": 242,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e75dcd289b75e59df721bab3ebe0514fa692b6d4fe67529cb30f017f211b0d28"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects double archive",
-          "line": 252,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc0e880d50a3dc3156614c4a65eabb51a247766d75a4d382d59c2f15a0a1daac"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::assigns to team member",
-          "line": 267,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6574678033c7e9fec5a2b2fd80b55de0f9360f680892ce315b4b89446219418a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageAssigned event",
-          "line": 277,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50f6d70e2162207f8e4dece9a6e828f93c34b3efbe2a62aaebae4b2356a0e75c"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::trims assignee ID",
-          "line": 287,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01f12f67532679395d10446a71abb5116ccb4ff3f7a2f729c2bbefd62eb48654"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty assignee ID",
-          "line": 294,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12114922159c38d0cdc76178cb0415148312ae36e68d4d2249e11db6966195c1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects whitespace-only assignee ID",
-          "line": 300,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54459aa073ccf1cbadcb75a34e337341a0730e4a7cf179170868405c4519aae1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::clears assignment",
-          "line": 308,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44e8e51d61001e6c7cffa41a83b940d92b156747501ca9075c622bd3521e840a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::links to conversation",
-          "line": 325,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "464ec8e5680247551bac063ba947c603d501ea41686caf7f3a9b2c24c82ac78b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::serializes aggregate state",
-          "line": 341,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5161fbe902e061a3bc8cb04eb9ffdadef218e8d39ed77d3dd6de190becd7eb9e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::omits null optional fields",
-          "line": 352,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30ce3e3c4ec931aa6b26ea44fefbe76b47bba5076d3d650edc8b40c2f86703e0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::includes optional fields when set",
-          "line": 360,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0df92240c1b1102239d4fa889bdc48eb82adb0669dd9f85a90f4346adc6c21d4"
@@ -44375,53 +44375,46 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::creates a valid mention with ingest defaults",
-          "line": 34,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f43a8fdf5360bb821dbfa937f97d72a4d262e34aa5840e73c1bbf8f99b913826"
-        },
-        {
-          "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::keeps a provided channelId",
-          "line": 47,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e14b6107cccda5a268b04339ac1a57a81e5f59c9f09ca657e2900571f0a68cb1"
+          "bodyHash": "f9f6b4ceb79ac8c60c61d865b1c7c4052ebb8e56853667431deda0bdf13c3ccf"
         },
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::rejects an empty externalId",
-          "line": 55,
+          "line": 44,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc9de438870ebf01120f0e96b9747c4d6ad85c65f5c0ba377bbcf61991ade8b9"
         },
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::rejects an empty authorName",
-          "line": 59,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f90917e3e966f858609f3381983752d7f83616545dcc2175840764709063abc"
         },
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::rejects an empty authorProviderId",
-          "line": 63,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "256abd04e93d9f7b7724e676e5d380bee0694008452bbae07e261d1d91c3c559"
         },
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::rejects an empty body",
-          "line": 67,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8b50bc142ce5cf3bc100ceac900bf15bfcd02c75c2ecde640d010246a35640a"
         },
         {
           "id": "apps/api/tests/unit/domain/mention.aggregate.test.ts::serializes to a plain object via toJSON",
-          "line": 71,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2eb307a63f472e91d4f3f640f1631612eaf7e774497e73bf1db76bd9796ae809"
@@ -49516,263 +49509,256 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 37,
+      "blockCount": 36,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns ok(account) when row exists",
-          "line": 128,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f008e48e7b4161d6321cfdfcc1f68f3d0715a0ce6504a8d0677d0f793dfe3610"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when row is null",
-          "line": 139,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df21397d13022925e48666ba4263394186b6d5774efb754a4e90a7989c1c6a6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns Account when found",
-          "line": 150,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa675ac53b5c40e873aabe7f762bd8e1440a0a31af3f28867bc2d35234521868"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns null when not found",
-          "line": 158,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "abd4c8f7d5c9833ad11c2e380810fc23be126494106a5ef6829587b3bae90baf"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::normalizes email to lowercase and trims whitespace before querying",
-          "line": 165,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4ed35a516ee09dde8480ec13d2788200331f7b89ee995c451f28682987dd4fc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::includes deletedAt: null to exclude soft-deleted accounts",
-          "line": 178,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "302d957a731fd56d3cc023fd2d01fc9cc856a8a9e5c5bbfb527672cd5d16a0ab"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::calls upsert and returns ok",
-          "line": 192,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19dddd73ce01e82cb67ba31e88df1766f1d2795480d26ed551552ca54c888bff"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err when prisma throws",
-          "line": 202,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "450831f0ea789f3e4714218b6d631700ab87edc492e69d38681eeff9260313e1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns a plain error, not AccountEmailTakenError, when prisma throws",
-          "line": 225,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6fd22560b75f7d1e1171e08a9c2ebd3483583c990ea6c38f710cb555d8aa944"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes through the open transaction, not on its own connection",
-          "line": 241,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be00eb67e3f4d23def6331e053cc199253569584bbf56cb195014c0196da41ed"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns AccountEmailTakenError when the live-email partial unique names its index",
-          "line": 254,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9922a82f22b7c8399123bd94633c209a6593fcaf12586ff0b5b34e58aad688f9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns AccountEmailTakenError when the live-email partial unique names its columns",
-          "line": 266,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "798a8534184c9c38d5b6d09e961ef19dc4cf3bb9a9ba2044a95f36de6fcdab61"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns the raised error, not AccountEmailTakenError, for a collision on another constraint",
-          "line": 277,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de357f3fe919602edb6e634f3afaeb7a565697f0b2df66865a3dcbbbe2d89107"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::counts only soft-deleted accounts, by the normalized address",
-          "line": 292,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee055da1d861fa068b00fc5aa9694e52921aea84570c3e547a169cf1520052a1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns false when no soft-deleted account carries the address",
-          "line": 303,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7031b6edb37aa6f6bcff11beec95985d7f8010ea015f3524c873830b46dab619"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns true when count > 0",
-          "line": 311,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7970fe7158a368647fac254a77b59671fb091988401958de24908f72e981673c"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns false when count is 0",
-          "line": 317,
+          "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5591b9ce3686e07152ae60d216485c288991a0ec2196773c98d8b3227d2929"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::calls update with deletedAt and returns ok when account exists",
-          "line": 326,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "273ffe0bfeef25fabf43debf94cc6104736668b6988e25b82d902aa6e9fa8394"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when account does not exist",
-          "line": 340,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a67ee1d5ccf5eb10fe00113ec3e141ef2c261cc7288c08e60b1bbda97b0c9039"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns a soft-deleted account that findById does not",
-          "line": 352,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ac8a11d86bf618c01f0ec1d35ee0ba01ffc906b2d25231697935e8f962658b9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all",
-          "line": 376,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a2db2d780287e5146c2a2d9acaefc23981543a789a0812b1afef7126dd743df"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::clears deletedAt when the account is soft-deleted",
-          "line": 388,
+          "line": 382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b4d330de3acee8fbb29b51ca41ba85ff8d5dd0c162c2df45dba99a5ce401fa6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) and writes nothing for a LIVE account",
-          "line": 403,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07b244bc63d45080410cd28173563dd4dba036fee399aef41875866764c232d5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all #2",
-          "line": 420,
+          "line": 414,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "902aa4f05606982137e0e6b2d4c3283083cbbf89d25ad875dbfb361f8ed80070"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns ok and destroys the row when the account is ALREADY soft-deleted",
-          "line": 446,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cd9903edc7b94eb89f56feef931e8f9f4bcc1083efc08afbb2b615df1fa1296"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) and destroys nothing for a LIVE account",
-          "line": 469,
+          "line": 463,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9df2aaebc39a4603fe348ff3124c7f4ea52986413cf4a552016790f3268fc09"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::runs the whole cascade inside a single transaction",
-          "line": 489,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb0301e3c0174c6c889011b51b9d7ab3f4426d5e1659ce4b9dd24e200f456d44"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes a tombstone for the account itself",
-          "line": 501,
+          "line": 495,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ab830ee5680ece2e25113619678ea40987c61b62111225033484d5a5b8bc758"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes one extra tombstone per project the account drags along",
-          "line": 521,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5739bec3a17b54925db0462f012ca959a470016b1e4e332e344925c9d031afad"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes the tombstones inside the same transaction as the delete",
-          "line": 551,
+          "line": 545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55a66501e4cd2c9ad1f7b0f1064d86eb033829e706f809a3ff46a6c9a20845f0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::does not delete the account when the tombstone write fails",
-          "line": 571,
+          "line": 565,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27a19fcba6a31b6a7b7fb17a2b07362df33e964693ddbb8b2db57809673d9255"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::aborts the delete when createMany reports fewer rows than the tombstones handed it",
-          "line": 586,
+          "line": 580,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af0d70a72d7126c481b65b09df0e9f439e20e1c79a0d5735a8392e140787c8b1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::runs its standalone transaction at Serializable isolation with an explicit timeout",
-          "line": 601,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47ffed77eeac2c239bc4a14dfbc04cca9ece86266a6f266939059233da864f12"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::countHardDeleteImpact measures BOTH dimensions the transaction budget is spent on",
-          "line": 615,
+          "line": 609,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "17c1157e096ed8ef65824e30a23b15b1c68e12d5d3ccad96f10ea912a2f8aedd"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::counts webhook events with the SAME predicate the erasure deletes them by",
-          "line": 636,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "52167e5563ebee6093d2f1467ba232672854df7c4da2c23777fed9a65c8960d1"
+          "bodyHash": "e2e932ca52deada5fe4d8470e655ed1b4228c1be3cbcff907ff6469588a087e5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when account is not found at all",
-          "line": 653,
+          "line": 628,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce1bab7c05517349dc93f3bfeea21efa33023de75ad229f75817792954b8c827"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns all active accounts",
-          "line": 666,
+          "line": 641,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54febab6a3985d9c1ddc92e200978b4b62c2d8f3b431df61fe28156fcbf37b01"
@@ -50962,231 +50948,231 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns ok(project) when row exists",
-          "line": 117,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "395187dba94210d55d0777a07cc62d6af4afbb9c00741dfee9f2f4dc438b65ca"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::fails the read when the stored locale is not a content locale",
-          "line": 128,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d9a4dba909eb23e74dc6a6d9c9980de8694814faa71b7b867832466035bc5e4"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err(EntityNotFoundError) when row is null",
-          "line": 137,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a6665fc4b6b77193f10f582277534b51a206867132a17e82d3249d1fa713fd1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns array of projects",
-          "line": 148,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c18ec9d80af54ba3bd90728a5a61e88cde7ddb503f611bb2cad98aae44d02920"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns empty array when no projects exist",
-          "line": 157,
+          "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30200b4865b50b34ae3b41626435ddeb9f86b678fa3321dbd9043c5526bc7a27"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::calls upsert and returns ok",
-          "line": 167,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72fef669a7f8e40882f42c36b2b33814c29a8c0c2e2ab3e2ac24f813ae7bba69"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err when prisma throws",
-          "line": 177,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "083ccced11500c02d51ddafa43e2bde10b3666c521099aaf81b1ae01329dd205"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns true when count > 0",
-          "line": 193,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d5be9e1ae4dd37e07a83f57763aac4168700ea17e05909f9680dacfabd80d62"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns false when count is 0",
-          "line": 199,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e48787acf241c52dbdda779de6b94d7b853e88606976093b6cf75973bd32aea2"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::calls update with deletedAt and returns ok when project exists",
-          "line": 208,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ed71e861e46dee1e5e1c4533ae66341567df1a2aa91a8991b235eca85951c37"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err when project does not exist",
-          "line": 222,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55ed1d9caa4f4f927fbdf91410556b9c6ea85055ae694735aaa6c08c4117df0d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns a soft-deleted project that findById does not",
-          "line": 234,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b44f7bd1aa5d7c19ba21f949083ce870e411a0c03d1c3550b24042341c7a9e0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all",
-          "line": 256,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6615a8db560c5c3da7e3be45a99041b986f48aa23bc4669567020365a8e8bcb1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::clears deletedAt when the project is soft-deleted",
-          "line": 268,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d6589b52d4cb390336ca615509a6369338a51b2fbcf523c6d5eb2a9ae9137460"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err(EntityNotFoundError) and writes nothing for a LIVE project",
-          "line": 283,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2bb2eb289ccedac7eb508665382db22d66a1940918749144f70b5760023496be"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all #2",
-          "line": 300,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "948ab8c650f1f30f8f6d98ffd1a78a9d9568e9c231897c19f45c29c7bd9036e5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns ok and calls delete for an already soft-deleted project",
-          "line": 314,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23a4091194a84109de73c7033bfd6b7ee0cbfb85f8d3cf6bbf050eac34588c35"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::probes ONLY soft-deleted rows, so a live project is unreachable by the irreversible path",
-          "line": 323,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfb5148db939c85f26af75d9b47a284238683c8eb11c185c7c51aa0dcf5e1009"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::runs the whole cascade inside a single transaction",
-          "line": 335,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3cc9d2a808b65dc934995e0c531a816c712d1946b519002bc04ba903871b9153"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::writes a tombstone carrying the identity the deleted rows no longer hold",
-          "line": 345,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93498d82aabb436e4cfa969a8d042c5e7cfad2cb0295ff16bd9650f92cea2ddf"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::writes the tombstone inside the same transaction as the delete",
-          "line": 368,
+          "line": 362,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4a4fb73b0eecc42e871519bfb7737939aeb544821b56fef6270123ff2272117"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::does not delete the project when the tombstone write fails",
-          "line": 389,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50711bb133bf00a82dbebce80de6551225f771c58a593ae35afaff9437cbeb2b"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::aborts the delete when createMany reports fewer rows than the tombstone handed it",
-          "line": 403,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "860afdae308929278ed37d48b629a41e47459f4b25e13a10959a72bf7e593c7f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::runs its standalone transaction at Serializable isolation with an explicit timeout",
-          "line": 416,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2814d3248d765120e8e092f4cc589b77c0a56c201a81b6ae341f79cd3c62880d"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::countHardDeleteImpact measures BOTH dimensions the transaction budget is spent on",
-          "line": 429,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "73d701093a99dbeeaebcabb02c944fa75f32a04079d3f160c90fc0f6ac092ee5"
+          "bodyHash": "e5633b544cd902e8e773b0b0e74715a23c756f5add3ae8dc489346922c5a0f77"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::counts posts WITHOUT a deletedAt filter, because the cascade takes soft-deleted rows too",
-          "line": 452,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7da57577366c268b653685c5adcd5835d7ce34609251a4e3b3e0cde44c39c1ae"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns err(EntityNotFoundError) when project is not found at all",
-          "line": 464,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "370c94a8791193cc54bf4819c36467dff4540efd6dec36e7d1c040e92269ee75"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns Project when found by account and name",
-          "line": 477,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ace94ce7befa1ee9415c1fe095c447407681b7d51143e409f96b7b930a991db"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::returns null when not found",
-          "line": 486,
+          "line": 474,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a5e35c66aa1e5191a5402be58ea89755573708a5eca680be29603f7493efbef"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::only searches non-deleted projects (deletedAt: null in where clause)",
-          "line": 494,
+          "line": 482,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21aa74a6c083270713d146650e76fe6e4e84bed33f32747c58e43ecda3d62741"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::calls publishLog.findMany and returns an array",
-          "line": 505,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8000be4d51e9b7b4229550c70de0df062d0207e8d673d5aa327c5e900eacbbd4"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::queries by post.projectId using nested filter",
-          "line": 513,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b5e5664f1a65a58ce1c49ed8d35b2d16300f2903a2ccd2a908146d153356624"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaProjectRepository.test.ts::preserves crisis mode history during save/load cycle",
-          "line": 524,
+          "line": 512,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "300ec8d3006ffbebbfe933f7d52a25065af025cae26798dde7f146723ec7b695"
@@ -52226,49 +52212,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::returns null from findByProviderExternalId when no row exists",
-          "line": 96,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e895c0f9c678c815237a231a5eb70a87962f7f0dcf70de153ebf74924f1f6ffc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::reconstitutes a Mention aggregate when a row exists",
-          "line": 104,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f96e272798640a72c419912d8f4aafa69981004ac29cc5e9aeb9f3e7aa679b4c"
+          "bodyHash": "1faf5227858a0e90588789a7ae8d9c7efc4bb4b9889e2e3167a440bf5d4a15cf"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::binds the system scope for the dedup probe, which spans tenants by construction",
-          "line": 113,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab83d50492b5b106d226eada3b915b2c3c06c652cb6ee80f86b33069919178f2"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::inserts on save and returns ok",
-          "line": 118,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03a3c7db7d7ccc18b7f50f92fa39757624193cc6c185322978f1961b1a21fca4"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::binds the mention's own account on save, never the system scope",
-          "line": 124,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18a85fa16d04d4fe084272df72bda630d58cb74b49272685a9da77ed16182d7f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::treats a P2002 unique violation as idempotent success",
-          "line": 129,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cc153a84d3a9330288aa2e1b342f97d7268e9b9bfb0e758b460fea8efcde8fe"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/adapters/PrismaMentionRepository.test.ts::returns err on a non-P2002 failure",
-          "line": 135,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b1f887e5df70762fe5d0a83cb38f39a8c51a3570f54f6ad20aced35b001eecd"
@@ -54879,7 +54865,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 6,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::computes counts, sov, per-provider and per-sentiment breakdowns",
@@ -54889,36 +54875,43 @@
           "bodyHash": "5cf74b9117514e8521fc27499e42cd149686b746a7ae2022daa8e2c7207e07f3"
         },
         {
-          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::uses brand = (webhook OR BRAND term) and market = MARKET term where-clauses",
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::uses brand = BRAND term and market = MARKET term where-clauses",
           "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "971fc8fdadb786e57581877b77d810b086d7b3c4fc1fbbb8f1637f7aa2f0d246"
+          "bodyHash": "ca2d975618c77f00540611362c5287b7d025b478ddd72d4a432297b272a91fe3"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::returns sov 0 when there are no market mentions",
-          "line": 108,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "692571a9f6fd891bd3434a968ef8960da30fdde0ad2406b0454e9d2716d17886"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::maps rows to MentionDTO (trackedTermKind from join, numeric sentimentScore)",
-          "line": 159,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f22fc7f9777b8335c2b49a08feb65799c7a57cc988c6a022db14a73b7d6b7cb"
         },
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::returns a MentionDTO holding exactly the feed's fields, with no source and no channel",
+          "line": 171,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5384d2561566d45e5d801e1cc53b078cea89f5a187b1b131c933655c6336abfb"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::signals hasMore + nextCursor when more than `limit` rows return",
-          "line": 176,
+          "line": 205,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f637b745525e506622e676c398337ba542e194f4466eb57cc0cb86cfe6ecdc90"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaMentionQueryRepository.test.ts::builds the where-clause from provider/kind/sentiment/date filters",
-          "line": 193,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e62fa985aa9250750f5d0362a2fb541ae1ae38a3c671dccc73f145bcebb7fd5d"
@@ -55169,6 +55162,34 @@
       "subject": {
         "stem": "PrismaSemanticRetrievalAdapter",
         "module": "apps/api/src/infrastructure/repositories/PrismaSemanticRetrievalAdapter.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/infrastructure/repositories/PrismaSocialMessageQueryRepository.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaSocialMessageQueryRepository.test.ts::returns a DTO holding exactly the port's fields when the stored row carries one more",
+          "line": 60,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f593e3650e55124e123bc1cf9823797980dbae7e39303b5e47292f84ed9122b"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "PrismaSocialMessageQueryRepository",
+        "module": "apps/api/src/infrastructure/repositories/PrismaSocialMessageQueryRepository.ts",
         "imported": true
       },
       "duplicate": null,
@@ -59204,42 +59225,49 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::rejects an unauthenticated share-of-voice request with 401",
-          "line": 77,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08f1f3a53439400ff9003446128e07949f26ac27070f0ec6b4d26fc0ecafdfbe"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns Share of Voice for an authenticated request",
-          "line": 85,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07e8d719f95bd70eab0b72e495d8c95aabad7c4cdb3defc0391b614d495ae7f1"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns 400 when projectId is missing",
-          "line": 103,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f389ed8c2ff146696d1d9a868c942e25367dd9cf99ad6488be9adea6d0e55bb6"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns the mention feed for an authenticated request",
-          "line": 112,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b72b172a4fac8b8d2b40b255d1c42cb3a5156d822f995a5fd970acc47d0aedf6"
         },
         {
           "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns 400 for an invalid kind filter",
-          "line": 128,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60db9b601266ce3b7ab59a540405842e8287580d90c9f7567ab630f523e0eec7"
+        },
+        {
+          "id": "apps/api/tests/unit/listening/listeningRoutes.test.ts::returns each mention item with exactly the feed's fields when the stored row holds more",
+          "line": 199,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9273b6a9a2a023f1cbc9a226f424d3eb291dfd0c593f19b207518200110ad60b"
         }
       ],
       "verdict": "KEEP",
@@ -59372,7 +59400,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "apps/api/tests/unit/metrics/deletionMetrics.test.ts::reports the measured level when the provider answers",
@@ -59429,6 +59457,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ba00598bc51a7f2b27259f2c86916f1ad1aaf5822675ff96b11d725e6937f2e"
+        },
+        {
+          "id": "apps/api/tests/unit/metrics/deletionMetrics.test.ts::describes the child-row series as the tasks the cascade would destroy or detach",
+          "line": 130,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2fb5dd4f03b5a069ad92cf3eeb85cabe5ef04d113e6a067e636e60b2f91d954c"
         }
       ],
       "verdict": "KEEP",
@@ -61539,462 +61574,462 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should create a new project successfully",
-          "line": 375,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e616a3f480795635406d8128930f346e09c89afd73a7d7455045778fbd34fdb"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should use default locale if not provided",
-          "line": 400,
+          "line": 398,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bec1eb098908de83500328167622e519aeac78086e16dcecdbc9704c4100174a"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return 404 for non-existent account",
-          "line": 423,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "097437373cb915699f6ce580fdab794a387525215636d821e29d46ebdc854cf9"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses another tenant's account with the 404 a missing account gets, before any database read",
-          "line": 439,
+          "line": 437,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e20c8c81b09f89d5293f4a9c5649f2400788bcb3b730302c24cc40c46a45863b"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::fails closed with 401 and reads nothing when no principal survived authentication",
-          "line": 478,
+          "line": 476,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bd9fc1fe31f3ae1ce56668fef5c5754380c30e2bb0fed3ea4915cb5a7ef0482"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return 409 when project name already exists",
-          "line": 494,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dbea8b630745cd16c73e1a747d1b48a0ecd93125a1c3d712e5541851a3654770"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return 403 when quota exceeded",
-          "line": 515,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "217a128fccc0f0487e6df82a5f6314627fb126c643c191992e014cc6a46cf53a"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::counts DELETED projects against the quota and explains which slots are held",
-          "line": 538,
+          "line": 536,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7e87d1ff3864f24abf20fd0034d31898ba421fddf1a0f7cfd7a45baa6a34e7d"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::still allows creation while the held slots — live and deleted — are under the limit",
-          "line": 568,
+          "line": 566,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea4149b3e2523e319bcc175bd97a2f1b1c46f199aae517c4acce0607ae2d6b18"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::creates the project when the account's limit is -1, the stored form of unlimited",
-          "line": 584,
+          "line": 582,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cd4f484e8cfe951e38d07c3a3296d3a8de82485dc8f64d7376e68798c53c90e"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses the create when the account's limit is any other negative number",
-          "line": 601,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20dca11479e8e4031a6c44742050558df3bde512c41209da20e3ebf12f2364a7"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::frees the slot again once the held project is permanently erased",
-          "line": 617,
+          "line": 615,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4554246ae26c11b12488ff1368e847a23413371f7bcc31923fdab1671020cd05"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should validate project name format",
-          "line": 648,
+          "line": 646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b346ed88100a5b1ecc49b62a4e7e5f071d719e3d641fd03c0ec910f0960f306"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should validate locale format",
-          "line": 661,
+          "line": 659,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e72a958897a8fb183f946f577b90c74023029c260dd6640d272ab7167b0dd304"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should reject invalid account ID format",
-          "line": 674,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "429399104bb12b3b5b6990c18249e84b67f40880aac8b15807fc49f865fddfce"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a locale outside CONTENT_LOCALES (fr, pt) with 400 and creates no project",
-          "line": 687,
+          "line": 685,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88690b7020d8eab18cc5238e29a92c9e9a274d525a2621eeba078f3be3507eba"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should accept valid locales",
-          "line": 704,
+          "line": 702,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f38546516b64de43ba3cacd5af3b91177a2300fb72f1dc6ecb862a50b86f60f0"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::fails the read with 500 when the project's stored locale is not a content locale",
-          "line": 733,
+          "line": 731,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9310228548e84deea3fb5007b366abc043c0415c1a414cff2b50ffbefa8d0ee4"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::returns the project with its content locale when the stored locale is one",
-          "line": 744,
+          "line": 742,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81003a31641ce7c8b260fa557a60e747519253b06d34e95964d6041ef5e0c332"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::fails the list with 500 when one of the account's projects holds a locale outside the content locales",
-          "line": 757,
+          "line": 755,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc3d61f4f78a044a54f6e1704c635b8d0b2e2b86e18d99cf6126e9f2d746fd32"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should list all projects for an account",
-          "line": 768,
+          "line": 766,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd6df4dbf69f1b9902b611e6d95cd3736323df18ab6333a6785e4f4d98da8f52"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return projects in descending order by creation date",
-          "line": 787,
+          "line": 785,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea30d9639f9a998cf3d92d0a20471309083806b1ab05889184055f151af78f5c"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return empty array for account with no projects",
-          "line": 827,
+          "line": 825,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79dd408cb7a2afefdcff0df94d8f28bda1a68f03649c9cc71f7a80ac9e7d6951"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return 404 for non-existent account #2",
-          "line": 847,
+          "line": 845,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "408a79835d07a92590d3906c0e58d80a6a1612fe25e73eaf55bfd62dff92d73e"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses another tenant's account with the 404 a missing account gets, before any database read #2",
-          "line": 856,
+          "line": 854,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a7209354b9647c1714ed8e74fd8bcdf3cba2f8f60e63cda3e65fb14be47c7dc"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::fails closed with 401 and reads nothing when no principal survived authentication #2",
-          "line": 880,
+          "line": 878,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccc9c788d26320d7650dc559157e81ebd49d9545e5be71af5f2694e5195216a6"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should include all project fields",
-          "line": 895,
+          "line": 893,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9360ca823e2b5802d97c9c9e44333795916c1fd27dd151ab9453d0e42fbd5467"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should reject invalid account ID format #2",
-          "line": 917,
+          "line": 915,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "208516ddf63554fe78c9a2c636421d4253ad2423080c99eeec025dc48564b01c"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::soft-deletes: the row survives with deletedAt set, asserted through the store",
-          "line": 928,
+          "line": 926,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3bb8dbd059029aeb4e386c077e95bb172bd58fad7a1f2aea7e726069fe58cbf7"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::answers the second delete of the same project with 404",
-          "line": 953,
+          "line": 951,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b6084812b39f4bf73caf1495d40de044b566c689a9ed60e25118244e141cebd"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return 404 for non-existent project",
-          "line": 963,
+          "line": 961,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27e1192cfd662a28d6d908def8b8bad3cc546ef570dd6ac117766e4ba1aa1f69"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should reject invalid project ID format",
-          "line": 975,
+          "line": 973,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e999a8adc7820bd46d4cf5e273ebba0f4f663b556eefa5b5a8c8335515b10b2"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should return success message after deletion",
-          "line": 987,
+          "line": 985,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16a7eff0e346cc144b492997b1f48da7a3f429832eaf08074848ed7e1477aa90"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::does NOT cascade: the project's posts and channels survive the soft delete untouched",
-          "line": 1000,
+          "line": 998,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5edf17d8062066af109cf274216a5f755d347733be0b9e303ba99b573747b24"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses to delete a project of another tenant and leaves it live (404, anti-enumeration)",
-          "line": 1041,
+          "line": 1039,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58091717b9767439669d7f4d425658d69b79e551e90fc8a885419f575ad73f85"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::fails closed with 401 and deletes nothing when no principal survived authentication",
-          "line": 1059,
+          "line": 1057,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "603792ddeb262ab31ac73316d17a383bef376d69b06cefc07caf0d4694bf0717"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::writes an audit record naming the customer principal and the soft mode",
-          "line": 1080,
+          "line": 1078,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18c704b50f92746b147eebb492f5d6525793eaca9c36d56808198ce659401bbd"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a member without account:delete with 403 and the project stays live",
-          "line": 1109,
+          "line": 1107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f66f2515211fbb35f65c370a23e55ca03530c04edb02488f2fd941eed2e81db"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::still lets the owner holding account:delete delete the project",
-          "line": 1134,
+          "line": 1132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "436a5f962a5735b551825be60cf49cfec0174c7fee38fe93efc5092f4fe48e19"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::no longer serves a soft-deleted project on GET (read sweep)",
-          "line": 1152,
+          "line": 1150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21903fb7a2adaa058976a696894c7ba26806c8afd40be1451a6264c02d1f8f38"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::destroys the project row, unlike the soft path",
-          "line": 1178,
+          "line": 1176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3d8db0d47efa43d9a48cd5518d1ab18b88e48e11bf83870799cee4ccefb01b5"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::records the authenticated admin principal (request.auth.user.id) on the tombstone, not a placeholder",
-          "line": 1195,
+          "line": 1193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2bb5de133294eaf5db4579c8c6c6b4310607ebaf886049e01c845fea16b7f0cc"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::rejects the hard delete with 401 and destroys nothing when no admin token is present",
-          "line": 1222,
+          "line": 1220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c604a7f031643c70e387e0f7aa9d3dc8f62e6cf9a9713e88dcbdbd386a05f067"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses without a written reason, so the audit record can never be empty",
-          "line": 1236,
+          "line": 1234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8eed22eb2764d7a9759df9fafdd7871fdceba04312ed24ed63708c4e693d7562"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::returns 404 for an unknown project",
-          "line": 1259,
+          "line": 1257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45cd98718330b6f2629928628742f140bca16c4847ad7a7df17b514e70e1f47a"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses with 409 and destroys nothing when the project is still live",
-          "line": 1270,
+          "line": 1268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ceb886171af6c1bce95d225ee80486fe20f3a968127c5e8e6a009a20d0468bc"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::writes an audit record naming the admin and the reason",
-          "line": 1289,
+          "line": 1287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c558959fb841dee527828dd301abf223db7830d110293faa785f10ab2f1f1ed8"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::clears deletedAt for the owning customer and the project is served again",
-          "line": 1330,
+          "line": 1328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97952652ec178b1e86614b87c8741b1717643e934f783ce4b4adffae90e3a532"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::answers 404 for another tenant's soft-deleted project, which stays deleted",
-          "line": 1351,
+          "line": 1349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7cbd223647eefce25e6fcbe49ac3b8e7e342c2b118f3f47541e03be73f426570"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a customer without account:delete with 403 and leaves the project deleted",
-          "line": 1367,
+          "line": 1365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ef15d812bb4a9dcbb45eeb8af2516b602323a1aec8f82cc8188b5111fa592e7"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a SUPPORT admin lacking account:manage with 403 and leaves the project deleted",
-          "line": 1384,
+          "line": 1382,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2c596b051a2441f1cc73a2fe5fcfacf39056865e0627c9ec558fc4cede0cc19"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::restores for an admin who does hold account:manage, so the gate is capability and not blanket denial",
-          "line": 1401,
+          "line": 1399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db0258f383502020dd3a870d620a9d2eb4b9efdfadb4ee9b0182994c9606dcac"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::answers 409 naming the active project that already holds the name",
-          "line": 1414,
+          "line": 1412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3c847ff7f36a612b714b60125f34e97afd6ac2b8e3d978c3e217eb6ac986cae"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::answers 401 and restores nothing when no token is presented",
-          "line": 1447,
+          "line": 1445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66c712fb6a5f90b9abe0acf33957cf9bedabb0961aa633c96c576ac02ab375a4"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::destroys the owner's own soft-deleted project when confirmName matches exactly",
-          "line": 1466,
+          "line": 1464,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ca948148c6b2a7af9a7e8932905416a57c8d730c38a2cd65dec63837599e2e7"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::attributes the self-purge to the CUSTOMER principal on the tombstone and the audit log",
-          "line": 1482,
+          "line": 1480,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f5ce3292a1bd46ae9b153817470d2d5517644457bdf22343e5f3c108ca1d156"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses with 400 and destroys nothing when confirmName is not the project's name",
-          "line": 1516,
+          "line": 1514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55b83d7be3c3f9a905d0e59af08efcba91c4387ecf47eb7f7e4c39f0da091d1d"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses with 400 and destroys nothing when confirmName is omitted entirely",
-          "line": 1534,
+          "line": 1532,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8e338e5d036eba7e06785c511d378890ecfc698405431665ac33658cde5db93"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a LIVE project with 409 even for its owner, and it survives",
-          "line": 1562,
+          "line": 1560,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae4e207310474e0050e74ac2c167fa440162066612f5cd2bda572eccaa77f751"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::answers 404 for another tenant's project even with the right confirmName",
-          "line": 1580,
+          "line": 1578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b9fb56ee763046c77bc2ffa680156758d9b78c8870a6e84b3a9ffab0013f2d4"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a customer without account:delete with 403 and destroys nothing",
-          "line": 1602,
+          "line": 1600,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8883f108f9048b32b8562520a9e673612eba655ecf5b5fa7025aed92dacc6892"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::refuses a SUPPORT admin lacking account:manage with 403 and destroys nothing",
-          "line": 1617,
+          "line": 1615,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7debaf29c419365b684f63a37ef3ece0c30a8787b230ccdeb6b360e0662aaf4a"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should handle database errors gracefully",
-          "line": 1637,
+          "line": 1635,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51d4c98ab635c02e569d6d82403fc4795b3fad6df484525dd8d0c0227718f22a"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should validate required fields for project creation",
-          "line": 1648,
+          "line": 1646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a396c1bd01f1546fe35df41ed39ca456d4872a37b5af5a39dcc7a8db49e4fdd1"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should validate name length constraints",
-          "line": 1658,
+          "line": 1656,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2599aba71b1a93750c3869367c37ae19093eaf9d88be7deb44282149b4f0c19"
         },
         {
           "id": "apps/api/tests/unit/projectRoutes.test.ts::should validate locale format constraints",
-          "line": 1671,
+          "line": 1669,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f966703ab1b6569fbd9e4c05e2a4a9f7b8ba4d0ed79f8c5514da1968c675084"
@@ -87312,7 +87347,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 83,
+      "blockCount": 84,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::bypasses for Account model",
@@ -87875,22 +87910,29 @@
           "bodyHash": "a82734c0c1edd781eff06372c0fdbcc7cdec2fde5c3d875b969a258ff5bec885"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 61 entries",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 58 entries",
           "line": 1282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fb4348ced2c9f45ac98d88555beeddedd8fc444916a43ae77f5977ff5e1d5973"
+          "bodyHash": "934ffe014a63340c95959f5c1735bcb3fb402224c700d41285c376e48c2ad958"
+        },
+        {
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 58 tenant-scoped models, by name",
+          "line": 1286,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3c9487d9cb1cd2ad2097f26916b7a9217fec169aed7edb9307521cdcf4bb6a59"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, apiKey, mediaAsset)",
-          "line": 1286,
+          "line": 1352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d9963f6f010478052592ef440526c236b5d9c9999c367d26ff4d1eab14d9584"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::excludes global tables (account, auditLog, providerBundle, linkClick)",
-          "line": 1294,
+          "line": 1360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3090a7151779e07ad4450d6e9de53ee0a651196dd3363d16bedb92f1d6bf723"
@@ -96098,14 +96140,14 @@
       "blocks": [
         {
           "id": "apps/client/tests/components/MentionsFeed.test.tsx::renders author, body, provider/kind badges and the external link",
-          "line": 44,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8fa4566b97ac2e628221709a57fe41870ceaf1f518f64cd3a2ea1669862d64a4"
         },
         {
           "id": "apps/client/tests/components/MentionsFeed.test.tsx::shows the empty message when there are no mentions",
-          "line": 54,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8146aea310a8954d340edcd619868b6885e5dba4d7107e8bf20a4895cd29f81"
@@ -97542,35 +97584,35 @@
       "blocks": [
         {
           "id": "apps/client/tests/integration/InboxLayout.test.tsx::renders the empty state when the inbox feed has no messages",
-          "line": 124,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "345988834cfe09c340c7e099f6d0526a8d59f1eddc88bd983402638f73fedeb9"
         },
         {
           "id": "apps/client/tests/integration/InboxLayout.test.tsx::renders an inbox message with priority, sentiment, message-type, and CRM badges",
-          "line": 135,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "376407eaeda2096d66223bf73d5d08518c10f2d4de7f4cef7bd3dca262ef9c07"
         },
         {
           "id": "apps/client/tests/integration/InboxLayout.test.tsx::opens the conversation thread when a message is clicked",
-          "line": 150,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a485716aaa892897017646f5aab7a00b219dd648de6f48eb9d7989cd2f9b49d3"
         },
         {
           "id": "apps/client/tests/integration/InboxLayout.test.tsx::pre-fills the reply composer when a suggested-reply chip is clicked",
-          "line": 176,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3ca40a8f7f85d9d390cc79fa1eb4de83c9ad4811c124e6253f6f385e9b3b6f6"
         },
         {
           "id": "apps/client/tests/integration/InboxLayout.test.tsx::shows the inbox error state with a retry button when the feed request fails",
-          "line": 208,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53920a54b4de623b03c96ebdce5edd8751adc5b40b3680fea7d0552d21f5e604"
@@ -106882,32 +106924,32 @@
           "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4c3bbab5e17d0212230a1dc91b62228c33547698448178b925e39b60e8a7629e"
+          "bodyHash": "6cda67d501b52e107bf16d65ec81e739cb79355b53f3590c9996ac7369419f87"
         },
         {
           "id": "packages/core/accounts/tests/unit/HardDeleteAccountUseCase.test.ts::retries a write conflict (P2034) and succeeds on the next attempt",
-          "line": 390,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ec08919a44d69a1a3318e92d92ef9c6b2d22e9724276c221aa0b6d9b8ec8ca6"
         },
         {
           "id": "packages/core/accounts/tests/unit/HardDeleteAccountUseCase.test.ts::does NOT retry a transaction timeout (P2028) — re-running it just spends the budget again",
-          "line": 408,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e47be8b3bd946a97e7d19179cce816778fea0a3a4d3971b45101d5005da950af"
         },
         {
           "id": "packages/core/accounts/tests/unit/HardDeleteAccountUseCase.test.ts::does NOT retry a foreign-key interlock (P2003) — it is durable by construction",
-          "line": 422,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f321147c3382b5af08a968c9782423c1ed8007abe79f239cc32d3e607f6615a6"
         },
         {
           "id": "packages/core/accounts/tests/unit/HardDeleteAccountUseCase.test.ts::gives up after the bounded attempts and says the tenant must be quiesced",
-          "line": 434,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82b972a53e2781859071953aeea5c1d1b27dff3597263775598bd848a0922234"
@@ -110877,28 +110919,28 @@
       "blocks": [
         {
           "id": "packages/core/listening/tests/unit/IngestMentionUseCase.test.ts::returns ok with isNew=true when mention does not already exist",
-          "line": 60,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a96893def74166f7647a6315c058ac58c44444513bf260214503ada6315195b5"
         },
         {
           "id": "packages/core/listening/tests/unit/IngestMentionUseCase.test.ts::returns ok with isNew=false when mention with same provider+externalId already exists",
-          "line": 73,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ecdb58798a961b2d7f1eaaa194c86a105b841c9f3138616d2ced128a2b26d2b"
         },
         {
           "id": "packages/core/listening/tests/unit/IngestMentionUseCase.test.ts::returns VALIDATION_FAILED error when accountId is not a valid UUID",
-          "line": 86,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7296902b0871009dee1b25ff6b9650ac86540cd8dc5a7876cb82713eae748cb2"
         },
         {
           "id": "packages/core/listening/tests/unit/IngestMentionUseCase.test.ts::returns VALIDATION_FAILED error when projectId is not a valid UUID",
-          "line": 97,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1563fc3ed6e68733b9eae5587e55d005766d6b357a876967daf755b04fb5d2e9"
@@ -111461,130 +111503,130 @@
           "line": 311,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "64c3021e32041ce146e8e6252cf8e2ea6d3a4a094e06d9220ee7ef2ab1bc8c48"
+          "bodyHash": "45667fe371f7f10f43e081a023abaeb8cda05d972fa8319b9beb6f58e80cd475"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::retries a write conflict (P2034) and succeeds on the next attempt",
-          "line": 337,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45533f60eaa6da153557f2b2c31ada9b66d55606842886f43261747aa27e89fa"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::does NOT retry a transaction timeout (P2028) — re-running it just spends the budget again",
-          "line": 355,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a095f973a6bd28238c5824bbf8009713163194ae532bdd28787637a051220d19"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::does NOT retry a foreign-key interlock (P2003) — it is durable by construction",
-          "line": 369,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6da0d812f557a85a0120541caecfa7641fc5ec2a5f742658b21c53338524b028"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::gives up after the bounded attempts and says the project must be quiesced",
-          "line": 381,
+          "line": 385,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd987b7e236a4241cfac44216c8a88e077f79e9513c3175a0aeed8e28b6a4d97"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::returns CONFLICT for a LIVE project, so an erasure can only follow a deliberate soft delete",
-          "line": 402,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f6902dd51b01655d065545d679558b4350c6321e90b7d68cb9c8674e0db79f9"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::refuses the live project BEFORE measuring the cascade, so nothing is read on its behalf",
-          "line": 422,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "36194ccb3a5a6c15c35fc7741169969952279c63da72161bd140025b3036943e"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::proceeds for a project that is already soft-deleted",
-          "line": 434,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed6bd074364d30d5041147b76505a6c4f2b0f5dcc36ce038f8a47f0ed46240c9"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::returns NOT_FOUND without touching the cascade when no row carries the id at all",
-          "line": 446,
+          "line": 450,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3a9042290480ca39c53901f88f15272d3082f9d672b37c99b98f860a3366f3a"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::erases a soft-deleted project the calling account owns",
-          "line": 466,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "813c7f5d881361a1263a8f091e5e6b975a95d9adf1f20953a9e0e02d493a70e1"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::carries the acting customer principal and reason to the tombstone context",
-          "line": 478,
+          "line": 482,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf8322d83657d361732b49cd84a588861cd1cd2631ffc3ccffe347bc08eb9ad3"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::returns NOT_FOUND when the project belongs to another account",
-          "line": 499,
+          "line": 503,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0a60918d862acb97c1f4c60ed8dd35aa66eb3ad8bbcbe25c0b8aa226bdf09596"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::answers NOT_FOUND — never CONFLICT — for a foreign project that is LIVE",
-          "line": 515,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30aa0eb1b886a3df84e99aa759352d19fbbf9339c68ed23ee5d0ce5ab2fbf502"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::applies the same interlock to the owning customer: a LIVE project is CONFLICT",
-          "line": 531,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c91d6230e945bb8ca5b73df53b9d1d65216cf6ba637ea68286a6f1a83680963d"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::does NOT gate an admin against the subject's account",
-          "line": 547,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4878f6d51ec54d4dd88e215eed08a733543ed6d2c36c21544e08e0d156a76b97"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::refuses a blank reason on the customer arm too",
-          "line": 564,
+          "line": 568,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "311494c4f06aaee6f4cc5c0f7c32e14ae70b66e45da6ce1a179f9827893afa8a"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::returns VALIDATION_FAILED and destroys nothing when the confirmation name is a different project's",
-          "line": 577,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd02acea2329d245e986cf5ff6bd5bc7a81f771131fc1a2be10f2a77d1626795"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::requires the confirmation name EXACTLY, so surrounding whitespace still refuses",
-          "line": 595,
+          "line": 599,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05df7f1dd94c56a75d0fc593e80817d1e230828208165a2d79baecd59109eeac"
         },
         {
           "id": "packages/core/projects/tests/unit/HardDeleteProjectUseCase.test.ts::checks ownership BEFORE the confirmation, so a foreign project still answers NOT_FOUND",
-          "line": 612,
+          "line": 616,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd9159e5a756cbe70613797b4eaee0cb989ba672ed831efeccef68f42596e039"

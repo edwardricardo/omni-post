@@ -322,7 +322,7 @@
     "@prisma/adapter-pg": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "PrismaPg is the driver adapter of the singleton client (infra/prisma/src/client.ts:169) and of test-client.ts; seed.ts and two scripts are config-class sites run by prisma/tsx.",
+      "utility": "PrismaPg is the driver adapter of the singleton client (infra/prisma/src/client.ts:164) and of test-client.ts; seed.ts and two scripts are config-class sites run by prisma/tsx.",
       "replacement": "None: Prisma 7 requires a driver adapter, and pg is the database.",
       "decidedOn": "2026-10-25",
       "note": "Declared in infra/prisma (dependencies)."
