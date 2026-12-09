@@ -645,9 +645,9 @@ def gate_no_npm_yarn_or_npx(command: str) -> None:
         block("OmniPost convention: use pnpm, never npm/yarn. Rewrite the command with 'pnpm'.")
     if npx:
         block(
-            "OmniPost convention: a tool the workspace installs runs with `pnpm exec`, never npx;"
-            " a launcher that fetches its tool (npx, `pnpm dlx`) runs no gate and no script."
-            " Rewrite the command."
+            "OmniPost convention: a tool the workspace installs runs with `pnpm exec` or a root script"
+            " that names it, never npx; a launcher that fetches its tool (npx, `pnpm dlx`) runs no gate"
+            " and no script. Rewrite the command."
         )
 
 

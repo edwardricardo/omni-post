@@ -4,21 +4,32 @@
  *   two places that run it: the `syncpack` step of `scripts/testing/battery.sh` and the
  *   single-version step of the job `dependency-consistency` of `.github/workflows/fitness.yml`.
  *   Both hand `pnpm exec` the workspace's own syncpack with the gate's flags and name no version,
- *   so the copy that runs is the one the lockfile records with its integrity hash, and a missing
- *   install fails the step instead of fetching a copy; the workflow's step runs after the job's
- *   install, whose lockfile is frozen by default. The files are read as text, and each reader
- *   throws when it does not find exactly one step of the form it reads, so a renamed or reshaped
- *   step fails the suite instead of passing unread.
+ *   so the copy that runs is the one the lockfile records with its integrity hash and no step
+ *   fetches one; the workflow's step runs after the job's install, whose lockfile is frozen by
+ *   default. No other line of the battery or of a workflow runs syncpack, so a second step that
+ *   fetches it under another name fails the suite too. The files are read as text, and each
+ *   reader throws when it does not find exactly one step of the form it reads, so a renamed or
+ *   reshaped step fails the suite instead of passing unread.
  *
  *   The second half runs the declared syncpack from the workspace's install, with the
  *   repository's `.syncpackrc.json` and the gate's flags, on a scratch workspace of three
  *   manifests and a catalog: it passes when they agree, and refuses each kind of finding the gate
  *   exists for. The child's environment is empty and its working directory is the scratch
- *   workspace, so it reads no manifest of the repository.
+ *   workspace, so it reads no manifest of the repository. The configuration's `$schema` names the
+ *   schema the installed package ships, so the file is checked against the version that runs.
  * @layer infrastructure
  */
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,6 +63,42 @@ const RUN_KEY = "        run: ";
 /** The key that makes a step the job's install: the setup action, which installs the workspace. */
 const INSTALL_KEY = "        uses: ./.github/actions/setup-node-pnpm-cache";
 const WITH_KEY = "        with:";
+
+/** The schema the installed syncpack ships, which the configuration names as its `$schema`. */
+const INSTALLED_SCHEMA = "./node_modules/syncpack/schema.json";
+/** The directory of every workflow, each of whose files is read for a line that runs syncpack. */
+const WORKFLOWS_DIR = path.join(".github", "workflows");
+const BATTERY_FILE = path.join("scripts", "testing", "battery.sh");
+/**
+ * syncpack as a word: not inside another name, and not the configuration file's `.syncpackrc`, so a
+ * path, a launcher's argument or a version suffix (`syncpack@15.3.3`) all count.
+ */
+const SYNCPACK_WORD = /(?:^|[^A-Za-z0-9_.])syncpack(?:[^A-Za-z0-9_]|$)/i;
+
+/** One line of a tracked file, trimmed, with the file's path from the repository's root. */
+interface FileLine {
+  readonly file: string;
+  readonly line: string;
+}
+
+/**
+ * The lines of a file that name syncpack as a program: every line that holds the word, but a
+ * comment and a step's `- name:`, which run nothing.
+ */
+const programLines = (file: string): FileLine[] =>
+  readFileSync(path.join(REPO_ROOT, file), "utf8")
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => !line.startsWith("#") && !line.startsWith("- name:"))
+    .filter((line) => SYNCPACK_WORD.test(line))
+    .map((line) => ({ file, line }));
+
+/** Every file under the workflows directory, as a path from the repository's root, sorted. */
+const workflowFiles = (): string[] =>
+  readdirSync(path.join(REPO_ROOT, WORKFLOWS_DIR), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(REPO_ROOT, path.join(entry.parentPath, entry.name)))
+    .sort();
 
 /**
  * The command the battery's one declaration `step <kind> <name> <command…>` of `name` hands its
@@ -223,6 +270,26 @@ describe("the single-version gate's two steps", () => {
     };
 
     expect(commands).toEqual({ battery: PLANNED_COMMAND, workflow: PLANNED_COMMAND });
+  });
+
+  it("runs syncpack on no line of the battery or of any workflow but the two steps, each with the planned command", () => {
+    const lines = [BATTERY_FILE, ...workflowFiles()].flatMap(programLines);
+
+    expect(lines).toEqual([
+      { file: BATTERY_FILE, line: `step static ${BATTERY_STEP} ${PLANNED_COMMAND}` },
+      { file: path.join(WORKFLOWS_DIR, "fitness.yml"), line: `run: ${PLANNED_COMMAND}` },
+    ]);
+  });
+
+  it("names as the configuration's $schema the schema the installed syncpack ships, which is on disk", () => {
+    const config = JSON.parse(readFileSync(SYNCPACK_CONFIG, "utf8")) as { $schema?: unknown };
+
+    const schema = typeof config.$schema === "string" ? config.$schema : "";
+
+    expect({
+      schema,
+      onDisk: schema !== "" && existsSync(path.resolve(REPO_ROOT, schema)),
+    }).toEqual({ schema: INSTALLED_SCHEMA, onDisk: true });
   });
 
   it("runs the workflow's single-version step after the job's one install, whose lockfile is frozen by default", () => {
