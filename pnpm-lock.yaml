@@ -214,8 +214,8 @@ catalogs:
       specifier: 10.76.2
       version: 10.76.2
     '@storybook/addon-a11y':
-      specifier: 11.0.0
-      version: 11.0.0
+      specifier: 11.0.1
+      version: 11.0.1
     '@storybook/addon-vitest':
       specifier: 11.0.0
       version: 11.0.0
@@ -589,7 +589,7 @@ importers:
         version: 1.65.2
       '@storybook/addon-a11y':
         specifier: 'catalog:'
-        version: 11.0.0(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 11.0.1(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@storybook/addon-vitest':
         specifier: 'catalog:'
         version: 11.0.0(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(vitest@4.1.12)
@@ -1143,7 +1143,7 @@ importers:
         version: 1.65.2
       '@storybook/addon-a11y':
         specifier: 'catalog:'
-        version: 11.0.0(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 11.0.1(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       '@storybook/addon-vitest':
         specifier: 'catalog:'
         version: 11.0.0(@vitest/browser-playwright@4.1.12)(@vitest/browser@4.1.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(vitest@4.1.12)
@@ -7359,10 +7359,10 @@ packages:
   '@standard-schema/utils@0.3.0':
     resolution: {integrity: sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==}
 
-  '@storybook/addon-a11y@11.0.0':
-    resolution: {integrity: sha512-k+a69+gWhJ2frYm6pLSNfjmrXHYXKLWFP98iFKFWUEk+4eInJXsDbHmBtIIWKP/GuOo2kp6P4YAoF3JIwQNgDQ==}
+  '@storybook/addon-a11y@11.0.1':
+    resolution: {integrity: sha512-xlQQe3eYpgIF/X9sIy42MkmOJsaDKJwD7FvDz9RAgHaBmxn89SrPyGUVk0UduJMAgDQpwSmdI2uWqJvWGIR0hw==}
     peerDependencies:
-      storybook: ^11.0.0
+      storybook: ^11.0.1
 
   '@storybook/addon-vitest@11.0.0':
     resolution: {integrity: sha512-/9UOUMmtiHbXXWX9BXzMjHzlOCQxVq+bDBNqKnG1cBlu/NHN1MhGzIoN0EixKndkN/gUPa2gQjzFNC9sNF8YKg==}
@@ -15718,7 +15718,7 @@ snapshots:
 
   '@standard-schema/utils@0.3.0': {}
 
-  '@storybook/addon-a11y@11.0.0(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
+  '@storybook/addon-a11y@11.0.1(storybook@11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))':
     dependencies:
       axe-core: 4.14.1
       storybook: 11.0.0(@types/react@19.3.3)(prettier@3.10.1)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
