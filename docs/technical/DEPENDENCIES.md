@@ -209,7 +209,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | lucide-react             | 1.80.0  | Icon library                              |
 | radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
-| recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
+| recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
 | fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
 
@@ -217,17 +217,17 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.35.0  | Rich text editor framework |
-| @tiptap/react                     | 3.35.0  | React integration          |
-| @tiptap/pm                        | 3.35.0  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.35.0  | Basic editor features      |
-| @tiptap/extension-character-count | 3.35.0  | Character counting         |
-| @tiptap/extension-color           | 3.35.0  | Text color                 |
-| @tiptap/extension-highlight       | 3.35.0  | Text highlighting          |
-| @tiptap/extension-link            | 3.35.0  | Link handling              |
-| @tiptap/extension-placeholder     | 3.35.0  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.35.0  | Text styling               |
-| @tiptap/extension-typography      | 3.35.0  | Smart typography           |
+| @tiptap/core                      | 3.35.1  | Rich text editor framework |
+| @tiptap/react                     | 3.35.1  | React integration          |
+| @tiptap/pm                        | 3.35.1  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.1  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.1  | Character counting         |
+| @tiptap/extension-color           | 3.35.1  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.1  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.1  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.1  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.1  | Text styling               |
+| @tiptap/extension-typography      | 3.35.1  | Smart typography           |
 
 ### Utilities
 
@@ -266,7 +266,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 
 | Platform    | SDK/Library                                                                                 | Capabilities                                 |
 | ----------- | ------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| X (Twitter) | twitter-api-v2 1.27.0                                                                       | Publish, analytics, inbox, threads           |
+| X (Twitter) | twitter-api-v2 1.31.0                                                                       | Publish, analytics, inbox, threads           |
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
