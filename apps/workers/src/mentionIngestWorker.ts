@@ -198,7 +198,6 @@ async function persistMention(
     accountId: string;
     projectId: string;
     providerEnum: Provider;
-    source: "SEARCH" | "WEBHOOK";
     trackedTermId?: string;
   },
   deps: MentionJobDeps
@@ -208,7 +207,6 @@ async function persistMention(
     projectId: context.projectId,
     provider: context.providerEnum as ProviderType,
     externalId: mention.providerMentionId,
-    source: context.source,
     ...(context.trackedTermId !== undefined && { trackedTermId: context.trackedTermId }),
     authorName: mention.authorName,
     ...(mention.authorHandle !== undefined && { authorHandle: mention.authorHandle }),
@@ -352,7 +350,6 @@ async function processSearchJob(
           accountId,
           projectId,
           providerEnum,
-          source: "SEARCH",
           ...(trackedTermId !== undefined && { trackedTermId }),
         },
         deps

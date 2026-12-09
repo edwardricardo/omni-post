@@ -44,7 +44,6 @@ interface PrismaSocialMessageRow {
   authorProviderId: string;
   body: string;
   mediaUrls: string[];
-  webhookEventId: string | null;
   relatedPostId: string | null;
   status: string;
   assigneeId: string | null;
@@ -85,7 +84,7 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
   /**
    * @method findByProviderMessageId
    * @description Finds a SocialMessage by the composite unique key (provider + providerMessageId).
-   *   Used for deduplication during webhook ingestion.
+   *   Used for deduplication when a provider sync ingests a message.
    * @param provider - The social media provider
    * @param providerMessageId - The external message ID from the provider
    * @returns The reconstituted aggregate if found, null otherwise
@@ -146,9 +145,6 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
         }),
         ...(aggregate.authorAvatarUrl !== null && {
           authorAvatarUrl: aggregate.authorAvatarUrl,
-        }),
-        ...(aggregate.webhookEventId !== null && {
-          webhookEventId: aggregate.webhookEventId,
         }),
         ...(aggregate.relatedPostId !== null && {
           relatedPostId: aggregate.relatedPostId,
@@ -242,7 +238,6 @@ export class PrismaSocialMessageRepository implements SocialMessageRepository {
       authorProviderId: row.authorProviderId,
       body: row.body,
       mediaUrls: [...row.mediaUrls],
-      webhookEventId: row.webhookEventId,
       relatedPostId: row.relatedPostId,
       status,
       assigneeId: row.assigneeId,

@@ -38,7 +38,6 @@ model Account {
   contentTemplates            ContentTemplate[]
   instagramStoryProjects      InstagramStoryProject[]
   videoProcessingJobs         VideoProcessingJob[]
-  instagramAnalytics          InstagramAnalytics[]
   schedulingRules             SchedulingRule[]
   externalNotificationConfigs ExternalNotificationConfig[]
   campaigns                   Campaign[]
@@ -47,8 +46,6 @@ model Account {
   recurringPosts              RecurringPost[]
   generatedImages             GeneratedImage[]
   projectMembers              ProjectMember[]
-  webhookEvents               WebhookEvent[]
-  webhookSubscriptions        WebhookSubscription[]
   templates                   Template[]
   deletedAt                   DateTime?                    @db.Timestamptz(6)
   socialMessages              SocialMessage[]
@@ -655,10 +652,7 @@ model Project {
   contentTemplates            ContentTemplate[]
   instagramStoryProjects      InstagramStoryProject[]
   videoProcessingJobs         VideoProcessingJob[]
-  instagramAnalytics          InstagramAnalytics[]
   schedulingRules             SchedulingRule[]
-  webhookEvents               WebhookEvent[]
-  webhookSubscriptions        WebhookSubscription[]
   templates                   Template[]
   trackedLinks                TrackedLink[]
   members                     ProjectMember[]
@@ -708,7 +702,6 @@ model Post {
   media                     PostMedia[]
   thread                    Thread?
   contentVersions           ContentVersion[]
-  webhookEvents             WebhookEvent[]
   analytics                 Analytics[]
   publishLogs               PublishLog[]
   approvalRequests          ApprovalRequest[]
@@ -826,9 +819,10 @@ model Channel {
   provider                  Provider
   handle                    String
   // Provider-side account ID (Facebook page_id, Instagram account_id, X user_id, etc.).
-  // Non-secret — kept as a queryable column so webhook processors can resolve a
-  // channel by provider-supplied entity ID without needing to decrypt the
-  // credentials envelope. Populated alongside credentials at OAuth-callback time.
+  // Non-secret — kept as a queryable column so the OAuth callback can find the
+  // existing channel of a grant by (projectId, provider, providerAccountId) without
+  // needing to decrypt the credentials envelope. Populated alongside credentials at
+  // OAuth-callback time.
   providerAccountId         String?
   // OAuth tokens + per-provider metadata, wrapped via EncryptionService
   // (AES-256-GCM). Plaintext only exists in-memory at request time —
@@ -864,7 +858,6 @@ model Channel {
   analytics                 Analytics[]
   socialMessages            SocialMessage[]
   socialConversations       SocialConversation[]
-  mentions                  Mention[]
   analyticsDailySummaries   AnalyticsDailySummary[]
   analyticsMonthlySummaries AnalyticsMonthlySummary[]
   deletedAt                 DateTime?                 @db.Timestamptz(6)
@@ -1420,58 +1413,6 @@ model VideoSegment {
   @@index([createdAt])
 }
 
-model InstagramAnalytics {
-  id        String @id @default(uuid())
-  accountId String
-  projectId String
-
-  // Content reference
-  contentType InstagramContentType
-  contentId   String // Story, post, or reel ID
-  instagramId String? // Instagram's native ID
-
-  // Metrics
-  impressions Int @default(0)
-  reach       Int @default(0)
-  likes       Int @default(0)
-  comments    Int @default(0)
-  shares      Int @default(0)
-  saves       Int @default(0)
-
-  // Story-specific metrics
-  replies      Int? // For Stories
-  taps_forward Int? // For Stories
-  taps_back    Int? // For Stories
-  exits        Int? // For Stories
-
-  // Reels-specific metrics
-  plays           Int? // For Reels
-  completion_rate Float? // For Reels
-
-  // Demographics
-  audience_data Json? // Age, gender, location breakdown
-
-  // Time-based metrics
-  capturedAt  DateTime  @default(now()) @db.Timestamptz(6)
-  periodStart DateTime? @db.Timestamptz(6)
-  periodEnd   DateTime? @db.Timestamptz(6)
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, contentType])
-  @@index([projectId, contentType])
-  @@index([contentType, contentId])
-  @@index([instagramId])
-  @@index([capturedAt])
-  @@index([createdAt])
-  @@index([updatedAt])
-}
-
 model SchedulingRule {
   id          String  @id @default(uuid())
   accountId   String
@@ -1516,136 +1457,6 @@ model SchedulingRule {
   @@index([platforms])
   @@index([createdAt])
   @@index([updatedAt])
-}
-
-// Webhook Event Models for Real-Time Integration
-
-model WebhookEvent {
-  id        String  @id @default(uuid())
-  accountId String?
-  projectId String?
-
-  // Event identification
-  provider  Provider // Source platform
-  eventType WebhookEventType
-  eventId   String // Provider's event ID (for deduplication)
-  signature String // Webhook signature for verification
-
-  // Event data
-  payload        Json // Raw webhook payload
-  headers        Json // Request headers
-  normalizedData Json? // Processed/normalized event data
-
-  // Processing status
-  status    WebhookProcessingStatus @default(PENDING)
-  verified  Boolean                 @default(false)
-  processed Boolean                 @default(false)
-
-  // Processing metadata
-  retryCount     Int       @default(0)
-  maxRetries     Int       @default(3)
-  nextRetryAt    DateTime? @db.Timestamptz(6)
-  lastError      String?
-  processingTime Int? // Processing time in milliseconds
-
-  // Related entities
-  postId    String? // Related post if applicable
-  channelId String? // Related channel if applicable
-
-  // Timestamps
-  receivedAt  DateTime  @default(now()) @db.Timestamptz(6)
-  processedAt DateTime? @db.Timestamptz(6)
-  createdAt   DateTime  @default(now()) @db.Timestamptz(6)
-  updatedAt   DateTime  @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account       Account?       @relation(fields: [accountId], references: [id], onDelete: SetNull)
-  project       Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  post          Post?          @relation(fields: [postId], references: [id], onDelete: SetNull)
-  socialMessage SocialMessage?
-
-  @@unique([provider, eventId]) // Prevent duplicate events
-  @@index([provider, eventType])
-  @@index([status, nextRetryAt])
-  @@index([accountId, provider])
-  @@index([receivedAt])
-  @@index([processed, status])
-  @@index([channelId, eventType])
-}
-
-model WebhookSubscription {
-  id        String  @id @default(uuid())
-  accountId String
-  projectId String?
-
-  // Subscription details
-  provider                   Provider
-  webhookUrl                 String // Our webhook endpoint URL
-  secretKey                  String // Secret for signature verification
-  // Grace-window pair populated during admin-triggered rotation.
-  // While `previousSecretKeyExpiresAt > now()`, the HMAC verifier
-  // accepts signatures produced with `previousSecretKey` so in-flight
-  // webhooks delivered with the old shared secret are not rejected.
-  // Both columns null = no rotation in progress.
-  previousSecretKey          String?
-  previousSecretKeyExpiresAt DateTime? @db.Timestamptz(6)
-  isActive                   Boolean   @default(true)
-
-  // Provider-specific configuration
-  subscriptionId String? // Provider's subscription ID
-  verifyToken    String? // Facebook verification token
-  eventTypes     WebhookEventType[] // Subscribed event types
-
-  // Subscription metadata
-  expiresAt    DateTime? @db.Timestamptz(6) // Subscription expiration
-  lastVerified DateTime? @db.Timestamptz(6) // Last successful verification
-
-  // Statistics
-  eventsReceived  Int       @default(0)
-  eventsProcessed Int       @default(0)
-  lastEventAt     DateTime? @db.Timestamptz(6)
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account Account  @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project Project? @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-  @@unique([accountId, provider, projectId])
-  @@index([provider, isActive])
-  @@index([expiresAt])
-  @@index([lastEventAt])
-}
-
-model WebhookDeadLetter {
-  id              String @id @default(uuid())
-  originalEventId String @unique
-
-  // Original event data
-  provider  Provider
-  eventType WebhookEventType
-  payload   Json
-  headers   Json
-
-  // Failure information
-  failureReason String
-  finalError    String?
-  retryCount    Int
-
-  // Metadata
-  firstFailedAt DateTime  @db.Timestamptz(6)
-  lastRetryAt   DateTime  @db.Timestamptz(6)
-  resolvedAt    DateTime? @db.Timestamptz(6)
-  resolvedBy    String? // Admin user who resolved
-  archivedAt    DateTime? @db.Timestamptz(6) // soft archive — null = active
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  @@index([provider, eventType])
-  @@index([firstFailedAt])
-  @@index([resolvedAt])
 }
 
 // ─── Outbox Dead Letter ─────────────────────────────────────────────────────
@@ -1716,58 +1527,6 @@ enum InstagramContentType {
   REELS
   CAROUSEL
   IGTV
-}
-
-// Webhook-related enums
-
-enum WebhookEventType {
-  // Post lifecycle events
-  POST_PUBLISHED
-  POST_UPDATED
-  POST_DELETED
-  POST_ENGAGEMENT_UPDATE
-
-  // Story/Reel events (Instagram/Facebook)
-  STORY_PUBLISHED
-  STORY_EXPIRED
-  REEL_PUBLISHED
-
-  // Engagement events
-  LIKE_RECEIVED
-  COMMENT_RECEIVED
-  SHARE_RECEIVED
-  MENTION_RECEIVED
-
-  // Account events
-  ACCOUNT_CONNECTED
-  ACCOUNT_DISCONNECTED
-  PERMISSION_CHANGED
-
-  // System events
-  RATE_LIMIT_REACHED
-  QUOTA_EXCEEDED
-  API_ERROR
-
-  // Video events (YouTube)
-  VIDEO_PROCESSED
-  VIDEO_MONETIZED
-
-  // Live streaming events
-  LIVE_STREAM_STARTED
-  LIVE_STREAM_ENDED
-
-  // Analytics events
-  MILESTONE_REACHED
-  VIRAL_CONTENT_DETECTED
-}
-
-enum WebhookProcessingStatus {
-  PENDING
-  PROCESSING
-  COMPLETED
-  FAILED
-  DEAD_LETTER
-  RETRYING
 }
 
 // Enhanced Template System Models
@@ -2153,11 +1912,6 @@ enum OutboundReplyStatus {
 
 // Social Listening (brand mentions)
 
-enum MentionSource {
-  WEBHOOK
-  SEARCH
-}
-
 enum TrackedTermKind {
   BRAND
   MARKET
@@ -2191,7 +1945,7 @@ model TrackedTerm {
 }
 
 /// Normalized brand-mention corpus. Append-only ingestion read model written by
-/// the mention-ingest worker (search polling + webhook fetch). Deduplicated by
+/// the mention-ingest worker's search polling. Deduplicated by
 /// (provider, externalId). Sentiment fields are nullable — populated later by a
 /// decoupled enrichment step, never blocking ingestion.
 model Mention {
@@ -2201,8 +1955,6 @@ model Mention {
   provider          Provider
   externalId        String
   trackedTermId     String?
-  channelId         String?
-  source            MentionSource
   authorName        String
   authorHandle      String?
   authorAvatarUrl   String?
@@ -2220,7 +1972,6 @@ model Mention {
 
   account     Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
   project     Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  channel     Channel?     @relation(fields: [channelId], references: [id], onDelete: SetNull)
   trackedTerm TrackedTerm? @relation(fields: [trackedTermId], references: [id], onDelete: SetNull)
 
   @@unique([provider, externalId])
@@ -2290,7 +2041,6 @@ model SocialMessage {
   authorProviderId  String
   body              String
   mediaUrls         String[]            @default([])
-  webhookEventId    String?             @unique
   relatedPostId     String?
   status            SocialMessageStatus @default(UNREAD)
   assigneeId        String?
@@ -2308,7 +2058,6 @@ model SocialMessage {
   project         Project               @relation(fields: [projectId], references: [id], onDelete: Cascade)
   channel         Channel               @relation(fields: [channelId], references: [id], onDelete: Cascade)
   conversation    SocialConversation?   @relation(fields: [conversationId], references: [id], onDelete: SetNull)
-  webhookEvent    WebhookEvent?         @relation(fields: [webhookEventId], references: [id], onDelete: SetNull)
   relatedPost     Post?                 @relation(fields: [relatedPostId], references: [id], onDelete: SetNull)
   assignee        CustomerUser?         @relation(fields: [assigneeId], references: [id], onDelete: SetNull)
   outboundReplies SocialOutboundReply[]

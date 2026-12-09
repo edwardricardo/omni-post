@@ -42,10 +42,8 @@ export const listeningHandlers: HttpHandler[] = [
           {
             id: "mention-1",
             provider: "X",
-            source: "SEARCH",
             trackedTermId: "term-1",
             trackedTermKind: "BRAND",
-            channelId: null,
             authorName: "Jane Fan",
             authorHandle: "janefan",
             authorAvatarUrl: null,

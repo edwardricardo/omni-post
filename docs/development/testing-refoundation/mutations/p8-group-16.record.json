@@ -1,0 +1,55 @@
+{
+  "base": "8cf61da6dcada2d96b9846b079ad801c4e6f3f2b",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3687d0a274d10d9c3b246983f02ed21cb1fae764304ccf135371d1de90cbc426",
+            "head": "3687d0a274d10d9c3b246983f02ed21cb1fae764304ccf135371d1de90cbc426"
+          },
+          "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::findFirst-then-create dedup (worker pattern) yields a single row"
+        },
+        {
+          "bodyHash": {
+            "base": "ffdf4a75899a0828f3e4984df800182bf2287355ecc3cdd3bd8aa5ce60978a42",
+            "head": "667efe2942aff6558d54dfacb9b6888af628acc66aad4028df996a45d9ba1da7"
+          },
+          "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::persists a normalized mention with nullable enrichment fields"
+        },
+        {
+          "bodyHash": {
+            "base": "97274e92064d8948f62b958db5ddbd4d38ff675edcfb72490077bc0ad6070725",
+            "head": "97274e92064d8948f62b958db5ddbd4d38ff675edcfb72490077bc0ad6070725"
+          },
+          "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::rejects a duplicate (provider, externalId) — the idempotency backstop"
+        },
+        {
+          "bodyHash": {
+            "base": "09fa8b90e33d15f7bdeadefb78afd51b4d063a1dcb2926d849f24cddead5859d",
+            "head": "09fa8b90e33d15f7bdeadefb78afd51b4d063a1dcb2926d849f24cddead5859d"
+          },
+          "id": "apps/api/tests/integration/mentionIngest.integration.test.ts::stores tracked-term attribution + sentiment when later enriched"
+        }
+      ],
+      "id": "p8-16-mention-ingest-source-column-left",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/integration/mentionIngest.integration.test.ts::Mention listening corpus integration (idempotency) > findFirst-then-create dedup (worker pattern) yields a single row",
+          "apps/api/tests/integration/mentionIngest.integration.test.ts::Mention listening corpus integration (idempotency) > persists a normalized mention with nullable enrichment fields",
+          "apps/api/tests/integration/mentionIngest.integration.test.ts::Mention listening corpus integration (idempotency) > rejects a duplicate (provider, externalId) — the idempotency backstop",
+          "apps/api/tests/integration/mentionIngest.integration.test.ts::Mention listening corpus integration (idempotency) > stores tracked-term attribution + sentiment when later enriched"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/integration/mentionIngest.integration.test.ts"],
+        "head": ["apps/api/tests/integration/mentionIngest.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

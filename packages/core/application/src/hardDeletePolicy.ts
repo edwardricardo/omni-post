@@ -23,14 +23,16 @@ export const HARD_DELETE_MAX_POSTS = 50_000;
 
 /**
  * Upper bound on the CHILD dimension of the same cascade: the rows in the
- * directly-countable child populations (`Task`, `WebhookEvent`) the delete would
- * destroy or detach. A second bound, not a replacement, because the two dimensions
+ * directly-countable child population (`Task`) the delete would destroy or
+ * detach. A second bound, not a replacement, because the two dimensions
  * fail independently — a tenant can be far under the post ceiling and still be
  * unremovable, which is exactly the hole a posts-only guard left open.
  *
- * SIZED ON MEASUREMENT, on this schema, against PostgreSQL 16 with the cascade's
- * foreign-key indexes in place:
- *   - 10 000 posts + 1 000 000 child rows: ~1.0 s to pre-delete the webhook events
+ * SIZED ON MEASUREMENT, against PostgreSQL 16 with the cascade's foreign-key indexes
+ * in place, on a cascade that deleted its child rows in a statement of their own ahead
+ * of the account. That bench did not time this cascade, where the database deletes the
+ * tasks with their account and detaches them from their project inside the one delete:
+ *   - 10 000 posts + 1 000 000 child rows: ~1.0 s for the statement that deleted them
  *     plus ~1.1 s for the account cascade, against the 120 000 ms transaction
  *     budget. The same shape WITHOUT those indexes took 14.3 s, and at a tenth of
  *     the child rows it took 4.5 s for a single project — the indexes are what make

@@ -160,7 +160,7 @@ function upperFirst(name: string): string {
  * parentheses that the installing SQL never wrote:
  *
  * ```text
- * -- the standard body, on 60 of the 61 enrolled policies (and on the
+ * -- the standard body, on 57 of the 58 enrolled policies (and on the
  * -- variant's WITH CHECK):
  * ((( SELECT current_setting('app.account_id'::text, true) AS current_setting) = '__system__'::text)
  *  OR ("accountId" = ( SELECT current_setting('app.account_id'::text, true) AS current_setting)))
@@ -177,7 +177,7 @@ function upperFirst(name: string): string {
  *
  * **The read-back is load-bearing, and it is measured rather than asserted.**
  * The obvious spelling of the rule — count occurrences of the glued literal
- * `"(select current_setting("` — matches **zero** times across all 61 deployed
+ * `"(select current_setting("` — matches **zero** times across all 58 deployed
  * policies, because the deparser emits `( SELECT`, with one space, and
  * collapsing whitespace runs leaves that space in place. A gate written from
  * that literal would have red-lined the entire compliant catalog on its first
@@ -909,7 +909,7 @@ describe("Row Level Security — tenant_isolation policy", () => {
 
       // One finding line per offending policy, NAMING the table and which
       // clause moved. "The catalog is not uniform" would send whoever reads
-      // the failure to re-derive the offender from 61 rows by hand.
+      // the failure to re-derive the offender from 58 rows by hand.
       const findings: string[] = [];
       let compliantCount = 0;
       let hoistedReads = 0;
@@ -943,7 +943,7 @@ describe("Row Level Security — tenant_isolation policy", () => {
       // declares no WITH CHECK is compliant with 2 hoisted reads, not 4 — the
       // per-clause rule above already grants that exemption, and a flat ×4 here
       // would silently override it and red-line a catalog every per-clause rule
-      // calls compliant. Vacuous today (all 61 declare one, measured), but the
+      // calls compliant. Vacuous today (all 58 declare one, measured), but the
       // sweep migration's own polwithcheck IS NULL branch exists precisely to
       // make that state reachable.
       assert.strictEqual(compliantCount, rows.length);
@@ -1030,7 +1030,7 @@ describe("Row Level Security — tenant_isolation policy", () => {
       // fail on it" and "the gate treats it as correct" are different claims,
       // and only the second survives someone adding a non-null requirement.
       //
-      // Vacuous on today's catalog by measurement — all 61 declare a WITH
+      // Vacuous on today's catalog by measurement — all 58 declare a WITH
       // CHECK — which is exactly why the fixture is the proof. The sweep
       // migration carries the same branch for the same reason and proved it the
       // same way, on a rolled-back re-create of this very table.

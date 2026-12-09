@@ -126,5 +126,15 @@ describe("deletion metrics", () => {
 
       expect(await histogramSum("hard_delete_impact_posts", "account")).toBe(60_000);
     });
+
+    it("describes the child-row series as the tasks the cascade would destroy or detach", async () => {
+      const metric = client.register.getSingleMetric("hard_delete_impact_child_rows");
+
+      const snapshot = await metric?.get();
+
+      expect(snapshot?.help).toMatch(
+        /^Dependent rows \(tasks\) the same cascade would destroy or detach\. /
+      );
+    });
   });
 });

@@ -338,7 +338,7 @@ in one of five classes:
 - **Class A** — symmetric encrypted with a KEK (rotation requires re-wrap)
 - **Class B** — hashed (one-way, password-style; rotation = re-hash on update)
 - **Class C** — stored in plaintext (a red flag for a credential; see [§6.5](#65-class-c--plaintext))
-- **Class D** — HMAC / signing key for webhooks (shared with provider)
+- **Class D** — HMAC / signing key for webhooks (shared with provider); the database holds none of a Platform's, and a billing provider's is a Class A value when it is stored (see [§6.3](#63-class-d--hmac--webhook-signing-secrets))
 - **Class E** — temporary tokens (one-time use, short TTL)
 
 ### 6.1 Class A — KEK-encrypted
@@ -378,22 +378,17 @@ upgrade on next login.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
-| Model.field                       | Generation                        | Use                                   | Notes                                    |
-| --------------------------------- | --------------------------------- | ------------------------------------- | ---------------------------------------- |
-| `WebhookSubscription.secretKey`   | `randomBytes(32).toString('hex')` | HMAC-SHA256 over webhook body         | Verified by no code (see WEBHOOK-INGEST) |
-| `WebhookSubscription.verifyToken` | `randomBytes(16).toString('hex')` | Provider-specific origin verification | Checked by no code (see WEBHOOK-INGEST)  |
+The database stores no signing secret of a Platform's webhook: no model holds one, or the
+verify token of such a webhook, and no route receives a Platform's webhook. The requirements of
+a rebuilt webhook reception, its signing secret, its verify token and the rotation of the
+secret included, are in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`).
 
-Since the inbound webhook pipeline left the tree on 2026-12-04, no code verifies either
-secret. Its rebuild verifies the signature over the raw body, and the verify token where
-the provider uses one, before it trusts a payload or resolves a tenant: the requirement is
-in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`). The rotation described below ran
-from the admin's webhook section, which left the tree on 2026-12-05: nothing rotates the stored rows
-today. The steps below are what the rebuild must provide, not a runbook an operator can follow now.
-
-Shared secrets — omni-post generates, the provider stores. Rotation
-procedure: regenerate locally, push to provider via their API or UI,
-update the `WebhookSubscription` row. Detailed rotation cadence in
-[T0A §7](./T0A_SECRETS_ROTATION_RUNBOOK.md#7-canonical-cryptoperiods-nist-sp-800-57-part-1-rev-5).
+The webhook secrets of the two billing providers are signing secrets too, and they are held
+elsewhere. Billing verifies with the environment secrets of [§5.4](#54-payment). The platform
+credential store also accepts a `webhookSecret` for each provider
+(`packages/core/settings/src/credentialKeys.ts`), kept as every value of that store is: a
+Class A value ([§6.1](#61-class-a--kek-encrypted)). Billing does not read the stored one until
+the plan row `BILL-5` (`docs/product/plan/chain.md`) makes it read the saved configuration.
 
 ### 6.4 Class E — Temporary tokens
 
@@ -423,12 +418,11 @@ has no row for it.
 
 ### 6.5 Class C — plaintext
 
-Read from `infra/prisma/schema.prisma` on 2026-10-17. This section replaces the database secrets inventory, [`docs/security/SECRETS_DATABASE_INVENTORY.md`](https://github.com/edwardricardo/omni-post/blob/1a48bbf357fff7553159ba90002455f47181bf56/docs/security/SECRETS_DATABASE_INVENTORY.md), which was removed from the repository that day (git history keeps it; the link is its last version); its classes A, B, D and E are the tables above, and its gap list is closed or stale.
+Read from `infra/prisma/schema.prisma` on 2026-10-17. This section replaces the database secrets inventory, [`docs/security/SECRETS_DATABASE_INVENTORY.md`](https://github.com/edwardricardo/omni-post/blob/1a48bbf357fff7553159ba90002455f47181bf56/docs/security/SECRETS_DATABASE_INVENTORY.md), which was removed from the repository that day (git history keeps it; the link is its last version); its classes A, B and E are the tables above, its class D is §6.3, and its gap list is closed or stale.
 
-None of the credentials that inventory flagged as plaintext is stored that way today: `Channel.credentials`, `OidcConfiguration.clientSecret` and `ExternalNotificationConfig.webhookUrl` are envelope columns (`credentialsCiphertext`, `clientSecretCiphertext`, `webhookUrlCiphertext`, each with its key version), and `AdminSession` keeps only `refreshTokenHash`. Three kinds of value are still stored as written:
+None of the credentials that inventory flagged as plaintext is stored that way today: `Channel.credentials`, `OidcConfiguration.clientSecret` and `ExternalNotificationConfig.webhookUrl` are envelope columns (`credentialsCiphertext`, `clientSecretCiphertext`, `webhookUrlCiphertext`, each with its key version), and `AdminSession` keeps only `refreshTokenHash`. Two kinds of value are still stored as written:
 
 - `SamlConfiguration.idpCertificate`, a public X.509 certificate, by design;
-- `WebhookSubscription.secretKey` and `WebhookSubscription.verifyToken`, the shared secrets of §6.3;
 - the temporary tokens of §6.4, which are looked up as stored.
 
 ---
@@ -560,19 +554,19 @@ Cryptoperiods consolidated from NIST SP 800-57 Part 1 Rev 5. Detailed
 schedule template in
 [T0A §7](./T0A_SECRETS_ROTATION_RUNBOOK.md#7-canonical-cryptoperiods-nist-sp-800-57-part-1-rev-5).
 
-| Category                                                                            | Cadence                        | Rotation method                                                           |
-| ----------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------- |
-| Symmetric encryption key (KEK) — `PLATFORM_ENCRYPTION_KEY`, with its prior versions | 1 year                         | Re-wrap of all dependent ciphertexts using the version discriminator      |
-| JWT signing keys — `JWT_*_SECRET`, `ADMIN_JWT_*_SECRET`, `CUSTOMER_JWT_SECRET`      | 90 days                        | Dual-key validity window; existing tokens stay valid until natural expiry |
-| Session / cookie secrets — `COOKIE_SECRET`                                          | 90 days                        | Same dual-key window                                                      |
-| Database password (embedded in `DATABASE_URL`)                                      | 1 year                         | Roll the DB role password, update env var, restart                        |
-| Redis password (`REDIS_PASSWORD`)                                                   | 1 year                         | Same as DB                                                                |
-| Storage credentials (`S3_*`, `DO_SPACES_KEY`, `DO_SPACES_SECRET`)                   | 1 year (cloud IAM convention)  | Provider-side rotation                                                    |
-| Third-party API keys (`OPENAI_*`, `RESEND_*`, `STRIPE_*`, etc.)                     | 1 year                         | Provider-side rotation; update env var                                    |
-| Provider OAuth client secrets                                                       | Provider-controlled (re-issue) | Re-issue in provider console; update env var                              |
-| Hashed values (Class B)                                                             | N/A (re-hash on update)        | Transparent rehash via `needsRehash`                                      |
-| HMAC / webhook signing (Class D)                                                    | 1 year                         | Regenerate locally, push to provider, update DB row                       |
-| Temporary tokens (Class E)                                                          | Per-token TTL (no rotation)    | Issued and consumed; never long-lived                                     |
+| Category                                                                            | Cadence                        | Rotation method                                                                                                                |
+| ----------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Symmetric encryption key (KEK) — `PLATFORM_ENCRYPTION_KEY`, with its prior versions | 1 year                         | Re-wrap of all dependent ciphertexts using the version discriminator                                                           |
+| JWT signing keys — `JWT_*_SECRET`, `ADMIN_JWT_*_SECRET`, `CUSTOMER_JWT_SECRET`      | 90 days                        | Dual-key validity window; existing tokens stay valid until natural expiry                                                      |
+| Session / cookie secrets — `COOKIE_SECRET`                                          | 90 days                        | Same dual-key window                                                                                                           |
+| Database password (embedded in `DATABASE_URL`)                                      | 1 year                         | Roll the DB role password, update env var, restart                                                                             |
+| Redis password (`REDIS_PASSWORD`)                                                   | 1 year                         | Same as DB                                                                                                                     |
+| Storage credentials (`S3_*`, `DO_SPACES_KEY`, `DO_SPACES_SECRET`)                   | 1 year (cloud IAM convention)  | Provider-side rotation                                                                                                         |
+| Third-party API keys (`OPENAI_*`, `RESEND_*`, `STRIPE_*`, etc.)                     | 1 year                         | Provider-side rotation; update env var                                                                                         |
+| Provider OAuth client secrets                                                       | Provider-controlled (re-issue) | Re-issue in provider console; update env var                                                                                   |
+| Hashed values (Class B)                                                             | N/A (re-hash on update)        | Transparent rehash via `needsRehash`                                                                                           |
+| HMAC / webhook signing (Class D)                                                    | 1 year                         | None of a Platform stored (§6.3), and the rebuild's rotation is in `WEBHOOK-INGEST`; a billing provider's rotates as §5.4 says |
+| Temporary tokens (Class E)                                                          | Per-token TTL (no rotation)    | Issued and consumed; never long-lived                                                                                          |
 
 ---
 

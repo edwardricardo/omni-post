@@ -43,7 +43,6 @@ const seededMessage: InboxMessage = {
   authorProviderId: "ig-author-1",
   body: "This product is terrible, I want a refund!",
   mediaUrls: [],
-  webhookEventId: null,
   relatedPostId: null,
   status: "UNREAD",
   assigneeId: null,

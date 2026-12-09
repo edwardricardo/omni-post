@@ -1,0 +1,17 @@
+[
+  {
+    "id": "p8-16-mention-ingest-source-column-left",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/mentionIngest.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::persists a normalized mention with nullable enrichment fields",
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::rejects a duplicate (provider, externalId) — the idempotency backstop",
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::findFirst-then-create dedup (worker pattern) yields a single row",
+      "apps/api/tests/integration/mentionIngest.integration.test.ts::stores tracked-term attribution + sentiment when later enriched"
+    ],
+    "subject": "infra/prisma/src/extensions/tenantGuard.ts",
+    "search": "  \"mention\",",
+    "replace": "",
+    "note": "The column `Mention.source` and its enum leave the schema with the migration `20261209000000_remove_webhook_schema`. The suite's four blocks create their mention from one shared fixture, and at the base that fixture writes `source: \"SEARCH\"`; the first block also asserts that the stored row holds it. On the new schema the client knows no such field, so every block of the base file fails, and the head file, whose fixture no longer writes the field and whose first block keeps every other assertion (the id, the null enrichment fields, the null term), passes. Only the first block's body changes; the other three are listed because the base fixture makes them red too. That result of the clean runs gives the verdict: the old test fails on the new code. The mutation takes `mention` out of the tenant-scoped set of the guard. The suite's client is built without the guard (`apps/api/tests/integration/helpers/seedPrismaClient.ts`, over `createTestPrismaClient`), so the mutation does not reach the suite and is not what decides the case. Measured on node:test's integration tier, against a database migrated to the head's schema."
+  }
+]

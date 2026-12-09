@@ -53,7 +53,8 @@ export const REDACT_PATHS: readonly string[] = Object.freeze([
   "appSecret",
   // Whoever holds a bot token acts as the bot.
   "botToken",
-  // The signing secret of a webhook subscription: it forges deliveries.
+  // The Stripe secret key (the gateway configuration and the STRIPE platform credentials) acts on
+  // the platform's Stripe account; a gateway's webhook secret forges the billing events it signs.
   "secretKey",
   "webhookSecret",
   // The TOTP seed generates every future code; each backup code is a second factor.

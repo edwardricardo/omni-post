@@ -1279,8 +1279,74 @@ describe("tenantGuardExtension", () => {
   });
 
   describe("model classification", () => {
-    it("getTenantScopedModels returns 61 entries", () => {
-      expect(getTenantScopedModels().size).toBe(61);
+    it("getTenantScopedModels returns 58 entries", () => {
+      expect(getTenantScopedModels().size).toBe(58);
+    });
+
+    it("getTenantScopedModels returns exactly the 58 tenant-scoped models, by name", () => {
+      // The size alone passes a model taken out and another put in; the names do not.
+      const enrolled = [...getTenantScopedModels()].sort();
+
+      expect(enrolled).toEqual([
+        "aIPromptTemplate",
+        "accountCredential",
+        "accountOnboarding",
+        "accountSubscription",
+        "aiTokenUsage",
+        "apiKey",
+        "approvalWorkflow",
+        "assetFolder",
+        "assetTag",
+        "billingEvent",
+        "brandKit",
+        "brandVoice",
+        "bulkScheduleBatch",
+        "campaign",
+        "channel",
+        "consentRecord",
+        "contentTemplate",
+        "conversion",
+        "crmActivity",
+        "crmConnection",
+        "crmContact",
+        "customReport",
+        "customerUser",
+        "dsarRequest",
+        "externalNotificationConfig",
+        "gatewaySwitchEvent",
+        "generatedImage",
+        "glossary",
+        "instagramStoryProject",
+        "integrationApiKey",
+        "integrationSubscription",
+        "invoice",
+        "mediaAsset",
+        "mention",
+        "oidcConfiguration",
+        "post",
+        "postContent",
+        "postMedia",
+        "project",
+        "projectMember",
+        "recurringPost",
+        "referralCode",
+        "repurposeProposal",
+        "sagaInstance",
+        "samlConfiguration",
+        "samlSession",
+        "scheduledReport",
+        "schedulingRule",
+        "socialConversation",
+        "socialMessage",
+        "styleGuideRule",
+        "task",
+        "template",
+        "trackedLink",
+        "trackedTerm",
+        "trendRadarResult",
+        "usageMetric",
+        "videoProcessingJob",
+      ]);
     });
 
     it("includes well-known tenant tables (project, apiKey, mediaAsset)", () => {
