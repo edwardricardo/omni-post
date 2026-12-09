@@ -341,7 +341,6 @@ install_dev_tools() {
         "tsx"
         "lighthouse"
         "@lhci/cli"
-        "autocannon"
         "clinic"
         "k6"
     )
