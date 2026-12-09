@@ -39,11 +39,11 @@
 -- ("SocialMessage_webhookEventId_key"). "Mention" and "SocialMessage" keep their policies and
 -- every other index.
 --
--- HOW THIS FILE RUNS AND HOW IT RECOVERS. `prisma migrate deploy` opens no transaction around a
--- migration file: it sends the statements one by one on one connection and each commits as it
--- ends (measured with Prisma 7.10.1 against PostgreSQL 15: one transaction id per statement;
--- prisma-engines 7.10.1, schema-engine/ARCHITECTURE.md, "Why does Migrate not run migrations in
--- a transaction by default?"). The file is written for that:
+-- HOW THIS FILE RUNS AND HOW IT RECOVERS. Prisma Migrate wraps no migration in a transaction
+-- (prisma-engines 7.10.1, schema-engine/ARCHITECTURE.md). Measured with Prisma 7.10.1 against
+-- PostgreSQL 15: a file of plain statements, as this one, is sent statement by statement on one
+-- connection and each commits as it ends, while a file that holds a dollar-quoted block runs
+-- whole in one transaction. The file is written for the first:
 -- - The two timeouts are set for the session. `SET LOCAL` outside a transaction block warns and
 --   sets nothing, so it would bound no statement here. With `SET`, a drop that cannot take its
 --   lock within 5 s fails instead of queueing behind a reader and stalling every request behind
@@ -53,8 +53,8 @@
 --   can run again: each drop carries `IF EXISTS`, and the `DELETE` matches nothing the second
 --   time. Recovery is `prisma migrate resolve --rolled-back 20261209000000_remove_webhook_schema`
 --   and then `prisma migrate deploy`, which runs the file from its top.
--- - `IF EXISTS` would also pass over a misspelt name. `prisma migrate diff` from a database that
---   ran this file to the schema reports no difference: every name below is the real one.
+-- - `IF EXISTS` would also pass over a misspelt name: `prisma migrate diff` reports no difference
+--   after this file (tables, columns, types), and pg_constraint held both constraints before it.
 
 SET lock_timeout = '5s';
 SET statement_timeout = '60s';
