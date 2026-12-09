@@ -313,7 +313,7 @@ Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 7.0.1   | Custom matchers                      |
 | jsdom                     | 31.0.1  | Browser environment simulation       |
-| @playwright/test          | 1.65.1  | E2E testing                          |
+| @playwright/test          | 1.65.2  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |
@@ -364,8 +364,8 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 | @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.1  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.6.2  | Pre-commit staged file linting                              |
-| knip                             | 6.48.0  | Dead code detection                                         |
+| lint-staged                      | 17.6.3  | Pre-commit staged file linting                              |
+| knip                             | 6.50.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
 
