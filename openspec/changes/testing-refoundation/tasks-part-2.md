@@ -493,7 +493,7 @@ Method for rows 2.16.2 to 2.16.9, slices in sequence, each from `main` (L43): th
 ### 4.9 · `refound/1-registered-entrypoints` (PR R14) — reach part B
 
 - [ ] 4.9.1 RED WU-1.14 · test-reach-contract › Workflows invoke only registered entrypoints, and every measured package exposes the canonical scripts · CODE ~20 · slice `refound/1-registered-entrypoints` — plant `run: pnpm --filter @apps/api exec vitest run tests/unit/foo` → exit 1.
-- [ ] 4.9.2 GREEN WU-1.14 · test-reach-contract › Workflows invoke only registered entrypoints, and every measured package exposes the canonical scripts · CODE ~110 · slice `refound/1-registered-entrypoints` — part B over `.github/workflows/*.yml` with `yaml`: (B1) no `vitest` / `node --test` / `playwright test` / `k6 run` with a positional path outside the forms registered in `collectors.json`; (B2) every `pnpm … test*` / `turbo run test*` is one of `test`, `test:coverage`, `test:integration`, `test:e2e`; repoint the last offender in `dependency-updates.yml`.
+- [ ] 4.9.2 GREEN WU-1.14 · test-reach-contract › Workflows invoke only registered entrypoints, and every measured package exposes the canonical scripts · CODE ~110 · slice `refound/1-registered-entrypoints` — part B over `.github/workflows/*.yml` with `yaml`: (B1) no `vitest` / `node --test` / `playwright test` / `k6 run` with a positional path outside the forms registered in `collectors.json`; (B2) every `pnpm … test*` / `turbo run test*` is one of `test`, `test:coverage`, `test:integration`, `test:e2e`.
 - [ ] 4.9.3 **Red proof** WU-1.14 · CODE ~0 · slice `refound/1-registered-entrypoints` — 4.9.1 through the complete step; restore.
 - [ ] 4.9.4 Tracker: Gates row (part B) · CODE ~4 · slice `refound/1-registered-entrypoints`.
 

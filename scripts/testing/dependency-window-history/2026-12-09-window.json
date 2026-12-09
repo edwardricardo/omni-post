@@ -1,0 +1,174 @@
+{
+  "version": 1,
+  "instant": "2026-12-09T02:49:49.000Z",
+  "updates": [
+    {
+      "name": "@eslint/js",
+      "installed": "9.39.5",
+      "target": "10.0.1",
+      "maturedAt": "2024-08-02T20:05:34.825Z",
+      "days": 858,
+      "left": {
+        "reason": "held",
+        "hold": "`@eslint/js`"
+      }
+    },
+    {
+      "name": "@playwright/test",
+      "installed": "1.65.1",
+      "target": "1.65.2",
+      "maturedAt": "2026-12-08T17:55:19.157Z",
+      "days": 0,
+      "taken": {
+        "pull": 1097
+      }
+    },
+    {
+      "name": "@testing-library/jest-dom",
+      "installed": "7.0.1",
+      "target": "8.0.0",
+      "maturedAt": "2026-11-26T03:09:34.583Z",
+      "days": 12,
+      "left": {
+        "reason": "peer range: 8.0.0 peers vitest >=5 <6, and vitest is held at 4.1.12 by its hold row; moves with the vitest 5 unit"
+      }
+    },
+    {
+      "name": "@vitest/browser",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:24:37.187Z",
+      "days": 89,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "@vitest/browser-playwright",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:22:01.962Z",
+      "days": 89,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:21:54.737Z",
+      "days": 89,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "autocannon",
+      "installed": "8.0.0",
+      "target": "9.0.0",
+      "maturedAt": "2026-11-13T17:46:44.262Z",
+      "days": 25,
+      "taken": {
+        "pull": 1096
+      }
+    },
+    {
+      "name": "eslint",
+      "installed": "9.39.5",
+      "target": "10.16.0",
+      "maturedAt": "2026-02-13T22:30:47.920Z",
+      "days": 298,
+      "left": {
+        "reason": "held",
+        "hold": "`eslint`"
+      }
+    },
+    {
+      "name": "eslint-plugin-jsdoc",
+      "installed": "65.4.5",
+      "target": "65.6.3",
+      "maturedAt": "2026-11-20T14:11:33.270Z",
+      "days": 18,
+      "left": {
+        "reason": "measured breakage: from 65.5.5 the require-param message changes and apps/api/tests/unit/scripts/jsdocRules.test.ts:292 pins the old text; its own unit before 2026-12-20T14:11Z"
+      }
+    },
+    {
+      "name": "knip",
+      "installed": "6.48.0",
+      "target": "6.50.0",
+      "maturedAt": "2026-12-04T20:21:35.059Z",
+      "days": 4,
+      "taken": {
+        "pull": 1097
+      }
+    },
+    {
+      "name": "lint-staged",
+      "installed": "17.6.2",
+      "target": "17.6.3",
+      "maturedAt": "2026-12-05T07:44:05.628Z",
+      "days": 3,
+      "taken": {
+        "pull": 1097
+      }
+    },
+    {
+      "name": "msw",
+      "installed": "2.15.0",
+      "target": "3.0.8",
+      "maturedAt": "2026-10-05T15:45:58.091Z",
+      "days": 64,
+      "left": {
+        "reason": "held",
+        "hold": "`msw`"
+      }
+    },
+    {
+      "name": "playwright",
+      "installed": "1.65.1",
+      "target": "1.65.2",
+      "maturedAt": "2026-12-08T17:53:45.463Z",
+      "days": 0,
+      "taken": {
+        "pull": 1097
+      }
+    },
+    {
+      "name": "typescript",
+      "installed": "6.0.3",
+      "target": "7.0.2",
+      "maturedAt": "2026-07-15T15:55:18.431Z",
+      "days": 146,
+      "left": {
+        "reason": "held",
+        "hold": "`typescript`"
+      }
+    },
+    {
+      "name": "vite",
+      "installed": "8.3.8",
+      "target": "8.4.0",
+      "maturedAt": "2026-12-03T10:59:36.131Z",
+      "days": 5,
+      "taken": {
+        "pull": 1097
+      }
+    },
+    {
+      "name": "vitest",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:24:30.312Z",
+      "days": 89,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    }
+  ]
+}

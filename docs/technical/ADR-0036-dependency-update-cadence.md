@@ -7,6 +7,9 @@
 - **Informed**: —
 - **Supersedes**: —
 - **Superseded by**: —
+- **Amended**: 2026-12-08, §"Amendment of 2026-12-08: the weekly window leaves a row, and a gate
+  reads it" (point 3 gains two red conditions; the clock-driven gates run on a schedule; the
+  follow-up unit is disposed of)
 - **Amends**: [ADR-0018](ADR-0018-dependency-freshness-canon.md) (its "latest stable" is reached in
   a weekly window, not on the day a release matures, and its CI guard tolerates a young lag);
   the `testing-toolchain-alignment` requirement "every lag below latest mature carries a documented
@@ -56,7 +59,8 @@ The Maintainer's four points (2026-10-14):
    taken.
 3. **The staleness budget is 30 days.** The holds gate goes red only when the installed version has
    been below a mature release for 30 days with no row naming it. A younger lag is reported, never
-   red.
+   red. Amended on 2026-12-08: fitness #59 is red on a younger lag in two cases, §"Amendment of
+   2026-12-08" point 2.
 4. **Scheduled rows and the watchlist's `hold-*` date entries are retired.** A row stays for a real
    hold only: a peer range that blocks the move, a measured breakage, or a recorded decision.
 
@@ -184,3 +188,57 @@ post-deployment check is added, changed or retired`
   `apps/api/tests/unit/scripts/holdsGate.test.ts`; `scripts/testing/maturity-watchlist.json`;
   `.github/workflows/fitness.yml` (step "Testing toolchain holds"); `.github/dependabot.yml`
 - Maintainer decision: 2026-10-14, engram #1613
+
+## Amendment of 2026-12-08: the weekly window leaves a row, and a gate reads it
+
+The Maintainer's decision of 2026-12-02. Measured before it: the windows of 2026-11-24 and
+2026-12-01 were not run, nothing triggered them, and on 2026-12-02 the holds gate went red on
+`main`.
+
+1. **Point 2 gains a record.** Each window leaves one row under
+   `scripts/testing/dependency-window-history/`, written by
+   `node scripts/testing/dependency-window-gate.mjs --record` from the holds gate's measurement:
+   every lag that was mature when the week opened, with its days in the budget, and the pull
+   request that takes it or the reason it is left and the hold row that covers it. A row is never
+   rewritten; a correction is a new row that supersedes it by name.
+2. **Point 3 is amended.** "A younger lag is reported, never red" now reads: a younger lag is
+   reported, and fitness #59 (`pnpm check:dependency-window`) is red in two cases. The window was
+   missed: a week, opened on Tuesday 00:00 UTC, reaches Thursday 00:00 UTC with a lag that was
+   mature at its opening and no row dated inside it. The last window passed a lag by: the newest
+   row leaves, with no open pull request and no hold row, a lag that was 23 days or more into its
+   budget when that row's week opened, a lag whose budget ends before the next window opens. The
+   30-day budget and the holds gate's own red are unchanged.
+3. **"Every Tuesday, or the first day worked after it" is read as Tuesday and Wednesday, in UTC.**
+   A machine cannot tell a day worked, so the window has those two calendar days, one constant of
+   the gate (`GRACE_DAYS`).
+4. **The risk "A window is missed" changes.** Its mitigation was "Thirty days is four windows; the
+   gate goes red only after the fourth". It is now: fitness #59 is red from the Thursday of the
+   missed week. A week off therefore turns `main` red while a mature lag stands, which the rationale
+   "Thirty days is four windows" said the budget absorbed.
+5. **The clock-driven gates are looked at before work starts and on a schedule.** `pnpm check:red`
+   runs the five gates a tree nobody changes can still turn red (the audit, the holds gate, the
+   maturity watchlist, `pnpm dedupe --check` and fitness #59) on the checkout it runs in and prints
+   one line each; it is run on `main` before a pending pull request is started or resumed, and the
+   line of the turn-start hook reports what its last local run measured.
+   `.github/workflows/clock-gates.yml` runs the same command four times a day and keeps one issue
+   per red gate. Each gate still runs on every push and pull request: the schedule is a signal,
+   never the only holder.
+6. **The follow-up unit is disposed of.** The weekly digest is dropped: the row, `pnpm check:red`
+   and the turn-start line carry what it listed. The reminder keeps its three firings a day, since
+   its issues are per review and not per window. pnpm's `minimumReleaseAge: 10080` is owned by the
+   plan row PNPM-MINIMUM-RELEASE-AGE-STAYS-ZERO. The stale reminder issues were the subject of
+   MATURITY-REMINDER-ORPHANS-ISSUES, closed by #1049. Dependabot's three entries wait seven days
+   for a release (`cooldown: default-days: 7`), the maturity buffer the holds gate measures. For the
+   `docker` entry Dependabot applies it only where the registry gives it a publication date, Docker
+   Hub: the `node` build image waits, and the distroless runtime image on `gcr.io` does not (the plan
+   row DEPENDABOT-SKIPS-THE-COOLDOWN-FOR-THE-RUNTIME-IMAGE). Dependabot opens no security update for
+   Docker, so a base image that carries a fix that cannot wait is pinned by hand
+   (`docs/deployment/base-images.md`, "How to extend", item 2). Its security updates are on for the
+   repository's npm and GitHub Actions dependencies since 2026-12-04, and a cooldown never delays
+   one. The daily workflow
+   `.github/workflows/dependency-updates.yml` and the Renovate configuration `.github/renovate.json`
+   left the tree (the Maintainer's decision of 2026-12-04): the workflow applied nothing and counted
+   no advisory, and Renovate never acted on the repository; Dependabot proposes the updates, and the
+   scheduled red check reports an advisory. No workflow reads the secrets `DEPENDENCY_UPDATE_TOKEN`
+   and `SLACK_WEBHOOK` any more: where they exist, they are deleted in the repository's settings and
+   the personal access token behind the first is revoked.

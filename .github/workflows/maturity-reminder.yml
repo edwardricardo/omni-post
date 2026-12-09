@@ -12,12 +12,14 @@ name: Maturity Reminder
 # every day, reopens one closed on an earlier day, and skips one closed today. It writes the
 # review's marker into an issue that bears the review's title and carries none, retitles the issue
 # of a review whose entry was retitled, and closes, with a comment that states why, an open issue it
-# opened that no review of the list names. Three firings a day, 13:00, 17:00 and 21:00 UTC. Pinned
-# by apps/api/tests/unit/scripts/maturityWatchlist.test.ts.
+# opened that no review of the list names. Three firings a day, 13:17, 17:17 and 21:17 UTC, off the
+# start of the hour, when GitHub's scheduler is busiest; each firing repeats the same day's work, so
+# one that starts late or is dropped loses nothing the next one does not do. Pinned by
+# apps/api/tests/unit/scripts/maturityWatchlist.test.ts.
 
 on:
   schedule:
-    - cron: "0 13,17,21 * * *"
+    - cron: "17 13,17,21 * * *"
   workflow_dispatch:
 
 concurrency:

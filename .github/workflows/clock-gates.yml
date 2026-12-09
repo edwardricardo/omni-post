@@ -1,0 +1,81 @@
+name: Clock-Driven Gates
+
+# Runs the five gates that a tree nobody changes can still turn red, because an advisory, a release
+# or the calendar moves: the audit, the holds gate, the maturity watchlist, `pnpm dedupe --check`
+# and fitness #59, the gate of the weekly dependency window. It runs them through
+# `node scripts/testing/red-check.mjs --remind`, the command `pnpm check:red` runs before a pending
+# pull request is started, and keeps one issue per red gate (label clock-gate-red, title
+# `Clock-driven gate red: <gate>`): it opens it, comments on it once a day while the gate stays red,
+# reopens it when it was closed while red, and closes it with a comment on the first run that finds
+# the gate green; the issue of a gate that could not be measured is left as it is. The schedule is a
+# signal, never the only holder: each gate also runs on every push and pull request (the audit of
+# ci.yml, the Dependency Consistency job of fitness.yml), and a firing GitHub starts late or drops
+# is made good by the next, since a run repeats nothing a run of the same day did. Four firings a
+# day at minute 37, off the start of the hour and off every other schedule of the tree. Pinned by
+# apps/api/tests/unit/scripts/redCheck.test.ts.
+
+on:
+  schedule:
+    - cron: "37 4,10,16,22 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: clock-gates
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: read
+
+jobs:
+  gates:
+    name: Is any clock-driven gate red?
+    runs-on: ubuntu-latest
+    # The red check bounds each gate at 10 minutes (GATE_LIMITS of red-check.mjs) and runs the five
+    # one after the other, and the step allows three attempts with 30 s and 60 s of waits between
+    # them, so a run that meets every bound takes
+    # 3 attempts × 5 gates × 10 minutes = 150, + 1.5 of waits + 10 of checkout and install,
+    # rounded up: 165.
+    # A run takes some five minutes: dedupe fetches the registry's metadata of the whole lockfile in
+    # one to two of them. That fetch fills some 630 MiB under the system's temporary directory and
+    # the install some more on the same disk, well inside what a standard runner leaves free.
+    timeout-minutes: 165
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js, pnpm and the workspace
+        uses: ./.github/actions/setup-node-pnpm-cache
+
+      - name: Run the clock-driven gates and keep their issues
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          # Exit codes of the red check:
+          #   0 every gate green
+          #   1 at least one gate red: its issue is open, or commented on today
+          #   2 a usage error, which runs no gate
+          #   3 no gate red and at least one unmeasured, or a GitHub call that failed
+          # Only 3 is retried, three attempts 30 s then 60 s apart: a registry or API hiccup gets
+          # another try, and a red gate and an unread input never share a verdict or a title.
+          status=0
+          for attempt in 1 2 3; do
+            status=0
+            node scripts/testing/red-check.mjs --remind || status=$?
+            [ "$status" -eq 3 ] || break
+            [ "$attempt" -eq 3 ] || sleep $((attempt * 30))
+          done
+          case "$status" in
+            0) ;;
+            1)
+              echo "::error title=Clock-driven gate red::A gate the clock can turn red is red on main. The red-check lines above name each gate with its detail, and its issue under the label clock-gate-red says how to reproduce it: run pnpm check:red on a checkout of main, and take the move the gate names before a pending pull request starts."
+              exit 1
+              ;;
+            *)
+              echo "::error title=Clock-driven gates could not measure::The red check exited $status. Exit 3, after 3 attempts 30 s then 60 s apart, means a gate could not be measured or a GitHub call failed; any other code is a usage error or a crash of this step and is not retried. The red-check lines above name each gate it could not measure and each call that failed; no issue was opened for a gate that was not measured."
+              exit "$status"
+              ;;
+          esac
