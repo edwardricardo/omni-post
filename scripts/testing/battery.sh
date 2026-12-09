@@ -212,7 +212,10 @@ battery_steps() {
   step static errors env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:errors
   # Fitness #59: the weekly dependency window left its row and the row accounts for every due
   # update. It takes the errors step's base, so its rule that no row of the base is rewritten runs
-  # before a branch is published; it measures the holds gate itself, as CI's step does.
+  # before a branch is published; it measures the holds gate itself, as CI's step does. That
+  # measurement reads the registry, and the gate reads GitHub through `gh` when the governing row
+  # takes a last-window lag no hold row covers: with neither reachable the step cannot measure and
+  # fails, as it does in CI.
   step static window env FITNESS_BASE_REF="${FITNESS_BASE_REF:-$(errors_base)}" pnpm check:dependency-window
   # The architecture gate of audit.yml: dependency-cruiser's layer rules and its
   # `no-circular` cycle check over one resolved import graph. Its `warn`-severity
