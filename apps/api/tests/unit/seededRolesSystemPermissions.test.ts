@@ -27,8 +27,12 @@ const ROLES: [string, string[]][] = [
   ["SUPPORT", []],
 ];
 
-/** A list of double-quoted literals and nothing else: no constant, spread, other quote or nested list. */
-const QUOTED_LITERALS_ALONE = /^(?:\s*"[^"]+"\s*,?)+\s*$/;
+/**
+ * A list of double-quoted literals separated by commas and nothing else: no constant, spread, other
+ * quote or nested list. Every repetition starts at a comma, so no run of white space can belong to
+ * two of them and no input makes the match backtrack exponentially.
+ */
+const QUOTED_LITERALS_ALONE = /^\s*"[^"]+"(?:\s*,\s*"[^"]+")*\s*(?:,\s*)?$/;
 
 /**
  * The text between the brackets of the `permissions` list the seed gives the role of that name. The
