@@ -3,8 +3,8 @@
  * @description Pins `scripts/knip-ratchet.mjs`, the dead-code gate behind `pnpm check:dead-code`:
  *   it starts the workspace's own knip through `pnpm exec`, compares knip's JSON report with the
  *   `knip-baseline.json` of its working directory, fails on a finding the baseline does not hold,
- *   fails when the run prints no report to read, and with `--write` records the report as the
- *   baseline. The script does its work when it loads, so each case starts it as a process, node by
+ *   fails when the run prints no report to read, whatever its exit, and then leaves the baseline
+ *   as it was, and with `--write` records the report as the baseline. The script does its work when it loads, so each case starts it as a process, node by
  *   its own path, in a scratch directory that holds the baseline. The child's environment is a
  *   `PATH` alone, and that `PATH` is one scratch directory holding a stand-in `pnpm` that records
  *   its arguments and prints the reply its case planned: knip never runs, and a launcher other
@@ -76,6 +76,13 @@ const makeReply = (overrides: Partial<LauncherReply> = {}): LauncherReply => ({
   exit: 1,
   ...overrides,
 });
+
+/** What `pnpm exec` answers for a command that is not installed: nothing on stdout, and exit 1. */
+const MISSING_KNIP: Partial<LauncherReply> = {
+  stdout: "",
+  stderr: 'Command "knip" not found\n',
+  exit: 1,
+};
 
 /** A baseline as the gate writes it: the count and the sorted keys of its findings. */
 const makeBaseline = (findings: readonly Finding[]): string =>
@@ -151,11 +158,11 @@ describe("scripts/knip-ratchet.mjs", () => {
     expect(launcherCalls()).toEqual([[...PLANNED_CALL]]);
   });
 
-  it("exits 0 with the passing line when every finding knip reports is in the baseline", () => {
-    const findings = [makeFinding(), makeFinding({ category: "dependencies", name: "left-pad" })];
-    writeBaseline(findings);
+  it("exits 0 counting the baseline's findings, not the report's, when every reported one is in it", () => {
+    const reported = makeFinding();
+    writeBaseline([reported, makeFinding({ category: "dependencies", name: "left-pad" })]);
 
-    const run = runGate(makeReply({ stdout: makeReport(findings) }));
+    const run = runGate(makeReply({ stdout: makeReport([reported]) }));
 
     expect(run.status).toBe(0);
     expect(lastLine(run.stdout)).toBe(
@@ -177,13 +184,31 @@ describe("scripts/knip-ratchet.mjs", () => {
     ]);
   });
 
-  it("exits 1 saying knip produced nothing to read when its launcher prints nothing and fails", () => {
+  it.each([
+    ["fails, as for a command that is not installed", makeReply(MISSING_KNIP)],
+    ["exits 0", makeReply({ ...MISSING_KNIP, stderr: "", exit: 0 })],
+  ])(
+    "exits 1 saying knip produced nothing to read when its launcher prints nothing and %s",
+    (_case, reply) => {
+      writeBaseline([makeFinding()]);
+
+      const run = runGate(reply);
+
+      expect(run.status).toBe(1);
+      expect(run.stderr).toContain("knip produced nothing to read");
+    }
+  );
+
+  it("exits 1 with --write and leaves the baseline on disk unchanged when its launcher prints no report", () => {
     writeBaseline([makeFinding()]);
+    const before = readFileSync(path.join(scratch, BASELINE_FILE), "utf8");
 
-    const run = runGate(makeReply({ stdout: "", stderr: 'Command "knip" not found\n', exit: 1 }));
+    const run = runGate(makeReply(MISSING_KNIP), ["--write"]);
 
-    expect(run.status).toBe(1);
-    expect(run.stderr).toContain("knip produced nothing to read");
+    expect({
+      status: run.status,
+      baseline: readFileSync(path.join(scratch, BASELINE_FILE), "utf8"),
+    }).toEqual({ status: 1, baseline: before });
   });
 
   it("writes the findings knip reports as the baseline with --write, replacing the one on disk", () => {

@@ -27,7 +27,7 @@
       "total": 1232
     },
     "blocks": {
-      "total": 15287,
+      "total": 15289,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 8,
-        "BEHAVIOURAL": 14996
+        "BEHAVIOURAL": 14998
       }
     },
     "deleted": {
@@ -76938,39 +76938,46 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::starts knip once, through pnpm exec with the JSON reporter",
-          "line": 145,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad40d29662656485f94849b6118ca0846af19ed5edc4e11ab276c12b3435681"
         },
         {
-          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 0 with the passing line when every finding knip reports is in the baseline",
-          "line": 154,
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 0 counting the baseline's findings, not the report's, when every reported one is in it",
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9b48c8ce07bd8fdad96f272f6f4e9b3f64b37d29b27431068a037d3b564d7ad3"
+          "bodyHash": "2583df2ddd2f3d2dcb4dd7b8b4cf87e8d09cf0be223bc52f3f100acdba279da7"
         },
         {
           "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 naming the one finding the baseline does not hold",
-          "line": 166,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85dee14d6ffd8b0a4df8cca880819242dfcc6c1601a56a76a8cbe81b233c73c5"
         },
         {
-          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 saying knip produced nothing to read when its launcher prints nothing and fails",
-          "line": 180,
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 saying knip produced nothing to read when its launcher prints nothing and %s",
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9dd3081174109de2d42408ae48a66a2bb557b001f5ded9640975669e38324da2"
+          "bodyHash": "bf823d3830aa380d0daa00d0d88bb8c61fa9fe1805d443cf910dbf3ce7141c8a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::exits 1 with --write and leaves the baseline on disk unchanged when its launcher prints no report",
+          "line": 202,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3fe3c91fe25e187ae794600f464d198a761eda2c1f2fabc31609fbc46d7aaf36"
         },
         {
           "id": "apps/api/tests/unit/scripts/knipRatchet.test.ts::writes the findings knip reports as the baseline with --write, replacing the one on disk",
-          "line": 189,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29bc5df687b9e4545deadda9b1daefecf8a147713ecca318bcbc8cbe490ed98f"
@@ -79924,21 +79931,28 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 3,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::exits 1 naming pnpm install and pnpm perf:test",
-          "line": 95,
+          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::exits 1 on one line whose whole advice is pnpm install and pnpm perf:test",
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a99cbbbe100818b59721f01daf6dbafd7cc349950a9d0fac97b63f534b0d76a5"
+          "bodyHash": "b6f1274946f7c7b853d69d898857dc5e8ade7c024e5e75bd310406d3468d93df"
         },
         {
           "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::exits 1 at the tsx check advising no global install",
-          "line": 103,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf27398b8db519de1a84e98933a1a4ed098014c414b8c2e5201259dad5eca242"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts::starts nothing but the date of its log line before it stops at the dependency check",
+          "line": 133,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "27f899e3a047bc849cef2ec1a6ee5c41a55886eda3930dbb049a933fe0435b12"
         }
       ],
       "verdict": "KEEP",
