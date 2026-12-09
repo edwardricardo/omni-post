@@ -176,13 +176,22 @@ const singleVersionRun = (workflow: string): string => {
 
 /**
  * The keys the single-version step declares at its own depth, in the order written: the key of its
- * opening line and each sibling of it. A key nested under one of them, and a comment, are not read.
+ * opening line and each sibling of it. A line nested under one of them, a comment and a blank line
+ * are not read. It throws on any other line at that depth that is not a plain `key:`, so a key
+ * written quoted, or with a space before its colon, cannot pass unread.
  */
 const singleVersionStepKeys = (workflow: string): string[] => {
   const steps = jobSteps(workflow, JOB);
   return (steps[gateStepAt(steps)] ?? []).flatMap((line) => {
-    const key = /^ {6}(?:- | {2})([A-Za-z-]+):/.exec(line)?.[1];
-    return key === undefined ? [] : [key];
+    const atStepDepth = /^ {6}(?:- | {2})(\S.*)$/.exec(line)?.[1];
+    if (atStepDepth === undefined || atStepDepth.startsWith("#")) return [];
+    const key = /^([A-Za-z-]+):(?: |$)/.exec(atStepDepth)?.[1];
+    if (key === undefined) {
+      throw new Error(
+        `the single-version step holds a line at its own depth that is no plain key: ${line.trim()}`
+      );
+    }
+    return [key];
   });
 };
 
