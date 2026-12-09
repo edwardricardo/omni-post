@@ -69,17 +69,12 @@ const LIST_URL = "/api/backend/admin/outbox/dead-letter?page=1&limit=20";
 function makeEntry(overrides: Partial<OutboxDeadLetterEntry> = {}): OutboxDeadLetterEntry {
   return {
     id: "ob-1",
-    originalEventId: "evt-1",
     eventType: "PostScheduled",
     aggregateId: "agg-1",
-    aggregateType: "Post",
-    payload: { postId: "agg-1" },
     failureReason: "connection refused",
     retryCount: 3,
     firstFailedAt: "2026-04-24T00:00:00.000Z",
     archivedAt: "2026-04-25T00:00:00.000Z",
-    resolvedAt: null,
-    resolvedBy: null,
     ...overrides,
   };
 }

@@ -185,9 +185,6 @@
       "path": "./packages/core/utm/tsconfig.build.json"
     },
     {
-      "path": "./packages/core/webhooks/tsconfig.build.json"
-    },
-    {
       "path": "./packages/monitoring/circuit-breaker/tsconfig.build.json"
     },
     {

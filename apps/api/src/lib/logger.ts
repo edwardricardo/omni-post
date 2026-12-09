@@ -75,7 +75,6 @@ export function createLogger(name: string): Logger {
 export const logger = createLogger("api");
 export const authLogger = createLogger("auth");
 export const providerLogger = createLogger("provider");
-export const webhookLogger = createLogger("webhook");
 
 /**
  * Standard log level constants

@@ -17,10 +17,6 @@ export const TrendAreaChart = dynamic(
   () => import("./TrendAreaChart").then((m) => m.TrendAreaChart),
   { ssr: false }
 );
-export const StackedBarChart = dynamic(
-  () => import("./StackedBarChart").then((m) => m.StackedBarChart),
-  { ssr: false }
-);
 export const HorizontalBarChart = dynamic(
   () => import("./HorizontalBarChart").then((m) => m.HorizontalBarChart),
   { ssr: false }

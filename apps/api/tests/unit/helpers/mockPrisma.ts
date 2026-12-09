@@ -471,9 +471,9 @@ export interface MockPrismaStores {
 }
 
 /**
- * Create a full mock @infra/prisma module with stateful in-memory stores.
- * Returns both the mock module (for vi.mock) and the backing stores
- * (for direct manipulation in test setup/assertions).
+ * @description Creates a mock of the `@infra/prisma` module backed by stateful in-memory stores.
+ * @returns The mock module, for `vi.mock`, and the stores behind it, for a suite to fill and to
+ *   read in its setup and its assertions
  */
 export function createMockPrismaModule() {
   const stores: MockPrismaStores = {
@@ -767,7 +767,6 @@ function seedDefaultRoles(s: MockPrismaStores): void {
     "system:monitor",
     "audit:read",
     "audit:export",
-    "webhook:manage",
   ];
 
   const adminPerms = [
@@ -783,7 +782,6 @@ function seedDefaultRoles(s: MockPrismaStores): void {
     "analytics:export",
     "system:monitor",
     "audit:read",
-    "webhook:manage",
   ];
 
   const supportPerms = [

@@ -99,7 +99,6 @@
       "@core/usage/*": ["./packages/core/usage/src/*"],
       "@core/utm": ["./packages/core/utm/src/index.ts"],
       "@core/utm/*": ["./packages/core/utm/src/*"],
-      "@core/webhooks/*": ["./packages/core/webhooks/src/*"],
       "@core/*": ["./packages/core/src/*"],
       "@providers/x": ["./packages/providers/x/src/index.ts"],
       "@providers/instagram": ["./packages/providers/instagram/src/index.ts"],

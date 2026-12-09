@@ -31,7 +31,7 @@ const nextConfig = {
   outputFileTracingRoot:
     process.env.NEXT_TURBOPACK_ROOT ?? path.resolve(import.meta.dirname, "../.."),
   experimental: {
-    optimizePackageImports: ["lucide-react", "@packages/ui", "recharts", "date-fns"],
+    optimizePackageImports: ["lucide-react", "@packages/ui", "recharts"],
   },
 };
 

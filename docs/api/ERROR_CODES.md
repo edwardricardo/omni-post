@@ -130,9 +130,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
 | `adapters/storage-s3`                | 7            | 7    |
-| `admin`                              | 41           | 41   |
+| `admin`                              | 41           | 39   |
 | `api/accounts`                       | 26           | 26   |
-| `api/admin`                          | 339          | 323  |
+| `api/admin`                          | 339          | 320  |
 | `api/ai`                             | 78           | 72   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 43   |
@@ -159,7 +159,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 52   |
-| `api/infrastructure`                 | 294          | 291  |
+| `api/infrastructure`                 | 294          | 289  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 8    |
 | `api/links`                          | 11           | 11   |
@@ -189,7 +189,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/usage`                          | 4            | 4    |
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
-| `api/webhooks`                       | 38           | 18   |
+| `api/webhooks`                       | 38           | 0    |
 | `client`                             | 162          | 162  |
 | `core/accounts`                      | 21           | 21   |
 | `core/ai`                            | 23           | 22   |
@@ -239,7 +239,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/trends`                        | 6            | 6    |
 | `core/usage`                         | 5            | 5    |
 | `core/utm`                           | 5            | 5    |
-| `core/webhooks`                      | 6            | 6    |
+| `core/webhooks`                      | 6            | 0    |
 | `infra/prisma`                       | 14           | 14   |
 | `monitoring/circuit-breaker`         | 1            | 1    |
 | `monitoring/health-checks`           | 16           | 16   |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3807 |
+| **Total**                            | 4025         | 3776 |
 
 ### Rows
 
@@ -284,3 +284,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-04-inbound-webhook-pipeline-leaves.json`          | 20 in `api/webhooks`, 1 in `core/listening`, 4 in `providers/facebook`, 4 in `providers/instagram`, 1 in `workers`                                          | none                                                                                                                                                                                                                       |
 | `2026-12-04-outbox-dead-letter-api-moves.json`             | none                                                                                                                                                        | 2 from `apps/admin/hooks/api/useWebhooks/api.ts` to `apps/admin/hooks/api/useOutboxDeadLetter/api.ts`                                                                                                                      |
 | `2026-12-04-uncalled-provider-code-leaves.json`            | 4 in `adapters/queue-bullmq`, 1 in `packages/shared`, 4 in `providers/facebook`, 26 in `providers/instagram`, 8 in `providers/youtube`                      | none                                                                                                                                                                                                                       |
+| `2026-12-05-webhook-dashboard-surface-leaves.json`         | 2 in `admin`, 3 in `api/admin`, 2 in `api/infrastructure`, 18 in `api/webhooks`, 6 in `core/webhooks`                                                       | none                                                                                                                                                                                                                       |

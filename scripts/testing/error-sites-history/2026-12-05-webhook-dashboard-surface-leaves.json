@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "admin": 2,
+    "api/admin": 3,
+    "api/infrastructure": 2,
+    "api/webhooks": 18,
+    "core/webhooks": 6
+  }
+}

@@ -43,17 +43,11 @@ export enum Permission {
   AUDIT_READ = "audit:read",
   AUDIT_EXPORT = "audit:export",
 
-  // Webhooks
-  WEBHOOK_MANAGE = "webhook:manage",
-
   // Secrets rotation status
   SECRETS_VIEW = "secrets:view",
 
   // Channel admin actions (force re-auth)
   CHANNELS_FORCE_REAUTH = "channels:force_reauth",
-
-  // Webhook subscription admin (rotate signing secret)
-  WEBHOOKS_ROTATE_SECRET = "webhooks:rotate_secret",
 
   // OIDC admin (replace client secret with handshake test)
   OIDC_REPLACE_SECRET = "oidc:replace_secret",

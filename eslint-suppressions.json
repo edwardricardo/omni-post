@@ -119,16 +119,6 @@
       "count": 1
     }
   },
-  "apps/admin/hooks/api/useWebhookRotateSecret.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/admin/hooks/api/useWebhooks/api.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/admin/lib/env.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -306,11 +296,6 @@
   "apps/api/src/admin/secretsRotationRoutes.ts": {
     "errors/no-inline-error": {
       "count": 1
-    }
-  },
-  "apps/api/src/admin/webhookAdminRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "apps/api/src/ai-image/aiImageRoutes.ts": {
@@ -1111,11 +1096,6 @@
       "count": 3
     }
   },
-  "apps/api/src/infrastructure/repositories/PrismaWebhookDeadLetterArchivalRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "apps/api/src/infrastructure/saga/RedisSemanticLockStore.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -1401,16 +1381,6 @@
   "apps/api/src/utm/utmRoutes.ts": {
     "errors/no-inline-error": {
       "count": 7
-    }
-  },
-  "apps/api/src/webhooks/webhookDashboardRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 15
-    }
-  },
-  "apps/api/src/webhooks/webhookDashboardService.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "apps/api/tests/eval/localizedGeneration.eval.test.ts": {
@@ -2128,11 +2098,6 @@
     }
   },
   "apps/api/tests/unit/trialManagementService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 4
-    }
-  },
-  "apps/api/tests/unit/webhookDashboardService.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 4
     }
@@ -3950,11 +3915,6 @@
   "packages/core/utm/src/GenerateUTMLinksUseCase.ts": {
     "errors/no-inline-error": {
       "count": 5
-    }
-  },
-  "packages/core/webhooks/src/RotateWebhookSecretKeyUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
     }
   },
   "packages/monitoring/circuit-breaker/src/index.ts": {

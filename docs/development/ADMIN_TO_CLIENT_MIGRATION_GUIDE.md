@@ -415,7 +415,7 @@ function resolveVar(name: string): string {
 
 ### 7.2 Abstract Chart Components
 
-Admin has: `DonutChart`, `HorizontalBarChart`, `StackedBarChart`, `TrendAreaChart`, `ChartEmptyState`
+Admin has: `DonutChart`, `HorizontalBarChart`, `TrendAreaChart`, `ChartEmptyState`
 
 **Recommendation:** Only abstract if client analytics grows beyond the single page. For now, keep raw Recharts usage but add the `useChartColors` hook for SSR safety.
 

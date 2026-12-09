@@ -1,7 +1,7 @@
 {
   "auditMetadata": {
     "auditDate": "2025-09-29",
-    "totalRoutes": 16,
+    "totalRoutes": 15,
     "auditedBy": "fastify-backend-developer",
     "purpose": "Comprehensive analysis for BaseRouteHandler pattern migration"
   },
@@ -165,28 +165,6 @@
       "migrationEffort": "3-4 hours",
       "priority": 2,
       "notes": "WELL-STRUCTURED. Good example of proper error handling. CSV generation could be extracted to utility. Service layer properly separated."
-    },
-    {
-      "file": "/apps/api/src/webhooks/webhookDashboardRoutes.ts",
-      "lines": 708,
-      "structure": "function-based route registration",
-      "errorPatterns": 4,
-      "validationApproach": "Zod schemas for dashboard queries",
-      "authChecks": "authenticateMiddleware",
-      "externalDeps": ["prisma"],
-      "specialPatterns": [
-        "Real-time dashboard metrics",
-        "Time series data aggregation (1h, 6h, 24h, 7d, 30d)",
-        "Server-Sent Events for live monitoring",
-        "Complex Prisma aggregations by provider and status",
-        "CSV export with proper escaping",
-        "Dead letter queue management UI",
-        "Pagination for event lists"
-      ],
-      "complexityScore": 6,
-      "migrationEffort": "5-6 hours",
-      "priority": 2,
-      "notes": "Heavy Prisma query usage. SSE implementation needs special handling. Timeline generation is computationally expensive. Could benefit from caching."
     },
     {
       "file": "/apps/api/src/templates/templateRoutes.ts",
@@ -404,41 +382,24 @@
     },
     {
       "enhancement": "CSV export utility",
-      "reason": "5 different CSV implementations with varying escape logic",
-      "files": [
-        "analyticsRoutes.ts",
-        "auditRoutes.ts",
-        "subscriptionRoutes.ts",
-        "webhookDashboardRoutes.ts"
-      ],
+      "reason": "CSV built by hand in several route files, with varying escape logic",
+      "files": ["analyticsRoutes.ts", "auditRoutes.ts", "subscriptionRoutes.ts"],
       "priority": "medium",
       "details": "Shared CSV generator with proper RFC 4180 compliance and type-safe column definitions"
     },
     {
       "enhancement": "Pagination helper",
       "reason": "12 different pagination implementations with inconsistent response formats",
-      "files": [
-        "accountLifecycleRoutes.ts",
-        "subscriptionRoutes.ts",
-        "webhookDashboardRoutes.ts",
-        "others"
-      ],
+      "files": ["accountLifecycleRoutes.ts", "subscriptionRoutes.ts", "others"],
       "priority": "medium",
       "details": "Standardized pagination with hasNext, hasPrev, totalPages calculations"
     },
     {
       "enhancement": "Time range parsing helper",
       "reason": "Multiple implementations of time range parsing ('1h', '24h', '7d') with different logic",
-      "files": ["analyticsRoutes.ts", "webhookDashboardRoutes.ts", "rateLimitingDashboard.ts"],
+      "files": ["analyticsRoutes.ts", "rateLimitingDashboard.ts"],
       "priority": "low",
       "details": "Consistent time range parsing with validation"
-    },
-    {
-      "enhancement": "SSE (Server-Sent Events) helper",
-      "reason": "webhookDashboardRoutes has SSE implementation that could be reused",
-      "files": ["webhookDashboardRoutes.ts"],
-      "priority": "low",
-      "details": "Reusable SSE setup with heartbeat and proper cleanup"
     }
   ],
   "priorityMatrix": {
@@ -456,8 +417,7 @@
         "auditRoutes.ts",
         "subscriptionRoutes.ts",
         "mfaRoutes.ts",
-        "rbacRoutes.ts",
-        "webhookDashboardRoutes.ts"
+        "rbacRoutes.ts"
       ],
       "reasoning": "These files have good structure with Zod schemas and service layers. Can be migrated in parallel after BaseRouteHandler enhancements are complete."
     },
@@ -535,8 +495,7 @@
         "auditRoutes.ts",
         "subscriptionRoutes.ts",
         "mfaRoutes.ts",
-        "rbacRoutes.ts",
-        "webhookDashboardRoutes.ts"
+        "rbacRoutes.ts"
       ],
       "approach": "Can be done by multiple developers in parallel since they're well-structured"
     },

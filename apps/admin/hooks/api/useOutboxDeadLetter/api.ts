@@ -7,7 +7,7 @@
  * @layer infrastructure
  */
 
-import { jsonFetch } from "../useWebhooks/api";
+import { jsonFetch } from "../../../lib/api/jsonFetch";
 import type { OutboxDeadLetterPage } from "./types";
 
 /**

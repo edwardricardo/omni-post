@@ -171,8 +171,6 @@ export const TOKENS = {
   CreateAccountSubscriptionUseCase: Symbol.for("CreateAccountSubscriptionUseCase"),
   ChangeAccountSubscriptionUseCase: Symbol.for("ChangeAccountSubscriptionUseCase"),
   UpdatePricingConfigUseCase: Symbol.for("UpdatePricingConfigUseCase"),
-  WebhookDashboardService: Symbol.for("WebhookDashboardService"),
-  RealtimeWebhookBroadcaster: Symbol.for("RealtimeWebhookBroadcaster"),
   ProviderService: Symbol.for("ProviderService"),
 
   // Analytics Services (M-8c — DI route migration)
@@ -373,10 +371,6 @@ export const TOKENS = {
   // Channel Admin (force re-auth)
   UpdateChannelAuthStateUseCase: Symbol.for("UpdateChannelAuthStateUseCase"),
 
-  // Webhook Admin (secret rotation)
-  WebhookSubscriptionRotationRepository: Symbol.for("WebhookSubscriptionRotationRepository"),
-  RotateWebhookSecretKeyUseCase: Symbol.for("RotateWebhookSecretKeyUseCase"),
-
   // OIDC Admin (replace client secret + handshake test)
   ReplaceOidcClientSecretUseCase: Symbol.for("ReplaceOidcClientSecretUseCase"),
 
@@ -534,10 +528,6 @@ export const TOKENS = {
   DataBreachReportRepository: Symbol.for("DataBreachReportRepository"),
   AuditLogRetentionPort: Symbol.for("AuditLogRetentionPort"),
   AccountNotificationReader: Symbol.for("AccountNotificationReader"),
-
-  // DLQ Lifecycle
-  DlqArchivalService: Symbol.for("DlqArchivalService"),
-  WebhookDeadLetterArchivalPort: Symbol.for("WebhookDeadLetterArchivalPort"),
 
   // Report Sharing
   EnableReportSharingUseCase: Symbol.for("EnableReportSharingUseCase"),

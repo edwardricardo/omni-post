@@ -1,9 +1,9 @@
 /**
  * @file rbacService.ts
- * @description Role-based access control service. Permission checks are now
- *              backed by the Role / RolePermission tables instead of a
- *              hardcoded map. SUPER_ADMIN always receives all permissions
- *              regardless of the DB contents.
+ * @description Role-based access control service. A role's permissions are read
+ *              from the Role / RolePermission tables through the role repository,
+ *              so an administrator changes them without a deploy. SUPER_ADMIN
+ *              always receives every permission, whatever the tables hold.
  * @layer infrastructure
  */
 
@@ -64,11 +64,10 @@ export class RbacService {
    * Load permissions for a role from the DB (or cache).
    * SUPER_ADMIN always gets every permission regardless of DB contents.
    *
-   * The cache is now backed by `CachePort` so revocations propagate cross-pod
-   * via Redis (closes the OWASP A07 window where a stale local Map kept a
-   * revoked permission valid until the local TTL expired). All entries share
-   * the `rbac:role` tag so `invalidateCache()` (no arg) wipes the whole pool
-   * without enumerating role names.
+   * The cache is the `CachePort` every pod shares, so once `invalidateCache()`
+   * drops a role's entry, no pod grants a revoked permission from its cache.
+   * All entries share the `rbac:role` tag so `invalidateCache()` (no arg)
+   * wipes the whole pool without enumerating role names.
    */
   private async loadRolePermissions(roleName: string): Promise<Permission[]> {
     if (roleName === "SUPER_ADMIN") return Object.values(Permission);
@@ -89,8 +88,10 @@ export class RbacService {
   }
 
   /**
-   * Invalidate the permission cache for a specific role or all roles.
-   * Now propagates cross-pod via the shared cache backend.
+   * @method invalidateCache
+   * @description Drops the cached permissions of one role, or of every role when no name is
+   *              given. The cache is shared, so the drop reaches every pod.
+   * @param roleName - The role whose entry is dropped; absent drops every role's entry
    */
   async invalidateCache(roleName?: string): Promise<void> {
     if (!this.cache) return;
@@ -106,7 +107,11 @@ export class RbacService {
   // -------------------------------------------------------------------------
 
   /**
-   * Check if a role has a specific permission.
+   * @method hasPermission
+   * @description Tells whether a role holds one permission. SUPER_ADMIN holds every one.
+   * @param userRole - The role's name
+   * @param permission - The permission asked for
+   * @returns True when the role holds the permission
    */
   async hasPermission(userRole: string, permission: Permission): Promise<boolean> {
     if (userRole === "SUPER_ADMIN") return true;
@@ -115,7 +120,12 @@ export class RbacService {
   }
 
   /**
-   * Check if a role has any of the specified permissions.
+   * @method hasAnyPermission
+   * @description Tells whether a role holds at least one of the permissions. SUPER_ADMIN holds
+   *              every one.
+   * @param userRole - The role's name
+   * @param permissions - The permissions, any of which suffices
+   * @returns True when the role holds one of them
    */
   async hasAnyPermission(userRole: string, permissions: Permission[]): Promise<boolean> {
     if (userRole === "SUPER_ADMIN") return true;
@@ -124,7 +134,12 @@ export class RbacService {
   }
 
   /**
-   * Check if a role has all of the specified permissions.
+   * @method hasAllPermissions
+   * @description Tells whether a role holds every one of the permissions. SUPER_ADMIN holds
+   *              every one.
+   * @param userRole - The role's name
+   * @param permissions - The permissions, all of which are needed
+   * @returns True when the role holds all of them
    */
   async hasAllPermissions(userRole: string, permissions: Permission[]): Promise<boolean> {
     if (userRole === "SUPER_ADMIN") return true;
@@ -133,7 +148,12 @@ export class RbacService {
   }
 
   /**
-   * Get all permissions for a user role.
+   * @method getUserPermissions
+   * @description Returns the permissions a user holds through their role, with a check bound
+   *              to them.
+   * @param userId - The user's id, echoed in the result
+   * @param userRole - The user's role name
+   * @returns The user's id, role, permissions and a `canAccess` check over them
    */
   async getUserPermissions(userId: string, userRole: string): Promise<UserPermissions> {
     const permissions = await this.loadRolePermissions(userRole);
@@ -151,7 +171,11 @@ export class RbacService {
   // -------------------------------------------------------------------------
 
   /**
-   * Get role information including user count.
+   * @method getRoleInfo
+   * @description Reads one role with its permissions and the number of users who hold it. A
+   *              stored permission outside the catalog is left out; SUPER_ADMIN lists every one.
+   * @param roleName - The role's name
+   * @returns The role's information, ROLE_NOT_FOUND, or DATABASE_ERROR when the read fails
    */
   async getRoleInfo(
     roleName: string
@@ -182,7 +206,10 @@ export class RbacService {
   }
 
   /**
-   * Get all available roles and their information.
+   * @method getAllRoles
+   * @description Reads every active role with its permissions and user count, leaving out a
+   *              stored permission outside the catalog; SUPER_ADMIN lists every one.
+   * @returns The roles' information, or DATABASE_ERROR when the read fails
    */
   async getAllRoles(): Promise<Result<RoleInfo[], "DATABASE_ERROR">> {
     try {
@@ -215,7 +242,14 @@ export class RbacService {
   // -------------------------------------------------------------------------
 
   /**
-   * Update user role (admin operation).
+   * @method updateUserRole
+   * @description Moves a user to another role on behalf of a SUPER_ADMIN, who cannot move
+   *              themselves, and records the change in the audit log.
+   * @param adminUserId - The administrator making the change
+   * @param targetUserId - The user whose role changes
+   * @param newRoleName - The role the user moves to
+   * @param reason - Why, as recorded in the audit log
+   * @returns Ok, or the reason the change was refused or failed
    */
   async updateUserRole(
     adminUserId: string,
@@ -285,7 +319,11 @@ export class RbacService {
   }
 
   /**
-   * Get users by role.
+   * @method getUsersByRole
+   * @description Lists the users who hold a role.
+   * @param roleName - The role's name
+   * @returns The users, INVALID_ROLE when no role has the name, or DATABASE_ERROR when the read
+   *          fails
    */
   async getUsersByRole(roleName: string): Promise<
     Result<
@@ -329,7 +367,9 @@ export class RbacService {
   // -------------------------------------------------------------------------
 
   /**
-   * Get permission categories for UI organization.
+   * @method getPermissionCategories
+   * @description Groups the catalog's permissions into the categories the roles screen shows.
+   * @returns Each category's label with its permissions
    */
   getPermissionCategories(): Record<string, Permission[]> {
     return {
@@ -344,12 +384,10 @@ export class RbacService {
       Analytics: [Permission.ANALYTICS_READ, Permission.ANALYTICS_EXPORT],
       "System Administration": [Permission.SYSTEM_CONFIGURE, Permission.SYSTEM_MONITOR],
       "Audit & Compliance": [Permission.AUDIT_READ, Permission.AUDIT_EXPORT],
-      Webhooks: [Permission.WEBHOOK_MANAGE],
       Dashboard: [Permission.DASHBOARD_VIEW],
       Posts: [Permission.POST_MANAGE],
       Secrets: [Permission.SECRETS_VIEW],
       "Channel Admin": [Permission.CHANNELS_FORCE_REAUTH],
-      "Webhook Admin": [Permission.WEBHOOKS_ROTATE_SECRET],
       "OIDC Admin": [Permission.OIDC_REPLACE_SECRET],
       "API Keys Admin": [Permission.APIKEYS_ADMIN_ROTATE],
       "Provider Admin (Mass)": [Permission.PROVIDERS_MASS_FORCE_REAUTH],
@@ -357,8 +395,13 @@ export class RbacService {
   }
 
   /**
-   * Validate role hierarchy (prevent privilege escalation).
-   * Now queries the DB for role levels.
+   * @method canModifyRole
+   * @description Guards the role hierarchy against privilege escalation: an administrator may
+   *              change a role only when their own role's stored level is at least the target's.
+   *              An unknown role counts as level 0.
+   * @param adminRole - The acting administrator's role name
+   * @param targetRole - The role to be changed
+   * @returns True when the administrator's level reaches the target's
    */
   async canModifyRole(adminRole: string, targetRole: string): Promise<boolean> {
     const [adminRoleRecord, targetRoleRecord] = await Promise.all([

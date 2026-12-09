@@ -20,7 +20,6 @@
     "security": "Seguridad",
     "compliance": "Cumplimiento",
     "logs": "Registros",
-    "webhooks": "Webhooks",
     "outbox": "Outbox",
     "expandSidebar": "Expandir barra lateral",
     "collapseSidebar": "Contraer barra lateral",
@@ -71,7 +70,6 @@
     "tryAgain": "Intentar de nuevo",
     "goHome": "Ir al inicio",
     "logout": "Cerrar sesión",
-    "allProviders": "Todos los proveedores",
     "page": "Página {current} de {total}",
     "showingRange": "Mostrando {from} a {to} de {total}",
     "errorId": "ID de error: {id}",
@@ -687,8 +685,7 @@
         "pricing": "Precios",
         "analytics": "Analíticas",
         "system": "Sistema",
-        "auditCompliance": "Auditoría y cumplimiento",
-        "webhooks": "Webhooks"
+        "auditCompliance": "Auditoría y cumplimiento"
       }
     },
     "createRole": {
@@ -801,233 +798,6 @@
       "title": "Lista de verificación de cumplimiento",
       "passing": "Aprobados",
       "failing": "Fallidos"
-    }
-  },
-  "webhooks": {
-    "title": "Panel de webhooks",
-    "description": "Monitorear y gestionar sus integraciones de webhooks",
-    "errorTitle": "Error al cargar el panel de webhooks",
-    "timeRange": {
-      "lastHour": "Última hora",
-      "last6Hours": "Últimas 6 horas",
-      "last24Hours": "Últimas 24 horas",
-      "last7Days": "Últimos 7 días",
-      "last30Days": "Últimos 30 días"
-    },
-    "metrics": {
-      "totalEvents": "Eventos totales",
-      "successRate": "Tasa de éxito",
-      "avgProcessingTime": "Tiempo promedio de procesamiento",
-      "failedEvents": "Eventos fallidos",
-      "timeframe": "Periodo de {range}",
-      "perEvent": "Por evento de webhook",
-      "requiringAttention": "Requieren atención"
-    },
-    "tabs": {
-      "overview": "General",
-      "events": "Eventos",
-      "subscriptions": "Suscripciones",
-      "analytics": "Analíticas",
-      "deadLetter": "Cola de errores"
-    },
-    "providerPerformance": {
-      "title": "Rendimiento por proveedor",
-      "description": "Estadísticas de procesamiento de webhooks por plataforma",
-      "events": "{count} eventos",
-      "avgTime": "{time}ms promedio",
-      "failed": "{count} fallidos"
-    },
-    "eventTypes": {
-      "title": "Tipos de eventos",
-      "description": "Distribución de eventos de webhook por tipo"
-    },
-    "metricsPanel": {
-      "performanceOverview": "Resumen de rendimiento",
-      "performanceDescription": "Salud y métricas de rendimiento del procesamiento de webhooks",
-      "successRate": "Tasa de éxito",
-      "successOf": "{success} exitosos de {total} totales",
-      "avgProcessingTime": "Tiempo promedio de procesamiento",
-      "excellentResponse": "Tiempos de respuesta excelentes",
-      "acceptableResponse": "Tiempos de respuesta aceptables",
-      "slowResponse": "Tiempos de respuesta lentos",
-      "queueDepth": "Profundidad de cola",
-      "noPending": "Sin eventos pendientes",
-      "eventsPending": "{count} eventos pendientes",
-      "activeConnections": "Conexiones activas",
-      "realtimeConnections": "Conexiones de panel en tiempo real",
-      "providerPerformance": "Rendimiento por proveedor",
-      "providerDescription": "Procesamiento de webhooks por plataforma",
-      "noEvents": "Sin eventos de webhook en este periodo",
-      "success": "{count} exitosos",
-      "failedCount": "{count} fallidos",
-      "avgMs": "{time}ms promedio",
-      "eventTypesDistribution": "Distribución de tipos de eventos",
-      "eventTypesDescription": "Tipos de eventos de webhook más comunes recibidos",
-      "percentOfTotal": "{percent}% del total de eventos",
-      "noEventTypes": "Sin tipos de eventos para mostrar",
-      "systemHealth": "Salud del sistema",
-      "systemHealthDescription": "Estado general del sistema de webhooks y recomendaciones",
-      "systemStatus": "Estado del sistema",
-      "reliability": "Fiabilidad",
-      "excellent": "Excelente",
-      "good": "Bueno",
-      "fair": "Regular",
-      "poor": "Deficiente",
-      "performance": "Rendimiento",
-      "fast": "Rápido",
-      "moderate": "Moderado",
-      "slow": "Lento",
-      "load": "Carga",
-      "light": "Ligera",
-      "heavy": "Pesada",
-      "recommendations": "Recomendaciones",
-      "reviewDeadLetter": "Revisar eventos fallidos en la cola de errores",
-      "optimizeProcessors": "Optimizar procesadores de webhooks para respuesta más rápida",
-      "scaleWorkers": "Considerar escalar los workers de webhooks",
-      "operatingOptimally": "Sistema operando de forma óptima"
-    },
-    "events": {
-      "title": "Eventos de webhook",
-      "description": "Eventos de webhook recientes y su estado de procesamiento",
-      "searchPlaceholder": "Buscar eventos...",
-      "allStatus": "Todos los estados",
-      "completed": "Completado",
-      "processing": "Procesando",
-      "failed": "Fallido",
-      "retrying": "Reintentando",
-      "deadLetter": "Cola de errores",
-      "noEvents": "No se encontraron eventos de webhook",
-      "table": {
-        "event": "Evento",
-        "provider": "Proveedor",
-        "type": "Tipo",
-        "status": "Estado",
-        "processingTime": "Tiempo de procesamiento",
-        "received": "Recibido",
-        "actions": "Acciones"
-      },
-      "retried": "Reintentado {count} veces",
-      "details": {
-        "title": "Detalles del evento de webhook",
-        "eventId": "ID de evento: {id}",
-        "provider": "Proveedor",
-        "status": "Estado",
-        "eventType": "Tipo de evento",
-        "verified": "Verificado",
-        "notVerified": "No verificado",
-        "lastError": "Último error",
-        "receivedAt": "Recibido el",
-        "processedAt": "Procesado el",
-        "nextRetry": "Próximo reintento",
-        "retryCount": "Número de reintentos",
-        "relatedEntities": "Entidades relacionadas",
-        "project": "Proyecto: {id}",
-        "post": "Publicación: {id}",
-        "channel": "Canal: {id}"
-      },
-      "pagination": {
-        "showing": "Mostrando {from} a {to} de {total} eventos"
-      }
-    },
-    "subscriptionsPanel": {
-      "title": "Suscripciones de webhook",
-      "description": "Gestione sus suscripciones de webhook para eventos de redes sociales en tiempo real",
-      "addSubscription": "Agregar suscripción",
-      "createTitle": "Crear suscripción de webhook",
-      "createDescription": "Configure una nueva suscripción de webhook para recibir eventos en tiempo real de plataformas de redes sociales.",
-      "provider": "Proveedor",
-      "selectProvider": "Seleccionar un proveedor",
-      "projectOptional": "Proyecto (Opcional)",
-      "allProjects": "Todos los proyectos",
-      "eventTypes": "Tipos de eventos",
-      "verifyToken": "Token de verificación (Opcional)",
-      "verifyTokenPlaceholder": "Token de verificación personalizado",
-      "createSubscription": "Crear suscripción",
-      "noSubscriptions": "No hay suscripciones de webhook configuradas",
-      "createFirst": "Crear su primera suscripción",
-      "table": {
-        "provider": "Proveedor",
-        "project": "Proyecto",
-        "events": "Eventos",
-        "status": "Estado",
-        "health": "Salud",
-        "lastEvent": "Último evento",
-        "actions": "Acciones"
-      },
-      "moreEvents": "+{count} más",
-      "setupTitle": "Instrucciones de configuración de webhook",
-      "setupDescription": "Configure {provider} para enviar webhooks a su endpoint",
-      "webhookUrl": "URL del webhook",
-      "verificationToken": "Token de verificación",
-      "subscribedEvents": "Eventos suscritos",
-      "statistics": "Estadísticas",
-      "totalEvents": "Eventos totales",
-      "last24h": "Últimas 24h",
-      "failedEvents": "Fallidos",
-      "successRate": "Tasa de éxito",
-      "deleteTitle": "Eliminar suscripción de webhook",
-      "deleteDescription": "¿Está seguro de que desea eliminar esta suscripción de webhook? Esta acción no se puede deshacer."
-    },
-    "timeline": {
-      "title": "Línea de tiempo de webhooks",
-      "description": "Procesamiento de eventos en el tiempo ({range})",
-      "successRate": "Tasa de éxito",
-      "pause": "Pausar",
-      "totalEvents": "Eventos totales",
-      "successful": "Exitosos",
-      "failed": "Fallidos",
-      "noData": "Sin datos disponibles para este rango de tiempo",
-      "legendSuccessful": "Exitosos",
-      "legendFailed": "Fallidos",
-      "receivingLive": "Recibiendo actualizaciones en vivo",
-      "tooltipTotal": "Total: {count}",
-      "tooltipSuccess": "Exitosos: {count}",
-      "tooltipFailed": "Fallidos: {count}"
-    },
-    "deadLetter": {
-      "title": "Cola de errores",
-      "description": "Eventos de webhook fallidos que requieren intervención manual",
-      "retryAll": "Reintentar todos",
-      "retryAllTitle": "Reintentar todos los eventos fallidos",
-      "retryAllDescription": "Esto intentará reprocesar todos los eventos fallidos en la cola de errores. ¿Está seguro de que desea continuar?",
-      "retryAllEvents": "Reintentar todos los eventos",
-      "searchPlaceholder": "Buscar por error o tipo de evento...",
-      "noFailed": "Sin eventos fallidos",
-      "allProcessing": "Todos los eventos de webhook se están procesando correctamente",
-      "resolved": "Resuelto",
-      "retries": "{count} reintentos",
-      "table": {
-        "provider": "Proveedor",
-        "eventType": "Tipo de evento",
-        "failureReason": "Razón del fallo",
-        "retryCount": "Reintentos",
-        "firstFailed": "Primer fallo",
-        "status": "Estado",
-        "actions": "Acciones"
-      },
-      "details": {
-        "title": "Detalles del evento en cola de errores",
-        "eventId": "ID de evento: {id}",
-        "provider": "Proveedor",
-        "eventType": "Tipo de evento",
-        "retryCount": "Número de reintentos",
-        "attempts": "{count} intentos",
-        "status": "Estado",
-        "failureReason": "Razón del fallo",
-        "finalError": "Error final",
-        "firstFailedAt": "Primer fallo el",
-        "lastRetryAt": "Último reintento el",
-        "resolvedAt": "Resuelto el",
-        "resolvedBy": "Resuelto por",
-        "requestHeaders": "Encabezados de solicitud",
-        "payload": "Carga útil"
-      },
-      "retryTitle": "Reintentar evento fallido",
-      "retryDescription": "Esto intentará reprocesar el evento de webhook fallido. ¿Está seguro de que desea reintentar este evento?",
-      "retryEvent": "Reintentar evento",
-      "pagination": {
-        "showing": "Mostrando {from} a {to} de {total} eventos fallidos"
-      }
     }
   },
   "outbox": {
@@ -1464,29 +1234,24 @@
         }
       ]
     },
-    "webhooks": {
-      "title": "Webhooks",
+    "outbox": {
+      "title": "Outbox",
       "shows": [
-        "Métricas de procesamiento de eventos webhook en tiempo real",
-        "Tasa de éxito, tiempo de procesamiento y conteo de fallos",
-        "Desglose de rendimiento por proveedor",
-        "Distribución de tipos de eventos y línea de tiempo"
+        "Eventos de Outbox que agotaron sus intentos de entrega y quedaron apartados, los apartados más recientemente primero",
+        "Para cada uno: las dos fechas que muestra la página, su tipo, el registro al que se refiere y su último fallo"
       ],
       "actions": [
-        "Monitorear salud y rendimiento de webhooks",
-        "Ver y buscar eventos webhook individuales",
-        "Gestionar suscripciones webhook por proveedor",
-        "Reintentar eventos fallidos desde la cola de errores",
-        "Pausar/reanudar actualizaciones en vivo"
+        "Reintentar una entrada: su evento vuelve a Outbox y la plataforma intenta entregarlo de nuevo",
+        "Resolver una entrada: sale de la lista y su evento no se envía nunca"
       ],
       "concepts": [
         {
-          "term": "Webhook",
-          "definition": "Una llamada HTTP activada por un evento en una plataforma de redes sociales"
+          "term": "Evento de Outbox",
+          "definition": "Un mensaje que la plataforma escribe cuando algo sucede, como el cambio de una publicación o la llegada de un mensaje social, para avisar a las partes que reaccionan a él"
         },
         {
-          "term": "Cola de errores",
-          "definition": "Eventos webhook fallidos que agotaron los reintentos y necesitan intervención manual"
+          "term": "Evento en la cola de errores",
+          "definition": "Un evento de Outbox apartado al agotar sus intentos de entrega. Espera aquí hasta que un administrador lo reintente o lo resuelva; un reintento que vuelve a agotarlos lo aparta otra vez como una entrada nueva"
         }
       ]
     },

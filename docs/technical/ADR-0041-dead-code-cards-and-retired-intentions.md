@@ -393,7 +393,7 @@
    stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
    card C5 is left to leave.
 
-   The removal of 2026-12-04, by card:
+   The removal of 2026-12-04 and 2026-12-05, by card:
    - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
      5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
      F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
@@ -511,6 +511,80 @@
      each API gives; Facebook and Instagram declare `mentions: false` by the Product Owner's
      decision of 2026-12-04 until code fulfils it, and the mention's Channel column, which nothing
      writes since, leaves with `Mention.source` (MENTION-CHANNEL-COLUMN-NO-WRITER).
+   - **On no card, the administrator's webhook dashboard.** The ten routes under
+     `/webhooks/dashboard`, with `webhookDashboardRoutes.ts` and `webhookDashboardService.ts` of
+     `apps/api/src/webhooks/`, the portal's `/webhooks` page with its five components and its hooks,
+     and the suites of all of them left on 2026-12-05 by the Maintainer's decision of 2026-12-03, in
+     a change of their own after the inbound pipeline. They were written with the first commit of
+     the tree on 2026-03-08 (`5603d6be8`), and the page's hooks moved to TanStack Query on
+     2026-04-29 (`f8c4c6790`), read in `git log`, to show an administrator the metrics, the events,
+     the dead letters with their retry and a live stream of what the pipeline stored. Nothing
+     reached does the same today: no code writes a row of the three tables they read since the
+     pipeline left (searched with `rg` at the tip), so every figure and list was empty. Their
+     intention is in WEBHOOK-INGEST, where capabilities 11 and 12 of A-ADMIN-OPS rebuild the views
+     over the new receiver by the Product Owner's decision of 2026-12-03, and where two defects are
+     named that the rebuild must not repeat: eight of the ten routes read the tables with the
+     administrator's own id as the account, and the dead-letter retry marked its row resolved while
+     the enqueue it announced was a comment. DEF-174, whose subscription form had no route to write
+     to, closed with them.
+   - **On no card, the realtime broadcaster.** `realtimeWebhookBroadcaster.ts`, with the stream
+     route that read it and its suites and their helper, left on 2026-12-05 by the same decision. It
+     was written with the first commit of the tree on 2026-03-08 (`5603d6be8`) to deliver each
+     webhook event to the connected dashboards over WebSocket and Redis pub/sub, and it delivered
+     nothing: no code registered a WebSocket connection, and the stream asked for events by the
+     administrator's id, a key the events do not carry. Nothing reached does the same today. Its
+     intention is in WEBHOOK-INGEST, whose rebuilt view keys a subscription by the account of the
+     event, refuses a project the viewer may not read, caps the connections of one administrator and
+     sends the security headers, which are the rows that closed with it: DEF-21,
+     BROADCAST-GATED-ON-WEBSOCKETS, REALTIME-BROADCASTER-UNCHECKED-PROJECT-IDS and
+     WEBHOOK-STREAM-NO-CONNECTION-CAP.
+   - **On no card, the webhook secret rotation.** `POST /admin/webhooks/{id}/rotate-secret` with its
+     route plugin, its use case and repository, the portal's `/security/webhooks` page and hook, and
+     the permission `webhooks:rotate_secret` left on 2026-12-05 by the same decision. They were
+     written on 2026-05-06 (`a3243e5f0`), read in `git log`, to let an administrator replace the
+     secret of one webhook subscription while the verifier accepted both for a window of 1 to 168
+     hours. Nothing reached does the same today. The Product Owner closed the capability on
+     2026-12-03 (capability 22 of A-ADMIN-OPS): rotating the application's secret is an ordinary
+     credential rotation, and the grace window is item (6) of WEBHOOK-INGEST's hardening. The stored
+     rows of the permission are deleted by the migration of the webhook schema, by the Maintainer's
+     decision of 2026-12-03, and are dropped when a role's permissions are read until then.
+   - **On no card, the dead-letter archival and its package.** `DlqArchivalService`, its port
+     `WebhookDeadLetterArchivalPort`, the repository that implemented it and the daily task
+     `dlq-archival` of the API left on 2026-12-05 with the package `@core/webhooks`, which held only
+     that service and the rotation use case, with the workspace dependency on it and its three
+     `tsconfig` entries. The service was written on 2026-04-11 (`99556848e`) and moved into the
+     package on 2026-05-28 (`7f49e69cf`), read in `git log`, to soft-archive the resolved dead
+     letters of the pipeline after 90 days and to warn of the unresolved ones older than 30. Nothing
+     reached does the same today, since the table it swept has no writer; the dead letter of the
+     rebuilt receiver, with its archival, is item (3) of WEBHOOK-INGEST's hardening, and DEF-18,
+     which the service's failures hid, closed with it.
+   - **On no card, the stacked bar chart of the administrator's portal.**
+     `apps/admin/components/charts/StackedBarChart.tsx` left on 2026-12-05 because its one reader
+     was the dashboard's metrics component (searched with `rg` over the code, the scripts and the
+     workflows: the barrel's export alone). It was written on 2026-04-09 (`632981730`), read in `git
+log`, with the portal's other Recharts charts, and nothing reached does the same; no plan row
+     names it. The three charts that remain share a block of tooltip styles that it also held
+     (ADMIN-CHARTS-REPEAT-THE-TOOLTIP-STYLES).
+   - **On no card, the dependencies.** `ws` and `@types/ws` of `apps/api`, with the catalog entry
+     `ws`, left on 2026-12-05: the broadcaster was the one file that imported them, and the Product
+     Owner decided on 2026-11-13 that they leave with the unit that rebuilds the delivery; `ws`
+     stays in the lockfile through the dependencies of other packages, at the floor the dependency
+     audit record holds. `date-fns` of the administrator's portal left with its two readers, the
+     timeline and the dead-letter components of the dashboard; `packages/ui`, `packages/shared` and
+     `apps/client` still declare it.
+   - **On no card, the webhook permission and what the outbox routes took.** `webhook:manage` left
+     the catalog on 2026-12-05 with the dashboard's routes, its other users. By the Maintainer's
+     decision of 2026-12-04 the three outbox dead-letter routes that it guarded take the system
+     permissions by the convention of the cache and saga routes: `system:monitor` for the list and
+     `system:configure` for the retry and the resolve, and the portal draws the two buttons only for
+     a viewer who holds `system:configure`. The list sends only the seven fields the page shows, by
+     the decision of the Product Owner and the Maintainer of the same day, and the dashboard's quick
+     action titled "System Logs" leads to `/logs` while the help page gained an outbox section, by
+     the Product Owner's. OUTBOX-ROUTES-GATED-BY-THE-WEBHOOKS-PERMISSION and
+     OUTBOX-ADMIN-GUARDED-BY-THE-WEBHOOK-PERMISSION closed with it. The question it left, whether
+     the seeded `ADMIN` role should also retry and resolve, was closed by the Maintainer's
+     decision of 2026-12-08 in SEEDED-ADMIN-CANNOT-RETRY-OR-RESOLVE-OUTBOX-DEAD-LETTERS: the role
+     holds `system:monitor` and not `system:configure`, so it lists and cannot retry or resolve.
 
 ## Legal impact
 
@@ -538,8 +612,10 @@ The section records facts for the register; it is not legal advice.
 
 ## Support impact
 
-`none for dead-code-cards — the register under docs/support/ holds no feature page yet, so no page
-lists the paths these decisions touch`
+`docs/support/outbox-dead-letter.md — updated: the permissions of the three routes, who sees the two
+actions, the fields the list sends, the menu entry, the quick action and the help section`, in the
+pull request of the removal of the webhook dashboard surface, whose paths that page lists; none for
+the other decisions of this record: no other page lists the paths they touch.
 
 ## Deployment impact
 

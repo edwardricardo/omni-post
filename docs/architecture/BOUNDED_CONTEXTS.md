@@ -29,7 +29,7 @@
   composition root (`apps/api/src/infrastructure/container/`). Adapters
   implement the port and delegate to the destination context's service.
 
-## Inventory (46 contexts)
+## Inventory (45 contexts)
 
 | Context                  | Responsibility (one line)                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -78,7 +78,6 @@
 | `trends`                 | Trend radar (detect + score + dispatch).                                                 |
 | `usage`                  | Per-account usage counters + reads.                                                      |
 | `utm`                    | UTM-link generation.                                                                     |
-| `webhooks`               | Webhook receivers + DLQ archival + secret rotation.                                      |
 | `application`            | **Base layer** — `UseCase`, `UseCaseError`, `USE_CASE_ERRORS`. Imported by all contexts. |
 | `domain`                 | **Shared kernel** — entities, value-objects, repository ports. Imported by all contexts. |
 | `engine`                 | Legacy — small leftover (`planPublication.ts`) before the @core split. To be retired.    |
