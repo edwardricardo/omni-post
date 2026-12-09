@@ -1155,6 +1155,7 @@
 | SB-1141 | the removal of the folder `quality/`, review of `4f7dcbfdd`                                 | R1-001                                                           | `docs/development/getting-started.md:8`                                                                                                     | risk                         | implemented (see Implemented)                                                                                                                                   |
 | SB-1142 | the removal of the folder `quality/`, review of `4f7dcbfdd`                                 | R2-dense-install-line                                            | `docs/development/getting-started.md:8`                                                                                                     | readability                  | implemented (see Implemented)                                                                                                                                   |
 | SB-1143 | the removal of the folder `quality/`, review of `4f7dcbfdd`                                 | R2-line-anchor-drift                                             | `docs/development/FOUNDATION_PRACTICES.md:230`                                                                                              | readability                  | implemented (see Implemented)                                                                                                                                   |
+| SB-1144 | the two places corrected in the removal of `quality/`, review of `6eef56c7d`                | R3-001                                                           | `apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts:133-137`                                                                 | reliability                  | implemented (see Implemented)                                                                                                                                   |
 
 ## Entries — code and prose
 
@@ -3157,6 +3158,7 @@
 | SB-1141                                                                | `3b0f7184e`                                          | the guide gives the checked release asset first and says the installer runs an unchecked script                |
 | SB-1142                                                                | `3b0f7184e`                                          | the prerequisite is one item per route and one for the switch to the pinned version                            |
 | SB-1143                                                                | `3b0f7184e`                                          | the citation names the lint entry by its `files` glob beside its lines                                         |
+| SB-1144                                                                | `a3953128e`                                          | the case also holds that standard error names no command as not found; red on a mutant                         |
 
 ## Closed with a reason
 
