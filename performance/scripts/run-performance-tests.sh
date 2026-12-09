@@ -156,9 +156,9 @@ check_dependencies() {
         exit 1
     fi
 
-    # Check if tsx is available for TypeScript execution
+    # The workspace's tsx, the one copy the lockfile records, is on PATH when pnpm runs this script.
     if ! command -v tsx &> /dev/null; then
-        error "tsx is not installed. Please run: npm install -g tsx"
+        error "tsx is not on PATH. Install the workspace with 'pnpm install' and start this script with 'pnpm perf:test', which runs it with the workspace's tsx."
         exit 1
     fi
 
