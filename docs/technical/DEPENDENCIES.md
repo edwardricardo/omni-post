@@ -209,7 +209,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | lucide-react             | 1.80.0  | Icon library                              |
 | radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
-| recharts                 | 3.11.1  | Data visualization (analytics dashboards) |
+| recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
 | fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
 
