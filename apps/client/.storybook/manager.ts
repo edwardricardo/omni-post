@@ -9,7 +9,9 @@ import storybookTheme from "./theme";
 
 addons.setConfig({
   theme: storybookTheme,
-  panelPosition: "bottom",
+  layout: {
+    panelPosition: "bottom",
+  },
   selectedPanel: "controls",
   sidebar: {
     showRoots: true,
