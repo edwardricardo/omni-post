@@ -34,7 +34,7 @@
     "@tiptap/core": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.0) of every @tiptap extension the editors use; the family moves atomically.",
+      "utility": "Exact peer (3.35.1) of every @tiptap extension the editors use; the family moves atomically.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
@@ -42,7 +42,7 @@
     "@tiptap/pm": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.0) of every @tiptap extension; the ProseMirror layer the editors run on.",
+      "utility": "Exact peer (3.35.1) of every @tiptap extension; the ProseMirror layer the editors run on.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
