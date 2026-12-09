@@ -378,8 +378,8 @@ upgrade on next login.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
-The database stores no secret in this form: no model holds the signing secret or the verify
-token of a Platform's webhook, and no route receives a Platform's webhook. The requirements of
+The database stores no signing secret of a Platform's webhook: no model holds one, or the
+verify token of such a webhook, and no route receives a Platform's webhook. The requirements of
 a rebuilt webhook reception, its signing secret, its verify token and the rotation of the
 secret included, are in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`).
 
@@ -554,19 +554,19 @@ Cryptoperiods consolidated from NIST SP 800-57 Part 1 Rev 5. Detailed
 schedule template in
 [T0A §7](./T0A_SECRETS_ROTATION_RUNBOOK.md#7-canonical-cryptoperiods-nist-sp-800-57-part-1-rev-5).
 
-| Category                                                                            | Cadence                        | Rotation method                                                                 |
-| ----------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------- |
-| Symmetric encryption key (KEK) — `PLATFORM_ENCRYPTION_KEY`, with its prior versions | 1 year                         | Re-wrap of all dependent ciphertexts using the version discriminator            |
-| JWT signing keys — `JWT_*_SECRET`, `ADMIN_JWT_*_SECRET`, `CUSTOMER_JWT_SECRET`      | 90 days                        | Dual-key validity window; existing tokens stay valid until natural expiry       |
-| Session / cookie secrets — `COOKIE_SECRET`                                          | 90 days                        | Same dual-key window                                                            |
-| Database password (embedded in `DATABASE_URL`)                                      | 1 year                         | Roll the DB role password, update env var, restart                              |
-| Redis password (`REDIS_PASSWORD`)                                                   | 1 year                         | Same as DB                                                                      |
-| Storage credentials (`S3_*`, `DO_SPACES_KEY`, `DO_SPACES_SECRET`)                   | 1 year (cloud IAM convention)  | Provider-side rotation                                                          |
-| Third-party API keys (`OPENAI_*`, `RESEND_*`, `STRIPE_*`, etc.)                     | 1 year                         | Provider-side rotation; update env var                                          |
-| Provider OAuth client secrets                                                       | Provider-controlled (re-issue) | Re-issue in provider console; update env var                                    |
-| Hashed values (Class B)                                                             | N/A (re-hash on update)        | Transparent rehash via `needsRehash`                                            |
-| HMAC / webhook signing (Class D)                                                    | 1 year                         | None of a Platform stored (§6.3); the rebuild's rotation is in `WEBHOOK-INGEST` |
-| Temporary tokens (Class E)                                                          | Per-token TTL (no rotation)    | Issued and consumed; never long-lived                                           |
+| Category                                                                            | Cadence                        | Rotation method                                                                                                                |
+| ----------------------------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| Symmetric encryption key (KEK) — `PLATFORM_ENCRYPTION_KEY`, with its prior versions | 1 year                         | Re-wrap of all dependent ciphertexts using the version discriminator                                                           |
+| JWT signing keys — `JWT_*_SECRET`, `ADMIN_JWT_*_SECRET`, `CUSTOMER_JWT_SECRET`      | 90 days                        | Dual-key validity window; existing tokens stay valid until natural expiry                                                      |
+| Session / cookie secrets — `COOKIE_SECRET`                                          | 90 days                        | Same dual-key window                                                                                                           |
+| Database password (embedded in `DATABASE_URL`)                                      | 1 year                         | Roll the DB role password, update env var, restart                                                                             |
+| Redis password (`REDIS_PASSWORD`)                                                   | 1 year                         | Same as DB                                                                                                                     |
+| Storage credentials (`S3_*`, `DO_SPACES_KEY`, `DO_SPACES_SECRET`)                   | 1 year (cloud IAM convention)  | Provider-side rotation                                                                                                         |
+| Third-party API keys (`OPENAI_*`, `RESEND_*`, `STRIPE_*`, etc.)                     | 1 year                         | Provider-side rotation; update env var                                                                                         |
+| Provider OAuth client secrets                                                       | Provider-controlled (re-issue) | Re-issue in provider console; update env var                                                                                   |
+| Hashed values (Class B)                                                             | N/A (re-hash on update)        | Transparent rehash via `needsRehash`                                                                                           |
+| HMAC / webhook signing (Class D)                                                    | 1 year                         | None of a Platform stored (§6.3), and the rebuild's rotation is in `WEBHOOK-INGEST`; a billing provider's rotates as §5.4 says |
+| Temporary tokens (Class E)                                                          | Per-token TTL (no rotation)    | Issued and consumed; never long-lived                                                                                          |
 
 ---
 
