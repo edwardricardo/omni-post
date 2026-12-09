@@ -66,24 +66,29 @@ catalog:
   # against the registry), and the apps/client single-manifest literals
   # (extension-color/-highlight/-link/-text-style/-typography) move in the same
   # commit, so no member can drag a pre-3.30.5 @tiptap/core back in transitively.
-  # 3.35.0 since 2026-12-03 (weekly window, ADR-0036), above the floor: the latest
-  # mature, re-measured 2026-12-03T04:00Z (all 11 published 2026-11-20T11:13Z–11:18Z,
-  # mature since 2026-11-27T11:18Z; 3.35.1, published 2026-11-27, matures
-  # 2026-12-04); OSV lists nothing. Each extension peers @tiptap/core at its own
-  # exact version, so the 11 move together. 3.34.0 and 3.35.0 carry patch changes to
-  # @tiptap/core (Backspace undo after automatic formatting; a `nodeInputRule` with a
-  # capture group no longer inserts the last typed character twice) and minor options
-  # of extensions not declared here. 3.33.1 before it (2026-11-17), whose 3.31.0–3.33.1
-  # changed two defaults, neither used here: 3.31.0 aligns a React node view's
-  # `selected` with node selections (no file of apps/client or packages/ui renders a
-  # React node view), and 3.33.0 makes collaboration's `enableContentCheck` emit
-  # `contentError` (no collaboration extension declared).
-  "@tiptap/core": 3.35.0
-  "@tiptap/react": 3.35.0
-  "@tiptap/pm": 3.35.0
-  "@tiptap/starter-kit": 3.35.0
-  "@tiptap/extension-character-count": 3.35.0
-  "@tiptap/extension-placeholder": 3.35.0
+  # 3.35.1 since 2026-12-09 (weekly window, ADR-0036), above the floor: the latest
+  # mature, re-measured 2026-12-09T02:56Z (all 11 published 2026-11-27T12:58Z–13:02Z,
+  # mature since 2026-12-04T13:02Z; 3.35.2, published 2026-12-07, matures
+  # 2026-12-14); OSV lists nothing. Each extension peers its @tiptap siblings at its
+  # own exact version, so the 11 move together. 3.35.1 changes @tiptap/core (a
+  # Backspace right after focusing an editor on Android no longer misplaces the caret)
+  # and the Markdown tokenizer of @tiptap/extension-list (courtesy titles such as "Dr."
+  # are no longer ordered-list markers), which runs only under @tiptap/markdown, not
+  # declared here; every member keeps 3.35.0's dependency ranges. 3.35.0 before it
+  # (2026-12-03), whose 3.34.0 and 3.35.0 carry patch changes to @tiptap/core
+  # (Backspace undo after automatic formatting; a `nodeInputRule` with a capture group
+  # no longer inserts the last typed character twice) and minor options of extensions
+  # not declared here; 3.33.1 before that (2026-11-17), whose 3.31.0–3.33.1 changed
+  # two defaults, neither used here: 3.31.0 aligns a React node view's `selected` with
+  # node selections (no file of apps/client or packages/ui renders a React node view),
+  # and 3.33.0 makes collaboration's `enableContentCheck` emit `contentError` (no
+  # collaboration extension declared).
+  "@tiptap/core": 3.35.1
+  "@tiptap/react": 3.35.1
+  "@tiptap/pm": 3.35.1
+  "@tiptap/starter-kit": 3.35.1
+  "@tiptap/extension-character-count": 3.35.1
+  "@tiptap/extension-placeholder": 3.35.1
 
   # ── LangChain family (atomic) ──
   "@langchain/core": 1.5.1 # latest stable AND latest mature, measured 2026-12-03T04:03Z: published 2026-11-24T03:51Z, mature since 2026-12-01T03:51Z; OSV lists nothing. Taken in the weekly dependency window (ADR-0036) with langgraph, whose 1.7.5 peers `@langchain/core ^1.3.4`; 1.5.1 declares `zod ^4.6.6` (the catalog's 4.6.7). Was 1.2.0 (2026-06-20, `7d9da4aa`)
@@ -142,7 +147,7 @@ catalog:
   ioredis: 5.11.1
   date-fns: 4.4.0 # latest stable AND latest mature, measured 2026-12-03T04:16Z: published 2026-05-29T23:23Z, mature since 2026-06-05; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 4.2.0 to 4.4.0 add documentation, restore the modularized-import fallback, fix the `pt` week start and the Chinese month parsing (no locale of either is imported here) and deprecate the CDN scripts; no breaking change. Declared by apps/admin, apps/client, packages/shared and packages/ui. Was 4.1.0
   lucide-react: 1.80.0 # latest mature, measured 2026-12-03T04:22Z: published 2026-11-25T06:12Z, mature since 2026-12-02T06:12Z, with provenance; OSV lists nothing. NOT latest stable: 1.81.0 to 1.86.0, one a day from 2026-11-26, are younger than 7 days. Taken in the weekly dependency window (ADR-0036); every icon apps/admin, apps/client and packages/ui import still resolves, measured by their typecheck. It adds `@types/react` `*` as a peer and has no dependencies. Was 1.7.0
-  recharts: 3.11.1 # latest mature, measured 2026-12-03T04:33Z: published 2026-11-23T20:25Z, mature since 2026-11-30T20:25Z, from its repository's release workflow with provenance; OSV lists nothing. NOT latest stable: 3.11.2 (2026-11-27T11:03Z) and 3.11.3 (2026-11-29T12:53Z) are younger than 7 days. Taken in the weekly dependency window (ADR-0036): 3.9.0 to 3.11.1 add themes, fill patterns and accessibility fixes, with no breaking change; it moves `immer` to ^11.1.8 and `reselect` to 5.2.0 exactly. Declared by apps/admin and apps/client. Was 3.8.1
+  recharts: 3.11.3 # latest stable AND latest mature, measured 2026-12-09T02:40Z: published 2026-11-29T12:53Z, mature since 2026-12-06T12:53Z, from its repository's release workflow with provenance; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 3.11.2 and 3.11.3 are bug-fix releases (Tooltip, Brush keyboard, ReferenceLine, size measurement, arrow keys with a modifier left to the browser) with no breaking change; 3.11.2 drops `clsx` for an internal helper and moves `victory-vendor` to ^38.1.1 (38.1.1, published 2026-11-20T23:35Z with provenance, the same d3 dependencies as 37.3.6). Declared by apps/admin and apps/client. Was 3.11.1, and 3.8.1 before it
   tw-animate-css: 1.4.0
   tailwindcss: 4.3.5 # latest stable AND latest mature, measured 2026-12-03T04:06Z: published 2026-11-06T15:16Z, mature since 2026-11-13T15:16Z; OSV lists nothing. Taken in the weekly dependency window (ADR-0036) with @tailwindcss/postcss, which pins it exactly; 4.3.4 and 4.3.5 are bug-fix releases. Was 4.3.3
   "@tailwindcss/postcss": 4.3.5 # moves with tailwindcss: published 2026-11-06T15:17Z, mature since 2026-11-13T15:17Z; OSV lists nothing; declares `postcss ^8.5.25` (4.3.3 declared ^8.5.16). Was 4.3.3

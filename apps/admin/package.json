@@ -19,7 +19,7 @@
     "storybook": "storybook dev -p 6007"
   },
   "dependencies": {
-    "@marsidev/react-turnstile": "1.5.0",
+    "@marsidev/react-turnstile": "1.6.4",
     "@observability/browser-logger": "workspace:*",
     "@observability/sentry-next": "workspace:*",
     "@packages/api-errors": "workspace:*",
