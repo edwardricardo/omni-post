@@ -229,7 +229,7 @@ catalogs:
   # No member has been extended to transitive copies by an override since 2026-10-22, when the
   # `core` CVE-floor override left (the overrides header below).
   otel:
-    "@opentelemetry/api": 1.9.1 # the newest release on 2026-10-03
+    "@opentelemetry/api": 1.10.0 # the newest release on 2026-10-03
     "@opentelemetry/auto-instrumentations-node": 0.77.0 # 0.80.0 is newer and mature; was 0.75.0
     "@opentelemetry/core": 2.8.0 # the CVE floor of GHSA-8988-4f7v-96qf (DEPENDENCY_AUDIT_RECORD row `@opentelemetry/core`); 2.11.0 is newer and mature
     "@opentelemetry/exporter-prometheus": 0.219.0 # 0.222.0 is newer and mature; was 0.217.0
