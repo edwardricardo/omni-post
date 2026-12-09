@@ -14,6 +14,9 @@
 - **Amended**: 2026-11-18, §"Amendment of 2026-11-18: the `engines.node` floor at 26.13.1" (the
   `engines.node` floor moves to 26.13.1, the release both image stages run, and `@types/node` to
   26.6.6)
+- **Amended**: 2026-12-09, §"Amendment of 2026-12-09: the story runs without the DEP0205 flag" (the
+  Storybook family moves to 11.0.0, which loads `.storybook/main.ts` without `module.register()` on
+  Node 26, and both `test:stories` scripts drop `--disable-warning=DEP0205`)
 - **Amends**: slice `0.16` of `openspec/changes/testing-refoundation/tasks.md` ("the runtime follows
   LTS, never Current") and its dating to 2026-10-28 by tracker decisions D46 and D51 (entries of the tracker's Decisions log, removed from the tree on 2026-11-11)
 - **Related**: [ADR-0017](ADR-0017-production-build-bundler.md) (the image build model);
@@ -187,7 +190,10 @@ package state on 2026-10-28.
 vitest.stories.config.ts`, which appends to the caller's `NODE_OPTIONS` and keeps `vitest` the
     script's command, so knip still reads the stories config as used. The cost, stated: another
     DEP0205 in the story process or a process it starts would be hidden too. The watchlist date entry
-    `storybook-11-dep0205` re-checks it in each Tuesday window;
+    `storybook-11-dep0205` re-checks it in each Tuesday window. That held until 2026-12-09, when the
+    family moved to Storybook 11.0.0, measured free of DEP0205, and the flag left the `test:stories`
+    of `apps/client` and of `apps/admin`, which had carried it since 2026-11-20 (§"Amendment of
+    2026-12-09: the story runs without the DEP0205 flag");
   - Measured after both fixes: `apps/api` 609 files and 9,654 tests, `apps/workers` 17 and 129, the
     admin portal 17 and 129, the client portal 45 and 556, `@providers/telegram` 4 and 73, and the
     client stories 9 and 68 pass; no suite prints an `ExperimentalWarning` or a DEP0205, the story
@@ -385,6 +391,30 @@ its newest 26.x; and the distroless `latest` is still the digest the four Docker
 buffer stands on a mature release. The review is recorded in the watchlist entry
 `contract-0.16-node-26` (`scripts/testing/maturity-watchlist.json`).
 
+## Amendment of 2026-12-09: the story runs without the DEP0205 flag
+
+Taken on 2026-12-09, the case "A stable Storybook 11 is published" of §"Revisit if": the five
+Storybook catalog members move from 10.6.9 to 11.0.0, the newest stable 11.x seven days old when the
+registry was read at 2026-12-09T08:05:13Z (published 2026-12-01 between 15:15:25Z and 15:23:53Z),
+and `--disable-warning=DEP0205` leaves the `test:stories` of `apps/client` and `apps/admin`, which
+run `vitest run --config vitest.stories.config.ts` with the caller's `NODE_OPTIONS`.
+
+Storybook 11.0.0 carries storybookjs/storybook#35337: `importModule` registers the TypeScript loader
+with `module.registerHooks({ load })` when the Node major is 26 or higher, and calls
+`module.register()` only if that call throws (`code/core/src/shared/utils/module.ts` at `v11.0.0`,
+lines 52 to 70). Measured on 2026-12-09 under Node 26.13.1, with `NODE_OPTIONS` unset and the flag
+left out of the command: the client stories, 69 of 69 in 10 files, and the admin's, 15 of 15 in 3,
+print no DEP0205, no `DeprecationWarning` and no warning line. Loading `apps/client/.storybook/main.ts`
+through each copy's own `importModule`, the call `loadMainConfig` makes, prints
+`[DEP0205] DeprecationWarning: module.register() is deprecated` on 10.6.9 and nothing on 11.0.0, so
+the same measurement shows the warning where the call is made, and its absence on 11.0.0 is the
+absence of the call.
+
+The cost this ADR stated for the flag, another DEP0205 in the story process hidden with it, is gone:
+a DEP0205 a later release prints there, the fallback to `module.register()` among them, reaches the
+run's output, where the battery reads it as a warning line. The review is recorded in the watchlist
+entry `storybook-11-dep0205` (`scripts/testing/maturity-watchlist.json`).
+
 ## Legal impact
 
 None: the runtime version changes. No personal data, cookie or storage key, OAuth scope, recipient,
@@ -430,9 +460,10 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   digest and, when CI must not resolve below it, the `engines.node` floor.
 - Prisma, or a production dependency, states Node 26 unsupported, or fails on it.
 - Node moves 26's LTS date.
-- A stable Storybook 11 is published (it calls `module.registerHooks()` on Node 26): move the
-  family to it and drop `--disable-warning=DEP0205` from `apps/client`'s `test:stories`, with the
-  story run measured free of DEP0205 without the flag.
+- A story run prints DEP0205 again: Storybook 11 calls `module.registerHooks()` on Node 26 and falls
+  back to `module.register()` only when that call throws (§"Amendment of 2026-12-09: the story runs
+  without the DEP0205 flag"). The warning is fixed at its source or reported, and neither
+  `test:stories` silences it.
 - pnpm's release stops being immutable, or pnpm publishes its own checksums.
 
 ## Risks and Mitigations

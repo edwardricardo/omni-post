@@ -635,7 +635,7 @@
       "status": "kept",
       "grounds": "plugin",
       "utility": "The framework string of .storybook/main.ts; the rest are type-only.",
-      "replacement": "None: the framework of the client and admin Storybooks (ADR-0035), patched for next 16.4 (ADR-0037).",
+      "replacement": "None: the framework of the client and admin Storybooks (ADR-0035).",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/admin and apps/client (devDependencies; apps/admin since 2026-11-20)."
     },
