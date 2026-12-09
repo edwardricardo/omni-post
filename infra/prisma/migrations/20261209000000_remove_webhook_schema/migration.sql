@@ -37,32 +37,50 @@
 -- No index is dropped by name: a dropped table takes its indexes, its foreign keys and its
 -- row-security policy with it, and a dropped column takes its unique index
 -- ("SocialMessage_webhookEventId_key"). "Mention" and "SocialMessage" keep their policies and
--- every other index. Prisma runs this file in one transaction, so an abort rolls all of it back
--- and leaves a failed ledger row: recovery is `migrate resolve --rolled-back`, never a bare
--- re-run (docs/architecture/schema-conventions.md, "Recovering a failed migration").
+-- every other index.
+--
+-- HOW THIS FILE RUNS AND HOW IT RECOVERS. `prisma migrate deploy` opens no transaction around a
+-- migration file: it sends the statements one by one on one connection and each commits as it
+-- ends (measured with Prisma 7.10.1 against PostgreSQL 15: one transaction id per statement;
+-- prisma-engines 7.10.1, schema-engine/ARCHITECTURE.md, "Why does Migrate not run migrations in
+-- a transaction by default?"). The file is written for that:
+-- - The two timeouts are set for the session. `SET LOCAL` outside a transaction block warns and
+--   sets nothing, so it would bound no statement here. With `SET`, a drop that cannot take its
+--   lock within 5 s fails instead of queueing behind a reader and stalling every request behind
+--   it. The last two statements put both settings back, so no file the same run applies after
+--   this one inherits them.
+-- - An abort leaves the statements before it applied, and a failed ledger row. Every statement
+--   can run again: each drop carries `IF EXISTS`, and the `DELETE` matches nothing the second
+--   time. Recovery is `prisma migrate resolve --rolled-back 20261209000000_remove_webhook_schema`
+--   and then `prisma migrate deploy`, which runs the file from its top.
+-- - `IF EXISTS` would also pass over a misspelt name. `prisma migrate diff` from a database that
+--   ran this file to the schema reports no difference: every name below is the real one.
 
-SET LOCAL lock_timeout = '5s';
-SET LOCAL statement_timeout = '60s';
+SET lock_timeout = '5s';
+SET statement_timeout = '60s';
 
-ALTER TABLE "SocialMessage" DROP CONSTRAINT "SocialMessage_webhookEventId_fkey";
-ALTER TABLE "Mention" DROP CONSTRAINT "Mention_channelId_fkey";
+ALTER TABLE "SocialMessage" DROP CONSTRAINT IF EXISTS "SocialMessage_webhookEventId_fkey";
+ALTER TABLE "Mention" DROP CONSTRAINT IF EXISTS "Mention_channelId_fkey";
 
 -- squawk-ignore ban-drop-column
-ALTER TABLE "SocialMessage" DROP COLUMN "webhookEventId";
+ALTER TABLE "SocialMessage" DROP COLUMN IF EXISTS "webhookEventId";
 -- squawk-ignore ban-drop-column
-ALTER TABLE "Mention" DROP COLUMN "channelId", DROP COLUMN "source";
+ALTER TABLE "Mention" DROP COLUMN IF EXISTS "channelId", DROP COLUMN IF EXISTS "source";
 
 -- squawk-ignore ban-drop-table
-DROP TABLE "WebhookEvent";
+DROP TABLE IF EXISTS "WebhookEvent";
 -- squawk-ignore ban-drop-table
-DROP TABLE "WebhookSubscription";
+DROP TABLE IF EXISTS "WebhookSubscription";
 -- squawk-ignore ban-drop-table
-DROP TABLE "WebhookDeadLetter";
+DROP TABLE IF EXISTS "WebhookDeadLetter";
 -- squawk-ignore ban-drop-table
-DROP TABLE "InstagramAnalytics";
+DROP TABLE IF EXISTS "InstagramAnalytics";
 
-DROP TYPE "WebhookEventType";
-DROP TYPE "WebhookProcessingStatus";
-DROP TYPE "MentionSource";
+DROP TYPE IF EXISTS "WebhookEventType";
+DROP TYPE IF EXISTS "WebhookProcessingStatus";
+DROP TYPE IF EXISTS "MentionSource";
 
 DELETE FROM "RolePermission" WHERE "permission" IN ('webhooks:rotate_secret', 'webhook:manage');
+
+RESET lock_timeout;
+RESET statement_timeout;
