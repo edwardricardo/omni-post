@@ -77,6 +77,13 @@ type SharedPreview = Required<
 const isStoryTheme = (value: unknown): value is StoryTheme =>
   STORY_THEMES.some((theme) => theme === value);
 
+/**
+ * The width, in CSS pixels, of the `mobile` viewport the preview offers. A story that selects that
+ * viewport compares the window's width with it, so a viewport setting Storybook does not apply
+ * fails the story instead of rendering it at the runner's default size.
+ */
+export const MOBILE_VIEWPORT_WIDTH = 375;
+
 /** The locale's name in its own language, first letter capitalised as a toolbar label. */
 const nativeLanguageLabel = (locale: string): string => {
   // The default "code" fallback returns the code itself; the `??` only satisfies the type.
@@ -160,7 +167,10 @@ export function createStoryPreview<TLocale extends string>(
       },
       viewport: {
         options: {
-          mobile: { name: "Mobile", styles: { width: "375px", height: "667px" } },
+          mobile: {
+            name: "Mobile",
+            styles: { width: `${MOBILE_VIEWPORT_WIDTH}px`, height: "667px" },
+          },
           tablet: { name: "Tablet", styles: { width: "768px", height: "1024px" } },
           desktop: { name: "Desktop", styles: { width: "1440px", height: "900px" } },
           widescreen: { name: "Widescreen", styles: { width: "1920px", height: "1080px" } },

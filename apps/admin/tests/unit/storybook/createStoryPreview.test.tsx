@@ -3,7 +3,8 @@
  * @description Pins the Storybook preview both portals share, through the object
  *   `createStoryPreview` returns: the theme and locale the decorator renders a story in, for a
  *   valid and an unknown global; the catalog it hands the intl provider, found by the file name's
- *   ending, or an empty one; the initial globals; and the theme and locale toolbars. It also pins
+ *   ending, or an empty one; the initial globals; the theme and locale toolbars; and the mobile
+ *   viewport's width, the one `MOBILE_VIEWPORT_WIDTH` names for the stories. It also pins
  *   `tokenColor`, which the portals' stories run in Chromium: jsdom resolves custom properties
  *   too and, as the specification requires, leaves a probe whose token holds no colour on the
  *   colour it inherits, so the refusal of such a token is pinned here as well. The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
@@ -14,6 +15,7 @@ import { describe, expect, it } from "vitest";
 import { render, screen } from "@testing-library/react";
 import {
   createStoryPreview,
+  MOBILE_VIEWPORT_WIDTH,
   tokenColor,
   type StoryIntlProviderProps,
   type StoryMessages,
@@ -121,6 +123,12 @@ describe("createStoryPreview", () => {
 
   it("starts every story in the portal's default theme and the routing's default locale", () => {
     expect(makePreview().initialGlobals).toEqual({ theme: "dark", locale: "de" });
+  });
+
+  it("gives the mobile viewport the width the stories compare the window's width with, in pixels", () => {
+    expect(makePreview().parameters.viewport.options.mobile.styles.width).toBe(
+      `${MOBILE_VIEWPORT_WIDTH}px`
+    );
   });
 
   describe("the toolbars", () => {
