@@ -182,8 +182,8 @@
     {
       "label": "📊 Type Check",
       "type": "shell",
-      "command": "npx",
-      "args": ["tsc", "--noEmit"],
+      "command": "pnpm",
+      "args": ["typecheck"],
       "group": "build",
       "presentation": {
         "echo": true,
@@ -191,8 +191,8 @@
         "focus": true,
         "panel": "shared"
       },
-      "problemMatcher": ["$tsc"],
-      "detail": "Run TypeScript type checking"
+      "problemMatcher": [],
+      "detail": "Type-check every package of the workspace (the root typecheck script)"
     },
     {
       "label": "🗄️ Database Studio",

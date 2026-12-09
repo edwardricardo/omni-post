@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1223  |
+| Files                   | 1224  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1070  |
+| KEEP                    | 1071  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1211  |
+| Machine rows            | 1212  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15143 |
+| Blocks                  | 15146 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -958,6 +958,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/dependencySites.test.ts`                                              | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/dependencyWindowGate.test.ts`                                         | test             | 82     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/deploymentChecklist.test.ts`                                          | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/editorTasks.test.ts`                                                  | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/enginesNodeGate.test.ts`                                              | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/environmentVariablesPage.test.ts`                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/errorReferencePage.test.ts`                                           | test             | 15     | 0          | KEEP       | machine                         | behavioural          |

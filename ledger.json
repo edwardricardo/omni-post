@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1223,
+      "total": 1224,
       "byShape": {
-        "test": 982,
+        "test": 983,
         "integration-test": 92,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1070,
+        "KEEP": 1071,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1211,
+      "machine": 1212,
       "confirmed": 12,
-      "total": 1223
+      "total": 1224
     },
     "blocks": {
-      "total": 15143,
+      "total": 15146,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14853
+        "BEHAVIOURAL": 14856
       }
     },
     "deleted": {
@@ -71246,6 +71246,44 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "650d64a0b10e749aeb427884213ce552102e4edede0faa4167410969de7be100"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/editorTasks.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::name no launcher that fetches the program it runs, in a command or an argument on any platform",
+          "line": 107,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2a8eaecbb1afd3baa6565cc7cb70e7562438eab38815b5569758990a2cfec494"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::take no default from the level of the file for what they run or where",
+          "line": 115,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6fc6f769e419d43fb53c4b33fb6cdc1e1465bbfbe161c550bf670a3db550932c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/editorTasks.test.ts::run the root type check, as the root script declares it, from the root and on every platform",
+          "line": 121,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "99c3f7663e56a2e122267776b1d48033523f9938166ff938b1f06ad7fdf8dada"
         }
       ],
       "verdict": "KEEP",
