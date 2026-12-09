@@ -131,7 +131,7 @@ RUN apt-get update -qq \
 # updates an ALREADY-pinned digest and does not add one to a bare reference.
 # The measurements, the glibc-direction reading and what the CI smoke proves:
 # docs/deployment/base-images.md
-FROM gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84 AS production
+FROM gcr.io/distroless/nodejs26-debian13@sha256:ffe2e25a467625133295ca1f6d93758faaf2743aa84b92cc773a2401017d3c36 AS production
 # Debian's libc6 over the image's, before the app and before any USER (the stage above).
 COPY --from=libc6-patched /out/ /
 
