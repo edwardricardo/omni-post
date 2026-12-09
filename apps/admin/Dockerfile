@@ -6,7 +6,7 @@
 # ==============================================================================
 # Shared Base Stage - Node.js with pnpm
 # ==============================================================================
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS base
+FROM node:26.14.0-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS base
 # Node 26 ships no corepack, so pnpm comes from its immutable v12.6.0 GitHub
 # release, checked against the sha256 GitHub records for the asset; the slim
 # image has no curl, so node's own fetch downloads it, three attempts 5 s then
