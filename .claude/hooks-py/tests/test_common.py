@@ -366,6 +366,14 @@ class MainRepositoryRootTests(unittest.TestCase):
             with mock.patch.object(_common.subprocess, "run", side_effect=AssertionError("git must not run again")):
                 self.assertEqual(main_repository_root(), main_root.resolve())
 
+    def test_a_project_root_that_moved_is_resolved_again(self):
+        first_main, first_linked = self._linked_worktree()
+        second_main, second_linked = self._linked_worktree()
+        with mock.patch.object(_common, "PROJECT_ROOT", first_linked.resolve()):
+            self.assertEqual(main_repository_root(), first_main.resolve())
+        with mock.patch.object(_common, "PROJECT_ROOT", second_linked.resolve()):
+            self.assertEqual(main_repository_root(), second_main.resolve())
+
     def test_the_main_root_falls_back_to_the_project_root_without_git(self):
         with tempfile.TemporaryDirectory() as tmp:
             fake_root = Path(tmp) / "repo"
