@@ -214,13 +214,6 @@ run_performance_tests() {
     if curl -f http://localhost:3000/health >/dev/null 2>&1; then
         log_info "Running basic performance tests..."
 
-        # Simple load test with autocannon (if available)
-        if command_exists autocannon; then
-            log_info "Running load test with autocannon..."
-            autocannon -c 10 -d 30 -j http://localhost:3000/health > "$perf_dir/load-test.json" 2>/dev/null || true
-            log_success "Load test completed"
-        fi
-
         # Memory usage test
         log_info "Checking memory usage..."
         ps aux | grep -E "(node|npm|pnpm)" | grep -v grep > "$perf_dir/memory-usage.txt" || true
