@@ -378,12 +378,15 @@ upgrade on next login.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
-The database stores no secret of this class: no model holds a webhook signing secret or a
-verify token, and no route receives a Platform's webhook. The requirements of a rebuilt
+The database stores no secret of this class: no model holds the signing secret or the
+verify token of a Platform's webhook, and no route receives a Platform's webhook. The requirements of a rebuilt
 webhook reception, its signing secret, its verify token and the rotation of the secret
 included, are in the plan row `WEBHOOK-INGEST` (`docs/product/plan/areas.md`). The billing
 webhooks verify with the environment secrets of [§5.4](#54-payment), which are not of this
-class.
+class; the platform credential store also accepts a `webhookSecret` for each of the two
+billing providers (`packages/core/settings/src/credentialKeys.ts`), a stored value billing
+does not read until the plan row `BILL-5` (`docs/product/plan/chain.md`) makes it read the
+saved configuration.
 
 ### 6.4 Class E — Temporary tokens
 
