@@ -89002,14 +89002,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::writes the permissions of %s in the seed as double-quoted literals alone",
-          "line": 70,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c46fc7f84d1a9b1ddaa320728dc0e4508ef56f02c85d5eb456c383b30629ffde"
         },
         {
           "id": "apps/api/tests/unit/seededRolesSystemPermissions.test.ts::gives %s exactly %j, in the seed and in the suites' copy of it",
-          "line": 81,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3afb0f39803148af07860d582bfaa33a7fdd813472bb809f9f8273b8dcce126c"
