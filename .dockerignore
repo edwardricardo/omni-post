@@ -110,6 +110,5 @@ infra/prisma/generated
 docker-compose.local.yml
 docker-compose.override.yml
 
-# Performance / quality local scans
+# Performance local scans
 performance/reports
-quality/dashboards
