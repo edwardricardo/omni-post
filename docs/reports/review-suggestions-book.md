@@ -3230,6 +3230,7 @@
 | SB-289  | `pnpm check:legal` (fitness #45) regenerates the page and fails on any difference                                                                                                                           |
 | SB-290  | the family is documented where it is enforced: `families` in `toolchain-population.json` and the `deepmerge-ts` row; no catalog entry remains                                                               |
 | SB-291  | the override sentence is dated history; the Where cell gives the current declaration site                                                                                                                   |
+| SB-295  | the step it compared left with `.github/workflows/dependency-updates.yml` in #1104 (ADR-0036, Amendment of 2026-12-08): no workflow runs `pnpm outdated` any more                                           |
 | SB-381  | The Product Owner's decision of 2026-11-27: the document it asks to correct is archived as it stands and nothing references it, so that correction is no longer wanted.                                     |
 | SB-403  | "accept connections" before and "the database is migrated" or the failure line after already bracket what the migration tool prints                                                                         |
 | SB-404  | the rule it names left: the migration's destination is proven against the server, and no URL's text is compared                                                                                             |
@@ -3870,7 +3871,6 @@
 | SB-1127 | the earlier block exists on `main` and fitness #54 binds its body; the new one states the whole rule a reader needs, and when both fail their titles say which rule each holds                              |
 | SB-1131 | the family's move to 4.3.5 is dated in the catalog comments of `tailwindcss` and `@tailwindcss/postcss` (2026-12-03, `0fc314fa6`); a row's consumer list states what the lockfile holds                     |
 | SB-1132 | an entry of the dated history is not rewritten after its day, so the counting basis sits beside the figures it qualifies, in the first entry that counts the workspace's document alone                     |
-| SB-295  | the step it compared left with `.github/workflows/dependency-updates.yml` in #1104 (ADR-0036, Amendment of 2026-12-08): no workflow runs `pnpm outdated` any more                                           |
 | SB-1135 | `apps/api/tests/unit/scripts/ghRunnerOptions.test.ts:75` pins that a named directory is the working directory gh starts in; the review read the scripts in a slice without the suites                       |
 | SB-1136 | `scripts/testing/battery.sh:240` is the `artifact-language` step, as line 231 was on `main`; the citation was stale by six lines before the comment added three                                             |
 | SB-1137 | the publish instant, the seven days and the advisories are in `9ecb86053`; the API verifies the token itself (`adminAuthRoutes.ts:397-414`); where a literal pin records them is a plan row                 |
