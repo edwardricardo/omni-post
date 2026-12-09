@@ -131,8 +131,10 @@ describe("performance/scripts/run-performance-tests.sh without tsx", () => {
   });
 
   it("starts nothing but the date of its log line before it stops at the dependency check", () => {
-    runWithoutTsx();
+    const run = runWithoutTsx();
 
     expect(standInCalls()).toEqual([`date ${LOG_FORMAT}`]);
+    // A command with no stand-in leaves no record of its call: the shell reports it as not found.
+    expect(run.stderr).not.toContain("command not found");
   });
 });
