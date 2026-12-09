@@ -6,8 +6,9 @@
  *   Both hand `pnpm exec` the workspace's own syncpack with the gate's flags and name no version,
  *   so the copy that runs is the one the lockfile records with its integrity hash and no step
  *   fetches one; the workflow's step runs after the job's install, whose lockfile is frozen by
- *   default. No other line of the battery or of a workflow runs syncpack, so a second step that
- *   fetches it under another name fails the suite too. The files are read as text, and each
+ *   default. No other line of the battery or of a workflow names syncpack as a program, so a second
+ *   step that names it fails the suite too; a step that reaches the tool through another script, or
+ *   that splits the word across lines, is not seen here. The files are read as text, and each
  *   reader throws when it does not find exactly one step of the form it reads, so a renamed or
  *   reshaped step fails the suite instead of passing unread.
  *

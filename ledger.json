@@ -83286,49 +83286,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::runs the workspace's syncpack through pnpm exec with the gate's flags and no version, in the static battery and in the workflow",
-          "line": 263,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c236e0eeef74b71745327cadc36b10efbc10bdb1358ee67cfae1c0e749554a8"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::runs syncpack on no line of the battery or of any workflow but the two steps, each with the planned command",
-          "line": 275,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79442dfd49e04f73a06a256bc21c6fbc28e8f13fa570bacafe8f8f5980e126e7"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::names as the configuration's $schema the schema the installed syncpack ships, which is on disk",
-          "line": 284,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5008706c7d23ce76faf15cd58dd4caf3061f9fba746ee754e8d61a12e6730ca7"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::runs the workflow's single-version step after the job's one install, whose lockfile is frozen by default",
-          "line": 295,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ae54a72d5b00d642a3111ca802869ac71702dc4ff118d547f1cf7fea421e575"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::throws naming what it looked for when %s",
-          "line": 311,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20424141b864dc1bbd7f5373423f0c55ba16657a066431a25a25ebc438efc91f"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::exits 0 saying it found no issue when every manifest agrees with the others and with the catalog",
-          "line": 351,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28114b9c02761440f8b6b2cf045d220a03e9ee8e6a875dbaa292e5379e830e35"
         },
         {
           "id": "apps/api/tests/unit/scripts/singleVersionGate.test.ts::exits 1 naming the one finding when a manifest holds %s",
-          "line": 357,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eae2a8a01b544cabbcb0dbe358feee658a9ebb1e811b2b8362fbc59fbe9f85d6"
