@@ -38,9 +38,6 @@
       "path": "./packages/api-common/tsconfig.build.json"
     },
     {
-      "path": "./packages/core/tsconfig.build.json"
-    },
-    {
       "path": "./packages/core/ai/tsconfig.build.json"
     },
     {

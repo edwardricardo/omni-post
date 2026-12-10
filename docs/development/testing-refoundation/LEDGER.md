@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1223  |
+| Files                   | 1222  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1070  |
+| KEEP                    | 1069  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1211  |
+| Machine rows            | 1210  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15147 |
+| Blocks                  | 15130 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -1273,7 +1273,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/core/team/tests/unit/InviteTeamMemberUseCase.test.ts`                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/team/tests/unit/RemoveTeamMemberUseCase.test.ts`                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/team/tests/unit/UpdateTeamMemberRoleUseCase.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/core/tests/planPublication.test.ts`                                                      | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/trends/tests/unit/FetchTrendingTopicsUseCase.test.ts`                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/utm/tests/unit/GenerateUTMLinksUseCase.test.ts`                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/eslint-plugin-errors/tests/no-inline-error.test.ts`                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

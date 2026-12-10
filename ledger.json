@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1223,
+      "total": 1222,
       "byShape": {
-        "test": 983,
+        "test": 982,
         "integration-test": 91,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1070,
+        "KEEP": 1069,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1211,
+      "machine": 1210,
       "confirmed": 12,
-      "total": 1223
+      "total": 1222
     },
     "blocks": {
-      "total": 15147,
+      "total": 15130,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14857
+        "BEHAVIOURAL": 14840
       }
     },
     "deleted": {
@@ -112607,146 +112607,6 @@
       "subject": {
         "stem": "UpdateTeamMemberRoleUseCase",
         "module": "packages/core/team/src/UpdateTeamMemberRoleUseCase.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/core/tests/planPublication.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/core/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 17,
-      "blocks": [
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should plan publication for single successful channel",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f1fe8fa31dd37bf8706ddfe106fcf0747ec34c5f7e5d1c92dddeba6fe018a598"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should plan publication for multiple successful channels",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e0f5c171fdbac12ee8226274e6097d4829648da51ad9b48ea2a7371998c2bab7"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle empty channel list",
-          "line": 150,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dbae1c9ab7b3ed548deb5168a72659c18cca93c00df62d0fa7d8d0caade56fe2"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should include media in rendered post",
-          "line": 167,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e906feee783676b07394382e775d834499aa60e138296b7fb83ab965db403779"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when single channel fails to render",
-          "line": 196,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70c0ce5c15b1f29ccb6cc0eb5f2825cce4c6c12601ce80265f7c93255486cb18"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when any channel fails to render",
-          "line": 215,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92c994560f99b5283e3808f2266d5dbf12491c6f1060ac28a941e6ce55e5396e"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when all channels fail to render",
-          "line": 236,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7446567cc41d271733043d39e965c7b5afa5b066d147157d4bf127f35ed464d2"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should skip thread content (not yet implemented)",
-          "line": 258,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2d1c91e26fdfc5699e26bd13fa47801ac43eb7c3b7eeaf2ba1aa369806966b85"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle mix of single and thread providers",
-          "line": 277,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e5bddcb828d6ddaab02e6372a0f34e30e312352070b175346556b6391c0d583d"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should generate unique dedupe keys for different channels",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6ba5e6782e5f6603e1e8a4314648cd322403fc3d710f1e30f06d247b569491d3"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should use post ID and channel ID in dedupe key",
-          "line": 324,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f2a1696268df822b4ca817511db00b6663bdd6026a68a1e5e618ae64ab9fb31"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle empty post body",
-          "line": 345,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "737ab3d6e351f38df41c176ad0e3ee542afede159c55d15e658cb5d1fe8e0bee"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle post with only media",
-          "line": 365,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "019608356a4246db4380bf85386dec3f8dffdecba70171d973eccb3fac927b98"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle very long channel IDs",
-          "line": 386,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d679430466f82d02ae929dede155c8be3c39004fcd658ebcbb87934d94882b7f"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle special characters in post ID and channel ID",
-          "line": 407,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "95ab1f9fd789632f39b80a65cd7650b1ceef302d84edb0cc936117e589bbdeab"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should preserve provider ID in plan",
-          "line": 431,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "891959db85a99c40bd4c453693eb57a423574d32b9bc94fb9d56912fc74d6b82"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle multiple media items",
-          "line": 450,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "30d7834e29300695dd47f5d28ebdae097f38625d249e2502c543e4f8209928c9"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "planPublication",
-        "module": "packages/core/src/planPublication.ts",
         "imported": true
       },
       "duplicate": null,

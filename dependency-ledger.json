@@ -1795,11 +1795,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/posts/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4441,11 +4436,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/posts/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4978,11 +4968,6 @@
         },
         {
           "manifest": "packages/core/notifications/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/core/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

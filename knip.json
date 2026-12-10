@@ -60,10 +60,6 @@
       "project": ["src/**/*.ts"],
       "ignore": ["src/**/*.js", "src/**/*.d.ts"]
     },
-    "packages/core": {
-      "project": ["src/**/*.ts"],
-      "ignore": ["tests/**"]
-    },
     "packages/ui": {
       "project": ["src/**/*.{ts,tsx}"]
     },
