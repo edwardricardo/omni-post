@@ -65,17 +65,12 @@ these fields existed, measured on the `api` deploy tree:
 | ... `.vitest-reports`                                                       | 23M            |
 | ... the test suite                                                          | 9.1M           |
 | ... the TypeScript source                                                   | 5.8M           |
-| `@core/engine`, whose `dist` is 28K                                         | **21M**        |
 | 190 materialised packages each carrying `src`, `tests`, `.turbo`, tsconfigs | 7.4M src+tests |
 | 99 of those also carrying a `.claude` directory                             | —              |
 
 The size is the lesser half. A production image carrying the test suite, the
 TypeScript source and agent configuration is a supply-chain surface, not a
 rounding error.
-
-`@core/engine` is the sharpest case and explains the 21M: its package root is
-`packages/core`, the PARENT of every other `@core/*` package, so packing it
-without `files` copies the whole core tree for a 28K emit.
 
 Two rules follow:
 
