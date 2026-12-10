@@ -1,0 +1,119 @@
+{
+  "base": "2e286177cb7cc3c263d2afa269e48b6e68cbd0b9",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "cc02567caa94a4df2ebbfab8fc2319d4b24d1825d8abedcb36ab1d5e59771084",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should handle English locale"
+        },
+        {
+          "bodyHash": {
+            "base": "266334f1bd8f8b861631b328b7f1c02aa5b2e9d5e77aa34af3e5d3129ce9ed13",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should handle Spanish locale"
+        },
+        {
+          "bodyHash": {
+            "base": "9f6bb1cccba5cc2b5d972de1e0238fa7b5fb98fcee204aa452174ba37d108bdf",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should handle empty channels array"
+        },
+        {
+          "bodyHash": {
+            "base": "704b6f0374a3dc06a19cc70f8524c062a7f774f048f97d8b82de2863116d02b3",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should maintain channel IDs for multiple channels"
+        },
+        {
+          "bodyHash": {
+            "base": "b93c0a273e59bd07a9dcb64baffbdd22d159a612e396bb9d3145d9e2bd060778",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should plan for multiple channels"
+        },
+        {
+          "bodyHash": {
+            "base": "a9d589d9b1647f5b0562bd8db7d2e99dd25c229d82128d0edcee696990f16694",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should plan publication for single channel"
+        },
+        {
+          "bodyHash": {
+            "base": "7e0b39251795f3ce1c9b61aacbcf5302903528a28f4dc1c1a543c4bee00d6e3f",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should use correct channel ID"
+        },
+        {
+          "bodyHash": {
+            "base": "ef5a7e3461c6ac1478b0cf35c3a52e3c78ec3116101c5ba4efd5ae80b874f0eb",
+            "head": null
+          },
+          "id": "apps/api/tests/planPublication.integration.test.ts::should use correct provider ID"
+        }
+      ],
+      "id": "plan-publication-01-the-integration-suite-leaves-before-its-subject",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Basic Planning > should plan publication for single channel",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Basic Planning > should use correct channel ID",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Basic Planning > should use correct provider ID",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Error Handling > should handle empty channels array",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Localization > should handle English locale",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Localization > should handle Spanish locale",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Multi-Channel Planning > should maintain channel IDs for multiple channels",
+          "apps/api/tests/planPublication.integration.test.ts::Publication Planning > Multi-Channel Planning > should plan for multiple channels",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should handle empty channel list",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should include media in rendered post",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should plan publication for multiple successful channels",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should plan publication for single successful channel",
+          "packages/core/tests/planPublication.test.ts::planPublication > Dedupe Key Generation > should generate unique dedupe keys for different channels",
+          "packages/core/tests/planPublication.test.ts::planPublication > Dedupe Key Generation > should use post ID and channel ID in dedupe key",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle empty post body",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle multiple media items",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle post with only media",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle special characters in post ID and channel ID",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle very long channel IDs",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should preserve provider ID in plan",
+          "packages/core/tests/planPublication.test.ts::planPublication > Thread Handling > should handle mix of single and thread providers",
+          "packages/core/tests/planPublication.test.ts::planPublication > Thread Handling > should skip thread content (not yet implemented)"
+        ],
+        "head": [
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should handle empty channel list",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should include media in rendered post",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should plan publication for multiple successful channels",
+          "packages/core/tests/planPublication.test.ts::planPublication > Basic Publication Planning > should plan publication for single successful channel",
+          "packages/core/tests/planPublication.test.ts::planPublication > Dedupe Key Generation > should generate unique dedupe keys for different channels",
+          "packages/core/tests/planPublication.test.ts::planPublication > Dedupe Key Generation > should use post ID and channel ID in dedupe key",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle empty post body",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle multiple media items",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle post with only media",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle special characters in post ID and channel ID",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should handle very long channel IDs",
+          "packages/core/tests/planPublication.test.ts::planPublication > Edge Cases > should preserve provider ID in plan",
+          "packages/core/tests/planPublication.test.ts::planPublication > Thread Handling > should handle mix of single and thread providers",
+          "packages/core/tests/planPublication.test.ts::planPublication > Thread Handling > should skip thread content (not yet implemented)"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/planPublication.integration.test.ts",
+          "packages/core/tests/planPublication.test.ts"
+        ],
+        "head": ["packages/core/tests/planPublication.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

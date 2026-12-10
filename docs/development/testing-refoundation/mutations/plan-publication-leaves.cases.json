@@ -1,0 +1,22 @@
+[
+  {
+    "id": "plan-publication-01-the-integration-suite-leaves-before-its-subject",
+    "kind": "deletion",
+    "test": "apps/api/tests/planPublication.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/planPublication.integration.test.ts::should plan publication for single channel",
+      "apps/api/tests/planPublication.integration.test.ts::should use correct channel ID",
+      "apps/api/tests/planPublication.integration.test.ts::should use correct provider ID",
+      "apps/api/tests/planPublication.integration.test.ts::should plan for multiple channels",
+      "apps/api/tests/planPublication.integration.test.ts::should maintain channel IDs for multiple channels",
+      "apps/api/tests/planPublication.integration.test.ts::should handle empty channels array",
+      "apps/api/tests/planPublication.integration.test.ts::should handle Spanish locale",
+      "apps/api/tests/planPublication.integration.test.ts::should handle English locale"
+    ],
+    "subject": "packages/core/src/planPublication.ts",
+    "scope": ["packages/core/tests/planPublication.test.ts"],
+    "search": "  return errors.length ? err(\"RENDER_ERRORS\") : ok(plans);\n",
+    "replace": "  return err(\"RENDER_ERRORS\");\n",
+    "note": "The suite reaches `planPublication` through the package name `@core/engine`. The path mappings of `tsconfig.base.json` resolve that name to `packages/core/src/engine`, which is no file, so the record gate cannot list its eight blocks as a behaviour change the way it lists the 17 blocks of `packages/core/tests/planPublication.test.ts`, which import the source by a relative specifier. The function has no production caller and leaves with both suites. The record is measured on the commit of this pull request in which this suite alone is deleted and the source and its unit suite still stand, against that commit's parent: under the mutation the eight blocks are red at the base, and the unit suite, kept at that commit, is red at the head."
+  }
+]
