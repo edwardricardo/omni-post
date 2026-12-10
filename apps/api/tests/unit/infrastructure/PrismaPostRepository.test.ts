@@ -10,7 +10,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeEach, beforeAll, afterAll, vi, expect } from "vitest";
+import { describe, it, beforeEach, beforeAll, afterAll, afterEach, vi, expect } from "vitest";
 import assert from "node:assert/strict";
 import { PrismaPostRepository } from "@adapters/db-prisma";
 import { PostId, ProjectId, PUBLISH_STATUS, InvalidValueError } from "@core/domain/index.js";
@@ -72,7 +72,6 @@ function basePostRow() {
       alt: string | null;
       hash: string | null;
     }[],
-    contentVersions: [] as { id: string; version: number }[],
   };
 }
 
@@ -102,7 +101,6 @@ function makeTransactionMockClient() {
     },
     publishLog: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     analytics: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    contentVersion: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     tweet: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     thread: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     // The seam binds `app.account_id` as the transaction's first statement whenever
@@ -136,12 +134,38 @@ function makeMockPrisma() {
     },
     publishLog: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     analytics: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    contentVersion: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     tweet: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     thread: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     // $transaction executes the callback immediately with the txClient
     $transaction: vi.fn(async (cb: (tx: typeof txClient) => Promise<unknown>) => cb(txClient)),
   };
+}
+
+/**
+ * Every call the model delegates of a client double received, in the order the calls were made,
+ * each as `[<model>.<method>, <arguments>]`. A top-level function of the client, such as
+ * `$transaction` or `$executeRaw`, is not a model delegate and is asserted on its own.
+ */
+function modelCallsInOrder(client: object): Array<[string, unknown[]]> {
+  const calls: Array<{ order: number; call: [string, unknown[]] }> = [];
+  for (const [model, delegate] of Object.entries(client)) {
+    if (typeof delegate !== "object" || delegate === null) continue;
+    for (const [method, fn] of Object.entries(delegate)) {
+      if (!vi.isMockFunction(fn)) continue;
+      fn.mock.invocationCallOrder.forEach((order, index) => {
+        calls.push({ order, call: [`${model}.${method}`, fn.mock.calls[index] ?? []] });
+      });
+    }
+  }
+  return calls.sort((a, b) => a.order - b.order).map(({ call }) => call);
+}
+
+/** The model calls of the injected client, the transaction double left out. */
+function injectedClientCalls(
+  prisma: ReturnType<typeof makeMockPrisma>
+): Array<[string, unknown[]]> {
+  const { _txClient: _transactionClient, ...injected } = prisma;
+  return modelCallsInOrder(injected);
 }
 
 // ── tests ─────────────────────────────────────────────────────────────────────
@@ -369,7 +393,6 @@ describe("PrismaPostRepository", () => {
       // Verify all cascade deletes were called
       expect(tx.publishLog.deleteMany.mock.calls.length).toBe(1);
       expect(tx.analytics.deleteMany.mock.calls.length).toBe(1);
-      expect(tx.contentVersion.deleteMany.mock.calls.length).toBe(1);
       expect(tx.postMedia.deleteMany.mock.calls.length).toBe(1);
       expect(tx.tweet.deleteMany.mock.calls.length).toBe(1);
       expect(tx.thread.deleteMany.mock.calls.length).toBe(1);
@@ -879,6 +902,135 @@ describe("PrismaPostRepository", () => {
 
       expect(result.ok).toBeFalsy();
       expect(result.error.message).toMatch(/Bulk update failed/);
+    });
+  });
+
+  // ── the Prisma calls of one post ────────────────────────────────────────────
+
+  describe("the Prisma calls of one post", () => {
+    const WITH_CONTENTS_AND_MEDIA = { contents: true, media: true };
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("reads a post by id with its contents and media and nothing else", async () => {
+      await repo.findById(PostId.fromStringUnsafe(POST_ID));
+
+      expect(injectedClientCalls(prisma)).toEqual([
+        [
+          "post.findFirst",
+          [{ where: { id: POST_ID, deletedAt: null }, include: WITH_CONTENTS_AND_MEDIA }],
+        ],
+      ]);
+    });
+
+    it("reads a project's posts with their contents and media, then counts them in the same scope", async () => {
+      await repo.findByProjectId(scope, ProjectId.fromStringUnsafe(PROJECT_ID));
+
+      const where = { projectId: PROJECT_ID, accountId: ACCOUNT_ID, deletedAt: null };
+      expect(injectedClientCalls(prisma)).toEqual([
+        [
+          "post.findMany",
+          [
+            {
+              where,
+              include: WITH_CONTENTS_AND_MEDIA,
+              orderBy: { createdAt: "desc" },
+              skip: 0,
+              take: 20,
+            },
+          ],
+        ],
+        ["post.count", [{ where }]],
+      ]);
+    });
+
+    it("reads the posts of a status with their contents and media, then counts them", async () => {
+      await repo.findByStatus(PUBLISH_STATUS.SCHEDULED);
+
+      const where = { status: { in: ["SCHEDULED"] }, deletedAt: null };
+      expect(injectedClientCalls(prisma)).toEqual([
+        [
+          "post.findMany",
+          [
+            {
+              where,
+              include: WITH_CONTENTS_AND_MEDIA,
+              orderBy: { createdAt: "desc" },
+              skip: 0,
+              take: 20,
+            },
+          ],
+        ],
+        ["post.count", [{ where }]],
+      ]);
+    });
+
+    it("reads the posts due for publishing with their contents and media", async () => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-03-01T10:00:00.000Z"));
+
+      await repo.findReadyForPublishing();
+
+      expect(injectedClientCalls(prisma)).toEqual([
+        [
+          "post.findMany",
+          [
+            {
+              where: {
+                status: "SCHEDULED",
+                scheduledAt: { lte: new Date("2026-03-01T10:00:00.000Z") },
+                deletedAt: null,
+              },
+              include: WITH_CONTENTS_AND_MEDIA,
+              orderBy: { scheduledAt: "asc" },
+              take: 100,
+            },
+          ],
+        ],
+      ]);
+    });
+
+    it("reads filtered posts with their contents and media, then counts them", async () => {
+      await repo.findWithFilters({ projectId: ProjectId.fromStringUnsafe(PROJECT_ID) });
+
+      const where = { deletedAt: null, projectId: PROJECT_ID };
+      expect(injectedClientCalls(prisma)).toEqual([
+        [
+          "post.findMany",
+          [
+            {
+              where,
+              include: WITH_CONTENTS_AND_MEDIA,
+              orderBy: { createdAt: "desc" },
+              skip: 0,
+              take: 20,
+            },
+          ],
+        ],
+        ["post.count", [{ where }]],
+      ]);
+    });
+
+    it("hard-deletes a post's logs, analytics, media, tweets, threads and contents, then the post", async () => {
+      await repo.hardDelete(PostId.fromStringUnsafe(POST_ID));
+
+      const ofThePost = { where: { postId: POST_ID } };
+      expect(injectedClientCalls(prisma)).toEqual([
+        ["post.findFirst", [{ where: { id: POST_ID }, select: { id: true } }]],
+      ]);
+      expect(prisma.$transaction).toHaveBeenCalledTimes(1);
+      expect(prisma._txClient.$executeRaw).toHaveBeenCalledTimes(0);
+      expect(modelCallsInOrder(prisma._txClient)).toEqual([
+        ["publishLog.deleteMany", [ofThePost]],
+        ["analytics.deleteMany", [ofThePost]],
+        ["postMedia.deleteMany", [ofThePost]],
+        ["tweet.deleteMany", [{ where: { thread: { postId: POST_ID } } }]],
+        ["thread.deleteMany", [ofThePost]],
+        ["postContent.deleteMany", [ofThePost]],
+        ["post.delete", [{ where: { id: POST_ID } }]],
+      ]);
     });
   });
 });

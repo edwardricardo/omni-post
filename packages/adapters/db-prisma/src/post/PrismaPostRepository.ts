@@ -55,7 +55,10 @@ export class PrismaPostRepository implements PostRepository {
   ) {}
 
   /**
-   * Find a post by ID (excludes soft-deleted posts)
+   * @method findById
+   * @description Reads a post by ID (excludes soft-deleted posts), with its contents and media.
+   * @param id - The post
+   * @returns The aggregate, or EntityNotFoundError when no such post is visible
    */
   async findById(id: PostId): Promise<Result<PostAggregate, EntityNotFoundError>> {
     const post = await this.prisma.post.findFirst({
@@ -63,9 +66,6 @@ export class PrismaPostRepository implements PostRepository {
       include: {
         contents: true,
         media: true,
-        contentVersions: {
-          orderBy: { version: "desc" },
-        },
       },
     });
 
@@ -77,7 +77,11 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Save a post aggregate (create or update)
+   * @method save
+   * @description Saves a post aggregate: creates it when no active post has its id, updates it
+   *   otherwise.
+   * @param aggregate - The post to persist
+   * @returns Ok, or the error the write raised
    */
   async save(aggregate: PostAggregate): Promise<Result<void, Error>> {
     try {
@@ -114,13 +118,16 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Soft-delete a post (sets deletedAt = now).
-   * The post becomes invisible to all standard find queries.
-   * Child data (contents, media, publishLogs) remains intact for audit purposes.
+   * @method delete
+   * @description Soft-deletes a post (sets deletedAt = now).
+   *   The post becomes invisible to all standard find queries.
+   *   Child data (contents, media, publishLogs) remains intact for audit purposes.
    *
-   * Both statements go through {@link activeClient}: the existence probe and the update
-   * must observe the same tenant binding, and inside a unit of work that binding lives on
-   * the transaction's connection.
+   *   Both statements go through {@link activeClient}: the existence probe and the update
+   *   must observe the same tenant binding, and inside a unit of work that binding lives on
+   *   the transaction's connection.
+   * @param id - The post
+   * @returns Ok, or EntityNotFoundError when no active post has that id
    */
   async delete(id: PostId): Promise<Result<void, EntityNotFoundError>> {
     const exists = await this.exists(id);
@@ -138,9 +145,13 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Hard-delete a post and all its data (irreversible).
-   * SUPER_ADMIN only. Cascades to contents, media, publishLogs, contentVersions.
-   * UoW-aware: when a transaction is active in the context, it uses that one directly.
+   * @method hardDelete
+   * @description Hard-deletes a post and all its data (irreversible).
+   *   SUPER_ADMIN only. Deletes its publish logs, analytics, media, tweets, threads and
+   *   contents, then the post itself.
+   *   UoW-aware: when a transaction is active in the context, it uses that one directly.
+   * @param id - The post, soft-deleted or not
+   * @returns Ok, or EntityNotFoundError when no post has that id
    */
   async hardDelete(id: PostId): Promise<Result<void, EntityNotFoundError>> {
     // DELIBERATE soft-delete-sweep exception: the hard-delete probe must detect
@@ -165,8 +176,6 @@ export class PrismaPostRepository implements PostRepository {
       await tx.publishLog.deleteMany({ where: { postId: id.value } });
       // Delete analytics
       await tx.analytics.deleteMany({ where: { postId: id.value } });
-      // Delete content versions
-      await tx.contentVersion.deleteMany({ where: { postId: id.value } });
       // Delete media
       await tx.postMedia.deleteMany({ where: { postId: id.value } });
       // Delete tweets and threads
@@ -193,11 +202,14 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Check if an active (non-deleted) post exists.
+   * @method exists
+   * @description Checks if an active (non-deleted) post exists.
    *
-   * Issued through {@link activeClient} because this probe decides what `save` and
-   * `delete` do next: read on a connection the enclosing unit of work never bound and the
-   * answer describes a different tenant scope than the write that follows it.
+   *   Issued through {@link activeClient} because this probe decides what `save` and
+   *   `delete` do next: read on a connection the enclosing unit of work never bound and the
+   *   answer describes a different tenant scope than the write that follows it.
+   * @param id - The post
+   * @returns True when an active post has that id
    */
   async exists(id: PostId): Promise<boolean> {
     const count = await this.activeClient().post.count({
@@ -207,13 +219,20 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Find all posts for a project, inside an explicit tenant scope.
+   * @method findByProjectId
+   * @description Finds all posts for a project, inside an explicit tenant scope, with their
+   *   contents and media.
    *
-   * `scope.accountId` goes into the `where` EXPLICITLY rather than being left to
-   * the guard's injection. The guard would supply it, but then the query would
-   * only be as scoped as the context happened to be; stated here, the guard
-   * VALIDATES it against the bound context instead and disagreement becomes a
-   * mismatch error rather than a silently different result set.
+   *   `scope.accountId` goes into the `where` EXPLICITLY rather than being left to
+   *   the guard's injection. The guard would supply it, but then the query would
+   *   only be as scoped as the context happened to be; stated here, the guard
+   *   VALIDATES it against the bound context instead and disagreement becomes a
+   *   mismatch error rather than a silently different result set.
+   * @param scope - The tenant the read runs in
+   * @param projectId - The project
+   * @param pagination - The page and its size, page 1 of 20 when absent
+   * @param sort - The order, newest first when absent
+   * @returns One page of the project's active posts
    */
   async findByProjectId(
     scope: TenantScope,
@@ -230,9 +249,6 @@ export class PrismaPostRepository implements PostRepository {
         include: {
           contents: true,
           media: true,
-          contentVersions: {
-            orderBy: { version: "desc" },
-          },
         },
         orderBy: this.buildOrderBy(sort),
         skip,
@@ -249,7 +265,12 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Find posts by status
+   * @method findByStatus
+   * @description Finds the active posts in a status, or in any of several, newest first, with
+   *   their contents and media.
+   * @param status - The status or statuses
+   * @param pagination - The page and its size, page 1 of 20 when absent
+   * @returns One page of the matching posts
    */
   async findByStatus(
     status: PublishStatusValue | PublishStatusValue[],
@@ -270,9 +291,6 @@ export class PrismaPostRepository implements PostRepository {
         include: {
           contents: true,
           media: true,
-          contentVersions: {
-            orderBy: { version: "desc" },
-          },
         },
         orderBy: { createdAt: "desc" },
         skip,
@@ -287,7 +305,11 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Find posts ready for publishing (scheduled time has passed)
+   * @method findReadyForPublishing
+   * @description Finds posts ready for publishing (scheduled time has passed), earliest first,
+   *   with their contents and media.
+   * @param limit - The most posts to read
+   * @returns The posts due for publication
    */
   async findReadyForPublishing(limit = 100): Promise<PostAggregate[]> {
     const posts = await this.prisma.post.findMany({
@@ -299,9 +321,6 @@ export class PrismaPostRepository implements PostRepository {
       include: {
         contents: true,
         media: true,
-        contentVersions: {
-          orderBy: { version: "desc" },
-        },
       },
       orderBy: { scheduledAt: "asc" },
       take: limit,
@@ -311,7 +330,13 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Find posts with filters
+   * @method findWithFilters
+   * @description Finds the active posts that match every given filter, with their contents and
+   *   media.
+   * @param filters - The project, statuses, date ranges, media presence and search text
+   * @param pagination - The page and its size, page 1 of 20 when absent
+   * @param sort - The order, newest first when absent
+   * @returns One page of the matching posts
    */
   async findWithFilters(
     filters: PostFilterCriteria,
@@ -329,9 +354,6 @@ export class PrismaPostRepository implements PostRepository {
         include: {
           contents: true,
           media: true,
-          contentVersions: {
-            orderBy: { version: "desc" },
-          },
         },
         orderBy: this.buildOrderBy(sort),
         skip,
@@ -346,7 +368,11 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Count active (non-deleted) posts by project
+   * @method countByProjectId
+   * @description Counts active (non-deleted) posts by project.
+   * @param scope - The tenant the count runs in
+   * @param projectId - The project
+   * @returns The number of the project's active posts
    */
   async countByProjectId(scope: TenantScope, projectId: ProjectId): Promise<number> {
     return this.prisma.post.count({
@@ -355,7 +381,12 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Count active (non-deleted) posts by status within a project
+   * @method countByStatus
+   * @description Counts active (non-deleted) posts by status within a project.
+   * @param scope - The tenant the count runs in
+   * @param projectId - The project
+   * @param status - The status
+   * @returns The number of the project's active posts in that status
    */
   async countByStatus(
     scope: TenantScope,
@@ -373,7 +404,11 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Get post statistics for a project (excludes soft-deleted posts)
+   * @method getProjectStats
+   * @description Gets post statistics for a project (excludes soft-deleted posts).
+   * @param scope - The tenant the counts run in
+   * @param projectId - The project
+   * @returns The total and the counts in DRAFT, SCHEDULED, PUBLISHED and FAILED
    */
   async getProjectStats(
     scope: TenantScope,
@@ -398,13 +433,17 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Bulk update status for multiple posts.
+   * @method bulkUpdateStatus
+   * @description Bulk update status for multiple posts.
    *
-   * Issued through {@link activeClient}. `updateMany` reports success on a statement
-   * that matched NOTHING, so this method's `ok` says only that the database accepted
-   * the query — never that a row moved. On the injected client inside a unit of work
-   * the statement runs on a connection the transaction never bound, matches nothing,
-   * and this returns `ok` over a status change that did not happen.
+   *   Issued through {@link activeClient}. `updateMany` reports success on a statement
+   *   that matched NOTHING, so this method's `ok` says only that the database accepted
+   *   the query — never that a row moved. On the injected client inside a unit of work
+   *   the statement runs on a connection the transaction never bound, matches nothing,
+   *   and this returns `ok` over a status change that did not happen.
+   * @param postIds - The posts
+   * @param status - The status to set
+   * @returns Ok when the database accepted the statement, or the error it raised
    */
   async bulkUpdateStatus(
     postIds: PostId[],
@@ -426,15 +465,18 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Bulk archive — stamp archivedAt for every non-deleted, non-archived post
-   * in the input set. Returns the row count whose archivedAt transitioned
-   * from null to a timestamp in this call.
+   * @method bulkArchive
+   * @description Bulk archive — stamp archivedAt for every non-deleted, non-archived post
+   *   in the input set.
    *
-   * Issued through {@link activeClient}. `ArchivePostsBatchUseCase` receives a
-   * UnitOfWork from the composition root, so this always runs inside a transaction
-   * in production; on the injected client that transaction's tenant binding lives on
-   * a different connection, the update matches nothing, and `PATCH /posts/batch/archive`
-   * answers 200 with `archived: 0` for a caller archiving its own post.
+   *   Issued through {@link activeClient}. `ArchivePostsBatchUseCase` receives a
+   *   UnitOfWork from the composition root, so this always runs inside a transaction
+   *   in production; on the injected client that transaction's tenant binding lives on
+   *   a different connection, the update matches nothing, and `PATCH /posts/batch/archive`
+   *   answers 200 with `archived: 0` for a caller archiving its own post.
+   * @param postIds - The posts
+   * @returns The row count whose archivedAt transitioned from null to a timestamp in this
+   *   call, or the error the statement raised
    */
   async bulkArchive(postIds: PostId[]): Promise<Result<number, Error>> {
     if (postIds.length === 0) return ok(0);
@@ -454,14 +496,17 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Bulk hard-delete — physically remove rows for every postId. Prisma cascades
-   * to dependent rows (contents, media, publishLogs, etc.) per the schema
-   * relation onDelete behaviour.
+   * @method bulkHardDelete
+   * @description Bulk hard-delete — physically remove rows for every postId. Prisma cascades
+   *   to dependent rows (contents, media, publishLogs, etc.) per the schema
+   *   relation onDelete behaviour.
    *
-   * Issued through {@link activeClient}, the same reach as its archive sibling and
-   * for the same reason: `HardDeletePostsBatchUseCase` wraps this in a unit of work,
-   * and an irreversible delete that silently matches no row is the worst shape this
-   * class of defect takes — the caller is told the posts are gone while they remain.
+   *   Issued through {@link activeClient}, the same reach as its archive sibling and
+   *   for the same reason: `HardDeletePostsBatchUseCase` wraps this in a unit of work,
+   *   and an irreversible delete that silently matches no row is the worst shape this
+   *   class of defect takes — the caller is told the posts are gone while they remain.
+   * @param postIds - The posts
+   * @returns The number of posts deleted, or the error the statement raised
    */
   async bulkHardDelete(postIds: PostId[]): Promise<Result<number, Error>> {
     if (postIds.length === 0) return ok(0);
@@ -476,18 +521,22 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Filter input postIds to only those owned by accountId (joined via
-   * Project.accountId). Cross-tenant isolation gate for bulk mutating
-   * use cases per CWE-639.
+   * @method filterIdsByAccount
+   * @description Filter input postIds to only those owned by accountId (joined via
+   *   Project.accountId). Cross-tenant isolation gate for bulk mutating
+   *   use cases per CWE-639.
    *
-   * Issued through {@link activeClient} even though both batch use cases call it
-   * BEFORE they open their transaction, which is what keeps it working today. That
-   * ordering is load-bearing by accident, not by design: the `project: { accountId }`
-   * join meets `Project`'s row security, so inside a unit of work this read returns an
-   * EMPTY set on the injected client and every id is dropped as unowned — a gate that
-   * refuses the caller's own posts. Measured to fail that way with the trio's own RLS
-   * migration reverted, so it is not this enrollment's doing; reaching for the active
-   * client closes it here rather than leaving the fix to be whoever moves this call.
+   *   Issued through {@link activeClient} even though both batch use cases call it
+   *   BEFORE they open their transaction, which is what keeps it working today. That
+   *   ordering is load-bearing by accident, not by design: the `project: { accountId }`
+   *   join meets `Project`'s row security, so inside a unit of work this read returns an
+   *   EMPTY set on the injected client and every id is dropped as unowned — a gate that
+   *   refuses the caller's own posts. Measured to fail that way with the trio's own RLS
+   *   migration reverted, so it is not this enrollment's doing; reaching for the active
+   *   client closes it here rather than leaving the fix to be whoever moves this call.
+   * @param postIds - The posts to filter
+   * @param accountId - The tenant that must own them
+   * @returns The ids of the active posts the tenant owns, in no particular order
    */
   async filterIdsByAccount(postIds: PostId[], accountId: AccountId): Promise<PostId[]> {
     if (postIds.length === 0) return [];
@@ -503,7 +552,8 @@ export class PrismaPostRepository implements PostRepository {
   }
 
   /**
-   * Lookup the accountId that owns this post via the Project relationship.
+   * @method findOwnerAccountId
+   * @description Lookup the accountId that owns this post via the Project relationship.
    * Returns null if the post does not exist, is soft-deleted, or its owning
    * project is not visible to the caller.
    *
@@ -524,6 +574,8 @@ export class PrismaPostRepository implements PostRepository {
    * established is NOT ownership: it collapses onto the same null the missing-post
    * case returns, which is what keeps a foreign id indistinguishable from a
    * nonexistent one at the gate above.
+   * @param postId - The post
+   * @returns The owning accountId, or null in the three cases above
    */
   async findOwnerAccountId(postId: PostId): Promise<AccountId | null> {
     const row = await this.prisma.post.findFirst({

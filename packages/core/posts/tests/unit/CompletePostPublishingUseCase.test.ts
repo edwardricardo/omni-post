@@ -59,7 +59,6 @@ function makePost(options?: {
     status: options?.status ?? PublishStatus.draft(),
     ...(options?.publishedAt !== undefined && { publishedAt: options.publishedAt }),
     media: [],
-    contentVersions: [],
     createdAt: new Date("2023-12-01T00:00:00.000Z"),
     updatedAt: new Date("2023-12-01T00:00:00.000Z"),
     version: options?.version ?? 3,

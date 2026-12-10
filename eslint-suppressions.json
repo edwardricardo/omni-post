@@ -603,29 +603,9 @@
       "count": 1
     }
   },
-  "apps/api/src/content/ContentHandlers.ts": {
-    "errors/no-inline-error": {
-      "count": 31
-    }
-  },
-  "apps/api/src/content/PlatformContentAdapterStrategy.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "apps/api/src/content/SyncEngineImpl.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/cqrs/CQRSBus.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "apps/api/src/crm/crmRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 15
     }
   },
   "apps/api/src/custom-reports/customReportRoutes.ts": {
@@ -1174,11 +1154,6 @@
       "count": 1
     }
   },
-  "apps/api/src/orchestration/sync/VersionManager.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/outbox/outboxAdminRoutes.ts": {
     "errors/no-inline-error": {
       "count": 2
@@ -1408,26 +1383,6 @@
       "count": 1
     }
   },
-  "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts": {
-    "no-console": {
-      "count": 3
-    }
-  },
-  "apps/api/tests/integration/syncEngine/syncEngine.init.integration.test.ts": {
-    "no-console": {
-      "count": 3
-    }
-  },
-  "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts": {
-    "no-console": {
-      "count": 3
-    }
-  },
-  "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts": {
-    "no-console": {
-      "count": 3
-    }
-  },
   "apps/api/tests/multiproject.flow.live.test.ts": {
     "testing/no-empty-test": {
       "count": 1
@@ -1438,54 +1393,6 @@
       "count": 2
     }
   },
-  "apps/api/tests/unit/ConflictDetector.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/ContentSynchronizer.test-helpers.ts": {
-    "no-console": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/ContentVersionManager.compare.test.ts": {
-    "no-console": {
-      "count": 3
-    },
-    "vitest/no-conditional-expect": {
-      "count": 25
-    },
-    "vitest/no-standalone-expect": {
-      "count": 2
-    }
-  },
-  "apps/api/tests/unit/ContentVersionManager.create.test.ts": {
-    "no-console": {
-      "count": 3
-    },
-    "vitest/no-conditional-expect": {
-      "count": 33
-    },
-    "vitest/no-standalone-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/ContentVersionManager.merge.test.ts": {
-    "no-console": {
-      "count": 3
-    },
-    "vitest/no-conditional-expect": {
-      "count": 22
-    },
-    "vitest/no-standalone-expect": {
-      "count": 5
-    }
-  },
-  "apps/api/tests/unit/DiffCalculator.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/EventService.post-channel.test.ts": {
     "testing/no-existence-only-test": {
       "count": 3
@@ -1494,31 +1401,6 @@
   "apps/api/tests/unit/EventService.user-analytics.test.ts": {
     "testing/no-existence-only-test": {
       "count": 3
-    }
-  },
-  "apps/api/tests/unit/PlatformContentAdapter-simple.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/PlatformContentAdapter.content.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 7
-    }
-  },
-  "apps/api/tests/unit/PlatformContentAdapter.media-errors.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 7
-    }
-  },
-  "apps/api/tests/unit/PlatformContentAdapter.platforms.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 15
-    }
-  },
-  "apps/api/tests/unit/PlatformContentAdapter.twitter.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 11
     }
   },
   "apps/api/tests/unit/PostCommandHandlers.test-helpers.ts": {
@@ -1620,11 +1502,6 @@
   "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 11
-    }
-  },
-  "apps/api/tests/unit/application/crmUseCases.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 3
     }
   },
   "apps/api/tests/unit/application/emailTemplates.test.ts": {
@@ -1771,11 +1648,6 @@
       "count": 14
     }
   },
-  "apps/api/tests/unit/contentRoutes.test.ts": {
-    "no-console": {
-      "count": 4
-    }
-  },
   "apps/api/tests/unit/domain/aggregates.post.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
@@ -1783,7 +1655,7 @@
   },
   "apps/api/tests/unit/domain/aggregates.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 106
+      "count": 100
     }
   },
   "apps/api/tests/unit/domain/crisisMode.test.ts": {
@@ -1799,11 +1671,6 @@
   "apps/api/tests/unit/domain/entities.conversationNote.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 23
-    }
-  },
-  "apps/api/tests/unit/domain/entities.crmConnection.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 9
     }
   },
   "apps/api/tests/unit/domain/entities.test.ts": {
@@ -2195,11 +2062,6 @@
   "apps/client/hooks/api/useComments.ts": {
     "errors/no-runtime-error": {
       "count": 3
-    }
-  },
-  "apps/client/hooks/api/useCrm.ts": {
-    "errors/no-runtime-error": {
-      "count": 4
     }
   },
   "apps/client/hooks/api/useExternalNotifications.ts": {
@@ -3054,36 +2916,6 @@
       "count": 2
     }
   },
-  "packages/core/crm/src/ConnectCrmUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
-  "packages/core/crm/src/DisconnectCrmUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
-  "packages/core/crm/src/GetCrmConnectionsQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/crm/src/GetCrmSyncLogsQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
-  "packages/core/crm/src/LogCrmActivityUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
-  "packages/core/crm/src/SyncCrmContactsUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
   "packages/core/custom-reports/src/CreateCustomReportUseCase.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -3222,11 +3054,6 @@
   "packages/core/domain/src/entities/ConversationNote.ts": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "packages/core/domain/src/entities/CrmConnection.ts": {
-    "errors/no-inline-error": {
-      "count": 4
     }
   },
   "packages/core/domain/src/entities/CustomReport.ts": {

@@ -230,7 +230,6 @@ describe("PostAggregateMapper.toDomain — the stored content locale", () => {
       version: 0,
       contents,
       media: [],
-      contentVersions: [],
     } as unknown as PrismaPostWithRelations;
   }
 

@@ -128,11 +128,6 @@ export const TOKENS = {
   PerformanceComparatorAdapter: Symbol.for("PerformanceComparatorAdapter"),
   ROICalculatorAdapter: Symbol.for("ROICalculatorAdapter"),
 
-  // Content Sync Services (F28)
-  SyncEngine: Symbol.for("SyncEngine"),
-  ContentVersionManager: Symbol.for("ContentVersionManager"),
-  PlatformContentAdapter: Symbol.for("PlatformContentAdapter"),
-
   // Services (DI route migration)
   AuthService: Symbol.for("AuthService"),
   MfaService: Symbol.for("MfaService"),

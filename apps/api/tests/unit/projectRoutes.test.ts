@@ -139,7 +139,6 @@ prismaAny.deletionRecord = {
 // must surface as a failure, not be papered over by a catch-all.
 for (const model of [
   "analytics",
-  "contentVersion",
   "tweet",
   "thread",
   "contentTemplate",

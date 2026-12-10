@@ -1,7 +1,7 @@
 /**
  * @file redisConnectionErrorListeners.test.ts
  * @description Pins that every Redis connection and BullMQ queue the composition root builds
- *   logs its errors through the throttled listener: the nine connections of `setupServices`, the
+ *   logs its errors through the throttled listener: the six connections of `setupServices`, the
  *   connection and queue of `setupBillingUseCases` and the three role connections of
  *   `registerRedisConnections`. The queue registry's connection is the exception, pinned too:
  *   BullMQ attaches its own `error` handler to a client it is given and re-emits on each queue,
@@ -153,9 +153,6 @@ describe("Redis connection error listeners of the composition root", () => {
   it.each([
     [TOKENS.RateLimiterPort, "redis:ai-provider-rate-limiter"],
     [TOKENS.HttpRateLimiter, "redis:http-rate-limiter"],
-    [TOKENS.ContentVersionManager, "redis:content-version-manager"],
-    [TOKENS.PlatformContentAdapter, "redis:platform-content-adapter"],
-    [TOKENS.SyncEngine, "redis:sync-engine"],
     [TOKENS.NotificationBroadcaster, "redis:notification-broadcaster"],
     [TOKENS.AnalyticsStreamBroadcaster, "redis:analytics-stream-broadcaster"],
     [TOKENS.BruteForceProtectionPort, "redis:brute-force-protection"],

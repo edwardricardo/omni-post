@@ -675,9 +675,8 @@ async function createApp(): Promise<FastifyInstance> {
   const { providerRoutes } = await import("./providers/providerRoutes.js");
   await typedApp.register(providerRoutes);
 
-  // Register template, content, dashboard, and trend routes
+  // Register template, dashboard, and trend routes
   const { templateRoutes } = await import("./templates/templateRoutes.js");
-  const { contentRoutes } = await import("./content/contentRoutes.js");
   const { dashboardRoutes } = await import("./admin/dashboardRoutes.js");
   const { secretsRotationRoutes } = await import("./admin/secretsRotationRoutes.js");
   const { channelReauthRoutes } = await import("./admin/channelReauthRoutes.js");
@@ -687,7 +686,6 @@ async function createApp(): Promise<FastifyInstance> {
   const { trendRadarRoutes } = await import("./trends/trendRadarRoutes.js");
   const { aiLocalizedRoutes } = await import("./ai/aiLocalizedRoutes.js");
   await typedApp.register(templateRoutes);
-  await typedApp.register(contentRoutes);
   await typedApp.register(dashboardRoutes);
   await typedApp.register(secretsRotationRoutes);
   await typedApp.register(channelReauthRoutes);

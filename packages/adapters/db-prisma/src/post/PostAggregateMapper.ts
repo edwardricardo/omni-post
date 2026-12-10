@@ -5,14 +5,13 @@
  * @layer infrastructure
  */
 
-import type { Post, PostContent, PostMedia, ContentVersion, MediaKind } from "@infra/prisma";
+import type { Post, PostContent, PostMedia, MediaKind } from "@infra/prisma";
 import {
   PostAggregate,
   type PostAggregateState,
   PostId,
   ProjectId,
   MediaId,
-  ContentId,
   Content,
   type ContentLocale,
   contentLocaleFromStorage,
@@ -29,7 +28,6 @@ import {
 export interface PrismaPostWithRelations extends Post {
   contents: PostContent[];
   media: PostMedia[];
-  contentVersions: ContentVersion[];
 }
 
 /**
@@ -76,7 +74,7 @@ export class PostAggregateMapper {
    * @description Maps a Prisma Post with its relations to a PostAggregate. The latest revision of
    *   its content becomes the aggregate's content. A stored locale outside CONTENT_LOCALES or an
    *   unknown status throws, failing the read.
-   * @param prismaPost - The Post row with its contents, media and content versions.
+   * @param prismaPost - The Post row with its contents and media.
    * @returns The aggregate.
    */
   static toDomain(prismaPost: PrismaPostWithRelations): PostAggregate {
@@ -138,11 +136,6 @@ export class PostAggregateMapper {
       }
     }
 
-    // Map content versions
-    const contentVersions: ContentId[] = prismaPost.contentVersions.map((cv) =>
-      ContentId.fromStringUnsafe(cv.id)
-    );
-
     // Create aggregate state
     const state: PostAggregateState = {
       id: PostId.fromStringUnsafe(prismaPost.id),
@@ -152,7 +145,6 @@ export class PostAggregateMapper {
       ...(scheduledAt && { scheduledAt }),
       ...(prismaPost.publishedAt && { publishedAt: prismaPost.publishedAt }),
       media,
-      contentVersions,
       createdAt: prismaPost.createdAt,
       updatedAt: prismaPost.updatedAt,
       // OCC version (Azure saga §15-20). Persisted column on Post; the

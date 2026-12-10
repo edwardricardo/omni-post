@@ -34,7 +34,7 @@ const approvalRequestMock = buildModelMock(
   }
 );
 
-// Post defaults that satisfy the domain mapper (contents, media, contentVersions)
+// Post defaults that satisfy the domain mapper (contents, media)
 const postDefaults = {
   status: "DRAFT",
   deletedAt: null,
@@ -47,7 +47,6 @@ const postDefaults = {
   platformOverrides: {},
   contents: [],
   media: [],
-  contentVersions: [],
 };
 
 // Add extra models needed by approval routes and their repositories
@@ -201,7 +200,6 @@ describe("approvalRoutes Integration Tests", () => {
         status: "DRAFT",
         contents: [],
         media: [],
-        contentVersions: [],
       },
     });
     testPostId = post.id;
@@ -305,7 +303,6 @@ describe("approvalRoutes Integration Tests", () => {
           status: "DRAFT",
           contents: [],
           media: [],
-          contentVersions: [],
         },
       });
 
@@ -381,7 +378,6 @@ describe("approvalRoutes Integration Tests", () => {
           status: "DRAFT",
           contents: [],
           media: [],
-          contentVersions: [],
         },
       });
 
