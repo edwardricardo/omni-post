@@ -421,7 +421,7 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
 
 ## Amendment of 2026-12-10: the CRM connections leave
 
-The Product Owner's decisions of 2026-12-03 (decision D31) and 2026-12-10 (decision D125), carried out by #@@PR@@. The
+The Product Owner's decisions of 2026-12-03 (decision D31) and 2026-12-10 (decision D125), carried out by #1122. The
 CRM tokens of decision 1's class T, the clause of decision 11 that the CRM connections stay and their tokens move onto
 the seam with a write-only API, the CRM tokens §Legal impact counts in the gap, and the open point on CRM app
 registrations stay above as they were decided. What the two decisions decided for the CRM's credentials and tables:

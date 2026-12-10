@@ -585,7 +585,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      the seeded `ADMIN` role should also retry and resolve, was closed by the Maintainer's
      decision of 2026-12-08 in SEEDED-ADMIN-CANNOT-RETRY-OR-RESOLVE-OUTBOX-DEAD-LETTERS: the role
      holds `system:monitor` and not `system:configure`, so it lists and cannot retry or resolve.
-   - **On no card, the CRM.** The CRM left on 2026-12-10 with #@@PR@@, by the Product Owner's
+   - **On no card, the CRM.** The CRM left on 2026-12-10 with #1122, by the Product Owner's
      decisions of 2026-12-03 (decision D31) and 2026-12-10 (decision D125): its seven routes, the
      package `@core/crm`, its repositories and domain types, the five environment variables of the
      two CRM applications, the four tables with the column `SocialMessage.crmContactId`, the

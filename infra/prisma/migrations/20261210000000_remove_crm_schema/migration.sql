@@ -64,8 +64,11 @@
 -- stored in plaintext; third parties' personal data held on CRM contacts and the contact e-mail
 -- addresses on activities; and the link from a message to a contact. Before the file is applied
 -- to a database, an operator counts those rows and values on it with the query below, and keeps
--- a copy of whatever an obligation requires; where every count is zero, the file destroys no
--- row and no value:
+-- a copy of whatever an obligation requires. Where the count of connections is not zero, each
+-- connection's grant is revoked at HubSpot or Salesforce before the file is applied: the file
+-- destroys the stored tokens and revokes nothing, and a provider honours a grant until it is
+-- revoked or expires, so a copy of a token that left the database earlier would keep working.
+-- Where every count is zero, the file destroys no row and no value:
 --   SELECT (SELECT count(*) FROM "CrmConnection") AS connections,
 --          (SELECT count(*) FROM "CrmContact") AS contacts,
 --          (SELECT count(*) FROM "CrmActivity") AS activities,
