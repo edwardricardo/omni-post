@@ -147,7 +147,6 @@ describe("PostAggregate", () => {
         content: contentResult.value,
         status: PublishStatus.draft(),
         media: [],
-        contentVersions: [],
         createdAt: new Date(),
         updatedAt: new Date(),
         version: 5,
