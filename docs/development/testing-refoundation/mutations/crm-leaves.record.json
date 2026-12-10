@@ -1,0 +1,31 @@
+{
+  "base": "c3ea2d13ec8cdddd2edff9a251af17a60c20f44e",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "376407eaeda2096d66223bf73d5d08518c10f2d4de7f4cef7bd3dca262ef9c07",
+            "head": null
+          },
+          "id": "apps/client/tests/integration/InboxLayout.test.tsx::renders an inbox message with priority, sentiment, message-type, and CRM badges"
+        }
+      ],
+      "id": "crm-01-the-inbox-suite-loses-its-crm-badge-block",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/client/tests/integration/InboxLayout.test.tsx::InboxLayout > renders an inbox message with priority, sentiment, message-type, and CRM badges"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/client/tests/integration/InboxLayout.test.tsx"],
+        "head": ["apps/client/tests/integration/InboxLayout.test.tsx"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -1279,11 +1279,11 @@ describe("tenantGuardExtension", () => {
   });
 
   describe("model classification", () => {
-    it("getTenantScopedModels returns 58 entries", () => {
-      expect(getTenantScopedModels().size).toBe(58);
+    it("getTenantScopedModels returns 55 entries", () => {
+      expect(getTenantScopedModels().size).toBe(55);
     });
 
-    it("getTenantScopedModels returns exactly the 58 tenant-scoped models, by name", () => {
+    it("getTenantScopedModels returns exactly the 55 tenant-scoped models, by name", () => {
       // The size alone passes a model taken out and another put in; the names do not.
       const enrolled = [...getTenantScopedModels()].sort();
 
@@ -1306,9 +1306,6 @@ describe("tenantGuardExtension", () => {
         "consentRecord",
         "contentTemplate",
         "conversion",
-        "crmActivity",
-        "crmConnection",
-        "crmContact",
         "customReport",
         "customerUser",
         "dsarRequest",

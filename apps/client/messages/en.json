@@ -1254,7 +1254,6 @@
       "categories": {
         "all": "All",
         "automation": "Automation",
-        "crm": "CRM",
         "storage": "Storage",
         "security": "Security",
         "comingSoon": "Coming Soon"
@@ -1368,10 +1367,6 @@
       "descriptionNoAccount": "Define your brand's tone and style. This profile is automatically applied to all AI content generation requests for the selected account.",
       "noAccountSelected": "No account selected. Append <code>?accountId=&lt;uuid&gt;</code> to the URL to manage a specific account's brand voice.",
       "descriptionWithAccount": "Define your brand's tone and style. This profile is automatically applied to all AI content generation requests for account <code></code>."
-    },
-    "crm": {
-      "title": "CRM Integrations",
-      "subtitle": "Sync contacts and log social media activities in your CRM."
     },
     "integrations": {
       "title": "Integrations",
@@ -1588,42 +1583,6 @@
         "saveConfiguration": "Save Configuration",
         "enabling": "Enabling...",
         "enableSso": "Enable SAML SSO"
-      },
-      "crmSyncLog": {
-        "loading": "Loading sync history...",
-        "empty": "No syncs yet.",
-        "date": "Date",
-        "status": "Status",
-        "contacts": "Contacts",
-        "statusValues": {
-          "COMPLETED": "Completed",
-          "PARTIAL": "Partial",
-          "FAILED": "Failed",
-          "RUNNING": "Running"
-        }
-      },
-      "crmSettings": {
-        "whatGetsSynced": "What gets synced",
-        "syncContacts": "Contacts synced from CRM to OmniPost",
-        "syncPostPublished": "Post published → logged as activity in CRM",
-        "syncCampaignCompleted": "Campaign completed → logged in CRM",
-        "syncApprovalApproved": "Approval approved → logged in CRM",
-        "syncHistory": "Sync History"
-      },
-      "crmCard": {
-        "connected": "Connected",
-        "notConnected": "Not connected",
-        "description": "Sync contacts and log social activities in {name}.",
-        "connect": "Connect {name}",
-        "portal": "Portal: {id}",
-        "instance": "Instance: {url}",
-        "lastSync": "Last sync: {date}",
-        "syncing": "Syncing...",
-        "syncNow": "Sync Now",
-        "disconnectConfirm": "Disconnect {name}?",
-        "disconnectWarning": "Contact sync will stop.",
-        "disconnect": "Disconnect",
-        "cancel": "Cancel"
       }
     }
   },
@@ -1712,8 +1671,6 @@
         "neutral": "neutral"
       },
       "sentimentTitle": "Sentiment {score}",
-      "inCrm": "In CRM",
-      "crmTitle": "Sender is a known CRM contact",
       "priorityAriaLabel": "Priority: {priority}",
       "cardAriaLabel": "{type} from {author} on {provider}",
       "statusResolved": "Resolved",

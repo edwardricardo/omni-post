@@ -55,7 +55,6 @@
       "@core/compliance/*": ["./packages/core/compliance/src/*"],
       "@core/crisis": ["./packages/core/crisis/src/index.ts"],
       "@core/crisis/*": ["./packages/core/crisis/src/*"],
-      "@core/crm/*": ["./packages/core/crm/src/*"],
       "@core/custom-reports/*": ["./packages/core/custom-reports/src/*"],
       "@core/customer-auth": ["./packages/core/customer-auth/src/index.ts"],
       "@core/customer-auth/*": ["./packages/core/customer-auth/src/*"],

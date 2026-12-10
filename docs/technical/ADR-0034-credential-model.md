@@ -419,6 +419,26 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
   (Vault is BSL-licensed; OpenBao, MPL-2.0 and transit-compatible, is the fallback image if the licence ever matters —
   the Vault unit confirms the compatibility before relying on it).
 
+## Amendment of 2026-12-10: the CRM connections leave
+
+The Product Owner's decisions of 2026-12-03 (decision D31) and 2026-12-10 (decision D125), carried out by #1122. The
+CRM tokens of decision 1's class T, the clause of decision 11 that the CRM connections stay and their tokens move onto
+the seam with a write-only API, the CRM tokens §Legal impact counts in the gap, and the open point on CRM app
+registrations stay above as they were decided. What the two decisions decided for the CRM's credentials and tables:
+
+1. **The CRM leaves whole (decision D31).** Its routes, its package `@core/crm` and the customer portal's connection
+   card leave the tree, and so do the four stored models `CrmConnection`, `CrmContact`, `CrmActivity` and
+   `CrmSyncLog` with their enums, in one forward migration. The connect route, which took a connection's access and
+   refresh tokens in its request body, leaves with them.
+2. **The tables leave, and the stored tokens with them (decision D125).** The four tables leave with the column
+   `SocialMessage.crmContactId`, by `infra/prisma/migrations/20261210000000_remove_crm_schema/migration.sql`.
+   `CrmConnection.accessToken` and `refreshToken`, which were never moved onto the seam (plan rows DEF-40 and
+   CRED-15b, which close with the removal), leave with their table, so the tree stores no CRM credential.
+3. **The requirement stays in the plan (decision D125).** The requirement of the Product Owner's decision of
+   2026-12-03 (decision D66), a Member who links the CRM contact, lead or case of the person behind an inbox message,
+   stays in the plan row CRM-ADAPTERS-WIRE, which builds the CRM connection again. Its tokens are held by that row's
+   Done, not by decision D125: on the seam, with a write-only API, as decision 11 states for the CRM's.
+
 ## Legal impact
 
 This ADR changes no processing purpose, legal basis, retention or subprocessor; it changes the **description of the

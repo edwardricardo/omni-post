@@ -17,12 +17,14 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
   /**
    * @method loadMessage
    * @description Loads a social message by ID for triage processing.
+   * @param messageId - The id of the message to triage
+   * @returns The message's id, body, provider and conversation, or null when no message has
+   *   that id
    */
   async loadMessage(messageId: string): Promise<{
     id: string;
     body: string;
     provider: string;
-    authorHandle: string | null;
     conversationId: string | null;
   } | null> {
     const message = await this.prisma.socialMessage.findUnique({
@@ -31,7 +33,6 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
         id: true,
         body: true,
         provider: true,
-        authorHandle: true,
         conversationId: true,
       },
     });
@@ -41,6 +42,9 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
   /**
    * @method getConversationContext
    * @description Retrieves recent messages from a conversation for context.
+   * @param conversationId - The conversation the triaged message belongs to
+   * @param limit - The most messages to return
+   * @returns The bodies of the conversation's latest messages, newest first
    */
   async getConversationContext(conversationId: string, limit: number): Promise<string[]> {
     const messages = await this.prisma.socialMessage.findMany({
@@ -62,6 +66,8 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
    *   no read-then-write race. When the update affects zero rows, the
    *   message was already triaged — log INFO and return success (caller
    *   treats it as idempotent success).
+   * @param messageId - The id of the triaged message
+   * @param data - The priority, the suggested replies, the sentiment score and the time triage ran
    */
   async updateMessageTriage(
     messageId: string,
@@ -69,7 +75,6 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
       priority: string;
       suggestedReplies: string[];
       sentimentScore: number;
-      crmContactId?: string;
       aiProcessedAt: Date;
     }
   ): Promise<void> {
@@ -79,7 +84,6 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
         priority: data.priority as "URGENT" | "HIGH" | "NORMAL" | "LOW",
         suggestedReplies: data.suggestedReplies,
         sentimentScore: data.sentimentScore,
-        ...(data.crmContactId !== undefined && { crmContactId: data.crmContactId }),
         aiProcessedAt: data.aiProcessedAt,
       },
     });

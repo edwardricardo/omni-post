@@ -16,7 +16,7 @@ export type InboxMessageStatus = "UNREAD" | "READ" | "REPLIED" | "ARCHIVED";
  * Flat inbox message DTO mirroring the server's `SocialMessageDTO`. All
  * fields the read endpoints expose, including the AI triage fields populated
  * by the TRIAGE_INBOX worker (priority, sentimentScore, suggestedReplies,
- * aiProcessedAt, crmContactId).
+ * aiProcessedAt).
  */
 export interface InboxMessage {
   id: string;
@@ -42,7 +42,6 @@ export interface InboxMessage {
   sentimentScore: number | null;
   suggestedReplies: string[];
   aiProcessedAt: string | null;
-  crmContactId: string | null;
   providerCreatedAt: string;
   createdAt: string;
   updatedAt: string;

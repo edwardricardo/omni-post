@@ -1,0 +1,99 @@
+{
+  "base": "54096757a781bc848f4fb272a4d5fda1ba0bf82b",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b9c5bc04cbba2850bdd1fc7beee77f9acd76288aa69ecc244364f41d4cfab9f4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::bound the block of %s"
+        },
+        {
+          "bodyHash": {
+            "base": "dea95b06bbde99c326ce3c24bcebfac622f4ee39400b42f4358a5f7ba932d900",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::reads a CRM literal from its registration when a redirect quotes the path first"
+        },
+        {
+          "bodyHash": {
+            "base": "102371ac9078f83d499ae81a305a050b8df7a175147bf70431bacb5833a586da",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::refuses a CRM listed twice"
+        },
+        {
+          "bodyHash": {
+            "base": "b0f90e00c06bee16330bac0ee5f8c7be719e04b3d741c7adfde33f41ff43244a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::refuses a CRM name holding a colon through the CRM reader"
+        }
+      ],
+      "id": "crm-02-the-scope-inventory-suite-loses-its-crm-reader-blocks",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of a path quoted first in a redirect",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of a route before another, up to it",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of no route with that path",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of the last route, to the end of the file",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > derives each scope's sources and lists only the partial social scopes as mismatches",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > hashes the scan result, so only a scope, source or provider change moves the page",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > reads a CRM literal from its registration when a redirect quotes the path first",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > refuses a CRM listed twice",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > refuses a CRM name holding a colon through the CRM reader"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/oauthScopesInventory.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/oauthScopesInventory.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "cd712ae74747ee1ffc9fedef940be217b46d21bc673ac2d86a9e40df734db7ae",
+            "head": "2ef9ae868529113dd4fcda4e28b949fed7b46585873f5cdea28645fd994b68b8"
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::derives each scope's sources and lists only the partial social scopes as mismatches"
+        },
+        {
+          "bodyHash": {
+            "base": "9520f873610a64aeead3dc8d78a051f398c306ab35cc4af3cb1ef6270d3cbd3f",
+            "head": "eb1601e35077db0316145dc72494b0553d4ca65c3cc5c32ea1659df3642d2cfa"
+          },
+          "id": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::hashes the scan result, so only a scope, source or provider change moves the page"
+        }
+      ],
+      "id": "crm-03-the-scope-inventory-suite-reads-no-crm-source",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of a path quoted first in a redirect",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of a route before another, up to it",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of no route with that path",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > bound the block of the last route, to the end of the file",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > derives each scope's sources and lists only the partial social scopes as mismatches",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > hashes the scan result, so only a scope, source or provider change moves the page",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > reads a CRM literal from its registration when a redirect quotes the path first",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > refuses a CRM listed twice",
+          "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::the scan > refuses a CRM name holding a colon through the CRM reader"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/oauthScopesInventory.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/oauthScopesInventory.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

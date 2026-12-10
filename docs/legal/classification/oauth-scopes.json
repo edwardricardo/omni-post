@@ -20,24 +20,6 @@
       "grants": "list the Pages the person manages",
       "note": "The Facebook connect step requests it because Meta makes it a prerequisite of `pages_manage_posts`; no adapter declares it and no scanned code lists Pages."
     },
-    "hubspot:crm.objects.contacts.read": {
-      "status": "unused",
-      "sources": ["crm"],
-      "grants": "read the portal's contacts",
-      "note": "Requested by the HubSpot authorize route, but no code calls the HubSpot API: the CRM sync route answers 501."
-    },
-    "hubspot:crm.objects.contacts.write": {
-      "status": "unused",
-      "sources": ["crm"],
-      "grants": "create, update and delete the portal's contacts",
-      "note": "Requested by the HubSpot authorize route, but no code writes a HubSpot contact."
-    },
-    "hubspot:timeline": {
-      "status": "unused",
-      "sources": ["crm"],
-      "grants": "create timeline events on CRM records",
-      "note": "Requested by the HubSpot authorize route, but no code writes a HubSpot timeline event."
-    },
     "instagram:instagram_basic": {
       "status": "required",
       "sources": ["login", "adapter", "shared"],
@@ -121,18 +103,6 @@
       "sources": ["adapter"],
       "grants": "read the account's profile and account information",
       "note": "The Pinterest connect step reads `/v5/user_account` and `PinterestAdapter` validates credentials through it, yet the connect step does not request this scope."
-    },
-    "salesforce:api": {
-      "status": "unused",
-      "sources": ["crm"],
-      "grants": "access the org's data through the REST API",
-      "note": "Requested by the Salesforce authorize route, but no code calls the org's REST API: the CRM sync route answers 501."
-    },
-    "salesforce:refresh_token": {
-      "status": "unused",
-      "sources": ["crm"],
-      "grants": "receive a refresh token for offline access",
-      "note": "Requested by the Salesforce authorize route; the CRM connect route is written to store the refresh token it is sent and answers 401 today, because nothing sets the account it reads, and no code renews an access token."
     },
     "snapchat:snapchat-marketing-api": {
       "status": "required",

@@ -1,0 +1,30 @@
+[
+  {
+    "id": "crm-02-the-scope-inventory-suite-loses-its-crm-reader-blocks",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::bound the block of %s",
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::reads a CRM literal from its registration when a redirect quotes the path first",
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::refuses a CRM name holding a colon through the CRM reader",
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::refuses a CRM listed twice"
+    ],
+    "subject": "scripts/legal/oauth-scopes.mjs",
+    "search": "    [colons.length === 0, `provider ${colons.join(\", \")} holds \":\", the key's separator`],\n",
+    "replace": "    [true, `provider ${colons.join(\", \")} holds \":\", the key's separator`],\n",
+    "note": "The suite loads the generator by a path it builds at run time, outside `scripts/testing/`, so the record gate cannot list the blocks as a behaviour change. Their subject leaves with the Product Owner's decision D125: the generator's reader of the CRM authorize routes, with `routeBlock`, the constant `CRM_ROUTES` and the `crms` option of `buildInventory`, since the routes it read are removed. On the new code the base body of each block fails (`routeBlock` is no function, `CRM_ROUTES` is no path, and a `crms` option raises no scope error), while the head clean run is green: the old tests fail on the new code. At the merge base the suite's shared setup writes the CRM routes file through `CRM_ROUTES` before every test, which fails every block of the suite on the new code, so the case is measured with `base` set to a commit of this pull request in which these blocks, and the two of case crm-03, alone keep their earlier bodies, as residual limit 8 of fitness #54 states. The mutation drops the refusal of a provider name that holds a colon, the same refusal the CRM reader made for a CRM name; the head block that pins it for a provider of the enum is red under it."
+  },
+  {
+    "id": "crm-03-the-scope-inventory-suite-reads-no-crm-source",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::derives each scope's sources and lists only the partial social scopes as mismatches",
+      "apps/api/tests/unit/scripts/oauthScopesInventory.test.ts::hashes the scan result, so only a scope, source or provider change moves the page"
+    ],
+    "subject": "scripts/legal/oauth-scopes.mjs",
+    "search": "  const mismatches = keys.filter((key) => sourcesOf(key).size < SOURCES.length);\n",
+    "replace": "  const mismatches = keys.filter((key) => sourcesOf(key).size <= SOURCES.length);\n",
+    "note": "The two blocks lose what they said of the CRM source, and keep every other assertion: the first no longer expects a `crm` row for a Salesforce scope, and the second no longer rewrites the CRM routes file before it compares the hashes. On the new code the base body of each fails (the page holds no `crm` row, and `CRM_ROUTES` is no path), while the head clean run is green: the old tests fail on the new code. The case shares the suite, the reason the record gate cannot list it and the base of case crm-02. The mutation counts a scope that every source declares as a mismatch; the first block, which expects the Mismatches section to hold the partial scopes alone, is red under it at the head."
+  }
+]

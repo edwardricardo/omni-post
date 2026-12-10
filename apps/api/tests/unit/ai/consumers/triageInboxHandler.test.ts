@@ -37,7 +37,6 @@ describe("processTriageInboxJob", () => {
         priority: "URGENT",
         suggestedReplies: ["a", "b", "c"],
         sentimentScore: -0.5,
-        crmContactId: null,
       })
     );
 
@@ -51,8 +50,8 @@ describe("processTriageInboxJob", () => {
 
   it("binds the payload's account as the tenant context for the whole run", async () => {
     // A queue job carries no request, so this handler is the boundary that binds the scope. The
-    // triage adapters read `socialMessage` and `crmContact` — both tenant-guard-enrolled — on the
-    // container's guarded client, so dropping the binding makes every one of those reads throw.
+    // triage adapter reads `socialMessage`, which is tenant-guard-enrolled, on the container's
+    // guarded client, so dropping the binding makes every one of those reads throw.
     let seen: string | undefined;
     const triage = {
       execute: async () => {
@@ -61,7 +60,6 @@ describe("processTriageInboxJob", () => {
           priority: "LOW",
           suggestedReplies: [],
           sentimentScore: 0,
-          crmContactId: null,
         });
       },
     } as unknown as TriageInboxMessageUseCase;
@@ -88,7 +86,7 @@ describe("processTriageInboxJob", () => {
 
   it("skips a payload without messageId without calling the use case", async () => {
     const { triage, calls } = makeTriage(
-      ok({ priority: "NORMAL", suggestedReplies: [], sentimentScore: 0, crmContactId: null })
+      ok({ priority: "NORMAL", suggestedReplies: [], sentimentScore: 0 })
     );
 
     await processTriageInboxJob(
@@ -101,7 +99,7 @@ describe("processTriageInboxJob", () => {
 
   it("skips a payload without accountId without calling the use case", async () => {
     const { triage, calls } = makeTriage(
-      ok({ priority: "NORMAL", suggestedReplies: [], sentimentScore: 0, crmContactId: null })
+      ok({ priority: "NORMAL", suggestedReplies: [], sentimentScore: 0 })
     );
 
     await processTriageInboxJob(

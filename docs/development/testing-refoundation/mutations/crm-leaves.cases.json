@@ -1,0 +1,14 @@
+[
+  {
+    "id": "crm-01-the-inbox-suite-loses-its-crm-badge-block",
+    "kind": "deletion",
+    "test": "apps/client/tests/integration/InboxLayout.test.tsx",
+    "blocks": [
+      "apps/client/tests/integration/InboxLayout.test.tsx::renders an inbox message with priority, sentiment, message-type, and CRM badges"
+    ],
+    "subject": "apps/client/components/inbox/ConversationCard.tsx",
+    "search": "                  {t(sentiment.key)}\n                </span>\n              )}\n            </div>\n",
+    "replace": "                  {t(sentiment.key)}\n                </span>\n              )}\n              {\"crmContactId\" in message && <span>En CRM</span>}\n            </div>\n",
+    "note": "The suite reaches `ConversationCard` through `InboxLayout`, a module this change leaves as it is, so the record gate cannot list the block as a behaviour change. Its subject, the badge the card showed for a message whose sender matched a CRM contact, leaves with the Product Owner's decision D125: no table holds a CRM contact any more, and the inbox reads nothing from a contact id. On the new code the base body fails, since no element reads \"En CRM\", while the head clean run is green: the old test fails on the new code. The block that takes its place, under a name without the CRM badge, keeps every other assertion. The mutation renders the badge again for a payload that still carries a contact id; the head block that pins its absence for such a payload is red under it."
+  }
+]

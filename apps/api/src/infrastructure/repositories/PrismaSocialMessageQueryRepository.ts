@@ -266,7 +266,6 @@ export class PrismaSocialMessageQueryRepository implements SocialMessageQueryRep
       sentimentScore: row.sentimentScore !== null ? Number(row.sentimentScore) : null,
       suggestedReplies: [...row.suggestedReplies],
       aiProcessedAt: row.aiProcessedAt,
-      crmContactId: row.crmContactId,
       providerCreatedAt: row.providerCreatedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
@@ -302,7 +301,6 @@ interface PrismaSocialMessageRow {
   sentimentScore: Prisma.Decimal | null;
   suggestedReplies: string[];
   aiProcessedAt: Date | null;
-  crmContactId: string | null;
   providerCreatedAt: Date;
   createdAt: Date;
   updatedAt: Date;

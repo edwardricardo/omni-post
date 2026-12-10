@@ -5,7 +5,7 @@
  * persisted on `SocialMessage` are surfaced through `SocialMessageDTO`.
  * Coverage:
  *   - GET /inbox returns the seeded message with priority/sentimentScore/
- *     suggestedReplies/aiProcessedAt/crmContactId populated.
+ *     suggestedReplies/aiProcessedAt populated and no CRM contact id.
  *   - GET /inbox/mentions returns the MENTION-type seeded message.
  *   - GET /inbox/conversations/:id/messages returns conversation messages.
  *   - Cross-tenant: account B never sees account A's messages.
@@ -109,7 +109,6 @@ describe("Client inbox routes integration (triage exposure)", () => {
         "Apologies — reply with your order id and we will resolve this.",
       ],
       aiProcessedAt: new Date(),
-      crmContactId: null,
     };
 
     const conversation = await prisma.socialConversation.create({
@@ -213,14 +212,13 @@ describe("Client inbox routes integration (triage exposure)", () => {
       sentimentScore: number;
       suggestedReplies: string[];
       aiProcessedAt: string | null;
-      crmContactId: string | null;
     };
     assert.strictEqual(typed.priority, "URGENT");
     assert.strictEqual(typeof typed.sentimentScore, "number");
     assert.ok(typed.sentimentScore <= 0, "sentimentScore should be negative for URGENT complaint");
     assert.strictEqual(typed.suggestedReplies.length, 3);
     assert.ok(typed.aiProcessedAt, "aiProcessedAt should be populated");
-    assert.strictEqual(typed.crmContactId, null);
+    assert.strictEqual("crmContactId" in seeded, false, "an inbox item carries no CRM contact id");
   });
 
   it("GET /inbox/mentions surfaces triage fields on a mention", async () => {

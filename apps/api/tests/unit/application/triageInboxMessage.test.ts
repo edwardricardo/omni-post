@@ -11,10 +11,13 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import assert from "node:assert/strict";
-import { ok, err } from "@shared/types";
+import { type Result, ok, err } from "@shared/types";
 import { TriageInboxMessageUseCase } from "@core/inbox/TriageInboxMessageUseCase.js";
 import type { AIServicePort } from "@core/domain/repositories/AIServicePort.js";
+import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
+import type { GuardrailDecision, GuardrailInput } from "@core/domain/repositories/GuardrailPort.js";
 import type { TriageClassification } from "@core/domain/ai/AiStructuredOutputs.js";
+import type { GuardrailEvaluationPort } from "@ports/core";
 import { triageSpec } from "../../../src/ai/structuredSchemas.js";
 
 const URGENT_CLASSIFICATION: TriageClassification = {
@@ -33,7 +36,6 @@ function makeMockPort() {
       id: "msg-1",
       body: "This product is terrible, I want a refund!",
       provider: "INSTAGRAM",
-      authorHandle: "@angry_customer",
       conversationId: null,
     }),
     getConversationContext: vi.fn().mockResolvedValue([]),
@@ -58,24 +60,76 @@ function makeMockAI(
   } as unknown as AIServicePort;
 }
 
-function makeMockCrm(contact: { id: string; name: string; company: string | null } | null = null) {
+/** A brand-voice resolver that answers `voice` for every account. */
+interface BrandVoiceResolverDouble {
+  readonly voice: string;
+  readonly resolve: (accountId: string) => Promise<string | undefined>;
+}
+
+function makeBrandVoiceResolver(
+  overrides?: Partial<BrandVoiceResolverDouble>
+): BrandVoiceResolverDouble {
+  const voice = overrides?.voice ?? "Warm, short sentences, no emoji";
   return {
-    findContactByHandle: vi.fn().mockResolvedValue(contact),
+    voice,
+    resolve: vi.fn(async (_accountId: string): Promise<string | undefined> => voice),
+    ...overrides,
+  };
+}
+
+/** Guardrails that refuse exactly the replies in `refusedReplies` and allow every other text. */
+interface ScriptedGuardrails extends GuardrailEvaluationPort {
+  readonly refusedReplies: ReadonlyArray<string>;
+}
+
+function makeGuardrails(overrides?: Partial<ScriptedGuardrails>): ScriptedGuardrails {
+  const refusedReplies = overrides?.refusedReplies ?? [];
+  return {
+    refusedReplies,
+    evaluate: vi.fn(async (input: GuardrailInput): Promise<GuardrailDecision> =>
+      refusedReplies.includes(input.text)
+        ? { allow: false, guardrailName: "content-policy", reason: "refused", severity: "high" }
+        : { allow: true }
+    ),
+    ...overrides,
+  };
+}
+
+/** A unit of work that records, in `events`, where each transaction begins and commits. */
+interface RecordingUnitOfWork extends UnitOfWork {
+  readonly events: string[];
+}
+
+function makeUnitOfWork(overrides?: Partial<RecordingUnitOfWork>): RecordingUnitOfWork {
+  const events = overrides?.events ?? [];
+  return {
+    events,
+    async executeInTransaction<T>(fn: () => Promise<T>): Promise<T> {
+      events.push("begin");
+      const value = await fn();
+      events.push("commit");
+      return value;
+    },
+    async executeResultInTransaction<T, E>(fn: () => Promise<Result<T, E>>): Promise<Result<T, E>> {
+      events.push("begin");
+      const value = await fn();
+      events.push("commit");
+      return value;
+    },
+    ...overrides,
   };
 }
 
 describe("TriageInboxMessageUseCase", () => {
   let port: ReturnType<typeof makeMockPort>;
   let ai: AIServicePort;
-  let crm: ReturnType<typeof makeMockCrm>;
   let useCase: TriageInboxMessageUseCase;
 
   beforeEach(() => {
     vi.clearAllMocks();
     port = makeMockPort();
     ai = makeMockAI();
-    crm = makeMockCrm();
-    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, crm);
+    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec);
   });
 
   it("classifies complaint message as URGENT", async () => {
@@ -97,28 +151,128 @@ describe("TriageInboxMessageUseCase", () => {
     assert.ok(result.value.sentimentScore <= 1);
   });
 
-  it("attaches CRM contact when sender matches", async () => {
-    crm = makeMockCrm({ id: "crm-contact-1", name: "John Doe", company: "Acme Corp" });
-    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, crm);
-
+  it("returns the priority, the suggested replies and the sentiment score and no other key when the classification succeeds", async () => {
     const result = await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
 
     assert.ok(result.ok);
-    assert.strictEqual(result.value.crmContactId, "crm-contact-1");
+    assert.deepStrictEqual(result.value, {
+      priority: "URGENT",
+      suggestedReplies: URGENT_CLASSIFICATION.suggestedReplies,
+      sentimentScore: -0.85,
+    });
   });
 
-  it("skips CRM lookup when no CRM port provided", async () => {
-    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, undefined);
+  it("returns the NORMAL defaults and no other key when the AI call fails", async () => {
+    ai = makeMockAI({ ok: false, error: "AI_ERROR" });
+    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec);
 
     const result = await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
 
     assert.ok(result.ok);
-    assert.strictEqual(result.value.crmContactId, null);
+    assert.deepStrictEqual(result.value, {
+      priority: "NORMAL",
+      suggestedReplies: [],
+      sentimentScore: 0,
+    });
+  });
+
+  it("sends only the message line as the user prompt when the message has no conversation and no brand voice is configured", async () => {
+    await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
+
+    const aiCall = vi.mocked(ai.generateStructured).mock.calls[0];
+    assert.ok(aiCall, "generateStructured should be called");
+    const [messages] = aiCall;
+    assert.deepStrictEqual(messages[messages.length - 1], {
+      role: "user",
+      content: 'Message (INSTAGRAM): "This product is terrible, I want a refund!"',
+    });
+  });
+
+  it("sends the message, its conversation context and the brand voice as the user prompt and nothing else", async () => {
+    port.loadMessage.mockResolvedValue({
+      id: "msg-1",
+      body: "This product is terrible, I want a refund!",
+      provider: "INSTAGRAM",
+      conversationId: "conv-1",
+    });
+    port.getConversationContext.mockResolvedValue([
+      "Is the blue one back in stock?",
+      "Still waiting on order 1042",
+    ]);
+    useCase = new TriageInboxMessageUseCase(
+      port,
+      ai,
+      triageSpec,
+      makeBrandVoiceResolver({ voice: "Warm, short sentences, no emoji" }).resolve
+    );
+
+    await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
+
+    const aiCall = vi.mocked(ai.generateStructured).mock.calls[0];
+    assert.ok(aiCall, "generateStructured should be called");
+    const [messages] = aiCall;
+    assert.deepStrictEqual(messages[messages.length - 1], {
+      role: "user",
+      content: [
+        'Message (INSTAGRAM): "This product is terrible, I want a refund!"',
+        "Conversation context (last 2 messages):",
+        "Is the blue one back in stock?",
+        "Still waiting on order 1042",
+        "Match this brand voice: Warm, short sentences, no emoji",
+      ].join("\n"),
+    });
+  });
+
+  it("writes the priority, the replies the guardrails allow, the sentiment score and the processing time to the message and nothing else", async () => {
+    const refusedReply =
+      "That sounds really frustrating — we want to make it right. Could you share your order details?";
+    useCase = new TriageInboxMessageUseCase(
+      port,
+      ai,
+      triageSpec,
+      undefined,
+      undefined,
+      makeGuardrails({ refusedReplies: [refusedReply] })
+    );
+
+    await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
+
+    expect(port.updateMessageTriage).toHaveBeenCalledOnce();
+    const call = port.updateMessageTriage.mock.calls[0] as [string, Record<string, unknown>];
+    const { aiProcessedAt, ...fields } = call[1];
+    assert.ok(aiProcessedAt instanceof Date);
+    assert.deepStrictEqual(
+      [call[0], fields],
+      [
+        "msg-1",
+        {
+          priority: "URGENT",
+          suggestedReplies: [
+            "We are sorry to hear about your experience. Please DM us your order number and we will resolve this right away.",
+            "Apologies for the trouble. Reply with your order ID and we will process the refund today.",
+          ],
+          sentimentScore: -0.85,
+        },
+      ]
+    );
+  });
+
+  it("writes the triage result inside the unit of work's transaction when one is given", async () => {
+    const unitOfWork = makeUnitOfWork();
+    port.updateMessageTriage.mockImplementation(async () => {
+      unitOfWork.events.push("write");
+    });
+    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, undefined, unitOfWork);
+
+    const result = await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
+
+    assert.ok(result.ok);
+    assert.deepStrictEqual(unitOfWork.events, ["begin", "write", "commit"]);
   });
 
   it("handles AI failure gracefully (returns NORMAL defaults, no crash)", async () => {
     ai = makeMockAI({ ok: false, error: "AI_ERROR" });
-    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, crm);
+    useCase = new TriageInboxMessageUseCase(port, ai, triageSpec);
 
     const result = await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
 
@@ -220,7 +374,6 @@ describe("TriageInboxMessageUseCase / eval set (consistency)", () => {
         id: "msg-eval",
         body: "ignored",
         provider: "INSTAGRAM",
-        authorHandle: null,
         conversationId: null,
       });
       const ai = makeMockAI({ ok: true, value: classification });
@@ -241,7 +394,6 @@ describe("TriageInboxMessageUseCase / eval set (consistency)", () => {
         id: "msg-eval",
         body: "ignored",
         provider: "INSTAGRAM",
-        authorHandle: null,
         conversationId: null,
       });
       const ai = makeMockAI({ ok: true, value: classification });

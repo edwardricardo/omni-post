@@ -28,7 +28,6 @@ import { setupIntegrationUseCases } from "./setupIntegrationUseCases.js";
 import { setupTaskUseCases } from "./setupTaskUseCases.js";
 import { setupSamlUseCases } from "./setupSamlUseCases.js";
 import { setupCustomReportUseCases } from "./setupCustomReportUseCases.js";
-import { setupCrmUseCases } from "./setupCrmUseCases.js";
 import { setupCustomerAuthUseCases } from "./setupCustomerAuthUseCases.js";
 import { setupReferralUseCases } from "./setupReferralUseCases.js";
 import { setupTrendUseCases } from "./setupTrendUseCases.js";
@@ -74,7 +73,6 @@ export function setupUseCases(container: Container): void {
   setupTaskUseCases(container);
   setupSamlUseCases(container);
   setupCustomReportUseCases(container);
-  setupCrmUseCases(container);
   setupCustomerAuthUseCases(container);
   setupReferralUseCases(container);
   setupTrendUseCases(container);

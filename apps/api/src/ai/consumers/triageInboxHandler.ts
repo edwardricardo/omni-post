@@ -47,10 +47,10 @@ export async function processTriageInboxJob(
   }
 
   // A queue job carries no request, so the tenant scope is bound HERE, from the payload the
-  // producer put the account in — the in-process consumer convention. `socialMessage` and
-  // `crmContact` are tenant-guard-enrolled, so without this the triage adapters read on the
-  // container's guarded client with no context and throw; with it, layer 1 holds the read to
-  // this account and layer 2 binds the same scope for the policy.
+  // producer put the account in — the in-process consumer convention. `socialMessage` is
+  // tenant-guard-enrolled, so without this the triage adapter reads on the container's guarded
+  // client with no context and throws; with it, layer 1 holds the read to this account and
+  // layer 2 binds the same scope for the policy.
   const result = await withTenantContext({ accountId }, () =>
     triage.execute({ messageId, accountId })
   );

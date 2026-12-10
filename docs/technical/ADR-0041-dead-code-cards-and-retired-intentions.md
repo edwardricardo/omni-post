@@ -393,7 +393,7 @@
    stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
    card C5 is left to leave.
 
-   The removal of 2026-12-04 and 2026-12-05, by card:
+   The removal of 2026-12-04, 2026-12-05 and 2026-12-10, by card:
    - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
      5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
      F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
@@ -585,6 +585,32 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      the seeded `ADMIN` role should also retry and resolve, was closed by the Maintainer's
      decision of 2026-12-08 in SEEDED-ADMIN-CANNOT-RETRY-OR-RESOLVE-OUTBOX-DEAD-LETTERS: the role
      holds `system:monitor` and not `system:configure`, so it lists and cannot retry or resolve.
+   - **On no card, the CRM.** The CRM left on 2026-12-10 with #1122, by the Product Owner's
+     decisions of 2026-12-03 (decision D31) and 2026-12-10 (decision D125): its seven routes, the
+     package `@core/crm`, its repositories and domain types, the five environment variables of the
+     two CRM applications, the four tables with the column `SocialMessage.crmContactId`, the
+     contact lookup of the inbox triage, and the customer portal's settings page, hook, badge and
+     two integration cards. With them, the five CRM scopes left the scopes classification, HubSpot
+     and Salesforce the subprocessors classification, and their two rows the deployment checklist.
+     All of it but the two cards and the badge was written with the CRM integration on 2026-03-29
+     (`069155c5d` for the entity, the repository ports, the Prisma repositories and the container
+     setup; `7515aa186`, the same day, for the rest), the portal's settings on 2026-03-30
+     (`8256614ff`) and the triage lookup on
+     2026-03-30 (`9e6fb6fab`), read in `git log`, to connect a HubSpot or Salesforce account, sync
+     its contacts, log publishing activity to it and name the CRM contact behind an inbox message.
+     The two cards were written on 2026-03-30 (`12b29d24d`) with the portal's integration
+     marketplace, a static registry of nine integrations that the integrations page lists by
+     category, to offer HubSpot and Salesforce among them, each leading to the CRM settings page.
+     The badge was written on 2026-05-20 (`73dc80fba`), when the inbox client took the server's
+     message fields as they are and began to show the AI triage's result on each message, to mark
+     a message the triage had linked to a CRM contact. Both were read with `git log -S`. Nothing
+     reached does the same today: no route received the code a CRM sends back, the sync route answered 501, and nothing wrote a
+     contact, so the lookup found none. Their intention is in CRM-ADAPTERS-WIRE, reshaped by the
+     Product Owner's decision of 2026-12-03 (decision D66) into the link of the person behind an
+     inbox message to a CRM contact, lead or case, by a key that names one record and with the
+     connection's tokens on the encryption seam; the rows of their own defects closed with them:
+     DEF-40, CRED-15b, CRM-ROUTES-READ-AN-ACCOUNT-SLOT-NOTHING-WRITES and
+     CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
 
 ## Legal impact
 

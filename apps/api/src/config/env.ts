@@ -310,15 +310,6 @@ const serverSchema = {
   SNAPCHAT_CLIENT_SECRET: z.string().optional(),
   SNAPCHAT_REDIRECT_URI: urlString.optional(),
 
-  // ── CRM — HubSpot ───────────────────────────────────────────────────
-  HUBSPOT_CLIENT_ID: z.string().optional(),
-  HUBSPOT_REDIRECT_URI: urlString.optional(),
-
-  // ── CRM — Salesforce ────────────────────────────────────────────────
-  SALESFORCE_CLIENT_ID: z.string().optional(),
-  SALESFORCE_REDIRECT_URI: urlString.optional(),
-  SALESFORCE_SANDBOX: boolFromString.optional(),
-
   // ── Feature flags ───────────────────────────────────────────────────
   ENABLE_RATE_LIMITING: boolFromString.default(true),
   // Serves the OpenAPI document (`/docs/json`, `/docs/openapi.yaml`). The

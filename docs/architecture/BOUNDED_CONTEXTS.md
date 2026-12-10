@@ -29,7 +29,7 @@
   composition root (`apps/api/src/infrastructure/container/`). Adapters
   implement the port and delegate to the destination context's service.
 
-## Inventory (45 contexts)
+## Inventory (44 contexts)
 
 | Context                  | Responsibility (one line)                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -50,7 +50,6 @@
 | `comments`               | Post-level comments (team-internal review threads).                                      |
 | `compliance`             | GDPR / DSAR / data-retention orchestration.                                              |
 | `crisis`                 | Crisis-mode escalation use cases.                                                        |
-| `crm`                    | CRM integration sync + activity logging.                                                 |
 | `custom-reports`         | Custom report definitions, scheduling, sharing.                                          |
 | `customer-auth`          | Customer-side auth (vs admin-side `auth`).                                               |
 | `embeddings`             | **Shared kernel** — ML embedding service consumed by `ai`, `glossary`, `style-guide`.    |

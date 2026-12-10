@@ -285,7 +285,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 
 Technology-free interface definitions. No runtime dependencies.
 
-Defined ports: `IProviderAdapter`, `IPaymentAdapter`, `IEmailAdapter`, `ICrmAdapter`, `IStorageAdapter`, `IQueuePort`, `ICachePort`
+Defined ports: `IProviderAdapter`, `IPaymentAdapter`, `IEmailAdapter`, `IStorageAdapter`, `IQueuePort`, `ICachePort`
 
 ### packages/shared
 

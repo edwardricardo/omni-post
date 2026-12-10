@@ -1,7 +1,7 @@
 /**
  * @file index.ts
  * @description Barrel exports for the ports package — ProviderAdapter, QueuePort, RepoPort,
- *              StoragePort, CrmAdapter, PaymentAdapter, and AgentOrchestrationPort interfaces.
+ *              StoragePort, PaymentAdapter, and AgentOrchestrationPort interfaces.
  * @layer domain
  */
 export * from "./BruteForceProtectionPort.js";
@@ -20,7 +20,6 @@ export * from "./DeadLetterQueuePort.js";
 export * from "./SemanticLockPort.js";
 export * from "./RepoPort.js";
 export * from "./StoragePort.js";
-export * from "./CrmAdapter.js";
 export * from "./PaymentAdapter.js";
 export * from "./GatewayAdapterRegistryPort.js";
 export * from "./PostCreationPort.js";

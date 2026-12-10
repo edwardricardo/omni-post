@@ -623,11 +623,6 @@
       "count": 1
     }
   },
-  "apps/api/src/crm/crmRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 15
-    }
-  },
   "apps/api/src/custom-reports/customReportRoutes.ts": {
     "errors/no-inline-error": {
       "count": 22
@@ -1622,11 +1617,6 @@
       "count": 11
     }
   },
-  "apps/api/tests/unit/application/crmUseCases.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 3
-    }
-  },
   "apps/api/tests/unit/application/emailTemplates.test.ts": {
     "vitest/expect-expect": {
       "count": 6
@@ -1799,11 +1789,6 @@
   "apps/api/tests/unit/domain/entities.conversationNote.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 23
-    }
-  },
-  "apps/api/tests/unit/domain/entities.crmConnection.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 9
     }
   },
   "apps/api/tests/unit/domain/entities.test.ts": {
@@ -2195,11 +2180,6 @@
   "apps/client/hooks/api/useComments.ts": {
     "errors/no-runtime-error": {
       "count": 3
-    }
-  },
-  "apps/client/hooks/api/useCrm.ts": {
-    "errors/no-runtime-error": {
-      "count": 4
     }
   },
   "apps/client/hooks/api/useExternalNotifications.ts": {
@@ -3054,36 +3034,6 @@
       "count": 2
     }
   },
-  "packages/core/crm/src/ConnectCrmUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
-  "packages/core/crm/src/DisconnectCrmUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
-  "packages/core/crm/src/GetCrmConnectionsQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/crm/src/GetCrmSyncLogsQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
-  "packages/core/crm/src/LogCrmActivityUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
-  "packages/core/crm/src/SyncCrmContactsUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
   "packages/core/custom-reports/src/CreateCustomReportUseCase.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -3222,11 +3172,6 @@
   "packages/core/domain/src/entities/ConversationNote.ts": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "packages/core/domain/src/entities/CrmConnection.ts": {
-    "errors/no-inline-error": {
-      "count": 4
     }
   },
   "packages/core/domain/src/entities/CustomReport.ts": {

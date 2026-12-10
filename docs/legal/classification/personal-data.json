@@ -1,6 +1,6 @@
 {
   "generator": "scripts/legal/personal-data.mjs",
-  "pendingBaseline": 16,
+  "pendingBaseline": 14,
   "entries": {
     "ABTest.name": {
       "status": "not-personal",
@@ -508,68 +508,6 @@
       "category": "content",
       "subject": "third-party",
       "note": "Internal note a tenant user writes about a conversation with a person who messaged the channel."
-    },
-    "CrmActivity.contactEmail": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "third-party",
-      "note": "Email address of the CRM contact an activity concerns."
-    },
-    "CrmConnection.accessToken": {
-      "status": "pending",
-      "note": "Access token of the tenant's CRM account, which may be a person's own account."
-    },
-    "CrmConnection.refreshToken": {
-      "status": "pending",
-      "note": "Refresh token of the tenant's CRM account, which may be a person's own account."
-    },
-    "CrmConnection.tokenExpiresAt": {
-      "status": "not-personal",
-      "note": "Expiry of the CRM access token."
-    },
-    "CrmContact.company": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "third-party",
-      "note": "Company a contact synced from the tenant's CRM works for."
-    },
-    "CrmContact.email": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "third-party",
-      "note": "Email address of a contact synced from the tenant's CRM."
-    },
-    "CrmContact.externalId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "third-party",
-      "note": "Identifier of the contact in the tenant's CRM.",
-      "manual": true
-    },
-    "CrmContact.firstName": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "third-party",
-      "note": "First name of a contact synced from the tenant's CRM."
-    },
-    "CrmContact.lastName": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "third-party",
-      "note": "Last name of a contact synced from the tenant's CRM."
-    },
-    "CrmContact.phone": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "third-party",
-      "note": "Phone number of a contact synced from the tenant's CRM."
-    },
-    "CrmContact.title": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "third-party",
-      "note": "Job title of a contact synced from the tenant's CRM.",
-      "manual": true
     },
     "CustomReport.createdBy": {
       "status": "not-personal",
@@ -1143,12 +1081,6 @@
       "category": "content",
       "subject": "third-party",
       "note": "Text of a message sent to a connected channel."
-    },
-    "SocialMessage.crmContactId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "third-party",
-      "note": "CRM contact the message author is linked to."
     },
     "SocialMessage.mediaUrls": {
       "status": "personal",

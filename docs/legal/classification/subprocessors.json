@@ -487,16 +487,6 @@
       "productionPath": "yes",
       "note": "`GA4TrackingAdapter` posts the event that `RedirectAndTrackClickUseCase` fires on each short-link click."
     },
-    "fetch:hubspot": {
-      "status": "service",
-      "manual": true,
-      "vendor": "HubSpot",
-      "purpose": "CRM contact sync, which is not built: the sync route answers 501",
-      "envToggle": "`HUBSPOT_CLIENT_ID`, and an account connecting HubSpot",
-      "dataSent": "nothing from the API, which calls no HubSpot endpoint; the user's browser opens HubSpot's consent screen with the client id, the redirect URI and three scopes",
-      "productionPath": "yes",
-      "note": "The authorize route of `apps/api/src/crm/crmRoutes.ts` answers the URL of HubSpot's consent screen; no route receives the code HubSpot sends back, and no code calls `https://api.hubapi.com`. The connect route is written to store the access and refresh tokens its body carries; no portal code calls it, it answers 401 today, and nothing reads a stored token. The Product Owner classifies this entry with the plan row CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES."
-    },
     "fetch:integration-webhooks": {
       "status": "service",
       "manual": true,
@@ -526,16 +516,6 @@
       "dataSent": "each email's recipient addresses, subject, body and attachments",
       "productionPath": "yes",
       "note": "`ResendEmailAdapter` posts to `https://api.resend.com/emails`; the API's Handlebars templates (`handlebars`) render the bodies locally."
-    },
-    "fetch:salesforce": {
-      "status": "service",
-      "manual": true,
-      "vendor": "Salesforce",
-      "purpose": "CRM contact sync, which is not built: the sync route answers 501",
-      "envToggle": "`SALESFORCE_CLIENT_ID`, and an account connecting Salesforce",
-      "dataSent": "nothing from the API, which calls no Salesforce endpoint; the user's browser opens the consent screen of the Salesforce login host with the client id, the redirect URI and two scopes",
-      "productionPath": "yes",
-      "note": "The authorize route of `apps/api/src/crm/crmRoutes.ts` answers the URL of the consent screen of the Salesforce login host (`login.salesforce.com`, or `test.salesforce.com` with `SALESFORCE_SANDBOX`); no route receives the code Salesforce sends back, and no code calls a Salesforce instance. The connect route is written to store the access and refresh tokens its body carries; no portal code calls it, it answers 401 today, and nothing reads a stored token. The Product Owner classifies this entry with the plan row CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES."
     },
     "form-data": {
       "status": "library",

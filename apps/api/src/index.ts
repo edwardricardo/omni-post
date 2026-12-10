@@ -194,7 +194,6 @@ import { taskRoutes } from "./tasks/taskRoutes.js";
 import { samlRoutes } from "./auth/samlRoutes.js";
 import { oidcRoutes } from "./auth/oidcRoutes.js";
 import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
-import { crmRoutes } from "./crm/crmRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
 
 import { SecurityManager } from "./security/securityHeaders.js";
@@ -709,9 +708,6 @@ async function createApp(): Promise<FastifyInstance> {
     typedApp.container!.resolve(TOKENS.ChannelRepository),
     typedApp.container!.resolve(TOKENS.ProjectRepository)
   );
-
-  // Register CRM routes
-  await typedApp.register(crmRoutes);
 
   // Register customer authentication routes
   await typedApp.register(customerAuthRoutes);

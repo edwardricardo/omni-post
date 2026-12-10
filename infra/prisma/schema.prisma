@@ -67,9 +67,6 @@ model Account {
   ssoEnabled                  Boolean                      @default(false)
   ssoProvider                 SsoProvider                  @default(NONE)
   customReports               CustomReport[]
-  crmConnections              CrmConnection[]
-  crmContacts                 CrmContact[]
-  crmActivities               CrmActivity[]
   customerUsers               CustomerUser[]
   mediaAssets                 MediaAsset[]
   assetFolders                AssetFolder[]
@@ -2047,7 +2044,6 @@ model SocialMessage {
   isArchived        Boolean             @default(false)
   priority          MessagePriority     @default(NORMAL)
   suggestedReplies  String[]            @default([])
-  crmContactId      String?
   aiProcessedAt     DateTime?           @db.Timestamptz(6)
   sentimentScore    Decimal?            @db.Decimal(3, 2)
   providerCreatedAt DateTime            @db.Timestamptz(6)
@@ -2570,110 +2566,6 @@ model ReportSchedule {
 
   @@index([reportId])
   @@index([nextRunAt])
-}
-
-// ── CRM Integration ─────────────────────────────────────────────────────────
-
-enum CrmPlatform {
-  HUBSPOT
-  SALESFORCE
-}
-
-enum CrmActivityType {
-  POST_PUBLISHED
-  POST_SCHEDULED
-  CAMPAIGN_CREATED
-  CAMPAIGN_COMPLETED
-  APPROVAL_APPROVED
-}
-
-enum SyncStatus {
-  RUNNING
-  COMPLETED
-  FAILED
-  PARTIAL
-}
-
-model CrmConnection {
-  id             String      @id @default(cuid())
-  accountId      String
-  platform       CrmPlatform
-  isActive       Boolean     @default(true)
-  accessToken    String      @db.Text
-  refreshToken   String?     @db.Text
-  tokenExpiresAt DateTime?   @db.Timestamptz(6)
-  portalId       String?
-  instanceUrl    String?
-  sandboxMode    Boolean     @default(false)
-  syncContacts   Boolean     @default(true)
-  syncActivities Boolean     @default(true)
-  lastSyncAt     DateTime?   @db.Timestamptz(6)
-  createdAt      DateTime    @default(now()) @db.Timestamptz(6)
-  updatedAt      DateTime    @updatedAt @db.Timestamptz(6)
-
-  account  Account      @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  syncLogs CrmSyncLog[]
-
-  @@unique([accountId, platform])
-  @@index([accountId])
-}
-
-model CrmContact {
-  id         String      @id @default(cuid())
-  accountId  String
-  platform   CrmPlatform
-  externalId String
-  email      String
-  firstName  String?
-  lastName   String?
-  company    String?
-  title      String?
-  phone      String?
-  syncedAt   DateTime    @default(now()) @db.Timestamptz(6)
-  updatedAt  DateTime    @updatedAt @db.Timestamptz(6)
-
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-
-  @@unique([accountId, platform, externalId])
-  @@index([accountId])
-  @@index([email])
-}
-
-model CrmActivity {
-  id           String          @id @default(cuid())
-  accountId    String
-  platform     CrmPlatform
-  externalId   String?
-  type         CrmActivityType
-  title        String
-  description  String?         @db.Text
-  occurredAt   DateTime        @db.Timestamptz(6)
-  contactEmail String?
-  postId       String?
-  campaignId   String?
-  syncedAt     DateTime?       @db.Timestamptz(6)
-  syncError    String?
-  createdAt    DateTime        @default(now()) @db.Timestamptz(6)
-
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, syncedAt])
-  @@index([contactEmail])
-}
-
-model CrmSyncLog {
-  id               String     @id @default(cuid())
-  connectionId     String
-  startedAt        DateTime   @default(now()) @db.Timestamptz(6)
-  completedAt      DateTime?  @db.Timestamptz(6)
-  contactsSynced   Int        @default(0)
-  activitiesSynced Int        @default(0)
-  errors           Json?
-  status           SyncStatus @default(RUNNING)
-
-  connection CrmConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
-
-  @@index([connectionId])
 }
 
 // ── Media Asset Library ─────────────────────────────────────────────────────

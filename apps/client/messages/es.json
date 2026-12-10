@@ -1254,7 +1254,6 @@
       "categories": {
         "all": "Todas",
         "automation": "Automatización",
-        "crm": "CRM",
         "storage": "Almacenamiento",
         "security": "Seguridad",
         "comingSoon": "Próximamente"
@@ -1368,10 +1367,6 @@
       "descriptionNoAccount": "Define el tono y el estilo de tu marca. Este perfil se aplica automáticamente a todas las solicitudes de generación de contenido con IA de la cuenta seleccionada.",
       "noAccountSelected": "Ninguna cuenta seleccionada. Añade <code>?accountId=&lt;uuid&gt;</code> a la URL para gestionar la voz de marca de una cuenta específica.",
       "descriptionWithAccount": "Define el tono y el estilo de tu marca. Este perfil se aplica automáticamente a todas las solicitudes de generación de contenido con IA de la cuenta <code></code>."
-    },
-    "crm": {
-      "title": "Integraciones de CRM",
-      "subtitle": "Sincroniza contactos y registra actividades de redes sociales en tu CRM."
     },
     "integrations": {
       "title": "Integraciones",
@@ -1588,42 +1583,6 @@
         "saveConfiguration": "Guardar configuración",
         "enabling": "Habilitando...",
         "enableSso": "Habilitar SAML SSO"
-      },
-      "crmSyncLog": {
-        "loading": "Cargando historial de sincronización...",
-        "empty": "Aún no hay sincronizaciones.",
-        "date": "Fecha",
-        "status": "Estado",
-        "contacts": "Contactos",
-        "statusValues": {
-          "COMPLETED": "Completada",
-          "PARTIAL": "Parcial",
-          "FAILED": "Fallida",
-          "RUNNING": "En curso"
-        }
-      },
-      "crmSettings": {
-        "whatGetsSynced": "Qué se sincroniza",
-        "syncContacts": "Contactos sincronizados del CRM a OmniPost",
-        "syncPostPublished": "Publicación publicada → registrada como actividad en el CRM",
-        "syncCampaignCompleted": "Campaña completada → registrada en el CRM",
-        "syncApprovalApproved": "Aprobación aprobada → registrada en el CRM",
-        "syncHistory": "Historial de sincronización"
-      },
-      "crmCard": {
-        "connected": "Conectado",
-        "notConnected": "No conectado",
-        "description": "Sincroniza contactos y registra actividades sociales en {name}.",
-        "connect": "Conectar {name}",
-        "portal": "Portal: {id}",
-        "instance": "Instancia: {url}",
-        "lastSync": "Última sincronización: {date}",
-        "syncing": "Sincronizando...",
-        "syncNow": "Sincronizar ahora",
-        "disconnectConfirm": "¿Desconectar {name}?",
-        "disconnectWarning": "La sincronización de contactos se detendrá.",
-        "disconnect": "Desconectar",
-        "cancel": "Cancelar"
       }
     }
   },
@@ -1712,8 +1671,6 @@
         "neutral": "neutral"
       },
       "sentimentTitle": "Sentimiento {score}",
-      "inCrm": "En CRM",
-      "crmTitle": "El remitente es un contacto conocido del CRM",
       "priorityAriaLabel": "Prioridad: {priority}",
       "cardAriaLabel": "{type} de {author} en {provider}",
       "statusResolved": "Resuelto",

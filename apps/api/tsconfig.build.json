@@ -86,9 +86,6 @@
       "path": "../../packages/core/crisis/tsconfig.build.json"
     },
     {
-      "path": "../../packages/core/crm/tsconfig.build.json"
-    },
-    {
       "path": "../../packages/core/custom-reports/tsconfig.build.json"
     },
     {
