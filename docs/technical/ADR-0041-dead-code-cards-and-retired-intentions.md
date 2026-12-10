@@ -339,7 +339,7 @@
    the scheduler's streams, its two event handlers and its content-change consumer
    (`content/SyncEngineImpl.ts:31-42,63-83,95-134` at commit `3bb2d5f98`), and whose
    `initialize`, which starts them, no production file called (`content/SyncEngineBase.ts:68-87`
-   at the same commit), left with #@@PR20@@ with the rest of the content directory (the entry "On
+   at the same commit), left with #1123 with the rest of the content directory (the entry "On
    no card, the content directory" below), its intention in SY-03 and SY-06. The scheduler's
    metrics per channel had no live counterpart in it: the engine kept a placeholder count per
    channel and its metric reads answered defaults (`content/SyncEngineImpl.ts:438-461` at the
@@ -615,7 +615,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      DEF-40, CRED-15b, CRM-ROUTES-READ-AN-ACCOUNT-SLOT-NOTHING-WRITES and
      CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
    - **On no card, the content directory.** The content sync engine, the version backend and the
-     platform transform left on 2026-12-10 with #@@PR20@@, by the Product Owner's decisions of
+     platform transform left on 2026-12-10 with #1123, by the Product Owner's decisions of
      2026-12-03 (decisions D35 and D36) and the Maintainer's of 2026-12-10 (decision D126): the
      directories `apps/api/src/content/` and `apps/api/src/orchestration/`, the shared module only
      they imported (`packages/shared/src/orchestration.ts`), eighteen routes under `/content`, three
