@@ -27,7 +27,7 @@
       "total": 1222
     },
     "blocks": {
-      "total": 15130,
+      "total": 15134,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14840
+        "BEHAVIOURAL": 14844
       }
     },
     "deleted": {
@@ -78367,7 +78367,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 25,
+      "blockCount": 29,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::yields one JSON document once the stream ends, a result per file, sorted by name",
@@ -78483,63 +78483,91 @@
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::writes %s, in the copy's own tree at the manifest's place, before the run",
-          "line": 590,
+          "line": 593,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "622f251faf4448967ce06010073b2d818686b68357e12a3e9efb7ad8ffe6eb3b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::reads each copy's manifest on the side the copy stands for: the base's at the base, the working tree's in the working tree",
-          "line": 624,
+          "line": 627,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd1d6cec1e9b185a3cf344dc39a9e5c3454dcfe7904693889cb43856cc8c16c9"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest at the base that is %s, exit 3, before any run and with no record",
-          "line": 651,
+          "line": 654,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad6e18d2f6eee6d8bfa406f6f6faa2c9b1a3e62d10b92c19d3fdeeaedf917776"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest in the working tree that is a link, exit 3, with no record",
-          "line": 683,
+          "line": 686,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b41eadd9243edbd7c1c955cbdd346b626ad3ec3bfc6e11f3fd2c9f9d48161caf"
         },
         {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest in the working tree that is a directory, exit 3, with no record",
+          "line": 707,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc7bb6337ba268ca1a970cab5f926061bc5043ff05e7230c8ee96b31bfb0d8af"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::writes no manifest in the tree of a vitest copy, whose format vitest decides",
+          "line": 728,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bdc88cf22f3735aa5bc7d8afb305d60f05b8421762428cf79faa74d6af8d2b59"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs a vitest deletion whose nearest manifest at the base is %s, with no refusal",
+          "line": 745,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7b3fa6a26d08a376a3e12626a83540adf74aa02f9de7f9d2a3f7dc4f7a518c17"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::copies no test whose path climbs with `..` and %s, so no run starts",
-          "line": 704,
+          "line": 767,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd53429b94b7cdd59973878206547a6dc4b43266c2fdac147f7e166c4cf94e3c"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a bare package import of a test an ES-module package deleted whole from the original's path, and writes nothing in the repository",
-          "line": 766,
+          "line": 829,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f281318306769d2a9a480eb5faf757ea7578d14dbc724f8bb0231c3e9f9244f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a relative import of a test an ES-module package deleted whole from the original's path",
-          "line": 798,
+          "line": 861,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90f518f40c39608c469d4ccb6c33a4be45187c93550cd6b84c78f828313355a2"
         },
         {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a relative require of a test a CommonJS package deleted whole from the copy's own path, so the copy fails to load and the case stays undecided",
+          "line": 876,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4fe953bdc70ebe44153e4a3e6efb0f5d1865155cb2aadecfaf49fed1b23c8a0"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::loads a test deleted whole from a package whose manifest names no type as CommonJS, the manifest read at the base",
-          "line": 813,
+          "line": 901,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "26a66929747f99e2d5181112d01ad399a54bd24797aac0b7c6f7096636c45505"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs a test file the working tree holds from its own path, its base text served",
-          "line": 836,
+          "line": 924,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ddd7c8d37702e0ae3838a3ad34515f928d0fc62a7cae19a1b6d278431b484795"

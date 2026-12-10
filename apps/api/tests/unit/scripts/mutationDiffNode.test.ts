@@ -568,6 +568,9 @@ describe("main: a node:test case", () => {
 /** A package manifest that makes its package an ES-module one. */
 const ES_MODULE = '{ "type": "module" }\n';
 
+/** The planted package's vitest collector. */
+const VITEST = "vitest:pkg/vitest.config.ts";
+
 /** The text of a manifest the command writes for a type. */
 const written = (type: string | null): string =>
   `${JSON.stringify(type === null ? {} : { type })}\n`;
@@ -701,6 +704,66 @@ describe("main: the package manifest beside the copy of a node:test file", () =>
     );
   });
 
+  it("refuses a nearest manifest in the working tree that is a directory, exit 3, with no record", async () => {
+    const planted = plant([INTEGRATION], {
+      base: { "pkg/package.json": ES_MODULE },
+      head: { "pkg/package.json": null, "pkg/package.json/inner.json": ES_MODULE },
+    });
+    const runner = fakeRunner();
+    const exec = (run: ScopeRun): Promise<Outcome> => {
+      // The kept test leaves the working tree after the scope is read, so the head's clean run,
+      // which comes second, copies it from the working tree.
+      if (runner.runs.length === 0) rmSync(path.join(planted.root, KEPT));
+      return runner.exec(run);
+    };
+
+    const result = await runCase(planted, caseFor("rewrite"), { exec, env: DATABASE });
+
+    expect([result.code, result.record, runner.runs.length]).toEqual([3, null, 1]);
+    expect(result.output).toContain(
+      `mutation-diff: unread: ${KEPT} has no module format: pkg/package.json at the working tree is not a regular file`
+    );
+  });
+
+  it("writes no manifest in the tree of a vitest copy, whose format vitest decides", async () => {
+    const planted = plant([VITEST], {
+      base: { "pkg/package.json": ES_MODULE },
+      head: { [TEST]: null },
+    });
+    const runner = fakeRunner();
+    const seen: Record<string, string>[] = [];
+    const exec = (run: ScopeRun): Promise<Outcome> => {
+      seen.push(manifestsOf(run));
+      return runner.exec(run);
+    };
+
+    await runCase(planted, caseFor("deletion"), { exec, env: {} });
+
+    expect([runner.runs[0]?.paths[TEST]?.startsWith(planted.root), seen[0]]).toEqual([false, {}]);
+  });
+
+  it.each([
+    ["a link", { "pkg/package.json": { link: "../manifest.json" }, "manifest.json": ES_MODULE }],
+    ["not JSON", { "pkg/package.json": '{ "type": ' }],
+  ] as const)(
+    "runs a vitest deletion whose nearest manifest at the base is %s, with no refusal",
+    async (_name, base) => {
+      const planted = plant([VITEST], { base, head: { [TEST]: null } });
+      const runner = fakeRunner();
+
+      const result = await runCase(planted, caseFor("deletion"), {
+        exec: runner.exec,
+        env: {},
+      });
+
+      expect([result.code, verdictOf(result.record), runner.runs.length]).toEqual([
+        0,
+        "VACUOUS",
+        4,
+      ]);
+    }
+  );
+
   it.each([
     [
       "stays inside the repository, a path git lists under another name",
@@ -806,6 +869,31 @@ describe("main: a node:test case run in real node children", () => {
       const result = await runCase(planted, caseFor("deletion"), { env: DATABASE });
 
       expect([result.code, caseOf(result.record)]).toMatchObject([0, SAFE_DELETION]);
+    },
+    REAL_RUN
+  );
+
+  it(
+    "resolves a relative require of a test a CommonJS package deleted whole from the copy's own path, so the copy fails to load and the case stays undecided",
+    async () => {
+      const planted = plant([INTEGRATION], {
+        base: { ...WITH_TSX, "pkg/package.json": '{ "name": "fixture-pkg" }\n' },
+        head: { [TEST]: null },
+      });
+
+      const result = await runCase(planted, caseFor("deletion"), { env: DATABASE });
+
+      expect([result.code, caseOf(result.record)]).toMatchObject([
+        1,
+        {
+          verdict: "UNDECIDED",
+          reason: "base-unreadable",
+          red: {
+            base: [`${TEST}::(the file failed): Error: Cannot find module '../src/subject.js'`],
+            head: [],
+          },
+        },
+      ]);
     },
     REAL_RUN
   );

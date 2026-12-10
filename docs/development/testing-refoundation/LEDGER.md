@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1210  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15130 |
+| Blocks                  | 15134 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -984,7 +984,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/listedTestFiles.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/maturityWatchlist.test.ts`                                            | test             | 54     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/mutationDiff.test.ts`                                                 | test             | 64     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts`                                      | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeSummaryReporter.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/oauthScopesInventory.test.ts`                                         | test             | 15     | 0          | KEEP       | machine                         | behavioural          |

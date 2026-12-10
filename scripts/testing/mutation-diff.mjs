@@ -37,7 +37,7 @@
  *   The record is written last, to `--out`, through a temp file renamed onto it. A slice commits its
  *   case file and its record under
  *   `docs/development/testing-refoundation/mutations/<slice>.cases.json` and
- *   `<slice>.record.json`; the unit that added this tool commits none.
+ *   `<slice>.record.json`.
  *
  *   SCOPE, on each side from that side's tree. The case's test, the files its `scope` names, and
  *   every test file the same collector runs (a vitest project, or node:test's integration tier, as
