@@ -44,10 +44,10 @@ type ThresholdKey = (typeof THRESHOLD_KEYS)[number];
  * `decorative-demolition:<slice>` marker and `slices.json` records (ADR-0039).
  */
 const MEASURED_FLOOR: Record<ThresholdKey, number> = {
-  lines: 59.7,
+  lines: 60.4,
   functions: 60.2,
-  branches: 49.8,
-  statements: 59.2,
+  branches: 50,
+  statements: 59.9,
 };
 
 /**
