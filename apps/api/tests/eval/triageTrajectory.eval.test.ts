@@ -46,7 +46,6 @@ function makePort() {
       id: "msg-1",
       body: "This product is terrible, I want a refund!",
       provider: "INSTAGRAM",
-      authorHandle: "@angry_customer",
       conversationId: null,
     }),
     getConversationContext: vi.fn().mockResolvedValue([]),
@@ -86,7 +85,6 @@ describe("trajectory eval — triage slice", () => {
         id: "msg-1",
         body: "Customer complaint body",
         provider: "INSTAGRAM",
-        authorHandle: "@customer",
         conversationId: null,
       };
     });

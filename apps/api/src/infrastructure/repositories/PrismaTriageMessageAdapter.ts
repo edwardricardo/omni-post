@@ -18,14 +18,13 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
    * @method loadMessage
    * @description Loads a social message by ID for triage processing.
    * @param messageId - The id of the message to triage
-   * @returns The message's id, body, provider, author handle and conversation, or null when no
-   *   message has that id
+   * @returns The message's id, body, provider and conversation, or null when no message has
+   *   that id
    */
   async loadMessage(messageId: string): Promise<{
     id: string;
     body: string;
     provider: string;
-    authorHandle: string | null;
     conversationId: string | null;
   } | null> {
     const message = await this.prisma.socialMessage.findUnique({
@@ -34,7 +33,6 @@ export class PrismaTriageMessageAdapter implements TriageMessagePort {
         id: true,
         body: true,
         provider: true,
-        authorHandle: true,
         conversationId: true,
       },
     });
