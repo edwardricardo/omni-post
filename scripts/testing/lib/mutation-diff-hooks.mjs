@@ -10,9 +10,11 @@
  *   `$` in the replacement is not a pattern), and the run's marker is written; a subject that lacks
  *   the search throws. Each keeps the format the rest of the chain gives the file, so tsx, whose
  *   hooks run before these, transforms the TypeScript they return. A test file the working tree
- *   lacks runs from a copy under the run's scratch directory, and its imports resolve from the
- *   original's path. Every other module passes through. Any role may run it: it writes only the
- *   marker and the served log the run's options name.
+ *   lacks runs from a copy under the run's scratch directory, beside the package manifest the tool
+ *   writes with its original's module type: an ES-module copy's imports reach `resolve`, which
+ *   resolves them from the original's path, while a CommonJS copy's `require` is not resolved
+ *   through `resolve` and resolves from the copy's own path. Every other module passes through.
+ *   Any role may run it: it writes only the marker and the served log the run's options name.
  * @layer infrastructure
  */
 import { appendFileSync, readFileSync, writeFileSync } from "node:fs";

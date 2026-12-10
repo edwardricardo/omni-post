@@ -29,9 +29,11 @@
  *   the load error there and nowhere else.
  *
  *   ANY ROLE MAY RUN IT, the verifier included: it does no git write, creates no worktree and
- *   installs nothing. Git is only read (`rev-parse`, `ls-tree`, `show`), so git stays with the
- *   orchestrator (D19). The generated vitest configs, their options and the JSON reports live in a
- *   directory the run creates with `mkdtemp` under the system temp dir and removes when it ends.
+ *   installs nothing. Git is only read (`rev-parse`, `ls-tree`, `show`, `cat-file`), so git stays
+ *   with the orchestrator (D19). The generated vitest configs, their options, the JSON reports, and
+ *   the copies of the test files the working tree lacks with the package manifests beside them,
+ *   live in a directory the run creates with `mkdtemp` under the system temp dir and removes when
+ *   it ends.
  *   The record is written last, to `--out`, through a temp file renamed onto it. A slice commits its
  *   case file and its record under
  *   `docs/development/testing-refoundation/mutations/<slice>.cases.json` and
@@ -63,7 +65,9 @@
  *   names no case); 3 the environment: an empty `DATABASE_URL` before a
  *   node:test run, the case file or
  *   the ledger cannot be read, git fails, the scratch directory cannot be made, the runner does not
- *   start, or the record cannot be written. Nothing is written on 2 or 3.
+ *   start, the nearest package manifest above the original of a node:test copy is not a regular
+ *   file, not a JSON object, or names a `type` that is not a string, or the record cannot be
+ *   written. Nothing is written on 2 or 3.
  *
  *   RESIDUAL LIMITS, stated rather than implied: (1) one search string, replaced at its first
  *   occurrence; (2) the realistic mutation stays a human choice, and the tool proves only what that
@@ -73,9 +77,17 @@
  *   one of the case's own among them, which reads as BEHAVIOUR-CHANGED, and the record names each red
  *   test without saying which case lists it; (6) a test file
  *   the working tree lacks (a test the head deleted whole, say) runs from a copy under the scratch
- *   directory, its imports and mocks resolved from its own path, so `import.meta.url`, `__dirname`
- *   and a path it reads relative to itself see the copy, and a glob character in its path is
- *   residual; (7) a mutation that makes a test
+ *   directory, in a tree of the side it stands for (`at-<sha>`, or `at-worktree`). For a node:test
+ *   run that tree also holds, at the place of the nearest `package.json` above the original on
+ *   that side, a manifest that carries that one's `type` and nothing else, so the copy loads in its
+ *   original's module format; the search stops at the repository root, where Node's own goes on to
+ *   a `node_modules` directory or the volume root, and a side with no manifest up to the root gets
+ *   one with no `type` at the root's place, so a manifest above the scratch directory decides
+ *   nothing. A vitest copy and an ES-module copy resolve their imports and mocks from the
+ *   original's path; a CommonJS copy's `require` is not resolved through the loader hooks and
+ *   resolves from the copy's own path, where no module of the repository is, so it loads Node's
+ *   built-ins alone. `import.meta.url`, `__dirname` and a path a copy reads relative to itself see
+ *   the copy, and a glob character in its path is residual; (7) a mutation that makes a test
  *   file fail to load leaves its blocks without a result, which is `block-missing`, the file named
  *   on the mutated side's red list with its message's first line; (8) a node:test run hands
  *   its options path to its child alone through POSIX `env(1)`, which must be on PATH.
@@ -91,6 +103,7 @@ import { randomBytes } from "node:crypto";
 import {
   closeSync,
   existsSync,
+  lstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -153,6 +166,12 @@ const LIVE_TIER = /^node:.*#live$/;
 
 /** node:test's integration tier, the one node:test collector this tool runs. */
 const INTEGRATION_TIER = /^node:.*#integration$/;
+
+/** The file whose `type` decides the module format of the files below it, as Node reads it. */
+const MANIFEST = "package.json";
+
+/** The git modes of a regular file, the one kind of manifest a format is read from. */
+const REGULAR_FILE = /^100(?:644|755)$/;
 
 /** The integration collector's own words when the test database is missing (`run-tests.sh`). */
 const NO_DATABASE =
@@ -382,6 +401,15 @@ function runnerOf(rows, test) {
  * @property {Map<string, string | null>} texts Each file's text at a side, read once.
  * @property {Map<string, Set<string>>} listings Each directory's files at a ref, listed once.
  * @property {Map<string, Record<string, unknown>[]>} ledgers Each ref's ledger rows, read once.
+ * @property {Map<string, ModuleType>} types Each directory's module type at a side, read once.
+ */
+
+/**
+ * @typedef {object} ModuleType What decides the module format of the files of a directory on one
+ *   side: the nearest manifest above them.
+ * @property {string} dir That manifest's directory, repository-relative, `""` for the root, which
+ *   also stands for a side that holds no manifest above the directory.
+ * @property {string | null} type That manifest's `type`, `null` when it names none or there is none.
  */
 
 /**
@@ -418,6 +446,107 @@ function listedAt(context, ref, dir) {
   );
   context.listings.set(key, listed);
   return listed;
+}
+
+/**
+ * @description The text of a package manifest on one side, or `null` when the side holds none
+ *   there: git's listing at the ref says what the side holds, its entry's mode included, and the
+ *   working tree's own entry, read without following it, when `ref` is `null`.
+ * @param {Context} context
+ * @param {string | null} ref
+ * @param {string} manifest Repository-relative.
+ * @param {string} file The file whose format the manifest decides, for the refusal.
+ * @returns {string | null}
+ * @throws {Stop} Exit 3 when the side holds a link, a directory or a submodule there, or git fails.
+ */
+function manifestAt(context, ref, manifest, file) {
+  const refused = () =>
+    new Stop(
+      EXIT.UNREAD,
+      `mutation-diff: unread: ${file} has no module format: ${manifest} at ${ref ?? "the working tree"} is not a regular file`
+    );
+  if (ref === null) {
+    const absolute = path.join(context.root, manifest);
+    const entry = lstatSync(absolute, { throwIfNoEntry: false });
+    if (entry === undefined) return null;
+    if (!entry.isFile()) throw refused();
+    return readFileSync(absolute, "utf8");
+  }
+  const [listed] = git(context.root, ["ls-tree", "-z", ref, "--", manifest])
+    .split("\0")
+    .flatMap((line) => {
+      const match = /^(\d+) \w+ ([0-9a-f]+)\t(.*)$/s.exec(line);
+      return match?.[3] === manifest ? [{ mode: match[1] ?? "", object: match[2] ?? "" }] : [];
+    });
+  if (listed === undefined) return null;
+  if (!REGULAR_FILE.test(listed.mode)) throw refused();
+  return git(context.root, ["cat-file", "blob", listed.object]);
+}
+
+/**
+ * @description The `type` a package manifest names, read only as far as Node reads it to decide a
+ *   format: `null` when it names none.
+ * @param {string} text
+ * @param {string} manifest Repository-relative, for the refusal.
+ * @param {string | null} ref
+ * @param {string} file The file whose format the manifest decides, for the refusal.
+ * @returns {string | null}
+ * @throws {Stop} Exit 3 when the text is not a JSON object or its `type` is not a string, a
+ *   manifest Node refuses to load a module under (`ERR_INVALID_PACKAGE_CONFIG`).
+ */
+function typeIn(text, manifest, ref, file) {
+  /** @type {(problem: string) => Stop} */
+  const refused = (problem) =>
+    new Stop(
+      EXIT.UNREAD,
+      `mutation-diff: unread: ${file} has no module format: ${manifest} at ${ref ?? "the working tree"} ${problem}`
+    );
+  /** @type {unknown} */
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    parsed = null;
+  }
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw refused("is not a JSON object");
+  }
+  if (!Object.hasOwn(parsed, "type")) return null;
+  const type = Reflect.get(parsed, "type");
+  if (typeof type !== "string") throw refused('names a "type" that is not a string');
+  return type;
+}
+
+/**
+ * @description The module type of a file on one side, read as Node reads it: from the nearest
+ *   `package.json` above the file on that side, the search stopping at the repository root. Each
+ *   directory is read once per run.
+ * @param {Context} context
+ * @param {string | null} ref `null` for the working tree.
+ * @param {string} file Repository-relative.
+ * @returns {ModuleType}
+ * @throws {Stop} Exit 3 when the nearest manifest is not a regular file, not a JSON object, or
+ *   names a `type` that is not a string.
+ */
+function moduleTypeOf(context, ref, file) {
+  const start = path.posix.dirname(file);
+  const key = `${ref ?? "worktree"}\u0000${start}`;
+  const known = context.types.get(key);
+  if (known !== undefined) return known;
+  /** @type {ModuleType} */
+  let found = { dir: "", type: null };
+  for (let dir = start; ; dir = path.posix.dirname(dir)) {
+    const at = dir === "." ? "" : dir;
+    const manifest = path.posix.join(at, MANIFEST);
+    const text = manifestAt(context, ref, manifest, file);
+    if (text !== null) {
+      found = { dir: at, type: typeIn(text, manifest, ref, file) };
+      break;
+    }
+    if (at === "") break;
+  }
+  context.types.set(key, found);
+  return found;
 }
 
 /**
@@ -665,12 +794,15 @@ function configText(config, root, options) {
  *   gave: a timeout, no report, or a served file the plugin never transformed, is a failure, never
  *   a verdict. Whether the mutation was applied is read once the side's groups have all run
  *   (`mergedRun`), since `marker` is the side's. A file the working tree lacks runs from a copy
- *   under the scratch directory, its imports resolved from its own path by the plugin.
+ *   under the scratch directory, in its side's tree, its imports resolved from its original's path
+ *   by the plugin or the hooks; a node:test copy's tree also holds its original's module type
+ *   (`moduleTypeOf`) at the place of the manifest that gives it.
  * @param {Context} context
  * @param {{ runner: string, side: Side, ref: string | null, mutated: boolean, marker: string | null, files: readonly string[], texts: ReadonlyMap<string, string>, serve: boolean, spec: Case }} wanted
  *   `serve` serves the side's content for the files the working tree holds.
  * @returns {Promise<Run>}
- * @throws {Stop} Exit 3 when the runner does not start.
+ * @throws {Stop} Exit 3 when the runner does not start, or a node:test copy's module type cannot be
+ *   read.
  */
 async function scopeRun(
   context,
@@ -692,6 +824,9 @@ async function scopeRun(
   const aliases = {};
   /** @type {Record<string, string>} */
   const named = {};
+  /** @type {Map<string, string>} */
+  const manifests = new Map();
+  const tree = path.join(scratch, `at-${ref ?? "worktree"}`);
   for (const file of files) {
     const original = path.join(root, file);
     const text = texts.get(file) ?? "";
@@ -700,13 +835,27 @@ async function scopeRun(
       if (serve) served[original] = text;
       continue;
     }
-    const copy = path.join(scratch, `at-${ref ?? "worktree"}`, file);
+    // Node decides a node:test copy's format from the manifests above the copy, so the copy's tree
+    // holds the type of its original's nearest one at that manifest's place, and nothing else.
+    if (!runner.startsWith("vitest:")) {
+      const { dir, type } = moduleTypeOf(context, ref, file);
+      manifests.set(
+        path.join(tree, dir, MANIFEST),
+        `${JSON.stringify(type === null ? {} : { type })}\n`
+      );
+    }
+    const copy = path.join(tree, file);
     mkdirSync(path.dirname(copy), { recursive: true });
     writeFileSync(copy, text);
     paths[file] = copy;
     served[copy] = text;
     aliases[copy] = original;
     named[copy] = file;
+  }
+  // Written after the copies, so a copy that lands where a manifest goes never stands in for it.
+  for (const [manifest, text] of manifests) {
+    mkdirSync(path.dirname(manifest), { recursive: true });
+    writeFileSync(manifest, text);
   }
   const options = `${stem}.options.json`;
   writeFileSync(
@@ -1033,6 +1182,7 @@ async function mutationRun(options, seams) {
     texts: new Map(),
     listings: new Map(),
     ledgers: new Map(),
+    types: new Map(),
   };
   /** @type {(spec: Case) => string | null} */
   const runnerOfCase = (spec) =>

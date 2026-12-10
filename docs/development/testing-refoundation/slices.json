@@ -269,7 +269,6 @@
         "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
         "apps/api/tests/integration/syncEngine/syncEngine.init.integration.test.ts",
         "apps/api/tests/mfa.integration.test.ts",
-        "apps/api/tests/planPublication.integration.test.ts",
         "apps/api/tests/schedule.flow.integration.test.ts",
         "apps/api/tests/threading.canonical.integration.test.ts",
         "apps/api/tests/threading.planner.integration.test.ts",

@@ -3,10 +3,14 @@
  * @description Pins the node:test side of the differential mutation tool. First the results
  *   reporter, `scripts/testing/node-results-reporter.mjs`, fed a recorded event stream
  *   (`fixtures/mutation-diff/node-events.json`). Then the loader hooks,
- *   `scripts/testing/lib/mutation-diff-hooks.mjs`, called the way Node calls them. Last, the
+ *   `scripts/testing/lib/mutation-diff-hooks.mjs`, called the way Node calls them. Then the
  *   command's node:test dispatch, through `main(argv, seams)` over a git repository planted under
  *   `tmpdir()`, each run replaced by a seam that feeds node:test events to the real reporter and
- *   writes what it yields where the run's `--test-reporter-destination` points. Git runs for real.
+ *   writes what it yields where the run's `--test-reporter-destination` points; the package
+ *   manifest the command writes beside the copy of a file the working tree lacks is read by that
+ *   seam while the run runs. Last, the copy's module format, through the command with no runner
+ *   seam: each run is a real `node` child with the tool's register file and tsx, which the planted
+ *   repository links from this one's `node_modules`. Git runs for real.
  * @layer infrastructure
  */
 import { execFileSync } from "node:child_process";
@@ -16,7 +20,9 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -298,28 +304,50 @@ const TITLES: Readonly<Record<"base" | "head", Readonly<Record<string, readonly 
   head: { [TEST]: ["pins the limit"], [KEPT]: ["uses the limit"] },
 };
 
-const nodeText = (titles: readonly string[], expected: number): string =>
+/** A node:test file whose every title asserts `check`, the subject's limit by default, the subject
+ *  imported from `from` unless it is `null`. */
+const nodeText = (
+  titles: readonly string[],
+  expected: number,
+  {
+    from = "../src/subject.js",
+    check = `assert.equal(limit, ${expected})`,
+  }: { readonly from?: string | null; readonly check?: string } = {}
+): string =>
   [
     'import assert from "node:assert/strict";',
     'import { describe, it } from "node:test";',
-    'import { limit } from "../src/subject.js";',
+    ...(from === null ? [] : [`import { limit } from ${JSON.stringify(from)};`]),
     "",
     'describe("subject", () => {',
-    ...titles.map(
-      (title) => `  it(${JSON.stringify(title)}, () => assert.equal(limit, ${expected}));`
-    ),
+    ...titles.map((title) => `  it(${JSON.stringify(title)}, () => ${check});`),
     "});",
     "",
   ].join("\n");
 
-const put = (root: string, file: string, text: string): void => {
-  mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
-  writeFileSync(path.join(root, file), text);
+/** A planted path: a file's text, or a link whose target is `link`. */
+type Planted = string | { readonly link: string };
+
+/** What a planted repository holds beyond its default files: each path at the base commit, and in
+ *  the working tree, where `null` removes the path. */
+type Layout = {
+  readonly base?: Readonly<Record<string, Planted>>;
+  readonly head?: Readonly<Record<string, Planted | null>>;
+};
+
+const put = (root: string, file: string, planted: Planted): void => {
+  const target = path.join(root, file);
+  mkdirSync(path.dirname(target), { recursive: true });
+  if (typeof planted === "string") writeFileSync(target, planted);
+  else symlinkSync(planted.link, target);
 };
 
 /** A repository whose base commit holds the base tests and whose working tree the head ones,
- *  each test's ledger row run by `collectors`. */
-const plant = (collectors: readonly string[] = [INTEGRATION]): { root: string; base: string } => {
+ *  each test's ledger row run by `collectors`, with `layout`'s paths laid over each side. */
+const plant = (
+  collectors: readonly string[] = [INTEGRATION],
+  layout: Layout = {}
+): { root: string; base: string } => {
   const root = freshDir("mutation-diff-node-repo-");
   const git = (...args: string[]): string =>
     execFileSync("git", args, { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
@@ -340,11 +368,19 @@ const plant = (collectors: readonly string[] = [INTEGRATION]): { root: string; b
     }));
     put(root, "ledger.json", `${JSON.stringify({ files })}\n`);
   };
+  const lay = (paths: Readonly<Record<string, Planted | null>>): void => {
+    for (const [file, planted] of Object.entries(paths)) {
+      rmSync(path.join(root, file), { recursive: true, force: true });
+      if (planted !== null) put(root, file, planted);
+    }
+  };
   side("base", 20);
+  lay(layout.base ?? {});
   git("add", "-A");
   git("commit", "-q", "-m", "base");
   const base = git("rev-parse", "HEAD").trim();
   side("head", 20.0);
+  lay(layout.head ?? {});
   return { root, base };
 };
 
@@ -415,8 +451,10 @@ const runCase = async (
   return { ...result, record: existsSync(out) ? readFileSync(out, "utf8") : null };
 };
 
-const verdictOf = (record: string | null): unknown =>
-  (JSON.parse(record ?? "{}") as { cases?: { verdict?: string }[] }).cases?.[0]?.verdict;
+const caseOf = (record: string | null): Readonly<Record<string, unknown>> | undefined =>
+  (JSON.parse(record ?? "{}") as { cases?: Record<string, unknown>[] }).cases?.[0];
+
+const verdictOf = (record: string | null): unknown => caseOf(record)?.["verdict"];
 
 describe("main: a node:test case", () => {
   it("runs node:test from the package directory through the loader hooks, the options path in the child's environment alone", async () => {
@@ -525,4 +563,287 @@ describe("main: a node:test case", () => {
       `--outputFile=${run?.report}`,
     ]);
   });
+});
+
+/** A package manifest that makes its package an ES-module one. */
+const ES_MODULE = '{ "type": "module" }\n';
+
+/** The text of a manifest the command writes for a type. */
+const written = (type: string | null): string =>
+  `${JSON.stringify(type === null ? {} : { type })}\n`;
+
+/** The `package.json` files under a run's scratch directory, each keyed by its path relative to
+ *  it, read while the run runs. */
+const manifestsOf = (run: ScopeRun): Record<string, string> => {
+  const scratchDir = path.dirname(run.report);
+  return Object.fromEntries(
+    readdirSync(scratchDir, { recursive: true, encoding: "utf8" })
+      .filter((entry) => path.basename(entry) === "package.json")
+      .map((entry) => [
+        entry.split(path.sep).join("/"),
+        readFileSync(path.join(scratchDir, entry), "utf8"),
+      ])
+  );
+};
+
+describe("main: the package manifest beside the copy of a node:test file", () => {
+  it.each([
+    [
+      "the type alone of a nearest manifest that names more",
+      {
+        "pkg/package.json":
+          '{ "name": "@fixture/pkg", "type": "module", "imports": { "#x": "./x.js" } }\n',
+      },
+      "pkg/package.json",
+      "module",
+    ],
+    [
+      "no type for a nearest manifest that names none",
+      { "pkg/package.json": '{ "name": "@fixture/pkg" }\n' },
+      "pkg/package.json",
+      null,
+    ],
+    ["no type at the root when the side holds no manifest", {}, "package.json", null],
+  ] as const)(
+    "writes %s, in the copy's own tree at the manifest's place, before the run",
+    async (_name, base, place, type) => {
+      const planted = plant([INTEGRATION], { base, head: { [TEST]: null } });
+      const runner = fakeRunner();
+      const seen: Record<string, string>[] = [];
+      const exec = (run: ScopeRun): Promise<Outcome> => {
+        seen.push(manifestsOf(run));
+        return runner.exec(run);
+      };
+
+      await runCase(planted, caseFor("deletion"), { exec, env: DATABASE });
+
+      expect(seen[0]).toEqual({ [`at-${planted.base}/${place}`]: written(type) });
+    }
+  );
+
+  it("reads each copy's manifest on the side the copy stands for: the base's at the base, the working tree's in the working tree", async () => {
+    const planted = plant([INTEGRATION], {
+      base: { "pkg/package.json": '{ "type": "commonjs" }\n' },
+      head: { "pkg/package.json": ES_MODULE },
+    });
+    const runner = fakeRunner();
+    const seen: Record<string, string>[] = [];
+    const exec = (run: ScopeRun): Promise<Outcome> => {
+      // The base's clean run comes first: the kept test leaves the working tree after the scope is
+      // read, so every later run of either side copies it.
+      if (seen.length === 0) rmSync(path.join(planted.root, KEPT));
+      seen.push(manifestsOf(run));
+      return runner.exec(run);
+    };
+
+    await runCase(planted, caseFor("rewrite"), { exec, env: DATABASE });
+
+    expect(seen.slice(0, 3)).toEqual([
+      {},
+      { "at-worktree/pkg/package.json": written("module") },
+      {
+        "at-worktree/pkg/package.json": written("module"),
+        [`at-${planted.base}/pkg/package.json`]: written("commonjs"),
+      },
+    ]);
+  });
+
+  it.each([
+    [
+      "a link",
+      { "pkg/package.json": { link: "../manifest.json" }, "manifest.json": ES_MODULE },
+      "is not a regular file",
+    ],
+    ["a directory", { "pkg/package.json/inner.json": ES_MODULE }, "is not a regular file"],
+    ["not JSON", { "pkg/package.json": '{ "type": ' }, "is not a JSON object"],
+    ["JSON that is not an object", { "pkg/package.json": '["module"]\n' }, "is not a JSON object"],
+    [
+      "a type that is not a string",
+      { "pkg/package.json": '{ "type": ["module"] }\n' },
+      'names a "type" that is not a string',
+    ],
+  ] as const)(
+    "refuses a nearest manifest at the base that is %s, exit 3, before any run and with no record",
+    async (_name, base, problem) => {
+      const planted = plant([INTEGRATION], { base, head: { [TEST]: null } });
+      const runner = fakeRunner();
+
+      const result = await runCase(planted, caseFor("deletion"), {
+        exec: runner.exec,
+        env: DATABASE,
+      });
+
+      expect([result.code, result.record, runner.runs.length]).toEqual([3, null, 0]);
+      expect(result.output).toContain(
+        `mutation-diff: unread: ${TEST} has no module format: pkg/package.json at ${planted.base} ${problem}`
+      );
+    }
+  );
+
+  it("refuses a nearest manifest in the working tree that is a link, exit 3, with no record", async () => {
+    const planted = plant([INTEGRATION], {
+      base: { "pkg/package.json": ES_MODULE },
+      head: { "pkg/package.json": { link: "../manifest.json" }, "manifest.json": ES_MODULE },
+    });
+    const runner = fakeRunner();
+    const exec = (run: ScopeRun): Promise<Outcome> => {
+      // The kept test leaves the working tree after the scope is read, so the head's clean run,
+      // which comes second, copies it from the working tree.
+      if (runner.runs.length === 0) rmSync(path.join(planted.root, KEPT));
+      return runner.exec(run);
+    };
+
+    const result = await runCase(planted, caseFor("rewrite"), { exec, env: DATABASE });
+
+    expect([result.code, result.record, runner.runs.length]).toEqual([3, null, 1]);
+    expect(result.output).toContain(
+      `mutation-diff: unread: ${KEPT} has no module format: pkg/package.json at the working tree is not a regular file`
+    );
+  });
+
+  it.each([
+    [
+      "stays inside the repository, a path git lists under another name",
+      "pkg/tests/../tests/subject.integration.test.ts",
+      1,
+    ],
+    ["leaves the repository, a path git refuses", "../escape/subject.integration.test.ts", 3],
+  ] as const)(
+    "copies no test whose path climbs with `..` and %s, so no run starts",
+    async (_name, dotted, code) => {
+      const row = (file: string): Record<string, unknown> => ({
+        path: file,
+        framework: "node",
+        collectors: [INTEGRATION],
+      });
+      const planted = plant([INTEGRATION], {
+        base: { "ledger.json": `${JSON.stringify({ files: [row(dotted), row(KEPT)] })}\n` },
+        head: { [TEST]: null },
+      });
+      const runner = fakeRunner();
+
+      const result = await runCase(
+        planted,
+        { ...caseFor("deletion"), test: dotted, blocks: [`${dotted}::drops the limit`] },
+        { exec: runner.exec, env: DATABASE }
+      );
+
+      expect([result.code, runner.runs.length]).toEqual([code, 0]);
+    }
+  );
+});
+
+/** How long a case run in real node children may take: four runs, each a node:test process and a
+ *  child per test file, every one loading tsx. */
+const REAL_RUN = 60_000;
+
+/** The links a real node:test run needs in a planted repository: tsx, found from the package
+ *  directory the run starts in, as `--import tsx` names it. */
+const WITH_TSX = { "node_modules/tsx": { link: path.join(REPO_ROOT, "node_modules/tsx") } };
+
+/** What `git status` reports in a planted repository, untracked and ignored paths included. */
+const statusOf = (root: string): string =>
+  execFileSync("git", ["status", "--porcelain", "--untracked-files=all", "--ignored"], {
+    cwd: root,
+    encoding: "utf8",
+  });
+
+/** A SAFE deletion of the planted test's dropped block, each red test named as the record names
+ *  it: both blocks of the deleted test and the kept test at the base, the kept test at the head. */
+const SAFE_DELETION = {
+  verdict: "SAFE",
+  red: {
+    base: [
+      `${KEPT}::subject > uses the limit`,
+      `${TEST}::subject > drops the limit`,
+      `${TEST}::subject > pins the limit`,
+    ],
+    head: [`${KEPT}::subject > uses the limit`],
+  },
+};
+
+describe("main: a node:test case run in real node children", () => {
+  it(
+    "resolves a bare package import of a test an ES-module package deleted whole from the original's path, and writes nothing in the repository",
+    async () => {
+      const kept = (titles: readonly string[]): string =>
+        nodeText(titles, 20, { from: "../../lib/src/limit.js" });
+      const planted = plant([INTEGRATION], {
+        base: {
+          ...WITH_TSX,
+          "node_modules/@fixture/lib": { link: "../../lib" },
+          "lib/package.json":
+            '{ "name": "@fixture/lib", "type": "module", "exports": "./src/limit.ts" }\n',
+          "lib/src/limit.ts": "export const limit = 20;\n",
+          "pkg/package.json": ES_MODULE,
+          [TEST]: nodeText(TITLES.base[TEST] ?? [], 20, { from: "@fixture/lib" }),
+          [KEPT]: kept(TITLES.base[KEPT] ?? []),
+        },
+        head: { [TEST]: null, [KEPT]: kept(TITLES.head[KEPT] ?? []) },
+      });
+      const before = statusOf(planted.root);
+
+      const result = await runCase(
+        planted,
+        { ...caseFor("deletion"), subject: "lib/src/limit.ts" },
+        { env: DATABASE }
+      );
+
+      expect([result.code, caseOf(result.record)]).toMatchObject([0, SAFE_DELETION]);
+      expect(statusOf(planted.root)).toBe(before);
+    },
+    REAL_RUN
+  );
+
+  it(
+    "resolves a relative import of a test an ES-module package deleted whole from the original's path",
+    async () => {
+      const planted = plant([INTEGRATION], {
+        base: { ...WITH_TSX, "pkg/package.json": ES_MODULE },
+        head: { [TEST]: null },
+      });
+
+      const result = await runCase(planted, caseFor("deletion"), { env: DATABASE });
+
+      expect([result.code, caseOf(result.record)]).toMatchObject([0, SAFE_DELETION]);
+    },
+    REAL_RUN
+  );
+
+  it(
+    "loads a test deleted whole from a package whose manifest names no type as CommonJS, the manifest read at the base",
+    async () => {
+      const commonJs = { from: null, check: 'assert.equal(typeof require, "function")' };
+      const planted = plant([INTEGRATION], {
+        base: {
+          ...WITH_TSX,
+          "package.json": ES_MODULE,
+          "pkg/package.json": '{ "name": "fixture-pkg" }\n',
+          [TEST]: nodeText(TITLES.base[TEST] ?? [], 20, commonJs),
+        },
+        head: { [TEST]: null, "pkg/package.json": '{ "name": "fixture-pkg", "type": "module" }\n' },
+      });
+
+      const result = await runCase(planted, caseFor("deletion"), { env: DATABASE });
+
+      // The deleted block holds only where `require` is defined: green on both base runs, it reads
+      // VACUOUS; as an ES module it would be red on the clean base run, with its neighbour.
+      expect([result.code, verdictOf(result.record)]).toEqual([0, "VACUOUS"]);
+    },
+    REAL_RUN
+  );
+
+  it(
+    "runs a test file the working tree holds from its own path, its base text served",
+    async () => {
+      const planted = plant([INTEGRATION], {
+        base: { ...WITH_TSX, "pkg/package.json": ES_MODULE },
+      });
+
+      const result = await runCase(planted, caseFor("deletion"), { env: DATABASE });
+
+      expect([result.code, verdictOf(result.record)]).toEqual([0, "SAFE"]);
+    },
+    REAL_RUN
+  );
 });
