@@ -87731,29 +87731,29 @@
           "bodyHash": "a82734c0c1edd781eff06372c0fdbcc7cdec2fde5c3d875b969a258ff5bec885"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 58 entries",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 55 entries",
           "line": 1282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "934ffe014a63340c95959f5c1735bcb3fb402224c700d41285c376e48c2ad958"
+          "bodyHash": "5ae68f68e8a7760d82188ea660f6c753ca61a700bcab4286b09e74e4166b6ab6"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 58 tenant-scoped models, by name",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 55 tenant-scoped models, by name",
           "line": 1286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3c9487d9cb1cd2ad2097f26916b7a9217fec169aed7edb9307521cdcf4bb6a59"
+          "bodyHash": "e9b6862e5cbb6136f9938b5644782de8edcbbfc1e4c5842a84df7141fb10ce27"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, apiKey, mediaAsset)",
-          "line": 1352,
+          "line": 1349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d9963f6f010478052592ef440526c236b5d9c9999c367d26ff4d1eab14d9584"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::excludes global tables (account, auditLog, providerBundle, linkClick)",
-          "line": 1360,
+          "line": 1357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3090a7151779e07ad4450d6e9de53ee0a651196dd3363d16bedb92f1d6bf723"

@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "fixed": {
+    "api/crm": 15,
+    "client": 4,
+    "core/crm": 24,
+    "core/domain": 4
+  }
+}
