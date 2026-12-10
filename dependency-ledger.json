@@ -1715,11 +1715,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/crm/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/custom-reports/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4356,11 +4351,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/crm/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/custom-reports/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4888,11 +4878,6 @@
         },
         {
           "manifest": "packages/core/crisis/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/core/crm/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },
