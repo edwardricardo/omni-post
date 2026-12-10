@@ -26,18 +26,6 @@
     "note": "The suite reaches `PostAggregate` through the barrel `@core/domain/index.js`, which this change leaves as it is, so the record gate cannot list the two blocks as a behaviour change. Their subject, the aggregate's getter `contentVersions` and the list behind it, leaves with the Maintainer's decision D126. On the new code the base body of each block fails, since `post.contentVersions` is undefined and `toHaveLength` refuses it, while the head clean run is green: the old test fails on the new code. The block of this file that the rewrite case lists stays green on the new code, so the base clean run is red on these two blocks alone. The mutation makes a content update leave the content as it was; the head suite's blocks on `updateContent()` are red under it."
   },
   {
-    "id": "content-version-03-the-post-aggregate-reconstitutes-from-the-persisted-keys",
-    "kind": "rewrite",
-    "test": "apps/api/tests/unit/domain/aggregates.post.test.ts",
-    "blocks": [
-      "apps/api/tests/unit/domain/aggregates.post.test.ts::reconstitutes from state without raising events"
-    ],
-    "subject": "packages/core/domain/src/aggregates/PostAggregate.ts",
-    "search": "  static reconstitute(state: PostAggregateState): PostAggregate {\n    return new PostAggregate(state.id, state);\n",
-    "replace": "  static reconstitute(state: PostAggregateState): PostAggregate {\n    const persistedVersions: unknown[] = [...Reflect.get(state, \"contentVersions\")];\n    void persistedVersions;\n    return new PostAggregate(state.id, state);\n",
-    "note": "The suite reaches `PostAggregate` through the barrel `@core/domain/index.js`, which this change leaves as it is, so the record gate cannot list the block as a behaviour change. The block's state literal loses `contentVersions: []`, the key `PostAggregateState` no longer has after the Maintainer's decision D126; every other key and assertion stays. The base body passes on the new code, because the aggregate ignores a key it does not read, and so the verdict comes from the mutation: reconstitution copies the removed list of content version ids again, as the constructor of the earlier aggregate did. The head body, whose state holds only the persisted keys, is red under it; the base body, whose state still holds an empty list, is green, and no other test of the scope reconstitutes a post (`approvalWorkflow.test.ts` builds its posts through `create`). Against the merge base the clean base run is red on the two blocks of case content-version-02, which leaves this case undecided, so it is measured with `base` set to a commit of this pull request in which this block alone keeps its earlier body, as residual limit 8 of fitness #54 states."
-  },
-  {
     "id": "content-version-04-the-single-hard-delete-no-longer-deletes-content-versions",
     "kind": "rewrite",
     "test": "apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts",

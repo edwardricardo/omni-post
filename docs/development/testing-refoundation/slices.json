@@ -84,11 +84,9 @@
     "2.8.2a": {
       "files": [
         "apps/api/tests/unit/AppError.test.ts",
-        "apps/api/tests/unit/ContentVersionManager.create.test.ts",
         "apps/api/tests/unit/EventPublisher.test.ts",
         "apps/api/tests/unit/EventService.test.ts",
         "apps/api/tests/unit/EventStore.test.ts",
-        "apps/api/tests/unit/PlatformContentAdapter.content.test.ts",
         "apps/api/tests/unit/PostCommandHandlers.complete-publishing.test.ts",
         "apps/api/tests/unit/PostCommandHandlers.publish.test.ts",
         "apps/api/tests/unit/PostCommandHandlers.update.test.ts",
@@ -267,7 +265,6 @@
         "apps/api/tests/integration/repositories/ProjectRepository.integration.test.ts",
         "apps/api/tests/integration/repositories/UserRepository.integration.test.ts",
         "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
-        "apps/api/tests/integration/syncEngine/syncEngine.init.integration.test.ts",
         "apps/api/tests/mfa.integration.test.ts",
         "apps/api/tests/schedule.flow.integration.test.ts",
         "apps/api/tests/threading.canonical.integration.test.ts",

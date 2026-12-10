@@ -1,0 +1,31 @@
+{
+  "base": "2e64cddeb7d431a48c64c81c32e5c9f9e94d9902",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d82d617f102c03cf4bcace083ec205fc0c0e5ede14974d837efef01529f1d0c5",
+            "head": "a677bd567511b28a89675415db21561aa19ba2652624add93589c297ccb627c9"
+          },
+          "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::reconstitutes from state without raising events"
+        }
+      ],
+      "id": "content-version-03-the-post-aggregate-reconstitutes-from-the-persisted-keys",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/api/tests/unit/domain/aggregates.post.test.ts::PostAggregate > reconstitute() > reconstitutes from state without raising events"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/aggregates.post.test.ts"],
+        "head": ["apps/api/tests/unit/domain/aggregates.post.test.ts"]
+      },
+      "verdict": "GAIN"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
