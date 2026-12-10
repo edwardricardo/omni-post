@@ -1,8 +1,8 @@
 /**
  * @file InboxLayout.test.tsx
  * @description Integration tests for the Social Inbox layout: surfaces the
- *              triage classification (priority, sentiment, suggested replies,
- *              CRM badge) on inbox messages, opens a conversation thread on
+ *              triage classification (priority, sentiment, suggested replies)
+ *              on inbox messages, opens a conversation thread on
  *              click, and pre-fills the reply composer when a suggested reply
  *              is selected.
  * @layer infrastructure
@@ -55,7 +55,6 @@ const seededMessage: InboxMessage = {
     "Apologies — please reply with your order id.",
   ],
   aiProcessedAt: "2026-05-20T10:00:00.000Z",
-  crmContactId: "crm-1",
   providerCreatedAt: "2026-05-20T09:30:00.000Z",
   createdAt: "2026-05-20T09:30:00.000Z",
   updatedAt: "2026-05-20T10:00:00.000Z",
@@ -131,7 +130,7 @@ describe("InboxLayout", () => {
     await waitFor(() => expect(screen.getByText("Aún no hay mensajes")).toBeInTheDocument());
   });
 
-  it("renders an inbox message with priority, sentiment, message-type, and CRM badges", async () => {
+  it("renders an inbox message with priority, sentiment, and message-type badges", async () => {
     mockFetch.mockImplementation((url: string) => {
       if (url.includes("/inbox/mentions")) return Promise.resolve(inboxResponse([]));
       return Promise.resolve(inboxResponse([seededMessage]));
@@ -142,8 +141,21 @@ describe("InboxLayout", () => {
     await waitFor(() => expect(screen.getByText("Angry Customer")).toBeInTheDocument());
     expect(screen.getByText("Comentario")).toBeInTheDocument();
     expect(screen.getByText("negativo")).toBeInTheDocument();
-    expect(screen.getByText("En CRM")).toBeInTheDocument();
     expect(screen.getByLabelText("Prioridad: URGENT")).toBeInTheDocument();
+  });
+
+  it("shows no CRM badge when a message payload still carries a contact id", async () => {
+    // A server that still sends the field: the inbox reads nothing from it.
+    const payloadWithContact = { ...seededMessage, crmContactId: "crm-1" };
+    mockFetch.mockImplementation((url: string) => {
+      if (url.includes("/inbox/mentions")) return Promise.resolve(inboxResponse([]));
+      return Promise.resolve(inboxResponse([payloadWithContact]));
+    });
+
+    renderInbox();
+
+    await waitFor(() => expect(screen.getByText("Angry Customer")).toBeInTheDocument());
+    expect(screen.queryByText("En CRM")).not.toBeInTheDocument();
   });
 
   it("opens the conversation thread when a message is clicked", async () => {

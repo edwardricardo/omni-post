@@ -445,18 +445,6 @@ export const TOKENS = {
   RequestPasswordResetUseCase: Symbol.for("RequestPasswordResetUseCase"),
   ResetPasswordUseCase: Symbol.for("ResetPasswordUseCase"),
 
-  // CRM Integration
-  CrmConnectionRepository: Symbol.for("CrmConnectionRepository"),
-  CrmContactRepository: Symbol.for("CrmContactRepository"),
-  CrmActivityRepository: Symbol.for("CrmActivityRepository"),
-  CrmSyncLogRepository: Symbol.for("CrmSyncLogRepository"),
-  ConnectCrmUseCase: Symbol.for("ConnectCrmUseCase"),
-  DisconnectCrmUseCase: Symbol.for("DisconnectCrmUseCase"),
-  GetCrmConnectionsQuery: Symbol.for("GetCrmConnectionsQuery"),
-  SyncCrmContactsUseCase: Symbol.for("SyncCrmContactsUseCase"),
-  LogCrmActivityUseCase: Symbol.for("LogCrmActivityUseCase"),
-  GetCrmSyncLogsQuery: Symbol.for("GetCrmSyncLogsQuery"),
-
   // Queue (shared)
   QueuePort: Symbol.for("QueuePort"),
   // Multi-queue routing. Use this in preference to TOKENS.QueuePort —
@@ -550,7 +538,6 @@ export const TOKENS = {
 
   // Inbox Triage
   TriageMessagePort: Symbol.for("TriageMessagePort"),
-  TriageCrmPort: Symbol.for("TriageCrmPort"),
   TriageInboxMessageUseCase: Symbol.for("TriageInboxMessageUseCase"),
   TriageDispatchEventHandler: Symbol.for("TriageDispatchEventHandler"),
 

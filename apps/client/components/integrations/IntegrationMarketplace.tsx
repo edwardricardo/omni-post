@@ -21,7 +21,6 @@ import {
 const CATEGORIES = [
   { labelKey: "all", value: "all" },
   { labelKey: "automation", value: "automation" },
-  { labelKey: "crm", value: "crm" },
   { labelKey: "storage", value: "storage" },
   { labelKey: "security", value: "security" },
   { labelKey: "comingSoon", value: "coming_soon" },
@@ -69,6 +68,11 @@ function IntegrationCard({ integration }: { integration: IntegrationDefinition }
   );
 }
 
+/**
+ * @component IntegrationMarketplace
+ * @description The integrations catalog: filters the registry by category and by a search over
+ *              names and descriptions, and links each live integration to its settings page.
+ */
 export function IntegrationMarketplace() {
   const t = useTranslations("integrations.components");
   const [category, setCategory] = useState<IntegrationCategory | "all">("all");

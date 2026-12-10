@@ -2,8 +2,7 @@
  * @file ConversationCard.tsx
  * @description Single inbox-message row in the inbox list. Shows platform badge,
  *              priority indicator, AI sentiment label, message-type badge, author
- *              name, message preview, relative time, unread highlight, and an
- *              optional "In CRM" badge when the sender matches a CRM contact.
+ *              name, message preview, relative time, and unread highlight.
  * @layer infrastructure
  */
 
@@ -95,7 +94,7 @@ interface ConversationCardProps {
 /**
  * @component ConversationCard
  * @description Single inbox-message row. Surfaces the AI triage classification
- *              (priority, sentiment, CRM hint) alongside the message metadata so
+ *              (priority, sentiment) alongside the message metadata so
  *              the user can prioritise the queue at a glance.
  * @param props.message - The inbox message data (flat DTO).
  * @param props.selected - Whether this row is currently active.
@@ -179,14 +178,6 @@ function ConversationCardComponent({ message, selected, onSelect }: Conversation
                   })}
                 >
                   {t(sentiment.key)}
-                </span>
-              )}
-              {message.crmContactId && (
-                <span
-                  className="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-700 font-medium"
-                  title={t("crmTitle")}
-                >
-                  {t("inCrm")}
                 </span>
               )}
             </div>

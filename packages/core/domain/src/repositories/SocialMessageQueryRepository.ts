@@ -40,8 +40,6 @@ export interface SocialMessageDTO {
   suggestedReplies: string[];
   /** Timestamp when AI triage completed; null until it has run. */
   aiProcessedAt: Date | null;
-  /** Matching CRM contact id when triage found one; null otherwise. */
-  crmContactId: string | null;
   providerCreatedAt: Date;
   createdAt: Date;
   updatedAt: Date;

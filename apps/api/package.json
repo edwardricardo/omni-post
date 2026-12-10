@@ -53,7 +53,6 @@
     "@core/comments": "workspace:*",
     "@core/compliance": "workspace:*",
     "@core/crisis": "workspace:*",
-    "@core/crm": "workspace:*",
     "@core/custom-reports": "workspace:*",
     "@core/customer-auth": "workspace:*",
     "@core/domain": "workspace:*",

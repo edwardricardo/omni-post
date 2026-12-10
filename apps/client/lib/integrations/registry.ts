@@ -4,7 +4,7 @@
  * @layer infrastructure
  */
 
-export type IntegrationCategory = "automation" | "crm" | "storage" | "security" | "coming_soon";
+export type IntegrationCategory = "automation" | "storage" | "security" | "coming_soon";
 
 export interface IntegrationDefinition {
   id: string;
@@ -39,30 +39,6 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
       "Visual scenario builder",
       "Advanced data transformations",
       "Webhook triggers and actions",
-    ],
-  },
-  {
-    id: "hubspot",
-    name: "HubSpot",
-    description: "Sync contacts and log social activities",
-    category: "crm",
-    settingsPath: "/dashboard/settings/crm",
-    features: [
-      "Sync CRM contacts to OmniPost",
-      "Log published posts as CRM activities",
-      "Contact context in social inbox",
-    ],
-  },
-  {
-    id: "salesforce",
-    name: "Salesforce",
-    description: "Connect your Salesforce CRM",
-    category: "crm",
-    settingsPath: "/dashboard/settings/crm",
-    features: [
-      "SOQL-powered contact sync",
-      "Activity records for social interactions",
-      "Sandbox mode for testing",
     ],
   },
   {

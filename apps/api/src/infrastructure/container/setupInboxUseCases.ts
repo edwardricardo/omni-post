@@ -51,14 +51,12 @@ import type { QueuePortRegistry } from "@ports/core";
 import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 import type { PrismaClient } from "@infra/prisma";
 import { PrismaTriageMessageAdapter } from "../repositories/PrismaTriageMessageAdapter.js";
-import { PrismaTriageCrmAdapter } from "../repositories/PrismaTriageCrmAdapter.js";
 import { NotificationDispatchAdapter } from "./adapters/NotificationDispatchAdapter.js";
 import { GuardrailEvaluationAdapter } from "./adapters/GuardrailEvaluationAdapter.js";
 import { MentionTrackingAdapter } from "./adapters/MentionTrackingAdapter.js";
 import {
   TriageInboxMessageUseCase,
   type TriageMessagePort,
-  type TriageCrmPort,
 } from "@core/inbox/TriageInboxMessageUseCase.js";
 import type { AIServicePort } from "@core/domain/repositories/AIServicePort.js";
 import { triageSpec } from "../../ai/structuredSchemas.js";
@@ -67,12 +65,14 @@ import { TriageDispatchEventHandler } from "../../inbox/handlers/TriageDispatchE
 import type { GuardrailRegistry } from "@core/guardrails/GuardrailRegistry.js";
 
 /**
- * Register social inbox commands, queries, and event handlers
+ * @description Registers the social inbox commands, queries and event handlers, the inbox
+ *              triage and the listening mention search in the container.
+ * @param container - The composition root's container the use cases are registered in
  */
 export function setupInboxUseCases(container: Container): void {
   // The container's client, never the `@infra/prisma` singleton — `setup.ts` applies the tenant
-  // guard and the request-scoped GUC binding there. `socialMessage`, `crmContact` and
-  // `trackedTerm` are guard-enrolled and RLS-covered. The in-process triage and mention-search
+  // guard and the request-scoped GUC binding there. `socialMessage` and `trackedTerm` are
+  // guard-enrolled and RLS-covered. The in-process triage and mention-search
   // consumers bind their scope from the job payload, the existing convention: an unbound
   // consumer now throws instead of reading zero rows, which is the point of the conversion.
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
@@ -313,10 +313,6 @@ export function setupInboxUseCases(container: Container): void {
     TOKENS.TriageMessagePort,
     new PrismaTriageMessageAdapter(prisma)
   );
-  container.registerInstance<TriageCrmPort>(
-    TOKENS.TriageCrmPort,
-    new PrismaTriageCrmAdapter(prisma)
-  );
   container.register<TriageInboxMessageUseCase>(
     TOKENS.TriageInboxMessageUseCase,
     () => {
@@ -334,7 +330,6 @@ export function setupInboxUseCases(container: Container): void {
         container.resolve<TriageMessagePort>(TOKENS.TriageMessagePort),
         container.resolve<AIServicePort>(TOKENS.AIServicePort),
         triageSpec,
-        container.resolve<TriageCrmPort>(TOKENS.TriageCrmPort),
         brandVoiceResolver,
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork),
         new GuardrailEvaluationAdapter(

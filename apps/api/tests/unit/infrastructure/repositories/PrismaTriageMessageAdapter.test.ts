@@ -64,29 +64,24 @@ describe("PrismaTriageMessageAdapter.updateMessageTriage", () => {
     await expect(adapter.updateMessageTriage("msg-1", TRIAGE_DATA)).resolves.toBeUndefined();
   });
 
-  it("includes crmContactId in the data when provided", async () => {
+  it("writes only the four triage fields when the data it receives carries another property", async () => {
     const prisma = makePrismaMock(1);
     const adapter = new PrismaTriageMessageAdapter(prisma);
+    // A structurally typed caller may hand over a wider object; only the stored triage fields
+    // may reach the update, whatever else the object holds.
+    const widerData = { ...TRIAGE_DATA, crmContactId: "crm-42" };
 
-    await adapter.updateMessageTriage("msg-1", { ...TRIAGE_DATA, crmContactId: "crm-42" });
+    await adapter.updateMessageTriage("msg-1", widerData);
 
     const updateManyMock = (
       prisma as unknown as { socialMessage: { updateMany: ReturnType<typeof vi.fn> } }
     ).socialMessage.updateMany;
     const call = updateManyMock.mock.calls[0]?.[0] as { data: Record<string, unknown> };
-    expect(call.data.crmContactId).toBe("crm-42");
-  });
-
-  it("omits crmContactId from the data when not provided", async () => {
-    const prisma = makePrismaMock(1);
-    const adapter = new PrismaTriageMessageAdapter(prisma);
-
-    await adapter.updateMessageTriage("msg-1", TRIAGE_DATA);
-
-    const updateManyMock = (
-      prisma as unknown as { socialMessage: { updateMany: ReturnType<typeof vi.fn> } }
-    ).socialMessage.updateMany;
-    const call = updateManyMock.mock.calls[0]?.[0] as { data: Record<string, unknown> };
-    expect(call.data.crmContactId).toBeUndefined();
+    expect(call.data).toStrictEqual({
+      priority: "HIGH",
+      suggestedReplies: ["reply-1", "reply-2", "reply-3"],
+      sentimentScore: 0.5,
+      aiProcessedAt: FIXED_NOW,
+    });
   });
 });

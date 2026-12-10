@@ -31,22 +31,6 @@ const INTEGRATIONS = [
     features: ["a"],
   },
   {
-    id: "hubspot",
-    name: "HubSpot",
-    category: "crm",
-    settingsPath: "/dashboard/settings/crm",
-    isComingSoon: false,
-    features: ["a"],
-  },
-  {
-    id: "salesforce",
-    name: "Salesforce",
-    category: "crm",
-    settingsPath: "/dashboard/settings/crm",
-    isComingSoon: false,
-    features: ["a"],
-  },
-  {
     id: "google-drive",
     name: "Google Drive",
     category: "storage",
@@ -108,10 +92,10 @@ describe("Integration Registry", () => {
     }
   });
 
-  it("has 7 live and 2 coming soon", () => {
+  it("has 5 live and 2 coming soon", () => {
     const live = INTEGRATIONS.filter((i) => !i.isComingSoon);
     const coming = INTEGRATIONS.filter((i) => i.isComingSoon);
-    assert.strictEqual(live.length, 7);
+    assert.strictEqual(live.length, 5);
     assert.strictEqual(coming.length, 2);
   });
 });

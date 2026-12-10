@@ -1,8 +1,7 @@
 /**
  * @file oauthScopesInventory.test.ts
  * @description Pins `scripts/legal/oauth-scopes.mjs`: the readers of the connect-flow, shared and
- *   adapter scope literals and of the CRM authorize routes, the sources derived per scope, the
- *   Mismatches section, the classification refusals and scope errors, and the committed page
+ *   adapter scope literals, the sources derived per scope, the Mismatches section, the classification refusals and scope errors, and the committed page
  *   equal byte for byte to the one regenerated from the real tree. Each case runs on a scratch
  *   tree that starts green; the `listFields` rules are pinned by `legalInventoryLib.test.ts`.
  * @layer infrastructure
@@ -17,23 +16,21 @@ import { afterEach, beforeEach, describe, expect, it } from "vitest";
 type Inventory = { pagePath: string; markdown: string; problems: string[]; scopeError?: string };
 type Entry = Record<string, unknown>;
 type Scopes = { values: string[]; unread: string[] };
-type Crm = [string, RegExp, RegExp];
 /** The module's surface; a literal import of an untyped `.mjs` would be an implicit any. */
-type Generator = Record<"SCHEMA" | "LOGIN" | "SHARED" | "CRM_ROUTES" | "CLASSIFICATION", string> & {
+type Generator = Record<"SCHEMA" | "LOGIN" | "SHARED" | "CLASSIFICATION", string> & {
   PAGE: string;
   recordEntries: (code: string, name: string) => Array<[string, string]> | null;
-  routeBlock: (code: string, route: string) => string | null;
   providerEnum: (schema: string) => string[];
   scopesIn: (text: string, code: string, property: string) => Scopes;
-  buildInventory: (options: { root: string; crms?: Crm[] }) => Promise<Inventory>;
+  buildInventory: (options: { root: string }) => Promise<Inventory>;
 };
 
 const REPO_ROOT = findMonorepoRoot(path.dirname(fileURLToPath(import.meta.url)));
 const GENERATOR = path.join(REPO_ROOT, "scripts/legal/oauth-scopes.mjs");
-const { SCHEMA, LOGIN, SHARED, CRM_ROUTES, CLASSIFICATION, PAGE, ...api } = (await import(
+const { SCHEMA, LOGIN, SHARED, CLASSIFICATION, PAGE, ...api } = (await import(
   GENERATOR
 )) as Generator;
-const { recordEntries, routeBlock, providerEnum, scopesIn, buildInventory } = api;
+const { recordEntries, providerEnum, scopesIn, buildInventory } = api;
 
 const X_ADAPTER = "packages/providers/x/src/XAdapter.ts";
 const WEB = "packages/providers/web/src/WebAdapter.ts";
@@ -43,12 +40,6 @@ const LOGIN_TEXT = `export const oauthProviders: Record<P, O> = {
   x: { id: "x", config: { redirectUri: "https://a.b/c", scopes: ["a", "b"] } },
   threads: createUnimplementedProvider("threads"),
 };`;
-const CRM_TEXT = `app.get("/crm/hubspot/authorize", async () => { const scopes = "h1 h2"; });
-app.get("/crm/salesforce/authorize", async () => \`x?a=1&scope=s1+s2\`);`;
-const HUBSPOT_LITERAL = /\bscopes\s*=\s*"([^"]+)"/;
-const CRM_DECOY = `app.get("/crm/hubspot/authorize", async () => url);
-app.post("/crm/hubspot/callback", async () => { const scopes = "decoy"; });
-app.get("/crm/salesforce/authorize", async () => \`x?scope=s1\`);`;
 
 let root = "";
 let entries: Record<string, Entry> = {};
@@ -87,11 +78,8 @@ beforeEach(() => {
   put(SHARED, 'const PROVIDER_CONFIGS = { x: { requiredScopes: ["a"] }, threads: { id: "t" } };');
   put(X_ADAPTER, '// requiredScopes: ["z"]\nconst METADATA = { requiredScopes: ["a", "c"] };\n');
   put(THREADS, 'const METADATA = { id: "threads" };\n');
-  put(CRM_ROUTES, CRM_TEXT);
   pendingBaseline = 0;
-  const crm = ["hubspot:h1", "hubspot:h2", "salesforce:s1", "salesforce:s2"];
   entries = { "x:a": ok(ALL), "x:b": ok(["login"]), "x:c": ok(["adapter"]) };
-  crm.forEach((key) => (entries[key] = ok(["crm"])));
 });
 
 afterEach(() => {
@@ -124,27 +112,6 @@ describe("the scan", () => {
     expect(recordEntries(code, name)?.map(([key]) => key) ?? null).toEqual(keys);
   });
 
-  it.each<[string, string, string | null]>([
-    [
-      "the last route, to the end of the file",
-      'x();\napp.get("/r", () => 1);',
-      'app.get("/r", () => 1);',
-    ],
-    [
-      "a route before another, up to it",
-      'app.get("/r", f);\napp.post("/q", g);',
-      'app.get("/r", f);\n',
-    ],
-    [
-      "a path quoted first in a redirect",
-      'const to = "/r";\napp.get("/q", g);\napp.get("/r", f);',
-      'app.get("/r", f);',
-    ],
-    ["no route with that path", 'const to = "/r";\napp.get("/q", g);', null],
-  ])("bound the block of %s", (_case, code, block) => {
-    expect(routeBlock(code, "/r")).toBe(block);
-  });
-
   it.each<[string, string, string[], string[]]>([
     ["a literal array", 'requiredScopes: ["a", `b`]', ["a", "b"], []],
     ["no literal", 'id: "x"', [], []],
@@ -163,35 +130,12 @@ describe("the scan", () => {
     expect(first.problems).toEqual([]);
     expect(first.markdown).toMatch(/\| x +\| `a` +\| login, adapter, shared \| required /);
     expect(first.markdown).toMatch(/\| social +\| x +\| `b` +\| login +\|/);
-    expect(first.markdown).toMatch(/\| crm +\| salesforce +\| `s2` +\| crm +\|/);
     expect(section(first.markdown, "Mismatches").split("\n").slice(2)).toEqual([
       "- **x** `b`: declared by login; missing from adapter, shared.",
       "- **x** `c`: declared by adapter; missing from login, shared.",
     ]);
     expect(section(first.markdown, "Providers without scopes")).toBe("- `threads` (social)");
     expect(second.markdown).toBe(first.markdown);
-  });
-
-  it("reads a CRM literal from its registration when a redirect quotes the path first", async () => {
-    put(
-      CRM_ROUTES,
-      `const back = "/crm/hubspot/authorize";\napp.get("/crm/back", () => back);\n${CRM_TEXT}`
-    );
-
-    const { problems, scopeError } = await build();
-
-    expect([scopeError, problems]).toEqual([undefined, []]);
-  });
-
-  it("refuses a CRM name holding a colon through the CRM reader", async () => {
-    put(CRM_ROUTES, 'app.get("/crm/hub:spot/authorize", async () => { const scopes = "h1"; });');
-    put(CLASSIFICATION, JSON.stringify({ pendingBaseline, entries }));
-    const crms: Crm[] = [["hub:spot", HUBSPOT_LITERAL, /\s+/]];
-
-    const { scopeError, problems } = await buildInventory({ root, crms });
-
-    expect(scopeError).toContain('provider hub:spot holds ":"');
-    expect(problems).toEqual([]);
   });
 
   it("refuses a colon-bearing provider before reading any source, so the error carries no row", async () => {
@@ -203,19 +147,9 @@ describe("the scan", () => {
     expect([problems, markdown]).toEqual([[], ""]);
   });
 
-  it("refuses a CRM listed twice", async () => {
-    put(CLASSIFICATION, JSON.stringify({ pendingBaseline, entries }));
-    const hubspot: Crm = ["hubspot", HUBSPOT_LITERAL, /\s+/];
-
-    const { scopeError } = await buildInventory({ root, crms: [hubspot, hubspot] });
-
-    expect(scopeError).toContain("CRM hubspot is listed more than once");
-  });
-
   it("hashes the scan result, so only a scope, source or provider change moves the page", async () => {
     const before = await build();
     put(X_ADAPTER, '// reworded\nconst METADATA = { name: "X", requiredScopes: ["a", "c"] };\n');
-    put(CRM_ROUTES, `// routes\n${CRM_TEXT}\napp.get("/crm/other", () => 1);\n`);
     const unrelated = await build();
     adapter('["a", "c", "d"]')();
     const changed = await build();
@@ -276,12 +210,6 @@ describe("the classification", () => {
       "a provider name holding a colon",
       () => put(SCHEMA, "enum Provider {\n  A:B\n}"),
       "a:b holds",
-    ],
-    ["a CRM route missing", () => blank(CRM_ROUTES), "it has no /crm/hubspot/authorize route"],
-    [
-      "a literal only in a later route",
-      () => put(CRM_ROUTES, CRM_DECOY),
-      "its /crm/hubspot/authorize route holds no scope literal",
     ],
   ])("fails closed on %s", async (_case, plant, expected) => {
     plant();

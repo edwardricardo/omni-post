@@ -3,8 +3,9 @@
  * @description AI-powered message triage: classifies priority, scores sentiment,
  *              and generates three ready-to-send reply suggestions via the
  *              schema-validated structured-output path (`AIServicePort.
- *              generateStructured`). Optional CRM lookup enriches the prompt.
- *              Runs asynchronously after message ingestion. Never throws —
+ *              generateStructured`). The prompt carries the message, its recent
+ *              conversation context and, when one is configured, the account's
+ *              brand voice. Runs asynchronously after message ingestion. Never throws —
  *              triage is an enhancement, not a requirement for inbox to function.
  * @layer application
  */
@@ -26,7 +27,6 @@ export interface TriageInboxOutput {
   priority: string;
   suggestedReplies: string[];
   sentimentScore: number;
-  crmContactId: string | null;
 }
 
 export interface TriageMessagePort {
@@ -44,21 +44,9 @@ export interface TriageMessagePort {
       priority: string;
       suggestedReplies: string[];
       sentimentScore: number;
-      crmContactId?: string;
       aiProcessedAt: Date;
     }
   ): Promise<void>;
-}
-
-export interface TriageCrmPort {
-  findContactByHandle(
-    accountId: string,
-    handle: string
-  ): Promise<{
-    id: string;
-    name: string;
-    company: string | null;
-  } | null>;
 }
 
 const DEFAULT_TRIAGE_OUTPUT = {
@@ -132,11 +120,9 @@ const FEW_SHOT_EXAMPLES: AIMessage[] = [
 function buildUserPrompt(
   message: { body: string; provider: string },
   context: string,
-  crmContext: string,
   brandVoice: string | undefined
 ): string {
   const lines = [`Message (${message.provider}): "${message.body}"`];
-  if (crmContext) lines.push(crmContext);
   if (context) lines.push(context);
   if (brandVoice) lines.push(`Match this brand voice: ${brandVoice}`);
   return lines.join("\n");
@@ -151,7 +137,6 @@ export class TriageInboxMessageUseCase implements UseCase<
     private readonly port: TriageMessagePort,
     private readonly aiServicePort: AIServicePort,
     private readonly triageSpec: StructuredOutputSpec<TriageClassification>,
-    private readonly crmPort?: TriageCrmPort,
     private readonly brandVoiceResolver?: (accountId: string) => Promise<string | undefined>,
     private readonly unitOfWork?: UnitOfWork,
     private readonly guardrails?: GuardrailEvaluationPort
@@ -180,6 +165,16 @@ export class TriageInboxMessageUseCase implements UseCase<
     return filtered;
   }
 
+  /**
+   * @method execute
+   * @description Triages one inbound message: loads it, asks the AI for a schema-validated
+   *              classification, keeps the suggested replies the guardrails allow and writes the
+   *              result on the message, inside the unit of work when one is given.
+   * @param input - The message to triage and the account it belongs to
+   * @returns Result with the priority, the suggested replies and the sentiment score; when the AI
+   *          call fails, the NORMAL defaults and no write; NOT_FOUND when the message does not
+   *          exist; INTERNAL_ERROR when the triage raises
+   */
   async execute(input: TriageInboxInput): Promise<Result<TriageInboxOutput, UseCaseError>> {
     const doWork = async (): Promise<Result<TriageInboxOutput, UseCaseError>> => {
       const message = await this.port.loadMessage(input.messageId);
@@ -195,19 +190,6 @@ export class TriageInboxMessageUseCase implements UseCase<
         }
       }
 
-      let crmContext = "";
-      let crmContactId: string | null = null;
-      if (this.crmPort && message.authorHandle) {
-        const contact = await this.crmPort.findContactByHandle(
-          input.accountId,
-          message.authorHandle
-        );
-        if (contact) {
-          crmContactId = contact.id;
-          crmContext = `Sender is ${contact.name}${contact.company ? ` from ${contact.company}` : ""} (known CRM contact).`;
-        }
-      }
-
       const brandVoice = this.brandVoiceResolver
         ? await this.brandVoiceResolver(input.accountId)
         : undefined;
@@ -217,7 +199,7 @@ export class TriageInboxMessageUseCase implements UseCase<
         ...FEW_SHOT_EXAMPLES,
         {
           role: "user",
-          content: buildUserPrompt(message, context, crmContext, brandVoice),
+          content: buildUserPrompt(message, context, brandVoice),
         },
       ];
 
@@ -232,7 +214,6 @@ export class TriageInboxMessageUseCase implements UseCase<
         return ok({
           ...DEFAULT_TRIAGE_OUTPUT,
           suggestedReplies: [...DEFAULT_TRIAGE_OUTPUT.suggestedReplies],
-          crmContactId,
         });
       }
 
@@ -247,7 +228,6 @@ export class TriageInboxMessageUseCase implements UseCase<
         priority: classification.priority,
         suggestedReplies: safeSuggestedReplies,
         sentimentScore: classification.sentimentScore,
-        ...(crmContactId !== null ? { crmContactId } : {}),
         aiProcessedAt: new Date(),
       });
 
@@ -255,7 +235,6 @@ export class TriageInboxMessageUseCase implements UseCase<
         priority: classification.priority,
         suggestedReplies: safeSuggestedReplies,
         sentimentScore: classification.sentimentScore,
-        crmContactId,
       });
     };
 
@@ -264,7 +243,6 @@ export class TriageInboxMessageUseCase implements UseCase<
         let result: Result<TriageInboxOutput, UseCaseError> = ok({
           ...DEFAULT_TRIAGE_OUTPUT,
           suggestedReplies: [...DEFAULT_TRIAGE_OUTPUT.suggestedReplies],
-          crmContactId: null,
         });
         await this.unitOfWork.executeInTransaction(async () => {
           result = await doWork();
