@@ -305,18 +305,6 @@ No variable configures video processing. The Instagram provider runs `ffprobe` a
 
 ---
 
-## CRM Integrations (Optional)
-
-| Variable                  | Required | Description                   |
-| ------------------------- | -------- | ----------------------------- |
-| `HUBSPOT_CLIENT_ID`       | No       | HubSpot OAuth client ID       |
-| `HUBSPOT_REDIRECT_URI`    | No       | HubSpot OAuth redirect URI    |
-| `SALESFORCE_CLIENT_ID`    | No       | Salesforce OAuth client ID    |
-| `SALESFORCE_REDIRECT_URI` | No       | Salesforce OAuth redirect URI |
-| `SALESFORCE_SANDBOX`      | No       | `true` for Salesforce sandbox |
-
----
-
 ## Analytics (Optional)
 
 | Variable             | Required | Description                             |

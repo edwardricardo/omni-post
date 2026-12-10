@@ -220,7 +220,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@core/settings`                      | 1          | 5     | 0.8                 |                         |
 | `@core/brand-kit`                     | 1          | 5     | 0.8                 |                         |
 | `@core/analytics`                     | 1          | 5     | 0.8                 |                         |
-| `@core/crm`                           | 1          | 5     | 0.8                 |                         |
+| `@core/crm`                           | 1          | 5     | 0.8                 | left the tree, #@@PR@@  |
 | `@core/compliance`                    | 1          | 5     | 0.8                 |                         |
 | `@core/embeddings`                    | 1          | 5     | 0.8                 |                         |
 | `@observability/logger`               | 1          | 4     | 0.1                 |                         |
