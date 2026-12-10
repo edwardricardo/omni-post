@@ -80,7 +80,7 @@ export class TenantContextMismatchError extends Error {
 }
 
 /**
- * The 58 Prisma models with `accountId` directly on the row. Names are
+ * The 55 Prisma models with `accountId` directly on the row. Names are
  * lowerCamelCase model accessors on the Prisma client
  * (`prisma.<name>.findMany`, etc.).
  *
@@ -107,9 +107,6 @@ const TENANT_SCOPED_MODELS = new Set<string>([
   "consentRecord",
   "contentTemplate",
   "conversion",
-  "crmActivity",
-  "crmConnection",
-  "crmContact",
   "customReport",
   "customerUser",
   "dsarRequest",
