@@ -7,7 +7,6 @@
  *   - `uploadMediaWithRetry` / `uploadMediaBatch` — exponential-backoff retries
  *   - `mapErrorToPublishError` — HTTP status → PublishError discriminant
  *   - `validateApiResponse` — runtime check for expected response fields
- *   - `validateContentForLimits` — char/media limit enforcement
  *   - `generateProviderPreview` — render preview for UI
  *
  *   Canon: composition over inheritance.
@@ -24,12 +23,7 @@ import type {
 import { ok, err } from "@shared/types";
 import type { ProviderId, ProviderLimits } from "@ports/core";
 import type { Logger } from "pino";
-import type {
-  ContentValidationResult,
-  ProviderPreview,
-  MediaUploadResult,
-  MediaUploadOptions,
-} from "./providerTypes.js";
+import type { ProviderPreview, MediaUploadResult, MediaUploadOptions } from "./providerTypes.js";
 
 // ─── Credential validation ──────────────────────────────────────────────────
 
@@ -37,7 +31,11 @@ import type {
  * @function validateCredentialStructure
  * @description Runtime check: every required field is non-empty.
  *   Type-system guarantees the shape; this helper guarantees the values.
- *   Returns the credentials cast to the concrete type on success.
+ * @param credentials - The credentials to check
+ * @param requiredFields - The fields that must hold a non-empty value
+ * @param logger - Receives a warning naming the first missing field, when given
+ * @param providerId - The provider the warning names, when given
+ * @returns The credentials cast to the concrete type, or AUTH_INVALID
  */
 export function validateCredentialStructure<TCredentials extends Record<string, unknown>>(
   credentials: unknown,
@@ -68,6 +66,11 @@ export function validateCredentialStructure<TCredentials extends Record<string, 
  * @function uploadMediaWithRetry
  * @description Retries `uploadFn(mediaUrl)` with exponential backoff
  *   (2^attempt seconds) up to `maxRetries` (default 3).
+ * @param mediaUrl - The media to upload
+ * @param uploadFn - The provider's upload call
+ * @param options - `maxRetries`, 3 when absent
+ * @param logger - Receives each attempt and its outcome, when given
+ * @returns The upload result, or MEDIA_UPLOAD_FAILED once every attempt failed
  */
 export async function uploadMediaWithRetry(
   mediaUrl: string,
@@ -104,6 +107,11 @@ export async function uploadMediaWithRetry(
  * @function uploadMediaBatch
  * @description Sequential batch upload — fails the whole batch if any item fails.
  *   Sequential intentional: most provider APIs rate-limit concurrent uploads.
+ * @param mediaUrls - The media to upload, in order
+ * @param uploadFn - The provider's upload call
+ * @param options - `maxRetries` for each item, 3 when absent
+ * @param logger - Receives each attempt and its outcome, when given
+ * @returns One result per media item, or MEDIA_UPLOAD_FAILED at the first item that failed
  */
 export async function uploadMediaBatch(
   mediaUrls: string[],
@@ -128,6 +136,8 @@ export async function uploadMediaBatch(
  * @function mapErrorToPublishError
  * @description Maps HTTP status / error code to PublishError discriminant.
  *   429 → RATE_LIMIT, 401/403 → AUTH, 4xx → VALIDATION, 5xx → NETWORK.
+ * @param error - What the provider call raised
+ * @returns The discriminant; NETWORK for a non-Error, a 5xx and an Error with no status
  */
 export function mapErrorToPublishError(error: unknown): PublishError {
   if (!(error instanceof Error)) {
@@ -154,7 +164,10 @@ export function mapErrorToPublishError(error: unknown): PublishError {
 /**
  * @function validateApiResponse
  * @description Runtime guard for expected fields in a provider API response.
- *   Returns `err("INVALID_RESPONSE")` if any required field is missing.
+ * @param response - The parsed response body
+ * @param requiredFields - The fields it must hold
+ * @param logger - Receives a warning naming the first missing field, when given
+ * @returns The response cast to `T`, or INVALID_RESPONSE if any required field is missing
  */
 export function validateApiResponse<T>(
   response: unknown,
@@ -174,85 +187,17 @@ export function validateApiResponse<T>(
   return ok(obj as T);
 }
 
-// ─── Content validation ──────────────────────────────────────────────────────
-
-/**
- * @function validateContentForLimits
- * @description Asserts canonical post fits within provider limits and
- *   capabilities. Returns structured result with errors + suggestions.
- */
-export async function validateContentForLimits(
-  canonical: CanonicalPost,
-  limits: ProviderLimits,
-  capabilities: { threading: boolean }
-): Promise<ContentValidationResult> {
-  const errors: ContentValidationResult["errors"] = [];
-  const suggestions: ContentValidationResult["suggestions"] = [];
-
-  if (limits.maxChars && canonical.body) {
-    const textLength = canonical.body.length;
-    if (textLength > limits.maxChars) {
-      errors.push({
-        field: "text",
-        message: `Content exceeds maximum character limit of ${limits.maxChars} (current: ${textLength})`,
-        severity: "error",
-      });
-      suggestions.push({
-        type: "truncate",
-        message: `Truncate text to ${limits.maxChars} characters`,
-        action: "truncate",
-      });
-    }
-  }
-
-  if (canonical.media && canonical.media.length > 0) {
-    const mediaCount = canonical.media.length;
-    const maxMedia = limits.maxMediaPerPost;
-    if (mediaCount > maxMedia) {
-      errors.push({
-        field: "media",
-        message: `Too many media items (${mediaCount}). Maximum allowed: ${maxMedia}`,
-        severity: "error",
-      });
-    }
-    for (const media of canonical.media) {
-      if (!limits.allowedMedia.includes(media.type)) {
-        errors.push({
-          field: "media",
-          message: `Media type '${media.type}' is not supported. Allowed types: ${limits.allowedMedia.join(", ")}`,
-          severity: "error",
-        });
-      }
-    }
-  }
-
-  if (
-    limits.maxChars &&
-    canonical.body &&
-    canonical.body.length > limits.maxChars &&
-    capabilities.threading
-  ) {
-    suggestions.push({
-      type: "split",
-      message: "Content can be split into a thread",
-      action: "thread",
-    });
-  }
-
-  return {
-    valid: errors.length === 0,
-    errors,
-    suggestions,
-    adaptations: [],
-  };
-}
-
 // ─── Preview generation ──────────────────────────────────────────────────────
 
 /**
  * @function generateProviderPreview
  * @description Build a UI preview for a canonical post given the adapter's
  *   render output. Pure transformation.
+ * @param canonical - The post as written
+ * @param providerId - The provider the preview is for
+ * @param limits - The provider's limits the preview measures against
+ * @param renderResult - The adapter's render of the post
+ * @returns The preview: its text, media, constraint counts, warnings and thread parts
  */
 export async function generateProviderPreview(
   canonical: CanonicalPost,

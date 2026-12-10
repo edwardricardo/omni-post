@@ -1,7 +1,7 @@
 /**
  * @file PrismaPostRepository.ts
- * @description Prisma adapter implementing PostRepository (write-side). Receives PrismaClient
- *              via constructor injection. Persists PostAggregate with outbox event writing.
+ * @description Prisma adapter implementing PostRepository (write-side). Persists PostAggregate
+ *              and writes its domain events to the outbox in the same transaction.
  * @layer infrastructure
  */
 
@@ -106,10 +106,9 @@ export class PrismaPostRepository implements PostRepository {
    *   stylistic: the unit of work issues `set_config('app.account_id', …, true)` on THAT
    *   connection and then holds the marker that tells the per-operation binding to stand
    *   down. A statement issued on the injected client instead runs on a second pooled
-   *   connection where the tenant was never bound and where nothing will bind it — outside
-   *   the caller's rollback, and invisible for as long as the connecting role bypassed row
-   *   security. Once `tenant_isolation` covers `Post`, the same statement simply matches no
-   *   row, so a soft delete of a post the caller owns reports failure.
+   *   connection where the tenant is not bound and nothing binds it, outside the caller's
+   *   rollback. `tenant_isolation` covers `Post`, so on that connection the statement
+   *   matches no row, and a soft delete of a post the caller owns reports failure.
    * @returns The active transaction client when a unit of work is open, otherwise the
    *   injected client, whose per-operation binding wraps and binds each statement itself.
    */
@@ -160,8 +159,8 @@ export class PrismaPostRepository implements PostRepository {
     // Through {@link activeClient} for the reason `exists()` is: this probe decides
     // whether the destructive block below runs at all, and an answer read on a
     // connection the enclosing unit of work never bound describes a different tenant
-    // scope than the delete that follows it. Left on the injected client it reported
-    // the caller's OWN post as absent once `Post` carried row security.
+    // scope than the delete that follows it. On the injected client, `Post`'s row
+    // security would report the caller's OWN post as absent.
     const post = await this.activeClient().post.findFirst({
       where: { id: id.value },
       select: { id: true },
@@ -497,9 +496,12 @@ export class PrismaPostRepository implements PostRepository {
 
   /**
    * @method bulkHardDelete
-   * @description Bulk hard-delete — physically remove rows for every postId. Prisma cascades
-   *   to dependent rows (contents, media, publishLogs, etc.) per the schema
-   *   relation onDelete behaviour.
+   * @description Bulk hard-delete — physically remove rows for every postId. The database
+   *   applies each relation's ON DELETE action: contents, media, threads with their tweets,
+   *   comments, approval requests, first comments, campaign links and repurpose proposals go
+   *   with the post; publish logs, analytics, tasks and the other nullable references keep
+   *   their rows with the post reference nulled; a post that is a recurring template refuses
+   *   the delete.
    *
    *   Issued through {@link activeClient}, the same reach as its archive sibling and
    *   for the same reason: `HardDeletePostsBatchUseCase` wraps this in a unit of work,
@@ -526,14 +528,12 @@ export class PrismaPostRepository implements PostRepository {
    *   Project.accountId). Cross-tenant isolation gate for bulk mutating
    *   use cases per CWE-639.
    *
-   *   Issued through {@link activeClient} even though both batch use cases call it
-   *   BEFORE they open their transaction, which is what keeps it working today. That
-   *   ordering is load-bearing by accident, not by design: the `project: { accountId }`
-   *   join meets `Project`'s row security, so inside a unit of work this read returns an
-   *   EMPTY set on the injected client and every id is dropped as unowned — a gate that
-   *   refuses the caller's own posts. Measured to fail that way with the trio's own RLS
-   *   migration reverted, so it is not this enrollment's doing; reaching for the active
-   *   client closes it here rather than leaving the fix to be whoever moves this call.
+   *   Issued through {@link activeClient}, although both batch use cases call it BEFORE
+   *   they open their transaction: nothing in this method may depend on that order. The
+   *   `project: { accountId }` join meets `Project`'s row security, so inside a unit of
+   *   work this read on the injected client returns an EMPTY set and every id is dropped
+   *   as unowned — a gate that refuses the caller's own posts. The active client keeps the
+   *   gate correct on either side of a transaction.
    * @param postIds - The posts to filter
    * @param accountId - The tenant that must own them
    * @returns The ids of the active posts the tenant owns, in no particular order
@@ -557,15 +557,11 @@ export class PrismaPostRepository implements PostRepository {
    * Returns null if the post does not exist, is soft-deleted, or its owning
    * project is not visible to the caller.
    *
-   * The third case used to be the ORDINARY one, and saying what changed matters
-   * more than the check itself. `Project` was covered by row security while `Post`
-   * was not, so a caller whose scope excluded the project still saw the post row
-   * and got `project: null` from the join — measured directly against PostgreSQL
-   * as `omnipost_app`. `Post` now carries `tenant_isolation` too, so that caller no
-   * longer sees the post row at all and lands on the FIRST case instead: the whole
-   * read resolves to null one table earlier.
+   * `Project` and `Post` both carry `tenant_isolation`, so a caller whose scope
+   * excludes the project does not see the post row either and lands on the FIRST
+   * case: the read resolves to null at the post.
    *
-   * The check stays because it is the only thing standing between a divergence in
+   * The check on the joined project is the only thing standing between a divergence in
    * what the two policies admit and a TypeError the route reports as a 500 —
    * Prisma types the relation as non-nullable because the schema declares it
    * required, so an empty join is a shape the compiler cannot warn about. Failing
@@ -734,7 +730,7 @@ export class PrismaPostRepository implements PostRepository {
     const postId = aggregate.id.value;
     const expectedVersion = aggregate.version;
 
-    // OCC update (Azure saga §15-20). The WHERE clause includes the version
+    // Optimistic concurrency update. The WHERE clause includes the version
     // so concurrent writers are rejected — Prisma throws P2025 when no row
     // matches. We translate that to VersionConflictError so the use case
     // layer can surface a meaningful conflict response to the caller.

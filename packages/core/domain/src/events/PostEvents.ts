@@ -44,7 +44,9 @@ export class PostCreated extends BaseDomainEvent {
 }
 
 /**
- * Event raised when post content is updated
+ * Event raised when post content is updated. `contentVersionId` is an id the
+ * aggregate mints for this one update: the event carries it so a subscriber can
+ * tell one content change from another, and nothing stores it.
  */
 export class PostContentUpdated extends BaseDomainEvent {
   readonly eventType = "PostContentUpdated";
@@ -62,7 +64,7 @@ export class PostContentUpdated extends BaseDomainEvent {
 
   /**
    * @method toPayload
-   * @description Serialises the previous and new body together with the content version that recorded the change.
+   * @description Serialises the previous and new body together with the id minted for this content update.
    * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
    */
   toPayload(): Record<string, unknown> {

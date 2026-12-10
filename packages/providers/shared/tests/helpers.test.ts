@@ -3,8 +3,7 @@
  * @description Unit tests for the stateless composition helpers used by every
  *              concrete provider adapter — credential validation, media upload
  *              with exponential-backoff retry, error mapping to PublishError,
- *              API response field validation, content limit enforcement, and
- *              UI preview generation.
+ *              API response field validation, and UI preview generation.
  * @layer infrastructure
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -17,7 +16,6 @@ import {
   uploadMediaBatch,
   mapErrorToPublishError,
   validateApiResponse,
-  validateContentForLimits,
   generateProviderPreview,
 } from "../src/helpers.js";
 import type { MediaUploadResult } from "../src/providerTypes.js";
@@ -296,55 +294,6 @@ describe("validateApiResponse", () => {
       logger as unknown as Parameters<typeof validateApiResponse>[2]
     );
     expect(logger.warn).toHaveBeenCalledWith(expect.stringContaining("name"));
-  });
-});
-
-// ─── validateContentForLimits ───────────────────────────────────────────────
-
-describe("validateContentForLimits", () => {
-  it("returns valid=true for content within all limits", async () => {
-    const post = makeCanonicalPost({ body: "short", media: [] });
-    const result = await validateContentForLimits(post, makeLimits(), { threading: false });
-    expect(result.valid).toBe(true);
-    expect(result.errors).toHaveLength(0);
-  });
-
-  it("flags a character overflow with a truncate suggestion", async () => {
-    const post = makeCanonicalPost({ body: "x".repeat(300) });
-    const result = await validateContentForLimits(post, makeLimits({ maxChars: 280 }), {
-      threading: false,
-    });
-    expect(result.valid).toBe(false);
-    expect(result.errors[0]?.field).toBe("text");
-    expect(result.suggestions.find((s) => s.action === "truncate")).toBeDefined();
-  });
-
-  it("flags too many media items relative to maxMediaPerPost", async () => {
-    const post = makeCanonicalPost({
-      body: "ok",
-      media: Array.from({ length: 5 }, (_, i) => ({
-        id: `m${i}`,
-        type: "image" as const,
-        url: `https://example.com/m${i}.jpg`,
-      })),
-    });
-    const result = await validateContentForLimits(post, makeLimits({ maxMediaPerPost: 4 }), {
-      threading: false,
-    });
-    expect(result.valid).toBe(false);
-    expect(result.errors.find((e) => e.field === "media")).toBeDefined();
-  });
-
-  it("flags an unsupported media type", async () => {
-    const post = makeCanonicalPost({
-      body: "ok",
-      media: [{ id: "m1", type: "video" as const, url: "https://example.com/m.mp4" }],
-    });
-    const result = await validateContentForLimits(post, makeLimits({ allowedMedia: ["image"] }), {
-      threading: false,
-    });
-    expect(result.valid).toBe(false);
-    expect(result.errors.some((e) => e.message.includes("'video'"))).toBe(true);
   });
 });
 
