@@ -356,10 +356,10 @@ export function setupServices(container: Container): void {
 
   // General-purpose cache port: wraps the application-wide `RedisCacheManager`
   // singleton behind the canonical `CachePort` API. Callers namespace their
-  // keys with conventional prefixes (`credentials:`, `permissions:`,
-  // `branch:`); the underlying manager applies the global `keyPrefix` at the
-  // Redis level, so every consumer shares L1+L2 tiering, tag invalidation,
-  // and cross-pod coherence with no duplicated cache pools.
+  // keys with a feature prefix that ends in a colon (`rbac:role:`,
+  // `deleted-account-notice:`); the underlying manager applies the global
+  // `keyPrefix` at the Redis level, so every consumer shares L1+L2 tiering, tag
+  // invalidation, and cross-pod coherence with no duplicated cache pools.
   container.register<CachePort>(
     TOKENS.CachePort,
     () => new RedisCacheAdapter(container.resolve<RedisCacheManager>(TOKENS.RedisCacheManager)),
