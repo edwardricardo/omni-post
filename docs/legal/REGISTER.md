@@ -72,7 +72,7 @@ The personal-data classification ([`classification/personal-data.json`](classifi
 | --------------- | ------------------------------------------------------------------------------------------------------- |
 | `customer-user` | The tenant account and the users of the client portal (`Account`, `CustomerUser`, `ProjectMember`, …)   |
 | `admin-user`    | The operators of the Admin portal (`AdminUser`, `AdminSession`, `AdminLoginAttempt`, …)                 |
-| `third-party`   | People who use neither portal (`CrmContact`, `Mention`, `SocialMessage`, `LinkClick`, `DsarRequest`, …) |
+| `third-party`   | The people who use neither portal (`Mention`, `SocialMessage`, `DsarRequest`, `SocialOutboundReply`, …) |
 | `organisation`  | An organisation that may be a natural person                                                            |
 
 ## 5. Categories of personal data
@@ -140,7 +140,7 @@ Pending within this section: whether any of these needs consent, under the conse
 
 **Status:** `generated` — [OAuth scopes inventory](inventories/oauth-scopes.generated.md)
 
-The generator reads four sources: the scopes each connect flow requests in `apps/api/src/auth/providerOAuthConfigs.ts` (`login`), each provider adapter's `requiredScopes` (`adapter`), the `requiredScopes` of `PROVIDER_CONFIGS` in `packages/shared/src/providers/providerConfig.ts`, which the product shows the user (`shared`), and the scope literal of the HubSpot and Salesforce authorize routes in `apps/api/src/crm/crmRoutes.ts` (`crm`). It joins each scope with [`classification/oauth-scopes.json`](classification/oauth-scopes.json) as `<provider>:<scope>`, spelled as its source writes it; the providers are the `Provider` enum of `infra/prisma/schema.prisma` and the two CRMs. Each entry lists in `sources` the sources that declare the scope, and `pnpm check:legal` fails when that list differs from the scan, so a new mismatch, or one that heals, is acknowledged in the classification. A mismatch is a provider's scope that one of `login`, `adapter` and `shared` does not declare.
+The generator reads three sources: the scopes each connect flow requests in `apps/api/src/auth/providerOAuthConfigs.ts` (`login`), each provider adapter's `requiredScopes` (`adapter`), and the `requiredScopes` of `PROVIDER_CONFIGS` in `packages/shared/src/providers/providerConfig.ts`, which the product shows the user (`shared`). It joins each scope with [`classification/oauth-scopes.json`](classification/oauth-scopes.json) as `<provider>:<scope>`, spelled as its source writes it; the providers are the `Provider` enum of `infra/prisma/schema.prisma`. Each entry lists in `sources` the sources that declare the scope, and `pnpm check:legal` fails when that list differs from the scan, so a new mismatch, or one that heals, is acknowledged in the classification. A mismatch is a provider's scope that one of `login`, `adapter` and `shared` does not declare.
 
 Each row is classified `required` (a shipped feature needs it), `optional` (a gated or partial feature asks for it), `unused` (declared or requested, but no code path uses it) or `pending`, and its Grants column states, in the provider's terms, what the scope lets the product read or do. The page leads with its Mismatches section and lists the declarations it does not scan, each with the reason. The current figures are the page's Summary table.
 

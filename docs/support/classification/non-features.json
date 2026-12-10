@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 174,
+  "pendingBaseline": 172,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -61,7 +61,6 @@
     "package:comments": { "status": "pending" },
     "package:compliance": { "status": "pending" },
     "package:crisis": { "status": "pending" },
-    "package:crm": { "status": "pending" },
     "package:custom-reports": { "status": "pending" },
     "package:customer-auth": { "status": "pending" },
     "package:domain": {
@@ -162,7 +161,6 @@
     "route:comments/commentRoutes.ts": { "status": "pending" },
     "route:compliance/complianceRoutes.ts": { "status": "pending" },
     "route:content/contentRoutes.ts": { "status": "pending" },
-    "route:crm/crmRoutes.ts": { "status": "pending" },
     "route:custom-reports/customReportRoutes.ts": { "status": "pending" },
     "route:external-notifications/externalNotificationRoutes.ts": { "status": "pending" },
     "route:first-comment/firstCommentRoutes.ts": { "status": "pending" },

@@ -314,20 +314,6 @@ OAuth tokens (which are derived from these client secrets via the user
 consent flow) are stored encrypted in the database — see
 [§6 Per-tenant secrets](#6-per-tenant-secrets-database-stored-encrypted).
 
-### 5.6 CRM integrations
-
-| Env var                   | Used by               | Notes                        |
-| ------------------------- | --------------------- | ---------------------------- |
-| `HUBSPOT_CLIENT_ID`       | HubSpot OAuth flow    | Public client identifier     |
-| `HUBSPOT_REDIRECT_URI`    | HubSpot OAuth flow    | Public callback URL          |
-| `SALESFORCE_CLIENT_ID`    | Salesforce OAuth flow | Public client identifier     |
-| `SALESFORCE_REDIRECT_URI` | Salesforce OAuth flow | Public callback URL          |
-| `SALESFORCE_SANDBOX`      | Salesforce OAuth flow | Boolean toggle, not a secret |
-
-CRM OAuth client secrets, when present, follow the same per-provider
-pattern as §5.5. Per-tenant CRM credentials, after consent, are stored
-encrypted in the database — see [§6](#6-per-tenant-secrets-database-stored-encrypted).
-
 ---
 
 ## 6. Per-tenant secrets (database-stored, encrypted)

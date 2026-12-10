@@ -1615,8 +1615,8 @@ fi
 # apps/api/tests/unit/scripts/*Inventory.test.ts — personal-data (the fields of
 # infra/prisma/schema.prisma whose name matches its vocabulary), cookies-and-storage (the cookies
 # and the localStorage / sessionStorage keys of the API, both portals and packages/ui),
-# oauth-scopes (the connect flows, the provider adapters, the shared provider metadata and the CRM
-# authorize routes) and subprocessors (the direct dependencies of every workspace manifest, and
+# oauth-scopes (the connect flows, the provider adapters and the shared provider metadata) and
+# subprocessors (the direct dependencies of every workspace manifest, and
 # the services the code reaches by `fetch`). Each regenerates its page in memory and compares it
 # with the committed one under docs/legal/inventories/.
 # WHERE IT RUNS, and why: in the dependency-consistency job of fitness.yml, not the Fitness
