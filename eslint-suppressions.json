@@ -3812,11 +3812,6 @@
       "count": 13
     }
   },
-  "packages/core/src/planPublication.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "packages/core/style-guide/src/DeleteStyleGuideRuleUseCase.ts": {
     "errors/no-inline-error": {
       "count": 2

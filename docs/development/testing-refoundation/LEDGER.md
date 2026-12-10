@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1224  |
+| Files                   | 1222  |
 | DELETE                  | 19    |
 | REWRITE                 | 48    |
-| KEEP                    | 1071  |
+| KEEP                    | 1069  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1212  |
+| Machine rows            | 1210  |
 | Confirmed rows          | 12    |
-| Blocks                  | 15146 |
+| Blocks                  | 15134 |
 | Blocks with a criterion | 283   |
 
 ## Slice 2.6a
@@ -225,7 +225,6 @@ Deleted: 0 files, 59 blocks.
 | `apps/api/tests/integration/rls-tenant-isolation.integration.test.ts`                        | integration-test | 30     | 1          | REWRITE    | machine | some-decorative      |
 | `apps/api/tests/integration/syncEngine/syncEngine.init.integration.test.ts`                  | integration-test | 9      | 8          | ADJUDICATE | machine | title-contradiction  |
 | `apps/api/tests/mfa.integration.test.ts`                                                     | integration-test | 20     | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/planPublication.integration.test.ts`                                         | integration-test | 8      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/schedule.flow.integration.test.ts`                                           | integration-test | 9      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/threading.canonical.integration.test.ts`                                     | integration-test | 7      | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/threading.planner.integration.test.ts`                                       | integration-test | 12     | 0          | KEEP       | machine | behavioural          |
@@ -985,7 +984,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/listedTestFiles.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/maturityWatchlist.test.ts`                                            | test             | 54     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/scripts/mutationDiff.test.ts`                                                 | test             | 64     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts`                                      | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeSummaryReporter.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/oauthScopesInventory.test.ts`                                         | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
@@ -1274,7 +1273,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/core/team/tests/unit/InviteTeamMemberUseCase.test.ts`                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/team/tests/unit/RemoveTeamMemberUseCase.test.ts`                                    | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/team/tests/unit/UpdateTeamMemberRoleUseCase.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/core/tests/planPublication.test.ts`                                                      | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/trends/tests/unit/FetchTrendingTopicsUseCase.test.ts`                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/core/utm/tests/unit/GenerateUTMLinksUseCase.test.ts`                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/eslint-plugin-errors/tests/no-inline-error.test.ts`                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

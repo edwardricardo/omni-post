@@ -80,7 +80,6 @@
 | `utm`                    | UTM-link generation.                                                                     |
 | `application`            | **Base layer** — `UseCase`, `UseCaseError`, `USE_CASE_ERRORS`. Imported by all contexts. |
 | `domain`                 | **Shared kernel** — entities, value-objects, repository ports. Imported by all contexts. |
-| `engine`                 | Legacy — small leftover (`planPublication.ts`) before the @core split. To be retired.    |
 | `threading`              | Per-provider threading planner (composes per-provider strategies).                       |
 
 ## Cross-context composition: 5 ports

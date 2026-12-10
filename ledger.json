@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1224,
+      "total": 1222,
       "byShape": {
-        "test": 983,
-        "integration-test": 92,
+        "test": 982,
+        "integration-test": 91,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 48,
-        "KEEP": 1071,
+        "KEEP": 1069,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1212,
+      "machine": 1210,
       "confirmed": 12,
-      "total": 1224
+      "total": 1222
     },
     "blocks": {
-      "total": 15146,
+      "total": 15134,
       "decorative": 283,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 7,
-        "BEHAVIOURAL": 14856
+        "BEHAVIOURAL": 14844
       }
     },
     "deleted": {
@@ -321,7 +321,6 @@
         "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
         "apps/api/tests/integration/syncEngine/syncEngine.init.integration.test.ts",
         "apps/api/tests/mfa.integration.test.ts",
-        "apps/api/tests/planPublication.integration.test.ts",
         "apps/api/tests/schedule.flow.integration.test.ts",
         "apps/api/tests/threading.canonical.integration.test.ts",
         "apps/api/tests/threading.planner.integration.test.ts",
@@ -11740,83 +11739,6 @@
       "status": "confirmed",
       "sliceId": null,
       "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/planPublication.integration.test.ts",
-      "shape": "integration-test",
-      "framework": "node",
-      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
-      "quarantined": null,
-      "blockCount": 8,
-      "blocks": [
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should plan publication for single channel",
-          "line": 35,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a9d589d9b1647f5b0562bd8db7d2e99dd25c229d82128d0edcee696990f16694"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should use correct channel ID",
-          "line": 42,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7e0b39251795f3ce1c9b61aacbcf5302903528a28f4dc1c1a543c4bee00d6e3f"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should use correct provider ID",
-          "line": 51,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ef5a7e3461c6ac1478b0cf35c3a52e3c78ec3116101c5ba4efd5ae80b874f0eb"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should plan for multiple channels",
-          "line": 62,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b93c0a273e59bd07a9dcb64baffbdd22d159a612e396bb9d3145d9e2bd060778"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should maintain channel IDs for multiple channels",
-          "line": 72,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "704b6f0374a3dc06a19cc70f8524c062a7f774f048f97d8b82de2863116d02b3"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should handle empty channels array",
-          "line": 87,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9f6bb1cccba5cc2b5d972de1e0238fa7b5fb98fcee204aa452174ba37d108bdf"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should handle Spanish locale",
-          "line": 96,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "266334f1bd8f8b861631b328b7f1c02aa5b2e9d5e77aa34af3e5d3129ce9ed13"
-        },
-        {
-          "id": "apps/api/tests/planPublication.integration.test.ts::should handle English locale",
-          "line": 112,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cc02567caa94a4df2ebbfab8fc2319d4b24d1825d8abedcb36ab1d5e59771084"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": "2.8.5",
-      "subject": {
-        "stem": "planPublication",
-        "module": "packages/core/src/planPublication.ts",
-        "imported": true
-      },
       "duplicate": null,
       "importers": null
     },
@@ -78445,119 +78367,210 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 29,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::yields one JSON document once the stream ends, a result per file, sorted by name",
-          "line": 127,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c727fe538126dc6ca9348605005a7434113106005ca1bc71678b51f5fa7154a"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::names each test by the titles around it from the start events' nesting, and leaves suites out",
-          "line": 139,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "002b4038b0aa9d331d4c33838e1788d272e2c2612f36a55413af9e5d3d3124fc"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::maps a skip to skipped, a todo to todo, and a test its parent cancelled to failed",
-          "line": 151,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "150c926b4fe4874b1b654ecff5f9824b4fb2811a8a95cab7ca0d1033b2e1cf97"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::keeps a file that registers no test, without the passing stand-in node:test reports for it",
-          "line": 164,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "789e1d8e24ba73b1246ad386ba2310208c964620ba3b897db360338739650767"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::reads a file whose child failed to load as failed with no test, its message the child's error line and frames outside Node",
-          "line": 173,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb76614a4c90fba6638741b94732a89becea6cc7f865605e7150a1eea43e7c4f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::takes the message from the failure itself when the file printed no error line",
-          "line": 183,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "799fffbab9d80811f9689cb23802ab5e9da7d1fef2a1c8ce99cdbd5f95d64f9f"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::serves a listed file's text, query stripped, keeps the format the chain gave, and logs the file",
-          "line": 214,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "faad2c8f37dcd90c465185ee2de973860de64b5a18f2d751b3176c742e76b2a8"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::replaces the subject's search once, literally, and writes the marker on a mutated run",
-          "line": 230,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "004dde34d5d0ae0ba5cfb953715bbf53c6c5682187340e2c74b10170189069a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::throws when the subject lacks the search, and writes no marker",
-          "line": 246,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5d01b1c895d4d261fcf7fd6c801119edba4f7bcdedf0a3967bed706331d00e6"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::hands every other module, and every module of a run with no options, to the next hook unchanged",
-          "line": 258,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4728467638e8aa85dc899984d558a4ad975d9898c13acee1e1bb08be09272243"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a copy's imports from the original's URL, and any other importer's as they are",
-          "line": 271,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87d8c5d94965fbdd46a01f4d761f0fe15658c5a567b1b48c4139e8096890914e"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs node:test from the package directory through the loader hooks, the options path in the child's environment alone",
-          "line": 422,
+          "line": 460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf4f4de28f4b55d5f64df9b7697439b6dfff3f0b83f7392ad9ed1f265d99103b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::reads %s from the node-shaped reports of a %s",
-          "line": 458,
+          "line": 496,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34afacf830a2f362afc8783aedff8d54852f36ebf3d5a97a7136a9225ec51f7b"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a test run by %s, exit 2, with no run and no record",
-          "line": 472,
+          "line": 510,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a314ca5cb43af143cc1fa302c2887496d7e8d02c97dcf8e3f99f0ab337ec72f4"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::exits 3 before any run when DATABASE_URL is %s",
-          "line": 498,
+          "line": 536,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d8b2b993697df9b1c9ab2b106e34985807017f3194fa8db845fd3d8be44426d"
         },
         {
           "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs a vitest case as before: vitest's own command, no environment of its own, no database needed",
-          "line": 512,
+          "line": 550,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2277bd16309f81dac439b1f69070c53ffabb378fdcf08a4adb2f5fe7080a9050"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::writes %s, in the copy's own tree at the manifest's place, before the run",
+          "line": 593,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "622f251faf4448967ce06010073b2d818686b68357e12a3e9efb7ad8ffe6eb3b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::reads each copy's manifest on the side the copy stands for: the base's at the base, the working tree's in the working tree",
+          "line": 627,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dd1d6cec1e9b185a3cf344dc39a9e5c3454dcfe7904693889cb43856cc8c16c9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest at the base that is %s, exit 3, before any run and with no record",
+          "line": 654,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ad6e18d2f6eee6d8bfa406f6f6faa2c9b1a3e62d10b92c19d3fdeeaedf917776"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest in the working tree that is a link, exit 3, with no record",
+          "line": 686,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b41eadd9243edbd7c1c955cbdd346b626ad3ec3bfc6e11f3fd2c9f9d48161caf"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::refuses a nearest manifest in the working tree that is a directory, exit 3, with no record",
+          "line": 707,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc7bb6337ba268ca1a970cab5f926061bc5043ff05e7230c8ee96b31bfb0d8af"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::writes no manifest in the tree of a vitest copy, whose format vitest decides",
+          "line": 728,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bdc88cf22f3735aa5bc7d8afb305d60f05b8421762428cf79faa74d6af8d2b59"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs a vitest deletion whose nearest manifest at the base is %s, with no refusal",
+          "line": 745,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7b3fa6a26d08a376a3e12626a83540adf74aa02f9de7f9d2a3f7dc4f7a518c17"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::copies no test whose path climbs with `..` and %s, so no run starts",
+          "line": 767,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dd53429b94b7cdd59973878206547a6dc4b43266c2fdac147f7e166c4cf94e3c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a bare package import of a test an ES-module package deleted whole from the original's path, and writes nothing in the repository",
+          "line": 829,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f281318306769d2a9a480eb5faf757ea7578d14dbc724f8bb0231c3e9f9244f5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a relative import of a test an ES-module package deleted whole from the original's path",
+          "line": 861,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "90f518f40c39608c469d4ccb6c33a4be45187c93550cd6b84c78f828313355a2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::resolves a relative require of a test a CommonJS package deleted whole from the copy's own path, so the copy fails to load and the case stays undecided",
+          "line": 876,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b4fe953bdc70ebe44153e4a3e6efb0f5d1865155cb2aadecfaf49fed1b23c8a0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::loads a test deleted whole from a package whose manifest names no type as CommonJS, the manifest read at the base",
+          "line": 901,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "26a66929747f99e2d5181112d01ad399a54bd24797aac0b7c6f7096636c45505"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/mutationDiffNode.test.ts::runs a test file the working tree holds from its own path, its base text served",
+          "line": 924,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ddd7c8d37702e0ae3838a3ad34515f928d0fc62a7cae19a1b6d278431b484795"
         }
       ],
       "verdict": "KEEP",
@@ -112622,146 +112635,6 @@
       "subject": {
         "stem": "UpdateTeamMemberRoleUseCase",
         "module": "packages/core/team/src/UpdateTeamMemberRoleUseCase.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/core/tests/planPublication.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/core/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 17,
-      "blocks": [
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should plan publication for single successful channel",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f1fe8fa31dd37bf8706ddfe106fcf0747ec34c5f7e5d1c92dddeba6fe018a598"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should plan publication for multiple successful channels",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e0f5c171fdbac12ee8226274e6097d4829648da51ad9b48ea2a7371998c2bab7"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle empty channel list",
-          "line": 150,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dbae1c9ab7b3ed548deb5168a72659c18cca93c00df62d0fa7d8d0caade56fe2"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should include media in rendered post",
-          "line": 167,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e906feee783676b07394382e775d834499aa60e138296b7fb83ab965db403779"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when single channel fails to render",
-          "line": 196,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "70c0ce5c15b1f29ccb6cc0eb5f2825cce4c6c12601ce80265f7c93255486cb18"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when any channel fails to render",
-          "line": 215,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92c994560f99b5283e3808f2266d5dbf12491c6f1060ac28a941e6ce55e5396e"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should fail when all channels fail to render",
-          "line": 236,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7446567cc41d271733043d39e965c7b5afa5b066d147157d4bf127f35ed464d2"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should skip thread content (not yet implemented)",
-          "line": 258,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2d1c91e26fdfc5699e26bd13fa47801ac43eb7c3b7eeaf2ba1aa369806966b85"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle mix of single and thread providers",
-          "line": 277,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e5bddcb828d6ddaab02e6372a0f34e30e312352070b175346556b6391c0d583d"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should generate unique dedupe keys for different channels",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6ba5e6782e5f6603e1e8a4314648cd322403fc3d710f1e30f06d247b569491d3"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should use post ID and channel ID in dedupe key",
-          "line": 324,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f2a1696268df822b4ca817511db00b6663bdd6026a68a1e5e618ae64ab9fb31"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle empty post body",
-          "line": 345,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "737ab3d6e351f38df41c176ad0e3ee542afede159c55d15e658cb5d1fe8e0bee"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle post with only media",
-          "line": 365,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "019608356a4246db4380bf85386dec3f8dffdecba70171d973eccb3fac927b98"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle very long channel IDs",
-          "line": 386,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d679430466f82d02ae929dede155c8be3c39004fcd658ebcbb87934d94882b7f"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle special characters in post ID and channel ID",
-          "line": 407,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "95ab1f9fd789632f39b80a65cd7650b1ceef302d84edb0cc936117e589bbdeab"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should preserve provider ID in plan",
-          "line": 431,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "891959db85a99c40bd4c453693eb57a423574d32b9bc94fb9d56912fc74d6b82"
-        },
-        {
-          "id": "packages/core/tests/planPublication.test.ts::should handle multiple media items",
-          "line": 450,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "30d7834e29300695dd47f5d28ebdae097f38625d249e2502c543e4f8209928c9"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "planPublication",
-        "module": "packages/core/src/planPublication.ts",
         "imported": true
       },
       "duplicate": null,

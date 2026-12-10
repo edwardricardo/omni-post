@@ -34,6 +34,7 @@ It is read by whoever starts the next application, by whoever writes that prompt
 | FP-035 | Testing              | Every application runs its stories from its first component, on one preview           | construction and gate |
 | FP-040 | Testing              | A browser test that types a secret asserts by values; lint bars page matchers         | construction and gate |
 | FP-052 | Testing              | An atomic operation is tested in the staggered interleaving, not the simultaneous one | construction          |
+| FP-061 | Testing              | A loader hook or plugin is tested once through the real process it customizes         | construction          |
 | FP-003 | CI and gates         | A gate fails closed on a missing scope, an empty scan or no measurement               | construction and gate |
 | FP-004 | CI and gates         | A gate merges only after its red path shows a real non-zero exit                      | construction and gate |
 | FP-008 | CI and gates         | Every root config a package extends is part of the build cache key                    | gate                  |
@@ -239,6 +240,13 @@ The "Foundation practices flow" paragraph of [CLAUDE.md](../../CLAUDE.md) §Docu
 - **Why:** A test that fires both calls at once through `Promise.all` certifies the simultaneous window alone. omni-post's backup-code consumption passed such a test and stayed open to a staggered call.
 - **Day-one enforcement:** construction. Construction: the test kit offers a helper that holds the second call between the first call's read and its write, and every test of an atomic operation runs the staggered interleaving through it.
 - **Loosen if:** never: an interleaving a test does not run is a window it does not certify.
+
+### FP-061 — Code that customizes how another program loads modules is tested once through that real program, for each path its documentation names
+
+- **Practice:** Code that customizes how another program loads or resolves modules (a loader hook, a bundler plugin, a shim a runtime imports first) has, for each path its documentation says it supports, at least one test that starts the real program with it and asserts on what that program then did. A test that calls the hook's function alone proves the function, never that the program asks it.
+- **Why:** omni-post's differential mutation tool stated that a test file the working tree lacks runs from a copy whose imports resolve from the original's path, and a test held its resolve hook to that by calling it. Under the real runner the copy loaded as CommonJS, for which Node never asks that hook, so the first deleted integration suite measured from the tree that deleted it could not load, and its case read UNDECIDED.
+- **Day-one enforcement:** construction. Construction: the suite of such code holds, from the code's first commit, one case per documented path that runs the real program as a child process and reads its result.
+- **Loosen if:** the customized program offers a supported in-process harness that runs its real resolution; the case may then use it in place of a child process.
 
 ## CI and gates
 

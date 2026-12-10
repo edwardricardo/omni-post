@@ -981,9 +981,6 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
     devDependencies:
-      '@core/engine':
-        specifier: workspace:*
-        version: link:../../packages/core
       '@faker-js/faker':
         specifier: 10.6.0
         version: 10.6.0
@@ -1643,28 +1640,6 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.0.1)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   packages/api-errors:
-    devDependencies:
-      '@packages/vitest-shared':
-        specifier: workspace:*
-        version: link:../vitest-shared
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.0.1)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/core:
-    dependencies:
-      '@ports/core':
-        specifier: workspace:*
-        version: link:../ports
-      '@shared/types':
-        specifier: workspace:*
-        version: link:../shared
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*

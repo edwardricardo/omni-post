@@ -6,7 +6,6 @@
   "references": [
     { "path": "packages/shared" },
     { "path": "packages/ports" },
-    { "path": "packages/core" },
     { "path": "packages/api-common" },
     // The EMITTING config, never the package directory: the directory resolves to that package's
     // `tsconfig.json`, which is `noEmit`, so `tsc -b` writes `.js` beside the sources and the bare
