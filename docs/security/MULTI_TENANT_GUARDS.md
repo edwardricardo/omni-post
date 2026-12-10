@@ -235,7 +235,7 @@ AnalyticsMonthlySummary             CampaignPost       Campaign
 Thread             Tweet            FirstComment
 ApprovalRequest    ApprovalReview   ApprovalWorkflowLevel
 ConversationNote   SocialOutboundReply
-LinkClick          ContentVersion
+LinkClick
 InstagramStory     VideoSegment
 TemplateVersion    TemplateCommit   TemplateAnalytics
 TemplateCollaboration               TemplateComponent  TemplateComponentUsage

@@ -603,6 +603,32 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      connection's tokens on the encryption seam; the rows of their own defects closed with them:
      DEF-40, CRED-15b, CRM-ROUTES-READ-AN-ACCOUNT-SLOT-NOTHING-WRITES and
      CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
+   - **On no card, the content directory.** The content sync engine, the version backend and the
+     platform transform left on 2026-12-10 with #@@PR20@@, by the Product Owner's decisions of
+     2026-12-03 (decisions D35 and D36) and the Maintainer's of 2026-12-10 (decision D126): the
+     directories `apps/api/src/content/` and `apps/api/src/orchestration/`, the shared module only
+     they imported (`packages/shared/src/orchestration.ts`), eighteen routes under `/content`, three
+     tokens with their registrations, and their suites; the table `ContentVersion` with its enum
+     `VersionChangeType`, by a migration of its own, which the post aggregate, its mapper and the
+     post repository no longer read or delete, so card C7's `ContentVersion.approvedAt` and
+     `approvedBy` leave with their table; and `validateContentForLimits` of `@providers/shared`,
+     whose one caller was the transform. `GET /content/media-performance`, an analytics route,
+     stays. They were written with the first commit of the tree on 2026-03-08 (`5603d6be8`), and
+     the helper on 2026-05-03 with the stateless provider adapters (`1a48bbf35`), read in
+     `git log`, to keep a post's content in sync between the channels of two Platforms, to keep a
+     history of its versions with branches and merges, and to adapt, recommend, render and compare
+     its text for each Platform. Nothing reached does the same today: no production file called the
+     engine's `initialize`, so its streams and its tasks never ran (DEF-179), the version store kept
+     its versions in Redis and the cache and wrote no row of the table, and no portal called a
+     route of the directory. Their intention is in rows of the plan: the copies of a post on other
+     networks in SY-03 and SY-06, the version history with compare and restore and without
+     branches and merges in CONTENT-VERSION-UI, which writes it again from zero (C-29), the
+     adaptation to each Platform in SY-01, which publishing's renderers serve, and the
+     recommendation in F3-API-13; the rows of their own defects closed with them: DEF-179, DEF-189,
+     CONTENT-TRANSFORM-ROUTES-NO-CALLER, BRANCH-CACHE-WRITE-IS-READ-BY-NOTHING and
+     CONTENT-LIMITS-SUGGESTIONS-NO-READER. The event `PostContentUpdated` keeps its
+     `contentVersionId`, an id that names no stored version
+     (POST-UPDATED-CARRIES-A-CONTENT-VERSION-ID-THAT-NAMES-NO-VERSION).
 
 ## Legal impact
 
