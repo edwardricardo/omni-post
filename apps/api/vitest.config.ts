@@ -142,13 +142,13 @@ export default defineConfig({
       thresholds: {
         perFile: false,
         // canon-exception: decorative-demolition:2.8.2d
-        lines: 59.7,
+        lines: 60.4,
         // canon-exception: decorative-demolition:2.8.4
         functions: 60.2,
         // canon-exception: decorative-demolition:2.8.2d
-        branches: 49.8,
+        branches: 50,
         // canon-exception: decorative-demolition:2.8.2c
-        statements: 59.2,
+        statements: 59.9,
         // Integer arithmetic BEFORE the division on purpose: the equivalent
         // `Math.floor(n * 10) / 10 - 0.1` subtracts in floating point and writes
         // 56.199999999999996 back into this file (observed). One decimal below the
