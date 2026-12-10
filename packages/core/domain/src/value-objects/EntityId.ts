@@ -278,7 +278,8 @@ export class ProjectId extends EntityId {
 
 /**
  * ContentId - Strongly-typed identifier minted for one content update of a post;
- * the PostContentUpdated event carries it and nothing stores it.
+ * the PostContentUpdated event carries it and the event's outbox payload stores
+ * it. It names no stored version of the content.
  */
 export class ContentId extends EntityId {
   protected readonly entityType = "ContentId";

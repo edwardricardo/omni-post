@@ -46,7 +46,8 @@ export class PostCreated extends BaseDomainEvent {
 /**
  * Event raised when post content is updated. `contentVersionId` is an id the
  * aggregate mints for this one update: the event carries it so a subscriber can
- * tell one content change from another, and nothing stores it.
+ * tell one content change from another, and `toPayload` puts it in the payload
+ * that the event's outbox row stores. It names no stored version of the content.
  */
 export class PostContentUpdated extends BaseDomainEvent {
   readonly eventType = "PostContentUpdated";
