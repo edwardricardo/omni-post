@@ -593,7 +593,9 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      two integration cards. With them, the five CRM scopes left the scopes classification, HubSpot
      and Salesforce the subprocessors classification, and their two rows the deployment checklist.
      All of it but the two cards and the badge was written with the CRM integration on 2026-03-29
-     (`7515aa186`), the portal's settings on 2026-03-30 (`8256614ff`) and the triage lookup on
+     (`069155c5d` for the entity, the repository ports, the Prisma repositories and the container
+     setup; `7515aa186`, the same day, for the rest), the portal's settings on 2026-03-30
+     (`8256614ff`) and the triage lookup on
      2026-03-30 (`9e6fb6fab`), read in `git log`, to connect a HubSpot or Salesforce account, sync
      its contacts, log publishing activity to it and name the CRM contact behind an inbox message.
      The two cards were written on 2026-03-30 (`12b29d24d`) with the portal's integration
