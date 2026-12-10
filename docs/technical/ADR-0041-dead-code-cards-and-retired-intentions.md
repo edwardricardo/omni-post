@@ -592,11 +592,17 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      contact lookup of the inbox triage, and the customer portal's settings page, hook, badge and
      two integration cards. With them, the five CRM scopes left the scopes classification, HubSpot
      and Salesforce the subprocessors classification, and their two rows the deployment checklist.
-     They were written with the CRM integration on 2026-03-29 (`7515aa186`), the portal's settings
-     on 2026-03-30 (`8256614ff`) and the triage lookup on 2026-03-30 (`9e6fb6fab`), read in
-     `git log`, to connect a HubSpot or Salesforce account, sync its contacts, log publishing
-     activity to it and name the CRM contact behind an inbox message. Nothing reached does the same today: no
-     route received the code a CRM sends back, the sync route answered 501, and nothing wrote a
+     All of it but the two cards and the badge was written with the CRM integration on 2026-03-29
+     (`7515aa186`), the portal's settings on 2026-03-30 (`8256614ff`) and the triage lookup on
+     2026-03-30 (`9e6fb6fab`), read in `git log`, to connect a HubSpot or Salesforce account, sync
+     its contacts, log publishing activity to it and name the CRM contact behind an inbox message.
+     The two cards were written on 2026-03-30 (`12b29d24d`) with the portal's integration
+     marketplace, a static registry of nine integrations that the integrations page lists by
+     category, to offer HubSpot and Salesforce among them, each leading to the CRM settings page.
+     The badge was written on 2026-05-20 (`73dc80fba`), when the inbox client took the server's
+     message fields as they are and began to show the AI triage's result on each message, to mark
+     a message the triage had linked to a CRM contact. Both were read with `git log -S`. Nothing
+     reached does the same today: no route received the code a CRM sends back, the sync route answered 501, and nothing wrote a
      contact, so the lookup found none. Their intention is in CRM-ADAPTERS-WIRE, reshaped by the
      Product Owner's decision of 2026-12-03 (decision D66) into the link of the person behind an
      inbox message to a CRM contact, lead or case, by a key that names one record and with the

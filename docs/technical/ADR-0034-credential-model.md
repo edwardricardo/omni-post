@@ -436,8 +436,8 @@ registrations stay above as they were decided. What the two decisions decided fo
    CRED-15b, which close with the removal), leave with their table, so the tree stores no CRM credential.
 3. **The requirement stays in the plan (decision D125).** The requirement of the Product Owner's decision of
    2026-12-03 (decision D66), a Member who links the CRM contact, lead or case of the person behind an inbox message,
-   stays in the plan row CRM-ADAPTERS-WIRE, which builds the CRM connection again and holds, for its tokens, what
-   decision 11 states for the CRM's: on the seam, with a write-only API.
+   stays in the plan row CRM-ADAPTERS-WIRE, which builds the CRM connection again. Its tokens are held by that row's
+   Done, not by decision D125: on the seam, with a write-only API, as decision 11 states for the CRM's.
 
 ## Legal impact
 

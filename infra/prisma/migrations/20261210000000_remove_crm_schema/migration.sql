@@ -1,9 +1,9 @@
 -- The stored structure of the CRM integration leaves: four tables, three enum types and one
 -- column. The application that ships with this file neither reads nor writes any of them.
 --
--- WHAT LEAVES AND WHY. The Product Owner's decisions of 2026-12-03 (decision D31: the CRM leaves
--- whole, its stored models with it) and 2026-12-10 (decision D125: the four tables leave with the
--- column and the inbox triage's contact lookup).
+-- WHAT LEAVES AND WHY. The product offers no CRM integration: no customer connects a HubSpot or
+-- Salesforce account, no contact is synced and the inbox triage matches no message to a CRM
+-- contact. Every structure that integration stored leaves with it, each listed with its reason.
 -- - "CrmConnection": one HubSpot or Salesforce connection per account, with the connection's
 --   OAuth access and refresh tokens. No route of the application connects a CRM.
 -- - "CrmSyncLog": the sync runs of a connection, which leave with it.
@@ -29,9 +29,9 @@
 -- no index and no constraint. "SocialMessage" keeps its policy and every index.
 --
 -- HOW THIS FILE RUNS AND HOW IT RECOVERS. Prisma Migrate wraps no migration in a transaction
--- (prisma-engines 7.10.1, schema-engine/ARCHITECTURE.md). Measured with Prisma 7.10.1 against
--- PostgreSQL 15: a file of plain statements, as this one, is sent statement by statement on one
--- connection and each commits as it ends. The file is written for that:
+-- (prisma-engines 7.10.1, schema-engine/ARCHITECTURE.md). Under Prisma 7.10.1 and PostgreSQL
+-- 15, a file of plain statements, as this one, is sent statement by statement on one connection
+-- and each statement commits as it ends. The file is written for that:
 -- - The two timeouts are set for the session. `SET LOCAL` outside a transaction block warns and
 --   sets nothing, so it would bound no statement here. With `SET`, a drop that cannot take its
 --   lock within 5 s fails instead of queueing behind a reader and stalling every request behind
@@ -62,10 +62,10 @@
 -- WHAT IT DESTROYS THAT CANNOT BE REBUILT. The rows of the four tables and the values of the
 -- column, where an earlier release wrote them: CRM connections' OAuth access and refresh tokens,
 -- stored in plaintext; third parties' personal data held on CRM contacts and the contact e-mail
--- addresses on activities; and the link from a message to a contact. The development database and
--- the two test databases of the machine this file was written on held no row in the four tables
--- and no "SocialMessage" row with a "crmContactId". Measure a deployed database before the file
--- runs, and keep a copy of whatever an obligation requires:
+-- addresses on activities; and the link from a message to a contact. Before the file is applied
+-- to a database, an operator counts those rows and values on it with the query below, and keeps
+-- a copy of whatever an obligation requires; where every count is zero, the file destroys no
+-- row and no value:
 --   SELECT (SELECT count(*) FROM "CrmConnection") AS connections,
 --          (SELECT count(*) FROM "CrmContact") AS contacts,
 --          (SELECT count(*) FROM "CrmActivity") AS activities,
