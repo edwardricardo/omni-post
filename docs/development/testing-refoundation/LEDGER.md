@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1196  |
+| Files                   | 1197  |
 | DELETE                  | 19    |
 | REWRITE                 | 43    |
-| KEEP                    | 1049  |
+| KEEP                    | 1050  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1187  |
+| Machine rows            | 1188  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14879 |
+| Blocks                  | 14882 |
 | Blocks with a criterion | 247   |
 
 ## Slice 2.6a
@@ -829,7 +829,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/infrastructure/repositories/PrismaTrackedTermQuery.test.ts`                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarQueryAdapter.test.ts`             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/PrismaTrendRadarResultAdapter.test.ts`            | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts`               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts`               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/customerCredentialWriteContract.type-test.ts`     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/infrastructure/repositories/customerUserWriteInvariants.test.ts`              | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/repositories/deletionRecordRetention.test.ts`                  | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
@@ -1069,6 +1069,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/lib/api/__tests__/types.test.ts`                                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/auth/__tests__/authApi.test.ts`                                                   | test             | 30     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/client/lib/http/__tests__/forwardedFor.test.ts`                                              | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/lib/integrations/__tests__/registry.test.ts`                                          | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/templates/__tests__/templateEngine.test.ts`                                       | test             | 33     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/client/lib/utils/__tests__/providerMapper.test.ts`                                           | test             | 49     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/components/MentionsFeed.test.tsx`                                               | test             | 2      | 0          | KEEP       | machine                         | behavioural          |

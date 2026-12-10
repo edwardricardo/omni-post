@@ -72,9 +72,9 @@ import type { GuardrailRegistry } from "@core/guardrails/GuardrailRegistry.js";
 export function setupInboxUseCases(container: Container): void {
   // The container's client, never the `@infra/prisma` singleton — `setup.ts` applies the tenant
   // guard and the request-scoped GUC binding there. `socialMessage` and `trackedTerm` are
-  // guard-enrolled and RLS-covered. The in-process triage and mention-search
-  // consumers bind their scope from the job payload, the existing convention: an unbound
-  // consumer now throws instead of reading zero rows, which is the point of the conversion.
+  // guard-enrolled and RLS-covered. The in-process triage and mention-search consumers bind
+  // their tenant scope from the job payload; a consumer that binds none reads no row: its first
+  // query of either model throws `TenantContextMissingError` from the guard.
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
 
   // Social Inbox Use Cases

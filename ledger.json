@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1196,
+      "total": 1197,
       "byShape": {
-        "test": 963,
+        "test": 964,
         "integration-test": 87,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 43,
-        "KEEP": 1049,
+        "KEEP": 1050,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1187,
+      "machine": 1188,
       "confirmed": 9,
-      "total": 1196
+      "total": 1197
     },
     "blocks": {
-      "total": 14879,
+      "total": 14882,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 6,
-        "BEHAVIOURAL": 14626
+        "BEHAVIOURAL": 14629
       }
     },
     "deleted": {
@@ -4575,49 +4575,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::walks the canonical load → structured-call → update sequence in order",
-          "line": 81,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fc65c1d110b7f489a3e1e62185814875b354283525c1adbe5850616a37a53ecf"
+          "bodyHash": "7f91424bdb8f3014540b8c200f22def798091fd8245f59555eeff20acd8158fe"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::keeps the number of AI invocations under the canonical budget",
-          "line": 108,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4d847f43d0186bfccd14a7f37d6d623212520615accb71072f82891f800dfda"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::returns exactly three suggested replies (cardinality policy)",
-          "line": 120,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb23cdb2513a91f53c4aa9f2f541eb9d5518cad1f8055f96897d12f32cd7748a"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::returns sentimentScore within the [-1, 1] policy range",
-          "line": 129,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25e5c8c925edd71c6549b0ccfca5332f19f607d3e856be117d4e07421f826730"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::emits a recognised priority value (policy enum)",
-          "line": 139,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cd63d1b1a4954838c8f531de3aa9bc2efbdcc13507cb5abb6344699f3a0436a"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::falls back to NORMAL defaults when the AI call fails (triage is non-blocking)",
-          "line": 148,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7739eac9d1d12557cbc100038ff35c2917f0ea08a3abbf4ce7041239192055c0"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::does not invoke the AI a second time when the first call fails (no hidden retry)",
-          "line": 162,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b580041538dc18c00b3c604c253bafd498e31917e0762d51067edc8a03a7dcb3"
@@ -29252,112 +29252,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::classifies complaint message as URGENT",
-          "line": 110,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61b153c55d7b1543537e45696911310dc9eeb0532e8dbf90ad720bf509a80ae5"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::generates exactly 3 suggested replies",
-          "line": 116,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8047d4065fbf36dce408e247737d9276edadb350e7aa818c5c187ea12ad9c35"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns sentiment score in [-1, 1]",
-          "line": 122,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8f8ed9f434b914a1a655de50b15fd15cc22cfcca32e44b10c7489a8dcc3d6d3"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns the priority, the suggested replies and the sentiment score and no other key when the classification succeeds",
-          "line": 129,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ad0860ca6602b74f82679355c508d3700b1bdbbcef66d5b17903aa078e8bd84"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns the NORMAL defaults and no other key when the AI call fails",
-          "line": 140,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d571cb786acc6fb05e1ac202afbba7f2d896eef38cbb6b7838a7808413d24a3d"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::sends only the message line as the user prompt when the message has no conversation and no brand voice is configured",
-          "line": 154,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc906d302cac2d320e7049c99d6300aed4a76c2e6aa7f475457f50a93508765f"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::sends the message, its conversation context and the brand voice as the user prompt and nothing else",
-          "line": 166,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c19b1580817cffa638c990fb14ab0439eca358b04e04b7eae8032c8ba48709e8"
+          "bodyHash": "c92685a3ef8514e7db6c0cf8cad7a9eced431e25cccfdc5810807ba4ce218344"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::writes the priority, the replies the guardrails allow, the sentiment score and the processing time to the message and nothing else",
-          "line": 202,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c9e873ee2a66cc8c035184a0a3c27ba964ab994ca07abaa6493ea17434145b68"
+          "bodyHash": "93a3c586a9547e4bfbe289212875f6e23693d45248e44c8d3e122df6f89e625f"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::writes the triage result inside the unit of work's transaction when one is given",
-          "line": 236,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8323317909fe66616e6afaf3a2a8049e5db2d093a7d6e489728bcc76e1c02a49"
+          "bodyHash": "621ef9f0fa4e5a4fea895a2ddb9c10380a461d1e96b04c8cad3c88c6acc7286e"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::handles AI failure gracefully (returns NORMAL defaults, no crash)",
-          "line": 249,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4aa730b64f4ff8617300f5af750ea061cca69a652eb7c3439afb4abdae8962f8"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::updates message with triage data + aiProcessedAt timestamp",
-          "line": 260,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a481f9e2169cdfeef2981f86f10d1725157aead48811ce73d0657a6755393f19"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns NOT_FOUND when message does not exist",
-          "line": 270,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a113e1b6f8418592770c441342705d30032d9b633e44bdfd0a77ecd6968b0edf"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::invokes generateStructured with system + few-shot + user messages",
-          "line": 278,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf715a7078ba0b9ae4eafc965890b2302c1c69ee368d6220ffcf3c39c6a2c29e"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::$name → priority is one of URGENT/HIGH/NORMAL/LOW",
-          "line": 345,
+          "line": 369,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a713753e6c91b2d04763298a69cd400b8e4971526b27ea0b0e82be1d58a84a95"
+          "bodyHash": "b30684515cb256f622e35e04efe869897ccb8c4378fa5035e1a75c02028273fd"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::$name → sentiment in [-1, 1] and exactly 3 replies",
-          "line": 366,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c45fc26d641dc982b1be22255de833a4fe6a5cfc159fd72ea9e8a6e2dc3fb841"
+          "bodyHash": "cd11eddbb0bb32ce44bcb397e04aa7c82749d843b752ea29483d13d2a31f7441"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::same input twice produces the same output (deterministic mock = deterministic use case)",
-          "line": 389,
+          "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "118292da300375c5e7d085bc704cd19f8671c81e0a5af5674cf38b095785565a"
@@ -53466,25 +53466,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
+          "id": "apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts::finds the message by its id and selects only its id, body, provider and conversation",
+          "line": 37,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "03a08dc83424f9f8d968e4d122e13926fc1056736498822f0767c7cb6ec44fb8"
+        },
+        {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts::writes triage when message has aiProcessedAt = null (first attempt)",
-          "line": 35,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1aaa8a227068951b42d717a81b2e3af50f63927835a5528060150a7a69c597d5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts::no-ops silently when message was already triaged (updateMany count = 0)",
-          "line": 58,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7447e17d1f4373a320cb848ba02adabce1dd66b8dfc380a9c80f374728070aab"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PrismaTriageMessageAdapter.test.ts::writes only the four triage fields when the data it receives carries another property",
-          "line": 67,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee86e7f6ad0cc37f92618e219f586e774989766b1131b308d3880895ec0f70b1"
@@ -92118,6 +92125,41 @@
       "subject": {
         "stem": "forwardedFor",
         "module": "apps/client/lib/http/forwardedFor.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/lib/integrations/__tests__/registry.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/client/lib/integrations/__tests__/registry.test.ts::offers exactly zapier, make, google-drive, saml-sso, oidc, slack and notion, in that order and with their categories",
+          "line": 28,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cfd89c3d0fa5c416b7f25e41b529905c03aaf700699dc003f733ce6ee093bdcd"
+        },
+        {
+          "id": "apps/client/lib/integrations/__tests__/registry.test.ts::leads every card that is not coming soon to a settings path whose page exists in the portal",
+          "line": 42,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d143e2efae5f0716b9e13478db264b978e0444b93fea1c81eb26de81509f39b5"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "registry",
+        "module": "apps/client/lib/integrations/registry.ts",
         "imported": true
       },
       "duplicate": null,

@@ -36,7 +36,6 @@ function makeMockPort() {
       id: "msg-1",
       body: "This product is terrible, I want a refund!",
       provider: "INSTAGRAM",
-      authorHandle: "@angry_customer",
       conversationId: null,
     }),
     getConversationContext: vi.fn().mockResolvedValue([]),
@@ -61,24 +60,50 @@ function makeMockAI(
   } as unknown as AIServicePort;
 }
 
-function makeBrandVoiceResolver(voice = "Warm, short sentences, no emoji") {
-  return vi.fn(async (_accountId: string): Promise<string | undefined> => voice);
+/** A brand-voice resolver that answers `voice` for every account. */
+interface BrandVoiceResolverDouble {
+  readonly voice: string;
+  readonly resolve: (accountId: string) => Promise<string | undefined>;
 }
 
-/** Guardrails that refuse exactly the replies listed and allow every other text. */
-function makeGuardrails(refusedReplies: ReadonlyArray<string> = []): GuardrailEvaluationPort {
+function makeBrandVoiceResolver(
+  overrides?: Partial<BrandVoiceResolverDouble>
+): BrandVoiceResolverDouble {
+  const voice = overrides?.voice ?? "Warm, short sentences, no emoji";
   return {
+    voice,
+    resolve: vi.fn(async (_accountId: string): Promise<string | undefined> => voice),
+    ...overrides,
+  };
+}
+
+/** Guardrails that refuse exactly the replies in `refusedReplies` and allow every other text. */
+interface ScriptedGuardrails extends GuardrailEvaluationPort {
+  readonly refusedReplies: ReadonlyArray<string>;
+}
+
+function makeGuardrails(overrides?: Partial<ScriptedGuardrails>): ScriptedGuardrails {
+  const refusedReplies = overrides?.refusedReplies ?? [];
+  return {
+    refusedReplies,
     evaluate: vi.fn(async (input: GuardrailInput): Promise<GuardrailDecision> =>
       refusedReplies.includes(input.text)
         ? { allow: false, guardrailName: "content-policy", reason: "refused", severity: "high" }
         : { allow: true }
     ),
+    ...overrides,
   };
 }
 
 /** A unit of work that records, in `events`, where each transaction begins and commits. */
-function makeUnitOfWork(events: string[] = []): { unitOfWork: UnitOfWork; events: string[] } {
-  const unitOfWork: UnitOfWork = {
+interface RecordingUnitOfWork extends UnitOfWork {
+  readonly events: string[];
+}
+
+function makeUnitOfWork(overrides?: Partial<RecordingUnitOfWork>): RecordingUnitOfWork {
+  const events = overrides?.events ?? [];
+  return {
+    events,
     async executeInTransaction<T>(fn: () => Promise<T>): Promise<T> {
       events.push("begin");
       const value = await fn();
@@ -91,8 +116,8 @@ function makeUnitOfWork(events: string[] = []): { unitOfWork: UnitOfWork; events
       events.push("commit");
       return value;
     },
+    ...overrides,
   };
-  return { unitOfWork, events };
 }
 
 describe("TriageInboxMessageUseCase", () => {
@@ -168,7 +193,6 @@ describe("TriageInboxMessageUseCase", () => {
       id: "msg-1",
       body: "This product is terrible, I want a refund!",
       provider: "INSTAGRAM",
-      authorHandle: "@angry_customer",
       conversationId: "conv-1",
     });
     port.getConversationContext.mockResolvedValue([
@@ -179,7 +203,7 @@ describe("TriageInboxMessageUseCase", () => {
       port,
       ai,
       triageSpec,
-      makeBrandVoiceResolver("Warm, short sentences, no emoji")
+      makeBrandVoiceResolver({ voice: "Warm, short sentences, no emoji" }).resolve
     );
 
     await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
@@ -208,7 +232,7 @@ describe("TriageInboxMessageUseCase", () => {
       triageSpec,
       undefined,
       undefined,
-      makeGuardrails([refusedReply])
+      makeGuardrails({ refusedReplies: [refusedReply] })
     );
 
     await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
@@ -234,16 +258,16 @@ describe("TriageInboxMessageUseCase", () => {
   });
 
   it("writes the triage result inside the unit of work's transaction when one is given", async () => {
-    const { unitOfWork, events } = makeUnitOfWork();
+    const unitOfWork = makeUnitOfWork();
     port.updateMessageTriage.mockImplementation(async () => {
-      events.push("write");
+      unitOfWork.events.push("write");
     });
     useCase = new TriageInboxMessageUseCase(port, ai, triageSpec, undefined, unitOfWork);
 
     const result = await useCase.execute({ messageId: "msg-1", accountId: "acc-1" });
 
     assert.ok(result.ok);
-    assert.deepStrictEqual(events, ["begin", "write", "commit"]);
+    assert.deepStrictEqual(unitOfWork.events, ["begin", "write", "commit"]);
   });
 
   it("handles AI failure gracefully (returns NORMAL defaults, no crash)", async () => {
@@ -350,7 +374,6 @@ describe("TriageInboxMessageUseCase / eval set (consistency)", () => {
         id: "msg-eval",
         body: "ignored",
         provider: "INSTAGRAM",
-        authorHandle: null,
         conversationId: null,
       });
       const ai = makeMockAI({ ok: true, value: classification });
@@ -371,7 +394,6 @@ describe("TriageInboxMessageUseCase / eval set (consistency)", () => {
         id: "msg-eval",
         body: "ignored",
         provider: "INSTAGRAM",
-        authorHandle: null,
         conversationId: null,
       });
       const ai = makeMockAI({ ok: true, value: classification });

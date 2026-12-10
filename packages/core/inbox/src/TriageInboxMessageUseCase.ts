@@ -34,7 +34,6 @@ export interface TriageMessagePort {
     id: string;
     body: string;
     provider: string;
-    authorHandle: string | null;
     conversationId: string | null;
   } | null>;
   getConversationContext(conversationId: string, limit: number): Promise<string[]>;

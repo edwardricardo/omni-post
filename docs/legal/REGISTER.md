@@ -68,12 +68,12 @@ Decision: the legal basis of each purpose in section 2, once that list exists.
 
 The personal-data classification ([`classification/personal-data.json`](classification/personal-data.json)) assigns every `personal` field one of four subjects, shown in the page's Subject column. The current figures are the page's Summary table.
 
-| Subject         | Whose data, as the classification uses it                                                               |
-| --------------- | ------------------------------------------------------------------------------------------------------- |
-| `customer-user` | The tenant account and the users of the client portal (`Account`, `CustomerUser`, `ProjectMember`, …)   |
-| `admin-user`    | The operators of the Admin portal (`AdminUser`, `AdminSession`, `AdminLoginAttempt`, …)                 |
-| `third-party`   | The people who use neither portal (`Mention`, `SocialMessage`, `DsarRequest`, `SocialOutboundReply`, …) |
-| `organisation`  | An organisation that may be a natural person                                                            |
+| Subject         | Whose data, as the classification uses it                                                             |
+| --------------- | ----------------------------------------------------------------------------------------------------- |
+| `customer-user` | The tenant account and the users of the client portal (`Account`, `CustomerUser`, `ProjectMember`, …) |
+| `admin-user`    | The operators of the Admin portal (`AdminUser`, `AdminSession`, `AdminLoginAttempt`, …)               |
+| `third-party`   | People who use neither portal (`Mention`, `SocialMessage`, `LinkClick`, `DsarRequest`, …)             |
+| `organisation`  | An organisation that may be a natural person                                                          |
 
 ## 5. Categories of personal data
 

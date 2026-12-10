@@ -116,26 +116,23 @@ schema changes (see `bin/regen-tenant-tables.sh` — TODO if not yet
 present).
 
 ```
-AIPromptTemplate            BulkScheduleBatch       Glossary
-AccountCredential           ConsentRecord
-AccountOnboarding           ContentTemplate         InstagramStoryProject
-AccountSubscription         Conversion              IntegrationApiKey
-AiTokenUsage                                        IntegrationSubscription
-ApiKey                                              Invoice
-ApprovalWorkflow                                    MediaAsset
-AssetFolder                 CustomReport            Mention
-AssetTag                    CustomerUser            OidcConfiguration
-BillingEvent (*)            DsarRequest             Project
-BrandKit                    GatewaySwitchEvent      ExternalNotificationConfig
-BrandVoice                  ReferralCode            RepurposeProposal
-SagaInstance                SamlConfiguration       SamlSession
-SchedulingRule              SocialConversation      SocialMessage
-StyleGuideRule              Task                    Template
-TrackedTerm                 TrendRadarResult        UsageMetric
-VideoProcessingJob
-Campaign                    ScheduledReport
-RecurringPost               TrackedLink
-GeneratedImage              ProjectMember
+AIPromptTemplate            BulkScheduleBatch       IntegrationSubscription
+AccountCredential           ConsentRecord           Invoice
+AccountOnboarding           ContentTemplate         MediaAsset
+AccountSubscription         Conversion              Mention
+AiTokenUsage                CustomReport            OidcConfiguration
+ApiKey                      CustomerUser            Project
+ApprovalWorkflow            DsarRequest             ExternalNotificationConfig
+AssetFolder                 GatewaySwitchEvent      RepurposeProposal
+AssetTag                    ReferralCode            SagaInstance
+BillingEvent (*)            Glossary                SamlConfiguration
+BrandKit                    InstagramStoryProject   SamlSession
+BrandVoice                  IntegrationApiKey       SchedulingRule
+SocialConversation          SocialMessage           StyleGuideRule
+Task                        Template                TrackedTerm
+TrendRadarResult            UsageMetric             VideoProcessingJob
+Campaign                    ScheduledReport         RecurringPost
+TrackedLink                 GeneratedImage          ProjectMember
 Channel                     Post                    PostContent
 PostMedia
 ```
