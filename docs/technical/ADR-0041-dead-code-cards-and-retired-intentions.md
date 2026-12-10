@@ -335,15 +335,18 @@
    in AUTH-RL-1, OBS-2 and OBS-6, and so did `middleware/correlationMiddleware.ts`, its intention
    in CORRELATION-ID-HOOKS-CONTRADICT-DECISION-2-10, where the live `request.id` serves it. Of card
    C6, `health/healthMetrics.ts` left with #1062, its intention in OBS-1. Of card C11,
-   `content/SyncScheduler.ts` left with #1062, its intention in DC-11. Today, read on 2026-12-03:
-   the live `SyncEngine` holds the scheduler's streams, its two event handlers and its
-   content-change consumer (`content/SyncEngineImpl.ts:31-42,63-83,95-134`), though no production
-   file calls the `initialize` that starts them (`content/SyncEngineBase.ts:68-87`), and the
-   scheduler's metrics per channel have no live counterpart, a gap that DEF-179 holds
-   (`content/SyncEngineImpl.ts:438-461`). Of the same card, `InMemoryTokenBucketRateLimiter` moved
-   to the test helpers. On no card, two re-exports, `infrastructure/container/index.ts` and
-   `lib/templates/templateEngine.ts`, left with #1062, and their suites import the modules they
-   re-exported.
+   `content/SyncScheduler.ts` left with #1062, its intention in DC-11. The `SyncEngine` that held
+   the scheduler's streams, its two event handlers and its content-change consumer
+   (`content/SyncEngineImpl.ts:31-42,63-83,95-134` at commit `3bb2d5f98`), and whose
+   `initialize`, which starts them, no production file called (`content/SyncEngineBase.ts:68-87`
+   at the same commit), left with #@@PR20@@ with the rest of the content directory (the entry "On
+   no card, the content directory" below), its intention in SY-03 and SY-06. The scheduler's
+   metrics per channel had no live counterpart in it: the engine kept a placeholder count per
+   channel and its metric reads answered defaults (`content/SyncEngineImpl.ts:438-461` at the
+   same commit), the gap DEF-179 held, which closed with it. Of the same card,
+   `InMemoryTokenBucketRateLimiter` moved to the test helpers. On no card, two re-exports,
+   `infrastructure/container/index.ts` and `lib/templates/templateEngine.ts`, left with #1062, and
+   their suites import the modules they re-exported.
    Of card C9, `TipTapContentEditor` left with #1061, and with it the six `@tiptap/*`
    declarations of `packages/ui`: its intention is in DC-9, and the live rich-text editor is the
    client's `TipTapEditor.tsx`. On no card, the storage adapters `storage-gcs` and `storage-azure`
