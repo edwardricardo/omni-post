@@ -38184,245 +38184,245 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should create a new post aggregate",
-          "line": 40,
+          "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2bb0e80ce642d73e5e0eb1aa581426a099f843556e6fba04643985b954de9df0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostCreated event on creation",
-          "line": 54,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff34e9281d1cba5c7fc19a239d33dd6476cb1c53ce1b5288da035d527aee2556"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostScheduled event when created with scheduledAt",
-          "line": 74,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c27b4c64bc433085b4134eb50225a85f1c62cc5b91904d57439c53ca2db11bed"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should reject empty body",
-          "line": 97,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49b06febc87fcc5135ebe5ba5e4666f24baec806fb27f881edb5670421d1bf69"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have scheduledAt undefined on fresh draft",
-          "line": 106,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06d0447677307670f763b717f2e6f8a665885ec26456531a3f243d3e3f91b1ec"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have domain event type string PostCreated",
-          "line": 114,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9d3ca62e3d2a8e88dc0402c16c47d7701634e94f7a11cdc9481934153431cc2"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should emit PostCreated event with locale matching the content locale",
-          "line": 124,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4fbc37b667b030822345f54983875ad846530bec714a3b556ed8631c72cb2a0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should default locale to 'en' in PostCreated event when no locale specified",
-          "line": 136,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6021d38dddc9a5d5c549be498b0c61b3768f807a79ac46a8da65e37fcecc0078"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should update content and raise event",
-          "line": 147,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e5fb540001c4fe69fc38aa917255ac53d0a4c357c4acf307048f1787340051f"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should not allow updates when published",
-          "line": 172,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "745c0a041576799345980a77c31d8cc78b5aedfca80cfc4d29fee1d9d47432cd"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have updatedAt after createdAt following content update",
-          "line": 190,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "567a070fbfebb294111e5e864d6ce6b904af06b2c5f9615421b929309d3f8551"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should schedule and raise event",
-          "line": 211,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c59fc92110212a9c4ca3a11a5118567dc674810a73f1b1c2fe697759d77a9bea"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should unschedule and raise event",
-          "line": 236,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b33dbff0984d6c6f742fe067760526e9492c85cca74f7519b267e302a1191a8"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostScheduled event type string after schedule()",
-          "line": 258,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2a24377d819ece38c2a84455616c8d15468a6ec35f40381dd2c11d989619d0b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should go through full publishing lifecycle",
-          "line": 274,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2865ce156b26d37fa08f27164b71bb50cda47b2f61f4dbefe447ba81df95e0be"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should handle publishing failure",
-          "line": 312,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed31d73a10c13de8f19eff572937ef72d82e1052cf8116e6dbc97d296a5a45bc"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should cancel and raise event",
-          "line": 341,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47c706d02aa237e345e12d15fcb13776b067fea683177ecd339b0b491aa49c62"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostCancelled from draft status",
-          "line": 366,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d5d56abdf3b34a7752c60b7258476d08b782e632e21229573515e1a2d4a9835"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should add media and raise event",
-          "line": 386,
+          "line": 391,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a5746081515c1e3d44a00d105c758192ed819099e28bb1b76ef406996b125a9"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should remove media and raise event",
-          "line": 418,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d985920951c5edeba819d7acb89e15daf921ff845952aa10e3b261547de80d64"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::media getter returns a copy — push does not affect internal state",
-          "line": 448,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c75d982a65b4f192326c0d1bd86403c2d9ef15f51d792aecd393bcc2bed0b365"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should emit PostMediaAdded event with correct type",
-          "line": 465,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c759f2d9288ac581e954e21407b2a081afb8b45d74f598c25f198b098906ff42"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize aggregate to JSON correctly",
-          "line": 489,
+          "line": 494,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8ebd6012972bc7b6880b742a66189a002366274540d4a6c4559597c4435333e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::isReadyForPublishing should return false for draft post",
-          "line": 505,
+          "line": 510,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7c0ec73a073188987e80df7f4059695b4ae42c5a9e9b1779036381883b21518"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::isReadyForPublishing should return true for scheduled post with past time (via reconstitute)",
-          "line": 513,
+          "line": 518,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa68b5b131143f4b0cdf2e24d68ba5aefaa9efc01ab9aeca7a399bce1f78ce46"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::reconstitutes from a state that holds the persisted keys and nothing else",
-          "line": 562,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5faf2180350ab6fc1302542be0c78e2471b9bc44977409284f2de8d389126e11"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::serializes a draft to its id, project, content, status, media, version and dates alone",
-          "line": 577,
+          "line": 579,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1431ffd8c2990d6178fbcc4e2cc9bf179e6a48cb3cf2398aede551136f7ab08e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::emits PostContentUpdated with the version id it minted, in the bytes its v1 schema accepts",
-          "line": 592,
+          "line": 594,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d54ed740ab72fd90bedb91c69d1bb08d73a3e878e65e8cd002f3421b6446ae6"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::mints a fresh content version id for each content update",
-          "line": 612,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ebc87456395d8622c263cbdf378732e0ea7ebf58e7eb645181129de4ddab341"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should increment version",
-          "line": 628,
+          "line": 630,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74674d6c959367aeeb67d69acc36d1a3b33bf57f9bd3e108c6226ff94ffd90d1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should clear events after dispatch",
-          "line": 649,
+          "line": 651,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2e3dd04cb2d288691e654f25ea1fa471168e3fea1f3aee02a7a8cd090c2bf2a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should dispatch events to handlers",
-          "line": 671,
+          "line": 673,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdf4c24a0c1f8f2b4c42e114a4ae8175691cd61b2809fbe4045704238160d72d"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should support multiple handlers for same event type",
-          "line": 697,
+          "line": 699,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1edf4d71d3530d98a4c7c9dd6fb8c14148cb69ca11e34a6d7f5c54016f791eea"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize PostCreated event to JSON",
-          "line": 730,
+          "line": 732,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f1a100ad51a515d9e93fe0da71b6ac3ca46eb42d29123e6e4fddee332a4a220"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize PostPublished event to JSON",
-          "line": 749,
+          "line": 751,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe2ef9c25a680b2616b113bf5b5d463af33ed6c6f88a9822bc152d4f99ba2672"

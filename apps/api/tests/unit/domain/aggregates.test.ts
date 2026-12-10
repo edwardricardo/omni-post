@@ -8,9 +8,10 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   PostAggregate,
+  type CreatePostAggregateInput,
   type PostAggregateState,
   PostId,
   ProjectId,
@@ -33,6 +34,10 @@ import {
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 describe("Domain Aggregates & Events", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("PostAggregate", () => {
     const projectId = ProjectId.generate();
 
@@ -544,20 +549,17 @@ describe("Domain Aggregates & Events", () => {
         };
       }
 
-      function makeDraft(): PostAggregate {
+      function makeDraft(overrides: Partial<CreatePostAggregateInput> = {}): PostAggregate {
         vi.spyOn(PostId, "generate").mockReturnValue(PostId.fromStringUnsafe(POST_ID));
         const created = PostAggregate.create({
           projectId: ProjectId.fromStringUnsafe(PROJECT_ID),
           body: "Original",
+          ...overrides,
         });
         if (!created.ok) throw created.error;
         created.value.clearDomainEvents();
         return created.value;
       }
-
-      afterEach(() => {
-        vi.restoreAllMocks();
-      });
 
       it("reconstitutes from a state that holds the persisted keys and nothing else", () => {
         const post = PostAggregate.reconstitute(makePersistedState());
