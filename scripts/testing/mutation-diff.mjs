@@ -102,8 +102,9 @@ import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import {
   closeSync,
+  constants,
   existsSync,
-  lstatSync,
+  fstatSync,
   mkdirSync,
   mkdtempSync,
   openSync,
@@ -467,10 +468,24 @@ function manifestAt(context, ref, manifest, file) {
     );
   if (ref === null) {
     const absolute = path.join(context.root, manifest);
-    const entry = lstatSync(absolute, { throwIfNoEntry: false });
-    if (entry === undefined) return null;
-    if (!entry.isFile()) throw refused();
-    return readFileSync(absolute, "utf8");
+    // One open, and every later step through its descriptor: the entry that is judged is the entry
+    // that is read. `O_NOFOLLOW` makes a link fail to open, so it is refused and never followed.
+    /** @type {number} */
+    let fd;
+    try {
+      fd = openSync(absolute, constants.O_RDONLY | constants.O_NOFOLLOW);
+    } catch (error) {
+      const code = error instanceof Error && "code" in error ? error.code : undefined;
+      if (code === "ENOENT") return null;
+      if (code === "ELOOP") throw refused();
+      throw error;
+    }
+    try {
+      if (!fstatSync(fd).isFile()) throw refused();
+      return readFileSync(fd, "utf8");
+    } finally {
+      closeSync(fd);
+    }
   }
   const [listed] = git(context.root, ["ls-tree", "-z", ref, "--", manifest])
     .split("\0")
