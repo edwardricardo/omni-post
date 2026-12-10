@@ -231,7 +231,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/reports`                       | 16           | 16   |
 | `core/security`                      | 4            | 4    |
 | `core/settings`                      | 13           | 13   |
-| `core/src`                           | 1            | 1    |
+| `core/src`                           | 1            | 0    |
 | `core/style-guide`                   | 5            | 5    |
 | `core/tasks`                         | 22           | 22   |
 | `core/team`                          | 20           | 19   |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3776 |
+| **Total**                            | 4025         | 3775 |
 
 ### Rows
 
@@ -285,3 +285,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-04-outbox-dead-letter-api-moves.json`             | none                                                                                                                                                        | 2 from `apps/admin/hooks/api/useWebhooks/api.ts` to `apps/admin/hooks/api/useOutboxDeadLetter/api.ts`                                                                                                                      |
 | `2026-12-04-uncalled-provider-code-leaves.json`            | 4 in `adapters/queue-bullmq`, 1 in `packages/shared`, 4 in `providers/facebook`, 26 in `providers/instagram`, 8 in `providers/youtube`                      | none                                                                                                                                                                                                                       |
 | `2026-12-05-webhook-dashboard-surface-leaves.json`         | 2 in `admin`, 3 in `api/admin`, 2 in `api/infrastructure`, 18 in `api/webhooks`, 6 in `core/webhooks`                                                       | none                                                                                                                                                                                                                       |
+| `2026-12-10-engine-package-leaves.json`                    | 1 in `core/src`                                                                                                                                             | none                                                                                                                                                                                                                       |
