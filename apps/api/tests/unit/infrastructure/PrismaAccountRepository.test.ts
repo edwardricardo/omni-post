@@ -94,7 +94,6 @@ function makeMockPrisma() {
     videoProcessingJob: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     schedulingRule: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     template: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    apiKey: { deleteMany: vi.fn(async () => ({ count: 0 })) },
   };
   // `hardDelete` runs its whole FK-ordered cascade inside ONE transaction, so
   // the double has to model `$transaction` like the real client does: hand the

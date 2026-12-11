@@ -603,10 +603,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(activityFeedRoutes);
   await typedApp.register(mfaRoutes);
   await typedApp.register(rbacRoutes);
-
-  // Register API key management routes (create, list, rotate, deactivate)
-  const { apiKeyRoutes } = await import("./auth/apiKeyRoutes.js");
-  await typedApp.register(apiKeyRoutes);
   await typedApp.register(accountLifecycleRoutes);
   await typedApp.register(pricingRoutes);
   await typedApp.register(adminUserRoutes);
@@ -681,7 +677,6 @@ async function createApp(): Promise<FastifyInstance> {
   const { secretsRotationRoutes } = await import("./admin/secretsRotationRoutes.js");
   const { channelReauthRoutes } = await import("./admin/channelReauthRoutes.js");
   const { oidcAdminRoutes } = await import("./admin/oidcAdminRoutes.js");
-  const { apiKeyAdminRoutes } = await import("./admin/apiKeyAdminRoutes.js");
   const { massReauthRoutes } = await import("./admin/massReauthRoutes.js");
   const { trendRadarRoutes } = await import("./trends/trendRadarRoutes.js");
   const { aiLocalizedRoutes } = await import("./ai/aiLocalizedRoutes.js");
@@ -690,7 +685,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(secretsRotationRoutes);
   await typedApp.register(channelReauthRoutes);
   await typedApp.register(oidcAdminRoutes);
-  await typedApp.register(apiKeyAdminRoutes);
   await typedApp.register(massReauthRoutes);
   await typedApp.register(trendRadarRoutes);
   await typedApp.register(aiLocalizedRoutes);

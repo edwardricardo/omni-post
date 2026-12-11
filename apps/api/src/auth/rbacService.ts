@@ -389,7 +389,6 @@ export class RbacService {
       Secrets: [Permission.SECRETS_VIEW],
       "Channel Admin": [Permission.CHANNELS_FORCE_REAUTH],
       "OIDC Admin": [Permission.OIDC_REPLACE_SECRET],
-      "API Keys Admin": [Permission.APIKEYS_ADMIN_ROTATE],
       "Provider Admin (Mass)": [Permission.PROVIDERS_MASS_FORCE_REAUTH],
     };
   }

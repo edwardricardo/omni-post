@@ -3,8 +3,9 @@
  * @description SHA-256 hashing helper for AdminSession.refreshTokenHash.
  *   Plaintext refresh tokens never persist — the user receives the JWT in
  *   their cookie / Authorization header, and the DB stores only the hex
- *   digest. Lookups hash the incoming token and compare against the column.
- *   Same canonical pattern as ApiKey.keyHash (one-way, deterministic).
+ *   digest. Lookups hash the incoming token and compare against the column;
+ *   the hash is one-way and deterministic, so a copy of the column leaks no
+ *   live token while a lookup by hash still finds the session.
  * @layer infrastructure
  */
 import { createHash } from "node:crypto";

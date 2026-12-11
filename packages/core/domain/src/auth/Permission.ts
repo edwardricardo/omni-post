@@ -52,9 +52,6 @@ export enum Permission {
   // OIDC admin (replace client secret with handshake test)
   OIDC_REPLACE_SECRET = "oidc:replace_secret",
 
-  // ApiKey admin (cross-tenant rotation)
-  APIKEYS_ADMIN_ROTATE = "apikeys:admin_rotate",
-
   // Provider admin — cross-tenant mass force-reauth (post platform-secret rotation)
   PROVIDERS_MASS_FORCE_REAUTH = "providers:mass_force_reauth",
 }

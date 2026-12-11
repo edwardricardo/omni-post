@@ -50,9 +50,6 @@
       "path": "./packages/core/analytics/tsconfig.build.json"
     },
     {
-      "path": "./packages/core/apiKeys/tsconfig.build.json"
-    },
-    {
       "path": "./packages/core/application/tsconfig.build.json"
     },
     {
