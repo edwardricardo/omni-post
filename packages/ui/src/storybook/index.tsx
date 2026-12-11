@@ -237,4 +237,4 @@ export {
   exitStyleOnceClosed,
   restingCentreOffsetOf,
 } from "./dialogMotion";
-export type { CentreOffset, ContentMotion } from "./dialogMotion";
+export type { ContentMotion } from "./dialogMotion";
