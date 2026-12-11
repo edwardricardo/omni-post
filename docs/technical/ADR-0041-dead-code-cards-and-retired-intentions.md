@@ -396,7 +396,7 @@
    stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
    card C5 is left to leave.
 
-   The removal of 2026-12-04, 2026-12-05 and 2026-12-10, by card:
+   The removal of 2026-12-04, 2026-12-05, 2026-12-10 and 2026-12-11, by card:
    - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
      5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
      F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
@@ -640,13 +640,76 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      CONTENT-LIMITS-SUGGESTIONS-NO-READER. The event `PostContentUpdated` keeps its
      `contentVersionId`, an id that names no stored version
      (POST-UPDATED-CARRIES-A-CONTENT-VERSION-ID-THAT-NAMES-NO-VERSION).
+   - **On no card, the customer API key slice.** The five API operations (`GET /api-keys`,
+     `POST /api-keys`, `POST /api-keys/:id/rotate`, `DELETE /api-keys/:id` and
+     `POST /admin/api-keys/:id/rotate`), the package `@core/apiKeys` with its port and
+     repository, the administrator's page `/security/apikeys` with its hook and client, the permission
+     `apikeys:admin_rotate` and the table `ApiKey` with its guard entry and its row-security policy
+     left on 2026-12-11 with #@@PR@@, by the Maintainer's decisions of 2026-10-06 (decision D4 of
+     ADR-0034) and 2026-12-11 (decision D130). The slice was written with the first commit of the
+     tree on 2026-03-08 (`5603d6be8`), and the administrator's rotation route, page and permission
+     on 2026-05-06 (`b485a0a04`), read in `git log`, to let a customer issue, list, rotate and
+     revoke scoped keys for its own scripts, with a rotation schedule, and an administrator rotate
+     the key of any account. Nothing reached does the same today: no request was authenticated by a
+     key (`ValidateApiKeyUseCase` had no caller), the list and create routes answered 401 because
+     their handler read `request.user` where the middleware writes `request.customerUser`, the
+     administrator's rotation route bound no tenant or system context, and no link led to the
+     administrator's page. Their intention is in PUBAPI-1 and PUBAPI-2, as ADR-0034 decision 11
+     states: scoped keys on the `IntegrationApiKey` pattern, and OAuth 2.1 for third-party
+     applications. The migration `20261211000000_remove_customer_api_key_schema` also deleted the
+     stored grants of the permission, and the tenant guard set went from 55 models to 54.
+     `IntegrationApiKey` stays.
+   - **Card C2, the request path.** `roleBasedRateLimit`, `auditPermissionAccess`,
+     `debugPermissions` and `requireContextPermission` of `apps/api/src/auth/rbacMiddleware.ts`,
+     `recordLoginAttempt` of `apps/api/src/auth/redisSessionHelpers.ts` with its key prefix and its
+     two calls in the administrators' sign-in (`AuthServiceCore.login`), and the `X-API-Key`
+     security scheme of the OpenAPI document left on 2026-12-11 with #@@PR@@, by this record's card
+     and the Maintainer's decision of 2026-12-11 (decision D131) that the row rides in the pull
+     request of the customer `ApiKey` slice. The functions and the list were written with the first
+     commit of the tree on 2026-03-08 (`5603d6be8`) and the scheme on 2026-03-09 (`0e343c6b0`),
+     read in `git log`, to limit a request by the caller's role, to audit and log permission checks,
+     to check a permission in the context of a project, to record each sign-in attempt for auditing
+     and rate limiting, and to declare a key as a way to authenticate. Nothing reached does the same
+     today: nothing called the four functions, nothing read the list, and no route referenced a
+     security scheme; the throttle and the audit of a failed sign-in are the brute-force port's
+     and `AuditLog`'s. `requirePermission`, `requireAllPermissions` and
+     `requireOwnershipOrPermission` stay.
+   - **Card C3, the administrators' authentication configuration.** The keys
+     `security.maxLoginAttempts`, `lockoutDurationMinutes`, `maxConcurrentSessions` and
+     `requireMfaForRole`, and the block `rateLimit` with its two keys, of
+     `apps/api/src/admin/auth/adminAuthConfig.ts`, with their types, left on 2026-12-11 with
+     #@@PR@@, by card C3 and the Maintainer's decisions of 2026-12-11 (decisions D131 and D132),
+     and the row of `BCRYPT_ROUNDS` left `docs/security/SECRETS.md`. They were written with the
+     first commit of the tree on 2026-03-08 (`5603d6be8`), read in `git log`, to set the lockout,
+     the cap on concurrent sessions, the roles that must use a second factor and the rate limit of
+     the administrators' sign-in. Nothing reached does the same today: nothing read them. The
+     lockout in force is the brute-force port's, the cap is `AdminUser.maxConcurrentSessions`, the
+     sign-in rate limit is the `rateLimit` of `adminAuthRoutes.ts`, and the requirement of a
+     mandatory second factor is in N-SEC-5.b. The fields of the same names on `SecuritySettings`
+     and `AdminUser`, the seven `passwordPolicy.*` keys and the catalog entry
+     `OAUTH_ENCRYPTION_KEY`, which a live query reads, stay.
+   - **Card C7, the inert schema.** The tables `AdminUserPermission`, `AdminRoleHistory`,
+     `AdminLoginAttempt` and `OutboxInbox` and the column `TemplateComponent.isReusable` with its
+     index left on 2026-12-11 with #@@PR@@, by the migration
+     `20261211010000_remove_unread_admin_tables_outbox_inbox_and_reusable_flag`, by this record's
+     card and the Maintainer's decision of 2026-12-11 (decision D132). The first three and the
+     column were written with the first commit of the tree on 2026-03-08 (`5603d6be8`) and the
+     outbox inbox on 2026-04-30 (`65cf43ac4`), read in `git log`, to hold the permissions of one
+     administrator with an expiry, the history of an administrator's role changes, the forensics
+     of sign-in attempts, the deliveries a consumer had already processed and the mark of a
+     reusable template component. Nothing reached does the same today: nothing wrote or read the
+     five. Their intentions are in SUPPORT-ACCESS-1, BREAKGLASS-1 and ADM-JIT-1 for the
+     permissions, AUTH-AUDIT-1 for the attempts, the live `USER_ROLE_UPDATED` audit action for the
+     role history, the idempotent consumers for the deliveries and `TemplateComponentUsage` for the
+     components. None of the four tables was in the tenant guard set.
 
 ## Legal impact
 
-- **Personal data**: recording these decisions changes no inventory row. DC-7 removes the models
+- **Personal data**: recording these decisions changes no inventory row. DC-7 removed the models
   `AdminLoginAttempt`, `AdminUserPermission` and `AdminRoleHistory`, whose personal fields the
-  `personal-data` inventory lists, in its own pull request; `ConsentRecord` stays until LEGAL-5
-  decides it (PREG-6).
+  `personal-data` inventory listed, with #@@PR@@, and their entries left the inventory with them,
+  as did those of `ApiKey`, which that pull request removed;
+  `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
   no browser SDK, and cookieless analytics on the marketing site.
 - **OAuth permissions**: none — the cards retire no connect flow, and C8's edit of `TikTokAdapter.ts`
@@ -670,7 +733,12 @@ The section records facts for the register; it is not legal advice.
 `docs/support/outbox-dead-letter.md — updated: the permissions of the three routes, who sees the two
 actions, the fields the list sends, the menu entry, the quick action and the help section`, in the
 pull request of the removal of the webhook dashboard surface, whose paths that page lists; none for
-the other decisions of this record: no other page lists the paths they touch.
+the other decisions of this record but one: no other page lists the paths they touch. The
+exception is `docs/support/first-administrator.md`, which lists
+`apps/api/src/auth/authServiceCore.ts`, a file #@@PR@@ edited to remove the two calls of
+`recordLoginAttempt` from the administrators' sign-in; no sentence of that page describes what
+the calls did, so it is not updated. `docs/support/classification/non-features.json — removed:
+the entries of the three candidates of the customer API key slice`, in the same pull request.
 
 ## Deployment impact
 

@@ -354,7 +354,6 @@ and [T0A §10](./T0A_SECRETS_ROTATION_RUNBOOK.md#10-re-encryption-procedure-when
 | `AdminUser.mfaBackupCodes[]`    | Argon2id  | Same                              | Plaintext shown once at generation           |
 | `CustomerUser.passwordHash`     | Argon2id  | Same                              | Customer-facing                              |
 | `AdminSession.refreshTokenHash` | SHA-256   | Single-pass                       | Looked up by hash; plaintext never persisted |
-| `ApiKey.keyHash`                | SHA-256   | Single-pass                       | Same pattern as session refresh              |
 
 Rotation is implicit: every successful login re-hashes via the
 `needsRehash` path in
@@ -525,12 +524,6 @@ name nothing reads. The seed runs only when `NODE_ENV` is `development` or
 included. It creates no administrator in production: how the first one comes
 to exist there is the row "The first admin user" of the
 [deployment checklist](../deployment/DEPLOYMENT_CHECKLIST.md).
-
-### 8.3 Bcrypt rounds
-
-| Env var         | Default | Notes                                                                          |
-| --------------- | ------- | ------------------------------------------------------------------------------ |
-| `BCRYPT_ROUNDS` | 10      | Legacy parameter; the canonical password hashing path uses Argon2id (see §6.2) |
 
 ---
 

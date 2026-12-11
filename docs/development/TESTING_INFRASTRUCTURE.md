@@ -208,7 +208,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@adapters/crm-salesforce`            | 1          | 12    | 0.1                 | left the tree, #1061    |
 | `@packages/api-common`                | 1          | 10    | 0.1                 |                         |
 | `@core/campaigns`                     | 2          | 10    | 0.9                 |                         |
-| `@core/apiKeys`                       | 1          | 10    | 0.8                 |                         |
+| `@core/apiKeys`                       | 1          | 10    | 0.8                 | left the tree, #@@PR@@  |
 | `@core/auth`                          | 1          | 8     | 0.8                 |                         |
 | `@core/external-notifications`        | 1          | 8     | 0.8                 |                         |
 | `@core/ai-image`                      | 1          | 7     | 0.8                 |                         |
