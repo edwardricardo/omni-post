@@ -9,7 +9,6 @@ import type { RbacService } from "./rbacService.js";
 import { Permission } from "@core/domain/auth/Permission.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import { authLogger } from "../lib/logger.js";
-import { env } from "../config/env.js";
 
 /**
  * Resolve RbacService from the DI container attached to the Fastify instance.
@@ -31,8 +30,12 @@ function resolveUser(request: FastifyRequest) {
 }
 
 /**
- * Permission-based authorization middleware factory
- * More granular than role-based middleware
+ * @description Builds a pre-handler that lets the request through when the caller's role holds
+ *   at least one of the named permissions. It answers 401 when no caller is authenticated, 500
+ *   when the RBAC service cannot be resolved, and 403 `PERMISSION_DENIED` when the role holds
+ *   none of them.
+ * @param permissions - The permissions, any one of which grants access
+ * @returns The pre-handler
  */
 export function requirePermission(...permissions: Permission[]) {
   return async function permissionMiddleware(request: FastifyRequest, reply: FastifyReply) {
@@ -65,7 +68,12 @@ export function requirePermission(...permissions: Permission[]) {
 }
 
 /**
- * Require ALL specified permissions (more restrictive)
+ * @description Builds a pre-handler that lets the request through only when the caller's role
+ *   holds every named permission. It answers 401 when no caller is authenticated, 500 when the
+ *   RBAC service cannot be resolved, and 403 `PERMISSION_DENIED` naming the permissions the role
+ *   lacks.
+ * @param permissions - The permissions the role must all hold
+ * @returns The pre-handler
  */
 export function requireAllPermissions(...permissions: Permission[]) {
   return async function allPermissionsMiddleware(request: FastifyRequest, reply: FastifyReply) {
@@ -103,8 +111,13 @@ export function requireAllPermissions(...permissions: Permission[]) {
 }
 
 /**
- * Resource ownership middleware
- * Allows access if user owns the resource OR has the required permission
+ * @description Builds a pre-handler that lets the request through when the caller owns the
+ *   resource or, failing that, when the caller's role holds the fallback permission. It answers
+ *   401 when no caller is authenticated, 403 `PERMISSION_DENIED` when neither holds, and 500
+ *   when the RBAC service cannot be resolved or the owner cannot be read.
+ * @param getResourceOwnerId - Reads the id of the resource's owner from the request
+ * @param fallbackPermission - The permission that grants access to a caller who is not the owner
+ * @returns The pre-handler
  */
 export function requireOwnershipOrPermission(
   getResourceOwnerId: (request: FastifyRequest) => string | Promise<string>,
@@ -146,127 +159,6 @@ export function requireOwnershipOrPermission(
     } catch (error: unknown) {
       authLogger.error({ err: error }, "Ownership middleware error");
       return reply.code(500).send({ error: "Failed to verify resource ownership" });
-    }
-  };
-}
-
-/**
- * Context-aware permission middleware
- * Checks permissions based on request context (e.g., project ID)
- */
-export function requireContextPermission(
-  getContext: (request: FastifyRequest) => Promise<{ projectId?: string; userId?: string }>,
-  permission: Permission
-) {
-  return async function contextPermissionMiddleware(request: FastifyRequest, reply: FastifyReply) {
-    const user = resolveUser(request);
-    if (!user) {
-      return reply.code(401).send({ error: "Authentication required" });
-    }
-
-    try {
-      await getContext(request);
-      const userRole = user.role;
-
-      const rbacSvc = resolveRbacService(request);
-      if (!rbacSvc) {
-        return reply.code(500).send({ error: "RBAC service unavailable" });
-      }
-
-      // Check base permission
-      const hasBasePermission = await rbacSvc.hasPermission(userRole, permission);
-
-      if (!hasBasePermission) {
-        return reply.code(403).send({
-          ok: false,
-          error: {
-            code: "PERMISSION_DENIED",
-            message: `Required permission: ${permission}`,
-          },
-        });
-      }
-
-      // Additional context-based checks could be added here
-    } catch (error: unknown) {
-      authLogger.error({ err: error }, "Context permission middleware error");
-      return reply.code(500).send({ error: "Failed to verify permissions" });
-    }
-  };
-}
-
-/**
- * Rate limiting based on user role
- * Higher roles get higher rate limits
- */
-export function roleBasedRateLimit() {
-  return async function roleRateLimitMiddleware(request: FastifyRequest, reply: FastifyReply) {
-    const user = resolveUser(request);
-    if (!user) {
-      return; // Skip rate limiting for unauthenticated users (handled by other middleware)
-    }
-
-    const rateLimits = {
-      SUPER_ADMIN: { requests: 1000, window: 900 }, // 1000 req/15min
-      ADMIN: { requests: 500, window: 900 }, // 500 req/15min
-      SUPPORT: { requests: 200, window: 900 }, // 200 req/15min
-    };
-
-    const userLimit = rateLimits[user.role as keyof typeof rateLimits];
-
-    if (userLimit) {
-      reply.header("X-RateLimit-Limit", userLimit.requests.toString());
-      reply.header("X-RateLimit-Window", userLimit.window.toString());
-      reply.header("X-RateLimit-Role", user.role);
-    }
-  };
-}
-
-/**
- * Audit middleware that logs permission checks
- */
-export function auditPermissionAccess(operation: string) {
-  return async function auditMiddleware(request: FastifyRequest, reply: FastifyReply) {
-    const user = resolveUser(request);
-    if (!user) {
-      return;
-    }
-
-    const auditData = {
-      userId: user.id,
-      userRole: user.role,
-      operation,
-      endpoint: request.url,
-      method: request.method,
-      timestamp: new Date(),
-      ip: request.ip,
-      userAgent: request.headers["user-agent"],
-    };
-
-    authLogger.info({ auditData }, "Permission access audit");
-
-    reply.header("X-Audit-Trail-Id", `audit_${Date.now()}_${user.id}`);
-  };
-}
-
-/**
- * Development helper: Log user permissions for debugging
- */
-export function debugPermissions() {
-  return async function debugMiddleware(request: FastifyRequest, _reply: FastifyReply) {
-    const user = resolveUser(request);
-    if (env.NODE_ENV === "development" && user) {
-      const rbacSvc = resolveRbacService(request);
-      if (rbacSvc) {
-        const userPermissions = await rbacSvc.getUserPermissions(user.id, user.role);
-        authLogger.debug(
-          {
-            email: user.email,
-            role: user.role,
-            permissions: userPermissions.permissions,
-          },
-          "RBAC DEBUG: User permissions"
-        );
-      }
     }
   };
 }

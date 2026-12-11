@@ -292,11 +292,6 @@ async function createApp(): Promise<FastifyInstance> {
             scheme: "bearer",
             bearerFormat: "JWT",
           },
-          apiKey: {
-            type: "apiKey",
-            in: "header",
-            name: "X-API-Key",
-          },
           cookieAuth: {
             type: "apiKey",
             in: "cookie",

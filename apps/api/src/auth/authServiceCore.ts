@@ -30,7 +30,6 @@ import type {
 
 import {
   getRedisInstance,
-  recordLoginAttempt,
   getActiveSessionCount,
   storeSessionFingerprint,
   trackActiveSession,
@@ -180,16 +179,6 @@ export class AuthServiceCore extends AuditableService {
         deviceId: generateDeviceId(userAgent || "", ipAddress || ""),
         browserFingerprint: generateBrowserFingerprint(userAgent || ""),
       };
-
-      if (this.hasRedis) {
-        await recordLoginAttempt({
-          email: credentials.email,
-          ipAddress: sessionFingerprint.ipAddress,
-          userAgent: sessionFingerprint.userAgent,
-          timestamp: new Date(),
-          success: false,
-        });
-      }
 
       const userResult = await this.userRepo.findCredentialsByEmail(credentials.email);
       if (!userResult.ok) {
@@ -342,16 +331,6 @@ export class AuthServiceCore extends AuditableService {
       }
 
       const tokens = await this.createSession(user, sessionFingerprint);
-
-      if (this.hasRedis) {
-        await recordLoginAttempt({
-          email: credentials.email,
-          ipAddress: sessionFingerprint.ipAddress,
-          userAgent: sessionFingerprint.userAgent,
-          timestamp: new Date(),
-          success: true,
-        });
-      }
 
       await this.userRepo.update(user.id, { lastLoginAt: new Date() });
 

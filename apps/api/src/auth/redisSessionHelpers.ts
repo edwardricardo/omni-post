@@ -1,7 +1,7 @@
 /**
  * @file redisSessionHelpers.ts
  * @description Redis-backed session management utilities: token blacklisting,
- *              session fingerprint storage, active session tracking, and login attempt recording.
+ *              session fingerprint storage and active session tracking.
  * @layer infrastructure
  */
 
@@ -11,29 +11,33 @@ import type { Redis } from "ioredis";
 // Redis key prefixes
 const TOKEN_BLACKLIST_PREFIX = "auth:blacklist:";
 const SESSION_FINGERPRINT_PREFIX = "auth:fingerprint:";
-const LOGIN_ATTEMPTS_PREFIX = "auth:attempts:";
 const ACTIVE_SESSIONS_PREFIX = "auth:sessions:";
 
 // Module-level Redis instance (set by index.ts at startup)
 let redisInstance: Redis | undefined;
 
 /**
- * Set the Redis instance used by all session helper functions.
- * Called once during application startup from index.ts.
+ * @description Sets the Redis instance used by all session helper functions. Called once during
+ *   application startup from index.ts.
+ * @param redis - The connection every helper of this module uses
  */
 export function setRedisInstance(redis: Redis): void {
   redisInstance = redis;
 }
 
 /**
- * Get current Redis instance (used internally by AuthService to check availability).
+ * @description Gets the current Redis instance, which AuthService reads to know whether the
+ *   Redis-backed session features are available.
+ * @returns The instance, or `undefined` when none has been set
  */
 export function getRedisInstance(): Redis | undefined {
   return redisInstance;
 }
 
 /**
- * Check if a token has been blacklisted.
+ * @description Checks whether a token has been blacklisted.
+ * @param token - The token, looked up by its SHA-256 hash
+ * @returns `true` when the token is blacklisted; `false` otherwise or without Redis
  */
 export async function isTokenBlacklisted(token: string): Promise<boolean> {
   if (!redisInstance) return false;
@@ -43,7 +47,10 @@ export async function isTokenBlacklisted(token: string): Promise<boolean> {
 }
 
 /**
- * Add a token to the blacklist with TTL based on its expiration.
+ * @description Adds a token to the blacklist until its expiration. A token already expired is not
+ *   stored.
+ * @param token - The token, stored by its SHA-256 hash
+ * @param exp - The token's expiration, in seconds since the epoch
  */
 export async function blacklistToken(token: string, exp: number): Promise<void> {
   if (!redisInstance) return;
@@ -56,7 +63,10 @@ export async function blacklistToken(token: string, exp: number): Promise<void> 
 }
 
 /**
- * Store a session fingerprint hash in Redis with the given TTL.
+ * @description Stores a session fingerprint hash in Redis with the given TTL.
+ * @param sessionId - The session the fingerprint belongs to
+ * @param fingerprintHash - The hash of the device fingerprint
+ * @param ttlSeconds - How long the entry is kept, in seconds
  */
 export async function storeSessionFingerprint(
   sessionId: string,
@@ -72,7 +82,9 @@ export async function storeSessionFingerprint(
 }
 
 /**
- * Retrieve the stored fingerprint hash for a session.
+ * @description Retrieves the stored fingerprint hash for a session.
+ * @param sessionId - The session whose fingerprint is read
+ * @returns The hash, or `null` when none is stored or without Redis
  */
 export async function getStoredFingerprint(sessionId: string): Promise<string | null> {
   if (!redisInstance) return null;
@@ -80,7 +92,8 @@ export async function getStoredFingerprint(sessionId: string): Promise<string | 
 }
 
 /**
- * Remove a session fingerprint from Redis.
+ * @description Removes a session fingerprint from Redis.
+ * @param sessionId - The session whose fingerprint is removed
  */
 export async function removeSessionFingerprint(sessionId: string): Promise<void> {
   if (!redisInstance) return;
@@ -88,7 +101,10 @@ export async function removeSessionFingerprint(sessionId: string): Promise<void>
 }
 
 /**
- * Track an active session for a user (Redis set with TTL).
+ * @description Tracks an active session for a user (Redis set with TTL).
+ * @param userId - The user the session belongs to
+ * @param sessionId - The session added to the user's set
+ * @param ttlSeconds - How long the user's set is kept, in seconds
  */
 export async function trackActiveSession(
   userId: string,
@@ -101,7 +117,9 @@ export async function trackActiveSession(
 }
 
 /**
- * Get the number of active sessions for a user.
+ * @description Gets the number of active sessions for a user.
+ * @param userId - The user whose sessions are counted
+ * @returns The count; `0` without Redis
  */
 export async function getActiveSessionCount(userId: string): Promise<number> {
   if (!redisInstance) return 0;
@@ -109,24 +127,8 @@ export async function getActiveSessionCount(userId: string): Promise<number> {
 }
 
 /**
- * Record a login attempt in Redis for auditing and rate limiting.
- */
-export async function recordLoginAttempt(attempt: {
-  email: string;
-  ipAddress: string;
-  userAgent: string;
-  timestamp: Date;
-  success: boolean;
-}): Promise<void> {
-  if (!redisInstance) return;
-  const key = `${LOGIN_ATTEMPTS_PREFIX}${attempt.email}:${attempt.ipAddress}`;
-  await redisInstance.lpush(key, JSON.stringify(attempt));
-  await redisInstance.expire(key, 24 * 60 * 60); // Keep for 24 hours
-  await redisInstance.ltrim(key, 0, 99); // Keep last 100 attempts
-}
-
-/**
- * Delete all active session tracking for a user (used during bulk revocation).
+ * @description Deletes all active session tracking for a user (used during bulk revocation).
+ * @param userId - The user whose session set is deleted
  */
 export async function deleteActiveSessionsKey(userId: string): Promise<void> {
   if (!redisInstance) return;
