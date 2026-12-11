@@ -671,9 +671,15 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      to check a permission in the context of a project, to record each sign-in attempt for auditing
      and rate limiting, and to declare a key as a way to authenticate. Nothing reached does the same
      today: nothing called the four functions, nothing read the list, and no route referenced a
-     security scheme; the throttle and the audit of a failed sign-in are the brute-force port's
-     and `AuditLog`'s. `requirePermission`, `requireAllPermissions` and
-     `requireOwnershipOrPermission` stay.
+     security scheme; a failed sign-in at `POST /auth/login` is throttled by the HTTP limiter's
+     rule for that route (`apps/api/src/security/httpRateLimitPreHandler.ts`) and audited by the
+     sign-in's own `AuditLog` rows. `requirePermission` stays. `requireAllPermissions` and
+     `requireOwnershipOrPermission`, which the card had kept for N-AUTH-3, left with the same pull
+     request by the Maintainer's decision of 2026-12-11 (decision D139), with
+     `RbacService.hasPermission`, which only the second of them called. The three were written
+     with the first commit of the tree, to ask a route for every one of several permissions and
+     to let the owner of a resource through; nothing called the two guards, and their intention
+     is in N-AUTH-3.
    - **Card C3, the administrators' authentication configuration.** The keys
      `security.maxLoginAttempts`, `lockoutDurationMinutes`, `maxConcurrentSessions` and
      `requireMfaForRole`, and the block `rateLimit` with its two keys, of
@@ -686,8 +692,8 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      lockout in force is the brute-force port's, the cap is `AdminUser.maxConcurrentSessions`, the
      sign-in rate limit is the `rateLimit` of `adminAuthRoutes.ts`, and the requirement of a
      mandatory second factor is in N-SEC-5.b. The fields of the same names on `SecuritySettings`
-     and `AdminUser`, the seven `passwordPolicy.*` keys and the catalog entry
-     `OAUTH_ENCRYPTION_KEY`, which a live query reads, stay.
+     and `AdminUser`, the eight `passwordPolicy.*` keys, which the card's text counts as seven,
+     and the catalog entry `OAUTH_ENCRYPTION_KEY`, which a live query reads, stay.
    - **Card C7, the inert schema.** The tables `AdminUserPermission`, `AdminRoleHistory`,
      `AdminLoginAttempt` and `OutboxInbox` and the column `TemplateComponent.isReusable` with its
      index left on 2026-12-11 with #@@PR@@, by the migration

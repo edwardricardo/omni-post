@@ -448,11 +448,12 @@ table:
 1. **The slice leaves whole (decision D130).** Its five API operations, its package `@core/apiKeys` with its port and
    repository, Admin's page for it and the Admin permission `apikeys:admin_rotate` leave the tree. The slice
    `IntegrationApiKey` of decision 11 stays.
-2. **The table leaves, and the stored grants of the permission with it (decision D130).** The table `ApiKey` leaves by
-   `infra/prisma/migrations/20261211000000_remove_customer_api_key_schema/migration.sql`, which also deletes the
-   stored grants of `apikeys:admin_rotate`, so the tree stores no customer API key.
-3. **The requirement stays in the plan (decision D130).** Scoped keys for a customer's own scripts remain a
-   requirement of the plan row PUBAPI-1, to be built on the credential seam.
+2. **The table leaves (decision D130).** The table `ApiKey` leaves by
+   `infra/prisma/migrations/20261211000000_remove_customer_api_key_schema/migration.sql`, so the tree stores no
+   customer API key. The same migration deletes the stored grants of `apikeys:admin_rotate`: decision D130 did not
+   decide that, and the Maintainer was told of it on 2026-12-11, in the message that carried decision D132.
+3. **The requirement stays in the plan.** Decision D130 decided no design for it: scoped keys for a customer's own
+   scripts remain the plan row PUBAPI-1, on the `IntegrationApiKey` pattern, as decision 11 above states.
 
 ## Legal impact
 
