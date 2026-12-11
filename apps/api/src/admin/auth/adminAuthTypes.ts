@@ -467,14 +467,6 @@ export interface AdminAuthConfig {
     backupCodesCount: number;
   };
   security: {
-    maxLoginAttempts: number;
-    lockoutDurationMinutes: number;
     sessionInactivityTimeout: number; // Minutes
-    maxConcurrentSessions: number;
-    requireMfaForRole: AdminRole[];
-  };
-  rateLimit: {
-    loginAttemptsPerMinute: number;
-    loginAttemptsPerHour: number;
   };
 }
