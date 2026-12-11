@@ -27,7 +27,7 @@
       "total": 1194
     },
     "blocks": {
-      "total": 14827,
+      "total": 14817,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14575
+        "BEHAVIOURAL": 14565
       }
     },
     "deleted": {
@@ -11992,7 +11992,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 23,
+      "blockCount": 22,
       "blocks": [
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should grant Super Admin all permissions",
@@ -12027,7 +12027,7 @@
           "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1db2ba978e6dc9423c7d0bddd981dcbbf418eab61c17adc6c042a29d378c6e6f"
+          "bodyHash": "0e88f7b88dfa620845607574537c1b5284a8e156b9bb7d4cb35926f4adecec24"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should enforce role modification hierarchy",
@@ -12107,50 +12107,43 @@
           "bodyHash": "4a3498bdfee4e766905caf98ea0f5ff6ef3efc1bafcd65bc4f9a52c557d43788"
         },
         {
-          "id": "apps/api/tests/rbac.integration.test.ts::should check hasPermission correctly",
-          "line": 409,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7302ce9e2b86a5d26b2550c6bf57061888c7fd9fce67aada27d45441d4000b54"
-        },
-        {
           "id": "apps/api/tests/rbac.integration.test.ts::should check hasAnyPermission correctly",
-          "line": 420,
+          "line": 409,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99a15d8dd9dc93c1305f7357d1515b483152030adf498d376685d90c949f1dae"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should check hasAllPermissions correctly",
-          "line": 433,
+          "line": 422,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0f18a233ce149de669c3473684426021943dd2393d2d1b2fce9f13d861368bbd"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should create audit log for role updates",
-          "line": 463,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "564dab2bd43ea75c5dd4dd50facdc82424912d13fb340cd760a93a09f9a3c748"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should record complete audit trail information",
-          "line": 506,
+          "line": 495,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27c1362c11c68604d943e49a132fd421a37fe80728aebf5b96f9f3ba2ef8f58f"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should handle complete role upgrade workflow",
-          "line": 589,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dfff207fc7368ee5c9181af471a44a10ed5b3115b06154b4401a0726595c6d9"
         },
         {
           "id": "apps/api/tests/rbac.integration.test.ts::should prevent privilege escalation",
-          "line": 619,
+          "line": 608,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f2ed4bd33466e9b448e61c8600d7573b9cca9d3c8e071bd4939ee5642c6f6ba"
@@ -31926,7 +31919,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 38,
+      "blockCount": 40,
       "blocks": [
         {
           "id": "apps/api/tests/unit/authService.test.ts::should register new admin successfully",
@@ -32020,176 +32013,190 @@
           "bodyHash": "c3ddbac952af06448519153808310da6ac721328a236b26b990be42bb8699f33"
         },
         {
+          "id": "apps/api/tests/unit/authService.test.ts::answers $name with its refusal and its audit row when every Redis command rejects",
+          "line": 375,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c003cff3c06f315a9825cfcddf8dd19128d3bc1eb0d5ec97b2d2ae0b238d8f03"
+        },
+        {
+          "id": "apps/api/tests/unit/authService.test.ts::answers DATABASE_ERROR with no audit row and $sessionRows session row when $command rejects in a sign-in that passed its checks",
+          "line": 426,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d26bf5d774b77ce7f7a7b591ec109956bdb77fb1db09adfe02fe00d4072a13af"
+        },
+        {
           "id": "apps/api/tests/unit/authService.test.ts::should verify valid access token",
-          "line": 364,
+          "line": 467,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c93f4dd11fe8469a6bdfcdf16c309fdf07610b261241f899a85d9e0cb4d5650"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid token",
-          "line": 373,
+          "line": 476,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27cb37dac3259e2064ff35c28fdf4efbdc011fc9a43c2afb39833009b198bfc8"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject token from revoked session",
-          "line": 382,
+          "line": 485,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef3c93046e902ce302f32f2cbdb43dd04b3d60d48e11bbbf0107b49b2a2065d4"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should refresh tokens successfully",
-          "line": 416,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39b68954606a9b5b8dc4f262c909103a173d72b14b1d6c453ea34233641ca146"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid refresh token",
-          "line": 431,
+          "line": 534,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac9fe47e06e30699b7f8f90fb6faf9ea55bb3bdcc5b2e31e49b957097914c96d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::stores the hash of the newly issued refresh token",
-          "line": 515,
+          "line": 618,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49b3db5c3c1cf1d00478e4da668233a3c69e29baae928907238e6777c6e76dab"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token already rotated by a concurrent caller, and leaves that hash alone",
-          "line": 528,
+          "line": 631,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "350d42b9350c39ba457ee661357af9b6b77bfc9216fd75e5764c22a501b812af"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token whose session was deactivated between the read and the claim",
-          "line": 548,
+          "line": 651,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "669d01331eb43929573fe38761c112fa087efb8f44a6bdea689d7996ac68b99b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::audits a revocation landing mid-flight as a revocation, and raises no replay alarm",
-          "line": 561,
+          "line": 664,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98500f8116c2a0f4ccf825d1c7633c555c209f142675fdc73e857a98f1346316"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::surfaces a blacklist failure after the claim committed, and leaves the rotation persisted",
-          "line": 586,
+          "line": 689,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "001a00bf8e325db38dc2a630e17cd1433e07797c8a425f0e7090bef74df94367"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses the same token on a second presentation",
-          "line": 621,
+          "line": 724,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba56bff549f3f6b5e27359a88a53271b59cd1ff2ea35f4590c45a62f0396d4ee"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists nothing when the claim refuses",
-          "line": 633,
+          "line": 736,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c74c5253e83c5d21e4d88a1d29eedbcbee7b858342c5149c900cd077253ecfc"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists the presented token exactly once, and only after the claim commits",
-          "line": 647,
+          "line": 750,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af1e9839ab547c432ace63c85581f49b4fa4d162d7ebc5598d2fa875bc59540d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::mints two distinct refresh tokens when one payload is signed twice in the same tick",
-          "line": 712,
+          "line": 815,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5bf1d50270f577f2e0bcdeb2b00211169c6bfd18ac85cd9746f7712983bb205"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::carries an identical payload across those two mints apart from the per-mint id",
-          "line": 722,
+          "line": 825,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1a775169155f186d728197e917df7fec8fbbdad0f88a123138090ef1b883682"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should get user sessions",
-          "line": 754,
+          "line": 857,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ff3fec032015bc1aa4b9c64fbfddcd465777c0cfee3bf86cfd84e2c698768ba"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should logout successfully",
-          "line": 764,
+          "line": 867,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cd82bd9d51b13ba8e6dd5b45e38a912ebdba0fcb8a23a653ff537990d365a2b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should return error for non-existent session on logout",
-          "line": 776,
+          "line": 879,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd58eeb8b667428cb04c957dcdd565577b0b059a71ee8d3ae4562125847a0a7a"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should revoke all sessions",
-          "line": 785,
+          "line": 888,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3646d4fdf2480b3c08484f6339d47830200317970cd79db2714e011d45b5af8"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should setup MFA",
-          "line": 826,
+          "line": 929,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef155e1c41b7726257222555fa00f1b1f8658e83b810e19737d1fd42cc96365"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should verify and enable MFA",
-          "line": 838,
+          "line": 941,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2ca1d2a3a24f0196305b3569089650b3f4ee87a00ebeab543dce3802e67284c"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should require MFA token on login",
-          "line": 857,
+          "line": 960,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6eef7b47715f2ca3622676fd6c4f11cf40d1203e93a222fc32878d680cd22bfa"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid MFA token",
-          "line": 884,
+          "line": 987,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "286a757094497a24d4f56adf9ebbaa51001208cb77be887ba90b26e82d71beac"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should login successfully with valid MFA token",
-          "line": 911,
+          "line": 1014,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9e3b1c3b790069b021128ad160dc23cf06512e8e29bd81820edb3ea4bc4783b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should disable MFA",
-          "line": 941,
+          "line": 1044,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9810afc1bfeb91247a28a58380272865ead649bc79ef5ff18f5d4c58cf4ecd4f"
@@ -60562,130 +60569,53 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 18,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated",
-          "line": 132,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e503cc2ed20346fefe4909494988cbfcef66282559ac6675873bcc4569aaf43"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has required permission",
-          "line": 145,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ffce97c2cd7923139615390d7351824df9c45bcefaaff179035d61b466aa7cb"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user lacks permission",
-          "line": 156,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4112f83d8bdcf75e76d677a8f53ddcd1cf48908701cbf702904126d4a839fbb"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access with any of multiple permissions",
-          "line": 171,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cbae6a5cfdeaea7cdc5e07171537fe789466832bafefbb69cc68615ee9ea08c"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should include permission denied info in error response",
-          "line": 182,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be0483643eee27214b31c48c3f1448f7a0b88962ef2436488d2119265322bda9"
         },
         {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated #2",
-          "line": 201,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "282accf764d69d64b247e9c35713c582e66de6eaf37101413515677621133cca"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has all required permissions",
-          "line": 212,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d14a0a8428c34980c5ae83c35ac1c1f4d379ec24d289057dad04bf69d7a989bf"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user lacks one permission",
-          "line": 222,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7823ef74f96158ab984a7f874474c732dc6ca3736c825f55931ed8c79039d01e"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should list missing permissions in error response",
-          "line": 233,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6d3ce987fd0589985c4432fe67e87b21914857edcf20743cee0bd37d0704a903"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow super admin with all permissions",
-          "line": 246,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dcbdbd317ed769bf7df098390385d33abd15b9e756c1bade5a4bdf45d7f361b6"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated #3",
-          "line": 266,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b64a8498cbfcf16f2ef58f3f751bdac64d42d2abd001d2bd424b444bcafdac4e"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user is resource owner",
-          "line": 280,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9041ccf11ab51bf1757c5fac5c68f063999a6f19dc2efb0e17f9a714172fb944"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has fallback permission",
-          "line": 291,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "baf36ac1237ef8ab9c662a2634296c15cbad911527cd84a2efc8038ba337a249"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not owner and lacks permission",
-          "line": 304,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fa8549b0b9c2230bc921a225a99997a549f46906c940839b761cc5744c926ef4"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle async ownership check from request params",
-          "line": 321,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cd338a26811d855d5b63e9eb829722f24ee33881b41b58543a85231058b1fe4d"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle errors in ownership check gracefully",
-          "line": 337,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9dca02b993715c50e3c8f84b9d4da72773b05a195f808454a747615b97085703"
-        },
-        {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should chain multiple permission middlewares",
-          "line": 356,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc7692c567eedc5813ce4ccf013696f18ecd29c80c8ee44df731f4de94a8cf06"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should stop chain when first middleware denies",
-          "line": 371,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be3dee4b3fd9b146a7e91bdf80f3ed82d7098b7a6ca3dbc0683bb593ae1e103b"
@@ -61003,116 +60933,116 @@
           "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1183f7ce35e1cd103f48fb7709571a1507f83ec399e5779bf1dbcd02786c60d3"
+          "bodyHash": "0203814e25c80e22af387fab1cdb2c0be12a840cf4de406899ea3a278f19f3eb"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should grant ADMIN limited permissions",
-          "line": 170,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6d3d6e9b0954e41cdbc30c3c410e62c08993b484f064d33eb1a6287e865e3eac"
+          "bodyHash": "74afdf47ca85bd484cb259b0713cd0c7e244720bcdf1e4aa3f4bed953e1455ed"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should grant SUPPORT read-only permissions",
-          "line": 183,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9eb88033585f8bb0746c8dd74e52c675aa68dd37277342e0cb81e882992eec9a"
+          "bodyHash": "f246b9234b87f8a81b6056e69ffdf9e349db5afbf4e4a268bb4732f535e54d02"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should check multiple permissions correctly for ADMIN",
-          "line": 198,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "622163ff7bda87aef9de4f6353c8a3fb103951c4c08563a53001e5c45175b6dd"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should check all permissions correctly",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25b9506f99f9fd186a909f57c4f131ef254affdd68dfd94a6b4a5bd771712eec"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should return correct permissions object for ADMIN",
-          "line": 234,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "990de7d03611812add2f4c508e2ee08d2aa711e5f78548b9909a2155aa98ec61"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should return correct information for SUPER_ADMIN",
-          "line": 246,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0602e5163c2c8b707b6932ddbeb8c0874629b63bb16b9185f5248851d3c275f8"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should reject invalid role",
-          "line": 258,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb6079e5d5d534b123061ad8c36331f159c6fd1adb028fe2e9266e5f219e4d86"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should return all roles",
-          "line": 267,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "20bddb7b9f4a54622985ab1c18aac856a8f926cb4f284b6982112928cb89e8f3"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should allow SUPER_ADMIN to modify SUPPORT role",
-          "line": 283,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "acc11488b59e21a5d230944c146b6d70d9f6e6dc690c2d014b084a2757414f90"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should reject ADMIN attempting to modify roles",
-          "line": 300,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "820e5d449f3a8dbf7c9c393988581f83b36f157e0828529af940c5c6c0a95551"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should reject self modification",
-          "line": 314,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15fc9a18e993a0c4f99aabdf3d890f69f7be84c02a8397d536243391413bdd66"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should reject invalid role #2",
-          "line": 326,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19e05c8bb9a2d95a185b16e303b35670f134be8263b2a9baf30d189ffe408a0a"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should return users by role",
-          "line": 340,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d44532f987cf5186a61d94b8a1a63c58da76d15d2ace07867e8031722d46753"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should reject invalid role #3",
-          "line": 353,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f8a1e5f92b184f1fd821d771074a52128aa702fb003e73c7ca5629968632b20"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should return organized permissions",
-          "line": 362,
+          "line": 363,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3677fbc17f6a78734c619b8f9799695b6e8a59035cccd5a812f8b4cb63ea939a"
         },
         {
           "id": "apps/api/tests/unit/rbacService.test.ts::should validate role hierarchy correctly",
-          "line": 377,
+          "line": 378,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fddfaeaf404196d309e41b43af328cd58ecac97f4bbc5b4cceb12dedea3d526c"

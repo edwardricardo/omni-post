@@ -140,7 +140,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/approvals`                      | 26           | 24   |
 | `api/assets`                         | 35           | 35   |
 | `api/audit`                          | 19           | 8    |
-| `api/auth`                           | 249          | 224  |
+| `api/auth`                           | 249          | 217  |
 | `api/billing`                        | 56           | 56   |
 | `api/brand-kit`                      | 7            | 7    |
 | `api/brand-voice`                    | 6            | 6    |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3646 |
+| **Total**                            | 4025         | 3639 |
 
 ### Rows
 
@@ -288,4 +288,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-10-content-directory-leaves.json`                 | 33 in `api/content`, 1 in `api/orchestration`                                                                                                               | none                                                                                                                                                                                                                       |
 | `2026-12-10-crm-leaves.json`                               | 15 in `api/crm`, 4 in `client`, 24 in `core/crm`, 4 in `core/domain`                                                                                        | none                                                                                                                                                                                                                       |
 | `2026-12-10-engine-package-leaves.json`                    | 1 in `core/src`                                                                                                                                             | none                                                                                                                                                                                                                       |
-| `2026-12-11-customer-api-key-leaves.json`                  | 1 in `admin`, 2 in `api/admin`, 21 in `api/auth`, 3 in `api/infrastructure`, 2 in `api/lib`, 18 in `core/apiKeys`, 1 in `core/domain`                       | none                                                                                                                                                                                                                       |
+| `2026-12-11-customer-api-key-leaves.json`                  | 1 in `admin`, 2 in `api/admin`, 28 in `api/auth`, 3 in `api/infrastructure`, 2 in `api/lib`, 18 in `core/apiKeys`, 1 in `core/domain`                       | none                                                                                                                                                                                                                       |
