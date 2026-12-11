@@ -3,15 +3,15 @@
  * @description Pins the readings the Dialog and AlertDialog stories of both portals compare with
  *   the motion they expect: `enterStyleOf` and `exitStyleOnceClosed` each return the variables of
  *   their own phase and the keyframe the content plays, the second as a promise that settles when
- *   the content becomes closed, with the reading taken at that change and not in a later task; a
- *   reading equals the motion without a slide only when the content declares no translation, and
- *   the reading of a content that declares no variable equals neither motion; and
- *   `restingCentreOffsetOf` returns the distance between the centre of the content and the centre
- *   of the viewport, measured once every animation on the content has finished. jsdom copies an
- *   element's inline declarations into its computed style, registers no initial value for a
- *   custom property, runs no animation and lays nothing out, so the variables are declared
- *   inline, a test closes the content by setting the attribute an overlay sets, and the
- *   animations, the boxes and the viewport are doubles.
+ *   the content becomes closed, with the reading taken at that change, neither when it was armed
+ *   nor in a later task; a reading equals the motion without a slide only when the content
+ *   declares no translation, and the reading of a content that declares no variable equals
+ *   neither motion; and `restingCentreOffsetOf` returns the distance between the centre of the
+ *   content and the centre of the viewport, measured once every animation on the content has
+ *   finished. jsdom copies an element's inline declarations into its computed style, registers
+ *   no initial value for a custom property, runs no animation and lays nothing out, so the
+ *   variables are declared inline, a test closes the content by setting the attribute an overlay
+ *   sets, and the animations, the boxes and the viewport are doubles.
  *   The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
  *   module, has no unit runner of its own.
  * @layer infrastructure
@@ -26,6 +26,7 @@ import {
   restingCentreOffsetOf,
   type ContentMotion,
 } from "@packages/ui/storybook";
+import { until } from "@packages/vitest-shared/determinism";
 
 /** The variables a content declares for one phase, entrance or exit. */
 type PhaseVariables = Omit<ContentMotion, "animationName">;
@@ -83,9 +84,8 @@ const makeDeferred = (): Deferred => {
   return { promise, finish };
 };
 
-const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
-  render(<div data-testid="content" />);
-  const content = screen.getByTestId("content");
+/** Declares a motion on a content already in the document, over what the content declared before. */
+const declare = (content: HTMLElement, declared: DeclaredMotion): void => {
   for (const phase of ["enter", "exit"] as const) {
     const variables = declared[phase];
     if (variables === undefined) continue;
@@ -97,8 +97,18 @@ const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
   if (declared.animationName !== undefined) {
     content.style.setProperty("animation-name", declared.animationName);
   }
+};
+
+const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
+  render(<div data-testid="content" />);
+  const content = screen.getByTestId("content");
+  declare(content, declared);
   return content;
 };
+
+/** The horizontal exit translation the content declares now, read from its inline declarations. */
+const exitTranslateXOf = (content: HTMLElement): string =>
+  content.style.getPropertyValue("--tw-exit-translate-x");
 
 /** Marks the content closed, the change of state an overlay makes on the element it keeps. */
 const close = (content: Element): void => {
@@ -234,7 +244,7 @@ describe("exitStyleOnceClosed", () => {
     expect(reading).not.toEqual(EXIT_WITHOUT_SLIDE);
   });
 
-  it("stays pending when the content changes to a state other than closed", async () => {
+  it("stays pending when the state the content changes to is open", async () => {
     const content = renderContent({ exit: makeVariables(), animationName: "exit" });
     let settled = false;
 
@@ -252,14 +262,26 @@ describe("exitStyleOnceClosed", () => {
     expect(settledWhileOpen).toBe(false);
   });
 
+  it("resolves with what the content declares as it becomes closed, not with what it declared when the reading was armed", async () => {
+    const content = renderContent({ animationName: "enter" });
+
+    const reading = exitStyleOnceClosed(content);
+    declare(content, { exit: makeVariables(), animationName: "exit" });
+    close(content);
+
+    await expect(reading).resolves.toEqual(EXIT_WITHOUT_SLIDE);
+  });
+
   it("resolves with what the content declares as it becomes closed, not with what it declares in a later task", async () => {
     const content = renderContent({ exit: makeVariables(), animationName: "exit" });
+    const slidesOut = makeVariables({ translateX: "-48%" });
 
     const reading = exitStyleOnceClosed(content);
     close(content);
-    setTimeout(() => content.style.setProperty("--tw-exit-translate-x", "-48%"), 0);
-    // fixed-wait: interleaving — the later task must have changed the content before the reading is compared
-    await new Promise((resolve) => setTimeout(resolve, 0));
+    setTimeout(() => declare(content, { exit: slidesOut }), 0);
+    await until(() => exitTranslateXOf(content) === slidesOut.translateX, {
+      description: "the later task to declare the slide on the content",
+    });
 
     await expect(reading).resolves.toEqual(EXIT_WITHOUT_SLIDE);
   });
