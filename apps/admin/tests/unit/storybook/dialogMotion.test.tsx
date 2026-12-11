@@ -97,7 +97,7 @@ const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
   return content;
 };
 
-/** Gives the content the animations a browser would report for it: jsdom reports none. */
+/** Gives the content the animations a browser would report for it: jsdom has no `getAnimations`. */
 const playAnimations = (content: Element, finished: readonly Promise<void>[]): void => {
   Object.defineProperty(content, "getAnimations", {
     configurable: true,
@@ -250,7 +250,8 @@ describe("restingCentreOffsetOf", () => {
 
     const reading = restingCentreOffsetOf(content);
     first.finish();
-    await first.promise;
+    // fixed-wait: interleaving — every continuation the first animation's end queued must run before the count is read, however many promises the helper chains
+    await new Promise((resolve) => setTimeout(resolve, 0));
     const measuredBeforeTheLastFinished = measure.mock.calls.length;
     box = makeBox({ x: 400, y: 350 });
     last.finish();
