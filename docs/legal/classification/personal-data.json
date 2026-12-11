@@ -314,10 +314,6 @@
       "status": "not-personal",
       "note": "Number of AI model tokens a request consumed."
     },
-    "ApiKey.name": {
-      "status": "not-personal",
-      "note": "Label of a tenant API key."
-    },
     "ApprovalRequest.submitter": {
       "status": "not-personal",
       "note": "Prisma relation to CustomerUser; the reference is stored in `submitterId`."

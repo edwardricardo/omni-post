@@ -34,7 +34,6 @@ model Account {
   updatedAt                   DateTime                     @updatedAt @db.Timestamptz(6)
   projects                    Project[]
   channels                    Channel[]
-  apiKeys                     ApiKey[]
   contentTemplates            ContentTemplate[]
   instagramStoryProjects      InstagramStoryProject[]
   videoProcessingJobs         VideoProcessingJob[]
@@ -220,8 +219,8 @@ model AdminSession {
   userId           String
   // SHA-256 hex digest of the refresh JWT. Plaintext token only exists in
   // the user's cookie / Authorization header; lookups hash the incoming
-  // value and compare against this column. Same canonical pattern as
-  // ApiKey.keyHash — protects against DB exfiltration leaking live tokens.
+  // value and compare against this column, so a copy of the table leaks
+  // no live token.
   refreshTokenHash String    @unique
   ipAddress        String?
   userAgent        String?
@@ -1038,30 +1037,6 @@ model Tweet {
   @@index([status])
   @@index([publishedAt])
   @@index([createdAt])
-}
-
-model ApiKey {
-  id               String    @id @default(uuid())
-  accountId        String
-  name             String
-  keyHash          String    @unique
-  prefix           String
-  permissions      String[]  @default(["read"])
-  rateLimit        Int       @default(1000)
-  expiresAt        DateTime? @db.Timestamptz(6)
-  lastUsedAt       DateTime? @db.Timestamptz(6)
-  isActive         Boolean   @default(true)
-  rotationSchedule String? // cron expression
-  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, isActive])
-  // @@index([keyHash]) - REMOVED: Already unique indexed
-  @@index([expiresAt])
-  @@index([lastUsedAt])
 }
 
 model ContentTemplate {

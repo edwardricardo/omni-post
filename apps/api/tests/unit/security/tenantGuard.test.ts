@@ -92,7 +92,7 @@ describe("tenantGuardExtension", () => {
       await expect(
         callGuard({
           provider: makeProvider(),
-          model: "ApiKey",
+          model: "SchedulingRule",
           operation: "findFirst",
           args: { where: { id: "key-1" } },
         })
@@ -151,7 +151,7 @@ describe("tenantGuardExtension", () => {
       });
       await callGuard({
         provider,
-        model: "ApiKey",
+        model: "SchedulingRule",
         operation: "findFirst",
         args: { where: { id: "key-1" } },
         query: queryFn,
@@ -204,7 +204,7 @@ describe("tenantGuardExtension", () => {
       });
       await callGuard({
         provider,
-        model: "ApiKey",
+        model: "SchedulingRule",
         operation: "findFirst",
         args: { where: { accountId: "acc-A", isActive: true } },
         query: queryFn,
@@ -231,7 +231,7 @@ describe("tenantGuardExtension", () => {
       try {
         await callGuard({
           provider,
-          model: "ApiKey",
+          model: "SchedulingRule",
           operation: "findFirst",
           args: { where: { accountId: "acc-B" } },
         });
@@ -250,7 +250,7 @@ describe("tenantGuardExtension", () => {
       });
       await callGuard({
         provider,
-        model: "ApiKey",
+        model: "SchedulingRule",
         operation: "create",
         args: { data: { name: "test-key", isActive: true } },
         query: queryFn,
@@ -266,7 +266,7 @@ describe("tenantGuardExtension", () => {
       });
       await callGuard({
         provider,
-        model: "ApiKey",
+        model: "SchedulingRule",
         operation: "createMany",
         args: {
           data: [
@@ -291,7 +291,7 @@ describe("tenantGuardExtension", () => {
       await expect(
         callGuard({
           provider,
-          model: "ApiKey",
+          model: "SchedulingRule",
           operation: "create",
           args: { data: { accountId: "acc-B", name: "k" } },
         })
@@ -1279,11 +1279,11 @@ describe("tenantGuardExtension", () => {
   });
 
   describe("model classification", () => {
-    it("getTenantScopedModels returns 55 entries", () => {
-      expect(getTenantScopedModels().size).toBe(55);
+    it("getTenantScopedModels returns 54 entries", () => {
+      expect(getTenantScopedModels().size).toBe(54);
     });
 
-    it("getTenantScopedModels returns exactly the 55 tenant-scoped models, by name", () => {
+    it("getTenantScopedModels returns exactly the 54 tenant-scoped models, by name", () => {
       // The size alone passes a model taken out and another put in; the names do not.
       const enrolled = [...getTenantScopedModels()].sort();
 
@@ -1293,7 +1293,6 @@ describe("tenantGuardExtension", () => {
         "accountOnboarding",
         "accountSubscription",
         "aiTokenUsage",
-        "apiKey",
         "approvalWorkflow",
         "assetFolder",
         "assetTag",
@@ -1346,10 +1345,10 @@ describe("tenantGuardExtension", () => {
       ]);
     });
 
-    it("includes well-known tenant tables (project, apiKey, mediaAsset)", () => {
+    it("includes well-known tenant tables (project, schedulingRule, mediaAsset)", () => {
       const models = getTenantScopedModels();
       expect(models.has("project")).toBe(true);
-      expect(models.has("apiKey")).toBe(true);
+      expect(models.has("schedulingRule")).toBe(true);
       expect(models.has("mediaAsset")).toBe(true);
       expect(models.has("socialMessage")).toBe(true);
     });
