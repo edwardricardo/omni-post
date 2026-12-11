@@ -82,13 +82,24 @@ const motionOf = (element: Element, phase: "enter" | "exit"): ContentMotion => {
 export const enterStyleOf = (element: Element): ContentMotion => motionOf(element, "enter");
 
 /**
- * @description The exit of an overlay's content, as the browser computes it while the content is
- *              closing (`data-state="closed"`) and still in the document, which lasts as long as its
- *              exit animation runs.
- * @param element - The content element, in the document
- * @returns Its exit translation, opacity and scale, and the keyframe it plays
+ * @description The exit of an overlay's content, read as the content becomes closed
+ *              (`data-state="closed"`). A story calls it while the content is open, before the
+ *              interaction that closes it. The reading is taken in the microtask that follows the
+ *              change of state, before the browser runs a frame of the exit animation, so it does
+ *              not depend on how long that animation keeps the content in the document.
+ * @param element - The content element, open and in the document
+ * @returns A promise of its exit translation, opacity and scale, and the keyframe it plays, settled
+ *          once the content is closed
  */
-export const exitStyleOf = (element: Element): ContentMotion => motionOf(element, "exit");
+export const exitStyleOnceClosed = (element: Element): Promise<ContentMotion> =>
+  new Promise((resolve) => {
+    const observer = new MutationObserver(() => {
+      if (element.getAttribute("data-state") !== "closed") return;
+      observer.disconnect();
+      resolve(motionOf(element, "exit"));
+    });
+    observer.observe(element, { attributes: true, attributeFilter: ["data-state"] });
+  });
 
 /**
  * @description Where the centre of an element rests from the centre of the viewport once every

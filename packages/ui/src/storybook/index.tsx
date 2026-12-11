@@ -234,7 +234,7 @@ export {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
   enterStyleOf,
-  exitStyleOf,
+  exitStyleOnceClosed,
   restingCentreOffsetOf,
 } from "./dialogMotion";
 export type { CentreOffset, ContentMotion } from "./dialogMotion";

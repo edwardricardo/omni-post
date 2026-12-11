@@ -23,7 +23,7 @@ import {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
   enterStyleOf,
-  exitStyleOf,
+  exitStyleOnceClosed,
   restingCentreOffsetOf,
 } from "../storybook";
 import {
@@ -119,12 +119,13 @@ export const Cancelled: Story = {
     const trigger = canvas.getByRole("button", { name: TRIGGER_LABEL });
     await userEvent.click(trigger);
     const prompt = await page.findByRole("alertdialog", { name: TITLE });
+    const exit = exitStyleOnceClosed(prompt);
 
     await userEvent.click(within(prompt).getByRole("button", { name: CANCEL_LABEL }));
 
-    // The content stays in the document as closed while its exit plays.
+    // A prompt that stays open fails here: the reading settles only once the content is closed.
     await waitFor(() => expect(prompt).toHaveAttribute("data-state", "closed"));
-    await expect(exitStyleOf(prompt)).toEqual(EXIT_WITHOUT_SLIDE);
+    await expect(await exit).toEqual(EXIT_WITHOUT_SLIDE);
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);

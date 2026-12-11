@@ -1,14 +1,17 @@
 /**
  * @file dialogMotion.test.tsx
  * @description Pins the readings the Dialog and AlertDialog stories of both portals compare with
- *   the motion they expect: `enterStyleOf` and `exitStyleOf` each return the variables of their
- *   own phase and the keyframe the content plays; a reading equals the motion without a slide
- *   only when the content declares no translation, and the reading of a content that declares no
- *   variable equals neither motion; and `restingCentreOffsetOf` returns the distance between the
- *   centre of the content and the centre of the viewport, measured once every animation on the
- *   content has finished. jsdom copies an element's inline declarations into its computed style,
- *   registers no initial value for a custom property, runs no animation and lays nothing out, so
- *   the variables are declared inline and the animations, the boxes and the viewport are doubles.
+ *   the motion they expect: `enterStyleOf` and `exitStyleOnceClosed` each return the variables of
+ *   their own phase and the keyframe the content plays, the second as a promise that settles when
+ *   the content becomes closed, with the reading taken at that change and not in a later task; a
+ *   reading equals the motion without a slide only when the content declares no translation, and
+ *   the reading of a content that declares no variable equals neither motion; and
+ *   `restingCentreOffsetOf` returns the distance between the centre of the content and the centre
+ *   of the viewport, measured once every animation on the content has finished. jsdom copies an
+ *   element's inline declarations into its computed style, registers no initial value for a
+ *   custom property, runs no animation and lays nothing out, so the variables are declared
+ *   inline, a test closes the content by setting the attribute an overlay sets, and the
+ *   animations, the boxes and the viewport are doubles.
  *   The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
  *   module, has no unit runner of its own.
  * @layer infrastructure
@@ -19,7 +22,7 @@ import {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
   enterStyleOf,
-  exitStyleOf,
+  exitStyleOnceClosed,
   restingCentreOffsetOf,
   type ContentMotion,
 } from "@packages/ui/storybook";
@@ -97,6 +100,11 @@ const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
   return content;
 };
 
+/** Marks the content closed, the change of state an overlay makes on the element it keeps. */
+const close = (content: Element): void => {
+  content.setAttribute("data-state", "closed");
+};
+
 /** Gives the content the animations a browser would report for it: jsdom has no `getAnimations`. */
 const playAnimations = (content: Element, finished: readonly Promise<void>[]): void => {
   Object.defineProperty(content, "getAnimations", {
@@ -166,8 +174,8 @@ describe("enterStyleOf", () => {
   });
 });
 
-describe("exitStyleOf", () => {
-  it("returns the exit variables and the keyframe the content plays when the content declares both phases", () => {
+describe("exitStyleOnceClosed", () => {
+  it("resolves with the exit variables and the keyframe the content plays when the content becomes closed", async () => {
     const enter = makeVariables({
       translateX: "3px",
       translateY: "-48%",
@@ -182,28 +190,39 @@ describe("exitStyleOf", () => {
     });
     const content = renderContent({ enter, exit, animationName: "exit" });
 
-    expect(exitStyleOf(content)).toEqual({ ...exit, animationName: "exit" });
+    const reading = exitStyleOnceClosed(content);
+    close(content);
+
+    await expect(reading).resolves.toEqual({ ...exit, animationName: "exit" });
   });
 
-  it("returns the motion without a slide when the content fades and zooms out with no translation", () => {
+  it("resolves with the motion without a slide when the content fades and zooms out with no translation", async () => {
     const content = renderContent({ exit: makeVariables(), animationName: "exit" });
 
-    expect(exitStyleOf(content)).toEqual(EXIT_WITHOUT_SLIDE);
+    const reading = exitStyleOnceClosed(content);
+    close(content);
+
+    await expect(reading).resolves.toEqual(EXIT_WITHOUT_SLIDE);
   });
 
-  it("returns a motion other than the one without a slide when the content also slides out", () => {
+  it("resolves with a motion other than the one without a slide when the content also slides out", async () => {
     const content = renderContent({
       exit: makeVariables({ translateX: "-48%" }),
       animationName: "exit",
     });
 
-    expect(exitStyleOf(content)).not.toEqual(EXIT_WITHOUT_SLIDE);
+    const reading = exitStyleOnceClosed(content);
+    close(content);
+
+    await expect(reading).resolves.not.toEqual(EXIT_WITHOUT_SLIDE);
   });
 
-  it("returns empty variables, which the motion without a slide does not equal, when the content declares none", () => {
+  it("resolves with empty variables, which the motion without a slide does not equal, when the content declares none", async () => {
     const content = renderContent({ animationName: "exit" });
 
-    const reading = exitStyleOf(content);
+    const pending = exitStyleOnceClosed(content);
+    close(content);
+    const reading = await pending;
 
     expect(reading).toEqual({
       translateX: "",
@@ -213,6 +232,36 @@ describe("exitStyleOf", () => {
       animationName: "exit",
     });
     expect(reading).not.toEqual(EXIT_WITHOUT_SLIDE);
+  });
+
+  it("stays pending when the content changes to a state other than closed", async () => {
+    const content = renderContent({ exit: makeVariables(), animationName: "exit" });
+    let settled = false;
+
+    const reading = exitStyleOnceClosed(content).then((motion) => {
+      settled = true;
+      return motion;
+    });
+    content.setAttribute("data-state", "open");
+    // fixed-wait: interleaving — the observer's callback and every continuation it queues must run before the flag is read
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    const settledWhileOpen = settled;
+    close(content);
+
+    await expect(reading).resolves.toEqual(EXIT_WITHOUT_SLIDE);
+    expect(settledWhileOpen).toBe(false);
+  });
+
+  it("resolves with what the content declares as it becomes closed, not with what it declares in a later task", async () => {
+    const content = renderContent({ exit: makeVariables(), animationName: "exit" });
+
+    const reading = exitStyleOnceClosed(content);
+    close(content);
+    setTimeout(() => content.style.setProperty("--tw-exit-translate-x", "-48%"), 0);
+    // fixed-wait: interleaving — the later task must have changed the content before the reading is compared
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    await expect(reading).resolves.toEqual(EXIT_WITHOUT_SLIDE);
   });
 });
 

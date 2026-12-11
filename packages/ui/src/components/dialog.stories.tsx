@@ -21,7 +21,7 @@ import {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
   enterStyleOf,
-  exitStyleOf,
+  exitStyleOnceClosed,
   restingCentreOffsetOf,
 } from "../storybook";
 import {
@@ -93,12 +93,13 @@ export const ClosedThroughItsControl: Story = {
     const trigger = canvas.getByRole("button", { name: TRIGGER_LABEL });
     await userEvent.click(trigger);
     const dialog = await page.findByRole("dialog", { name: TITLE });
+    const exit = exitStyleOnceClosed(dialog);
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 
-    // The content stays in the document as closed while its exit plays.
+    // A dialog that stays open fails here: the reading settles only once the content is closed.
     await waitFor(() => expect(dialog).toHaveAttribute("data-state", "closed"));
-    await expect(exitStyleOf(dialog)).toEqual(EXIT_WITHOUT_SLIDE);
+    await expect(await exit).toEqual(EXIT_WITHOUT_SLIDE);
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");

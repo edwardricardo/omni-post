@@ -29,7 +29,7 @@ import {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
   enterStyleOf,
-  exitStyleOf,
+  exitStyleOnceClosed,
   restingCentreOffsetOf,
 } from "@packages/ui/storybook";
 import enMessages from "@/messages/en.json";
@@ -150,14 +150,15 @@ export const Cancelled: Story = {
   play: async ({ args, canvasElement }) => {
     const page = within(canvasElement.ownerDocument.body);
     const dialog = await page.findByRole("dialog", { name: TEXT.title });
+    const exit = exitStyleOnceClosed(dialog);
 
     await userEvent.click(within(dialog).getByRole("button", { name: COMMON.cancel }));
 
     await expect(args.onOpenChange).toHaveBeenCalledTimes(1);
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    // The content stays in the document as closed while its exit plays.
+    // A dialog that stays open fails here: the reading settles only once the content is closed.
     await waitFor(() => expect(dialog).toHaveAttribute("data-state", "closed"));
-    await expect(exitStyleOf(dialog)).toEqual(EXIT_WITHOUT_SLIDE);
+    await expect(await exit).toEqual(EXIT_WITHOUT_SLIDE);
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
   },
 };
