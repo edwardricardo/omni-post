@@ -130,9 +130,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
 | `adapters/storage-s3`                | 7            | 7    |
-| `admin`                              | 41           | 39   |
+| `admin`                              | 41           | 38   |
 | `api/accounts`                       | 26           | 26   |
-| `api/admin`                          | 339          | 320  |
+| `api/admin`                          | 339          | 318  |
 | `api/ai`                             | 78           | 72   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 43   |
@@ -140,7 +140,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/approvals`                      | 26           | 24   |
 | `api/assets`                         | 35           | 35   |
 | `api/audit`                          | 19           | 8    |
-| `api/auth`                           | 249          | 245  |
+| `api/auth`                           | 249          | 224  |
 | `api/billing`                        | 56           | 56   |
 | `api/brand-kit`                      | 7            | 7    |
 | `api/brand-voice`                    | 6            | 6    |
@@ -159,9 +159,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 52   |
-| `api/infrastructure`                 | 294          | 289  |
+| `api/infrastructure`                 | 294          | 286  |
 | `api/integrations`                   | 42           | 42   |
-| `api/lib`                            | 17           | 8    |
+| `api/lib`                            | 17           | 6    |
 | `api/links`                          | 11           | 11   |
 | `api/listening`                      | 6            | 6    |
 | `api/middleware`                     | 1            | 1    |
@@ -196,7 +196,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/ai-image`                      | 6            | 6    |
 | `core/aiPromptTemplates`             | 12           | 12   |
 | `core/analytics`                     | 20           | 20   |
-| `core/apiKeys`                       | 18           | 18   |
+| `core/apiKeys`                       | 18           | 0    |
 | `core/approvals`                     | 31           | 31   |
 | `core/assets`                        | 32           | 32   |
 | `core/auth`                          | 66           | 66   |
@@ -212,7 +212,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/crm`                           | 24           | 0    |
 | `core/custom-reports`                | 32           | 32   |
 | `core/customer-auth`                 | 47           | 47   |
-| `core/domain`                        | 254          | 250  |
+| `core/domain`                        | 254          | 249  |
 | `core/embeddings`                    | 2            | 2    |
 | `core/external-notifications`        | 11           | 11   |
 | `core/first-comment`                 | 11           | 11   |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3694 |
+| **Total**                            | 4025         | 3646 |
 
 ### Rows
 
@@ -288,3 +288,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-10-content-directory-leaves.json`                 | 33 in `api/content`, 1 in `api/orchestration`                                                                                                               | none                                                                                                                                                                                                                       |
 | `2026-12-10-crm-leaves.json`                               | 15 in `api/crm`, 4 in `client`, 24 in `core/crm`, 4 in `core/domain`                                                                                        | none                                                                                                                                                                                                                       |
 | `2026-12-10-engine-package-leaves.json`                    | 1 in `core/src`                                                                                                                                             | none                                                                                                                                                                                                                       |
+| `2026-12-11-customer-api-key-leaves.json`                  | 1 in `admin`, 2 in `api/admin`, 21 in `api/auth`, 3 in `api/infrastructure`, 2 in `api/lib`, 18 in `core/apiKeys`, 1 in `core/domain`                       | none                                                                                                                                                                                                                       |

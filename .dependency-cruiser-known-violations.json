@@ -139,17 +139,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/admin/apiKeyAdminRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/admin/auth/adminAuthRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../../infrastructure/container/types.js",
@@ -349,17 +338,6 @@
   {
     "type": "dependency",
     "from": "apps/api/src/audit/auditRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/auth/apiKeyRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",
     "dependencyTypes": ["local", "import"],
@@ -1375,24 +1353,6 @@
       "aliased-tsconfig-paths",
       "local",
       "type-import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-repositories"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/auth/apiKeyRoutes.ts",
-    "to": "packages/core/domain/src/repositories/ApiKeyRepository.ts",
-    "unresolvedTo": "@core/domain/repositories/ApiKeyRepository.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
     ],
     "rule": {
       "severity": "error",

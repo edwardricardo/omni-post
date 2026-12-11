@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "fixed": {
+    "admin": 1,
+    "api/admin": 2,
+    "api/auth": 21,
+    "api/infrastructure": 3,
+    "api/lib": 2,
+    "core/apiKeys": 18,
+    "core/domain": 1
+  }
+}

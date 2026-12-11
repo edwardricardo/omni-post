@@ -1647,11 +1647,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/apiKeys/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/application/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -2333,7 +2328,6 @@
             "apps/api/tests/integration/customerPasswordReset.integration.test.ts",
             "apps/api/tests/unit/admin/adminAuthService.test.ts",
             "apps/api/tests/unit/admin/adminTestHelper.ts",
-            "apps/api/tests/unit/application/ApiKeyUseCases.test.ts",
             "apps/api/tests/unit/auth/passwordHashing.test.ts",
             "apps/api/tests/unit/customerAuthUseCases.test.ts",
             "apps/api/tests/unit/customerPasswordResetClaim.test.ts"
@@ -4283,11 +4277,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/core/apiKeys/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/core/application/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4810,11 +4799,6 @@
         },
         {
           "manifest": "packages/core/analytics/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/core/apiKeys/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },

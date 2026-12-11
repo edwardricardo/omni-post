@@ -1,0 +1,39 @@
+{
+  "base": "68c1f9a67168c3992bdc143cd6db86e069689e36",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "2e5eac232c454ee73815dd0d137ec2aa14403e1de31a4b4de9d3da35c8a3b9d4",
+            "head": "08fd73047009cdc34ab7e20b260d713ba30279ded99c0cffb283d74895f3af6c"
+          },
+          "id": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::INSERT with matching accountId succeeds and cleanup removes it"
+        },
+        {
+          "bodyHash": {
+            "base": "a8dc6fd3899def210256d79b3d7c8011af8f28262784292aeaf172152b5456ea",
+            "head": "2bd0db3fc36a09629a5a7cdcef5aa965217ad8d65dbb204c0d91ec9dbcb187f4"
+          },
+          "id": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::INSERT with mismatching accountId is rejected"
+        }
+      ],
+      "id": "customer-api-key-leaves-01-rls-insert-proofs-move-to-another-enrolled-table",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::Row Level Security — tenant_isolation policy > as the application role > INSERT with matching accountId succeeds and cleanup removes it",
+          "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::Row Level Security — tenant_isolation policy > as the application role > INSERT with mismatching accountId is rejected"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/integration/rls-tenant-isolation.integration.test.ts"],
+        "head": ["apps/api/tests/integration/rls-tenant-isolation.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

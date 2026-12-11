@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1198,
+      "total": 1194,
       "byShape": {
-        "test": 965,
+        "test": 961,
         "integration-test": 87,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 43,
-        "KEEP": 1051,
-        "ADJUDICATE": 85,
+        "KEEP": 1048,
+        "ADJUDICATE": 84,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1189,
+      "machine": 1185,
       "confirmed": 9,
-      "total": 1198
+      "total": 1194
     },
     "blocks": {
-      "total": 14896,
+      "total": 14827,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -36,8 +36,8 @@
         "CONDITIONAL-ONLY": 99,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
-        "TITLE-CONTRADICTION": 6,
-        "BEHAVIOURAL": 14643
+        "TITLE-CONTRADICTION": 5,
+        "BEHAVIOURAL": 14575
       }
     },
     "deleted": {
@@ -9722,14 +9722,14 @@
           "line": 1219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a8dc6fd3899def210256d79b3d7c8011af8f28262784292aeaf172152b5456ea"
+          "bodyHash": "2bd0db3fc36a09629a5a7cdcef5aa965217ad8d65dbb204c0d91ec9dbcb187f4"
         },
         {
           "id": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::INSERT with matching accountId succeeds and cleanup removes it",
           "line": 1237,
           "blockClass": "EXISTENCE-ONLY",
           "criteria": ["a"],
-          "bodyHash": "2e5eac232c454ee73815dd0d137ec2aa14403e1de31a4b4de9d3da35c8a3b9d4"
+          "bodyHash": "08fd73047009cdc34ab7e20b260d713ba30279ded99c0cffb283d74895f3af6c"
         },
         {
           "id": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::a tenant-scoped read plans as an index scan on a tenant-leading index",
@@ -15012,231 +15012,231 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should create account as super admin",
-          "line": 143,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc7c6a3a3f4ffbc17e28bc06d2b4a51caeb4835445aa7e6b1817180889ac3590"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject creation without authentication",
-          "line": 166,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3224fa18772e51f0c3b7963ead3140332c149519aeacda46ab3e57b02771511"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should not allow admin role to create account with role assignment",
-          "line": 180,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32994d4ce07ac685dbd3319c552e60286bc600cc23cb81db4ce9a9f7fee9ebc1"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject duplicate email",
-          "line": 198,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11b8bb0ed6a370a6c31063b2426f6620a772d14640e0c1c03ae423cc498f1b35"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject weak password",
-          "line": 213,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a5fdd37d48c709ffe6c9d756abe591b715ce3a7c9227f8c2a2cb92d2ef9f09c"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject invalid email format",
-          "line": 228,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c25f44457d1afc57aa4e33c2f6b509dbca468f0e4375eb662622ec36544446a9"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should get account as admin",
-          "line": 245,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8245e6f22eb95b0f296ea80fc432294d3f627068c35db49feab3697e80c1383"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject without authentication",
-          "line": 259,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1463c147000303c133c6ab5c4c5bceafaa7e102943ed4948634e1bfe5e8287bd"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should return 404 for non-existent account",
-          "line": 268,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62edce78e1759b79bc5ffbf9203295b73c89bb5c71b268adbb7fa8c9f16fccbc"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should list accounts with pagination",
-          "line": 280,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ccefbd8ea17510ebc2b7d484e6db0d103ad27ac889896ce3cda1c3d4922a53f"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should filter accounts by role",
-          "line": 297,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b3358cb95454e83ade46ddfa8d9d8fb428a919a1ca1fdf966920f0ed2388d49"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should filter accounts by active status",
-          "line": 310,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39e90c090e9cb111cad5e554b466284ec6e79f1730b85d5e685e84dd7c4b6cc0"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject without authentication #2",
-          "line": 320,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05aaf87b8352f3fc35e0ab95b4ede81592585a6f9e0e22bbb9504fafbe2954c1"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should update account name as admin",
-          "line": 331,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0030ff76906c596956d6e7864d3e41f92617dfb06c012bca84bc3e6333c90b29"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should update account role as super admin",
-          "line": 347,
+          "line": 342,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7456b037b2b1d1c5ec35012718b6841e606f6d95abbc149e2849ffb2d1e33379"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject role change by admin (not super admin)",
-          "line": 363,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a8de1c6214c9ecb59de416b95b1ea057ad9cb2fc981b9fc0265a9b4107fe8ad"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should return 404 for non-existent account #2",
-          "line": 376,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2b9ea1829f6565fa673caa9f1f6d38c0103e2cc505fe6e161536961eca71733"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should suspend account as admin",
-          "line": 391,
+          "line": 386,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a032637c4872d03ef7a113d6ef026648f5d55f165d38941681701785711be6ab"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject suspending already suspended account",
-          "line": 407,
+          "line": 402,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c546d0bcba86a53766a54d98b4b8e5dd85d01d6a46601df2c315aad9fb7a65b1"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject without reason",
-          "line": 420,
+          "line": 415,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "779c474fa6fe04cd141ae1bba96ed70eb7ec41fe320e295fe058a4bca9cde031"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reactivate account as admin",
-          "line": 433,
+          "line": 428,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d56ad2d4bdf804c3e05293338e9165c5cc2c07eaefb56b0f3978145fe3108e18"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject reactivating already active account",
-          "line": 446,
+          "line": 441,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfc331e93e82536c6b70fa8a0d405615b1b1eade54457dde2ab6c151257e26e0"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reset password as admin",
-          "line": 458,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95b9de535a3c127ba0b3ccbeac2e8b7e4ad5090d396773d1a0f3e1fd486b8732"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject weak new password",
-          "line": 475,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a957a88e3d0a3323746581b15e7071dcb8f5859856aa0745979c671b6c497436"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should get account sessions as admin",
-          "line": 490,
+          "line": 485,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "844be2edce0841af0d329d0eb1d8d72c7c9aefcabba792ac5ec3cf9b185193dd"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should return 404 for non-existent account #3",
-          "line": 503,
+          "line": 498,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e63225f0a986085585eea5bf93149df0e5a3014197e065ae0a9d1aa194923012"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should revoke all sessions as admin",
-          "line": 515,
+          "line": 510,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4e08fbd62d88e1b102f0b16b54a94fc3620375f81fca8da462a261229da9e32b"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should get account statistics",
-          "line": 530,
+          "line": 525,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c65b05fc2e52799834541affd8e8cded8f4bb398832c1f0a126a7392aac00cdb"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should bulk suspend accounts as super admin",
-          "line": 575,
+          "line": 570,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "658a3479c2e15b67fc54c601ae20d66100285285606b52b1ab8bcf45727e02dc"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject bulk suspend without account:manage permission",
-          "line": 592,
+          "line": 587,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f19cd2f15e7d7167bfe948bd0b226d615e0e8fd901df6a97b6fb1f75a768224"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should bulk reactivate accounts as super admin",
-          "line": 608,
+          "line": 603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6d8db26e91a1db2a3fa79c9e7e0cb4c491d7f503859dbe997561710d8663b87"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should delete account as super admin",
-          "line": 653,
+          "line": 648,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "431701f58d412d281f3d00a5f425821353f8cadfb6e77ab365b02880a0ba69ab"
         },
         {
           "id": "apps/api/tests/unit/accountLifecycleRoutes.test.ts::should reject deletion without account:manage permission",
-          "line": 666,
+          "line": 661,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3da370f3d1e7fc793d74915d3714527eb1d15d031846b9a65e96c00588c03032"
@@ -16466,91 +16466,91 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::findAdminContactByEmail returns name+email for an existing admin",
-          "line": 490,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0039297f6e57e99cdb3fb7eccf33a6811522b55f7c27606c0a442a1132954360"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::findAdminContactByEmail returns null when no admin matches",
-          "line": 495,
+          "line": 482,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6056389683ff2c0c352b511e0632d2e68c3573ff351893ff20b3c91dcd9a28b7"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should verify a valid access token",
-          "line": 502,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06bc992c6d359efb6c297c0137731ce415274ddf63d9c5ca8d9dba3aa1144218"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject an expired access token",
-          "line": 532,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9df527cd39d35114e3b3c1744de9b8fc64cb5a1c48323fcb71b2903aa27af6f"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject an invalid access token",
-          "line": 560,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8adba0d59cb4d984eb030d8217d725deb4ee2f3197f31f8961ff5444966eb2d"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject a refresh token used as access token",
-          "line": 569,
+          "line": 556,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e749db6d1511795667228050cfa8b2ee0e2cfb52ca738c8d2394564f0a5e8aac"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should successfully login with valid credentials",
-          "line": 604,
+          "line": 591,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff17ad31a8fa3babdca35a03efa414e61b95a2fdd3041c9dd588c08e1d530016"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject login with invalid password",
-          "line": 624,
+          "line": 611,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec890b34be83b4c4248e214fa1ad863da57d5d86a9b93fe79607dbc2106e8bda"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject login with non-existent email",
-          "line": 642,
+          "line": 629,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab0c2e985a595ba938e8b774effb703d82c0f9a39fa0664839078165f1e210fa"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should refresh tokens with valid refresh token",
-          "line": 687,
+          "line": 674,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65f79b7d9d279a4579e524382a5c4b7e1e11110e0afb532c808d801435a6ce91"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should reject refresh with invalid token",
-          "line": 705,
+          "line": 692,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72e57325bdb86c8c50fabd1c1a1af580da746504e22151a126d79150695add54"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should successfully logout and invalidate session",
-          "line": 722,
+          "line": 709,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32919302e32bfdefe6160acc79c3ac86563a3cd2a8a00e532ad170e07ab525d2"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should accept strong passwords",
-          "line": 752,
+          "line": 739,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b225bc5744f6c60687fc0b5aec84e3d531b7a2c9458d7f75724379030dea075"
@@ -16579,62 +16579,6 @@
       "subject": null,
       "duplicate": null,
       "importers": 9
-    },
-    {
-      "path": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts::registers POST /admin/api-keys/:id/rotate with admin auth + permission",
-          "line": 96,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44431c564ff4caf7b542caf58850c45490a0398b3f7c0a477142be6f21b81fb9"
-        },
-        {
-          "id": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts::resolves RotateApiKeyUseCase from DI",
-          "line": 106,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "27bb49d927d6290d48768033f4f285774667de232b0896f51e252451986d5d10"
-        },
-        {
-          "id": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts::returns 200 with rawKey + emits audit success",
-          "line": 113,
-          "blockClass": "TITLE-CONTRADICTION",
-          "criteria": [],
-          "bodyHash": "02c49af344c34f4b7e052e6beda12ce3b8f03dfcd2cc267d0774293ddc14ad99"
-        },
-        {
-          "id": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts::returns 404 + audit failure on NOT_FOUND",
-          "line": 144,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9e27e1bc114961753f380265f6c1156c6be17a8046cd0ce5d435e3a28798d0f9"
-        },
-        {
-          "id": "apps/api/tests/unit/admin/apiKeyAdminRoutes.test.ts::returns 500 on INTERNAL_ERROR",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b140b401129cb4921a729456f8e7911aa23c5480805b1401a87999f9b39c8d3f"
-        }
-      ],
-      "verdict": "ADJUDICATE",
-      "basis": "title-contradiction",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "apiKeyAdminRoutes",
-        "module": "apps/api/src/admin/apiKeyAdminRoutes.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
     },
     {
       "path": "apps/api/tests/unit/admin/auth/PasswordService.changePassword.test.ts",
@@ -21608,112 +21552,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return 401 without auth for analytics metrics",
-          "line": 137,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "527f52c5094b08870c566845ffaaaf855996115f152c04470f86670a9ac1cbe0"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return analytics metrics with auth",
-          "line": 145,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "818016f7cab146002d4acc69fc3be06621ee390c196f4a8b0a12366444123727"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return analytics metrics with date range params",
-          "line": 166,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "032f0c75a1452376aaf6b2b9c22ab85bde65fc80e72c47bde4becc194743719c"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return analytics metrics with provider filter",
-          "line": 181,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56c185faac92d761b35ebcdc4b321350df8a5c5a2528373d4072400ad7329c80"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return 401 without auth for compliance metrics",
-          "line": 195,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97a058d501f65f047b1745f7a6906893715d28a5bfaec4ec325660f6d33872a9"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return compliance metrics with auth",
-          "line": 203,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25b5deece51ed03210e47884cdaa4726023945f6c30eb53ece2b3dd5188c5183"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return 401 without auth for compliance audit logs",
-          "line": 230,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18738cba9b768893405ecd73f13a33a7b5d5213166117a045a39ac4520631dd1"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should return paginated audit logs with auth",
-          "line": 238,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "866500bcb02cd53b383f33e1a4cef9df822c1227ba41039a63ef08770d79f5cc"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should respect page and limit pagination params",
-          "line": 255,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bcba444128d64a1069f48de96c8529150a636d437db7c077d8240940d71fccb6"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should accept sorting params for audit logs",
-          "line": 269,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70162b2c7629a608d595a662d709484ae06b69b0cefb7cef0ec85a5866476950"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should filter audit logs by action",
-          "line": 281,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c5dddb6331505e0f93bee67bcb7ee6058a68247e1deff091d427860cc256b9f4"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::returns only failed rows when success is false",
-          "line": 328,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0cb717014fc15e808303d1ec02803a0c6638bca8c50d09a35fa8cfe3f3a4edc"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::returns only succeeded rows when success is true",
-          "line": 335,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27560773dc62c45995705cded18ad15c91601f709c4aa0322b0f77ec8d1b219e"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::returns succeeded and failed rows when success is absent",
-          "line": 342,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66ebb02f15269807bc53946f126e90c7adac22a92b60316155153da0d2353349"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::answers 400 with no row when success is %j",
-          "line": 350,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf73f469d087786442f5aa56bcdc4c7c32466a6c73388cb7be557943c3f5b036"
         },
         {
           "id": "apps/api/tests/unit/analyticsRoutes.test.ts::should filter audit logs by date range",
-          "line": 359,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cbd0d12b4e169ea9c52444bc7d012a17ef6917174329163ff2b88aa3aa02df23"
@@ -22356,188 +22300,6 @@
       "status": "machine",
       "sliceId": "2.8.3b",
       "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 23,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::creates key with default permissions and rateLimit",
-          "line": 76,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1c4f14f747a6472334a58e65d39d4db9328a625eba56c0da7df7f7eefe5ce0e7"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns validation error when name is empty",
-          "line": 87,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5967bfd035ae3d90cbfc782fd2b977fb44c87b90a2c8c82c4c0f1242bb8b4a6b"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns validation error when name exceeds 100 chars",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "189b04ceaec9e95265f0d279ed379063efefa8bc960a041811a128b85088d7f7"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns validation error when rateLimit is out of range",
-          "line": 102,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9234229e85141fe26ee018c7abf6a827abde6ee7679c2c6cdd258f214895bef4"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns validation error when expiresAt is in the past",
-          "line": 109,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "74d80fbfb8e7b52327baa108665e588f0d705a2e81ec2d6575a024aed78fabf7"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::generates unique rawKey each call",
-          "line": 120,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e55d9688e6b919417cb8d5a98b12e45c014fdd5686bdcc9688309ce4877a9650"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::passes permissions and rateLimit to repo.create",
-          "line": 129,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c91281a52df9687e1abcfd5fe6c1687a80838bb10d015083a8b1a767c554070f"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns INTERNAL_ERROR when repo.create throws",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "46a82a41f0b6a9adb091a0dab636df9246bdf90a78a164143e35113e573e4545"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns UNAUTHORIZED for malformed key (no prefix)",
-          "line": 166,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f7e7d2aebf87318648c9733d371b94e66cf7cbf09c0f7cd184b047f3cd8d99f3"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns UNAUTHORIZED when prefix not found in repo",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d8a39ff7fee67eb8f19619564ae2c2e1d82c57f3645c7300c2d709680c43df21"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns UNAUTHORIZED when key is expired",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "835a0372bbed65a5e5cbe5c76b62a87e67f4fd2a8214756ee99365dda1396434"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns ok and records usage for a valid key",
-          "line": 192,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "359dbe4c9a8bb98dbf039742ab6eaa517b1bef29f6623df81809161560d5f6d3"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns error when hash does not match rawKey",
-          "line": 207,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d5ea7ea5b1e324fb245b0665b95038dbd3f6282d6edc57abb8a0f1f866b256f6"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns INTERNAL_ERROR when repo throws",
-          "line": 220,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f3b6f6833198d9ba6faa7df13a2d4e687ea9941559e82b52f089a0dffad6a930"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns list of keys for account",
-          "line": 242,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3f345685c3c91955e96aa03401d1caa506b41e322f5d0f986d35633f930cc604"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns empty array when account has no keys",
-          "line": 250,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f1dde5bab2870c86ca49129b3cef02c8e68c7c6b4536dc00eb00f832ca71805c"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns INTERNAL_ERROR when repo throws #2",
-          "line": 259,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3d9d1d2a6a3f4b5272b9cc08064a0c7b02c91e0acfd14ba357aebd244985d7ea"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns ok with updated key and new rawKey",
-          "line": 281,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5912691af6c0d45b24376b8e22ea006b3709b528b6e41506fa10f1f71091093f"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::passes new prefix and hash to repo.rotate",
-          "line": 291,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f65a14f0a6851abb3ed00273333dbbe0db7a38694a705d757f20f6ac70332d01"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::propagates ApiKeyNotFoundError from repo",
-          "line": 303,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a68a015f1905a334065086f9e6bc548ca57a865095881dafb41f5c103f8228be"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns ok when key is deactivated",
-          "line": 324,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6911d1fed6800b2a15519efb8095764ae7b574fd61c2178296ee5f14808bd13a"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::propagates ApiKeyNotFoundError from repo #2",
-          "line": 331,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f0b890d40c2371c54282a63516fd3a19b895c419205048c392178f75445a3939"
-        },
-        {
-          "id": "apps/api/tests/unit/application/ApiKeyUseCases.test.ts::returns INTERNAL_ERROR when repo throws #3",
-          "line": 340,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "de2c5a35fd30fda6d55484e3602923b0c89a8766752ac5f07fcd6020eb453141"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "ApiKeyUseCases",
-        "module": "packages/core/apiKeys/src/ApiKeyUseCases.ts",
-        "imported": true
-      },
       "duplicate": null,
       "importers": null
     },
@@ -29900,91 +29662,91 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token",
-          "line": 251,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "714ecc97d2fd84c2130b00bdbcd17a297ee69af054e085a537441fc826c5f524"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::submits post for review successfully",
-          "line": 262,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "952f46c46147de619bdf0ee3e3bd11e3a0bd33476f028c42b9315a5e87badbce"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::rejects invalid postId format",
-          "line": 279,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1aa982f06e14a0a08beaf6e05ef991367bd4dcb0cc1bf869cafd9d9914db332d"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #2",
-          "line": 323,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6f74d43d81225b85897d6d86f7387fbda1ecc78d816a4b2c7c547a27b93ccbd"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::approves post successfully",
-          "line": 334,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7aed6aa1aa330d1d3500397546c815ce13e5febd399670477e2d9f76f070e2c"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 404 for non-existent approval",
-          "line": 351,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fb270af711bf2e9f9defe304d3f073cd867f3842c2834dbc2e0cfb949644ecd"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #3",
-          "line": 398,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cb2b6bb25664d3e6ea96790aa06edcbd24e2b6660180a16395bb4e554929b96"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::rejects post successfully",
-          "line": 409,
+          "line": 408,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c5a373cfcbe083db88bedd1f05da30af0dd02fac3eec043efd24a384bf990804"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 404 for non-existent approval #2",
-          "line": 426,
+          "line": 425,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5adf2f73069e5ea5292764863db277c5a3f0c099b6ffe7f49fc8096ba5608794"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #4",
-          "line": 446,
+          "line": 445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6d27c98fbffa64dd3b4247a1a3f171ce31eb03a0695fb6315d3b3ad9d99091c"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns approval history for post",
-          "line": 454,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "658636519fa7d8a7f9508669aa713d36d1388fa5a0dd8d15e4a25964cbbc6c70"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns 401 without auth token #5",
-          "line": 482,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d45836decc2a11e4ac0872d985b01d1730f658078382fb22a3308b0435b72ed"
         },
         {
           "id": "apps/api/tests/unit/approvals/approvalRoutes.test.ts::returns pending approvals for reviewer",
-          "line": 490,
+          "line": 489,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f63f3d116a085d9d38d54308d2d265140b1f007e6e07ca30c75b0dedb90229"
@@ -32294,140 +32056,140 @@
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::stores the hash of the newly issued refresh token",
-          "line": 517,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49b3db5c3c1cf1d00478e4da668233a3c69e29baae928907238e6777c6e76dab"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token already rotated by a concurrent caller, and leaves that hash alone",
-          "line": 530,
+          "line": 528,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "350d42b9350c39ba457ee661357af9b6b77bfc9216fd75e5764c22a501b812af"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token whose session was deactivated between the read and the claim",
-          "line": 550,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "669d01331eb43929573fe38761c112fa087efb8f44a6bdea689d7996ac68b99b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::audits a revocation landing mid-flight as a revocation, and raises no replay alarm",
-          "line": 563,
+          "line": 561,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98500f8116c2a0f4ccf825d1c7633c555c209f142675fdc73e857a98f1346316"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::surfaces a blacklist failure after the claim committed, and leaves the rotation persisted",
-          "line": 588,
+          "line": 586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "faeaf395b20def54bd27abd491f3b3ea50e98eba7e0298e9882304ed7f72299c"
+          "bodyHash": "001a00bf8e325db38dc2a630e17cd1433e07797c8a425f0e7090bef74df94367"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses the same token on a second presentation",
-          "line": 625,
+          "line": 621,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba56bff549f3f6b5e27359a88a53271b59cd1ff2ea35f4590c45a62f0396d4ee"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists nothing when the claim refuses",
-          "line": 637,
+          "line": 633,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c74c5253e83c5d21e4d88a1d29eedbcbee7b858342c5149c900cd077253ecfc"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists the presented token exactly once, and only after the claim commits",
-          "line": 651,
+          "line": 647,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af1e9839ab547c432ace63c85581f49b4fa4d162d7ebc5598d2fa875bc59540d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::mints two distinct refresh tokens when one payload is signed twice in the same tick",
-          "line": 716,
+          "line": 712,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5bf1d50270f577f2e0bcdeb2b00211169c6bfd18ac85cd9746f7712983bb205"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::carries an identical payload across those two mints apart from the per-mint id",
-          "line": 726,
+          "line": 722,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1a775169155f186d728197e917df7fec8fbbdad0f88a123138090ef1b883682"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should get user sessions",
-          "line": 758,
+          "line": 754,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ff3fec032015bc1aa4b9c64fbfddcd465777c0cfee3bf86cfd84e2c698768ba"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should logout successfully",
-          "line": 768,
+          "line": 764,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cd82bd9d51b13ba8e6dd5b45e38a912ebdba0fcb8a23a653ff537990d365a2b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should return error for non-existent session on logout",
-          "line": 780,
+          "line": 776,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd58eeb8b667428cb04c957dcdd565577b0b059a71ee8d3ae4562125847a0a7a"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should revoke all sessions",
-          "line": 789,
+          "line": 785,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3646d4fdf2480b3c08484f6339d47830200317970cd79db2714e011d45b5af8"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should setup MFA",
-          "line": 830,
+          "line": 826,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef155e1c41b7726257222555fa00f1b1f8658e83b810e19737d1fd42cc96365"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should verify and enable MFA",
-          "line": 842,
+          "line": 838,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2ca1d2a3a24f0196305b3569089650b3f4ee87a00ebeab543dce3802e67284c"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should require MFA token on login",
-          "line": 861,
+          "line": 857,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6eef7b47715f2ca3622676fd6c4f11cf40d1203e93a222fc32878d680cd22bfa"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid MFA token",
-          "line": 888,
+          "line": 884,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "286a757094497a24d4f56adf9ebbaa51001208cb77be887ba90b26e82d71beac"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should login successfully with valid MFA token",
-          "line": 915,
+          "line": 911,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9e3b1c3b790069b021128ad160dc23cf06512e8e29bd81820edb3ea4bc4783b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should disable MFA",
-          "line": 945,
+          "line": 941,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9810afc1bfeb91247a28a58380272865ead649bc79ef5ff18f5d4c58cf4ecd4f"
@@ -34460,196 +34222,196 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should create a channel successfully",
-          "line": 254,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "917b9ac3201c0921f6d13854f752396564889dc987f0f84806627d2b24b1529e"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should create a channel with credentials",
-          "line": 272,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aee6ac50cb5629d072a147f291dd074e17eb32d7689f3145bc9abe68a9aee0a1"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::stores an empty credentials object when the channel is created without credentials",
-          "line": 289,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b8c1c26e5db19c76ca3957eb432edc4828f3dd3fca868755a70e07bb66565cd"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 400 without echoing them when given credentials holding a key with no value",
-          "line": 299,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7123de34c1f8cd1a2faf0edb738dfa3e1fb03eb2038f3f410b1e142c9873dff"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent project",
-          "line": 314,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e48a885b1751cacdac2d1892cb9060971a966172f9133198c5b42c3e745feb14"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid platform",
-          "line": 325,
+          "line": 324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74d49ce6ca21d582c22c29ebc995d688d4a6d0389699fadf9cdd42b318686a4e"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for missing required fields",
-          "line": 334,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3711e2ff287a8312e446d5a076927d832536b2af30806f5028eeddb164233794"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return channel by ID",
-          "line": 347,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01cb6f693622e1ad9f536eb490f02bada1ac9e4ba24001efd84a58881835a274"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel",
-          "line": 359,
+          "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab5309b1ef4009b3fa9c24c26280c2d2536e0216a10c34ab96f6c63a5f92a1d7"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid UUID format",
-          "line": 369,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85e96b6deadc0779729bb9779ba2de89e945a66cd1dca0308c338f72a118f99d"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should list channels for a project",
-          "line": 381,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c831e0c736df882f72d13c6858a67b2abfe4bafa9f8f116e093a37b684d1a781"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns the rich DTO shape (UX fields populated)",
-          "line": 393,
+          "line": 392,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c09f1639839110e2231366df0dce5addef0e358b0183d9439bf3c72f71bffffd"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent project #2",
-          "line": 423,
+          "line": 422,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6588de17ec8dfab06edbc6461f7de7c5e0c57368d5eebb2e19fdf8c9a4afc2e3"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid project UUID",
-          "line": 433,
+          "line": 432,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0728b01997d94390f23b3c98baa06c3833a5612ab9cca280f5a2c7d90a893cc1"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should update channel name",
-          "line": 445,
+          "line": 444,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d128b5a89fa0412be0e30851270aa16923e762cd9d4f8868eaee5b52b132c86"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::stores valid provider-shaped credentials whole, replacing the previous ones",
-          "line": 457,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b8b999a79dc930e2a4adce73d778088bbbd9508aba4b0e04e6f575613ee363d"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 400 and keeps the stored credentials when given $shape",
-          "line": 474,
+          "line": 473,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "912507d3710a3a3b62db7f4e477e5caeba2ba8084d9cb5c8a42efcf463f038c9"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel #2",
-          "line": 492,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f484098e51a23cb1baeca7f139b4b451c683b5bc9e5475b62204cb735d4da772"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for name exceeding max length",
-          "line": 501,
+          "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e49c6bb5707b61fd321b509b0edc8826fe571d48ed9c70ae1f531cfb1b67c6f4"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::promotes channel A to primary",
-          "line": 546,
+          "line": 545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e122a207a3af744ed60868b1526af715a4e68de081026e9a63acff43dfa0a4f"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::swaps primary from A to B",
-          "line": 558,
+          "line": 557,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1df737c46cbedd6a796068bda960c0b30541cfa3ec9971abb369722cece5d112"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::is idempotent when channel is already primary",
-          "line": 569,
+          "line": 568,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "353bb8265f73acf73f2cac792c4621f3c7c840234e510b0c6d2aadd7fd9736eb"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns 404 for non-existent channel",
-          "line": 579,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df234b30302434ed7a76e580ea4d97bc692d0d17edc5b48339735aafb3cc8cd2"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns 400 for invalid channel id",
-          "line": 587,
+          "line": 586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d34efdbeb6e69b70c61a3149312c0ffb15cb2a9397051f0fcfad0059a6fbb36a"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should soft-delete channel and return deleted: true",
-          "line": 609,
+          "line": 608,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34f5975dcd2fad3cd4f2d42849f8a2ae845f07c85702cb4095e0ed3f65a92cc5"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel #3",
-          "line": 620,
+          "line": 619,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc724f41120bc9ce45d4e85b317da54da48fd001424c728fefcf28f341f85b77"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 401 without auth token",
-          "line": 655,
+          "line": 654,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a40991c6d180644b7f46da8fe7b139f2216765abf2efd735c41de7f2b3c49e96"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should hard-delete channel with SUPER_ADMIN token",
-          "line": 664,
+          "line": 663,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9fa76cd8647e9c11203c576285869e2516a5e3c869888cae1f3fdc166a187a2"
@@ -34873,91 +34635,91 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token",
-          "line": 223,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "774bfb17b725b79714a5ef035ee87609e194461c53da4c3966d93acd4a5f5377"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::creates comment successfully",
-          "line": 235,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45d43fc74d8416ce207ae702e5d1e93c270d15f312097ed62419823e929d9fc9"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::creates reply to existing comment",
-          "line": 252,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e88b3ccd5143a8d317a9bba3c175f414445d6b7fcbb414bc424a8c2643752eff"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects empty body",
-          "line": 287,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1cd9243af906437e5fcb3e8610300563a6274d9026a2679e8635736ac169483"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #2",
-          "line": 305,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ede4c7ccbd9b42db7c657159fc8d79cffae370b04015ef152e6db0616190784"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::lists comments for post",
-          "line": 313,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ff127ea3df7153cbf23c5558f7e5a7c07b8b73ee04eeedc280ebcf34ffde322"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::supports parentOnly filter",
-          "line": 326,
+          "line": 325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5db039b6054d8e2012164225db45e75f7a0ccfbcfb5f86bcb5ebf21167830db9"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #3",
-          "line": 361,
+          "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f57a836a340d2c08bcd640341836d084888f3e5a1bb16e0964554c8084140650"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::edits comment successfully",
-          "line": 373,
+          "line": 372,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b46483eee5fa53d7dad5f8020d9e2e4edcd40033fd9cc48d69b30b0fcd718b2"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects edit with empty body",
-          "line": 390,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8cf7651b24dab5163a763b63a0983b54c0d4968ead1b4624c2f78a55a5539d38"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::returns 401 without auth token #4",
-          "line": 449,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d42958b8f18d6187a8cf446e602870a6bc042f26c6a55e6b084a5428dbcd9aa7"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::soft deletes own comment when caller is the author",
-          "line": 457,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "56cac001a61a97a675ec71a5d3379819a3ff0feb133ed6a21ab12c07e2e0773f"
         },
         {
           "id": "apps/api/tests/unit/comments/commentRoutes.test.ts::rejects delete when caller is not the comment author",
-          "line": 470,
+          "line": 469,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "482209a117a779ffbff08ed9517c675385803c8b11064c3399a55677300c4909"
@@ -37086,196 +36848,196 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should get dashboard statistics as admin",
-          "line": 173,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d4dd26b660e060eb949eba1e27888e699e266ffc3d5333726cdcd25c614f97e"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should include expected stat fields",
-          "line": 185,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e677c88e2deecb0a7e50cd5aaa90024405b6d763f36a9d2c4a216055272c9119"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject without authentication",
-          "line": 197,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "094cea8e7894e10867b5568496754557fc2c9094c554f381255b523bdf5c9001"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject with invalid token",
-          "line": 202,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "521714e902b689e0e04397ea9f56b5da2a47e6d98f08481daa4a27863adae513"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should allow support user with admin privileges",
-          "line": 211,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "faafe687ce1e11aeecf0a05bb33aef882e068e4c756016636ab7979b85719390"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return consistent data structure",
-          "line": 220,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5da02965a9267eb8cf41bf7342f27163fcc11cc023de8f76997cf41d93c1412f"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should get accounts summary as admin",
-          "line": 242,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9abd941e1109257182bbd32eee56088070d0626c29a239fc08532b894437fd24"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should include account statistics",
-          "line": 254,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c23dc32544fe0467fb757a5910f022d1bd803144762c711e87d9fdc4b5657d75"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject without authentication #2",
-          "line": 266,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8dc2ed83599c47dbd822e945454e950634c0d6fe45f0e9f82a97662cea8bfe36"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject with expired token",
-          "line": 271,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d4a9588bad62af6f53c0a99d7a473dc3e18b09d5bb88b495f7317c169dd3fb3"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return data within reasonable time",
-          "line": 280,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc5a200792da69fd048ad819269e03e4e1339f77def1332244aa2f7376bb452f"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return CSV with proper Content-Type as admin",
-          "line": 294,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bf9a2fe131f941ebdd79446011182222aea5edc9757459d9ba6390ca8eef577"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should include the canonical CSV header row",
-          "line": 305,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b60b05746aee6eb73f48aa8426ba97faa01398b186a3d246bb101bb96a0edb28"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should accept comma-separated ids filter",
-          "line": 316,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a053b46c89ce417a4221e9ea3184f4fc0076d3b0fe36a5c817ce9f4cda23d64e"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject without authentication #3",
-          "line": 326,
+          "line": 325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9e2f84f9f4f294613a21997048f5873fc4c095e3dc73c7bdea327f15509f43b5"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should get subscriptions summary as admin",
-          "line": 336,
+          "line": 335,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc929d796011ab895c325375b3448441f9ea69ba46d4abe11b696b1aa57ea256"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should include subscription statistics",
-          "line": 348,
+          "line": 347,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60911ddfb097d0de6dd690b81a42ead422abc896141c89e9ceee771541b5253f"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject without authentication #4",
-          "line": 360,
+          "line": 359,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f0d09437606773cbe5afba6a7642f9931017b0bf6a103757a48f6c3adf32e82"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject with malformed authorization header",
-          "line": 365,
+          "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e633868b6b54e46af483df20e4d6fd7065150ad3bfee19de8f6cbf27d45ab0fa"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return valid JSON response",
-          "line": 374,
+          "line": 373,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3848e506991c445d586a7de3e0ea69c600f8b521af96c06fc43c59047e481c77"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject all endpoints without token",
-          "line": 388,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15b3be3bdcde110df49131539b1b247a31cff4043015b4d2395289eb75d30256"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should reject all endpoints with invalid token",
-          "line": 400,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2fa71fffb70d85ebae8f4fb5617c6c0926a8f0aae31449c7ff8a763af3fc1419"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should allow all endpoints with valid admin token",
-          "line": 416,
+          "line": 415,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c247b30faf1644cef922615e8b4ec156839e35d2e828c07a565122d1f0b74349"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return consistent response format for stats",
-          "line": 434,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40b9f4769c10b9085c56a7ce4ca144e455687f9b82299cd49ce17417773f3df5"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return JSON content type",
-          "line": 447,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "26ff1e4ab051357aa8eb6af867753eceb79a378beb895772bb9ae1bef20c4478"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should include appropriate response headers",
-          "line": 457,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6045f51dda28a2c618cc7548f5e18da7123c3262c969085de9faa7fdda82b058"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should handle database errors gracefully",
-          "line": 469,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92f43da42052a343df0f77783431f94c27b896d14e65aea0f20a9504b5362587"
         },
         {
           "id": "apps/api/tests/unit/dashboardRoutes.test.ts::should return proper error format on failure",
-          "line": 478,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3912304c1ff90882a1236eb0b6665f84a4c2bbb55604b818874f3ae482da7d3a"
@@ -47337,252 +47099,252 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns ok(account) when row exists",
-          "line": 121,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f008e48e7b4161d6321cfdfcc1f68f3d0715a0ce6504a8d0677d0f793dfe3610"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when row is null",
-          "line": 132,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df21397d13022925e48666ba4263394186b6d5774efb754a4e90a7989c1c6a6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns Account when found",
-          "line": 143,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa675ac53b5c40e873aabe7f762bd8e1440a0a31af3f28867bc2d35234521868"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns null when not found",
-          "line": 151,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "abd4c8f7d5c9833ad11c2e380810fc23be126494106a5ef6829587b3bae90baf"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::normalizes email to lowercase and trims whitespace before querying",
-          "line": 158,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4ed35a516ee09dde8480ec13d2788200331f7b89ee995c451f28682987dd4fc"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::includes deletedAt: null to exclude soft-deleted accounts",
-          "line": 171,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "302d957a731fd56d3cc023fd2d01fc9cc856a8a9e5c5bbfb527672cd5d16a0ab"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::calls upsert and returns ok",
-          "line": 185,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19dddd73ce01e82cb67ba31e88df1766f1d2795480d26ed551552ca54c888bff"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err when prisma throws",
-          "line": 195,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "450831f0ea789f3e4714218b6d631700ab87edc492e69d38681eeff9260313e1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns a plain error, not AccountEmailTakenError, when prisma throws",
-          "line": 218,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6fd22560b75f7d1e1171e08a9c2ebd3483583c990ea6c38f710cb555d8aa944"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes through the open transaction, not on its own connection",
-          "line": 234,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be00eb67e3f4d23def6331e053cc199253569584bbf56cb195014c0196da41ed"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns AccountEmailTakenError when the live-email partial unique names its index",
-          "line": 247,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9922a82f22b7c8399123bd94633c209a6593fcaf12586ff0b5b34e58aad688f9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns AccountEmailTakenError when the live-email partial unique names its columns",
-          "line": 259,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "798a8534184c9c38d5b6d09e961ef19dc4cf3bb9a9ba2044a95f36de6fcdab61"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns the raised error, not AccountEmailTakenError, for a collision on another constraint",
-          "line": 270,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de357f3fe919602edb6e634f3afaeb7a565697f0b2df66865a3dcbbbe2d89107"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::counts only soft-deleted accounts, by the normalized address",
-          "line": 285,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee055da1d861fa068b00fc5aa9694e52921aea84570c3e547a169cf1520052a1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns false when no soft-deleted account carries the address",
-          "line": 296,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7031b6edb37aa6f6bcff11beec95985d7f8010ea015f3524c873830b46dab619"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns true when count > 0",
-          "line": 304,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7970fe7158a368647fac254a77b59671fb091988401958de24908f72e981673c"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns false when count is 0",
-          "line": 310,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5591b9ce3686e07152ae60d216485c288991a0ec2196773c98d8b3227d2929"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::calls update with deletedAt and returns ok when account exists",
-          "line": 319,
+          "line": 318,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "273ffe0bfeef25fabf43debf94cc6104736668b6988e25b82d902aa6e9fa8394"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when account does not exist",
-          "line": 333,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a67ee1d5ccf5eb10fe00113ec3e141ef2c261cc7288c08e60b1bbda97b0c9039"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns a soft-deleted account that findById does not",
-          "line": 345,
+          "line": 344,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ac8a11d86bf618c01f0ec1d35ee0ba01ffc906b2d25231697935e8f962658b9"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all",
-          "line": 369,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a2db2d780287e5146c2a2d9acaefc23981543a789a0812b1afef7126dd743df"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::clears deletedAt when the account is soft-deleted",
-          "line": 381,
+          "line": 380,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b4d330de3acee8fbb29b51ca41ba85ff8d5dd0c162c2df45dba99a5ce401fa6"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) and writes nothing for a LIVE account",
-          "line": 396,
+          "line": 395,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07b244bc63d45080410cd28173563dd4dba036fee399aef41875866764c232d5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when no row carries the id at all #2",
-          "line": 413,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "902aa4f05606982137e0e6b2d4c3283083cbbf89d25ad875dbfb361f8ed80070"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns ok and destroys the row when the account is ALREADY soft-deleted",
-          "line": 439,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cd9903edc7b94eb89f56feef931e8f9f4bcc1083efc08afbb2b615df1fa1296"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) and destroys nothing for a LIVE account",
-          "line": 462,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9df2aaebc39a4603fe348ff3124c7f4ea52986413cf4a552016790f3268fc09"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::runs the whole cascade inside a single transaction",
-          "line": 482,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb0301e3c0174c6c889011b51b9d7ab3f4426d5e1659ce4b9dd24e200f456d44"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes a tombstone for the account itself",
-          "line": 494,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ab830ee5680ece2e25113619678ea40987c61b62111225033484d5a5b8bc758"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes one extra tombstone per project the account drags along",
-          "line": 514,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5739bec3a17b54925db0462f012ca959a470016b1e4e332e344925c9d031afad"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::writes the tombstones inside the same transaction as the delete",
-          "line": 544,
+          "line": 543,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55a66501e4cd2c9ad1f7b0f1064d86eb033829e706f809a3ff46a6c9a20845f0"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::does not delete the account when the tombstone write fails",
-          "line": 564,
+          "line": 563,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27a19fcba6a31b6a7b7fb17a2b07362df33e964693ddbb8b2db57809673d9255"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::aborts the delete when createMany reports fewer rows than the tombstones handed it",
-          "line": 579,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af0d70a72d7126c481b65b09df0e9f439e20e1c79a0d5735a8392e140787c8b1"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::runs its standalone transaction at Serializable isolation with an explicit timeout",
-          "line": 594,
+          "line": 593,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47ffed77eeac2c239bc4a14dfbc04cca9ece86266a6f266939059233da864f12"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::countHardDeleteImpact measures BOTH dimensions the transaction budget is spent on",
-          "line": 608,
+          "line": 607,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2e932ca52deada5fe4d8470e655ed1b4228c1be3cbcff907ff6469588a087e5"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns err(EntityNotFoundError) when account is not found at all",
-          "line": 627,
+          "line": 626,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce1bab7c05517349dc93f3bfeea21efa33023de75ad229f75817792954b8c827"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/PrismaAccountRepository.test.ts::returns all active accounts",
-          "line": 640,
+          "line": 639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54febab6a3985d9c1ddc92e200978b4b62c2d8f3b431df61fe28156fcbf37b01"
@@ -47679,132 +47441,6 @@
       "subject": {
         "stem": "PrismaAnalyticsQueryRepository",
         "module": "apps/api/src/infrastructure/repositories/PrismaAnalyticsQueryRepository.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 15,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns ok(key) when row exists",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bbf3976646df4316ff40d1698384afb84ef89083660a61b12e85542d1af399f9"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns err(ApiKeyNotFoundError) when row is null",
-          "line": 82,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c4d1eefb183ae002bbd04628f9d3f68af8adb77839f54f461e1455bde02e4285"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::maps nullable fields to undefined correctly",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3c1080f2bfb69fc78b1fb5d6ae0050daa47f8390c8d05cca9b60160e5a79a766"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns array of domain keys for account",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1c43521ead420580f08bf93c2d32ea1ae5ed7b3af39411e1e24a14722b62d1e2"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns empty array when no keys found",
-          "line": 126,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e7da47ef356d75a5ab9650eeb651f8929d09ffaf831c0eccc87418a9698a63d8"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns domain key when found",
-          "line": 138,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "54143a271250b2fc89a51bbe6bcaecbd1215e682d3d43ab1b7109b9f86ffbc54"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns null when prefix not found",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3a4cb152108cf73a23ff7205dc03d7432f161ea1da949997a2b96c314444a335"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::calls prisma.create with correct data and returns domain key",
-          "line": 158,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "76d948127674b80b59260a93f414b3f50aae9c7f7e7684dd686a458772911bf7"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::includes expiresAt when provided",
-          "line": 176,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1b12ee836cf5616975f88fe96f09a8733bf27b3fe800ed2861d039605b2955b1"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::calls update with lastUsedAt",
-          "line": 197,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "91bc73eef904a4e4d38e4630905154643418ec3aa065c2410b6581b7ea8a1a18"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns ok when key exists and is deactivated",
-          "line": 214,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4e3c28f3da2d03a38197ffdeb634f009691f48456c2b3382ec73a905210d41b1"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns err(ApiKeyNotFoundError) when key does not exist",
-          "line": 224,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "58a2e61307a7881a870e392d2fd21f1b0ddd1b65c15097a309e6856f6bfd5bfe"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns ok(updatedKey) with new prefix and hash",
-          "line": 238,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "62c62395d86111a0890e4569f5cee414876628fd9c2fdf02060d03321391456f"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::returns err(ApiKeyNotFoundError) when key does not exist #2",
-          "line": 256,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "39ce336cf450bf785873141ae832c383a9f3ce03d03595dbd5794e0911134117"
-        },
-        {
-          "id": "apps/api/tests/unit/infrastructure/PrismaApiKeyRepository.test.ts::calls deleteMany with accountId",
-          "line": 270,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e268993e506efea6e45def172fd3f4705012bfc140e002ac4c9e238a675d331e"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "PrismaApiKeyRepository",
-        "module": "apps/api/src/infrastructure/repositories/PrismaApiKeyRepository.ts",
         "imported": true
       },
       "duplicate": null,
@@ -58109,133 +57745,133 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token",
-          "line": 214,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2aaf0c60fffb59913a92b93af4c34043f7f5f04d8597da6d3b91285801957874"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::creates notification successfully",
-          "line": 228,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3cd7ad4bd2817785281ed8f2d29b0855f0c59a49e15553950fabc83265b3823"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::rejects invalid notification type",
-          "line": 248,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "424d353874150fe7e8143ec15edef4d4790275749f7f8df7a465c858d465b5ca"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::rejects empty title",
-          "line": 264,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dde0632f170a6f63d49a058d75f5270bdd54b3eabc7a9b418b4a1460cdc8ccad"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #2",
-          "line": 315,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30a09ca2a92eb7db0751b8b8e2f1a688fa35540df1001d3807f98d47c7d869ac"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::lists notifications for authenticated user",
-          "line": 323,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8966082ca599b5d2a10aff9ae200198f02a4c6b386f1cd96d839a721a151e280"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::supports unreadOnly filter parameter",
-          "line": 336,
+          "line": 335,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0103cb9d18be988685f368e23f1e43fbe2726de800b3dcb4442c5cebddeea008"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #3",
-          "line": 353,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ed0e4bdc77bd1aed976c431ca04ce7c28e87b4574e4e03a6a9ea282a073ed10"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns unread count for authenticated user",
-          "line": 361,
+          "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2db6a805ba29a9b1b386975f26fb0e1d784a41e85011d8425f5454dcebcf6d2"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #4",
-          "line": 394,
+          "line": 393,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca934c260f74669d0ee97a853848103ec2f7b5e64490bedce4aa9e622d22e031"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::marks notification as read successfully",
-          "line": 402,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3bd014830c09552897595565d6dc543b9694b57bf13eab397aa1809a6f5d073"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 404 for non-existent notification",
-          "line": 415,
+          "line": 414,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99aea25f28f6321ab58a70e75b71a0ae9498634ac148dbd9ff1f6a8873e35b0a"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #5",
-          "line": 432,
+          "line": 431,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f427e35a23f6750eeb72ff1b68502cea12aafb5265b69c14168e6bf4b10a9e5"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::marks all notifications as read for authenticated user",
-          "line": 440,
+          "line": 439,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0d0d7434653fa80b1a787eaaa05e1edb64f5707b87349be06e1a66ffd108b22"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #6",
-          "line": 457,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79a7a68c39ac51f05e52ee6be0f5a01088557778b3fe64a5fbae1fdef8d9fd4e"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns preferences list for authenticated user",
-          "line": 465,
+          "line": 464,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "011b1b597c105d43eec589585a3fcf9202d88227ca6e7a087b1588c85c6bea5d"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::returns 401 without auth token #7",
-          "line": 482,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3055626b2fd230277943372d1366e58fd97573e9324cd47f350df2c5f1121c1c"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::updates preferences successfully",
-          "line": 493,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "224592fd5ac57049453a0c93cfa0742937d91a6ea6b3525a5c096b5c4f70ded0"
         },
         {
           "id": "apps/api/tests/unit/notifications/notificationRoutes.test.ts::rejects invalid notification type in preferences",
-          "line": 512,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "743b2bbe0c148854818d0405ed87e9e3235e4e1598b4001aaf955b5818849b6e"
@@ -60926,242 +60562,130 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 34,
+      "blockCount": 18,
       "blocks": [
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated",
-          "line": 151,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e503cc2ed20346fefe4909494988cbfcef66282559ac6675873bcc4569aaf43"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has required permission",
-          "line": 164,
+          "line": 145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ffce97c2cd7923139615390d7351824df9c45bcefaaff179035d61b466aa7cb"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user lacks permission",
-          "line": 175,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4112f83d8bdcf75e76d677a8f53ddcd1cf48908701cbf702904126d4a839fbb"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access with any of multiple permissions",
-          "line": 190,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cbae6a5cfdeaea7cdc5e07171537fe789466832bafefbb69cc68615ee9ea08c"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should include permission denied info in error response",
-          "line": 201,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be0483643eee27214b31c48c3f1448f7a0b88962ef2436488d2119265322bda9"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated #2",
-          "line": 220,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "282accf764d69d64b247e9c35713c582e66de6eaf37101413515677621133cca"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has all required permissions",
-          "line": 231,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d14a0a8428c34980c5ae83c35ac1c1f4d379ec24d289057dad04bf69d7a989bf"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user lacks one permission",
-          "line": 241,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7823ef74f96158ab984a7f874474c732dc6ca3736c825f55931ed8c79039d01e"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should list missing permissions in error response",
-          "line": 252,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d3ce987fd0589985c4432fe67e87b21914857edcf20743cee0bd37d0704a903"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow super admin with all permissions",
-          "line": 265,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dcbdbd317ed769bf7df098390385d33abd15b9e756c1bade5a4bdf45d7f361b6"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated #3",
-          "line": 285,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b64a8498cbfcf16f2ef58f3f751bdac64d42d2abd001d2bd424b444bcafdac4e"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user is resource owner",
-          "line": 299,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9041ccf11ab51bf1757c5fac5c68f063999a6f19dc2efb0e17f9a714172fb944"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has fallback permission",
-          "line": 310,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "baf36ac1237ef8ab9c662a2634296c15cbad911527cd84a2efc8038ba337a249"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not owner and lacks permission",
-          "line": 323,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa8549b0b9c2230bc921a225a99997a549f46906c940839b761cc5744c926ef4"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle async ownership check from request params",
-          "line": 340,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd338a26811d855d5b63e9eb829722f24ee33881b41b58543a85231058b1fe4d"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle errors in ownership check gracefully",
-          "line": 356,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9dca02b993715c50e3c8f84b9d4da72773b05a195f808454a747615b97085703"
         },
         {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user is not authenticated #4",
-          "line": 375,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6aa8ba63b2b628d3cd88076b2ae4f29a528703b6b73b1df5fb8549096f5e3333"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should allow access when user has base permission",
-          "line": 389,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c4bb1206367130cd325a2d71f783ba8ff2ea8dd08880f3050531bf9b3f736cdb"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access when user lacks base permission",
-          "line": 402,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b4d31d6ed971c71f7514f7cff299e6b1f9828e695d3d0738cc608a0519132a0a"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should deny access with permission denied error",
-          "line": 416,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "83308d4f46cafc591714924825b6d10e49ae63e992a6d4389fb1b051a5bbfa23"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle errors in context retrieval",
-          "line": 429,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "eb565d759d644f5ddb48472b7a892fad472cf17fa9afe20bfac4f68ee3a45dfe"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should skip rate limiting for unauthenticated users",
-          "line": 448,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c5f7a577e601a4468e131fc0bf184255d62eb771532e73ad0e1149143bd6dbd2"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should set rate limit headers for SUPER_ADMIN",
-          "line": 458,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c01c0675049d121f2070a6232c557e941e7aa8c285223848aaf003dded43e713"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should set rate limit headers for ADMIN",
-          "line": 471,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d91778b2c45bccd8e064d7c56f5ccd583760de48e09d22d0b61771b2bd499841"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should set rate limit headers for SUPPORT",
-          "line": 483,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "06ff3b056177013c125aac82e521f292a9c4968be7571241a7772ee787ad5c9a"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should skip audit for unauthenticated users",
-          "line": 501,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a53ac2b2b4c8ab9bc97389844772dfd9db9c155b5e5c0632b520f0b5bb7dff61"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should add audit trail ID header for authenticated users",
-          "line": 511,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bf16e9e33c9fabd70d80b084e3d2be480db103654bc0c69256505959cb4205d1"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should include user ID in audit trail",
-          "line": 523,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3c8eda6c0b1f2806720fe2bc3d02abfd5d5c504e823226e6d0c38057d541f3e3"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should not interfere with response flow",
-          "line": 534,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b37ab1679917118b597015a2af7c4ceaa41815458a9027b51c76378e2323b98f"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should only log in development mode",
-          "line": 550,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fed2df432bfa14ce91ab30d4fd780baa9777d2463f6d8224e6fd14892e803b82"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should log permissions in development mode",
-          "line": 565,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8ec792f82a327cb0e320a2337cfda8fb3c9130ec5602a94b202cd240f6f64037"
-        },
-        {
-          "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should handle missing user gracefully",
-          "line": 580,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "208355abf10c4bae45e451abd16dfe8149f6f7a00aa669994155054dbf470636"
-        },
-        {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should chain multiple permission middlewares",
-          "line": 601,
+          "line": 356,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc7692c567eedc5813ce4ccf013696f18ecd29c80c8ee44df731f4de94a8cf06"
         },
         {
           "id": "apps/api/tests/unit/rbacMiddleware.test.ts::should stop chain when first middleware denies",
-          "line": 616,
+          "line": 371,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be3dee4b3fd9b146a7e91bdf80f3ed82d7098b7a6ca3dbc0683bb593ae1e103b"
@@ -65594,231 +65118,231 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for scheduled posts list",
-          "line": 151,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f5c2760ce88067ee4a49feeca9b61d96d78a0e44b0aa93b0c2f60828c03199e"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return paginated scheduled posts with auth",
-          "line": 156,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c174fe679831658a8f9033d1e91fece66bd6b8bc590b8e3bc1fdc14b5e09da9"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should filter scheduled posts by projectId",
-          "line": 172,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f836f753aa9e08690ec788dadea19832524ec023b55154a34afb527167943e72"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for cancel post",
-          "line": 186,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9278d753db0544c74d9cded3daebd09a32c765aff543f2fc078de8e6964120bd"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 when cancelling non-existent post",
-          "line": 194,
+          "line": 193,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02b74a51839e110b4c4603cdf21e5281c55a8f58466932cc297fe28e7e651db4"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 400 when cancelling a non-scheduled post",
-          "line": 205,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4030e416401528ae20ebcd9716c3894746bf88bf396aa3385eb0a2c084d6ef8b"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should successfully cancel a scheduled post",
-          "line": 222,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0587f7facfdb06f819e06a7465b7d9bdf72bcfe164ac5841afd05f98ac430700"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for reschedule post",
-          "line": 242,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86995a8f1d38cfccc7a777b82ffda2be276a9ff2db7b47e234f5de4aa3447ad5"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 when rescheduling non-existent post",
-          "line": 251,
+          "line": 250,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "43fafe583b7935ef6ed36025eef90a1f86fc6fe0ef244dbbf0f341482dd886f0"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should successfully reschedule a post to a future time",
-          "line": 264,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "deced5d4eadb9912de8cff8afc96d33ec37e2dd7e6e74eeebbb99d2d627e2854"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for scheduling slots",
-          "line": 287,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "97815544ddd36fbb36f8e149f395dfe97bd831af1a56f53b7d11bb85955db9af"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 for non-existent project in scheduling slots",
-          "line": 292,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8396e5db590a9ac25898180d62520504844b33616629dfa1aee0eaefc39b8b88"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return scheduling slots for a valid project",
-          "line": 305,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d319be68531701c72ef9b45b4a192687f0535b54e67a31424300595396ffd86c"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for optimal posting times",
-          "line": 325,
+          "line": 324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07a715f08ca6ac98c47dfde54616df086838335f7466ed81ba18f9f7e47c0f55"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 for non-existent project in optimal times",
-          "line": 330,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3df9e65b563ed13f09fdb4c7408808a2adbe2e92be3f005eb2e197bf85dba3bb"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return optimal posting times for a valid project",
-          "line": 341,
+          "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48b6f25f43aadb0a528245d5a206a61461c5adfe3c320abc6b22cb072efa5526"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return optimal times with lookbackDays param",
-          "line": 356,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c757ceaa2fcdc447fa0fe4d9bc1da6ed33e834ef8e97d565d4082ca589ae4f03"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for scheduling rules",
-          "line": 370,
+          "line": 369,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "357b2a5f3491a864b69afdf580a76400286eee242915fd29432f4c4817704ed8"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 for non-existent project in scheduling rules",
-          "line": 375,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c733b238df87e46a9bfcf14e29b05f14d4fb2ca389a9d8c4a9d93f1a2cd2559c"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return scheduling rules for a valid project",
-          "line": 386,
+          "line": 385,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3125f3f208b32a7493a6bae0907eec4c28866c20f6a218328ef3cd6e3a21bf9c"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should filter scheduling rules by isActive",
-          "line": 402,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dcddf3298399945a54e657e0e77220c3130d9b816eca40a198b72e096d9b84b"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::returns only inactive rules when isActive is false",
-          "line": 448,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fafc5b495114a951c760d2868d8eac7303a4f8b34c89873e0bbde20beb9c5ac0"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::returns only active rules when isActive is true",
-          "line": 455,
+          "line": 454,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "471fe77bb0a127aa65698e1cc6d56c2fc3b183abc85174b4a6ae735194570be4"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::returns active and inactive rules when isActive is absent",
-          "line": 462,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1c7b3951718771354567c2dc55441904ba92106b345876799d440fd19a8a3ab"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::answers 400 when isActive is %j",
-          "line": 470,
+          "line": 469,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e55723f0180f36227e3284ca55d1b8997a118fa7921af2340fed7e2b33ccd4a"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for create slot",
-          "line": 484,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a025a72084b9df04a27c4d7f2173622e82d0d9203503970acaa308ae12986429"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 when creating slot for non-existent project",
-          "line": 493,
+          "line": 492,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0d26cd61be1db9e63ff3d0e55c251b4092d2e2213811a9c180e3bce4852d463"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should create a schedule slot successfully",
-          "line": 510,
+          "line": 509,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98a14f06b3add873720ea38c51797a2378284ba40eb1913acda680e913f4dba8"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 400 for missing required fields when creating slot",
-          "line": 538,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3cd37cafa169348fcd277c8cd656748eb6c5811ce88c084ed8fff0d176e8d14f"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 401 without auth for bulk create slots",
-          "line": 552,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65c4578eedaa8ae0f85a3891f0094b330cc11e46df29aa7aa87da432d6b21d89"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 404 when bulk creating slots for non-existent project",
-          "line": 564,
+          "line": 563,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "567a50b1834f20bba1628542e282df8fc24b857d6b4ac95a71ab43cfda890fea"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should bulk create schedule slots successfully",
-          "line": 579,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "809d17a1400dbf604b79da4af8a6e18bb157240528817ff6295c1c8db530a873"
         },
         {
           "id": "apps/api/tests/unit/schedulingRoutes.test.ts::should return 400 for empty slots array in bulk create",
-          "line": 606,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7621fe98668be1f96f279480dd9af31a9aa3f1a6b7b0f642c18ef9bd43d04490"
@@ -85356,7 +84880,7 @@
           "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4a0636980f6d013ade87f93631be02a14c5db2da969604df25b7371e61a06744"
+          "bodyHash": "13393f4d9892cd59cb9ec31c830ac0acd1ea23d5606c685cb2e9f9a4a76c76ec"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::throws on update",
@@ -85384,7 +84908,7 @@
           "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "927eb7e9b68a85001483d5bcfbdec1a537e6238b4bfc8f86235dd770013e610e"
+          "bodyHash": "7c93098ff7b7aa2504a2b992a041cccabef9cd135dff711164be1bd715e2e63d"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::injects accountId into where when missing (findMany)",
@@ -85405,35 +84929,35 @@
           "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a1e3d3a73b44cd44cb90bbdaf949c64392cf48f4ae729a0bec4805ec899d274e"
+          "bodyHash": "f8f8870109fa8fce6ada5382fc09c2f0988f5cd0981bb5046f506f4494fb30a5"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::throws TenantContextMismatchError on direct tenant table",
           "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ef76bf1d7a80765729d865a3baf519b793422d5d7f4cca6a92362b28b89d9c24"
+          "bodyHash": "8cae905bc307882d0e605151992d1210037ebb40aa00008ac2b40197af09397d"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::injects accountId into data on create",
           "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "657099d47a525800e86c9987b47e68d3b614f829b3d01d063b5dc5fe5670c0bf"
+          "bodyHash": "436c076f375b478cf78a9dcf89436a722ed3cb1a98122e1ea343150931124e09"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::injects accountId into each row of createMany",
           "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "999d0c34e5a143108146a62be63571fe3c59a03c0584fda33fa21bd93731175d"
+          "bodyHash": "5b2ea68eddd475b8bdba5478f461bb2a3afbb710335c7dfdd30226b46fd9acc7"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::rejects create with mismatching explicit accountId",
           "line": 287,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3aacc34fa45edfff7d27bcbf070e0f4a2229083dacd834414503675d3724e6f7"
+          "bodyHash": "16226a098ed9dd4026f9cc0e7fcc30b862fc456f1cbc85723139b8040b55c48f"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::is a member of getTenantScopedModels()",
@@ -85891,29 +85415,29 @@
           "bodyHash": "a82734c0c1edd781eff06372c0fdbcc7cdec2fde5c3d875b969a258ff5bec885"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 55 entries",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns 54 entries",
           "line": 1282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5ae68f68e8a7760d82188ea660f6c753ca61a700bcab4286b09e74e4166b6ab6"
+          "bodyHash": "60638963e4811ddbd341662d1eeceaec53365afeba8d715ae33785b283ede8ed"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 55 tenant-scoped models, by name",
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::getTenantScopedModels returns exactly the 54 tenant-scoped models, by name",
           "line": 1286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e9b6862e5cbb6136f9938b5644782de8edcbbfc1e4c5842a84df7141fb10ce27"
+          "bodyHash": "023e45930c6d8ee0f50df2ffb5bc3114f6e867a012bc888a064484e095f1f32d"
         },
         {
-          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, apiKey, mediaAsset)",
-          "line": 1349,
+          "id": "apps/api/tests/unit/security/tenantGuard.test.ts::includes well-known tenant tables (project, schedulingRule, mediaAsset)",
+          "line": 1348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5d9963f6f010478052592ef440526c236b5d9c9999c367d26ff4d1eab14d9584"
+          "bodyHash": "df8ceaea05e169e007a9c8dd2bd97530281eebe4bcd37b3471fd86195b5ad468"
         },
         {
           "id": "apps/api/tests/unit/security/tenantGuard.test.ts::excludes global tables (account, auditLog, providerBundle, linkClick)",
-          "line": 1357,
+          "line": 1356,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3090a7151779e07ad4450d6e9de53ee0a651196dd3363d16bedb92f1d6bf723"
@@ -88509,91 +88033,91 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should get subscription statistics",
-          "line": 168,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11e49ea440a02f73443dbd50842196e9700b1fb51e7ad86a01fb55afb5b6727d"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication",
-          "line": 182,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61deb21e81d5d2774affe2c132cad99d97f63bdba23ce5b338e072a35d7346e2"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should validate CREATE_PROJECT limit",
-          "line": 193,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3b852e97de88dfa8ebc521a9e8916ca0b143da24779b9feedb4548554a116bf"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should validate ADD_TEAM_MEMBER limit",
-          "line": 211,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "825506cacb3e031af2f870aa32813cf8fbcc872ffd175fc113dfad8c95fbd2f1"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject invalid operation",
-          "line": 228,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9632cd175de015d00783a978d6d1b5ada74629ff50938c46f4101a574755ac92"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication #2",
-          "line": 242,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db41ab474c4df8075b655b27dfe59f3d76445b5de3b7d1ed09165436f6e3c3b7"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should suspend account subscription",
-          "line": 257,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1b4df01cd0c1b281b6a878e25046a44ccc91ae881d9198d95f5849bbfa802ad"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject empty reason",
-          "line": 273,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11f3c2f8c8ebc3ee9f546c4d88140a9d95d6b0d5ae57e3ce2e50d91d7b2a8c02"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication #3",
-          "line": 286,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a704ed819bfe0f58304f240885c6b907327d0c172e0e3118e0bb96cc698f627"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should bulk upgrade accounts with super admin",
-          "line": 300,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1045bf9bc4ce6b97ecc0774d4dac258416ae04e928a36c87879a83504a9a358e"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without billing:manage permission",
-          "line": 321,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4a5b3a3f1a962a376e6f7906b0060a3db9f9d93b5cdbfdd2b0813858a9cd042"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject too many accounts",
-          "line": 336,
+          "line": 335,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0da2288d44b821ccebb82065404713327d7e7fb6917a0110f60290c75707650"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.operations.test.ts::should reject without authentication #4",
-          "line": 355,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3613c8afafdf45a66c82d70f18d6b224d5110e395fda820385ab384763a6d1d6"
@@ -88621,119 +88145,119 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get all subscription plans",
-          "line": 207,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b52b817d2474cdc331e8f765f9bd768de1498ecee32be03481d75a56035b33e"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication",
-          "line": 222,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83481612d4f52295fd784ead102d3c7b84d6c905d8ec678cdb794a26364fbb49"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get BASIC plan",
-          "line": 233,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59206b492cfc4d1884fb22d4b3c1776244fc60adeec28df296efe8b50bb3ab39"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get PRO plan",
-          "line": 247,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a82c52d7afe95443e331dfc4c71a709aa2929c5e6fa954df771fcba7f7981fcf"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get ENTERPRISE plan",
-          "line": 260,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35904cf1adadf1134879fea4a8a243b3bb38c28d824bcb8cb8f76928832944d8"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject invalid tier",
-          "line": 273,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48a081c41f416cd8b3bdb0f079b849739002292b7dc3132124e3a5cb0a3d994f"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #2",
-          "line": 283,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38764634c42d2212301ca5ea85a30540581b5e7751db601c1579286e8b0e2964"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get account subscription",
-          "line": 294,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e237ff065abf407bda27208c4e31e82f9e8ef799fa81e3767dc68482bbbb105"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should return 404 for non-existent account",
-          "line": 309,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "118e7fb2b4b629f0fba34a5095e8e752ac8fa459441d5b2defa5bd0d135c589a"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #3",
-          "line": 320,
+          "line": 319,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66824ae9486dece095f3e5ec3750ea053d3bd7e0ce736baff8455b7f08afd3ef"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should return 400 for subscription update (deprecated — Account.subscription removed)",
-          "line": 331,
+          "line": 330,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c9d4ea6059980ca8aa9b8b2fc3445888cf9305198b94e19e7195cd40c2b04d4"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #4",
-          "line": 347,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e657f1ee7027c94d8af7ecacb6275b12270e70a194172f0bfaa3b797eb16f6b"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should list all subscriptions",
-          "line": 362,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "030c70c9144d6020519bd9d625898e6b13da83618269f5623e38891c94d89ec6"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should filter by status",
-          "line": 377,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e720ad7f97d3bda9e9615d6ab10cd386adfe1a70829023f6c73b40182ff16a4"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should paginate results",
-          "line": 390,
+          "line": 389,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5273ecc8f2051483947285f0c3edcbc6bbf965318700fb6e107c4aa6c697dca"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should sort by field",
-          "line": 404,
+          "line": 403,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7ee1a6879b4f0a70295af157946059aeddb130a2b179eaec061f67888748b8d"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #5",
-          "line": 417,
+          "line": 416,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d71a2cbd501edf098bd1583795ea9683de83046a38211e3fac66ad76da01ca2a"
@@ -88777,119 +88301,119 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should get subscription health metrics",
-          "line": 147,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19ad674fdb2bdda3a263e895c7ca4b010b62a6421da7b23a55cf9e65e5458230"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication",
-          "line": 163,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e6b07489ec810e55f4edf403dfae7b8d161ed1d5e16b870a2774741614890733"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should export subscriptions as JSON",
-          "line": 174,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab10848d4f11dc07533720eadbbe3ff5c14f74b637ff5df8101bb152fc130b9a"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should export subscriptions as CSV",
-          "line": 188,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "163882d8b3b2a2641d56e52a2202a39a1692d9b69889e2fb56129281b50fe83f"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should filter export by status",
-          "line": 200,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30eadf735c26a352d12b7663570b24de064e2920647e0306c70f23a73b21b773"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication #2",
-          "line": 213,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "128003eb56288bac4f72e134a1c1d99543dfd909ef1a56e57b0b4b8e59f81b96"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should start trial for account",
-          "line": 224,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d78f3bda67d67905b9f2427e73efc162ec48c3cc16660932f23300d685d3bd8"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject invalid trial duration",
-          "line": 252,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce3caf297711f044086a53a8527cf9a1518caae4e9edec13c444bb804c2dc379"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication #3",
-          "line": 265,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1076f365f3a9b5bcd4d8c9ba2d3fde79f9aebbfe73bd384660b88e40b3a7c40a"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should get expiring trials",
-          "line": 279,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ef56871849419d4d70424d966cb9784f6ae2d31ea225fe4bb192950729f2a22"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject invalid days parameter",
-          "line": 293,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "602ebdeb90bbc241b8ae12415aea2e569c1c177e2c7895ead40236e450725d66"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication #4",
-          "line": 303,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2190647bdd80ea8d6eaf2d4278cebdc7b1b5a1cde1eb2f5a9fccb9ca72cbcd72"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should get trial statistics",
-          "line": 314,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2de2f008d93bbdf0ba2a280821b089a3b37efd8be17ac054b823b7a7de973e1e"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication #5",
-          "line": 329,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83a6ee7b2f31dc6d4c30557a4aa57a56eec58d65ae9b0477c8c73d34f7bae293"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should process auto-renewals with super admin",
-          "line": 340,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "831e1d93869feb30f90a1d02d9f6385e7b8d72c236b13c6cd3a9cfb0ad8241bd"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without billing:manage permission",
-          "line": 355,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a139302eecb82b18360311d5cc141caabd05d0ba0836d161590ca1726e8b4169"
         },
         {
           "id": "apps/api/tests/unit/subscriptionRoutes.trials.test.ts::should reject without authentication #6",
-          "line": 365,
+          "line": 364,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e54fea379285317b77204c18a28b64db67346b1799c6becfd32a2dd6c22cc013"
@@ -89218,112 +88742,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 401 without auth token",
-          "line": 188,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1809e1707e1f54ff59a28c5e0559ec75156949e8dcf1158daafb34afe92c5c9"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::invites a new team member successfully",
-          "line": 201,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3be7b541d5fa2e3f1df8cab29cc929222b456094d43665a3c1132c7d6fcf0c7f"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects duplicate email in same account",
-          "line": 222,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "613b77037c1da8522edf25910eea4a0af049b37c1f7acd16d8d2ec0e0a122ced"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid email format",
-          "line": 240,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da9272145dab4362e99ecc13cc9060c140d167fbc33c4af4eabfebe44cc51a0c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects missing name",
-          "line": 255,
+          "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7b4191dbb376897507b3cf465cae27612004bd2b7fcfea1e707e9955efd103"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::invites member with VIEWER role",
-          "line": 270,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2eeb1fdbc0881263b1f0b10eeaf60cea2c2a5f0a0df68d3bea5b40da9653a3fc"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 401 without auth token #2",
-          "line": 291,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b0811eef136f134166f3d1bade4235c32f398d7f97228697e6dcbde3b05516d"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::lists team members for account",
-          "line": 299,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad8a1b523a01a56e4eea92c075060edab0b48c2469ffcd22198e806ef01d9408"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid accountId format",
-          "line": 322,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0fc3a38bbab6d0a522f3a88d8b010a8179bf782ebdae43ca51449f688249f55c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::updates role successfully when changer outranks target",
-          "line": 371,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c07818082b6f245e371bab9ab379000832e5f0771add7948fcece9757c5a0b0c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects role update with insufficient hierarchy",
-          "line": 388,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c7dac1d7a0ead2d2e9d5e4088e97d5907d552940e03a0dc1d6e0decdf0cbe1c"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member",
-          "line": 405,
+          "line": 404,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2262f5eae652f429e83b4cd082d444310cf0d34adf46abea5944f3932f109af"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects invalid role value",
-          "line": 422,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7817aa06e964c55f90334e79809879ff15372b2439e34fef86401ff24f988ff"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::deactivates a member successfully",
-          "line": 473,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "909b83d2b6961e93aa7d6888693268c4148397b72dc0479a948a30bb3c5220b6"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::rejects deactivation of owner",
-          "line": 500,
+          "line": 499,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f54e5f4f9332f7e97eeb616345eb93b1a3b3428c328c1539e5c8682170614172"
         },
         {
           "id": "apps/api/tests/unit/team/teamRoutes.test.ts::returns 404 for non-existent member #2",
-          "line": 515,
+          "line": 514,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d0677cd7d001d4175622e9b904fe38f6301c21afc5401a48662494ec0d7d157"
@@ -105384,97 +104908,6 @@
       "subject": {
         "stem": "GetCrossPlatformAnalyticsUseCase",
         "module": "packages/core/analytics/src/GetCrossPlatformAnalyticsUseCase.ts",
-        "imported": true
-      },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/core/apiKeys/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 10,
-      "blocks": [
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns ok with key and rawKey when name is valid",
-          "line": 58,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3decae588265f5f99b479c8364345c4adbf08b9d71d538a4d2c2f0d798b82f7e"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns VALIDATION_FAILED when name is empty",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b3e7e9dd6d91dbf804c0840f418bb4a98999ffcf210fecdb17090b5b60a880f5"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns VALIDATION_FAILED when rateLimit is out of range",
-          "line": 77,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cd2ff8c39e33fa3978a1e2afaf8eb027b3983ddb7c8b695323ce6dbca501911f"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns VALIDATION_FAILED when expiresAt is in the past",
-          "line": 87,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f01a0c4528712985ab4193720b6f1787c3e5179e2b9198041dd719d7899e7c23"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns ok with key when raw key is valid",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "27c1723fe4433d92f4b4f1d2a461794026a2eb0a93363576509b0e06f79de5e9"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns UNAUTHORIZED when raw key format is invalid",
-          "line": 116,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "21cc43df54d0151eb87e7d0202c3af71500d2ed5213dd7995cef1f51cab5e4c0"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns UNAUTHORIZED when key prefix not found in repo",
-          "line": 122,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a6e9884966148a355a566eafe97ae8828e9f9fbfc2d3fd3fd67d51f0ef9969b8"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns UNAUTHORIZED when argon2id verification fails",
-          "line": 129,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f8bde3af91c441cccf73df0eefe78dbc935f89bd14f48259d3e933592c948354"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns ok with new key and rawKey on successful rotation",
-          "line": 149,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b73b38055610095cd0892a1700a44b406f531a2f9fd244816cde236ebede6d25"
-        },
-        {
-          "id": "packages/core/apiKeys/tests/unit/ApiKeyUseCases.test.ts::returns err when repo.rotate returns not-found",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c61afa478b8208b9d1587b7e59f7170b9cdc567140710e89b4406dda867ec2de"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "ApiKeyUseCases",
-        "module": "packages/core/apiKeys/src/ApiKeyUseCases.ts",
         "imported": true
       },
       "duplicate": null,

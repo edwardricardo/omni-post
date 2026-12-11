@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 171,
+  "pendingBaseline": 168,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -44,7 +44,6 @@
     "package:ai-image": { "status": "pending" },
     "package:aiPromptTemplates": { "status": "pending" },
     "package:analytics": { "status": "pending" },
-    "package:apiKeys": { "status": "pending" },
     "package:application": {
       "status": "non-feature",
       "note": "The shared application layer (`UseCase.ts`, `hardDeletePolicy.ts`, `retryOnWriteConflict.ts`) that every feature builds on; a support page cites its own feature's use cases instead."
@@ -120,7 +119,6 @@
     "route:admin/accountLifecycleRoutes.ts": { "status": "pending" },
     "route:admin/adminUserRoutes.ts": { "status": "pending" },
     "route:admin/analyticsRoutes.ts": { "status": "pending" },
-    "route:admin/apiKeyAdminRoutes.ts": { "status": "pending" },
     "route:admin/auth/adminAuthRoutes.ts": { "status": "pending" },
     "route:admin/channelReauthRoutes.ts": { "status": "pending" },
     "route:admin/dashboardRoutes.ts": { "status": "pending" },
@@ -141,7 +139,6 @@
     "route:assets/assetRoutes.ts": { "status": "pending" },
     "route:audit/activityFeedRoutes.ts": { "status": "pending" },
     "route:audit/auditRoutes.ts": { "status": "pending" },
-    "route:auth/apiKeyRoutes.ts": { "status": "pending" },
     "route:auth/authRoutes.ts": { "status": "pending" },
     "route:auth/customerAuthRoutes.ts": { "status": "pending" },
     "route:auth/mfaRoutes.ts": { "status": "pending" },
