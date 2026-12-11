@@ -1,0 +1,262 @@
+/**
+ * @file dialogMotion.test.tsx
+ * @description Pins the readings the Dialog and AlertDialog stories of both portals compare with
+ *   the motion they expect: `enterStyleOf` and `exitStyleOf` each return the variables of their
+ *   own phase and the keyframe the content plays; a reading equals the motion without a slide
+ *   only when the content declares no translation, and the reading of a content that declares no
+ *   variable equals neither motion; and `restingCentreOffsetOf` returns the distance between the
+ *   centre of the content and the centre of the viewport, measured once every animation on the
+ *   content has finished. jsdom copies an element's inline declarations into its computed style,
+ *   registers no initial value for a custom property, runs no animation and lays nothing out, so
+ *   the variables are declared inline and the animations, the boxes and the viewport are doubles.
+ *   The suite sits in the admin's unit suite because `@packages/ui`, the package that owns the
+ *   module, has no unit runner of its own.
+ * @layer infrastructure
+ */
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { render, screen } from "@testing-library/react";
+import {
+  ENTRANCE_WITHOUT_SLIDE,
+  EXIT_WITHOUT_SLIDE,
+  enterStyleOf,
+  exitStyleOf,
+  restingCentreOffsetOf,
+  type ContentMotion,
+} from "@packages/ui/storybook";
+
+/** The variables a content declares for one phase, entrance or exit. */
+type PhaseVariables = Omit<ContentMotion, "animationName">;
+
+/** What a content declares: the variables of each phase, and the keyframe it plays. */
+interface DeclaredMotion {
+  /** The variables of the entrance. */
+  enter?: PhaseVariables;
+  /** The variables of the exit. */
+  exit?: PhaseVariables;
+  /** The keyframe the content plays. */
+  animationName?: string;
+}
+
+/** A viewport's size, in CSS pixels. */
+interface ViewportSize {
+  /** Its width. */
+  width: number;
+  /** Its height. */
+  height: number;
+}
+
+/** A promise a test settles by hand, standing for the `finished` of one animation. */
+interface Deferred {
+  /** The promise the animation double exposes. */
+  promise: Promise<void>;
+  /** Settles the promise. */
+  finish: () => void;
+}
+
+/** The variables of a content that fades and zooms with no slide, unless a test overrides one. */
+const makeVariables = (overrides: Partial<PhaseVariables> = {}): PhaseVariables => ({
+  translateX: "0",
+  translateY: "0",
+  opacity: "0",
+  scale: ".95",
+  ...overrides,
+});
+
+const makeViewport = (overrides: Partial<ViewportSize> = {}): ViewportSize => ({
+  width: 1000,
+  height: 800,
+  ...overrides,
+});
+
+/** A box 200 wide and 100 high at the viewport's origin, unless a test overrides its place. */
+const makeBox = (overrides: DOMRectInit = {}): DOMRect =>
+  DOMRect.fromRect({ x: 0, y: 0, width: 200, height: 100, ...overrides });
+
+const makeDeferred = (): Deferred => {
+  let finish: () => void = () => undefined;
+  const promise = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  return { promise, finish };
+};
+
+const renderContent = (declared: DeclaredMotion = {}): HTMLElement => {
+  render(<div data-testid="content" />);
+  const content = screen.getByTestId("content");
+  for (const phase of ["enter", "exit"] as const) {
+    const variables = declared[phase];
+    if (variables === undefined) continue;
+    content.style.setProperty(`--tw-${phase}-translate-x`, variables.translateX);
+    content.style.setProperty(`--tw-${phase}-translate-y`, variables.translateY);
+    content.style.setProperty(`--tw-${phase}-opacity`, variables.opacity);
+    content.style.setProperty(`--tw-${phase}-scale`, variables.scale);
+  }
+  if (declared.animationName !== undefined) {
+    content.style.setProperty("animation-name", declared.animationName);
+  }
+  return content;
+};
+
+/** Gives the content the animations a browser would report for it: jsdom reports none. */
+const playAnimations = (content: Element, finished: readonly Promise<void>[]): void => {
+  Object.defineProperty(content, "getAnimations", {
+    configurable: true,
+    value: () => finished.map((promise) => ({ finished: promise })),
+  });
+};
+
+/** Gives the document the viewport a browser would lay it out in: jsdom reports a size of zero. */
+const layOutViewport = (content: Element, viewport: ViewportSize): void => {
+  const root = content.ownerDocument.documentElement;
+  vi.spyOn(root, "clientWidth", "get").mockReturnValue(viewport.width);
+  vi.spyOn(root, "clientHeight", "get").mockReturnValue(viewport.height);
+};
+
+beforeEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("enterStyleOf", () => {
+  it("returns the enter variables and the keyframe the content plays when the content declares both phases", () => {
+    const enter = makeVariables({
+      translateX: "3px",
+      translateY: "-48%",
+      opacity: "0.2",
+      scale: ".9",
+    });
+    const exit = makeVariables({
+      translateX: "-7px",
+      translateY: "52%",
+      opacity: "0.4",
+      scale: ".8",
+    });
+    const content = renderContent({ enter, exit, animationName: "enter" });
+
+    expect(enterStyleOf(content)).toEqual({ ...enter, animationName: "enter" });
+  });
+
+  it("returns the motion without a slide when the content fades and zooms in with no translation", () => {
+    const content = renderContent({ enter: makeVariables(), animationName: "enter" });
+
+    expect(enterStyleOf(content)).toEqual(ENTRANCE_WITHOUT_SLIDE);
+  });
+
+  it("returns a motion other than the one without a slide when the content also slides in", () => {
+    const content = renderContent({
+      enter: makeVariables({ translateY: "-48%" }),
+      animationName: "enter",
+    });
+
+    expect(enterStyleOf(content)).not.toEqual(ENTRANCE_WITHOUT_SLIDE);
+  });
+
+  it("returns empty variables, which the motion without a slide does not equal, when the content declares none", () => {
+    const content = renderContent({ animationName: "enter" });
+
+    const reading = enterStyleOf(content);
+
+    expect(reading).toEqual({
+      translateX: "",
+      translateY: "",
+      opacity: "",
+      scale: "",
+      animationName: "enter",
+    });
+    expect(reading).not.toEqual(ENTRANCE_WITHOUT_SLIDE);
+  });
+});
+
+describe("exitStyleOf", () => {
+  it("returns the exit variables and the keyframe the content plays when the content declares both phases", () => {
+    const enter = makeVariables({
+      translateX: "3px",
+      translateY: "-48%",
+      opacity: "0.2",
+      scale: ".9",
+    });
+    const exit = makeVariables({
+      translateX: "-7px",
+      translateY: "52%",
+      opacity: "0.4",
+      scale: ".8",
+    });
+    const content = renderContent({ enter, exit, animationName: "exit" });
+
+    expect(exitStyleOf(content)).toEqual({ ...exit, animationName: "exit" });
+  });
+
+  it("returns the motion without a slide when the content fades and zooms out with no translation", () => {
+    const content = renderContent({ exit: makeVariables(), animationName: "exit" });
+
+    expect(exitStyleOf(content)).toEqual(EXIT_WITHOUT_SLIDE);
+  });
+
+  it("returns a motion other than the one without a slide when the content also slides out", () => {
+    const content = renderContent({
+      exit: makeVariables({ translateX: "-48%" }),
+      animationName: "exit",
+    });
+
+    expect(exitStyleOf(content)).not.toEqual(EXIT_WITHOUT_SLIDE);
+  });
+
+  it("returns empty variables, which the motion without a slide does not equal, when the content declares none", () => {
+    const content = renderContent({ animationName: "exit" });
+
+    const reading = exitStyleOf(content);
+
+    expect(reading).toEqual({
+      translateX: "",
+      translateY: "",
+      opacity: "",
+      scale: "",
+      animationName: "exit",
+    });
+    expect(reading).not.toEqual(EXIT_WITHOUT_SLIDE);
+  });
+});
+
+describe("restingCentreOffsetOf", () => {
+  it("returns how far right of and how far above the viewport's centre the content's centre rests", async () => {
+    const content = renderContent();
+    playAnimations(content, []);
+    layOutViewport(content, makeViewport());
+    vi.spyOn(content, "getBoundingClientRect").mockReturnValue(makeBox({ x: 500, y: 100 }));
+
+    const offset = await restingCentreOffsetOf(content);
+
+    expect(offset).toEqual({ x: 100, y: -250 });
+  });
+
+  it("returns no distance when the content rests at the centre of the viewport", async () => {
+    const content = renderContent();
+    playAnimations(content, []);
+    layOutViewport(content, makeViewport());
+    vi.spyOn(content, "getBoundingClientRect").mockReturnValue(makeBox({ x: 400, y: 350 }));
+
+    const offset = await restingCentreOffsetOf(content);
+
+    expect(offset).toEqual({ x: 0, y: 0 });
+  });
+
+  it("measures the content once every animation on it has finished, not when the first one has", async () => {
+    const content = renderContent();
+    const first = makeDeferred();
+    const last = makeDeferred();
+    playAnimations(content, [first.promise, last.promise]);
+    layOutViewport(content, makeViewport());
+    let box = makeBox({ x: 500, y: 100 });
+    const measure = vi.spyOn(content, "getBoundingClientRect").mockImplementation(() => box);
+
+    const reading = restingCentreOffsetOf(content);
+    first.finish();
+    await first.promise;
+    const measuredBeforeTheLastFinished = measure.mock.calls.length;
+    box = makeBox({ x: 400, y: 350 });
+    last.finish();
+    const offset = await reading;
+
+    expect(measuredBeforeTheLastFinished).toBe(0);
+    expect(offset).toEqual({ x: 0, y: 0 });
+  });
+});
