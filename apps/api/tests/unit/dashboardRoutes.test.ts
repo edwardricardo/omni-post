@@ -22,7 +22,6 @@ const extraModels = {
   channel: buildModelMock(createStore()),
   analytics: buildModelMock(createStore()),
   publishLog: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
   accountSubscription: {
     ...buildModelMock(createStore()),
     groupBy: vi.fn(async () => []),

@@ -43,7 +43,6 @@ const extraModels = {
     invitedBy: null,
   }),
   post: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
 };
 Object.assign(mockPrisma.prisma, extraModels);
 

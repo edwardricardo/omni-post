@@ -72,7 +72,6 @@ const { mockModule, stores } = vi.hoisted(() => {
   const _stores = {
     adminUsers: [] as AdminUserRecord[],
     adminSessions: [] as AdminSessionRecord[],
-    adminLoginAttempts: [] as Record<string, unknown>[],
     auditLogs: [] as Record<string, unknown>[],
   };
 
@@ -335,17 +334,6 @@ const { mockModule, stores } = vi.hoisted(() => {
         return { count: before - _stores.adminSessions.length };
       }),
     },
-    adminLoginAttempt: {
-      create: fn(async ({ data }: { data: Record<string, unknown> }) => {
-        const record = { id: genId(), attemptedAt: new Date(), ...data };
-        _stores.adminLoginAttempts.push(record);
-        return record;
-      }),
-      count: fn(async ({ where }: { where?: Record<string, unknown> } = {}) => {
-        if (!where) return _stores.adminLoginAttempts.length;
-        return _stores.adminLoginAttempts.filter((a) => matchesWhere(a, where)).length;
-      }),
-    },
     auditLog: {
       create: fn(async ({ data }: { data: Record<string, unknown> }) => {
         const record = { id: genId(), createdAt: new Date(), ...data };
@@ -423,7 +411,6 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
     // Reset all stores
     stores.adminUsers.length = 0;
     stores.adminSessions.length = 0;
-    stores.adminLoginAttempts.length = 0;
     stores.auditLogs.length = 0;
 
     // Clear mock call history

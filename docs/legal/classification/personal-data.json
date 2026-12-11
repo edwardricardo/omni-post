@@ -62,74 +62,6 @@
       "status": "pending",
       "note": "Identifier of the tenant at its billing provider; the tenant may be a natural person."
     },
-    "AdminLoginAttempt.deviceId": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "Identifier of the device the admin login attempt came from."
-    },
-    "AdminLoginAttempt.email": {
-      "status": "personal",
-      "category": "contact",
-      "subject": "admin-user",
-      "note": "Email address typed in an admin login attempt."
-    },
-    "AdminLoginAttempt.ipAddress": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "IP address the admin login attempt came from."
-    },
-    "AdminLoginAttempt.location": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "Approximate geographic location of the admin login attempt, as JSON."
-    },
-    "AdminLoginAttempt.mfaAttempted": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "Whether the login attempt reached the MFA step."
-    },
-    "AdminLoginAttempt.mfaSuccess": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "Whether the MFA step of the login attempt succeeded."
-    },
-    "AdminLoginAttempt.user": {
-      "status": "not-personal",
-      "note": "Prisma relation to AdminUser; the reference is stored in `userId`."
-    },
-    "AdminLoginAttempt.userAgent": {
-      "status": "personal",
-      "category": "technical",
-      "subject": "admin-user",
-      "note": "Browser user agent of the admin login attempt."
-    },
-    "AdminLoginAttempt.userId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator the login attempt matched, when the email belongs to one."
-    },
-    "AdminRoleHistory.changedBy": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator who changed the role."
-    },
-    "AdminRoleHistory.user": {
-      "status": "not-personal",
-      "note": "Prisma relation to AdminUser; the reference is stored in `userId`."
-    },
-    "AdminRoleHistory.userId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator whose role changed."
-    },
     "AdminSession.csrfToken": {
       "status": "personal",
       "category": "credential",
@@ -293,22 +225,6 @@
       "category": "technical",
       "subject": "admin-user",
       "note": "Time zone the operator chose for the admin interface."
-    },
-    "AdminUserPermission.grantedBy": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator who granted the permission."
-    },
-    "AdminUserPermission.user": {
-      "status": "not-personal",
-      "note": "Prisma relation to AdminUser; the reference is stored in `userId`."
-    },
-    "AdminUserPermission.userId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "admin-user",
-      "note": "Operator who holds the permission."
     },
     "AiTokenUsage.tokensUsed": {
       "status": "not-personal",

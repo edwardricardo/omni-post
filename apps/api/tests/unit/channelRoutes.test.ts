@@ -56,7 +56,6 @@ const extraModels = {
   channel: buildModelMock(createStore(), channelDefaults),
   publishLog: buildModelMock(createStore()),
   analytics: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
   post: buildModelMock(createStore()),
 };
 Object.assign(mockPrisma.prisma, extraModels);

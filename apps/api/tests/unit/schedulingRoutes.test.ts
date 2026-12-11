@@ -44,7 +44,6 @@ const extraModels = {
   analytics: buildModelMock(createStore()),
   publishLog: buildModelMock(createStore()),
   schedulingRule: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
 };
 Object.assign(mockPrisma.prisma, extraModels);
 
