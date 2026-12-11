@@ -33,21 +33,16 @@ export interface CentreOffset {
 }
 
 /**
- * What the browser computes for an enter translation no utility sets: the initial value that
- * tw-animate-css registers for the variable, which the enter keyframe reads as no movement.
+ * What the browser computes for a translation no utility sets: the initial value tw-animate-css
+ * registers for the enter variables and for the exit variables, which each keyframe reads as no
+ * movement.
  */
-export const NO_ENTER_TRANSLATION = "0";
-
-/**
- * What the browser computes for an exit translation no utility sets: tw-animate-css registers the
- * exit variables with the same initial value, which the exit keyframe reads as no movement.
- */
-export const NO_EXIT_TRANSLATION = "0";
+const NO_TRANSLATION = "0";
 
 /** fade-in-0 and zoom-in-95 with no slide, in the form the browser computes them. */
 export const ENTRANCE_WITHOUT_SLIDE: Readonly<ContentMotion> = {
-  translateX: NO_ENTER_TRANSLATION,
-  translateY: NO_ENTER_TRANSLATION,
+  translateX: NO_TRANSLATION,
+  translateY: NO_TRANSLATION,
   opacity: "0",
   scale: ".95",
   animationName: "enter",
@@ -55,8 +50,8 @@ export const ENTRANCE_WITHOUT_SLIDE: Readonly<ContentMotion> = {
 
 /** fade-out-0 and zoom-out-95 with no slide, in the form the browser computes them. */
 export const EXIT_WITHOUT_SLIDE: Readonly<ContentMotion> = {
-  translateX: NO_EXIT_TRANSLATION,
-  translateY: NO_EXIT_TRANSLATION,
+  translateX: NO_TRANSLATION,
+  translateY: NO_TRANSLATION,
   opacity: "0",
   scale: ".95",
   animationName: "exit",

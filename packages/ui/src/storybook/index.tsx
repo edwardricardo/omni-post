@@ -233,8 +233,6 @@ export function createStoryPreview<TLocale extends string>(
 export {
   ENTRANCE_WITHOUT_SLIDE,
   EXIT_WITHOUT_SLIDE,
-  NO_ENTER_TRANSLATION,
-  NO_EXIT_TRANSLATION,
   enterStyleOf,
   exitStyleOf,
   restingCentreOffsetOf,
