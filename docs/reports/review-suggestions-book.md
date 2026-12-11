@@ -3515,7 +3515,7 @@
 | SB-687  | The same finding as R2-002 of this review, with the same answer (see SB-684).                                                                                                                               |
 | SB-688  | The same finding as R2-001 of this review, with the same answer (see SB-683).                                                                                                                               |
 | SB-689  | Refuted by measurement: the workflow's step is in this unit, in `effed362`, outside this candidate's diff: `ci.yml`, job `stories` (`:895`), the step at `:942-943`.                                        |
-| SB-692  | Intended and stated in the doc comment (`index.tsx:101-104`). The stories read `--success`, `--warning`, `--error`, `--accent`, `--text-secondary`: hex colours in both themes (`globals.css:58-115`).      |
+| SB-692  | Intended and stated in the doc comment (`index.tsx:101-104`). The stories read `--success`, `--warning`, `--error`, `--accent`, `--text-secondary`: hex colours in both themes (`globals.css:49-106`).      |
 | SB-694  | The same finding as R2-001 of this review, with the same answer (see SB-689).                                                                                                                               |
 | SB-695  | Fixed in `a4b3539c`: the helper returns a refused group kill as the run's failure.                                                                                                                          |
 | SB-696  | Fixed in `a4b3539c`, the same repair as R4-timer-kill-throw of this review, with its case.                                                                                                                  |
