@@ -1019,6 +1019,7 @@
             "apps/admin/components/accounts/AccountStatusBadge.stories.tsx",
             "apps/admin/components/outbox/OutboxDeadLetterPanel.stories.tsx",
             "apps/admin/components/ui/Badge.stories.tsx",
+            "apps/admin/components/users/ChangePasswordDialog.stories.tsx",
             "apps/client/components/ai/analytics/BestTimesLink.stories.tsx",
             "apps/client/stories/foundation/Colors.stories.tsx",
             "apps/client/stories/foundation/Spacing.stories.tsx",
@@ -1054,10 +1055,12 @@
         "type-only": {
           "production": ["packages/ui/src/storybook/index.tsx"],
           "test": [
+            "packages/ui/src/components/alert-dialog.stories.tsx",
             "packages/ui/src/components/avatar.stories.tsx",
             "packages/ui/src/components/badge.stories.tsx",
             "packages/ui/src/components/button.stories.tsx",
             "packages/ui/src/components/card.stories.tsx",
+            "packages/ui/src/components/dialog.stories.tsx",
             "packages/ui/src/components/input.stories.tsx",
             "packages/ui/src/components/label.stories.tsx"
           ]

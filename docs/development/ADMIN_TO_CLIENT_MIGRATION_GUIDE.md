@@ -18,8 +18,8 @@ During the admin portal overhaul (commits `91aa3b0` through `40f797d`), multiple
 | AccessDenied component           | Full component with i18n                                   | Missing                                                      | **P0**                |
 | `tw-animate-css`                 | Imported in globals.css                                    | Imported in globals.css                                      | OK                    |
 | `@source` directives             | Present                                                    | Present                                                      | Fixed (§3.3)          |
-| Dialog animation override CSS    | `[role="dialog"][data-state]` neutralizes slide            | Missing                                                      | **P1**                |
-| `ui-safelist.ts`                 | Present, referenced by `@source`                           | Missing                                                      | Not needed (§3.4)     |
+| Dialog animation                 | Fade and zoom of `@packages/ui`, no override rule          | Fade and zoom of `@packages/ui`, no override rule            | OK (§3.2)             |
+| `ui-safelist.ts`                 | Absent, not needed                                         | Absent, not needed                                           | None (§3.4)           |
 | Toaster positioning              | `AdminToaster` with inline `style`                         | Direct `@packages/ui` Toaster                                | **P1 (verify)**       |
 | Token refresh in proxy           | Auto-refresh on 401 TOKEN_EXPIRED + retry                  | Clears cookies on 401 (no retry)                             | **P1**                |
 | CSRF cookie                      | 3-cookie system (session, refresh, csrf)                   | 2-cookie system (session, refresh)                           | **P1 (evaluate)**     |
@@ -157,24 +157,24 @@ Also applies to mutation data sent to Zod validators:
 
 Client already has `@import 'tw-animate-css'` at line 2 of `apps/client/app/globals.css`.
 
-### 3.2 Dialog Animation Override -- MISSING
+### 3.2 Dialog Animation -- OK, no action needed
 
-**Problem:** Radix UI v1.4.3 removed `data-radix-*` attributes. Without this CSS override, Dialog/AlertDialog components have an unwanted slide animation on open/close.
+**Problem, as first diagnosed:** an unwanted slide of Dialog and AlertDialog on open and close was put down to Radix UI v1.4.3 removing its `data-radix-*` attributes. The slide came from four utilities of the two components in `@packages/ui`, `slide-in-from-left-1/2`, `slide-in-from-top-[48%]` and their `slide-out-to` pair: Tailwind 4 centres the content with the `translate` property, and the `enter` and `exit` keyframes of `tw-animate-css` translate it again by what those utilities set.
 
-**Admin fix:** the `@packages/ui component overrides` block at the end of `apps/admin/app/globals.css` (lines 178-185 before the `@source` fix of §3.3, 189-196 after it)
+**Both portals:** Dialog and AlertDialog of `@packages/ui` carry no slide utility, only the fade and the zoom the upstream shadcn Dialog for Tailwind 4 carries, and neither portal's stylesheet restyles them. Their content's animation classes, the same in `dialog.tsx` and `alert-dialog.tsx`:
 
-```css
-/* Dialog / AlertDialog -- fade+zoom only, neutralize directional slide */
-[role="dialog"][data-state],
-[role="alertdialog"][data-state] {
-  --tw-enter-translate-x: 0 !important;
-  --tw-enter-translate-y: 0 !important;
-  --tw-exit-translate-x: 0 !important;
-  --tw-exit-translate-y: 0 !important;
-}
+```text
+data-[state=open]:animate-in
+data-[state=closed]:animate-out
+data-[state=open]:fade-in-0
+data-[state=closed]:fade-out-0
+data-[state=open]:zoom-in-95
+data-[state=closed]:zoom-out-95
 ```
 
-**Action:** Add this CSS block to `apps/client/app/globals.css` after the base layer rules, once the plan row DC-14 (`docs/product/plan/cross-cutting.md`) has decided to keep it: that unit decides, after a visual check of Dialog, AlertDialog and Toast, whether the rule stays in admin or goes with the safelist of §3.4.
+**Held by:** the `Open` story of `packages/ui/src/components/dialog.stories.tsx` and of `alert-dialog.stories.tsx`, run by the client's Storybook, and of `apps/admin/components/users/ChangePasswordDialog.stories.tsx`, run by the admin's. Each reads the open content's computed style in the browser and fails when the entrance carries a translation.
+
+**Action:** none for the client. No override rule is to be copied into `apps/client/app/globals.css`: the components carry no slide for one to cancel.
 
 ### 3.3 @source Directives -- FIXED, no action needed
 
@@ -184,7 +184,7 @@ Both portals' line 6 read `@source '../../packages/ui/src/**/*.{ts,tsx}'` until 
 
 **Problem, as first diagnosed:** the Tailwind v4 `@source` scanner was believed unable to resolve classes from pnpm workspace symlinked packages, so Dialog overlay, Toast viewport and AlertDialog classes went missing from the generated CSS. The scanner resolves them; they were missing because the `packages/ui` `@source` path was wrong (§3.3).
 
-**Admin today:** `apps/admin/lib/ui-safelist.ts` exports string constants with the Tailwind classes of the `@packages/ui` Dialog, AlertDialog, Toast and Toaster, loaded through `@source "../lib/ui-safelist.ts"` in globals.css. With the path fixed, Tailwind's own oxide scanner extracts all 124 classes it lists from `packages/ui/src` alone (measured 2026-10-06), so the list is redundant, and the plan row DC-14 (`docs/product/plan/cross-cutting.md`) deletes it after a visual check.
+**Admin:** has no class list either. `apps/admin/lib/ui-safelist.ts` listed the Tailwind classes of the `@packages/ui` Dialog, AlertDialog, Toast and Toaster for an `@source` directive of globals.css. With the path fixed, Tailwind's own oxide scanner extracted all 124 classes it listed from `packages/ui/src` alone (measured 2026-10-06), and Admin's stylesheet compiled to the same bytes without it (measured 2026-12-11), so the file and its `@source` directive were deleted under the plan row DC-14 (`docs/product/plan/cross-cutting.md`).
 
 **Action:** none for the client: its `@source` directive scans `packages/ui` once the §3.3 fix is in place.
 
@@ -458,8 +458,8 @@ if (error) {
 | 1   | `parseApiError.ts`                    | P0       | Missing             | `lib/parseApiError.ts`, `lib/api/client.ts`            | `admin/lib/parseApiError.ts`               | TODO   |
 | 2   | Prisma Decimal `Number()` wrapping    | P0       | Raw strings         | All components with `.toFixed()` / `.toLocaleString()` | Commit `7b510bb`                           | TODO   |
 | 3   | `AccessDenied` component              | P0       | Missing             | `components/shared/AccessDenied.tsx`                   | `admin/components/shared/AccessDenied.tsx` | TODO   |
-| 4   | Dialog animation override CSS         | P1       | Missing             | `app/globals.css`                                      | `admin/app/globals.css` (override block)   | TODO   |
-| 5   | `ui-safelist.ts`                      | P1       | Not needed (§3.4)   | None                                                   | `admin/lib/ui-safelist.ts`                 | CLOSED |
+| 4   | Dialog animation override CSS         | P1       | Not needed (§3.2)   | None                                                   | None                                       | CLOSED |
+| 5   | `ui-safelist.ts`                      | P1       | Not needed (§3.4)   | None                                                   | None                                       | CLOSED |
 | 6   | Toaster positioning (verify)          | P1       | Unverified          | Possibly `components/ui/ClientToaster.tsx`             | `admin/components/ui/AdminToaster.tsx`     | TODO   |
 | 7   | Token refresh + retry in proxy        | P1       | Only clears cookies | `app/api/backend/[...path]/route.ts`                   | `admin/app/api/backend/[...path]/route.ts` | TODO   |
 | 8   | CSRF cookie evaluation                | P1       | No CSRF             | Proxy route                                            | Admin 3-cookie pattern                     | DECIDE |
@@ -473,8 +473,8 @@ if (error) {
 
 ```
 Phase 1 (P0): Items 1, 2, 3
-Phase 2 (P1): Items 4, 6 -> 7 -> 8, 9
+Phase 2 (P1): Items 6 -> 7 -> 8, 9
 Phase 3 (P2): Items 10, 11, 12, 13
 ```
 
-Items within the same phase can be parallelized. Item 7 (proxy refresh) should be done before 8 (CSRF evaluation). Item 6 depends on a build verification. Item 4 waits for DC-14's decision on the override rule (§3.2). Item 5 is closed: the client needs no safelist once its `@source` path is fixed (§3.3, §3.4).
+Items within the same phase can be parallelized. Item 7 (proxy refresh) should be done before 8 (CSRF evaluation). Item 6 depends on a build verification. Items 4 and 5 are closed: the shared components carry no slide for an override rule to cancel (§3.2), and the client needs no safelist once its `@source` path is fixed (§3.3, §3.4).

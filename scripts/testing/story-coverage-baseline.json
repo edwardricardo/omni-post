@@ -1,5 +1,5 @@
 {
-  "packages/ui/src/components": 33,
+  "packages/ui/src/components": 31,
   "apps/client/components": 155,
-  "apps/admin/components": 46
+  "apps/admin/components": 45
 }
