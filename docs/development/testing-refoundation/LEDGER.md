@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1189  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14895 |
+| Blocks                  | 14896 |
 | Blocks with a criterion | 247   |
 
 ## Slice 2.6a
@@ -365,7 +365,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/shared/LoadingSpinner.test.tsx`                                             | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/shared/SidebarNav.test.tsx`                                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/storybook/createStoryPreview.test.tsx`                                      | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/storybook/dialogMotion.test.tsx`                                            | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/storybook/dialogMotion.test.tsx`                                            | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/styles/tailwindSources.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/subscriptions/subscriptionsLocaleFormatting.test.tsx`                       | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/audit.integration.test.ts`                                                         | integration-test | 6      | 0          | ADJUDICATE | machine                         | subject-not-imported |

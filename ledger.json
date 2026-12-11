@@ -27,7 +27,7 @@
       "total": 1198
     },
     "blocks": {
-      "total": 14895,
+      "total": 14896,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 6,
-        "BEHAVIOURAL": 14642
+        "BEHAVIOURAL": 14643
       }
     },
     "deleted": {
@@ -3507,95 +3507,102 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 14,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the enter variables and the keyframe the content plays when the content declares both phases",
-          "line": 128,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c298ae765d4a97832907f499eff10de44c01cce4c1c5747882211d7675ba235"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the motion without a slide when the content fades and zooms in with no translation",
-          "line": 146,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80b2e681712c3ca370ec078c1166e727cf41b78b6becc9abace1a372c2510f1e"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns a motion other than the one without a slide when the content also slides in",
-          "line": 152,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73cf4891cf461c5f0f567eeae31353878620e148d1301274397990410ee38c26"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns empty variables, which the motion without a slide does not equal, when the content declares none",
-          "line": 161,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fee562304eae65e71d33d94b471787d46dc8fff4c43dea2fe44646a42d2c764e"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with the exit variables and the keyframe the content plays when the content becomes closed",
-          "line": 178,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9505adf771d3a987e6bd7081cc8c7c69a922994c5e993c47458207b503093c3b"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with the motion without a slide when the content fades and zooms out with no translation",
-          "line": 199,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f912e253673905109eddd772c794b22da847840b3ffe57a3a8a2863cd9b33237"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with a motion other than the one without a slide when the content also slides out",
-          "line": 208,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc391f1336464ac710f65cd34eb70c038588fbab3e2734721a8e0949290890ac"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with empty variables, which the motion without a slide does not equal, when the content declares none",
-          "line": 220,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc5e2f14149f59cabbcbeef903fbc61a9b9809d21e232a6d16e31f4860002059"
         },
         {
-          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::stays pending when the content changes to a state other than closed",
-          "line": 237,
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::stays pending when the state the content changes to is open",
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efe94bb362fadf2af40d9d9bc66aa470cbfba29e4e345e5d5b18a493b6bb37c9"
         },
         {
-          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with what the content declares as it becomes closed, not with what it declares in a later task",
-          "line": 255,
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with what the content declares as it becomes closed, not with what it declared when the reading was armed",
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9975c3a975cb3eac0f7b9dad25809d658f40ca0866eb3be3570b3742b3478f7e"
+          "bodyHash": "9df360ae230ace71c23c93b41573a8f20bde336dbc32286a1f227346980e7c67"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::resolves with what the content declares as it becomes closed, not with what it declares in a later task",
+          "line": 275,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "347396677fb53b5bac763993a03bae50bc07d97aec71b4f0ff1a10f073d0fc51"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns how far right of and how far above the viewport's centre the content's centre rests",
-          "line": 269,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d63bc7122c41233ed42715374f591426f9899d4c83db95ada9b065a09563200f"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns no distance when the content rests at the centre of the viewport",
-          "line": 280,
+          "line": 302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d40e0941fe3aa6a7b95a1416a359a45e240390c8b153a778c1ec29428c6a0b0"
         },
         {
           "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::measures the content once every animation on it has finished, not when the first one has",
-          "line": 291,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec2dbfdf1e488d02b1c418c00fca6f06210c4c3615eecf81ed3982df12d8f9b1"
