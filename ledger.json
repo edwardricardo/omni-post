@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1197,
+      "total": 1198,
       "byShape": {
-        "test": 964,
+        "test": 965,
         "integration-test": 87,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 43,
-        "KEEP": 1050,
+        "KEEP": 1051,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1188,
+      "machine": 1189,
       "confirmed": 9,
-      "total": 1197
+      "total": 1198
     },
     "blocks": {
-      "total": 14882,
+      "total": 14893,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 6,
-        "BEHAVIOURAL": 14629
+        "BEHAVIOURAL": 14640
       }
     },
     "deleted": {
@@ -3498,6 +3498,104 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 11,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the enter variables and the keyframe the content plays when the content declares both phases",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3c298ae765d4a97832907f499eff10de44c01cce4c1c5747882211d7675ba235"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the motion without a slide when the content fades and zooms in with no translation",
+          "line": 138,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "80b2e681712c3ca370ec078c1166e727cf41b78b6becc9abace1a372c2510f1e"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns a motion other than the one without a slide when the content also slides in",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "73cf4891cf461c5f0f567eeae31353878620e148d1301274397990410ee38c26"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns empty variables, which the motion without a slide does not equal, when the content declares none",
+          "line": 153,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fee562304eae65e71d33d94b471787d46dc8fff4c43dea2fe44646a42d2c764e"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the exit variables and the keyframe the content plays when the content declares both phases",
+          "line": 170,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "59eb34a1b470a15ac971a3a74c0acb35416c701300cea8e03e5a9658cb27552e"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns the motion without a slide when the content fades and zooms out with no translation",
+          "line": 188,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1584408e6ca141b19e6b8725faef2340b27017b9d405bb46dafdc5ecd8194ed2"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns a motion other than the one without a slide when the content also slides out",
+          "line": 194,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d89e01a8f047688ec1929b08250f3c7c89db7b043406257fd17cf0550278b5e2"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns empty variables, which the motion without a slide does not equal, when the content declares none #2",
+          "line": 203,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "099f7b815e3eb6a413feb57f3cbfab7669acd3c0a54ca09828f64540c7c76a02"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns how far right of and how far above the viewport's centre the content's centre rests",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d63bc7122c41233ed42715374f591426f9899d4c83db95ada9b065a09563200f"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::returns no distance when the content rests at the centre of the viewport",
+          "line": 231,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1d40e0941fe3aa6a7b95a1416a359a45e240390c8b153a778c1ec29428c6a0b0"
+        },
+        {
+          "id": "apps/admin/tests/unit/storybook/dialogMotion.test.tsx::measures the content once every animation on it has finished, not when the first one has",
+          "line": 242,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf26165244386f7ec5037d082ecaeb1003ea8606bed9a547899c4d635f8cd6a4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "dialogMotion",
+        "module": "packages/ui/src/storybook/dialogMotion.ts",
+        "imported": true
+      },
       "duplicate": null,
       "importers": null
     },
