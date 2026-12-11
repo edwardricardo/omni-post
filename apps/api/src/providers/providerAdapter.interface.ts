@@ -24,7 +24,7 @@ export type { ProviderId };
 
 export type ProviderAuthType = "oauth" | "api_key" | "username_password";
 
-export interface ProviderCapabilities {
+interface ProviderCapabilities {
   publish: boolean;
   schedule: boolean;
   analytics: boolean;
@@ -38,7 +38,7 @@ export interface ProviderCapabilities {
   directMessages?: boolean;
 }
 
-export interface ProviderLimits {
+interface ProviderLimits {
   maxChars: number;
   maxHashtags?: number;
   maxMediaPerPost: number;

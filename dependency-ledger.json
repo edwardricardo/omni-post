@@ -266,7 +266,6 @@
             "apps/api/tests/unit/authRoutes.test.ts",
             "apps/api/tests/unit/channelRoutes.test.ts",
             "apps/api/tests/unit/comments/commentRoutes.test.ts",
-            "apps/api/tests/unit/contentRoutes.test.ts",
             "apps/api/tests/unit/dashboardRoutes.test.ts",
             "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
             "apps/api/tests/unit/schedulingRoutes.test.ts",

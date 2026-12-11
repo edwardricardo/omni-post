@@ -110,7 +110,6 @@ for (const model of [
   "postMedia",
   "publishLog",
   "analytics",
-  "contentVersion",
   "tweet",
   "thread",
   "channel",

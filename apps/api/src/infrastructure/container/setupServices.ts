@@ -57,11 +57,6 @@ import { AuditEmitterAdapter } from "../../services/AuditEmitterAdapter.js";
 import type { AuditEmitterPort } from "@core/domain/repositories/AuditEmitterPort.js";
 import { ProviderService } from "../../providers/providerService.js";
 import { providerRegistry } from "../../providers/providerRegistry.js";
-import { SyncEngine } from "../../content/SyncEngine.js";
-import { ContentVersionManager } from "../../content/ContentVersionManager.js";
-import { PlatformContentAdapter } from "../../content/PlatformContentAdapter.js";
-import { EventService } from "../../events/EventService.js";
-import { ContentSynchronizer } from "../../orchestration/ContentSynchronizer.js";
 import { createRedisConnection } from "../../lib/redis.js";
 import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
@@ -361,10 +356,10 @@ export function setupServices(container: Container): void {
 
   // General-purpose cache port: wraps the application-wide `RedisCacheManager`
   // singleton behind the canonical `CachePort` API. Callers namespace their
-  // keys with conventional prefixes (`credentials:`, `permissions:`,
-  // `branch:`); the underlying manager applies the global `keyPrefix` at the
-  // Redis level, so every consumer shares L1+L2 tiering, tag invalidation,
-  // and cross-pod coherence with no duplicated cache pools.
+  // keys with a feature prefix that ends in a colon (`rbac:role:`,
+  // `deleted-account-notice:`); the underlying manager applies the global
+  // `keyPrefix` at the Redis level, so every consumer shares L1+L2 tiering, tag
+  // invalidation, and cross-pod coherence with no duplicated cache pools.
   container.register<CachePort>(
     TOKENS.CachePort,
     () => new RedisCacheAdapter(container.resolve<RedisCacheManager>(TOKENS.RedisCacheManager)),
@@ -651,73 +646,6 @@ export function setupServices(container: Container): void {
       new BullMQDeadLetterQueueAdapter({
         registry: container.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry),
       }),
-    true
-  );
-
-  // Register Content Sync Services
-  container.register<ContentVersionManager>(
-    TOKENS.ContentVersionManager,
-    () => {
-      const redis = createRedisConnection();
-      logConnectionErrors(redis, redisLogger, "redis:content-version-manager");
-      const eventService = new EventService({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
-      });
-      return new ContentVersionManager({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        eventService,
-        cache: container.resolve<CachePort>(TOKENS.CachePort),
-      });
-    },
-    true
-  );
-  container.register<PlatformContentAdapter>(
-    TOKENS.PlatformContentAdapter,
-    () => {
-      const redis = createRedisConnection();
-      logConnectionErrors(redis, redisLogger, "redis:platform-content-adapter");
-      const eventService = new EventService({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
-      });
-      return new PlatformContentAdapter({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        eventService,
-      });
-    },
-    true
-  );
-  container.register<SyncEngine>(
-    TOKENS.SyncEngine,
-    () => {
-      const redis = createRedisConnection();
-      logConnectionErrors(redis, redisLogger, "redis:sync-engine");
-      const eventService = new EventService({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
-      });
-      const versionManager = container.resolve<ContentVersionManager>(TOKENS.ContentVersionManager);
-      const synchronizer = new ContentSynchronizer({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        eventService,
-        scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
-      });
-      return new SyncEngine({
-        prisma: container.resolve(TOKENS.PrismaClient),
-        redis,
-        eventService,
-        synchronizer,
-        versionManager,
-        scheduler: container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler),
-      });
-    },
     true
   );
 

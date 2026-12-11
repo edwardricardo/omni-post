@@ -35,14 +35,20 @@ export abstract class EntityId {
   }
 
   /**
-   * Convert to string representation
+   * @method toString
+   * @description The identifier's raw string value.
+   * @returns The value
    */
   toString(): string {
     return this._value;
   }
 
   /**
-   * Check equality with another identifier
+   * @method equals
+   * @description Two identifiers are equal when they are of the same type and hold the same
+   *   value.
+   * @param other - The identifier to compare with
+   * @returns True when both the type and the value match
    */
   equals(other: EntityId): boolean {
     if (other === null || other === undefined) {
@@ -69,7 +75,9 @@ export abstract class EntityId {
   }
 
   /**
-   * JSON serialization
+   * @method toJSON
+   * @description Serialises the identifier as its raw string value.
+   * @returns The value
    */
   toJSON(): string {
     return this._value;
@@ -87,14 +95,20 @@ export class PostId extends EntityId {
   }
 
   /**
-   * Generate a new PostId
+   * @method generate
+   * @description Mints a new PostId from a random UUID v4.
+   * @returns The new identifier
    */
   static generate(): PostId {
     return new PostId(EntityId.generateUUID());
   }
 
   /**
-   * Create PostId from an existing string value
+   * @method fromString
+   * @description Builds a PostId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
    */
   static fromString(id: string): Result<PostId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
@@ -107,7 +121,11 @@ export class PostId extends EntityId {
   }
 
   /**
-   * Create PostId without validation (use only when id is known to be valid)
+   * @method fromStringUnsafe
+   * @description Builds a PostId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
    */
   static fromStringUnsafe(id: string): PostId {
     return new PostId(id);
@@ -124,10 +142,22 @@ export class ChannelId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new ChannelId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): ChannelId {
     return new ChannelId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a ChannelId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<ChannelId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("ChannelId", id));
@@ -138,6 +168,13 @@ export class ChannelId extends EntityId {
     return ok(new ChannelId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a ChannelId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): ChannelId {
     return new ChannelId(id);
   }
@@ -153,10 +190,22 @@ export class AccountId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new AccountId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): AccountId {
     return new AccountId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a AccountId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<AccountId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("AccountId", id));
@@ -167,6 +216,13 @@ export class AccountId extends EntityId {
     return ok(new AccountId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a AccountId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): AccountId {
     return new AccountId(id);
   }
@@ -182,10 +238,22 @@ export class ProjectId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new ProjectId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): ProjectId {
     return new ProjectId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a ProjectId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<ProjectId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("ProjectId", id));
@@ -196,13 +264,22 @@ export class ProjectId extends EntityId {
     return ok(new ProjectId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a ProjectId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): ProjectId {
     return new ProjectId(id);
   }
 }
 
 /**
- * ContentId - Strongly-typed identifier for Content versions
+ * ContentId - Strongly-typed identifier minted for one content update of a post;
+ * the PostContentUpdated event carries it and the event's outbox payload stores
+ * it. It names no stored version of the content.
  */
 export class ContentId extends EntityId {
   protected readonly entityType = "ContentId";
@@ -211,10 +288,22 @@ export class ContentId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new ContentId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): ContentId {
     return new ContentId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a ContentId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<ContentId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("ContentId", id));
@@ -225,6 +314,13 @@ export class ContentId extends EntityId {
     return ok(new ContentId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a ContentId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): ContentId {
     return new ContentId(id);
   }
@@ -240,10 +336,22 @@ export class MediaId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new MediaId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): MediaId {
     return new MediaId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a MediaId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<MediaId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("MediaId", id));
@@ -254,6 +362,13 @@ export class MediaId extends EntityId {
     return ok(new MediaId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a MediaId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): MediaId {
     return new MediaId(id);
   }
@@ -269,10 +384,22 @@ export class TrackedLinkId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new TrackedLinkId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): TrackedLinkId {
     return new TrackedLinkId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a TrackedLinkId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<TrackedLinkId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("TrackedLinkId", id));
@@ -283,6 +410,13 @@ export class TrackedLinkId extends EntityId {
     return ok(new TrackedLinkId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a TrackedLinkId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): TrackedLinkId {
     return new TrackedLinkId(id);
   }
@@ -298,10 +432,22 @@ export class LinkClickId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new LinkClickId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): LinkClickId {
     return new LinkClickId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a LinkClickId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<LinkClickId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("LinkClickId", id));
@@ -312,6 +458,13 @@ export class LinkClickId extends EntityId {
     return ok(new LinkClickId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a LinkClickId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): LinkClickId {
     return new LinkClickId(id);
   }
@@ -327,10 +480,22 @@ export class CampaignId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new CampaignId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): CampaignId {
     return new CampaignId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a CampaignId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<CampaignId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("CampaignId", id));
@@ -341,6 +506,13 @@ export class CampaignId extends EntityId {
     return ok(new CampaignId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a CampaignId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): CampaignId {
     return new CampaignId(id);
   }
@@ -356,10 +528,22 @@ export class ScheduledReportId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new ScheduledReportId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): ScheduledReportId {
     return new ScheduledReportId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a ScheduledReportId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<ScheduledReportId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("ScheduledReportId", id));
@@ -370,6 +554,13 @@ export class ScheduledReportId extends EntityId {
     return ok(new ScheduledReportId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a ScheduledReportId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): ScheduledReportId {
     return new ScheduledReportId(id);
   }
@@ -386,10 +577,22 @@ export class RecurringPostId extends EntityId {
     super(value);
   }
 
+  /**
+   * @method generate
+   * @description Mints a new RecurringPostId from a random UUID v4.
+   * @returns The new identifier
+   */
   static generate(): RecurringPostId {
     return new RecurringPostId(EntityId.generateUUID());
   }
 
+  /**
+   * @method fromString
+   * @description Builds a RecurringPostId from a string, refusing an empty value and anything that is
+   *   not a UUID v4.
+   * @param id - The candidate value
+   * @returns The identifier, or InvalidIdError
+   */
   static fromString(id: string): Result<RecurringPostId, InvalidIdError> {
     if (!id || id.trim().length === 0) {
       return err(new InvalidIdError("RecurringPostId", id));
@@ -400,6 +603,13 @@ export class RecurringPostId extends EntityId {
     return ok(new RecurringPostId(id));
   }
 
+  /**
+   * @method fromStringUnsafe
+   * @description Builds a RecurringPostId from a string without validation, for a value already known
+   *   to be a valid identifier.
+   * @param id - The value
+   * @returns The identifier
+   */
   static fromStringUnsafe(id: string): RecurringPostId {
     return new RecurringPostId(id);
   }

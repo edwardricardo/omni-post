@@ -95,7 +95,7 @@ container.register<MyService>(
 );
 ```
 
-Convention: scope-prefix the keys (`credentials:`, `permissions:`, `branch:`, `version:`, `connection-health:`, `top-performers:`, `trends:`) so a Redis `KEYS prefix:*` scan can narrow to one feature without ambiguity. The underlying manager prefixes everything with `api:` at the Redis level, so the on-the-wire key is `api:credentials:foo`.
+Convention: scope-prefix the keys (`credentials:`, `permissions:`, `connection-health:`, `top-performers:`, `trends:`) so a Redis `KEYS prefix:*` scan can narrow to one feature without ambiguity. The underlying manager prefixes everything with `api:` at the Redis level, so the on-the-wire key is `api:credentials:foo`.
 
 ### `getOrSet` vs `get` + `set`
 
@@ -137,18 +137,6 @@ The base TTL when callers omit `ttlSeconds` is read from `CACHE_TTL_DEFAULT` (se
 Why two tiers: L1 hits avoid the Redis network round-trip (sub-millisecond vs single-digit milliseconds), L2 ensures cross-pod coherence. BentoCache benchmarks show 2,000-5,000x speedup over single-tier distributed cache on hot keys. We get the same property without exposing it to consumers.
 
 L1 is bounded by `L1CacheManager`'s default eviction policy. If you populate too many distinct keys in tight succession, L1 evicts and you lose the speedup; L2 still serves the read.
-
----
-
-## Known dead caches
-
-### `BranchManager.branchCache` (write-only)
-
-Pre-T4-L, `BranchManager` had `private branchCache = new Map<string, VersionBranch>()`. Audit during migration showed `branchCache.set(...)` in `createBranch()` but **zero reads** anywhere in the file. The Map was write-only.
-
-T4-L preserves the existing behavior: when a `CachePort` is supplied, `cache.set` writes the branch; nothing reads it back. The migration does NOT add a read path that didn't exist before — that would be a behavior change disguised as a refactor.
-
-The dead read is open (the row BRANCH-CACHE-WRITE-IS-READ-BY-NOTHING of `docs/product/plan/cross-cutting.md`): should `getBranchByName`, `branchExists`, or `updateBranchHead` actually read the cache, or is the Map a residue from a pre-merge implementation?
 
 ---
 

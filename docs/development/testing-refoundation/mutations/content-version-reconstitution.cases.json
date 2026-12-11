@@ -1,0 +1,14 @@
+[
+  {
+    "id": "content-version-03-the-post-aggregate-reconstitutes-from-the-persisted-keys",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/aggregates.post.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/aggregates.post.test.ts::reconstitutes from state without raising events"
+    ],
+    "subject": "packages/core/domain/src/aggregates/PostAggregate.ts",
+    "search": "  static reconstitute(state: PostAggregateState): PostAggregate {\n    return new PostAggregate(state.id, state);\n",
+    "replace": "  static reconstitute(state: PostAggregateState): PostAggregate {\n    const persistedVersions: unknown[] = [...Reflect.get(state, \"contentVersions\")];\n    void persistedVersions;\n    return new PostAggregate(state.id, state);\n",
+    "note": "The suite reaches `PostAggregate` through the barrel `@core/domain/index.js`, which this change leaves as it is. The record gate lists the block as a behaviour change all the same, by the suite's import of `PostEvents.ts`, in which this change rewrites a comment; that import says nothing of the aggregate, so the case measures the block. The block's state literal loses `contentVersions: []`, the key `PostAggregateState` no longer has after the Maintainer's decision D126; every other key and assertion stays. The base body passes on the new code, because the aggregate ignores a key it does not read, and so the verdict comes from the mutation: reconstitution copies the removed list of content version ids again, as the constructor of the earlier aggregate did. The head body, whose state holds only the persisted keys, is red under it; the base body, whose state still holds an empty list, is green, and no other test of the scope reconstitutes a post (`approvalWorkflow.test.ts` builds its posts through `create`). Against the merge base the clean base run is red on the two blocks of case content-version-02, which leaves this case undecided, so it is measured with `base` set to a commit of this pull request in which this block alone keeps its earlier body, as residual limit 8 of fitness #54 states."
+  }
+]

@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 172,
+  "pendingBaseline": 171,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -160,7 +160,6 @@
     "route:channels/channelRoutes.ts": { "status": "pending" },
     "route:comments/commentRoutes.ts": { "status": "pending" },
     "route:compliance/complianceRoutes.ts": { "status": "pending" },
-    "route:content/contentRoutes.ts": { "status": "pending" },
     "route:custom-reports/customReportRoutes.ts": { "status": "pending" },
     "route:external-notifications/externalNotificationRoutes.ts": { "status": "pending" },
     "route:first-comment/firstCommentRoutes.ts": { "status": "pending" },

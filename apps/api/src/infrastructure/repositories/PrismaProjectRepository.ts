@@ -314,7 +314,7 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
    * project's stored account.
    *
    * The delete order lives in the schema, not here. Every owned child —
-   * posts with their content, media, threads, versions, comments and
+   * posts with their content, media, threads, comments and
    * approvals; channels with their inbox and analytics history; the
    * project-scoped Cascade children — is removed by `ON DELETE CASCADE`,
    * and every reference with its own lifetime (tasks, content templates,

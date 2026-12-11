@@ -29,7 +29,6 @@ const postDefaults = {
   platformOverrides: {},
   contents: [],
   media: [],
-  contentVersions: [],
 };
 
 // PostComment defaults
@@ -186,7 +185,6 @@ describe("commentRoutes Integration Tests", () => {
         status: "DRAFT",
         contents: [],
         media: [],
-        contentVersions: [],
       },
     });
     testPostId = post.id;

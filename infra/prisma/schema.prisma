@@ -698,7 +698,6 @@ model Post {
   contents                  PostContent[]
   media                     PostMedia[]
   thread                    Thread?
-  contentVersions           ContentVersion[]
   analytics                 Analytics[]
   publishLogs               PublishLog[]
   approvalRequests          ApprovalRequest[]
@@ -1098,11 +1097,10 @@ model ContentTemplate {
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   // Relationships
-  account         Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project         Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  parent          ContentTemplate?  @relation("TemplateVersions", fields: [parentId], references: [id], onDelete: SetNull)
-  versions        ContentTemplate[] @relation("TemplateVersions")
-  contentVersions ContentVersion[]
+  account  Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  project  Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  parent   ContentTemplate?  @relation("TemplateVersions", fields: [parentId], references: [id], onDelete: SetNull)
+  versions ContentTemplate[] @relation("TemplateVersions")
 
   @@index([accountId, isActive])
   @@index([projectId, isActive])
@@ -1113,52 +1111,6 @@ model ContentTemplate {
   // @@index([createdAt]) - REMOVED: Rarely queried alone for templates
   // @@index([updatedAt]) - REMOVED: Rarely queried alone for templates
   @@index([parentId, version])
-}
-
-model ContentVersion {
-  id         String  @id @default(uuid())
-  postId     String
-  templateId String?
-
-  // Version metadata
-  version     Int
-  title       String?
-  description String?
-  changeType  VersionChangeType @default(EDIT)
-
-  // Content snapshot
-  content  Json // Full content at this version
-  diff     Json? // Changes from previous version
-  metadata Json? // Additional version metadata
-
-  // Provider-specific content
-  providerContent Json? // Adapted content per provider
-
-  // Authorship and approval
-  createdBy  String? // User/system that created this version
-  approvedBy String? // User who approved (if required)
-  approvedAt DateTime? @db.Timestamptz(6)
-
-  // Performance tracking
-  analytics Json? // Performance data for this version
-  feedback  Json? // User feedback/comments
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  post     Post             @relation(fields: [postId], references: [id], onDelete: Cascade)
-  template ContentTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
-
-  @@unique([postId, version])
-  // @@index([postId, version]) - REMOVED: Duplicate of unique constraint
-  @@index([templateId])
-  @@index([changeType])
-  @@index([createdBy])
-  @@index([approvedAt])
-  @@index([createdAt])
-  @@index([updatedAt])
-  @@index([postId, createdAt])
 }
 
 enum Provider {
@@ -1199,15 +1151,6 @@ enum TweetStatus {
   PUBLISHING
   PUBLISHED
   FAILED
-}
-
-enum VersionChangeType {
-  CREATE
-  EDIT
-  PUBLISH
-  SCHEDULE
-  ADAPT
-  ROLLBACK
 }
 
 // Enhanced models for Instagram features

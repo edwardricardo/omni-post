@@ -335,15 +335,18 @@
    in AUTH-RL-1, OBS-2 and OBS-6, and so did `middleware/correlationMiddleware.ts`, its intention
    in CORRELATION-ID-HOOKS-CONTRADICT-DECISION-2-10, where the live `request.id` serves it. Of card
    C6, `health/healthMetrics.ts` left with #1062, its intention in OBS-1. Of card C11,
-   `content/SyncScheduler.ts` left with #1062, its intention in DC-11. Today, read on 2026-12-03:
-   the live `SyncEngine` holds the scheduler's streams, its two event handlers and its
-   content-change consumer (`content/SyncEngineImpl.ts:31-42,63-83,95-134`), though no production
-   file calls the `initialize` that starts them (`content/SyncEngineBase.ts:68-87`), and the
-   scheduler's metrics per channel have no live counterpart, a gap that DEF-179 holds
-   (`content/SyncEngineImpl.ts:438-461`). Of the same card, `InMemoryTokenBucketRateLimiter` moved
-   to the test helpers. On no card, two re-exports, `infrastructure/container/index.ts` and
-   `lib/templates/templateEngine.ts`, left with #1062, and their suites import the modules they
-   re-exported.
+   `content/SyncScheduler.ts` left with #1062, its intention in DC-11. The `SyncEngine` that held
+   the scheduler's streams, its two event handlers and its content-change consumer
+   (`content/SyncEngineImpl.ts:31-42,63-83,95-134` at commit `3bb2d5f98`), and whose
+   `initialize`, which starts them, no production file called (`content/SyncEngineBase.ts:68-87`
+   at the same commit), left with #1123 with the rest of the content directory (the entry "On
+   no card, the content directory" below), its intention in SY-03 and SY-06. The scheduler's
+   metrics per channel had no live counterpart in it: the engine kept a placeholder count per
+   channel and its metric reads answered defaults (`content/SyncEngineImpl.ts:438-461` at the
+   same commit), the gap DEF-179 held, which closed with it. Of the same card,
+   `InMemoryTokenBucketRateLimiter` moved to the test helpers. On no card, two re-exports,
+   `infrastructure/container/index.ts` and `lib/templates/templateEngine.ts`, left with #1062, and
+   their suites import the modules they re-exported.
    Of card C9, `TipTapContentEditor` left with #1061, and with it the six `@tiptap/*`
    declarations of `packages/ui`: its intention is in DC-9, and the live rich-text editor is the
    client's `TipTapEditor.tsx`. On no card, the storage adapters `storage-gcs` and `storage-azure`
@@ -611,6 +614,32 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      connection's tokens on the encryption seam; the rows of their own defects closed with them:
      DEF-40, CRED-15b, CRM-ROUTES-READ-AN-ACCOUNT-SLOT-NOTHING-WRITES and
      CRM-CONSENT-ASKS-FOR-SCOPES-NOTHING-USES.
+   - **On no card, the content directory.** The content sync engine, the version backend and the
+     platform transform left on 2026-12-10 with #1123, by the Product Owner's decisions of
+     2026-12-03 (decisions D35 and D36) and the Maintainer's of 2026-12-10 (decision D126): the
+     directories `apps/api/src/content/` and `apps/api/src/orchestration/`, the shared module only
+     they imported (`packages/shared/src/orchestration.ts`), eighteen routes under `/content`, three
+     tokens with their registrations, and their suites; the table `ContentVersion` with its enum
+     `VersionChangeType`, by a migration of its own, which the post aggregate, its mapper and the
+     post repository no longer read or delete, so card C7's `ContentVersion.approvedAt` and
+     `approvedBy` leave with their table; and `validateContentForLimits` of `@providers/shared`,
+     whose one caller was the transform. `GET /content/media-performance`, an analytics route,
+     stays. They were written with the first commit of the tree on 2026-03-08 (`5603d6be8`), and
+     the helper on 2026-05-03 with the stateless provider adapters (`1a48bbf35`), read in
+     `git log`, to keep a post's content in sync between the channels of two Platforms, to keep a
+     history of its versions with branches and merges, and to adapt, recommend, render and compare
+     its text for each Platform. Nothing reached does the same today: no production file called the
+     engine's `initialize`, so its streams and its tasks never ran (DEF-179), the version store kept
+     its versions in Redis and the cache and wrote no row of the table, and no portal called a
+     route of the directory. Their intention is in rows of the plan: the copies of a post on other
+     networks in SY-03 and SY-06, the version history with compare and restore and without
+     branches and merges in CONTENT-VERSION-UI, which writes it again from zero (C-29), the
+     adaptation to each Platform in SY-01, which publishing's renderers serve, and the
+     recommendation in F3-API-13; the rows of their own defects closed with them: DEF-179, DEF-189,
+     CONTENT-TRANSFORM-ROUTES-NO-CALLER, BRANCH-CACHE-WRITE-IS-READ-BY-NOTHING and
+     CONTENT-LIMITS-SUGGESTIONS-NO-READER. The event `PostContentUpdated` keeps its
+     `contentVersionId`, an id that names no stored version
+     (POST-UPDATED-CARRIES-A-CONTENT-VERSION-ID-THAT-NAMES-NO-VERSION).
 
 ## Legal impact
 

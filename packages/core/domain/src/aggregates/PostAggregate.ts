@@ -58,7 +58,6 @@ export interface PostAggregateState {
   scheduledAt?: ScheduledTime;
   publishedAt?: Date;
   media: MediaAttachment[];
-  contentVersions: ContentId[];
   createdAt: Date;
   updatedAt: Date;
   version: number;
@@ -68,7 +67,7 @@ export interface PostAggregateState {
  * PostAggregate - Aggregate root for Post domain
  *
  * Manages:
- * - Post content and versions
+ * - Post content
  * - Publishing state machine
  * - Media attachments
  * - Domain events
@@ -92,7 +91,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
   private _scheduledAt: ScheduledTime | undefined;
   private _publishedAt: Date | undefined;
   private readonly _media: MediaAttachment[];
-  private readonly _contentVersions: ContentId[];
 
   private constructor(id: PostId, state: Omit<PostAggregateState, "id">) {
     super(id, state.createdAt, state.version);
@@ -102,7 +100,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
     this._scheduledAt = state.scheduledAt;
     this._publishedAt = state.publishedAt;
     this._media = [...state.media];
-    this._contentVersions = [...state.contentVersions];
 
     if (state.updatedAt) {
       this._updatedAt = state.updatedAt;
@@ -110,7 +107,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Factory method to create a new Post aggregate
+   * @method create
+   * @description Creates a post in DRAFT, or in SCHEDULED when a schedule is given, and raises
+   *   PostCreated, followed by PostScheduled for a scheduled post.
+   * @param input - The project, the content and the optional schedule of the post
+   * @returns The new aggregate, or the error of an empty body or an invalid schedule
    */
   static create(
     input: CreatePostAggregateInput
@@ -155,7 +156,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
       status: initialStatus,
       ...(scheduledAt !== undefined && { scheduledAt }),
       media: [],
-      contentVersions: [],
       createdAt: now,
       updatedAt: now,
       version: 0,
@@ -183,7 +183,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Reconstitute aggregate from persistence
+   * @method reconstitute
+   * @description Rebuilds a post from its persisted state without raising any event.
+   * @param state - The persisted state of the post
+   * @returns The aggregate
    */
   static reconstitute(state: PostAggregateState): PostAggregate {
     return new PostAggregate(state.id, state);
@@ -219,10 +222,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
     return [...this._media];
   }
 
-  get contentVersions(): readonly ContentId[] {
-    return [...this._contentVersions];
-  }
-
   // Status predicates
 
   get isDraft(): boolean {
@@ -256,7 +255,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   // Domain behavior with events
 
   /**
-   * Update post content
+   * @method updateContent
+   * @description Replaces the body, title or tags of an editable post and raises
+   *   PostContentUpdated carrying a fresh content version id.
+   * @param props - The content fields to replace
+   * @returns Ok, or the error of a post that is not editable or of an empty body
    */
   updateContent(
     props: Partial<ContentProps>
@@ -284,9 +287,8 @@ export class PostAggregate extends AggregateRoot<PostId> {
       newContent = newContent.withTags(props.tags);
     }
 
-    // Store version and update
+    // Subscribers of the event tell one content change from another by this id.
     const versionId = ContentId.generate();
-    this._contentVersions.push(versionId);
     this._content = newContent;
     this.markUpdated();
 
@@ -299,7 +301,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Schedule post for publication
+   * @method schedule
+   * @description Moves the post to SCHEDULED at the given time and raises PostScheduled.
+   * @param scheduledAt - When the post is to be published
+   * @param timezone - The timezone the time was chosen in, when given
+   * @returns Ok, or the error of a transition the status does not allow or of an invalid time
    */
   schedule(
     scheduledAt: Date,
@@ -343,7 +349,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Unschedule post
+   * @method unschedule
+   * @description Moves the post back to DRAFT, clears its schedule and raises PostUnscheduled
+   *   when it had one.
+   * @returns Ok, or the error of a transition the status does not allow
    */
   unschedule(): Result<void, InvalidStateTransitionError> {
     if (!this._status.canTransitionTo(PUBLISH_STATUS.DRAFT)) {
@@ -370,7 +379,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Start publishing process
+   * @method startPublishing
+   * @description Moves the post to PUBLISHING and raises PostPublishingStarted.
+   * @param targetProviders - The providers the post is published to
+   * @returns Ok, or the error of a transition the status does not allow
    */
   startPublishing(targetProviders: ProviderType[]): Result<void, InvalidStateTransitionError> {
     if (!this._status.canTransitionTo(PUBLISH_STATUS.PUBLISHING)) {
@@ -394,7 +406,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Mark as published
+   * @method markAsPublished
+   * @description Moves the post to PUBLISHED, stamps its publication time and raises
+   *   PostPublished.
+   * @param providerResults - The outcome of each provider, by provider
+   * @returns Ok, or the error of a transition the status does not allow
    */
   markAsPublished(
     providerResults: Record<string, { success: boolean; externalId?: string; error?: string }>
@@ -421,7 +437,12 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Mark as failed
+   * @method markAsFailed
+   * @description Moves the post to FAILED and raises PostPublishingFailed.
+   * @param error - What went wrong
+   * @param failedProviders - The providers the publication failed on
+   * @param retryable - Whether the publication may be attempted again
+   * @returns Ok, or the error of a transition the status does not allow
    */
   markAsFailed(
     error: string,
@@ -451,7 +472,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Cancel post
+   * @method cancel
+   * @description Moves the post to CANCELLED and raises PostCancelled with its previous status.
+   * @param reason - Why the post was cancelled, when given
+   * @returns Ok, or the error of a transition the status does not allow
    */
   cancel(reason?: string): Result<void, InvalidStateTransitionError> {
     if (!this._status.canTransitionTo(PUBLISH_STATUS.CANCELLED)) {
@@ -476,7 +500,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Submit post for review (DRAFT -> PENDING_REVIEW)
+   * @method submitForReview
+   * @description Submits the post for review (DRAFT -> PENDING_REVIEW) and raises
+   *   PostSubmittedForReview.
+   * @returns Ok, or the error of a transition the status does not allow
    */
   submitForReview(): Result<void, InvalidStateTransitionError> {
     if (!this._status.canTransitionTo(PUBLISH_STATUS.PENDING_REVIEW)) {
@@ -496,7 +523,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Return post to draft (PENDING_REVIEW -> DRAFT, rejection path)
+   * @method returnToDraft
+   * @description Returns the post to draft (PENDING_REVIEW -> DRAFT, the rejection path),
+   *   clears its schedule and raises PostRejected.
+   * @param reason - Why the post was rejected, when given
+   * @returns Ok, or the error of a transition the status does not allow
    */
   returnToDraft(reason?: string): Result<void, InvalidStateTransitionError> {
     if (!this._status.canTransitionTo(PUBLISH_STATUS.DRAFT)) {
@@ -515,7 +546,12 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Approve and schedule post (PENDING_REVIEW -> SCHEDULED)
+   * @method approveForScheduling
+   * @description Approves the post and schedules it (PENDING_REVIEW -> SCHEDULED), raising
+   *   PostApproved.
+   * @param scheduledAt - When the post is to be published
+   * @param timezone - The timezone the time was chosen in, when given
+   * @returns Ok, or the error of a transition the status does not allow or of an invalid time
    */
   approveForScheduling(
     scheduledAt: Date,
@@ -549,7 +585,10 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Add media attachment
+   * @method addMedia
+   * @description Attaches a media item to an editable post and raises PostMediaAdded.
+   * @param props - The media item to attach
+   * @returns The attachment, or the error of a post that is not editable or of an invalid item
    */
   addMedia(props: MediaAttachmentProps): Result<MediaAttachment, InvalidStateTransitionError> {
     if (!this.isEditable) {
@@ -572,7 +611,11 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Remove media attachment
+   * @method removeMedia
+   * @description Detaches a media item from an editable post and raises PostMediaRemoved when
+   *   the post held it.
+   * @param mediaId - The media item to detach
+   * @returns Ok, or the error of a post that is not editable
    */
   removeMedia(mediaId: MediaId): Result<void, InvalidStateTransitionError> {
     if (!this.isEditable) {
@@ -592,7 +635,9 @@ export class PostAggregate extends AggregateRoot<PostId> {
   }
 
   /**
-   * Check if ready for publishing
+   * @method isReadyForPublishing
+   * @description Whether the post is scheduled and its time has passed.
+   * @returns True when the post is due for publication
    */
   isReadyForPublishing(): boolean {
     if (!this.isScheduled || !this._scheduledAt) {
@@ -601,6 +646,12 @@ export class PostAggregate extends AggregateRoot<PostId> {
     return this._scheduledAt.hasPassed();
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the post to primitives; the schedule and the publication time
+   *   appear only when the post has them.
+   * @returns The post's identifiers, content, status, media, version and dates
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),
@@ -610,7 +661,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
       ...(this._scheduledAt && { scheduledAt: this._scheduledAt.toJSON() }),
       ...(this._publishedAt && { publishedAt: this._publishedAt.toISOString() }),
       media: this._media.map((m) => m.toJSON()),
-      contentVersions: this._contentVersions.map((id) => id.toString()),
       version: this.version,
       createdAt: this._createdAt.toISOString(),
       updatedAt: this._updatedAt.toISOString(),

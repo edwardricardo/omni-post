@@ -1,0 +1,95 @@
+{
+  "base": "a3903df13ef798bf2971c9adee382d398a28f6c2",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "7ab6dd88cf536d74447041c181c3ff497ec03decc9fe93a7a0025744ecad8531",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/aggregates.test.ts::should add a contentVersion after each content update"
+        },
+        {
+          "bodyHash": {
+            "base": "b471a922d0d32b70ac18f453b5613f62cc62cddcbdb7b156780bbb1bcb59292a",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/aggregates.test.ts::should track content versions"
+        }
+      ],
+      "id": "content-version-01-the-aggregate-suite-loses-its-version-list-blocks",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/aggregates.test.ts::Domain Aggregates & Events > PostAggregate > Content Updates > should add a contentVersion after each content update",
+          "apps/api/tests/unit/domain/aggregates.test.ts::Domain Aggregates & Events > PostAggregate > Version Control > should track content versions"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/aggregates.test.ts"],
+        "head": ["apps/api/tests/unit/domain/aggregates.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a1774d9944c831f3479edbfc553f18e45d3eac4a466e795f5959dce6244e8be4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::adds content version on update"
+        },
+        {
+          "bodyHash": {
+            "base": "5402c7d2b259a7e0ebdb077e82396b5d55bea35e3c647c00fda49acf3e435e3f",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::starts with empty content versions"
+        }
+      ],
+      "id": "content-version-02-the-post-aggregate-suite-loses-its-version-list-blocks",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/aggregates.post.test.ts::PostAggregate > create() > starts with empty content versions",
+          "apps/api/tests/unit/domain/aggregates.post.test.ts::PostAggregate > updateContent() > adds content version on update"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/aggregates.post.test.ts"],
+        "head": ["apps/api/tests/unit/domain/aggregates.post.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "3f0d356802a59cc00fe9773d02ef57f2af9a112ee8cce92216d7e1a169371f25",
+            "head": "872f441e8e8aa6c556241ac212b3b91e6efc679444434697358b756661bb29ad"
+          },
+          "id": "apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts::returns ok and executes cascade deletions in correct FK order"
+        }
+      ],
+      "id": "content-version-04-the-single-hard-delete-no-longer-deletes-content-versions",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts::PrismaPostRepository > hardDelete > returns ok and executes cascade deletions in correct FK order"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts"],
+        "head": ["apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -461,18 +461,13 @@ class PostRouteHandler extends BaseRouteHandler {
 
   /**
    * Physically destroys up to 100 posts of ONE named account and everything the
-   * database cascades from them: contents, media, threads and tweets, content
-   * versions, comments, approval requests and reviews, first comments, campaign
-   * links and repurpose proposals. Analytics, publish logs, tasks and webhook
-   * events survive with their `postId` nulled.
+   * database cascades from them: contents, media, threads and tweets, comments,
+   * approval requests and reviews, first comments, campaign links and repurpose
+   * proposals. Analytics with its daily and monthly summaries, publish logs, tasks,
+   * social messages and repurpose variants survive with their post reference nulled.
    *
-   * Admin-gated on purpose. Before the ON DELETE convention landed, `PostContent`
-   * and `PostMedia` referenced `Post` with ON DELETE RESTRICT, and the repository
-   * creates exactly one `PostContent` row for every post it creates — so this
-   * route's `deleteMany` raised P2003 for every post the application can produce
-   * and the endpoint had never successfully deleted one. The convention turns that
-   * dead call into a working irreversible cascade. Leaving it on `requireClientAuth`
-   * would hand a customer dashboard button the power the database used to refuse it.
+   * Admin-gated on purpose: the delete is an irreversible cascade, and a customer
+   * session guard would put it behind a dashboard button.
    * The permission is `ACCOUNT_MANAGE`, the same one its three siblings carry
    * (`/accounts/:id/hard`, `/projects/:id/hard`, `/channels/:id/hard`): equal blast
    * radius, equal gate. `POST_MANAGE` is this codebase's ROUTINE post-administration

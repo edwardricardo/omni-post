@@ -132,11 +132,6 @@ describe("PostAggregate", () => {
       const post = createDraft();
       expect(post.media).toHaveLength(0);
     });
-
-    it("starts with empty content versions", () => {
-      const post = createDraft();
-      expect(post.contentVersions).toHaveLength(0);
-    });
   });
 
   describe("reconstitute()", () => {
@@ -152,7 +147,6 @@ describe("PostAggregate", () => {
         content: contentResult.value,
         status: PublishStatus.draft(),
         media: [],
-        contentVersions: [],
         createdAt: new Date(),
         updatedAt: new Date(),
         version: 5,
@@ -469,13 +463,6 @@ describe("PostAggregate", () => {
       post.updateContent({ body: "Changed" });
       const events = post.domainEvents;
       expect(events.some((e) => e instanceof PostContentUpdated)).toBe(true);
-    });
-
-    it("adds content version on update", () => {
-      const post = createDraft();
-      expect(post.contentVersions).toHaveLength(0);
-      post.updateContent({ body: "v2" });
-      expect(post.contentVersions).toHaveLength(1);
     });
 
     it("rejects update on non-editable post (SCHEDULED)", () => {

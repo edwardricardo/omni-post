@@ -8,10 +8,16 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   PostAggregate,
+  type CreatePostAggregateInput,
+  type PostAggregateState,
+  PostId,
   ProjectId,
+  ContentId,
+  Content,
+  PublishStatus,
   MediaAttachment,
   PUBLISH_STATUS,
   PostCreated,
@@ -25,8 +31,13 @@ import {
   type DomainEvent,
   type DomainEventHandler,
 } from "@core/domain/index.js";
+import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 describe("Domain Aggregates & Events", () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
   describe("PostAggregate", () => {
     const projectId = ProjectId.generate();
 
@@ -197,21 +208,6 @@ describe("Domain Aggregates & Events", () => {
           post.updateContent({ body: "Updated content" });
           const updatedAt = post.updatedAt.getTime();
           expect(updatedAt >= createdAt).toBeTruthy();
-        }
-      });
-
-      it("should add a contentVersion after each content update", () => {
-        const result = PostAggregate.create({ projectId, body: "V1" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          expect(post.contentVersions.length).toBe(0);
-
-          post.updateContent({ body: "V2" });
-          expect(post.contentVersions.length).toBe(1);
-
-          post.updateContent({ body: "V3" });
-          expect(post.contentVersions.length).toBe(2);
         }
       });
     });
@@ -533,6 +529,103 @@ describe("Domain Aggregates & Events", () => {
       });
     });
 
+    describe("Persisted state, serialization and the content update event", () => {
+      const POST_ID = "c0000000-0000-4000-8000-000000000101";
+      const PROJECT_ID = "b0000000-0000-4000-8000-000000000101";
+      const FIRST_VERSION_ID = "d0000000-0000-4000-8000-000000000101";
+      const SECOND_VERSION_ID = "d0000000-0000-4000-8000-000000000102";
+
+      function makePersistedState(overrides: Partial<PostAggregateState> = {}): PostAggregateState {
+        return {
+          id: PostId.fromStringUnsafe(POST_ID),
+          projectId: ProjectId.fromStringUnsafe(PROJECT_ID),
+          content: Content.reconstitute({ body: "Original", tags: ["launch"], locale: "es" }),
+          status: PublishStatus.draft(),
+          media: [],
+          createdAt: new Date("2026-03-01T10:00:00.000Z"),
+          updatedAt: new Date("2026-03-02T10:00:00.000Z"),
+          version: 4,
+          ...overrides,
+        };
+      }
+
+      function makeDraft(overrides: Partial<CreatePostAggregateInput> = {}): PostAggregate {
+        vi.spyOn(PostId, "generate").mockReturnValue(PostId.fromStringUnsafe(POST_ID));
+        const created = PostAggregate.create({
+          projectId: ProjectId.fromStringUnsafe(PROJECT_ID),
+          body: "Original",
+          ...overrides,
+        });
+        if (!created.ok) throw created.error;
+        created.value.clearDomainEvents();
+        return created.value;
+      }
+
+      it("reconstitutes from a state that holds the persisted keys and nothing else", () => {
+        const post = PostAggregate.reconstitute(makePersistedState());
+
+        expect(post.toJSON()).toEqual({
+          id: POST_ID,
+          projectId: PROJECT_ID,
+          content: { body: "Original", tags: ["launch"], locale: "es", mediaIds: [] },
+          status: "DRAFT",
+          media: [],
+          version: 4,
+          createdAt: "2026-03-01T10:00:00.000Z",
+          updatedAt: "2026-03-02T10:00:00.000Z",
+        });
+      });
+
+      it("serializes a draft to its id, project, content, status, media, version and dates alone", () => {
+        const post = makeDraft();
+
+        expect(Object.keys(post.toJSON())).toEqual([
+          "id",
+          "projectId",
+          "content",
+          "status",
+          "media",
+          "version",
+          "createdAt",
+          "updatedAt",
+        ]);
+      });
+
+      it("emits PostContentUpdated with the version id it minted, in the bytes its v1 schema accepts", () => {
+        const post = makeDraft();
+        vi.spyOn(ContentId, "generate").mockReturnValue(
+          ContentId.fromStringUnsafe(FIRST_VERSION_ID)
+        );
+
+        post.updateContent({ body: "Updated" });
+
+        const [event] = post.domainEvents;
+        expect(event).toBeInstanceOf(PostContentUpdated);
+        const payload = (event as PostContentUpdated).toPayload();
+        expect(JSON.stringify(payload)).toBe(
+          `{"postId":"${POST_ID}","previousBody":"Original","newBody":"Updated","contentVersionId":"${FIRST_VERSION_ID}"}`
+        );
+        expect((event as PostContentUpdated).version).toBe(1);
+        expect(new EventSchemaRegistry().validate("PostContentUpdated", 1, payload)).toEqual({
+          ok: true,
+        });
+      });
+
+      it("mints a fresh content version id for each content update", () => {
+        const post = makeDraft();
+        vi.spyOn(ContentId, "generate")
+          .mockReturnValueOnce(ContentId.fromStringUnsafe(FIRST_VERSION_ID))
+          .mockReturnValueOnce(ContentId.fromStringUnsafe(SECOND_VERSION_ID));
+
+        post.updateContent({ body: "Second" });
+        post.updateContent({ body: "Third" });
+
+        expect(
+          post.domainEvents.map((event) => (event as PostContentUpdated).contentVersionId)
+        ).toEqual([FIRST_VERSION_ID, SECOND_VERSION_ID]);
+      });
+    });
+
     describe("Version Control", () => {
       it("should increment version", () => {
         const result = PostAggregate.create({
@@ -550,25 +643,6 @@ describe("Domain Aggregates & Events", () => {
 
           post.incrementVersion();
           expect(post.version).toBe(2);
-        }
-      });
-
-      it("should track content versions", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Version 1",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          expect(post.contentVersions.length).toBe(0);
-
-          post.updateContent({ body: "Version 2" });
-          expect(post.contentVersions.length).toBe(1);
-
-          post.updateContent({ body: "Version 3" });
-          expect(post.contentVersions.length).toBe(2);
         }
       });
     });

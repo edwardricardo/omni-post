@@ -87,7 +87,6 @@ describe("PrismaPostRepository", () => {
         await prisma.publishLog.deleteMany({ where: { postId: { in: allPostIds } } });
         await prisma.postContent.deleteMany({ where: { postId: { in: allPostIds } } });
         await prisma.postMedia.deleteMany({ where: { postId: { in: allPostIds } } });
-        await prisma.contentVersion.deleteMany({ where: { postId: { in: allPostIds } } });
         await prisma.post.deleteMany({ where: { id: { in: allPostIds } } });
       }
     } catch {

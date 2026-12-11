@@ -106,62 +106,6 @@
       "reviewer": "Maintainer",
       "date": "2026-10-29"
     },
-    "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts": {
-      "verdict": "REWRITE",
-      "criteria": ["d"],
-      "blocks": [
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should detect conflicts during sync",
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should reject resolution for non-existent transaction",
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should apply source_wins resolution strategy",
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should handle merge conflict resolution",
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should reject rollback for non-existent transaction",
-        "apps/api/tests/integration/syncEngine/syncEngine.conflicts.integration.test.ts::should reject rollback without rollback plan"
-      ],
-      "evidence": "The decorative class is an availability guard CI never takes (run-tests.sh:466 fails a skipping tier batch); real asserts follow; the guard is rewritten and the body kept.",
-      "status": "confirmed",
-      "reviewer": "Maintainer",
-      "date": "2026-10-29"
-    },
-    "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts": {
-      "verdict": "REWRITE",
-      "criteria": ["d"],
-      "blocks": [
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should return default metrics structure",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should return global metrics when no channel specified",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should return channel-specific metrics",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should track metrics after sync operations",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should initialize all metric fields to zero",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should handle Redis connection errors gracefully",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should return error result for system failures",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should handle content change errors without crashing",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should handle content changes for posts without subscriptions",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should process content changes for subscribed channels",
-        "apps/api/tests/integration/syncEngine/syncEngine.monitoring.integration.test.ts::should filter changes by provider involvement"
-      ],
-      "evidence": "The decorative class is an availability guard CI never takes (run-tests.sh:466 fails a skipping tier batch); the guard is rewritten; the five blocks that assert only `assert.ok(true)` (:206, :264, :283, :320, :358) get real assertions, and the rest of the body is kept.",
-      "status": "confirmed",
-      "reviewer": "Maintainer",
-      "date": "2026-10-29"
-    },
-    "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts": {
-      "verdict": "REWRITE",
-      "criteria": ["d"],
-      "blocks": [
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should start real-time sync for valid channels",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should reject real-time sync with invalid channel IDs",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should filter out invalid channels but proceed with valid ones",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should handle multiple channels for same post",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should create and execute sync transaction",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should reject sync with invalid channel ID",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should reject sync with disabled channel",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should support bidirectional sync direction",
-        "apps/api/tests/integration/syncEngine/syncEngine.sync.integration.test.ts::should track transaction status changes"
-      ],
-      "evidence": "The decorative class is an availability guard CI never takes (run-tests.sh:466 fails a skipping tier batch); real asserts follow; the guard is rewritten and the body kept.",
-      "status": "confirmed",
-      "reviewer": "Maintainer",
-      "date": "2026-10-29"
-    },
     "apps/api/tests/multiproject.flow.live.test.ts": {
       "verdict": "REWRITE",
       "criteria": ["a", "d"],

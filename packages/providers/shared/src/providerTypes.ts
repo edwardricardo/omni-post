@@ -32,25 +32,6 @@ export interface ProviderConstraints {
   verificationRequired?: boolean;
 }
 
-export interface ContentValidationResult {
-  valid: boolean;
-  errors: Array<{
-    field: string;
-    message: string;
-    severity: "error" | "warning" | "info";
-  }>;
-  suggestions: Array<{
-    type: "truncate" | "split" | "optimize" | "format";
-    message: string;
-    action?: string;
-  }>;
-  adaptations: Array<{
-    providerId: ProviderId;
-    requiredChanges: string[];
-    preview?: string;
-  }>;
-}
-
 export interface ProviderPreview {
   providerId: ProviderId;
   content: {

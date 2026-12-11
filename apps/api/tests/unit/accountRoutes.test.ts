@@ -160,7 +160,6 @@ prismaAny.deletionRecord = {
 for (const model of [
   "publishLog",
   "analytics",
-  "contentVersion",
   "tweet",
   "thread",
   "contentTemplate",

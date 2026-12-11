@@ -1,0 +1,40 @@
+[
+  {
+    "id": "content-version-01-the-aggregate-suite-loses-its-version-list-blocks",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/aggregates.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/aggregates.test.ts::should add a contentVersion after each content update",
+      "apps/api/tests/unit/domain/aggregates.test.ts::should track content versions"
+    ],
+    "subject": "packages/core/domain/src/aggregates/PostAggregate.ts",
+    "search": "      new PostContentUpdated(this._id.value, previousBody, newContent.body, versionId.value)\n",
+    "replace": "      new PostContentUpdated(this._id.value, previousBody, newContent.body, this._id.value)\n",
+    "note": "The suite reaches `PostAggregate` through the barrel `@core/domain/index.js`, which `tsconfig.base.json` maps to `packages/core/domain/src/index.ts`, a file this change leaves as it is, so the record gate cannot list the two blocks as a behaviour change. Their subject, the aggregate's list of content version ids and its getter `contentVersions`, leaves with the Maintainer's decision D126: no table holds those ids any more. On the new code the base body of each block fails, since `post.contentVersions` is undefined and reading its length throws, while the head clean run is green: the old test fails on the new code. The mutation hands the event the post's id in place of the version id the aggregate mints for each content update; the head suite's blocks on that event, which stays with its field `contentVersionId` and its v1 schema, are red under it."
+  },
+  {
+    "id": "content-version-02-the-post-aggregate-suite-loses-its-version-list-blocks",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/aggregates.post.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/aggregates.post.test.ts::starts with empty content versions",
+      "apps/api/tests/unit/domain/aggregates.post.test.ts::adds content version on update"
+    ],
+    "subject": "packages/core/domain/src/aggregates/PostAggregate.ts",
+    "search": "    const versionId = ContentId.generate();\n    this._content = newContent;\n",
+    "replace": "    const versionId = ContentId.generate();\n",
+    "note": "The suite reaches `PostAggregate` through the barrel `@core/domain/index.js`, which this change leaves as it is. The record gate lists the two blocks as a behaviour change all the same, by the suite's import of `PostEvents.ts`, in which this change rewrites a comment; that import says nothing of the aggregate, so the case measures the blocks. Their subject, the aggregate's getter `contentVersions` and the list behind it, leaves with the Maintainer's decision D126. On the new code the base body of each block fails, since `post.contentVersions` is undefined and `toHaveLength` refuses it, while the head clean run is green: the old test fails on the new code. The block of this file that the rewrite case lists stays green on the new code, so the base clean run is red on these two blocks alone. The mutation makes a content update leave the content as it was; the head suite's blocks on `updateContent()` are red under it."
+  },
+  {
+    "id": "content-version-04-the-single-hard-delete-no-longer-deletes-content-versions",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/infrastructure/PrismaPostRepository.test.ts::returns ok and executes cascade deletions in correct FK order"
+    ],
+    "subject": "packages/adapters/db-prisma/src/post/PrismaPostRepository.ts",
+    "search": "      // Delete media\n      await tx.postMedia.deleteMany({ where: { postId: id.value } });\n",
+    "replace": "      // Delete media\n",
+    "note": "The suite reaches `PrismaPostRepository` through the package name `@adapters/db-prisma`, which `tsconfig.base.json` maps to `packages/adapters/db-prisma/src/index.ts`, a file this change leaves as it is, so the record gate cannot list the block as a behaviour change. The block loses its one assertion on `contentVersion.deleteMany`: the single hard delete no longer deletes from the table `ContentVersion`, which leaves the schema with the Maintainer's decision D126; it keeps every other assertion (the transaction, and one delete each of publish logs, analytics, media, tweets, threads, contents and the post). On the new code the base body fails, since its double's `contentVersion.deleteMany` is never called and the count it asserts is 1, while the head clean run is green: the old test fails on the new code. The mutation drops the delete of the post's media; the head block is red under it."
+  }
+]

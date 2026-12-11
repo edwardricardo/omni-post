@@ -13,7 +13,6 @@ export {
   uploadMediaBatch,
   mapErrorToPublishError,
   validateApiResponse,
-  validateContentForLimits,
   generateProviderPreview,
 } from "./helpers.js";
 
@@ -28,7 +27,6 @@ export type {
   ProviderMetadata,
   ProviderConstraints,
   ProviderAuthType,
-  ContentValidationResult,
   ProviderPreview,
   ConnectionConfig,
   ProviderCapabilities,

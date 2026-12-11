@@ -481,18 +481,6 @@
       "status": "not-personal",
       "note": "Name of a content template."
     },
-    "ContentVersion.approvedBy": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "customer-user",
-      "note": "Tenant user who approved the content version."
-    },
-    "ContentVersion.createdBy": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "customer-user",
-      "note": "Tenant user who created the content version."
-    },
     "ConversationNote.author": {
       "status": "not-personal",
       "note": "Prisma relation to CustomerUser; the reference is stored in `authorId`."
