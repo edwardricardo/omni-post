@@ -433,7 +433,7 @@ Considered.
 - **A user reads a less specific text** for a route not swept yet: the generic message, localized,
   with the correlation id to give support, in place of an English sentence of the backend.
 - **Every `error` line reports.** The plan row ERROR-LINES-AND-REPORTS-HAVE-NO-VOLUME-LIMIT
-  (`docs/product/plan/cross-cutting.md:622`) holds that nothing limits how many lines or reports
+  (`docs/product/plan/cross-cutting.md:632`) holds that nothing limits how many lines or reports
   the API writes; P12 reads it and either meets it or states why not.
 - **A process ends on an unhandled rejection** in every environment, with or without a DSN, after
   one `fatal` line and one report.

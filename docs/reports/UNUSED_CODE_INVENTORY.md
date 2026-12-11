@@ -688,7 +688,7 @@ This is the clearest case in the codebase of the Maintainer's question, so it is
 
 ## 6. What verification KILLED
 
-Everything in this section looked unused and is not. Do not delete any of it. Each row names the consumer that saves it, because the consumer is the part a future audit will miss the same way this one nearly did.
+Everything in this section looked unused and was not when the audit ran. Each row names the consumer that saved it, because the consumer is the part a future audit will miss the same way this one nearly did. Do not delete an item on the evidence that made it look unused: an item that has left the tree since did so by a decision of its own, and its row names that decision.
 
 ### 6.1 Saved by a consumer a grep cannot see
 
