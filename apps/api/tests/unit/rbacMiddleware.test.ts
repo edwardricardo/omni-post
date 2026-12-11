@@ -1,13 +1,8 @@
 #!/usr/bin/env tsx
 /**
- * Unit Tests for rbacMiddleware
- * Testing role-based access control middleware functionality
- *
- * Coverage Target: 95%+
- * Test Count: 28
- *
  * @file rbacMiddleware.test.ts
- * @description Tests for rbacMiddleware Tests
+ * @description Unit tests of the RBAC middleware: what each of its guards answers to an
+ *   unauthenticated request, to a role that holds the permission and to one that does not.
  * @layer infrastructure
  */
 

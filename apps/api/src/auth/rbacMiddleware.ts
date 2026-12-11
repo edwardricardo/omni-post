@@ -21,9 +21,9 @@ function resolveRbacService(request: FastifyRequest): RbacService | null {
 }
 
 /**
- * Resolve the authenticated user from either auth pattern:
- * - Admin auth: request.auth.user (set by requireAdminAuth)
- * - Client auth: request.user (set by requireClientAuth)
+ * Reads the caller from the request: `request.auth.user`, which the administrator authentication
+ * writes, or else `request.user`, which the integration key middleware writes. A customer's
+ * authentication writes `request.customerUser`, which this function does not read.
  */
 function resolveUser(request: FastifyRequest) {
   return request.auth?.user ?? request.user ?? null;

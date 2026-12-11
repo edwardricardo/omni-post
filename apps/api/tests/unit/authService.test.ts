@@ -510,8 +510,6 @@ describe("AuthService", () => {
       sadd: vi.fn(async () => 1),
       expire: vi.fn(async () => 1),
       scard: vi.fn(async () => 0),
-      lpush: vi.fn(async () => 1),
-      ltrim: vi.fn(async () => "OK"),
     });
 
     it("stores the hash of the newly issued refresh token", async () => {
@@ -604,8 +602,6 @@ describe("AuthService", () => {
         sadd: vi.fn(async () => 1),
         expire: vi.fn(async () => 1),
         scard: vi.fn(async () => 0),
-        lpush: vi.fn(async () => 1),
-        ltrim: vi.fn(async () => "OK"),
       };
       setRedisInstance(throwingRedis as unknown as import("ioredis").default);
       await loginFresh();
