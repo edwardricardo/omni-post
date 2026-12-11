@@ -343,6 +343,109 @@ describe("AuthService", () => {
       expect(result).toEqual(err("USER_INACTIVE"));
       expect(stores.adminSession.all()).toEqual([]);
     });
+
+    describe("when Redis refuses a command", () => {
+      // With Redis bound, a refused sign-in awaits no Redis command, and a sign-in that passed
+      // its checks awaits four: the session count, the session's fingerprint and the two writes
+      // that track the session.
+
+      const REDIS_ANSWERS: Record<string, unknown> = {
+        get: null,
+        setex: "OK",
+        del: 1,
+        sadd: 1,
+        expire: 1,
+        scard: 0,
+      };
+
+      /** A Redis double whose named commands reject and whose other commands resolve. */
+      const bindRedisRefusing = (refused: readonly string[]): void => {
+        const double = Object.fromEntries(
+          Object.entries(REDIS_ANSWERS).map(([command, answer]) => [
+            command,
+            vi.fn(async () => {
+              if (refused.includes(command)) throw new Error(`redis refused ${command}`);
+              return answer;
+            }),
+          ])
+        );
+        setRedisInstance(double as unknown as import("ioredis").default);
+      };
+
+      it.each([
+        {
+          name: "an unknown address",
+          arrange: () => ({ email: `unknown-${testEmail}`, password: testPassword }),
+          error: "INVALID_CREDENTIALS" as const,
+          reason: "USER_NOT_FOUND",
+          actorType: "SYSTEM",
+        },
+        {
+          name: "a wrong password",
+          arrange: () => ({ email: testEmail, password: "WrongPassword123!" }),
+          error: "INVALID_CREDENTIALS" as const,
+          reason: "INVALID_PASSWORD",
+          actorType: "ADMIN",
+        },
+        {
+          name: "a deactivated administrator",
+          arrange: () => {
+            stores.adminUser.update(testUserId, { isActive: false });
+            return { email: testEmail, password: testPassword };
+          },
+          error: "USER_INACTIVE" as const,
+          reason: "USER_INACTIVE",
+          actorType: "ADMIN",
+        },
+      ])(
+        "answers $name with its refusal and its audit row when every Redis command rejects",
+        async ({ arrange, error, reason, actorType }) => {
+          const credentials = arrange();
+          bindRedisRefusing(Object.keys(REDIS_ANSWERS));
+          const auditRowsBefore = auditLog.rows.length;
+
+          const result = await authService.login(credentials, "192.168.1.100", "Mozilla/5.0 Test");
+
+          expect(result).toEqual(err(error));
+          expect(auditLog.rows.slice(auditRowsBefore)).toEqual([
+            expect.objectContaining({
+              actorType,
+              userId: actorType === "ADMIN" ? testUserId : null,
+              action: "USER_LOGIN",
+              details: expect.objectContaining({
+                email: credentials.email,
+                reason,
+                fingerprint: expect.any(String),
+              }),
+            }),
+          ]);
+          expect(stores.adminSession.all()).toEqual([]);
+        }
+      );
+
+      it.each([
+        { command: "scard", sessionRows: 0 },
+        { command: "setex", sessionRows: 1 },
+        { command: "sadd", sessionRows: 1 },
+        { command: "expire", sessionRows: 1 },
+      ])(
+        "answers DATABASE_ERROR with no audit row and $sessionRows session row when $command rejects in a sign-in that passed its checks",
+        async ({ command, sessionRows }) => {
+          bindRedisRefusing([command]);
+          const auditRowsBefore = auditLog.rows.length;
+
+          const result = await authService.login(
+            { email: testEmail, password: testPassword },
+            "192.168.1.100",
+            "Mozilla/5.0 Test"
+          );
+
+          expect(result).toEqual(err("DATABASE_ERROR"));
+          expect(auditLog.rows.slice(auditRowsBefore)).toEqual([]);
+          expect(stores.adminSession.all()).toHaveLength(sessionRows);
+        }
+      );
+    });
   });
 
   describe("Token Verification", () => {
