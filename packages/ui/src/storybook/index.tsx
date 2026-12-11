@@ -2,10 +2,10 @@
  * @file index.tsx
  * @description The Storybook preview both portals share: control matchers, viewports, the
  *              accessibility check that fails a story over WCAG 2.1 A/AA, the theme and locale
- *              toolbars, and the decorator that renders a story inside the portal's intl provider
- *              and theme. A portal's preview passes what is its own — its provider, its locales,
- *              its message catalogs and its default theme — and adds its styles and anything else
- *              only it needs.
+ *              toolbars, the decorator that renders a story inside the portal's intl provider and
+ *              theme, and the readings the stories share (a token's colour, the Dialog's motion).
+ *              A portal's preview passes what is its own (its provider, locales, message catalogs
+ *              and default theme) and adds its styles and anything else only it needs.
  * @layer infrastructure
  */
 import type { Preview } from "@storybook/react";
@@ -229,3 +229,14 @@ export function createStoryPreview<TLocale extends string>(
     ],
   };
 }
+
+export {
+  ENTRANCE_WITHOUT_SLIDE,
+  EXIT_WITHOUT_SLIDE,
+  NO_ENTER_TRANSLATION,
+  NO_EXIT_TRANSLATION,
+  enterStyleOf,
+  exitStyleOf,
+  restingCentreOffsetOf,
+} from "./dialogMotion";
+export type { CentreOffset, ContentMotion } from "./dialogMotion";

@@ -5,9 +5,11 @@
  *              trigger, which enters with a fade and a zoom, with no directional slide, and stays
  *              centred in the viewport; its confirmation, which runs the action and closes it; and
  *              the two ways a user declines, its cancel control and the Escape key, each of which
- *              closes it without running the action and hands the focus back to the trigger. The
- *              entrance is read from the computed style of the open content in the browser, so a
- *              slide utility on the content fails Open.
+ *              closes it without running the action and hands the focus back to the trigger, the
+ *              cancel control's way with an exit that fades and zooms out with no directional
+ *              slide. The entrance and the exit are read from the computed style of the content
+ *              in the browser, while it is open and while it is closing, so a slide utility on the
+ *              content fails Open or Cancelled.
  *              States covered: default (Closed) and open (Open, Cancelled, Confirmed,
  *              DismissedFromTheKeyboard).
  *              Absent by decision: disabled, loading, error and empty, because the prompt is a
@@ -17,6 +19,13 @@
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  ENTRANCE_WITHOUT_SLIDE,
+  EXIT_WITHOUT_SLIDE,
+  enterStyleOf,
+  exitStyleOf,
+  restingCentreOffsetOf,
+} from "../storybook";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -34,24 +43,6 @@ const TITLE = "Delete this draft?";
 const DESCRIPTION = "The draft and its media leave the calendar. This cannot be undone.";
 const CANCEL_LABEL = "Keep draft";
 const CONFIRM_LABEL = "Delete";
-
-/**
- * What the browser computes for an enter translation no utility sets: the initial value that
- * tw-animate-css registers for the variable, which the enter keyframe reads as no movement.
- */
-const NO_ENTER_TRANSLATION = "0";
-
-/** The entrance of the open content, as the browser computes it. */
-const enterStyleOf = (element: Element) => {
-  const style = getComputedStyle(element);
-  return {
-    translateX: style.getPropertyValue("--tw-enter-translate-x"),
-    translateY: style.getPropertyValue("--tw-enter-translate-y"),
-    opacity: style.getPropertyValue("--tw-enter-opacity"),
-    scale: style.getPropertyValue("--tw-enter-scale"),
-    animationName: style.animationName,
-  };
-};
 
 /** Stands in for the action the prompt confirms. */
 const onConfirm = fn();
@@ -115,17 +106,10 @@ export const Open: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
 
-    const { translateX, translateY, ...fadeAndZoom } = enterStyleOf(prompt);
-    await expect([translateX, translateY]).toEqual([NO_ENTER_TRANSLATION, NO_ENTER_TRANSLATION]);
-    // fade-in-0 and zoom-in-95, in the form the browser computes them.
-    await expect(fadeAndZoom).toEqual({ opacity: "0", scale: ".95", animationName: "enter" });
-
-    // Once the entrance has played, the content sits at the centre of the viewport.
-    await Promise.all(prompt.getAnimations().map((animation) => animation.finished));
-    const box = prompt.getBoundingClientRect();
-    const viewport = canvasElement.ownerDocument.documentElement;
-    await expect(box.left + box.width / 2).toBeCloseTo(viewport.clientWidth / 2, 0);
-    await expect(box.top + box.height / 2).toBeCloseTo(viewport.clientHeight / 2, 0);
+    await expect(enterStyleOf(prompt)).toEqual(ENTRANCE_WITHOUT_SLIDE);
+    const offset = await restingCentreOffsetOf(prompt);
+    await expect(offset.x).toBeCloseTo(0, 0);
+    await expect(offset.y).toBeCloseTo(0, 0);
   },
 };
 
@@ -138,6 +122,9 @@ export const Cancelled: Story = {
 
     await userEvent.click(within(prompt).getByRole("button", { name: CANCEL_LABEL }));
 
+    // The content stays in the document as closed while its exit plays.
+    await waitFor(() => expect(prompt).toHaveAttribute("data-state", "closed"));
+    await expect(exitStyleOf(prompt)).toEqual(EXIT_WITHOUT_SLIDE);
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);

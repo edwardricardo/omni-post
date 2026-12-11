@@ -4,8 +4,10 @@
  *              opens it; the dialog opened through that trigger, which enters with a fade and a
  *              zoom, with no directional slide, and stays centred in the viewport; and the two ways
  *              a user dismisses it, its close control and the Escape key, each of which hands the
- *              focus back to the trigger. The entrance is read from the computed style of the open
- *              content in the browser, so a slide utility on the content fails Open.
+ *              focus back to the trigger, the close control's way with an exit that fades and
+ *              zooms out with no directional slide. The entrance and the exit are read from the
+ *              computed style of the content in the browser, while it is open and while it is
+ *              closing, so a slide utility on the content fails Open or ClosedThroughItsControl.
  *              States covered: default (Closed) and open (Open, ClosedThroughItsControl,
  *              DismissedFromTheKeyboard).
  *              Absent by decision: disabled, loading, error and empty, because the dialog is a
@@ -15,6 +17,13 @@
  */
 import type { Meta, StoryObj } from "@storybook/react";
 import { expect, fn, userEvent, waitFor, within } from "storybook/test";
+import {
+  ENTRANCE_WITHOUT_SLIDE,
+  EXIT_WITHOUT_SLIDE,
+  enterStyleOf,
+  exitStyleOf,
+  restingCentreOffsetOf,
+} from "../storybook";
 import {
   Dialog,
   DialogContent,
@@ -27,24 +36,6 @@ import {
 const TRIGGER_LABEL = "Edit profile";
 const TITLE = "Edit profile";
 const DESCRIPTION = "Change the name and the photo other members see.";
-
-/**
- * What the browser computes for an enter translation no utility sets: the initial value that
- * tw-animate-css registers for the variable, which the enter keyframe reads as no movement.
- */
-const NO_ENTER_TRANSLATION = "0";
-
-/** The entrance of the open content, as the browser computes it. */
-const enterStyleOf = (element: Element) => {
-  const style = getComputedStyle(element);
-  return {
-    translateX: style.getPropertyValue("--tw-enter-translate-x"),
-    translateY: style.getPropertyValue("--tw-enter-translate-y"),
-    opacity: style.getPropertyValue("--tw-enter-opacity"),
-    scale: style.getPropertyValue("--tw-enter-scale"),
-    animationName: style.animationName,
-  };
-};
 
 const meta = {
   title: "Components/UI/Dialog",
@@ -89,17 +80,10 @@ export const Open: Story = {
     await expect(trigger).toHaveAttribute("aria-expanded", "true");
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(true);
 
-    const { translateX, translateY, ...fadeAndZoom } = enterStyleOf(dialog);
-    await expect([translateX, translateY]).toEqual([NO_ENTER_TRANSLATION, NO_ENTER_TRANSLATION]);
-    // fade-in-0 and zoom-in-95, in the form the browser computes them.
-    await expect(fadeAndZoom).toEqual({ opacity: "0", scale: ".95", animationName: "enter" });
-
-    // Once the entrance has played, the content sits at the centre of the viewport.
-    await Promise.all(dialog.getAnimations().map((animation) => animation.finished));
-    const box = dialog.getBoundingClientRect();
-    const viewport = canvasElement.ownerDocument.documentElement;
-    await expect(box.left + box.width / 2).toBeCloseTo(viewport.clientWidth / 2, 0);
-    await expect(box.top + box.height / 2).toBeCloseTo(viewport.clientHeight / 2, 0);
+    await expect(enterStyleOf(dialog)).toEqual(ENTRANCE_WITHOUT_SLIDE);
+    const offset = await restingCentreOffsetOf(dialog);
+    await expect(offset.x).toBeCloseTo(0, 0);
+    await expect(offset.y).toBeCloseTo(0, 0);
   },
 };
 
@@ -112,6 +96,9 @@ export const ClosedThroughItsControl: Story = {
 
     await userEvent.click(within(dialog).getByRole("button", { name: "Close" }));
 
+    // The content stays in the document as closed while its exit plays.
+    await waitFor(() => expect(dialog).toHaveAttribute("data-state", "closed"));
+    await expect(exitStyleOf(dialog)).toEqual(EXIT_WITHOUT_SLIDE);
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
