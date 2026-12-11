@@ -170,17 +170,17 @@ describe("RBAC System", () => {
   describe("Role Hierarchy", () => {
     it("should enforce hierarchical permission structure", async () => {
       // Super Admin can do everything
-      assert.ok(await rbacService.hasPermission("SUPER_ADMIN", Permission.SYSTEM_CONFIGURE));
-      assert.ok(await rbacService.hasPermission("SUPER_ADMIN", Permission.USER_MANAGE));
-      assert.ok(await rbacService.hasPermission("SUPER_ADMIN", Permission.BILLING_MANAGE));
+      assert.ok(await rbacService.hasAnyPermission("SUPER_ADMIN", [Permission.SYSTEM_CONFIGURE]));
+      assert.ok(await rbacService.hasAnyPermission("SUPER_ADMIN", [Permission.USER_MANAGE]));
+      assert.ok(await rbacService.hasAnyPermission("SUPER_ADMIN", [Permission.BILLING_MANAGE]));
 
       // Admin has elevated permissions but not system-level
-      assert.ok(await rbacService.hasPermission("ADMIN", Permission.USER_MANAGE));
-      assert.ok(!(await rbacService.hasPermission("ADMIN", Permission.SYSTEM_CONFIGURE)));
+      assert.ok(await rbacService.hasAnyPermission("ADMIN", [Permission.USER_MANAGE]));
+      assert.ok(!(await rbacService.hasAnyPermission("ADMIN", [Permission.SYSTEM_CONFIGURE])));
 
       // Support has basic permissions
-      assert.ok(await rbacService.hasPermission("SUPPORT", Permission.USER_READ));
-      assert.ok(!(await rbacService.hasPermission("SUPPORT", Permission.USER_MANAGE)));
+      assert.ok(await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_READ]));
+      assert.ok(!(await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_MANAGE])));
     });
 
     it("should enforce role modification hierarchy", async () => {
@@ -406,17 +406,6 @@ describe("RBAC System", () => {
   });
 
   describe("Permission Check Methods", () => {
-    it("should check hasPermission correctly", async () => {
-      assert.ok(
-        await rbacService.hasPermission("ADMIN", Permission.USER_MANAGE),
-        "Admin should have USER_CREATE"
-      );
-      assert.ok(
-        !(await rbacService.hasPermission("SUPPORT", Permission.USER_MANAGE)),
-        "Support should not have USER_DELETE"
-      );
-    });
-
     it("should check hasAnyPermission correctly", async () => {
       const adminPerms = [Permission.USER_MANAGE, Permission.SYSTEM_CONFIGURE];
 

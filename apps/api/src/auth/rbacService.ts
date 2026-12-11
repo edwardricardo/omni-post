@@ -107,19 +107,6 @@ export class RbacService {
   // -------------------------------------------------------------------------
 
   /**
-   * @method hasPermission
-   * @description Tells whether a role holds one permission. SUPER_ADMIN holds every one.
-   * @param userRole - The role's name
-   * @param permission - The permission asked for
-   * @returns True when the role holds the permission
-   */
-  async hasPermission(userRole: string, permission: Permission): Promise<boolean> {
-    if (userRole === "SUPER_ADMIN") return true;
-    const perms = await this.loadRolePermissions(userRole);
-    return perms.includes(permission);
-  }
-
-  /**
    * @method hasAnyPermission
    * @description Tells whether a role holds at least one of the permissions. SUPER_ADMIN holds
    *              every one.

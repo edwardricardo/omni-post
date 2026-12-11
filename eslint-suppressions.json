@@ -468,7 +468,7 @@
   },
   "apps/api/src/auth/rbacMiddleware.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 3
     }
   },
   "apps/api/src/auth/rbacRoutes.ts": {
