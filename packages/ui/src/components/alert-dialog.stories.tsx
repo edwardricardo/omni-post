@@ -129,7 +129,8 @@ export const Cancelled: Story = {
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    await expect(trigger).toHaveFocus();
+    // The primitive hands the focus back in a task of its own, after the content unmounts.
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 
@@ -163,6 +164,7 @@ export const DismissedFromTheKeyboard: Story = {
     await waitFor(() => expect(page.queryByRole("alertdialog")).toBeNull());
     await expect(onConfirm).not.toHaveBeenCalled();
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    await expect(trigger).toHaveFocus();
+    // The primitive hands the focus back in a task of its own, after the content unmounts.
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };

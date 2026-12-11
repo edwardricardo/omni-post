@@ -103,7 +103,8 @@ export const ClosedThroughItsControl: Story = {
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
     await expect(trigger).toHaveAttribute("aria-expanded", "false");
-    await expect(trigger).toHaveFocus();
+    // The primitive hands the focus back in a task of its own, after the content unmounts.
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
 
@@ -122,6 +123,7 @@ export const DismissedFromTheKeyboard: Story = {
 
     await waitFor(() => expect(page.queryByRole("dialog")).toBeNull());
     await expect(args.onOpenChange).toHaveBeenLastCalledWith(false);
-    await expect(trigger).toHaveFocus();
+    // The primitive hands the focus back in a task of its own, after the content unmounts.
+    await waitFor(() => expect(trigger).toHaveFocus());
   },
 };
