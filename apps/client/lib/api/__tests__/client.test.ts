@@ -282,38 +282,4 @@ describe("ApiClient", () => {
       );
     });
   });
-
-  describe("Analytics", () => {
-    it("should fetch post analytics with date range", async () => {
-      const postId = "post-123";
-      const params = {
-        start: "2024-01-01",
-        end: "2024-01-31",
-        providerId: "x",
-      };
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: () =>
-          Promise.resolve({
-            ok: true,
-            data: [
-              {
-                postId,
-                providerId: "x",
-                metrics: { views: 1000, likes: 50, shares: 10 },
-                period: { start: params.start, end: params.end },
-              },
-            ],
-          }),
-      });
-
-      await apiClient.getPostAnalytics(postId, params);
-
-      expect(mockFetch).toHaveBeenCalledWith(
-        `/api/backend/analytics/posts/${postId}?start=2024-01-01&end=2024-01-31&providerId=x`,
-        expect.any(Object)
-      );
-    });
-  });
 });

@@ -17,7 +17,6 @@ export type {
   ProviderCapability,
   ProviderHealth,
   Channel,
-  Analytics,
   CreatePostRequest,
   UpdatePostRequest,
   PaginatedResponse,

@@ -104,45 +104,6 @@ export interface Channel {
   updatedAt: string;
 }
 
-export interface Analytics {
-  postId?: string;
-  channelId?: string;
-  providerId: string;
-  metrics: {
-    views?: number;
-    likes?: number;
-    shares?: number;
-    comments?: number;
-    clicks?: number;
-    impressions?: number;
-    reach?: number;
-    engagement?: number;
-  };
-  period: {
-    start: string;
-    end: string;
-  };
-}
-
-export interface CrossPlatformAnalyticsSummary {
-  totalPosts: number;
-  totalEngagements: number;
-  avgEngagementRate: number;
-  totalReach: number;
-  topPerformingProvider?: string;
-}
-
-export interface CrossPlatformAnalyticsData {
-  summary: CrossPlatformAnalyticsSummary;
-  byProvider?: Record<string, unknown>;
-  contentInsights?: Record<string, unknown>;
-  audienceAnalytics?: Record<string, unknown>;
-  benchmarking?: Record<string, unknown>;
-  trends?: Record<string, unknown>;
-  recommendations?: string[];
-  generatedAt: string;
-}
-
 export interface CreatePostRequest {
   projectId: string;
   locale?: ContentLocale;

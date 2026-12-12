@@ -1,8 +1,8 @@
 /**
  * @file client.ts
  * @description Facade for the client app's API surface. Composes 9 per-domain
- *              clients (Health, Projects, Posts, Providers, Channels,
- *              Analytics, Publishing, Uploads, AI) and exposes a single
+ *              clients (Health, Accounts, Projects, Posts, Providers,
+ *              Channels, Publishing, Uploads, AI) and exposes a single
  *              `apiClient` instance with a flat method shape — callers call
  *              `apiClient.getPosts()` without knowing the underlying split.
  *              All requests route through the Next.js proxy (`/api/backend`)
@@ -12,10 +12,8 @@
  */
 
 import type {
-  Analytics,
   ApiResponse,
   Channel,
-  CrossPlatformAnalyticsData,
   HealthResponse,
   PaginatedResponse,
   Post,
@@ -32,24 +30,14 @@ import {
   type OptimizedContent,
 } from "./clients/aiClient";
 import {
-  AnalyticsClient,
-  type BestPostingTimesParams,
-  type ChannelAnalyticsParams,
-  type ContentPerformanceParams,
-  type CrossPlatformAnalyticsParams,
-  type PostAnalyticsParams,
-} from "./clients/analyticsClient";
-import {
   ChannelsClient,
   type CreateChannelInput,
   type UpdateChannelInput,
 } from "./clients/channelsClient";
 import { HealthClient } from "./clients/healthClient";
 import {
-  type AddPostMediaInput,
   PostsClient,
   type ListPostsParams,
-  type ThreadingStrategy,
   type ArchiveBatchResponse,
   type DuplicateBatchResponse,
   type HardDeleteBatchResponse,
@@ -84,7 +72,6 @@ class ApiClient {
   private readonly posts: PostsClient;
   private readonly providers: ProvidersClient;
   private readonly channels: ChannelsClient;
-  private readonly analytics: AnalyticsClient;
   private readonly saga: SagaClient;
   private readonly uploads: UploadsClient;
   private readonly ai: AiClient;
@@ -96,7 +83,6 @@ class ApiClient {
     this.posts = new PostsClient(baseUrl);
     this.providers = new ProvidersClient(baseUrl);
     this.channels = new ChannelsClient(baseUrl);
-    this.analytics = new AnalyticsClient(baseUrl);
     this.saga = new SagaClient(baseUrl);
     this.uploads = new UploadsClient(baseUrl);
     this.ai = new AiClient(baseUrl);
@@ -140,21 +126,6 @@ class ApiClient {
 
   deletePost(id: string): Promise<ApiResponse<void>> {
     return this.posts.deletePost(id);
-  }
-
-  addPostMedia(postId: string, media: AddPostMediaInput): Promise<ApiResponse<unknown>> {
-    return this.posts.addPostMedia(postId, media);
-  }
-
-  createPostThread(
-    postId: string,
-    strategy: ThreadingStrategy = "AUTO"
-  ): Promise<ApiResponse<unknown>> {
-    return this.posts.createPostThread(postId, strategy);
-  }
-
-  getPostThread(postId: string): Promise<ApiResponse<unknown>> {
-    return this.posts.getPostThread(postId);
   }
 
   archivePostsBatch(postIds: string[]): Promise<ApiResponse<ArchiveBatchResponse>> {
@@ -205,35 +176,6 @@ class ApiClient {
 
   deleteChannel(id: string): Promise<ApiResponse<void>> {
     return this.channels.deleteChannel(id);
-  }
-
-  // Analytics
-  getPostAnalytics(
-    postId: string,
-    params?: PostAnalyticsParams
-  ): Promise<ApiResponse<Analytics[]>> {
-    return this.analytics.getPostAnalytics(postId, params);
-  }
-
-  getChannelAnalytics(
-    channelId: string,
-    params?: ChannelAnalyticsParams
-  ): Promise<ApiResponse<Analytics[]>> {
-    return this.analytics.getChannelAnalytics(channelId, params);
-  }
-
-  getBestPostingTimes(params?: BestPostingTimesParams): Promise<ApiResponse<unknown>> {
-    return this.analytics.getBestPostingTimes(params);
-  }
-
-  getContentPerformance(params?: ContentPerformanceParams): Promise<ApiResponse<unknown>> {
-    return this.analytics.getContentPerformance(params);
-  }
-
-  getCrossPlatformAnalytics(
-    params: CrossPlatformAnalyticsParams
-  ): Promise<ApiResponse<CrossPlatformAnalyticsData>> {
-    return this.analytics.getCrossPlatformAnalytics(params);
   }
 
   // Saga (post-publishing) — drives create / schedule / publish-now
