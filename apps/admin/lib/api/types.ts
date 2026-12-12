@@ -110,14 +110,6 @@ export interface AccountListFilters {
   limit?: number;
 }
 
-export interface AccountProject {
-  id: string;
-  accountId: string;
-  name: string;
-  locale: string;
-  createdAt: string;
-}
-
 // ---------------------------------------------------------------------------
 // Subscriptions
 // ---------------------------------------------------------------------------
@@ -208,15 +200,6 @@ export interface RoleInfo {
   userCount: number;
   isSystem: boolean;
   level: number;
-}
-
-export interface UserPermissions {
-  user: {
-    id: string;
-    role: string;
-  };
-  permissions: string[];
-  permissionCategories: Record<string, string[]>;
 }
 
 export interface RbacHierarchy {

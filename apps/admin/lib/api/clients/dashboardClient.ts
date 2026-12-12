@@ -9,7 +9,6 @@
 import type {
   AccountListFilters,
   AccountListResponse,
-  AccountProject,
   AccountSummary,
   DashboardStats,
   SubscriptionSummary,
@@ -17,9 +16,9 @@ import type {
 import { http } from "./http";
 
 /**
- * @const dashboardClient
- * @description Methods for `/admin/dashboard/*`, `/admin/accounts/*`,
- *              `/admin/subscriptions/*`, and `/accounts/:id/projects`.
+ * @constant dashboardClient
+ * @description Methods for `/admin/dashboard/*`, `/admin/accounts/*` and
+ *              `/admin/subscriptions/*`.
  */
 export const dashboardClient = {
   getDashboardStats: () =>
@@ -40,9 +39,6 @@ export const dashboardClient = {
     const qs = p.toString();
     return http<AccountListResponse>(`/admin/accounts${qs ? `?${qs}` : ""}`);
   },
-
-  getAccountProjects: (accountId: string) =>
-    http<{ ok: boolean; value: AccountProject[] }>(`/accounts/${accountId}/projects`),
 
   getSubscriptionSummary: () =>
     http<{ ok: boolean } & SubscriptionSummary & { timestamp: string }>(

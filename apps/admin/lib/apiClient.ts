@@ -1,8 +1,8 @@
 /**
  * @file apiClient.ts
  * @description Facade for the admin app's API surface. Composes per-domain
- *              clients (Health, Dashboard, Audit, Auth, MFA, RBAC, Secrets,
- *              Channels, OIDC, Providers) into the single
+ *              clients (Dashboard, Audit, MFA, RBAC, Secrets, Channels,
+ *              OIDC, Providers) into the single
  *              `api` object used across the admin app, exposing them under a
  *              nested shape (`api.admin.X`, `api.audit.X`,
  *              `api.security.mfa.X`, `api.security.rbac.X`). Types are
@@ -12,9 +12,7 @@
  */
 
 import { auditClient } from "./api/clients/auditClient";
-import { authClient } from "./api/clients/authClient";
 import { dashboardClient } from "./api/clients/dashboardClient";
-import { healthClient } from "./api/clients/healthClient";
 import { mfaClient } from "./api/clients/mfaClient";
 import { rbacClient } from "./api/clients/rbacClient";
 import { secretsClient } from "./api/clients/secretsClient";
@@ -40,15 +38,11 @@ export type {
  *              their methods.
  */
 export const api = {
-  // Health
-  health: healthClient.health,
-
   // Admin Dashboard
   admin: {
     getDashboardStats: dashboardClient.getDashboardStats,
     getAccountSummary: dashboardClient.getAccountSummary,
     getAccounts: dashboardClient.getAccounts,
-    getAccountProjects: dashboardClient.getAccountProjects,
     getSubscriptionSummary: dashboardClient.getSubscriptionSummary,
   },
 
@@ -58,9 +52,8 @@ export const api = {
     getStats: auditClient.getStats,
   },
 
-  // Security — Auth + MFA + RBAC
+  // Security — MFA + RBAC
   security: {
-    login: authClient.login,
     mfa: {
       getStatus: mfaClient.getStatus,
       setup: mfaClient.setup,
@@ -71,18 +64,13 @@ export const api = {
       forceDisable: mfaClient.forceDisable,
     },
     rbac: {
-      getPermissions: rbacClient.getPermissions,
       getRoles: rbacClient.getRoles,
-      getRole: rbacClient.getRole,
       getUsersByRole: rbacClient.getUsersByRole,
       updateUserRole: rbacClient.updateUserRole,
-      assignPermission: rbacClient.assignPermission,
-      revokePermission: rbacClient.revokePermission,
       createRole: rbacClient.createRole,
       updateRole: rbacClient.updateRole,
       setRolePermissions: rbacClient.setRolePermissions,
       deleteRole: rbacClient.deleteRole,
-      checkPermissions: rbacClient.checkPermissions,
       getHierarchy: rbacClient.getHierarchy,
       getStatus: rbacClient.getStatus,
     },

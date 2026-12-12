@@ -1,7 +1,7 @@
 /**
  * @file rbacClient.ts
  * @description Role-Based Access Control endpoints — list/manage roles,
- *              assign/revoke permissions, change user roles, and read the
+ *              set a role's permissions, change user roles, and read the
  *              hierarchy and aggregated security stats.
  * @layer infrastructure
  */
@@ -12,23 +12,18 @@ import type {
   RoleInfo,
   SecurityStats,
   UpdateRoleInput,
-  UserPermissions,
 } from "../types";
 import { http } from "./http";
 
 /**
- * @const rbacClient
- * @description Methods for `/auth/permissions*` and `/admin/rbac/*`.
+ * @constant rbacClient
+ * @description Methods for `/admin/rbac/*`.
  */
 export const rbacClient = {
-  getPermissions: () => http<{ ok: boolean } & UserPermissions>("/auth/permissions"),
-
   getRoles: () =>
     http<{ ok: boolean; roles: RoleInfo[]; permissionCategories: Record<string, string[]> }>(
       "/admin/rbac/roles"
     ),
-
-  getRole: (role: string) => http<{ ok: boolean; role: RoleInfo }>(`/admin/rbac/roles/${role}`),
 
   getUsersByRole: (role: string) =>
     http<{ ok: boolean; users: unknown[]; count: number }>(`/admin/rbac/roles/${role}/users`),
@@ -37,17 +32,6 @@ export const rbacClient = {
     http<{ ok: boolean }>(`/admin/rbac/users/${userId}/role`, {
       method: "PUT",
       body: JSON.stringify({ role, reason }),
-    }),
-
-  assignPermission: (role: string, permission: string) =>
-    http<{ ok: boolean }>(`/admin/rbac/roles/${role}/permissions`, {
-      method: "POST",
-      body: JSON.stringify({ permission }),
-    }),
-
-  revokePermission: (role: string, permission: string) =>
-    http<{ ok: boolean }>(`/admin/rbac/roles/${role}/permissions/${permission}`, {
-      method: "DELETE",
     }),
 
   createRole: (data: CreateRoleInput) =>
@@ -71,12 +55,6 @@ export const rbacClient = {
   deleteRole: (roleId: string) =>
     http<{ ok: boolean }>(`/admin/rbac/roles/${roleId}`, {
       method: "DELETE",
-    }),
-
-  checkPermissions: (permissions: string[], requireAll = false) =>
-    http<{ ok: boolean; hasAccess: boolean; permissions: unknown }>("/auth/permissions/check", {
-      method: "POST",
-      body: JSON.stringify({ permissions, requireAll }),
     }),
 
   getHierarchy: () => http<{ ok: boolean } & RbacHierarchy>("/admin/rbac/hierarchy"),
