@@ -439,7 +439,7 @@
      portal's own alias `@/`, which the record gate did not resolve then, so the gate refused the
      deletion of its blocks and no mutation record could measure it. The gate resolves a portal's
      alias since 2026-12-04 (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS), and the hook left with its
-     suite on 2026-12-12 with #@@PR@@. The rest of the card left with it, by the Maintainer's decision
+     suite on 2026-12-12 with #1126. The rest of the card left with it, by the Maintainer's decision
      of 2026-12-11 (decision D133): the customer portal's analytics client with its five facade
      methods, `addPostMedia`, `createPostThread` and `getPostThread`, and the menu link to
      `/dashboard/queue`; the administration portal's `authClient.ts`, `healthClient.ts`,
