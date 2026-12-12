@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1193,
+      "total": 1194,
       "byShape": {
-        "test": 960,
+        "test": 961,
         "integration-test": 87,
         "live-test": 17,
         "spec": 10,
@@ -16,15 +16,15 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 43,
-        "KEEP": 1047,
+        "KEEP": 1048,
         "ADJUDICATE": 84,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1184,
+      "machine": 1185,
       "confirmed": 9,
-      "total": 1193
+      "total": 1194
     },
     "blocks": {
       "total": 14808,
@@ -96850,74 +96850,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 4,
       "blocks": [
         {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the date in Spanish on the es interface",
-          "line": 166,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8d99d9b760407ff6124a86d23407b946b9eb210338454acbd81b1da9c29df786"
-        },
-        {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::keeps the English date on the en interface",
-          "line": 172,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "94a1c1fc9affe61877b9cd75a459bfac0323771edd4a57f61af4c94be939ff3d"
-        },
-        {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the next and last run in Spanish on the es interface",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "902b7b2dbbb00681cdf0688fd1d013866b636402c2f84ffc1e3acf26ff90ab90"
-        },
-        {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::keeps the English next and last run on the en interface",
-          "line": 187,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fc68ae5142ea9dbb45f46a04a83360fd8be783ad91c42b95c484a5c56562c740"
-        },
-        {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the success rate of the runs so far",
-          "line": 194,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ab8f66d2863a335de69b7a9473241ed78e2638f82872bcff51cd66ab29cd85af"
-        },
-        {
-          "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows a dash for the success rate before the first run, never NaN",
-          "line": 200,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8160d6f10c2cd74923752484a7aac9629f5f712437bc1b95d9b21043a8a04228"
-        },
-        {
           "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the start and end dates in Spanish on the es interface",
-          "line": 215,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef73a87e9a979dc686658f4e9f6891d63b8b498efec3b1b1195608b7a5fd3968"
         },
         {
           "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::keeps the English start and end dates on the en interface",
-          "line": 221,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1129b15c631df5a94540588c5b0fa41f6bb05c8d3b0b7cd1e8a33d8bbb12647e"
         },
         {
           "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the last run in Spanish on the es interface",
-          "line": 229,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c6d457146dac4c8bc17d4ae2ab9ee6050b311c76727c46240aa6350aca018b8"
         },
         {
           "id": "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::keeps the English last run on the en interface",
-          "line": 235,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31789ca06acd074c09ea2155b9dd5c483ff2efdefafdf43212f55cce282f1f6e"
@@ -97165,6 +97123,65 @@
         "module": "apps/client/instrumentation.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::lists every network in the default selector and hands the selection to the composer",
+          "line": 95,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a25eac7a79d82516633c313e8ceb8b28b23630fe63dc18d0a38bdb33980c1fc3"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::offers the emoji picker above the text, closed until the user opens it",
+          "line": 109,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7fb57bc6b083d5ead18e06632af0f321bf481138a74824bf5282513c26f97221"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::counts the characters against the smallest limit of the selected networks",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e2ca2b25e4654584b2d267fc1af3917db8d910a7d8d0edfeb4da85fb3007d43a"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::hands the typed text to the composer, which saves it as the draft",
+          "line": 129,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "87eae09fec3840ea5e08d57b3c4d01ce0e881351cdb5ed7ce4687b7241a23beb"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::shows the preview of an image dropped on the editor and hands the file to the composer",
+          "line": 138,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd6dc77acad8559da03eacd0b206d29128a269c7f9baa70ec99cf527444471cd"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::counts past the smallest limit and shows no per-network verdict when the text is too long",
+          "line": 149,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "97d8978e0abbc811c483fae25c4441ac607b28e0cd7516c24069ca8698e42ed8"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },

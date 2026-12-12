@@ -1407,11 +1407,7 @@ model Template {
   account         Account                  @relation(fields: [accountId], references: [id], onDelete: Cascade)
   versions        TemplateVersion[]
   abTests         ABTest[]
-  usageEvents     TemplateUsageEvent[]
   componentUsages TemplateComponentUsage[]
-  commits         TemplateCommit[]
-  collaborations  TemplateCollaboration[]
-  analytics       TemplateAnalytics[]
 
   @@index([projectId, isActive], where: { deletedAt: null })
   @@index([accountId, isActive], where: { deletedAt: null })
@@ -1486,28 +1482,6 @@ model ABTest {
   @@index([createdAt])
 }
 
-model TemplateUsageEvent {
-  id         String @id @default(uuid())
-  templateId String
-
-  // Event details
-  action    TemplateUsageAction
-  context   Json                @default("{}")
-  variantId String?
-
-  // Timestamps
-  timestamp DateTime @default(now()) @db.Timestamptz(6)
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-
-  // Relationships
-  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  @@index([templateId, action])
-  @@index([templateId, timestamp])
-  @@index([action, timestamp])
-  @@index([variantId])
-}
-
 // Enhanced Template System Enums
 
 enum ABTestStatus {
@@ -1516,14 +1490,6 @@ enum ABTestStatus {
   PAUSED
   COMPLETED
   STOPPED
-}
-
-enum TemplateUsageAction {
-  VIEW
-  USE
-  COMPILE
-  LIKE
-  SHARE
 }
 
 // Enhanced Template System Components
@@ -1564,81 +1530,6 @@ model TemplateComponentUsage {
   @@index([componentId])
 }
 
-model TemplateCommit {
-  id             String  @id @default(uuid())
-  templateId     String
-  parentCommitId String?
-  branch         String  @default("main")
-  message        String
-  author         Json // AuthorInfo
-  changes        Json // TemplateChange[]
-  metadata       Json?
-
-  // Timestamps
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-
-  template Template         @relation(fields: [templateId], references: [id], onDelete: Cascade)
-  parent   TemplateCommit?  @relation("CommitHistory", fields: [parentCommitId], references: [id], onDelete: SetNull)
-  children TemplateCommit[] @relation("CommitHistory")
-
-  @@index([templateId, branch])
-  @@index([parentCommitId])
-  @@index([createdAt])
-}
-
-model TemplateCollaboration {
-  id          String                   @id @default(uuid())
-  templateId  String
-  userId      String
-  permissions TemplatePermission[]
-  role        TemplateCollaboratorRole @default(EDITOR)
-
-  // Collaboration metadata
-  invitedAt    DateTime  @default(now()) @db.Timestamptz(6)
-  acceptedAt   DateTime? @db.Timestamptz(6)
-  lastActiveAt DateTime? @db.Timestamptz(6)
-
-  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  @@unique([templateId, userId])
-  @@index([templateId])
-  @@index([userId])
-  @@index([role])
-}
-
-model TemplateAnalytics {
-  id         String @id @default(uuid())
-  templateId String
-
-  // Usage metrics
-  totalUses   Int    @default(0)
-  uniqueUsers Int    @default(0)
-  successRate Float  @default(0.0)
-  avgRating   Float?
-
-  // Performance metrics
-  avgEngagement    Float?
-  conversionRate   Float?
-  /// Money: Decimal(19,4) for financial precision.
-  revenueGenerated Decimal? @db.Decimal(19, 4)
-
-  // Time-based metrics
-  period    String // 'daily', 'weekly', 'monthly'
-  startDate DateTime @db.Timestamptz(6)
-  endDate   DateTime @db.Timestamptz(6)
-
-  // Timestamps
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
-
-  @@unique([templateId, period, startDate])
-  @@index([templateId])
-  @@index([period, startDate])
-  @@index([createdAt])
-}
-
 // Enhanced Template System Enums
 
 enum TemplateComponentType {
@@ -1650,21 +1541,6 @@ enum TemplateComponentType {
   HASHTAG_BLOCK
   VARIABLE_BLOCK
   CUSTOM
-}
-
-enum TemplatePermission {
-  READ
-  WRITE
-  DELETE
-  SHARE
-  ADMIN
-}
-
-enum TemplateCollaboratorRole {
-  VIEWER
-  EDITOR
-  ADMIN
-  OWNER
 }
 
 // Outbox Pattern for reliable event publishing

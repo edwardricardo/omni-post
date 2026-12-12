@@ -2,8 +2,10 @@
 
 /**
  * @file ContentEditorCore.tsx
- * @description Core content editor component accepting toolbar, media, provider, and character
- *              count render-prop slots; shared base for TipTap and validation variants.
+ * @description Core content editor component: a network selector, a title, an emoji row, a
+ *              plain-text body that takes dropped media, a media preview and a character count
+ *              against the smallest limit of the selected networks. Feature flags turn the
+ *              selector, the media, the drop and the count on or off.
  * @component ContentEditorCore
  * @layer infrastructure
  */
@@ -17,29 +19,17 @@ import type {
 import { useContentEditor } from "./useContentEditor";
 import { EmojiPickerButton } from "./EmojiPickerButton";
 
-// Re-export all types and utilities from contentEditorTypes for backward compatibility.
-// Consumers importing from "./ContentEditorCore" will continue to work unchanged.
+// The editor's types and helpers are exported with the component, so the package barrel's one
+// line for this file exposes all of them.
 export type {
   MediaFile,
   ProviderConstraints,
-  ValidationError,
-  ValidationResult,
   ContentEditorContent,
   ContentEditorCoreFeatures,
   ContentEditorCoreProps,
-  ToolbarRenderProps,
-  ProviderSelectorRenderProps,
-  MediaPreviewRenderProps,
-  CharacterCountRenderProps,
-  ValidationPanelRenderProps,
 } from "./contentEditorTypes";
 
-export {
-  validateContentForProvider,
-  getMinCharLimit,
-  getMinMediaLimit,
-  debounce,
-} from "./contentEditorTypes";
+export { getMinCharLimit, getMinMediaLimit, debounce } from "./contentEditorTypes";
 
 // Re-export the hook for direct consumers
 export { useContentEditor } from "./useContentEditor";
@@ -48,8 +38,8 @@ export type { UseContentEditorOptions, UseContentEditorReturn } from "./useConte
 /**
  * ContentEditorCore Component
  *
- * Provides core functionality for content editing with provider validation and feature flags.
- * State management is delegated to the useContentEditor hook.
+ * Provides core functionality for content editing against the limits of the selected networks,
+ * with feature flags for its parts. State management is delegated to the useContentEditor hook.
  */
 export function ContentEditorCore({
   initialContent = "",
@@ -62,19 +52,11 @@ export function ContentEditorCore({
   onContentChange,
   onMediaAdd,
   onMediaRemove,
-  onValidationChange,
   onSave,
   onPublish: _onPublish,
   features = {},
   className,
   placeholder = "What's on your mind?",
-  validateOnChange = true,
-  customValidator,
-  renderToolbar,
-  renderProviderSelector,
-  renderMediaPreview,
-  renderCharacterCount,
-  renderValidationPanel,
 }: ContentEditorCoreProps) {
   // Default feature flags
   const enabledFeatures: Required<ContentEditorCoreFeatures> = {
@@ -82,12 +64,9 @@ export function ContentEditorCore({
     media: true,
     templates: false,
     scheduling: false,
-    validation: true,
     collaboration: false,
     analytics: false,
-    advancedValidation: false,
     autoSave: false,
-    toolbar: true,
     characterCount: true,
     providerSelection: true,
     dragAndDrop: true,
@@ -104,33 +83,23 @@ export function ContentEditorCore({
     providers,
     selectedProviders: initialSelectedProviders,
     enabledFeatures,
-    validateOnChange,
-    ...(customValidator !== undefined && { customValidator }),
     ...(onContentChange !== undefined && { onContentChange }),
     ...(onProviderSelectionChange !== undefined && { onProviderSelectionChange }),
     ...(onMediaAdd !== undefined && { onMediaAdd }),
     ...(onMediaRemove !== undefined && { onMediaRemove }),
-    ...(onValidationChange !== undefined && { onValidationChange }),
     ...(onSave !== undefined && { onSave }),
   });
 
   return (
     <div className={cn("content-editor-core", className)}>
       {/* Provider Selection */}
-      {enabledFeatures.providerSelection && renderProviderSelector ? (
-        renderProviderSelector({
-          providers,
-          selectedProviders: editor.selectedProviders,
-          onToggle: editor.handleProviderToggle,
-          validationResults: editor.validationResults,
-        })
-      ) : enabledFeatures.providerSelection ? (
+      {enabledFeatures.providerSelection && (
         <DefaultProviderSelector
           providers={providers}
           selectedProviders={editor.selectedProviders}
           onToggle={editor.handleProviderToggle}
         />
-      ) : null}
+      )}
 
       {/* Main Editor Area */}
       {/* false-positive: jsx-a11y/no-noninteractive-element-interactions — the
@@ -138,7 +107,7 @@ export function ContentEditorCore({
           reason about keyboard-equivalent paths. This wrapper is a composite
           editor container; the drag handlers are a mouse-only convenience for
           dropping media files. The keyboard-equivalent path is the native
-          <input type="file"> rendered inside this container at line 266+,
+          <input type="file"> this component renders after this container,
           which provides full keyboard + screen-reader access to the same
           upload action. WCAG 2.1.1 (Keyboard) is satisfied through that
           equivalent path, not through duplicating drop semantics with key
@@ -165,21 +134,10 @@ export function ContentEditorCore({
           />
         </div>
 
-        {/* Toolbar */}
-        {enabledFeatures.toolbar && renderToolbar && (
-          <div className="border-b p-2 flex items-center gap-1">
-            {renderToolbar({
-              onMediaUpload: editor.triggerMediaUpload,
-            })}
-            <EmojiPickerButton onEmojiSelect={editor.insertTextAtCursor} />
-          </div>
-        )}
-        {/* Emoji picker when no custom toolbar */}
-        {!renderToolbar && (
-          <div className="border-b p-2 flex items-center">
-            <EmojiPickerButton onEmojiSelect={editor.insertTextAtCursor} />
-          </div>
-        )}
+        {/* Emoji Picker */}
+        <div className="border-b p-2 flex items-center">
+          <EmojiPickerButton onEmojiSelect={editor.insertTextAtCursor} />
+        </div>
 
         {/* Content Textarea */}
         <div className="relative p-4">
@@ -224,31 +182,12 @@ export function ContentEditorCore({
         )}
 
         {/* Media Preview */}
-        {enabledFeatures.media && editor.media.length > 0 && renderMediaPreview ? (
-          <div className="border-t p-4">
-            {renderMediaPreview({
-              media: editor.media,
-              onRemove: editor.handleMediaRemove,
-              maxMediaCount: editor.minMediaLimit,
-              onAddMore: editor.triggerMediaUpload,
-            })}
-          </div>
-        ) : enabledFeatures.media && editor.media.length > 0 ? (
+        {enabledFeatures.media && editor.media.length > 0 && (
           <DefaultMediaPreview media={editor.media} onRemove={editor.handleMediaRemove} />
-        ) : null}
+        )}
 
         {/* Character Count */}
-        {enabledFeatures.characterCount && renderCharacterCount ? (
-          <div className="border-t p-4">
-            {renderCharacterCount({
-              currentCount: editor.charCount,
-              maxCount: editor.minCharLimit,
-              percentage: editor.charPercentage,
-              isOverLimit: editor.isOverLimit,
-              isNearLimit: editor.isNearLimit,
-            })}
-          </div>
-        ) : enabledFeatures.characterCount ? (
+        {enabledFeatures.characterCount && (
           <DefaultCharacterCount
             charCount={editor.charCount}
             minCharLimit={editor.minCharLimit}
@@ -256,19 +195,8 @@ export function ContentEditorCore({
             isOverLimit={editor.isOverLimit}
             isNearLimit={editor.isNearLimit}
           />
-        ) : null}
+        )}
       </div>
-
-      {/* Validation Panel */}
-      {enabledFeatures.validation && renderValidationPanel && (
-        <div className="mt-4">
-          {renderValidationPanel({
-            validationResults: editor.validationResults,
-            providers,
-            showAdaptationSuggestions: enabledFeatures.advancedValidation,
-          })}
-        </div>
-      )}
 
       {/* Hidden file input */}
       {enabledFeatures.media && (
@@ -286,7 +214,7 @@ export function ContentEditorCore({
 }
 
 /**
- * Default provider selector sub-component (inline fallback).
+ * Provider selector sub-component: one toggle button per network.
  */
 function DefaultProviderSelector({
   providers,
@@ -323,7 +251,7 @@ function DefaultProviderSelector({
 }
 
 /**
- * Default media preview sub-component (inline fallback).
+ * Media preview sub-component: a thumbnail per media file, each with its remove button.
  */
 function DefaultMediaPreview({
   media,
@@ -368,7 +296,7 @@ function DefaultMediaPreview({
 }
 
 /**
- * Default character count sub-component (inline fallback).
+ * Character count sub-component: the count against the limit, with a progress bar.
  */
 function DefaultCharacterCount({
   charCount,

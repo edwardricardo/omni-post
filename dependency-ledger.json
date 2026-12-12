@@ -2512,11 +2512,6 @@
           "manifest": "packages/shared/package.json",
           "block": "dependencies",
           "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/ui/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
         }
       ],
       "bins": [],

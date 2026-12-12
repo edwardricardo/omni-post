@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 168,
+  "pendingBaseline": 167,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -26,7 +26,6 @@
     "client:assets": { "status": "pending" },
     "client:campaigns": { "status": "pending" },
     "client:channels": { "status": "pending" },
-    "client:content": { "status": "pending" },
     "client:inbox": { "status": "pending" },
     "client:instagram": { "status": "pending" },
     "client:integrations": { "status": "pending" },
