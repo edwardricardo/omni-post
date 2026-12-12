@@ -1,10 +1,10 @@
 /**
  * @file client.ts
- * @description Facade for the client app's API surface. Composes 7 per-domain
- *              clients (Accounts, Projects, Posts, Providers, Saga, Uploads,
- *              AI) and exposes a single `apiClient` instance with a flat
- *              method shape — callers call `apiClient.getPosts()` without
- *              knowing the underlying split.
+ * @description Facade for the client app's API surface. Composes 6 per-domain
+ *              clients (Accounts, Projects, Posts, Providers, Saga, Uploads)
+ *              and exposes a single `apiClient` instance with a flat method
+ *              shape — callers call `apiClient.getPosts()` without knowing
+ *              the underlying split.
  *              All requests route through the Next.js proxy (`/api/backend`)
  *              so authentication is handled via httpOnly cookies — no tokens
  *              in browser storage.
@@ -14,13 +14,6 @@
 import type { ApiResponse, PaginatedResponse, Post, Project, UpdatePostRequest } from "./types";
 
 import { AccountsClient } from "./clients/accountsClient";
-import { AiClient } from "./clients/aiClient";
-import {
-  type ContentAnalysis,
-  type GenerateContentOptions,
-  type GeneratedContent,
-  type OptimizedContent,
-} from "./clients/aiClient";
 import {
   PostsClient,
   type ListPostsParams,
@@ -53,7 +46,6 @@ class ApiClient {
   private readonly providers: ProvidersClient;
   private readonly saga: SagaClient;
   private readonly uploads: UploadsClient;
-  private readonly ai: AiClient;
 
   constructor(baseUrl: string = PROXY_BASE) {
     this.accounts = new AccountsClient(baseUrl);
@@ -62,7 +54,6 @@ class ApiClient {
     this.providers = new ProvidersClient(baseUrl);
     this.saga = new SagaClient(baseUrl);
     this.uploads = new UploadsClient(baseUrl);
-    this.ai = new AiClient(baseUrl);
   }
 
   // Accounts
@@ -123,22 +114,6 @@ class ApiClient {
   // Uploads
   uploadFile(file: File, type: UploadType = "image"): Promise<ApiResponse<UploadResult>> {
     return this.uploads.uploadFile(file, type);
-  }
-
-  // AI
-  generateContent(
-    prompt: string,
-    options?: GenerateContentOptions
-  ): Promise<ApiResponse<GeneratedContent>> {
-    return this.ai.generateContent(prompt, options);
-  }
-
-  optimizeContent(content: string, platform?: string): Promise<ApiResponse<OptimizedContent>> {
-    return this.ai.optimizeContent(content, platform);
-  }
-
-  analyzeContent(content: string): Promise<ApiResponse<ContentAnalysis>> {
-    return this.ai.analyzeContent(content);
   }
 }
 

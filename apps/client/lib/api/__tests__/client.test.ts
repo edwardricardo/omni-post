@@ -190,40 +190,4 @@ describe("ApiClient", () => {
       expect(options.credentials).toBe("include");
     });
   });
-
-  describe("AI Features", () => {
-    it("should generate content with prompt and options", async () => {
-      const prompt = "Write a social media post about AI";
-      const options = {
-        type: "post" as const,
-        tone: "professional" as const,
-        length: "medium" as const,
-        language: "en" as const,
-      };
-
-      const mockResponse = {
-        ok: true,
-        data: {
-          content: "AI is revolutionizing how we work and create...",
-          metadata: { wordCount: 25, sentiment: "positive" },
-        },
-      };
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve(mockResponse),
-      });
-
-      const result = await apiClient.generateContent(prompt, options);
-
-      expect(result).toEqual(mockResponse);
-      expect(mockFetch).toHaveBeenCalledWith(
-        "/api/backend/ai/generate",
-        expect.objectContaining({
-          method: "POST",
-          body: JSON.stringify({ prompt, ...options }),
-        })
-      );
-    });
-  });
 });
