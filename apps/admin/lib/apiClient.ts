@@ -52,7 +52,7 @@ export const api = {
     getLogs: auditClient.getLogs,
   },
 
-  // Security — MFA + RBAC
+  // Security
   security: {
     mfa: {
       getStatus: mfaClient.getStatus,
