@@ -161,7 +161,7 @@ Parity is **bidirectional and interleaved** today — which is itself the eviden
 ## 8 · Open questions for design
 
 **F1 — `/auth/login`: gate it, or delete the door?**
-Two endpoints authenticate the same `adminUser` table: `/auth/login` (`authServiceCore.ts:165` → `PrismaAdminUserRepository`) and `/admin/auth/login` (`AdminAuthService.ts:81`). One has a brute-force port and a route-pattern key; the other has neither, and its only frontend client (`apps/admin/lib/api/clients/authClient.ts:31`) is re-exported but called by no component.
+Two endpoints authenticate the same `adminUser` table: `/auth/login` (`authServiceCore.ts:165` → `PrismaAdminUserRepository`) and `/admin/auth/login` (`AdminAuthService.ts:81`). One has a brute-force port and a route-pattern key; the other has neither, and its only frontend client (`apps/admin/lib/api/clients/authClient.ts:31` at commit `03e831249`), re-exported but called by no component, left the tree on 2026-12-12 with plan row DC-12.
 **(a)** Inject `BruteForceProtectionPort` into `AuthServiceCore` — small, provable, closes the asymmetry now, leaves a redundant door standing.
 **(b)** Delete the whole `/auth/*` AuthService HTTP surface (six routes, `authRoutes.ts:330-390`) and repoint the portal — the correct end state, but a redo of the auth stack rather than the limiter.
 Default assumed by this proposal: **(a)**, with (b) named as its own change. The Maintainer's "redo, don't patch" rule argues for (b); reviewability argues for (a). **Genuine fork; needs a decision before W7.**
