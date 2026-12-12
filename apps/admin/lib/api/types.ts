@@ -1,9 +1,8 @@
 /**
  * @file types.ts
  * @description Shared types for the admin API surface — dashboard, accounts,
- *              subscriptions, audit logs, MFA, and RBAC. Re-exported by
- *              `apiClient.ts` so existing consumers continue to import them
- *              from `@/lib/apiClient`.
+ *              subscriptions, audit logs, MFA, and RBAC. `apiClient.ts`
+ *              re-exports the ones consumers import from `@/lib/apiClient`.
  * @layer infrastructure
  */
 
