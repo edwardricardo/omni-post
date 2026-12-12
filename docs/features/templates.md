@@ -2,7 +2,7 @@
 
 ## Overview
 
-The Enhanced Template System provides a comprehensive solution for creating, managing, and optimizing content templates with advanced features including Handlebars-based templating, A/B testing, version control, and performance analytics.
+The Enhanced Template System provides a comprehensive solution for creating, managing, and optimizing content templates with advanced features including Handlebars-based templating, A/B testing, and version control.
 
 ## Features
 
@@ -27,24 +27,21 @@ The Enhanced Template System provides a comprehensive solution for creating, man
 - **Advanced Search**: Fuzzy search with Fuse.js integration
 - **Category Organization**: Templates organized by purpose and type
 - **Tag-based Filtering**: Multi-tag filtering and search
-- **Performance Analytics**: Usage statistics and performance metrics
+- **Performance Analytics**: Not built yet; the analytics and usage routes answer 501 (see Monitoring and Analytics)
 - **Favorites System**: Mark and organize frequently used templates
 
 ### 🧪 A/B Testing Framework
 
 - **Variant Management**: Create and manage multiple content variants
 - **Traffic Distribution**: Configurable traffic splitting
-- **Statistical Analysis**: Confidence intervals and significance testing
-- **Performance Tracking**: Conversion rates and engagement metrics
-- **Automated Recommendations**: Rule-based optimization suggestions
+- **Test Results**: Not built yet; the results route answers 501, so a test has no confidence interval, significance test, conversion or engagement metric, and no recommendation
 
 ### 🔄 Version Control
 
-- **Git-like Versioning**: Branch-based development workflow
+- **Numbered Versions**: Each version of a template is stored with its content; the templates page turns branching off
 - **Change Tracking**: Detailed changelog and commit messages
 - **Visual Diff Viewer**: Side-by-side content comparison
 - **Rollback Support**: Easy restoration to previous versions
-- **Collaboration Features**: Multi-user editing with conflict resolution
 
 ## Architecture
 
@@ -428,19 +425,6 @@ CREATE INDEX CONCURRENTLY idx_templates_project_category
 CREATE INDEX CONCURRENTLY idx_templates_search
   ON "Template" USING gin(to_tsvector('english', name || ' ' || description || ' ' || content))
   WHERE "deletedAt" IS NULL;
-
--- Materialized view for analytics
-CREATE MATERIALIZED VIEW template_analytics AS
-SELECT
-  t.id,
-  t.name,
-  COUNT(ue.id) FILTER (WHERE ue.action = 'VIEW') as views,
-  COUNT(ue.id) FILTER (WHERE ue.action = 'USE') as uses,
-  AVG(CASE WHEN ue.action = 'USE' THEN 1.0 ELSE 0.0 END) as conversion_rate
-FROM "Template" t
-LEFT JOIN "TemplateUsageEvent" ue ON t.id = ue."templateId"
-WHERE t."deletedAt" IS NULL
-GROUP BY t.id, t.name;
 ```
 
 ## Security Considerations
@@ -480,36 +464,7 @@ const canEditTemplate = async (userId: string, templateId: string) => {
 
 ## Monitoring and Analytics
 
-### Metrics Collection
-
-```typescript
-// Template usage tracking
-await templateAnalytics.trackUsage(templateId, {
-  action: "compile",
-  context: { platform: "twitter", userId },
-  timestamp: new Date(),
-});
-
-// Performance monitoring
-const compilationTime = performance.now();
-const result = await templateEngine.compile(template, context);
-const duration = performance.now() - compilationTime;
-
-await metrics.histogram("template_compilation_duration", duration, {
-  templateId,
-  success: result.success,
-});
-```
-
-### Real-time Dashboard
-
-```typescript
-// WebSocket updates for real-time analytics
-socket.on("template:usage", (event) => {
-  updateTemplateMetrics(event.templateId, event.action);
-  broadcastToAdmins("template_activity", event);
-});
-```
+Template analytics and usage tracking are not built. The analytics route (`GET /projects/:projectId/templates/analytics`), the usage route (`POST /projects/:projectId/templates/:templateId/usage`) and the results route of an A/B test (`GET /projects/:projectId/templates/ab-tests/:testId/results`) answer 501 (`apps/api/src/templates/templateAnalytics.ts`), and no table stores usage events. The activity panel of the templates page shows hand-written rows, not measured ones.
 
 ## Migration Guide
 
@@ -550,7 +505,7 @@ import { TemplateLibrary, TemplateEditor, ABTestManager } from "@/components/tem
 - [x] Template editor (textarea and TipTap modes)
 - [x] Variable auto-completion
 - [x] Basic A/B testing
-- [x] Version control
+- [x] Version history (change log, comparison and rollback; no branches)
 
 ### Phase 2: Advanced Features 🚧
 

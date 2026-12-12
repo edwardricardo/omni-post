@@ -131,10 +131,10 @@
    | `apps/api/src/video/` with `VideoProcessingJob` and `VideoSegment` (C8)   | transcoding, resumable chunked upload, covers and cover variants                                                                        | F3-WRK-4, STOR-9 (amended), F3-API-12                                                                                   |
    | the twin `ContentTemplates.tsx` and `components/content/templates/` (C9)  | template library, variables and automations                                                                                             | live: `/dashboard/templates` and `VariableInserter.tsx`; F2-API-3 (amended)                                             |
    | versioning of `packages/ui` (C9)                                          | version history of a post                                                                                                               | CONTENT-VERSION-UI                                                                                                      |
-   | `TipTapContentEditor`, `ValidationContentEditor` (C9)                     | rich text; per-network validation while writing                                                                                         | live: `TipTapEditor.tsx` and `ClientContentEditor.tsx`                                                                  |
+   | `TipTapContentEditor`, `ValidationContentEditor` (C9)                     | rich text; per-network validation while writing                                                                                         | live: `TipTapEditor.tsx`; the composer shows no per-network result: COMPOSER-SHOWS-NO-PER-NETWORK-VALIDATION-RESULT     |
    | `TemplateCommit` (C9)                                                     | Git-style template versions                                                                                                             | live: `TemplateVersion`                                                                                                 |
    | `TemplateCollaboration` (C9)                                              | collaborators per template                                                                                                              | TEMPLATE-COLLAB                                                                                                         |
-   | `TemplateUsageEvent`, `TemplateAnalytics` (C9, only if A/B is retired)    | template usage and A/B results                                                                                                          | TEMPLATE-AB-MEASURE                                                                                                     |
+   | `TemplateUsageEvent`, `TemplateAnalytics` (C9)                            | template usage and A/B results                                                                                                          | TEMPLATE-AB-MEASURE; the tables left although A/B testing stays                                                         |
    | nothing (C10 is not deleted)                                              | referral code, attribution, conversion and reward                                                                                       | BILL-30                                                                                                                 |
    | C11, if the Product Owner and the Maintainer approve the card             | fast endpoints, prediction, synchronization, repository cache, per-network scheduler, validators, helpers, playlists, campaign events   | mostly live; SMELL-23; FN-023, FN-025; N-COR-13; the canon declines the per-network scheduler and the accessors; PREG-9 |
    | C12, if the Product Owner and the Maintainer approve the card             | facade clients, saga hooks, links, loose permissions, notifications and content in Admin, preview cleanup, markdownlint, one dependency | FE-BE-CONTRACT-BREAKS; SMELL-45/46; F2-CLI-3; F2-CLI-5; SETTINGS-HUB; N-AUTH-1; K8S-1; ADM-NOTIF-1 (PREG-10)            |
@@ -305,7 +305,7 @@
 **Negative / costs**
 
 - Four cards (C8, C9, C11 and C12) remain undecided until their approval, and their code stays in the
-  tree until then.
+  tree until then; C9 was decided on 2026-12-11 and 2026-12-12 and its code left with #@@PR@@.
 
 ## Amendment of 2026-12-03: code no production file uses leaves the tree
 
@@ -720,13 +720,52 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      permissions, AUTH-AUDIT-1 for the attempts, the live `USER_ROLE_UPDATED` audit action for the
      role history, the idempotent consumers for the deliveries and `TemplateComponentUsage` for the
      components. None of the four tables was in the tenant guard set.
+   - **Card C9, the templates, the versioning and the editors.** The twin templates page of the
+     customer portal (`/dashboard/content/templates`, its page, `ContentTemplates.tsx`, the thirteen
+     files of `apps/client/components/content/templates/` and the message namespace `content`), the
+     versioning interface of `packages/ui` (nine files, with the dependency `date-fns` of that
+     package), `ValidationContentEditor`, the per-network validation of the shared editor that
+     nothing showed (five render options of `ContentEditorCore`, `customValidator`,
+     `onValidationChange`, the computation of `validationResults` and `validateContentForProvider`
+     of `contentEditorTypes.ts`) and the tables `TemplateCommit`, `TemplateCollaboration`,
+     `TemplateUsageEvent` and `TemplateAnalytics` with the enums `TemplatePermission`,
+     `TemplateCollaboratorRole` and `TemplateUsageAction` left on 2026-12-12 with #@@PR@@, the
+     tables by the migration `20261212000000_remove_unread_template_tables`, by this record's card
+     and the decisions of the Product Owner and the Maintainer of 2026-12-11 (decisions D135 and
+     D136) and of 2026-12-12 (decision D140). All of it was written with the first commit of the
+     tree on 2026-03-08 (`5603d6be8`), read in `git log`, to list, fill and automate templates from
+     a second page, to show a version history, to show the validation result of each network while
+     writing, and to keep Git-style versions, collaborators, usage events and analytics of a
+     template. Nothing reached does the same today: no link, redirect or menu entry led to the page,
+     which passed no project id and so asked the route for the project `default`, a value the API
+     validates as a UUID, and whose list of automations was always empty; no file imported the
+     versioning interface or `ValidationContentEditor`; the live composer computed the per-network
+     validation on every change and passed no panel to show it; and nothing read or wrote the four
+     tables. The menu gains no link to `/dashboard/templates`, by the decision of 2026-12-11. The
+     live composer shows what it showed. Their intentions are in the live `/dashboard/templates`
+     and `VariableInserter.tsx` for the library and the variables, in F2-API-3 for the
+     automations, which decides against an automation engine of its own, in CONTENT-VERSION-UI for
+     the version history, in COMPOSER-SHOWS-NO-PER-NETWORK-VALIDATION-RESULT for the validation
+     result of each network, in the live `TemplateVersion` for the versions of a template, in
+     TEMPLATE-COLLAB for the collaborators, and in TEMPLATE-AB-MEASURE for the usage and the A/B
+     results. The two usage and analytics tables left although A/B testing stays: the model
+     `ABTest`, its service, its five routes, the client's A/B interface and
+     `apps/api/src/templates/templateAnalytics.ts` are as they were, and the results, usage and
+     analytics of a test answer 501. The function `validateContentForProvider` of
+     `packages/shared/src/providers/providerConfig.ts`, which the client's provider registry calls,
+     is another function of the same name and stays. None of the four tables was in the tenant guard
+     set, and the entries `TemplateCollaboration.userId` and `TemplateCommit.author` left the
+     `personal-data` inventory with them. The migration destroys the rows the four tables held,
+     which cannot be rebuilt.
 
 ## Legal impact
 
 - **Personal data**: recording these decisions changes no inventory row. DC-7 removed the models
   `AdminLoginAttempt`, `AdminUserPermission` and `AdminRoleHistory`, whose personal fields the
   `personal-data` inventory listed, with #1125, and their entries left the inventory with them,
-  as did those of `ApiKey`, which that pull request removed;
+  as did those of `ApiKey`, which that pull request removed, and DC-9 removed the models
+  `TemplateCollaboration` and `TemplateCommit`, whose personal fields the inventory listed, with
+  #@@PR@@, and their entries left the inventory with them;
   `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
   no browser SDK, and cookieless analytics on the marketing site.
@@ -767,7 +806,7 @@ the entries of the three candidates of the customer API key slice`, in the same 
 ## Revisit if
 
 - The cards C8, C9, C11 and C12 receive their approval in the plan, or are refused: their
-  deletion units follow that decision.
+  deletion units follow that decision; C9's unit is #@@PR@@.
 - A third-party consumer of the public API exists: the OAuth 2.1 tier of PREG-1 is built then.
 
 ## Risks and Mitigations

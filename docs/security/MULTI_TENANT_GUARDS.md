@@ -195,7 +195,7 @@ The composite foreign key underneath is a BACKSTOP, and the distinction matters:
 that only the database refuses has already lost the ability to answer the caller properly
 — it surfaces as a 500 with an engine message rather than the 404 the recipe requires.
 
-## Transitively-scoped tables (~30 models, FK to a tenant-scoped table)
+## Transitively-scoped tables (~25 models, FK to a tenant-scoped table)
 
 These tables don't carry `accountId` directly — they inherit tenant
 scope via a foreign key to `Project`, `Channel`, `Template`, etc.
@@ -233,9 +233,8 @@ ApprovalRequest    ApprovalReview   ApprovalWorkflowLevel
 ConversationNote   SocialOutboundReply
 LinkClick
 InstagramStory     VideoSegment
-TemplateVersion    TemplateCommit   TemplateAnalytics
-TemplateCollaboration               TemplateComponent  TemplateComponentUsage
-TemplateUsageEvent                  ABTest
+TemplateVersion    TemplateComponent  TemplateComponentUsage
+ABTest
 Notification       NotificationPreference
 DataBreachReport
 ```
