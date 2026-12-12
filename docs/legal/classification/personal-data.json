@@ -1039,18 +1039,6 @@
       "status": "not-personal",
       "note": "Name of a template."
     },
-    "TemplateCollaboration.userId": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "customer-user",
-      "note": "Tenant user who collaborates on the template."
-    },
-    "TemplateCommit.author": {
-      "status": "personal",
-      "category": "identifier",
-      "subject": "customer-user",
-      "note": "Author of the template commit as JSON: id, name and avatar."
-    },
     "TemplateComponent.name": {
       "status": "not-personal",
       "note": "Name of a template component."

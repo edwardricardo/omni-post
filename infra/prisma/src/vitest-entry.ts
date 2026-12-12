@@ -24,10 +24,7 @@ export {
   SegmentStatus,
   InstagramContentType,
   ABTestStatus,
-  TemplateUsageAction,
   TemplateComponentType,
-  TemplatePermission,
-  TemplateCollaboratorRole,
   SocialMessageType,
   SocialMessageStatus,
   OutboundReplyStatus,
@@ -68,12 +65,8 @@ export type {
   Template,
   TemplateVersion,
   ABTest,
-  TemplateUsageEvent,
   TemplateComponent,
   TemplateComponentUsage,
-  TemplateCommit,
-  TemplateCollaboration,
-  TemplateAnalytics,
 } from "../generated/prisma/client/browser.js";
 
 // ── Prisma namespace stub ──
