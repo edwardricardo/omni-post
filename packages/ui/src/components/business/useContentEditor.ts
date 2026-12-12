@@ -2,8 +2,9 @@
 
 /**
  * @file useContentEditor.ts
- * @description Hook that owns editor state (content, media, validation, debounced change) for the
- *              ContentEditorCore component, applying provider-constraint-aware validation.
+ * @description Hook that owns the state of the ContentEditorCore component: content, title, tags,
+ *              media, selected networks and drag state, the limits of the selected networks, and
+ *              the debounced auto-save.
  * @layer infrastructure
  */
 import { useState, useCallback, useRef, useMemo, useEffect } from "react";
@@ -11,16 +12,10 @@ import { ConsoleLoggerAdapter, extractErrorInfo } from "@observability/browser-l
 import type {
   MediaFile,
   ProviderConstraints,
-  ValidationResult,
   ContentEditorContent,
   ContentEditorCoreFeatures,
 } from "./contentEditorTypes";
-import {
-  validateContentForProvider,
-  getMinCharLimit,
-  getMinMediaLimit,
-  debounce,
-} from "./contentEditorTypes";
+import { getMinCharLimit, getMinMediaLimit, debounce } from "./contentEditorTypes";
 
 // packages/ui is framework-agnostic and cannot assume a LoggerProvider is in
 // scope — instantiate the console adapter directly. Consumers that want richer
@@ -38,18 +33,12 @@ export interface UseContentEditorOptions {
   providers: ProviderConstraints[];
   selectedProviders?: string[];
   enabledFeatures: Required<ContentEditorCoreFeatures>;
-  validateOnChange?: boolean;
-  customValidator?: (
-    content: ContentEditorContent,
-    providers: ProviderConstraints[]
-  ) => Record<string, ValidationResult>;
 
   // Callbacks
   onContentChange?: (content: ContentEditorContent) => void;
   onProviderSelectionChange?: (providerIds: string[]) => void;
   onMediaAdd?: (files: File[]) => void;
   onMediaRemove?: (mediaId: string) => void;
-  onValidationChange?: (results: Record<string, ValidationResult>) => void;
   onSave?: (content: ContentEditorContent) => Promise<void>;
 }
 
@@ -63,7 +52,6 @@ export interface UseContentEditorReturn {
   tags: string[];
   media: MediaFile[];
   selectedProviders: string[];
-  validationResults: Record<string, ValidationResult>;
   isDragging: boolean;
   charCount: number;
 
@@ -89,18 +77,14 @@ export interface UseContentEditorReturn {
   handleDragLeave: (e: React.DragEvent) => void;
   handleDragOver: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent) => void;
-  triggerMediaUpload: () => void;
   insertTextAtCursor: (text: string) => void;
   textareaRef: React.RefObject<HTMLTextAreaElement | null>;
 }
 
 /**
- * Custom hook encapsulating all ContentEditorCore state management and handlers.
- *
- * Extracted from ContentEditorCore to keep the component file under 800 lines.
- * Contains: state declarations, computed values, validation logic,
- * content/media/provider handlers, and drag-and-drop handlers.
- *
+ * @description The state and handlers of ContentEditorCore: content, title, tags, media and the
+ *   selected networks, the character and media limits of those networks, the content, media,
+ *   network and drag-and-drop handlers, and the debounced auto-save.
  * @param options - Configuration and callbacks for the editor
  * @returns State, computed values, refs, and handler functions
  */
@@ -113,13 +97,10 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
     providers,
     selectedProviders: initialSelectedProviders = [],
     enabledFeatures,
-    validateOnChange = true,
-    customValidator,
     onContentChange,
     onProviderSelectionChange,
     onMediaAdd,
     onMediaRemove,
-    onValidationChange,
     onSave,
   } = options;
 
@@ -129,7 +110,6 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
   const [tags, setTags] = useState(initialTags);
   const [media, setMedia] = useState<MediaFile[]>(initialMedia);
   const [selectedProviders, setSelectedProviders] = useState<string[]>(initialSelectedProviders);
-  const [validationResults, setValidationResults] = useState<Record<string, ValidationResult>>({});
   const [isDragging, setIsDragging] = useState(false);
   const [charCount, setCharCount] = useState(initialContent.length);
 
@@ -146,45 +126,6 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
   // Calculate limits
   const minCharLimit = useMemo(() => getMinCharLimit(activeProviders), [activeProviders]);
   const minMediaLimit = useMemo(() => getMinMediaLimit(activeProviders), [activeProviders]);
-
-  // Validation
-  const validateContent = useCallback(
-    (currentContent: ContentEditorContent, targetProviders: string[]) => {
-      if (targetProviders.length === 0) {
-        setValidationResults({});
-        onValidationChange?.({});
-        return;
-      }
-
-      let results: Record<string, ValidationResult>;
-
-      if (customValidator) {
-        const targetProviderObjects = providers.filter((p) => targetProviders.includes(p.id));
-        results = customValidator(currentContent, targetProviderObjects);
-      } else {
-        results = {};
-        for (const providerId of targetProviders) {
-          const provider = providers.find((p) => p.id === providerId);
-          if (provider) {
-            results[providerId] = validateContentForProvider(currentContent, provider);
-          }
-        }
-      }
-
-      setValidationResults(results);
-      onValidationChange?.(results);
-    },
-    [providers, customValidator, onValidationChange]
-  );
-
-  // Debounced validation
-  const debouncedValidation = useMemo(
-    () =>
-      debounce((debouncedContent: ContentEditorContent, debouncedProviders: string[]) => {
-        validateContent(debouncedContent, debouncedProviders);
-      }, 300),
-    [validateContent]
-  );
 
   // Debounced auto-save
   const debouncedSave = useMemo(
@@ -234,24 +175,11 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
 
       onContentChange?.(updatedContent);
 
-      if (validateOnChange && enabledFeatures.validation) {
-        debouncedValidation(updatedContent, selectedProviders);
-      }
-
       if (enabledFeatures.autoSave) {
         debouncedSave(updatedContent);
       }
     },
-    [
-      buildContent,
-      onContentChange,
-      validateOnChange,
-      enabledFeatures.validation,
-      enabledFeatures.autoSave,
-      debouncedValidation,
-      debouncedSave,
-      selectedProviders,
-    ]
+    [buildContent, onContentChange, enabledFeatures.autoSave, debouncedSave]
   );
 
   // Title change handler
@@ -283,20 +211,8 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
 
       setSelectedProviders(newSelectedProviders);
       onProviderSelectionChange?.(newSelectedProviders);
-
-      if (validateOnChange && enabledFeatures.validation) {
-        const currentContent = buildContent();
-        validateContent(currentContent, newSelectedProviders);
-      }
     },
-    [
-      selectedProviders,
-      onProviderSelectionChange,
-      validateOnChange,
-      enabledFeatures.validation,
-      buildContent,
-      validateContent,
-    ]
+    [selectedProviders, onProviderSelectionChange]
   );
 
   // Media upload handler
@@ -329,26 +245,12 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
       setMedia(updatedMedia);
       onMediaAdd?.(validFiles);
 
-      if (validateOnChange && enabledFeatures.validation) {
-        const updatedContent = buildContent({ media: updatedMedia });
-        debouncedValidation(updatedContent, selectedProviders);
-      }
-
       // Reset file input
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
     },
-    [
-      media,
-      minMediaLimit,
-      onMediaAdd,
-      validateOnChange,
-      enabledFeatures.validation,
-      buildContent,
-      debouncedValidation,
-      selectedProviders,
-    ]
+    [media, minMediaLimit, onMediaAdd]
   );
 
   // Media remove handler
@@ -357,21 +259,8 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
       const updatedMedia = media.filter((m) => m.id !== mediaId);
       setMedia(updatedMedia);
       onMediaRemove?.(mediaId);
-
-      if (validateOnChange && enabledFeatures.validation) {
-        const updatedContent = buildContent({ media: updatedMedia });
-        debouncedValidation(updatedContent, selectedProviders);
-      }
     },
-    [
-      media,
-      onMediaRemove,
-      validateOnChange,
-      enabledFeatures.validation,
-      buildContent,
-      debouncedValidation,
-      selectedProviders,
-    ]
+    [media, onMediaRemove]
   );
 
   // Drag and drop handlers
@@ -429,11 +318,6 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
   const isOverLimit = charCount > minCharLimit;
   const isNearLimit = charPercentage > 80 && charPercentage <= 100;
 
-  // Trigger media upload
-  const triggerMediaUpload = useCallback(() => {
-    fileInputRef.current?.click();
-  }, []);
-
   // Update content when initialContent changes (for external updates)
   useEffect(() => {
     if (initialContent !== content) {
@@ -473,7 +357,6 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
     tags,
     media,
     selectedProviders,
-    validationResults,
     isDragging,
     charCount,
 
@@ -499,7 +382,6 @@ export function useContentEditor(options: UseContentEditorOptions): UseContentEd
     handleDragLeave,
     handleDragOver,
     handleDrop,
-    triggerMediaUpload,
     insertTextAtCursor,
     textareaRef,
   };

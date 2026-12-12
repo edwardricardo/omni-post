@@ -325,15 +325,12 @@ export function ClientContentEditor({
         onMediaAdd={handleMediaAdd}
         features={{
           media: true,
-          validation: true,
           autoSave: true,
-          toolbar: true,
           characterCount: true,
           providerSelection: true,
           dragAndDrop: true,
         }}
         placeholder={t("contentPlaceholder")}
-        validateOnChange={true}
       />
 
       {/* Channel selection — smart default with override */}
