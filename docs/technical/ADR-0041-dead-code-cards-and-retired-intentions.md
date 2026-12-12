@@ -305,7 +305,7 @@
 **Negative / costs**
 
 - The four cards that waited for an approval (C8, C9, C11 and C12) are decided: C12 left with #1126 and
-  C9 with #@@PR@@; the code of C8 and C11 stays in the tree until their deletion units run.
+  C9 with #1128; the code of C8 and C11 stays in the tree until their deletion units run.
 
 ## Amendment of 2026-12-03: code no production file uses leaves the tree
 
@@ -729,7 +729,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `onValidationChange`, the computation of `validationResults` and `validateContentForProvider`
      of `contentEditorTypes.ts`) and the tables `TemplateCommit`, `TemplateCollaboration`,
      `TemplateUsageEvent` and `TemplateAnalytics` with the enums `TemplatePermission`,
-     `TemplateCollaboratorRole` and `TemplateUsageAction` left on 2026-12-12 with #@@PR@@, the
+     `TemplateCollaboratorRole` and `TemplateUsageAction` left on 2026-12-12 with #1128, the
      tables by the migration `20261212000000_remove_unread_template_tables`, by this record's card
      and the decisions of the Product Owner and the Maintainer of 2026-12-11 (decisions D135 and
      D136) and of 2026-12-12 (decision D140). All of it was written with the first commit of the
@@ -765,7 +765,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
   `personal-data` inventory listed, with #1125, and their entries left the inventory with them,
   as did those of `ApiKey`, which that pull request removed, and DC-9 removed the models
   `TemplateCollaboration` and `TemplateCommit`, whose personal fields the inventory listed, with
-  #@@PR@@, and their entries left the inventory with them;
+  #1128, and their entries left the inventory with them;
   `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
   no browser SDK, and cookieless analytics on the marketing site.
@@ -806,7 +806,7 @@ the entries of the three candidates of the customer API key slice`, in the same 
 ## Revisit if
 
 - The deletion units of the cards C8 and C11, approved on 2026-12-11, have yet to run: they follow
-  that decision. C12's deletion unit is #1126 and C9's unit is #@@PR@@.
+  that decision. C12's deletion unit is #1126 and C9's unit is #1128.
 - A third-party consumer of the public API exists: the OAuth 2.1 tier of PREG-1 is built then.
 
 ## Risks and Mitigations
