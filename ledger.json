@@ -27,7 +27,7 @@
       "total": 1193
     },
     "blocks": {
-      "total": 14809,
+      "total": 14808,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14557
+        "BEHAVIOURAL": 14556
       }
     },
     "deleted": {
@@ -91046,7 +91046,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should use proxy URL and include credentials",
@@ -91096,13 +91096,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92f5daee8a86f77084712fac78d06752992fcbda2f2ceb8cb9332f78f066e1a5"
-        },
-        {
-          "id": "apps/client/lib/api/__tests__/client.test.ts::should generate content with prompt and options",
-          "line": 195,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8758d963606974d55c64322e0a4d38a16beda3bc871463f4bee78552650a0b33"
         }
       ],
       "verdict": "KEEP",
