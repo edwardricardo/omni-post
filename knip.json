@@ -42,7 +42,7 @@
     "apps/admin": {
       "project": ["**/*.{ts,tsx}"],
       "paths": { "@/*": ["./*"] },
-      "ignore": ["tests/**", "**/useAuditStats.ts"],
+      "ignore": ["tests/**"],
       "ignoreDependencies": ["tailwindcss"]
     },
     "apps/client": {
