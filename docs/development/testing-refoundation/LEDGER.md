@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1194  |
+| Files                   | 1193  |
 | DELETE                  | 19    |
 | REWRITE                 | 43    |
-| KEEP                    | 1048  |
+| KEEP                    | 1047  |
 | ADJUDICATE              | 84    |
 | unmeasured              | 0     |
-| Machine rows            | 1185  |
+| Machine rows            | 1184  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14817 |
+| Blocks                  | 14811 |
 | Blocks with a criterion | 247   |
 
 ## Slice 2.6a
@@ -350,7 +350,6 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/hooks/useAnalytics.test.tsx`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useAuditLogs.test.tsx`                                                | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useCompliance.test.tsx`                                               | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/hooks/useContentLibrary.test.tsx`                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useDashboardStats.test.tsx`                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useDeleteCredential.test.tsx`                                         | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/hooks/useOutboxDeadLetter.test.tsx`                                         | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
@@ -1060,7 +1059,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts`            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/auth/MfaChallengeForm.test.tsx`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/team/TeamMemberRow.test.tsx`                                               | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/lib/api/__tests__/client.test.ts`                                                     | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/lib/api/__tests__/client.test.ts`                                                     | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/context.test.tsx`                                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/hooks.test.tsx`                                                     | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/setup.ts`                                                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |

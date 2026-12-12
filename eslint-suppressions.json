@@ -59,11 +59,6 @@
       "count": 7
     }
   },
-  "apps/admin/hooks/api/useContentLibrary.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
-    }
-  },
   "apps/admin/hooks/api/useDashboardStats.ts": {
     "errors/no-runtime-error": {
       "count": 1

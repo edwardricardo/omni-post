@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1194,
+      "total": 1193,
       "byShape": {
-        "test": 961,
+        "test": 960,
         "integration-test": 87,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 43,
-        "KEEP": 1048,
+        "KEEP": 1047,
         "ADJUDICATE": 84,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1185,
+      "machine": 1184,
       "confirmed": 9,
-      "total": 1194
+      "total": 1193
     },
     "blocks": {
-      "total": 14817,
+      "total": 14811,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14565
+        "BEHAVIOURAL": 14559
       }
     },
     "deleted": {
@@ -2270,62 +2270,6 @@
       "status": "machine",
       "sliceId": null,
       "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/admin/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 5,
-      "blocks": [
-        {
-          "id": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx::fetches posts and returns ListPostsResponse.value on success",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d19e98900a1ef4fdaeedbe1657bce50ba00fcd9e1c9f46a6b0a5fb9be30455c2"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx::calls the correct URL with query params",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "570786de452c346bed6779a33ac9122218ca59dd352f88adec143124b0a3b8d1"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx::appends sortBy and sortDirection when provided",
-          "line": 120,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "09da6e025c0f292c24126567a66248fe55b6eea2a9f31813ed0c0272b66009d0"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx::throws when HTTP response is not ok",
-          "line": 143,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a3b1ef832a898d0864ee9891d62002768efeeb95e7e91fe4a61b4a7ddc28ea3f"
-        },
-        {
-          "id": "apps/admin/tests/unit/hooks/useContentLibrary.test.tsx::uses projectId, page, and limit in the query key",
-          "line": 158,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44462d532c65d3a104bc7649b83ef9a0b3c713a0f7ae85e2d7835796b5416a09"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": {
-        "stem": "useContentLibrary",
-        "module": "apps/admin/hooks/api/useContentLibrary.ts",
-        "imported": true
-      },
       "duplicate": null,
       "importers": null
     },
@@ -91102,7 +91046,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should use proxy URL and include credentials",
@@ -91173,13 +91117,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8758d963606974d55c64322e0a4d38a16beda3bc871463f4bee78552650a0b33"
-        },
-        {
-          "id": "apps/client/lib/api/__tests__/client.test.ts::should fetch post analytics with date range",
-          "line": 287,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7ce310aea304e36f6910be9c9b0423fa091d471fd1991f66d470ce7b922c3588"
         }
       ],
       "verdict": "KEEP",
