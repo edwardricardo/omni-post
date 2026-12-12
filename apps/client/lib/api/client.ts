@@ -2,7 +2,7 @@
  * @file client.ts
  * @description Facade for the client app's API surface. Composes 9 per-domain
  *              clients (Health, Accounts, Projects, Posts, Providers,
- *              Channels, Publishing, Uploads, AI) and exposes a single
+ *              Channels, Saga, Uploads, AI) and exposes a single
  *              `apiClient` instance with a flat method shape — callers call
  *              `apiClient.getPosts()` without knowing the underlying split.
  *              All requests route through the Next.js proxy (`/api/backend`)

@@ -1,8 +1,8 @@
 /**
  * @file postsClient.ts
  * @description Posts domain client. Covers post CRUD and the batch archive,
- *              duplicate and hard-delete endpoints. Publishing operations live in
- *              `publishingClient.ts`.
+ *              duplicate and hard-delete endpoints. Publishing runs through the
+ *              saga client, `sagaClient.ts`.
  * @layer infrastructure
  */
 
@@ -58,7 +58,7 @@ export interface DuplicateBatchResponse {
 
 /**
  * @class PostsClient
- * @description Client for `/posts` and `/posts/:id/media`, `/posts/:id/thread`
+ * @description Client for the `/posts`, `/posts/:id` and `/posts/batch*`
  *              endpoints.
  */
 export class PostsClient {
