@@ -445,11 +445,11 @@
      `/dashboard/queue`; the administration portal's `authClient.ts`, `healthClient.ts`,
      `getAccountProjects`, `getPermissions`, `getRole`, `checkPermissions`, `assignPermission` and
      `revokePermission`, and the page `/security/rbac`; `.markdownlint.json` and the `knip.json`
-     rule that ignored `useAuditStats.ts`. With them left thirteen uncalled members of the two API
-     facades that the card had not listed (eleven of the customer portal's `ApiClient`, with
-     `healthClient.ts` and `channelsClient.ts`, and `audit.getStats` and
-     `security.mfa.regenerateBackupCodes` of the administration portal's); the facade's three AI
-     methods stay, held by DEF-141. The menu link to `/dashboard/settings` stays for
+     rule that ignored `useAuditStats.ts`. With them left sixteen uncalled members of the two API
+     facades that the card had not listed (fourteen of the customer portal's `ApiClient`, with
+     `healthClient.ts`, `channelsClient.ts` and `aiClient.ts`, and `audit.getStats` and
+     `security.mfa.regenerateBackupCodes` of the administration portal's); DEF-141 holds the idea
+     of the AI client. The menu link to `/dashboard/settings` stays for
      SETTINGS-HUB. Plan row DC-12 holds when and why each was written, what it was meant to do and
      what does it today.
    - **On no card, the shared template types and a script.**
