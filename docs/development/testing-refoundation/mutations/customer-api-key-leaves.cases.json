@@ -1,0 +1,15 @@
+[
+  {
+    "id": "customer-api-key-leaves-01-rls-insert-proofs-move-to-another-enrolled-table",
+    "kind": "rewrite",
+    "test": "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::INSERT with mismatching accountId is rejected",
+      "apps/api/tests/integration/rls-tenant-isolation.integration.test.ts::INSERT with matching accountId succeeds and cleanup removes it"
+    ],
+    "subject": "infra/prisma/src/extensions/tenantGuard.ts",
+    "search": "  \"integrationApiKey\",",
+    "replace": "",
+    "note": "The table `ApiKey` leaves the schema with the migration `20261211000000_remove_customer_api_key_schema`. At the base the two blocks proved the row-security policy on writes by inserting rows of `ApiKey` as the application's role: one with an account that differs from the bound tenant, which the policy must reject, and one with the bound tenant's account, which must persist. On the new schema the client knows no such model, so both blocks of the base file fail, and the head file, which inserts rows of `IntegrationApiKey`, another table enrolled in the tenant set with the same policy, and keeps the same rejection and the same persisted row, passes. That result of the clean runs gives the verdict: the old test fails on the new code. The mutation takes `integrationApiKey` out of the tenant-scoped set of the guard; the two blocks prove the database's policy, which the guard's set does not decide, so the mutation is not what decides the case. Measured on node:test's integration tier, against a database migrated to the head's schema."
+  }
+]

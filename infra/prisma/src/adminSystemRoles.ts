@@ -45,7 +45,6 @@ export const SUPER_ADMIN_ROLE = {
     "secrets:view",
     "channels:force_reauth",
     "oidc:replace_secret",
-    "apikeys:admin_rotate",
     "providers:mass_force_reauth",
   ],
 } as const satisfies AdminSystemRole;

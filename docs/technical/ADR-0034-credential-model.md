@@ -439,6 +439,22 @@ registrations stay above as they were decided. What the two decisions decided fo
    stays in the plan row CRM-ADAPTERS-WIRE, which builds the CRM connection again. Its tokens are held by that row's
    Done, not by decision D125: on the seam, with a write-only API, as decision 11 states for the CRM's.
 
+## Amendment of 2026-12-11: the customer API key slice leaves
+
+The Maintainer's decision of 2026-12-11 (decision D130), carried out by #1125. The clause of decision 11 that the
+customer `ApiKey` slice is deleted stays above as it was decided. What the decision decided for that slice and its
+table:
+
+1. **The slice leaves whole (decision D130).** Its five API operations, its package `@core/apiKeys` with its port and
+   repository, Admin's page for it and the Admin permission `apikeys:admin_rotate` leave the tree. The slice
+   `IntegrationApiKey` of decision 11 stays.
+2. **The table leaves (decision D130).** The table `ApiKey` leaves by
+   `infra/prisma/migrations/20261211000000_remove_customer_api_key_schema/migration.sql`, so the tree stores no
+   customer API key. The same migration deletes the stored grants of `apikeys:admin_rotate`: decision D130 did not
+   decide that, and the Maintainer was told of it on 2026-12-11, in the message that carried decision D132.
+3. **The requirement stays in the plan.** Decision D130 decided no design for it: scoped keys for a customer's own
+   scripts remain the plan row PUBAPI-1, on the `IntegrationApiKey` pattern, as decision 11 above states.
+
 ## Legal impact
 
 This ADR changes no processing purpose, legal basis, retention or subprocessor; it changes the **description of the

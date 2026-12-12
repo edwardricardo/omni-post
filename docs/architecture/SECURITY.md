@@ -174,7 +174,9 @@ const SecureSchemas = {
 
 ### Credential Encryption and Storage ✅ IMPLEMENTED
 
-Two live paths: one encrypts the secrets the platform stores, the other issues API keys.
+One live path encrypts the secrets the platform stores. The platform issues no customer
+API keys: PREG-1 in `docs/technical/ADR-0041-dead-code-cards-and-retired-intentions.md`
+decides the public API's credential, and the plan's PUBAPI-1 and PUBAPI-2 build it.
 
 - **AES-256-GCM encryption** (`apps/api/src/security/EncryptionService.ts`): a 256-bit
   key read base64-encoded from `PLATFORM_ENCRYPTION_KEY`, used as is (no derivation) and
@@ -187,12 +189,6 @@ Two live paths: one encrypts the secrets the platform stores, the other issues A
   not decrypt, and the API audits every decrypt attempt as `CREDENTIAL_DECRYPTED`.
   `Channel.credentials` goes through `ChannelCredentialsCrypto.ts`, and the workers
   decrypt it with the shared kernel's cipher (`packages/shared/src/channelCredentialsCrypto.ts`).
-- **API keys** (`packages/core/apiKeys`): `op_{prefix}_{secret}` from `randomBytes`,
-  hashed with Argon2id (`Argon2PasswordHasher`) and shown in plaintext once. Rotation
-  issues a new key and invalidates the old one immediately. A `rotationSchedule` is
-  stored but nothing applies it, and no request path authenticates with these keys yet:
-  PREG-1 in `docs/technical/ADR-0041-dead-code-cards-and-retired-intentions.md` decides
-  the public API's credential, and the plan's PUBAPI-1 and PUBAPI-2 build it.
 
 ```typescript
 // The port the application layer depends on
@@ -544,7 +540,6 @@ interface SecurityMetrics {
 - ✅ Comprehensive security headers
 - ✅ Complete audit logging system
 - ✅ Session management with tracking
-- ✅ API key management with encryption
 - ✅ Credential encryption (AES-256-GCM)
 
 ### Future Enhancements 📋 PLANNED

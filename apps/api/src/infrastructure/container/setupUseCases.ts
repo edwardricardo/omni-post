@@ -6,7 +6,6 @@
  */
 import type { Container } from "./Container.js";
 import { setupPostUseCases } from "./setupPostUseCases.js";
-import { setupApiKeyUseCases } from "./setupApiKeyUseCases.js";
 import { setupAnalyticsUseCases } from "./setupAnalyticsUseCases.js";
 import { setupLinkUseCases } from "./setupLinkUseCases.js";
 import { setupTeamUseCases } from "./setupTeamUseCases.js";
@@ -51,7 +50,6 @@ export function setupUseCases(container: Container): void {
   setupChannelUseCases(container);
   setupProjectUseCases(container);
   setupAccountUseCases(container);
-  setupApiKeyUseCases(container);
   setupAnalyticsUseCases(container);
   setupLinkUseCases(container);
   setupCrisisUseCases(container);

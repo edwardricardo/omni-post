@@ -34,7 +34,6 @@ export type {
   Analytics,
   Thread,
   Tweet,
-  ApiKey,
   ContentTemplate,
   InstagramStoryProject,
   InstagramStory,

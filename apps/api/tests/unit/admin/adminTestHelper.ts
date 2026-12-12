@@ -19,12 +19,14 @@ import { prisma } from "@infra/prisma";
 import { adminAuthConfig } from "../../../src/admin/auth/adminAuthConfig.js";
 
 /**
- * Generate a valid admin access token for testing.
- *
- * Matches the exact payload format from TokenService.generateAccessToken():
- * - sub, email, name, role, type="access", iat, exp
- * - Signed with adminAuthConfig.jwt.accessTokenSecret
- * - issuer: "omnipost-admin", audience: "omnipost-admin-api"
+ * @function generateAdminToken
+ * @description Generates a valid admin access token for testing. It matches the payload of
+ *   TokenService.generateAccessToken():
+ *   - sub, email, name, role, type="access", iat, exp
+ *   - Signed with adminAuthConfig.jwt.accessTokenSecret
+ *   - issuer: "omnipost-admin", audience: "omnipost-admin-api"
+ * @param user - The administrator the token names: id, e-mail, name and role name
+ * @returns A signed access token that expires 15 minutes after it is issued
  */
 export function generateAdminToken(user: {
   id: string;
@@ -49,10 +51,12 @@ export function generateAdminToken(user: {
 }
 
 /**
- * Create a test admin user in the database and return the user + valid token.
- *
- * Uses prisma.adminUser.create() directly with argon2id password hashing.
- * The returned token is immediately usable with requireAdminAuth middleware.
+ * @function createTestAdminUser
+ * @description Creates a test admin user in the database with prisma.adminUser.create() and an
+ *   argon2id password hash. The returned token is immediately usable with the requireAdminAuth
+ *   middleware.
+ * @param options - The user's e-mail, name and password, and its role name (ADMIN by default)
+ * @returns The created user and a valid access token for it
  */
 export async function createTestAdminUser(options: {
   email: string;
@@ -101,22 +105,23 @@ export async function createTestAdminUser(options: {
 }
 
 /**
- * Clean up a test admin user and all related data.
- *
- * Deletes in correct FK order:
- *   audit logs -> admin sessions -> admin user permissions -> admin user
+ * @function cleanupTestAdminUser
+ * @description Cleans up a test admin user and all related data, deleting in foreign key order:
+ *   audit logs -> admin sessions -> admin user
+ * @param userId - The id of the admin user to delete
  */
 export async function cleanupTestAdminUser(userId: string): Promise<void> {
   await prisma.auditLog.deleteMany({ where: { userId } });
   await prisma.adminSession.deleteMany({ where: { userId } });
-  await prisma.adminUserPermission.deleteMany({ where: { userId } });
   await prisma.adminUser.delete({ where: { id: userId } }).catch(() => {
     // User may already be deleted by the test
   });
 }
 
 /**
- * Find and clean up all test admin users matching an email pattern.
+ * @function cleanupTestAdminUsersByEmail
+ * @description Finds and cleans up all test admin users whose e-mail contains a pattern.
+ * @param emailPattern - The text the e-mail addresses to clean up contain
  */
 export async function cleanupTestAdminUsersByEmail(emailPattern: string): Promise<void> {
   const users = await prisma.adminUser.findMany({

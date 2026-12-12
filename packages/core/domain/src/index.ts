@@ -90,7 +90,6 @@ export * from "./security/rotationStatusRules.js";
 export * from "./repositories/SemanticRetrievalPort.js";
 export * from "./repositories/GuardrailPort.js";
 export * from "./repositories/UsageMetricRepository.js";
-export * from "./repositories/ApiKeyRepository.js";
 export * from "./repositories/GeneratedImageRepository.js";
 export * from "./repositories/GlossaryRepository.js";
 export * from "./repositories/BrandKitRepository.js";

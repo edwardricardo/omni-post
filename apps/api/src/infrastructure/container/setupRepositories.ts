@@ -35,8 +35,6 @@ import type { AccountQueryRepositoryPort } from "@core/domain/repositories/Accou
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import type { AnalyticsQueryRepository } from "@core/domain/repositories/AnalyticsQueryRepository.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
-import { PrismaApiKeyRepository } from "../repositories/PrismaApiKeyRepository.js";
-import type { ApiKeyRepository } from "@core/domain/repositories/ApiKeyRepository.js";
 import type { OutboxWriter } from "@core/domain/repositories/OutboxWriter.js";
 import type { UnitOfWork } from "@core/domain/index.js";
 import type { TrackedLinkRepository } from "@core/domain/repositories/TrackedLinkRepository.js";
@@ -90,7 +88,10 @@ import type { SubscriptionStatsQueryRepository } from "@core/domain/repositories
 import { PrismaSubscriptionStatsQueryRepository } from "../repositories/PrismaSubscriptionStatsQueryRepository.js";
 
 /**
- * Register all repository adapters in the container
+ * @method setupRepositories
+ * @description Registers every repository adapter, query repository and the outbox writer as
+ *              singletons.
+ * @param container - The composition root's container the repositories are registered in
  */
 export function setupRepositories(container: Container): void {
   // Register Outbox Writer
@@ -173,13 +174,6 @@ export function setupRepositories(container: Container): void {
   container.register<ConversionRepositoryPort>(
     TOKENS.ConversionRepository,
     () => new PrismaConversionRepository(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
-
-  // Register API Key Repository
-  container.register<ApiKeyRepository>(
-    TOKENS.ApiKeyRepository,
-    () => new PrismaApiKeyRepository(container.resolve(TOKENS.PrismaClient)),
     true
   );
 

@@ -33,8 +33,6 @@
       "@core/aiPromptTemplates/*": ["./packages/core/aiPromptTemplates/src/*"],
       "@core/analytics": ["./packages/core/analytics/src/index.ts"],
       "@core/analytics/*": ["./packages/core/analytics/src/*"],
-      "@core/apiKeys": ["./packages/core/apiKeys/src/index.ts"],
-      "@core/apiKeys/*": ["./packages/core/apiKeys/src/*"],
       "@core/approvals": ["./packages/core/approvals/src/index.ts"],
       "@core/approvals/*": ["./packages/core/approvals/src/*"],
       "@core/assets": ["./packages/core/assets/src/index.ts"],

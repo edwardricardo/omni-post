@@ -50,7 +50,6 @@ const extraModels = {
   customerRolePermission: customerRoleMocks.customerRolePermissionMock,
   projectMember: buildModelMock(createStore()),
   post: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
 };
 Object.assign(mockPrisma.prisma, extraModels);
 

@@ -14,11 +14,6 @@ import { createMockPrismaModule } from "./helpers/mockPrisma.js";
 
 const { mockPrisma } = createMockPrismaModule();
 
-// Add adminUserPermission model (used by cleanup helper but not in default stores)
-(mockPrisma.prisma as Record<string, unknown>).adminUserPermission = {
-  deleteMany: vi.fn(async () => ({ count: 0 })),
-};
-
 vi.mock("@infra/prisma", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, prisma: mockPrisma.prisma };

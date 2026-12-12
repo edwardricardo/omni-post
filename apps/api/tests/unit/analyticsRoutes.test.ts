@@ -20,7 +20,7 @@ import { createMockPrismaModule, createStore, buildModelMock } from "./helpers/m
 const { mockPrisma } = createMockPrismaModule();
 
 // Add extra models that analyticsRoutes handlers use (post, channel, analytics,
-// adminUserPermission, publishLog, gdprSettings, securitySettings)
+// publishLog, gdprSettings, securitySettings)
 const gdprStore = createStore();
 gdprStore.add({
   id: "gdpr-singleton",
@@ -59,7 +59,6 @@ const extraModels = {
   post: buildModelMock(createStore()),
   channel: buildModelMock(createStore()),
   analytics: buildModelMock(createStore()),
-  adminUserPermission: buildModelMock(createStore()),
   publishLog: buildModelMock(createStore()),
   gdprSettings: buildModelMock(gdprStore),
   securitySettings: buildModelMock(securityStore),

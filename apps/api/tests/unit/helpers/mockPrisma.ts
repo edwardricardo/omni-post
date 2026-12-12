@@ -462,7 +462,6 @@ export interface MockPrismaStores {
   auditLog: ModelStore<Record<string, unknown>>;
   account: ModelStore<Record<string, unknown>>;
   project: ModelStore<Record<string, unknown>>;
-  apiKey: ModelStore<Record<string, unknown>>;
   role: ModelStore<Record<string, unknown>>;
   rolePermission: ModelStore<Record<string, unknown>>;
 }
@@ -479,7 +478,6 @@ export function createMockPrismaModule() {
     auditLog: createStore(),
     account: createStore(),
     project: createStore(),
-    apiKey: createStore(),
     role: createStore(),
     rolePermission: createStore(),
   };
@@ -672,7 +670,6 @@ export function createMockPrismaModule() {
     auditLog: buildModelMock(stores.auditLog, auditLogDefaults, "id", auditLogIncludeResolver),
     account: buildModelMock(stores.account, {}, "id", accountIncludeResolver),
     project: buildModelMock(stores.project),
-    apiKey: buildModelMock(stores.apiKey),
     role: buildModelMock(stores.role, {}, "id", roleIncludeResolver),
     rolePermission: buildModelMock(stores.rolePermission),
     // Prisma client lifecycle methods

@@ -71,7 +71,7 @@ The personal-data classification ([`classification/personal-data.json`](classifi
 | Subject         | Whose data, as the classification uses it                                                             |
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | `customer-user` | The tenant account and the users of the client portal (`Account`, `CustomerUser`, `ProjectMember`, …) |
-| `admin-user`    | The operators of the Admin portal (`AdminUser`, `AdminSession`, `AdminLoginAttempt`, …)               |
+| `admin-user`    | The operators of the Admin portal (`AdminUser`, `AdminSession`, `SystemAnnouncement`, …)              |
 | `third-party`   | People who use neither portal (`Mention`, `SocialMessage`, `LinkClick`, `DsarRequest`, …)             |
 | `organisation`  | An organisation that may be a natural person                                                          |
 

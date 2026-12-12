@@ -51,7 +51,6 @@ mockPrisma.prisma.account.findMany = vi.fn(async (args?: Record<string, unknown>
 
 // Add models not in the default store
 const prismaAny = mockPrisma.prisma as Record<string, unknown>;
-prismaAny.adminUserPermission = { deleteMany: vi.fn(async () => ({ count: 0 })) };
 const noopModel = {
   findMany: vi.fn(async () => []),
   findUnique: vi.fn(async () => null),

@@ -1219,13 +1219,13 @@ describe("Row Level Security — tenant_isolation policy", () => {
     it("INSERT with mismatching accountId is rejected", async () => {
       await assert.rejects(
         asAppRole(ACCOUNT_A, async (tx) => {
-          return tx.apiKey.create({
+          return tx.integrationApiKey.create({
             data: {
               id: randomUUID(),
               accountId: ACCOUNT_B, // mismatches the GUC
-              name: "rls-test-key",
+              label: "rls-test-key",
               keyHash: "x",
-              prefix: "x",
+              keyPrefix: "x",
             },
           });
         }),
@@ -1237,24 +1237,24 @@ describe("Row Level Security — tenant_isolation policy", () => {
     it("INSERT with matching accountId succeeds and cleanup removes it", async () => {
       const id = randomUUID();
       await asAppRole(ACCOUNT_A, async (tx) => {
-        return tx.apiKey.create({
+        return tx.integrationApiKey.create({
           data: {
             id,
             accountId: ACCOUNT_A,
-            name: "rls-test-key",
+            label: "rls-test-key",
             keyHash: `kh-${id}`,
-            prefix: `p-${id.slice(0, 6)}`,
+            keyPrefix: `p-${id.slice(0, 6)}`,
           },
         });
       });
       // Verify through the owner connection then cleanup. It has to be the
-      // owner connection: `ApiKey` is RLS-covered, so reading the row back on
-      // the application's connection with no tenant bound would return zero
-      // rows and the assertion would fail for a reason that has nothing to do
-      // with whether the INSERT persisted.
-      const found = await seedPrisma.apiKey.findUnique({ where: { id } });
+      // owner connection: `IntegrationApiKey` is RLS-covered, so reading the
+      // row back on the application's connection with no tenant bound would
+      // return zero rows and the assertion would fail for a reason that has
+      // nothing to do with whether the INSERT persisted.
+      const found = await seedPrisma.integrationApiKey.findUnique({ where: { id } });
       assert.ok(found, "INSERT with matching accountId should have persisted");
-      await seedPrisma.apiKey.delete({ where: { id } });
+      await seedPrisma.integrationApiKey.delete({ where: { id } });
     });
 
     it("a tenant-scoped read plans as an index scan on a tenant-leading index", async () => {

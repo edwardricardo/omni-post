@@ -53,16 +53,6 @@ export const TOKENS = {
   // Repositories (CQRS read side)
   PostQueryRepository: Symbol.for("PostQueryRepository"),
 
-  // Repositories (API keys)
-  ApiKeyRepository: Symbol.for("ApiKeyRepository"),
-
-  // Use Cases (API keys)
-  CreateApiKeyUseCase: Symbol.for("CreateApiKeyUseCase"),
-  ValidateApiKeyUseCase: Symbol.for("ValidateApiKeyUseCase"),
-  ListApiKeysUseCase: Symbol.for("ListApiKeysUseCase"),
-  RotateApiKeyUseCase: Symbol.for("RotateApiKeyUseCase"),
-  DeactivateApiKeyUseCase: Symbol.for("DeactivateApiKeyUseCase"),
-
   // Event Dispatching
   EventDispatcher: Symbol.for("EventDispatcher"),
 

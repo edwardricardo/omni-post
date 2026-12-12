@@ -29,7 +29,7 @@
   composition root (`apps/api/src/infrastructure/container/`). Adapters
   implement the port and delegate to the destination context's service.
 
-## Inventory (44 contexts)
+## Inventory (43 contexts)
 
 | Context                  | Responsibility (one line)                                                                |
 | ------------------------ | ---------------------------------------------------------------------------------------- |
@@ -37,7 +37,6 @@
 | `ai-image`               | Generated-image use cases (gen + list).                                                  |
 | `aiPromptTemplates`      | Curated prompt-template CRUD for AI flows.                                               |
 | `analytics`              | Query-side analytics aggregations and dashboard feeds.                                   |
-| `apiKeys`                | API key issuance + revocation.                                                           |
 | `approvals`              | Multi-level approval workflows, request lifecycle, history queries.                      |
 | `assets`                 | Media asset management (upload, list, delete, share).                                    |
 | `auth`                   | Customer + admin authentication, password / token management.                            |

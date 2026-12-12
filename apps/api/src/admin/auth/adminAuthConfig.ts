@@ -1,7 +1,7 @@
 /**
  * @file adminAuthConfig.ts
  * @description Centralized configuration for admin authentication system including
- *              JWT tokens, password policies, MFA, security policies, and rate limiting.
+ *              JWT tokens, password policies, MFA and the session inactivity timeout.
  * @layer infrastructure
  */
 
@@ -40,14 +40,6 @@ export const adminAuthConfig: AdminAuthConfig = {
     backupCodesCount: 8,
   },
   security: {
-    maxLoginAttempts: 5,
-    lockoutDurationMinutes: 30,
     sessionInactivityTimeout: 30, // minutes
-    maxConcurrentSessions: 3,
-    requireMfaForRole: ["SUPER_ADMIN"], // Require MFA for super admins
-  },
-  rateLimit: {
-    loginAttemptsPerMinute: 5,
-    loginAttemptsPerHour: 20,
   },
 };

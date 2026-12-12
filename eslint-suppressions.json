@@ -39,11 +39,6 @@
       "count": 1
     }
   },
-  "apps/admin/hooks/api/useApiKeyAdminRotate.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/admin/hooks/api/useAuditLogs.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -210,11 +205,6 @@
   "apps/api/src/admin/analyticsRoutes.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "apps/api/src/admin/apiKeyAdminRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 2
     }
   },
   "apps/api/src/admin/auth/AdminAuthService.ts": {
@@ -403,11 +393,6 @@
       "count": 6
     }
   },
-  "apps/api/src/auth/apiKeyRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 17
-    }
-  },
   "apps/api/src/auth/authRoutes.ts": {
     "errors/no-inline-error": {
       "count": 10
@@ -483,7 +468,7 @@
   },
   "apps/api/src/auth/rbacMiddleware.ts": {
     "errors/no-inline-error": {
-      "count": 14
+      "count": 3
     }
   },
   "apps/api/src/auth/rbacRoutes.ts": {
@@ -814,11 +799,6 @@
       "count": 2
     }
   },
-  "apps/api/src/infrastructure/repositories/PrismaApiKeyRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "apps/api/src/infrastructure/repositories/PrismaApprovalRequestRepository.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -1114,11 +1094,6 @@
   "apps/api/src/lib/templates/ServerTemplateEngine.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "apps/api/src/lib/withTimeout.ts": {
-    "errors/no-inline-error": {
-      "count": 2
     }
   },
   "apps/api/src/links/linkRoutes.ts": {
@@ -1482,11 +1457,6 @@
   "apps/api/tests/unit/application/AnalyticsUseCases.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 9
-    }
-  },
-  "apps/api/tests/unit/application/ApiKeyUseCases.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 1
     }
   },
   "apps/api/tests/unit/application/ai/GenerateLocalizedContentUseCase.test.ts": {
@@ -2574,14 +2544,6 @@
       "count": 8
     }
   },
-  "packages/core/apiKeys/src/ApiKeyUseCases.ts": {
-    "errors/no-inline-error": {
-      "count": 13
-    },
-    "errors/no-runtime-error": {
-      "count": 5
-    }
-  },
   "packages/core/application/tests/unit/UseCase.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
@@ -3128,11 +3090,6 @@
   },
   "packages/core/domain/src/errors/RepositoryFailureError.ts": {
     "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "packages/core/domain/src/repositories/ApiKeyRepository.ts": {
-    "errors/no-inline-error": {
       "count": 1
     }
   },

@@ -155,25 +155,27 @@ describe("RbacService Tests", () => {
     stores.rolePermission.clear();
   });
 
-  describe("hasPermission", () => {
+  describe("what each role holds", () => {
     it("should grant SUPER_ADMIN all permissions", async () => {
-      const hasUserManage = await rbacService.hasPermission("SUPER_ADMIN", Permission.USER_MANAGE);
-      const hasSystemConfigure = await rbacService.hasPermission(
-        "SUPER_ADMIN",
-        Permission.SYSTEM_CONFIGURE
-      );
+      const hasUserManage = await rbacService.hasAnyPermission("SUPER_ADMIN", [
+        Permission.USER_MANAGE,
+      ]);
+      const hasSystemConfigure = await rbacService.hasAnyPermission("SUPER_ADMIN", [
+        Permission.SYSTEM_CONFIGURE,
+      ]);
 
       expect(hasUserManage).toBe(true);
       expect(hasSystemConfigure).toBe(true);
     });
 
     it("should grant ADMIN limited permissions", async () => {
-      const hasUserManage = await rbacService.hasPermission("ADMIN", Permission.USER_MANAGE);
-      const hasPricingManage = await rbacService.hasPermission("ADMIN", Permission.PRICING_MANAGE);
-      const hasSystemConfigure = await rbacService.hasPermission(
-        "ADMIN",
-        Permission.SYSTEM_CONFIGURE
-      );
+      const hasUserManage = await rbacService.hasAnyPermission("ADMIN", [Permission.USER_MANAGE]);
+      const hasPricingManage = await rbacService.hasAnyPermission("ADMIN", [
+        Permission.PRICING_MANAGE,
+      ]);
+      const hasSystemConfigure = await rbacService.hasAnyPermission("ADMIN", [
+        Permission.SYSTEM_CONFIGURE,
+      ]);
 
       expect(hasUserManage).toBe(true);
       expect(hasPricingManage).toBe(false);
@@ -181,12 +183,11 @@ describe("RbacService Tests", () => {
     });
 
     it("should grant SUPPORT read-only permissions", async () => {
-      const hasUserRead = await rbacService.hasPermission("SUPPORT", Permission.USER_READ);
-      const hasUserManage = await rbacService.hasPermission("SUPPORT", Permission.USER_MANAGE);
-      const hasSystemConfigure = await rbacService.hasPermission(
-        "SUPPORT",
-        Permission.SYSTEM_CONFIGURE
-      );
+      const hasUserRead = await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_READ]);
+      const hasUserManage = await rbacService.hasAnyPermission("SUPPORT", [Permission.USER_MANAGE]);
+      const hasSystemConfigure = await rbacService.hasAnyPermission("SUPPORT", [
+        Permission.SYSTEM_CONFIGURE,
+      ]);
 
       expect(hasUserRead).toBe(true);
       expect(hasUserManage).toBe(false);

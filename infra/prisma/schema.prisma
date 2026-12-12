@@ -34,7 +34,6 @@ model Account {
   updatedAt                   DateTime                     @updatedAt @db.Timestamptz(6)
   projects                    Project[]
   channels                    Channel[]
-  apiKeys                     ApiKey[]
   contentTemplates            ContentTemplate[]
   instagramStoryProjects      InstagramStoryProject[]
   videoProcessingJobs         VideoProcessingJob[]
@@ -201,11 +200,8 @@ model AdminUser {
   updatedAt             DateTime  @updatedAt @db.Timestamptz(6)
 
   // Relationships
-  sessions      AdminSession[]
-  auditLogs     AuditLog[]            @relation("PerformedBy")
-  permissions   AdminUserPermission[]
-  roleHistory   AdminRoleHistory[]
-  loginAttempts AdminLoginAttempt[]
+  sessions  AdminSession[]
+  auditLogs AuditLog[]     @relation("PerformedBy")
   // @@index([createdAt]) - REMOVED: Admin users rarely queried by creation date alone
 
   // @@index([email]) - REMOVED: Already unique indexed
@@ -220,8 +216,8 @@ model AdminSession {
   userId           String
   // SHA-256 hex digest of the refresh JWT. Plaintext token only exists in
   // the user's cookie / Authorization header; lookups hash the incoming
-  // value and compare against this column. Same canonical pattern as
-  // ApiKey.keyHash — protects against DB exfiltration leaking live tokens.
+  // value and compare against this column, so a copy of the table leaks
+  // no live token.
   refreshTokenHash String    @unique
   ipAddress        String?
   userAgent        String?
@@ -292,45 +288,6 @@ model SecretRotationLog {
 
   @@index([secretName, rotatedAt(sort: Desc)])
   @@index([secretCategory])
-}
-
-model AdminUserPermission {
-  id         String    @id @default(uuid())
-  userId     String
-  resource   String
-  action     String
-  scope      String?   @default("*")
-  conditions Json?
-  grantedBy  String?
-  grantedAt  DateTime  @default(now()) @db.Timestamptz(6)
-  expiresAt  DateTime? @db.Timestamptz(6)
-  isActive   Boolean   @default(true)
-
-  user AdminUser @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([userId, resource, action, scope])
-  @@index([userId, isActive])
-  @@index([resource, action])
-  @@index([expiresAt])
-  @@index([grantedAt])
-}
-
-model AdminRoleHistory {
-  id             String    @id @default(uuid())
-  userId         String?
-  oldRole        String
-  newRole        String
-  reason         String?
-  changedBy      String?
-  changedAt      DateTime  @default(now()) @db.Timestamptz(6)
-  effectiveFrom  DateTime  @default(now()) @db.Timestamptz(6)
-  effectiveUntil DateTime? @db.Timestamptz(6)
-
-  user AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([userId, changedAt])
-  @@index([changedBy])
-  @@index([effectiveFrom, effectiveUntil])
 }
 
 model CustomerUser {
@@ -601,34 +558,6 @@ enum ReviewDecision {
   APPROVED
   REJECTED
   CHANGES_REQUESTED
-}
-
-model AdminLoginAttempt {
-  id              String   @id @default(uuid())
-  userId          String?
-  email           String
-  success         Boolean  @default(false)
-  failureReason   String?
-  mfaAttempted    Boolean  @default(false)
-  mfaSuccess      Boolean?
-  ipAddress       String?
-  userAgent       String?
-  deviceId        String?
-  location        Json?
-  isBlocked       Boolean  @default(false)
-  blockReason     String?
-  threatScore     Int?     @default(0)
-  requiresCaptcha Boolean  @default(false)
-  attemptedAt     DateTime @default(now()) @db.Timestamptz(6)
-
-  user AdminUser? @relation(fields: [userId], references: [id], onDelete: SetNull)
-
-  @@index([email, attemptedAt])
-  @@index([ipAddress, attemptedAt])
-  @@index([userId, attemptedAt])
-  @@index([success, attemptedAt])
-  @@index([isBlocked, threatScore])
-  @@index([deviceId])
 }
 
 model Project {
@@ -1038,30 +967,6 @@ model Tweet {
   @@index([status])
   @@index([publishedAt])
   @@index([createdAt])
-}
-
-model ApiKey {
-  id               String    @id @default(uuid())
-  accountId        String
-  name             String
-  keyHash          String    @unique
-  prefix           String
-  permissions      String[]  @default(["read"])
-  rateLimit        Int       @default(1000)
-  expiresAt        DateTime? @db.Timestamptz(6)
-  lastUsedAt       DateTime? @db.Timestamptz(6)
-  isActive         Boolean   @default(true)
-  rotationSchedule String? // cron expression
-  createdAt        DateTime  @default(now()) @db.Timestamptz(6)
-  updatedAt        DateTime  @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, isActive])
-  // @@index([keyHash]) - REMOVED: Already unique indexed
-  @@index([expiresAt])
-  @@index([lastUsedAt])
 }
 
 model ContentTemplate {
@@ -1631,7 +1536,6 @@ model TemplateComponent {
   content     Json // Component content structure
   variables   Json                  @default("[]")
   platforms   String[]              @default([])
-  isReusable  Boolean               @default(true)
 
   // Usage in templates
   templates TemplateComponentUsage[]
@@ -1641,7 +1545,6 @@ model TemplateComponent {
   updatedAt DateTime @updatedAt @db.Timestamptz(6)
 
   @@index([type])
-  @@index([isReusable])
   @@index([platforms])
   @@index([createdAt])
 }
@@ -1786,15 +1689,6 @@ model OutboxEvent {
   @@index([eventType])
   @@index([createdAt])
   @@index([nextRetryAt, occurredAt], where: raw("\"publishedAt\" IS NULL AND \"retryCount\" < \"maxRetries\""), map: "idx_outbox_claim_hot")
-}
-
-model OutboxInbox {
-  messageId   String   @id
-  processedAt DateTime @default(now()) @db.Timestamptz(6)
-  consumerId  String
-
-  @@index([processedAt])
-  @@map("outbox_inbox")
 }
 
 // Saga Pattern - durable saga instance persistence
