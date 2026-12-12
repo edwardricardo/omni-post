@@ -145,4 +145,16 @@ describe("ContentEditorCore as the post composer renders it", () => {
     expect(screen.getByRole("img", { name: "photo.png" }).getAttribute("src")).toBe(PREVIEW_URL);
     expect(onMediaAdd).toHaveBeenCalledWith([image]);
   });
+
+  it("counts past the smallest limit and shows no per-network verdict when the text is too long", () => {
+    renderComposerEditor();
+    fireEvent.click(screen.getByRole("button", { name: "Bluesky" }));
+
+    fireEvent.change(screen.getByPlaceholderText(PLACEHOLDER), {
+      target: { value: "x".repeat(301) },
+    });
+
+    expect(characterCount()).toBe("301 / 300");
+    expect(screen.queryByText(/Compatible|Needs Adaptation|Platform Compatibility/)).toBeNull();
+  });
 });

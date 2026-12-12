@@ -27,7 +27,7 @@
       "total": 1194
     },
     "blocks": {
-      "total": 14807,
+      "total": 14808,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14555
+        "BEHAVIOURAL": 14556
       }
     },
     "deleted": {
@@ -97132,7 +97132,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::lists every network in the default selector and hands the selection to the composer",
@@ -97168,6 +97168,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd6dc77acad8559da03eacd0b206d29128a269c7f9baa70ec99cf527444471cd"
+        },
+        {
+          "id": "apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx::counts past the smallest limit and shows no per-network verdict when the text is too long",
+          "line": 149,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "97d8978e0abbc811c483fae25c4441ac607b28e0cd7516c24069ca8698e42ed8"
         }
       ],
       "verdict": "KEEP",

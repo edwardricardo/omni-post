@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1185  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14807 |
+| Blocks                  | 14808 |
 | Blocks with a criterion | 247   |
 
 ## Slice 2.6a
@@ -1124,7 +1124,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/channels/channelDateFormatters.test.tsx`                                   | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/hooks/autoSaveDraftLocale.test.ts`                                         | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/instrumentation.test.ts`                                                   | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx`                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/unit/posts/contentEditorCoreDefaults.test.tsx`                                  | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/posts/contentLocaleOptions.test.tsx`                                       | test             | 6      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/client/tests/unit/proxy.test.ts`                                                             | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/scheduling/calendarLocaleFormatting.test.tsx`                              | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
