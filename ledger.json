@@ -27,7 +27,7 @@
       "total": 1193
     },
     "blocks": {
-      "total": 14811,
+      "total": 14809,
       "decorative": 247,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14559
+        "BEHAVIOURAL": 14557
       }
     },
     "deleted": {
@@ -91046,74 +91046,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should use proxy URL and include credentials",
           "line": 21,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0cba6590e7fd1955d90679599ed2148e5245bbfb36c36672eabc579a7d12552d"
+          "bodyHash": "8c3ee92badd8f5d20fb2a37d39177410e816a01beffb66aae275b67822d19003"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should NOT include Authorization header (proxy handles it)",
           "line": 41,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f2d558279d8a998efef65bf3fc35de2504c94101d33a53ac48ffdb44800e7188"
+          "bodyHash": "07b4c00bc8bfa0376db427423e506e10cb40b7b5902ce7435319e49405559815"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should throw ApiError when response is not ok",
           "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f77770a6de99b61f4d5a33bf6268704c37459311afa43034b7e03e51349cdd86"
+          "bodyHash": "4ac573200a063144b5d8c9603ffccd3570dc426c4a8e85821dea1e50afde493b"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should handle JSON parsing errors gracefully",
           "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6e0db76fa443eb71dd777f221aa71190282c79fdc26386af72e67bb44018ac47"
-        },
-        {
-          "id": "apps/client/lib/api/__tests__/client.test.ts::should fetch health status successfully",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "72dae6e4401a16265478eaa1aab44c2d619ecaf50014b0921739b0d117914280"
+          "bodyHash": "71639984aee4adb51adf3571720915975375cde7199e28d1044399cf2a25602c"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should fetch posts with query parameters",
-          "line": 139,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a31ba02bdc9c126fa11f35245f72cc7b9c79dcb3884393426285d7e056a91cc"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should fetch all providers",
-          "line": 167,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "288fc1f674be5e617c2cea8785fda6ca5bae8e1fdbb1accc07b23d0c6d4b7f03"
         },
         {
-          "id": "apps/client/lib/api/__tests__/client.test.ts::should fetch provider health",
-          "line": 194,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f9481c97fb1b40faa08cfda67ddc902d2737725f2b8d30d71406fc959a8f425c"
-        },
-        {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should upload file with FormData through proxy",
-          "line": 223,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92f5daee8a86f77084712fac78d06752992fcbda2f2ceb8cb9332f78f066e1a5"
         },
         {
           "id": "apps/client/lib/api/__tests__/client.test.ts::should generate content with prompt and options",
-          "line": 251,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8758d963606974d55c64322e0a4d38a16beda3bc871463f4bee78552650a0b33"

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1184  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14811 |
+| Blocks                  | 14809 |
 | Blocks with a criterion | 247   |
 
 ## Slice 2.6a
@@ -1059,7 +1059,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/components/ai/analytics/hooks/usePredictiveData/__tests__/mappers.test.ts`            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/auth/MfaChallengeForm.test.tsx`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/components/team/TeamMemberRow.test.tsx`                                               | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/lib/api/__tests__/client.test.ts`                                                     | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/lib/api/__tests__/client.test.ts`                                                     | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/context.test.tsx`                                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/hooks.test.tsx`                                                     | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/lib/api/__tests__/setup.ts`                                                           | helper           | 0      | 0          | KEEP       | machine                         | imported             |
