@@ -441,7 +441,7 @@ registrations stay above as they were decided. What the two decisions decided fo
 
 ## Amendment of 2026-12-11: the customer API key slice leaves
 
-The Maintainer's decision of 2026-12-11 (decision D130), carried out by #@@PR@@. The clause of decision 11 that the
+The Maintainer's decision of 2026-12-11 (decision D130), carried out by #1125. The clause of decision 11 that the
 customer `ApiKey` slice is deleted stays above as it was decided. What the decision decided for that slice and its
 table:
 

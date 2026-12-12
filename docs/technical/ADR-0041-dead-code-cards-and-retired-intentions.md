@@ -645,7 +645,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `POST /admin/api-keys/:id/rotate`), the package `@core/apiKeys` with its port and
      repository, the administrator's page `/security/apikeys` with its hook and client, the permission
      `apikeys:admin_rotate` and the table `ApiKey` with its guard entry and its row-security policy
-     left on 2026-12-11 with #@@PR@@, by the Maintainer's decisions of 2026-10-06 (decision D4 of
+     left on 2026-12-11 with #1125, by the Maintainer's decisions of 2026-10-06 (decision D4 of
      ADR-0034) and 2026-12-11 (decision D130). The slice was written with the first commit of the
      tree on 2026-03-08 (`5603d6be8`), and the administrator's rotation route, page and permission
      on 2026-05-06 (`b485a0a04`), read in `git log`, to let a customer issue, list, rotate and
@@ -663,7 +663,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `debugPermissions` and `requireContextPermission` of `apps/api/src/auth/rbacMiddleware.ts`,
      `recordLoginAttempt` of `apps/api/src/auth/redisSessionHelpers.ts` with its key prefix and its
      two calls in the administrators' sign-in (`AuthServiceCore.login`), and the `X-API-Key`
-     security scheme of the OpenAPI document left on 2026-12-11 with #@@PR@@, by this record's card
+     security scheme of the OpenAPI document left on 2026-12-11 with #1125, by this record's card
      and the Maintainer's decision of 2026-12-11 (decision D131) that the row rides in the pull
      request of the customer `ApiKey` slice. The functions and the list were written with the first
      commit of the tree on 2026-03-08 (`5603d6be8`) and the scheme on 2026-03-09 (`0e343c6b0`),
@@ -684,7 +684,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `security.maxLoginAttempts`, `lockoutDurationMinutes`, `maxConcurrentSessions` and
      `requireMfaForRole`, and the block `rateLimit` with its two keys, of
      `apps/api/src/admin/auth/adminAuthConfig.ts`, with their types, left on 2026-12-11 with
-     #@@PR@@, by card C3 and the Maintainer's decisions of 2026-12-11 (decisions D131 and D132),
+     #1125, by card C3 and the Maintainer's decisions of 2026-12-11 (decisions D131 and D132),
      and the row of `BCRYPT_ROUNDS` left `docs/security/SECRETS.md`. They were written with the
      first commit of the tree on 2026-03-08 (`5603d6be8`), read in `git log`, to set the lockout,
      the cap on concurrent sessions, the roles that must use a second factor and the rate limit of
@@ -696,7 +696,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      and the catalog entry `OAUTH_ENCRYPTION_KEY`, which a live query reads, stay.
    - **Card C7, the inert schema.** The tables `AdminUserPermission`, `AdminRoleHistory`,
      `AdminLoginAttempt` and `OutboxInbox` and the column `TemplateComponent.isReusable` with its
-     index left on 2026-12-11 with #@@PR@@, by the migration
+     index left on 2026-12-11 with #1125, by the migration
      `20261211010000_remove_unread_admin_tables_outbox_inbox_and_reusable_flag`, by this record's
      card and the Maintainer's decision of 2026-12-11 (decision D132). The first three and the
      column were written with the first commit of the tree on 2026-03-08 (`5603d6be8`) and the
@@ -713,7 +713,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
 
 - **Personal data**: recording these decisions changes no inventory row. DC-7 removed the models
   `AdminLoginAttempt`, `AdminUserPermission` and `AdminRoleHistory`, whose personal fields the
-  `personal-data` inventory listed, with #@@PR@@, and their entries left the inventory with them,
+  `personal-data` inventory listed, with #1125, and their entries left the inventory with them,
   as did those of `ApiKey`, which that pull request removed;
   `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
@@ -741,7 +741,7 @@ actions, the fields the list sends, the menu entry, the quick action and the hel
 pull request of the removal of the webhook dashboard surface, whose paths that page lists; none for
 the other decisions of this record but one: no other page lists the paths they touch. The
 exception is `docs/support/first-administrator.md`, which lists
-`apps/api/src/auth/authServiceCore.ts`, a file #@@PR@@ edited to remove the two calls of
+`apps/api/src/auth/authServiceCore.ts`, a file #1125 edited to remove the two calls of
 `recordLoginAttempt` from the administrators' sign-in; no sentence of that page describes what
 the calls did, so it is not updated. `docs/support/classification/non-features.json — removed:
 the entries of the three candidates of the customer API key slice`, in the same pull request.
