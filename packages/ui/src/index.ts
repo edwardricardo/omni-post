@@ -43,7 +43,6 @@ export {
 export * from "./components/business/ChannelMultiSelect";
 export * from "./components/business/ContentEditorCore";
 export { EmojiPickerButton } from "./components/business/EmojiPickerButton";
-export * from "./components/business/ValidationContentEditor";
 
 // Utils
 export { cn } from "./lib/utils";
