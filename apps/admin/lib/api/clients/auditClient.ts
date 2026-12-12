@@ -1,7 +1,7 @@
 /**
  * @file auditClient.ts
- * @description Admin audit log endpoints — list with filters and aggregate
- *              statistics.
+ * @description Admin audit log endpoint — lists the audit logs that match
+ *              the given filters.
  * @layer infrastructure
  */
 
@@ -9,8 +9,8 @@ import type { AuditLog, AuditLogFilters } from "../types";
 import { http } from "./http";
 
 /**
- * @const auditClient
- * @description Methods for `/admin/audit/*`.
+ * @constant auditClient
+ * @description Methods for `/admin/audit/logs`.
  */
 export const auditClient = {
   getLogs: (filters?: AuditLogFilters) => {
@@ -29,6 +29,4 @@ export const auditClient = {
       `/admin/audit/logs${qs ? `?${qs}` : ""}`
     );
   },
-
-  getStats: () => http<{ stats: Record<string, unknown> }>("/admin/audit/stats"),
 };

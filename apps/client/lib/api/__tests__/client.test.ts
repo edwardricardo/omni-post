@@ -21,14 +21,14 @@ describe("ApiClient", () => {
     it("should use proxy URL and include credentials", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: () => Promise.resolve({ ok: true, status: "healthy" }),
+        json: () => Promise.resolve({ ok: true, data: [], total: 0 }),
       });
 
-      await apiClient.getHealth();
+      await apiClient.getProjects();
 
       // All requests go through the proxy at /api/backend/
       expect(mockFetch).toHaveBeenCalledWith(
-        "/api/backend/health",
+        "/api/backend/projects",
         expect.objectContaining({
           credentials: "include",
           headers: expect.objectContaining({
@@ -41,10 +41,10 @@ describe("ApiClient", () => {
     it("should NOT include Authorization header (proxy handles it)", async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
-        json: () => Promise.resolve({ ok: true, status: "healthy" }),
+        json: () => Promise.resolve({ ok: true, data: [], total: 0 }),
       });
 
-      await apiClient.getHealth();
+      await apiClient.getProjects();
 
       const [_url, options] = mockFetch.mock.calls[0] as [string, RequestInit];
       const headers = options.headers as Record<string, string>;
@@ -66,7 +66,7 @@ describe("ApiClient", () => {
           }),
       });
 
-      await expect(apiClient.getHealth()).rejects.toThrow(ApiError);
+      await expect(apiClient.getProjects()).rejects.toThrow(ApiError);
 
       // Reset mock for second call
       mockFetch.mockResolvedValueOnce({
@@ -81,7 +81,7 @@ describe("ApiClient", () => {
           }),
       });
 
-      await expect(apiClient.getHealth()).rejects.toThrow("Resource not found");
+      await expect(apiClient.getProjects()).rejects.toThrow("Resource not found");
     });
 
     it("should handle JSON parsing errors gracefully", async () => {
@@ -92,7 +92,7 @@ describe("ApiClient", () => {
         json: () => Promise.reject(new Error("Invalid JSON")),
       });
 
-      await expect(apiClient.getHealth()).rejects.toThrow(ApiError);
+      await expect(apiClient.getProjects()).rejects.toThrow(ApiError);
 
       // Reset mock for second call
       mockFetch.mockResolvedValueOnce({
@@ -102,36 +102,7 @@ describe("ApiClient", () => {
         json: () => Promise.reject(new Error("Invalid JSON")),
       });
 
-      await expect(apiClient.getHealth()).rejects.toThrow("HTTP 500: Internal Server Error");
-    });
-  });
-
-  describe("Health Endpoint", () => {
-    it("should fetch health status successfully", async () => {
-      const mockHealth = {
-        ok: true,
-        status: "healthy",
-        timestamp: "2024-01-01T00:00:00Z",
-        uptime: 3600,
-      };
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve(mockHealth),
-      });
-
-      const result = await apiClient.getHealth();
-
-      expect(result).toEqual(mockHealth);
-      expect(mockFetch).toHaveBeenCalledWith(
-        "/api/backend/health",
-        expect.objectContaining({
-          credentials: "include",
-          headers: expect.objectContaining({
-            "Content-Type": "application/json",
-          }),
-        })
-      );
+      await expect(apiClient.getProjects()).rejects.toThrow("HTTP 500: Internal Server Error");
     });
   });
 
@@ -189,33 +160,6 @@ describe("ApiClient", () => {
 
       expect(result).toEqual(mockProviders);
       expect(mockFetch).toHaveBeenCalledWith("/api/backend/providers", expect.any(Object));
-    });
-
-    it("should fetch provider health", async () => {
-      const providerId = "x";
-      const mockHealth = {
-        ok: true,
-        health: {
-          id: providerId,
-          status: "healthy",
-          latency: 150,
-          lastCheck: "2024-01-01T00:00:00Z",
-          errorRate: 0,
-        },
-      };
-
-      mockFetch.mockResolvedValueOnce({
-        ok: true,
-        json: () => Promise.resolve(mockHealth),
-      });
-
-      const result = await apiClient.getProviderHealth(providerId);
-
-      expect(result).toEqual(mockHealth);
-      expect(mockFetch).toHaveBeenCalledWith(
-        `/api/backend/providers/${providerId}/health`,
-        expect.any(Object)
-      );
     });
   });
 

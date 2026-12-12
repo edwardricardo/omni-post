@@ -4,8 +4,9 @@
  *              clients (Dashboard, Audit, MFA, RBAC, Secrets, Channels,
  *              OIDC, Providers) into the single
  *              `api` object used across the admin app, exposing them under a
- *              nested shape (`api.admin.X`, `api.audit.X`,
- *              `api.security.mfa.X`, `api.security.rbac.X`). Types are
+ *              nested shape (`api.admin.X`, `api.audit.X`, and
+ *              `api.security.<domain>.X` for MFA, RBAC, secrets, channels,
+ *              OIDC and providers). Types are
  *              re-exported for consumers that import them from
  *              `@/lib/apiClient`.
  * @layer infrastructure
@@ -49,7 +50,6 @@ export const api = {
   // Audit
   audit: {
     getLogs: auditClient.getLogs,
-    getStats: auditClient.getStats,
   },
 
   // Security — MFA + RBAC
@@ -59,7 +59,6 @@ export const api = {
       setup: mfaClient.setup,
       verifySetup: mfaClient.verifySetup,
       disable: mfaClient.disable,
-      regenerateBackupCodes: mfaClient.regenerateBackupCodes,
       getUserStatus: mfaClient.getUserStatus,
       forceDisable: mfaClient.forceDisable,
     },

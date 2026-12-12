@@ -1,25 +1,17 @@
 /**
  * @file client.ts
- * @description Facade for the client app's API surface. Composes 9 per-domain
- *              clients (Health, Accounts, Projects, Posts, Providers,
- *              Channels, Saga, Uploads, AI) and exposes a single
- *              `apiClient` instance with a flat method shape — callers call
- *              `apiClient.getPosts()` without knowing the underlying split.
+ * @description Facade for the client app's API surface. Composes 7 per-domain
+ *              clients (Accounts, Projects, Posts, Providers, Saga, Uploads,
+ *              AI) and exposes a single `apiClient` instance with a flat
+ *              method shape — callers call `apiClient.getPosts()` without
+ *              knowing the underlying split.
  *              All requests route through the Next.js proxy (`/api/backend`)
  *              so authentication is handled via httpOnly cookies — no tokens
  *              in browser storage.
  * @layer infrastructure
  */
 
-import type {
-  ApiResponse,
-  Channel,
-  HealthResponse,
-  PaginatedResponse,
-  Post,
-  Project,
-  UpdatePostRequest,
-} from "./types";
+import type { ApiResponse, PaginatedResponse, Post, Project, UpdatePostRequest } from "./types";
 
 import { AccountsClient } from "./clients/accountsClient";
 import { AiClient } from "./clients/aiClient";
@@ -30,12 +22,6 @@ import {
   type OptimizedContent,
 } from "./clients/aiClient";
 import {
-  ChannelsClient,
-  type CreateChannelInput,
-  type UpdateChannelInput,
-} from "./clients/channelsClient";
-import { HealthClient } from "./clients/healthClient";
-import {
   PostsClient,
   type ListPostsParams,
   type ArchiveBatchResponse,
@@ -43,12 +29,7 @@ import {
   type HardDeleteBatchResponse,
 } from "./clients/postsClient";
 import { ProjectsClient } from "./clients/projectsClient";
-import {
-  ProvidersClient,
-  type ProviderEnvelope,
-  type ProviderHealthEnvelope,
-  type ProvidersListResponse,
-} from "./clients/providersClient";
+import { ProvidersClient, type ProvidersListResponse } from "./clients/providersClient";
 import { PROXY_BASE } from "./clients/request";
 import {
   SagaClient,
@@ -66,31 +47,22 @@ import { UploadsClient, type UploadResult, type UploadType } from "./clients/upl
  *              once and exported as the `apiClient` singleton.
  */
 class ApiClient {
-  private readonly health: HealthClient;
   private readonly accounts: AccountsClient;
   private readonly projects: ProjectsClient;
   private readonly posts: PostsClient;
   private readonly providers: ProvidersClient;
-  private readonly channels: ChannelsClient;
   private readonly saga: SagaClient;
   private readonly uploads: UploadsClient;
   private readonly ai: AiClient;
 
   constructor(baseUrl: string = PROXY_BASE) {
-    this.health = new HealthClient(baseUrl);
     this.accounts = new AccountsClient(baseUrl);
     this.projects = new ProjectsClient(baseUrl);
     this.posts = new PostsClient(baseUrl);
     this.providers = new ProvidersClient(baseUrl);
-    this.channels = new ChannelsClient(baseUrl);
     this.saga = new SagaClient(baseUrl);
     this.uploads = new UploadsClient(baseUrl);
     this.ai = new AiClient(baseUrl);
-  }
-
-  // Health
-  getHealth(): Promise<HealthResponse> {
-    return this.health.getHealth();
   }
 
   // Accounts
@@ -101,14 +73,6 @@ class ApiClient {
   // Projects
   getProjects(): Promise<PaginatedResponse<Project>> {
     return this.projects.getProjects();
-  }
-
-  getProject(id: string): Promise<ApiResponse<Project>> {
-    return this.projects.getProject(id);
-  }
-
-  createProject(data: { name: string; description?: string }): Promise<ApiResponse<Project>> {
-    return this.projects.createProject(data);
   }
 
   // Posts
@@ -143,39 +107,6 @@ class ApiClient {
   // Providers
   getProviders(): Promise<ProvidersListResponse> {
     return this.providers.getProviders();
-  }
-
-  getActiveProviders(): Promise<ProvidersListResponse> {
-    return this.providers.getActiveProviders();
-  }
-
-  getProviderById(id: string): Promise<ProviderEnvelope> {
-    return this.providers.getProviderById(id);
-  }
-
-  getProviderHealth(id: string): Promise<ProviderHealthEnvelope> {
-    return this.providers.getProviderHealth(id);
-  }
-
-  // Channels
-  getChannels(providerId?: string): Promise<PaginatedResponse<Channel>> {
-    return this.channels.getChannels(providerId);
-  }
-
-  getChannel(id: string): Promise<ApiResponse<Channel>> {
-    return this.channels.getChannel(id);
-  }
-
-  createChannel(data: CreateChannelInput): Promise<ApiResponse<Channel>> {
-    return this.channels.createChannel(data);
-  }
-
-  updateChannel(id: string, data: UpdateChannelInput): Promise<ApiResponse<Channel>> {
-    return this.channels.updateChannel(id, data);
-  }
-
-  deleteChannel(id: string): Promise<ApiResponse<void>> {
-    return this.channels.deleteChannel(id);
   }
 
   // Saga (post-publishing) — drives create / schedule / publish-now

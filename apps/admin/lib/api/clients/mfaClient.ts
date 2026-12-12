@@ -22,7 +22,7 @@ interface MfaSetupResponse {
 }
 
 /**
- * @const mfaClient
+ * @constant mfaClient
  * @description Methods for `/admin/auth/mfa/*` and per-user MFA admin
  *              endpoints.
  */
@@ -43,12 +43,6 @@ export const mfaClient = {
 
   disable: (mfaToken: string) =>
     http<{ ok: boolean }>("/admin/auth/mfa/disable", {
-      method: "POST",
-      body: JSON.stringify({ token: mfaToken }),
-    }),
-
-  regenerateBackupCodes: (mfaToken: string) =>
-    http<BackupCodesResponse>("/admin/auth/mfa/regenerate-backup-codes", {
       method: "POST",
       body: JSON.stringify({ token: mfaToken }),
     }),

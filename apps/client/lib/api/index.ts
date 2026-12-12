@@ -1,6 +1,7 @@
 /**
  * @file index.ts
- * @description Barrel export for the API layer, re-exporting the API client singleton, all TanStack Query hooks, types, and the React context provider.
+ * @description Barrel export for the API layer, re-exporting the API client singleton, the
+ *              providers query hook, the API types and the React context provider.
  * @layer infrastructure
  */
 
@@ -15,13 +16,10 @@ export type {
   PostThread,
   Provider,
   ProviderCapability,
-  ProviderHealth,
-  Channel,
   CreatePostRequest,
   UpdatePostRequest,
   PaginatedResponse,
   ApiResponse,
-  HealthResponse,
   ValidationError,
   ErrorResponse,
 } from "./types";
