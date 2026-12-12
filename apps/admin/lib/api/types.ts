@@ -1,9 +1,8 @@
 /**
  * @file types.ts
  * @description Shared types for the admin API surface — dashboard, accounts,
- *              subscriptions, audit logs, MFA, and RBAC. Re-exported by
- *              `apiClient.ts` so existing consumers continue to import them
- *              from `@/lib/apiClient`.
+ *              subscriptions, audit logs, MFA, and RBAC. `apiClient.ts`
+ *              re-exports the ones consumers import from `@/lib/apiClient`.
  * @layer infrastructure
  */
 
@@ -110,14 +109,6 @@ export interface AccountListFilters {
   limit?: number;
 }
 
-export interface AccountProject {
-  id: string;
-  accountId: string;
-  name: string;
-  locale: string;
-  createdAt: string;
-}
-
 // ---------------------------------------------------------------------------
 // Subscriptions
 // ---------------------------------------------------------------------------
@@ -208,15 +199,6 @@ export interface RoleInfo {
   userCount: number;
   isSystem: boolean;
   level: number;
-}
-
-export interface UserPermissions {
-  user: {
-    id: string;
-    role: string;
-  };
-  permissions: string[];
-  permissionCategories: Record<string, string[]>;
 }
 
 export interface RbacHierarchy {

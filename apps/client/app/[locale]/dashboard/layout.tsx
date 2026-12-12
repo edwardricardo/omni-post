@@ -35,7 +35,6 @@ import {
   CheckCircle,
   Image,
   Share2,
-  ListTodo,
   ClipboardList,
   Megaphone,
   Puzzle,
@@ -88,7 +87,6 @@ const navigation: ReadonlyArray<NavItem> = [
   { key: "approvals", href: "/dashboard/approvals", icon: CheckCircle },
   { key: "assets", href: "/dashboard/assets", icon: Image },
   { key: "tasks", href: "/dashboard/tasks", icon: ClipboardList },
-  { key: "queue", href: "/dashboard/queue", icon: ListTodo },
   { key: "channels", href: "/dashboard/channels", icon: Share2 },
   { key: "integrations", href: "/dashboard/integrations", icon: Puzzle },
   { key: "settings", href: "/dashboard/settings/brand-voice", icon: Settings },
@@ -96,6 +94,11 @@ const navigation: ReadonlyArray<NavItem> = [
   { key: "aiSettings", href: "/dashboard/settings/ai", icon: BrainCircuit },
 ];
 
+/**
+ * @component DashboardLayout
+ * @description Shell of the customer dashboard: the header, the navigation
+ *              sidebar and the page content.
+ */
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, logout } = useAuth();
   const t = useTranslations("nav");

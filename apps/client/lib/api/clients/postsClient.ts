@@ -1,8 +1,8 @@
 /**
  * @file postsClient.ts
- * @description Posts domain client. Covers post CRUD, post media, and post
- *              threading endpoints. Publishing operations live in
- *              `publishingClient.ts`.
+ * @description Posts domain client. Covers post CRUD and the batch archive,
+ *              duplicate and hard-delete endpoints. Publishing runs through the
+ *              saga client, `sagaClient.ts`.
  * @layer infrastructure
  */
 
@@ -56,20 +56,9 @@ export interface DuplicateBatchResponse {
   notFoundIds: string[];
 }
 
-export interface AddPostMediaInput {
-  type: "image" | "video" | "gif";
-  url: string;
-  w?: number;
-  h?: number;
-  durationMs?: number;
-  alt?: string;
-}
-
-export type ThreadingStrategy = "AUTO" | "MANUAL" | "SINGLE";
-
 /**
  * @class PostsClient
- * @description Client for `/posts` and `/posts/:id/media`, `/posts/:id/thread`
+ * @description Client for the `/posts`, `/posts/:id` and `/posts/batch*`
  *              endpoints.
  */
 export class PostsClient {
@@ -114,6 +103,7 @@ export class PostsClient {
    * @method archivePostsBatch
    * @description Bulk-archive posts (sets archivedAt = now). Idempotent.
    * @param postIds - 1..100 UUIDs
+   * @returns The count of posts archived and the ids the server refused
    */
   async archivePostsBatch(postIds: string[]): Promise<ApiResponse<ArchiveBatchResponse>> {
     return request<ApiResponse<ArchiveBatchResponse>>(this.baseUrl, "/posts/batch/archive", {
@@ -127,6 +117,7 @@ export class PostsClient {
    * @description Bulk hard-delete posts. Cascades + irreversible — use only
    *              from "Empty trash" UX or admin tooling.
    * @param postIds - 1..100 UUIDs
+   * @returns The count of posts deleted and the ids the server refused
    */
   async hardDeletePostsBatch(postIds: string[]): Promise<ApiResponse<HardDeleteBatchResponse>> {
     return request<ApiResponse<HardDeleteBatchResponse>>(this.baseUrl, "/posts/batch", {
@@ -139,6 +130,7 @@ export class PostsClient {
    * @method duplicatePostsBatch
    * @description Bulk-duplicate posts as new DRAFT aggregates.
    * @param postIds - 1..50 UUIDs (lower cap due to per-item read+write)
+   * @returns Each source id with the id of its copy, the ids refused and the ids not found
    */
   async duplicatePostsBatch(postIds: string[]): Promise<ApiResponse<DuplicateBatchResponse>> {
     return request<ApiResponse<DuplicateBatchResponse>>(this.baseUrl, "/posts/batch/duplicate", {
@@ -181,47 +173,5 @@ export class PostsClient {
     return request<ApiResponse<void>>(this.baseUrl, `/posts/${id}`, {
       method: "DELETE",
     });
-  }
-
-  /**
-   * @method addPostMedia
-   * @description Attaches media to a post.
-   * @param postId - Post identifier
-   * @param media - Media metadata
-   * @returns Created media payload
-   */
-  async addPostMedia(postId: string, media: AddPostMediaInput): Promise<ApiResponse<unknown>> {
-    return request<ApiResponse<unknown>>(this.baseUrl, `/posts/${postId}/media`, {
-      method: "POST",
-      body: JSON.stringify(media),
-    });
-  }
-
-  /**
-   * @method createPostThread
-   * @description Generates a thread for the given post using the requested
-   *              strategy.
-   * @param postId - Post identifier
-   * @param strategy - Thread generation strategy
-   * @returns Created thread payload
-   */
-  async createPostThread(
-    postId: string,
-    strategy: ThreadingStrategy = "AUTO"
-  ): Promise<ApiResponse<unknown>> {
-    return request<ApiResponse<unknown>>(this.baseUrl, `/posts/${postId}/thread`, {
-      method: "POST",
-      body: JSON.stringify({ strategy }),
-    });
-  }
-
-  /**
-   * @method getPostThread
-   * @description Fetches the thread associated with a post.
-   * @param postId - Post identifier
-   * @returns Thread payload
-   */
-  async getPostThread(postId: string): Promise<ApiResponse<unknown>> {
-    return request<ApiResponse<unknown>>(this.baseUrl, `/posts/${postId}/thread`);
   }
 }

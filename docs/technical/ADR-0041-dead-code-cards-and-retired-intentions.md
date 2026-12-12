@@ -438,8 +438,20 @@
      `useContentLibrary.ts` stayed with its suite in that removal: the suite imports it by the
      portal's own alias `@/`, which the record gate did not resolve then, so the gate refused the
      deletion of its blocks and no mutation record could measure it. The gate resolves a portal's
-     alias since 2026-12-04 (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS), and the hook leaves with its
-     suite under DC-12.
+     alias since 2026-12-04 (RECORD-COVERAGE-DOES-NOT-RESOLVE-A-PORTAL-ALIAS), and the hook left with its
+     suite on 2026-12-12 with #1126. The rest of the card left with it, by the Maintainer's decision
+     of 2026-12-11 (decision D133): the customer portal's analytics client with its five facade
+     methods, `addPostMedia`, `createPostThread` and `getPostThread`, and the menu link to
+     `/dashboard/queue`; the administration portal's `authClient.ts`, `healthClient.ts`,
+     `getAccountProjects`, `getPermissions`, `getRole`, `checkPermissions`, `assignPermission` and
+     `revokePermission`, and the page `/security/rbac`; `.markdownlint.json` and the `knip.json`
+     rule that ignored `useAuditStats.ts`. With them left sixteen uncalled members of the two API
+     facades that the card had not listed (fourteen of the customer portal's `ApiClient`, with
+     `healthClient.ts`, `channelsClient.ts` and `aiClient.ts`, and `audit.getStats` and
+     `security.mfa.regenerateBackupCodes` of the administration portal's); DEF-141 holds the idea
+     of the AI client. The menu link to `/dashboard/settings` stays for
+     SETTINGS-HUB. Plan row DC-12 holds when and why each was written, what it was meant to do and
+     what does it today.
    - **On no card, the shared template types and a script.**
      `packages/shared/src/templates/types.ts`, which nothing imported and whose six type names the
      template engine's module declares and exports, three of them with different members

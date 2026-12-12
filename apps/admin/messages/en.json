@@ -594,8 +594,6 @@
       "securityAuditDesc": "Review security logs and events"
     },
     "rbac": {
-      "title": "Role-Based Access Control",
-      "description": "Manage user roles, permissions, and access controls",
       "managerTitle": "Role-Based Access Control",
       "managerDescription": "Manage user roles and permissions",
       "systemRoles": "System Roles",

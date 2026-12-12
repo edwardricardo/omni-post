@@ -594,8 +594,6 @@
       "securityAuditDesc": "Revisar registros y eventos de seguridad"
     },
     "rbac": {
-      "title": "Control de acceso basado en roles",
-      "description": "Gestionar roles de usuario, permisos y controles de acceso",
       "managerTitle": "Control de acceso basado en roles",
       "managerDescription": "Gestionar roles y permisos de usuario",
       "systemRoles": "Roles del sistema",
