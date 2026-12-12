@@ -1949,11 +1949,6 @@
       "count": 2
     }
   },
-  "apps/client/components/content/templates/useTemplateData.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/client/components/instagram/utils/generateVideoThumbnail.ts": {
     "errors/no-runtime-error": {
       "count": 2

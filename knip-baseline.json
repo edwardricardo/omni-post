@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 222,
+  "count": 221,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/admin/i18n/navigation.ts::getPathname",
@@ -120,7 +120,6 @@
     "types::apps/client/components/ai/analytics/hooks/usePredictiveData/apiTypes.ts::ROIChannelBreakdown",
     "types::apps/client/components/ai/analytics/types.ts::PredictiveAnalyticsProps",
     "types::apps/client/components/ai/promptTemplateManager/index.ts::CreateFormState",
-    "types::apps/client/components/content/templates/types.ts::ContentTemplatesProps",
     "types::apps/client/components/editor/previews/index.ts::PreviewUserInfo",
     "types::apps/client/components/editor/previews/types.ts::PreviewUserInfo",
     "types::apps/client/components/instagram/uploadZone/types.ts::MediaFileType",

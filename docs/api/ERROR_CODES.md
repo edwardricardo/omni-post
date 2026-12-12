@@ -190,7 +190,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
 | `api/webhooks`                       | 38           | 0    |
-| `client`                             | 162          | 158  |
+| `client`                             | 162          | 157  |
 | `core/accounts`                      | 21           | 21   |
 | `core/ai`                            | 23           | 22   |
 | `core/ai-image`                      | 6            | 6    |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3637 |
+| **Total**                            | 4025         | 3636 |
 
 ### Rows
 
@@ -290,3 +290,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-10-engine-package-leaves.json`                    | 1 in `core/src`                                                                                                                                             | none                                                                                                                                                                                                                       |
 | `2026-12-11-customer-api-key-leaves.json`                  | 1 in `admin`, 2 in `api/admin`, 28 in `api/auth`, 3 in `api/infrastructure`, 2 in `api/lib`, 18 in `core/apiKeys`, 1 in `core/domain`                       | none                                                                                                                                                                                                                       |
 | `2026-12-12-portal-leftovers-leave.json`                   | 2 in `admin`                                                                                                                                                | none                                                                                                                                                                                                                       |
+| `2026-12-12-templates-leftovers-leave.json`                | 1 in `client`                                                                                                                                               | none                                                                                                                                                                                                                       |

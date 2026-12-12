@@ -26038,38 +26038,6 @@
       "subjectHash": "1b2416f7dbb8af367edfe1f46bb1ef92afd3f0900b10a183afbe4a11fce29ba3",
       "testHash": "20340cf14fcc0522f9c0f6d01bae7ded9d506b92f18756c28ea1116153d53ebf"
     },
-    "apps/client/tests/unit/cards/cardDatesLocaleFormatting.test.tsx::shows the next and last run in Spanish on the es interface": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/unit/cards/cardDatesLocaleFormatting.test.tsx",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^AutomationCard runs shows the next and last run in Spanish on the es interface$",
-          "--reporter=json"
-        ],
-        "cwd": "apps/client"
-      },
-      "gutted": 4,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": [
-        "apps/client/components/analytics/ScheduledReportsList.tsx",
-        "apps/client/components/campaigns/CampaignCard.tsx",
-        "apps/client/components/content/templates/AutomationCard.tsx",
-        "apps/client/components/content/templates/TemplateCard.tsx"
-      ],
-      "subjectHash": "6edfba8ae58bea21b3aa9a9a097f0fe88872efbcc2ad5505f2b00fa4724f360f",
-      "testHash": "d6e822c321da998174b1441b8dda8f3910dd2e6f4467be92172a45149b5dc016"
-    },
     "apps/client/tests/unit/posts/contentLocaleOptions.test.tsx::in %s, names a post written in %s with the catalog's name": {
       "blockClass": "BEHAVIOURAL",
       "command": {
@@ -31287,11 +31255,11 @@
     "BEHAVIOURAL": {
       "GREEN": 34,
       "LOAD-ERROR": 176,
-      "RED": 427,
-      "conclusive": 461,
-      "greenRate": 0.0738,
+      "RED": 426,
+      "conclusive": 460,
+      "greenRate": 0.0739,
       "lintRule": false,
-      "probes": 637
+      "probes": 636
     },
     "CONDITIONAL-ONLY": {
       "GREEN": 0,
