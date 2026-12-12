@@ -304,8 +304,8 @@
 
 **Negative / costs**
 
-- Four cards (C8, C9, C11 and C12) remain undecided until their approval, and their code stays in the
-  tree until then; C9 was decided on 2026-12-11 and 2026-12-12 and its code left with #@@PR@@.
+- The four cards that waited for an approval (C8, C9, C11 and C12) are decided: C12 left with #1126 and
+  C9 with #@@PR@@; the code of C8 and C11 stays in the tree until their deletion units run.
 
 ## Amendment of 2026-12-03: code no production file uses leaves the tree
 
@@ -805,8 +805,8 @@ the entries of the three candidates of the customer API key slice`, in the same 
 
 ## Revisit if
 
-- The cards C8, C9, C11 and C12 receive their approval in the plan, or are refused: their
-  deletion units follow that decision; C9's unit is #@@PR@@.
+- The deletion units of the cards C8 and C11, approved on 2026-12-11, have yet to run: they follow
+  that decision. C12's deletion unit is #1126 and C9's unit is #@@PR@@.
 - A third-party consumer of the public API exists: the OAuth 2.1 tier of PREG-1 is built then.
 
 ## Risks and Mitigations
