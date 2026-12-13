@@ -61,8 +61,10 @@
 --   can run again: each drop carries `IF EXISTS`. Recovery is
 --   `prisma migrate resolve --rolled-back 20261212010000_remove_unused_instagram_story_and_video_tables`
 --   and then `prisma migrate deploy`, which runs the file from its top. Where the abort was a
---   lock timeout, the long readers of "Account", "Project" and "PostMedia" are drained first, or
---   the second run meets the same wait.
+--   lock timeout, the long readers of the four tables and of "Account", "Project" and "PostMedia"
+--   are drained first, or the second run meets the same wait: a drop takes an exclusive lock on
+--   its own table too, so a transaction left open after reading one of the four, the count query
+--   below included, stops its drop as a reader of a referenced table does.
 -- - `IF EXISTS` would also pass over a misspelt name: `prisma migrate diff` reports no difference
 --   after this file (tables and types).
 -- - The order keeps an abort harmless. Dropping a table removes its foreign keys' triggers from
@@ -77,12 +79,13 @@
 --
 -- WHEN TO APPLY IT. At any point of the rollout. Neither the previous release nor the one that
 -- ships this file reads or writes the four tables or the four types: the previous release names
--- them only in its generated client and in the type re-exports of that client. The schema sets
--- no `relationMode`, so a deletion of an "Account", a "Project" or a "PostMedia" row reaches the
--- four tables through the database's own foreign keys and never through a query of the client:
--- a process of either release runs before and after this file alike. There is no way back: an
--- application that needs the structures again brings them back by a new migration, and their
--- rows are not restored.
+-- them in its generated client, in the type re-exports of that client and, for
+-- "InstagramStoryProject" and "VideoProcessingJob", in the tenant guard's set, which scopes the
+-- queries of a model and issues none of its own. The schema sets no `relationMode`, so a
+-- deletion of an "Account", a "Project" or a "PostMedia" row reaches the four tables through the
+-- database's own foreign keys and never through a query of the client: a process of either
+-- release runs before and after this file alike. There is no way back: an application that needs
+-- the structures again brings them back by a new migration, and their rows are not restored.
 --
 -- WHAT IT DESTROYS THAT CANNOT BE REBUILT. The rows of the four tables, wherever a write outside
 -- the application left them. Among them is personal data: the text and stickers written on a
