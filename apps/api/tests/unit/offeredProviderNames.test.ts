@@ -5,10 +5,14 @@
  *   out a Platform the catalog holds in another status.
  * @layer infrastructure
  */
-import { describe, it, expect } from "vitest";
+import { beforeEach, describe, it, expect, vi } from "vitest";
 import { getOfferedProviderNames } from "@shared/types";
 
 describe("getOfferedProviderNames", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   it("returns the active Platforms in canonical order and leaves out TikTok, which is coming soon", () => {
     expect(getOfferedProviderNames()).toEqual([
       "X",

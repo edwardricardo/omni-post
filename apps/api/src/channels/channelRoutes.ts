@@ -620,8 +620,7 @@ class ChannelRouteHandler extends BaseRouteHandler {
 // ─── Plugin ──────────────────────────────────────────────────────────────────
 
 /**
- * @description Fastify plugin registering all channel management endpoints. Resolves
- *   ChannelRepository and ProjectRepositoryPort from the DI container.
+ * @description Fastify plugin registering all channel management endpoints.
  * @param fastify - The instance the endpoints are registered on
  */
 export const channelRoutes: FastifyPluginAsync = async (fastify) => {
