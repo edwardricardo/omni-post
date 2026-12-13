@@ -86,7 +86,7 @@
    | Retired code (card)                                                       | Intention                                                                                                                               | Where it lives                                                                                                          |
    | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
    | `monitoring/performanceMonitor.ts` (C1)                                   | latency, errors and percentiles per endpoint; alerts; health; dashboard                                                                 | HTTP series of the metrics plugin (same change); DEF-34; OBS-1; §4.2.c; OBS-2; OBS-3                                    |
-   | hook `auditPlugin` (C1; left the tree, #@@PR@@)                           | an audit row per authenticated request                                                                                                  | DEF-30, the requirement to build it from zero                                                                           |
+   | hook `auditPlugin` (C1; left the tree, #1130)                             | an audit row per authenticated request                                                                                                  | DEF-30, the requirement to build it from zero                                                                           |
    | `roleBasedRateLimit` (C2)                                                 | quotas per role                                                                                                                         | AUTH-RL-1 (closes L-26)                                                                                                 |
    | `auditPermissionAccess` (C2)                                              | audit of permission checks                                                                                                              | DEF-30                                                                                                                  |
    | `requireContextPermission` (C2)                                           | permission per context or project                                                                                                       | N-AUTH-3, N-SEC-3.b                                                                                                     |
@@ -305,7 +305,7 @@
 **Negative / costs**
 
 - The four cards that waited for an approval (C8, C9, C11 and C12) are decided: C12 left with #1126,
-  C9 with #1128, and the code of C8 and C11 that DC-8 and DC-11 still held with #@@PR@@.
+  C9 with #1128, and the code of C8 and C11 that DC-8 and DC-11 still held with #1130.
 
 ## Amendment of 2026-12-03: code no production file uses leaves the tree
 
@@ -379,7 +379,7 @@
    F3-API-12. No live code lets a Member upload a video in chunks, transcode it or get its covers,
    so C-14 has no code behind it; the one `ffmpeg` run that production reaches is the Instagram
    provider's, on a Reel it publishes (DEF-180). The tables `VideoProcessingJob` and
-   `VideoSegment` left with #@@PR@@, by part (e) of DC-8 (below). Of card C11,
+   `VideoSegment` left with #1130, by part (e) of DC-8 (below). Of card C11,
    `infrastructure/billing/paymentAdapterFactory.ts` left with #1065, and with it
    `PAYMENT_PROVIDER`, the variable only it read: the live gateway registry
    (`infrastructure/billing/GatewayAdapterRegistry.ts`) builds the same two adapters for the
@@ -760,7 +760,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      which cannot be rebuilt.
    - **Card C1, the performance monitor, and the audit hook.** The monitor
      `apps/api/src/monitoring/performanceMonitor.ts`, its test files and its root hooks left on
-     2026-12-13 with #@@PR@@, by this record's card and the decision of the Product Owner and the
+     2026-12-13 with #1130, by this record's card and the decision of the Product Owner and the
      Maintainer of 2026-12-12 (decision D142, option B), and the metrics plugin was wrapped with
      `fastify-plugin` and repaired in the same commit: it labels a request by its route pattern, or
      `unmatched`, never by `request.url`, takes the time from `reply.elapsedTime`, counts an error
@@ -785,7 +785,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      OBS-3, OBS-6, DEF-34 and DEF-35, and that of the hook in DEF-30.
    - **Card C4, the correlation tracking module.**
      `packages/observability/opentelemetry/src/correlationTracking.ts` left on 2026-12-13 with
-     #@@PR@@, with its barrel line and the dependency `@observability/background-scheduler` of
+     #1130, with its barrel line and the dependency `@observability/background-scheduler` of
      `@observability/opentelemetry`, which only it needed, by this record's card, which the
      Maintainer decided on 2026-10-05; the decision of the Product Owner and the Maintainer of
      2026-12-12 (decision D141) joined it to this pull request. It was written with the first commit
@@ -801,7 +801,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `AnalyticsInstrumentation` with its singleton and its counters, the span helpers
      `addBusinessContext` and `createChildSpan`, the portal factories `createClientTelemetry` and
      `createAdminTelemetry`, and the accessors `getCircuitBreakerMonitor`,
-     `getExternalApiCircuitBreaker` and `getHealthCheckManager` left on 2026-12-13 with #@@PR@@, by
+     `getExternalApiCircuitBreaker` and `getHealthCheckManager` left on 2026-12-13 with #1130, by
      this record's card and the decision of the Product Owner and the Maintainer of 2026-12-12
      (decision D141, option B), on its condition that a row of each feature states the idea and
      how it worked before the item leaves. They were written with the first commit of the tree on
@@ -818,7 +818,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      BILL-19 and AUTH-OBS-1 for the KPIs and the sessions, OBS-3 for the account on a span and
      PROD-ANALYTICS-1 for product analytics.
    - **Card C8, TikTok, the Instagram interface and the four tables.** They left on 2026-12-13 with
-     #@@PR@@, by this record's card and the decision of the Product Owner and the Maintainer of
+     #1130, by this record's card and the decision of the Product Owner and the Maintainer of
      2026-12-11 (decision D138, option A): the TikTok files that only the `require()` accessors of
      `packages/providers/tiktok/src/apiClient.ts` reached, accessors that throw in an ES-module
      package (`authService.ts`, `contentAnalyticsClient.ts` and the video processor's files), and
@@ -850,7 +850,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      `packages/providers/shared/src/helpers.ts`, with the types only they used and their cases of
      the suite, `packages/adapters/db-prisma/src/cached.ts` with its suite, the dependency `ioredis`
      of `@adapters/db-prisma`, which only `cached.ts` imported, and `getDatabaseHealthMetrics`,
-     which only `cached.ts` read, left on 2026-12-13 with #@@PR@@, by this record's card and the
+     which only `cached.ts` read, left on 2026-12-13 with #1130, by this record's card and the
      decision of the Product Owner and the Maintainer of 2026-12-11 (decision D137, option A).
      `cached.ts` was written with the first commit of the tree on 2026-03-08 (`5603d6be8`) and the
      helpers by 2026-05-03, when `helpers.ts` was written (`1a48bbf35`), read in `git log`, to
@@ -862,7 +862,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      PER-PLATFORM-POST-PREVIEW for the preview, and in DEF-108 for the cache, which opened a Redis
      connection of its own against the caching canon.
    - **On no card, the account subscription creation, the raw SQL audit and the codemods.** They
-     left on 2026-12-13 with #@@PR@@, each in a commit of its own, by the decision of the Product
+     left on 2026-12-13 with #1130, each in a commit of its own, by the decision of the Product
      Owner and the Maintainer of 2026-12-13 (decision D144, option B), under the rule of the
      amendment of 2026-12-03: `CreateAccountSubscriptionUseCase` of `packages/core/billing` with
      its adapter `PrismaCreateSubscriptionRepository`, its registration, its token, its barrel
@@ -890,7 +890,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
   as did those of `ApiKey`, which that pull request removed, and DC-9 removed the models
   `TemplateCollaboration` and `TemplateCommit`, whose personal fields the inventory listed, with
   #1128, and their entries left the inventory with them; DC-8 removed `InstagramStoryProject`,
-  whose `name` and `timezone` the inventory classified as not personal, with #@@PR@@, and their
+  whose `name` and `timezone` the inventory classified as not personal, with #1130, and their
   entries left it with them;
   `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
@@ -931,7 +931,7 @@ the entries of the three candidates of the customer API key slice`, in the same 
 
 ## Revisit if
 
-- The deletion units of the cards C8 and C11, approved on 2026-12-11, ran with #@@PR@@ (DC-8 and
+- The deletion units of the cards C8 and C11, approved on 2026-12-11, ran with #1130 (DC-8 and
   DC-11). C12's deletion unit is #1126 and C9's unit is #1128.
 - A third-party consumer of the public API exists: the OAuth 2.1 tier of PREG-1 is built then.
 
