@@ -27,7 +27,7 @@
       "total": 1181
     },
     "blocks": {
-      "total": 14205,
+      "total": 14208,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13964
+        "BEHAVIOURAL": 13967
       }
     },
     "deleted": {
@@ -74771,21 +74771,42 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns the two session timeouts first and their two resets last given each migration of that form",
-          "line": 44,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "59e4fe8267a274034a90e99c149c2e2bca8b3d3dec7ea59efd8081f02549f4fb"
+          "bodyHash": "3f44e475c2f07a9996f1f4f2656e3f641c2362fcf515b4bca6fa7c5cb00676bf"
         },
         {
           "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns no transaction, no dollar-quoted block and no DROP without IF EXISTS given each migration of that form",
-          "line": 66,
+          "line": 122,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0e7e5cb57c907d50432ffa8abb005c1fd6436908870e91cdf1f97bde323e8138"
+          "bodyHash": "b4009020a24109edf265fecc19f8d66491f2a7b37a9029d809d169e559471519"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns each statement whose DROP of an object carries no IF EXISTS given the DROP is split across lines or sits inside an ALTER",
+          "line": 132,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cc9b8d2fc923a72fa9b804cad4af69ffc20ba9cdbda8bd7102bbce0f0771c4bf"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns no offender given a DROP whose object kind takes two words, a DROP that names no object and the word inside a string literal",
+          "line": 146,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "21887dcade56cf5cf0fff096e28e20c2783bf37f81481c8f70606140f6db88cf"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns each statement that opens or ends a transaction or holds a dollar-quoted block, tagged or not",
+          "line": 160,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7378a1312482495c9c9e53f9f2add35bcc5746086a47e30c66a0b423283a7ccc"
         }
       ],
       "verdict": "KEEP",
