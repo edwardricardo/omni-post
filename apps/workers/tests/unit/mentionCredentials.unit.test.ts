@@ -72,16 +72,15 @@ vi.mock("../../src/container/workerContainer.js", () => ({
 }));
 
 // The module builds every provider's adapter at load, and the X adapter's client opens a Redis
-// client of its own; no case here reaches a provider, so each factory answers an empty adapter.
-vi.mock("@providers/x", () => ({ createXAdapter: () => ({}) }));
-vi.mock("@providers/instagram", () => ({ createInstagramAdapter: () => ({}) }));
-vi.mock("@providers/facebook", () => ({ createFacebookAdapter: () => ({}) }));
-vi.mock("@providers/youtube", () => ({ createYouTubeAdapter: () => ({}) }));
-vi.mock("@providers/snapchat", () => ({ createSnapchatAdapter: () => ({}) }));
-vi.mock("@providers/telegram", () => ({ createTelegramAdapter: () => ({}) }));
-vi.mock("@providers/pinterest", () => ({ createPinterestAdapter: () => ({}) }));
-vi.mock("@providers/linkedin", () => ({ createLinkedInAdapter: () => ({}) }));
-vi.mock("@providers/bluesky", () => ({ createBlueskyAdapter: () => ({}) }));
+// client of its own; no case here reaches a provider, so the worker receives no adapter.
+// What the worker handed the adapters' module at load: one entry per call.
+const adapterDeps = vi.hoisted((): Array<{ logger?: unknown }> => []);
+vi.mock("@providers/built-in", () => ({
+  createBuiltInAdapters: (deps: { logger?: unknown }) => {
+    adapterDeps.push(deps);
+    return {};
+  },
+}));
 
 vi.mock("bullmq", async (importOriginal) => ({
   ...(await importOriginal<typeof import("bullmq")>()),
@@ -278,5 +277,16 @@ describe("startMentionIngestWorker — a malformed key", () => {
 
     expect(vi.mocked(Redis)).not.toHaveBeenCalled();
     expect(vi.mocked(Worker)).not.toHaveBeenCalled();
+  });
+});
+
+describe("the mention worker's adapters", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("are built once, with the worker's own logger", () => {
+    expect(adapterDeps).toHaveLength(1);
+    expect(adapterDeps[0]?.logger).toBe(workerLogger);
   });
 });

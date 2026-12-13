@@ -5,16 +5,7 @@
  * @layer infrastructure
  */
 import type { ProviderAdapter } from "@ports/core";
-import { createXAdapter } from "@providers/x";
-import { createInstagramAdapter } from "@providers/instagram";
-import { createFacebookAdapter } from "@providers/facebook";
-import { createYouTubeAdapter } from "@providers/youtube";
-import { createSnapchatAdapter } from "@providers/snapchat";
-import { createTelegramAdapter } from "@providers/telegram";
-import { createPinterestAdapter } from "@providers/pinterest";
-import { createLinkedInAdapter } from "@providers/linkedin";
-import { createBlueskyAdapter } from "@providers/bluesky";
-import { createThreadsAdapter } from "@providers/threads";
+import { createBuiltInAdapters } from "@providers/built-in";
 import { providerLogger } from "../lib/logger.js";
 import {
   PROVIDER_CONFIGS,
@@ -41,23 +32,13 @@ class ProviderRegistryService {
   }
 
   /**
-   * Register built-in provider adapters.
-   * The metadata is already centralized in @shared/types/providerConfig,
-   * so we only need to register the adapter implementations here.
-   *
-   * Now uses class-based adapters (singleton instances)
+   * Registers the adapter of every Platform the product runs. The metadata is centralized in
+   * `@shared/types`, so this holds the runtime adapters only.
    */
   private registerBuiltInAdapters() {
-    this.adapters.set("x", createXAdapter());
-    this.adapters.set("instagram", createInstagramAdapter());
-    this.adapters.set("facebook", createFacebookAdapter());
-    this.adapters.set("youtube", createYouTubeAdapter());
-    this.adapters.set("snapchat", createSnapchatAdapter());
-    this.adapters.set("telegram", createTelegramAdapter());
-    this.adapters.set("pinterest", createPinterestAdapter());
-    this.adapters.set("linkedin", createLinkedInAdapter());
-    this.adapters.set("bluesky", createBlueskyAdapter());
-    this.adapters.set("threads", createThreadsAdapter());
+    for (const [id, adapter] of Object.entries(createBuiltInAdapters())) {
+      this.adapters.set(id, adapter);
+    }
   }
 
   /**

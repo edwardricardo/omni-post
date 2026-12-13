@@ -1,0 +1,47 @@
+{
+  "name": "@providers/built-in",
+  "private": true,
+  "engines": {
+    "node": ">=26.13.1 <27"
+  },
+  "version": "0.1.0",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@providers/bluesky": "workspace:*",
+    "@providers/facebook": "workspace:*",
+    "@providers/instagram": "workspace:*",
+    "@providers/linkedin": "workspace:*",
+    "@providers/pinterest": "workspace:*",
+    "@providers/snapchat": "workspace:*",
+    "@providers/telegram": "workspace:*",
+    "@providers/threads": "workspace:*",
+    "@providers/x": "workspace:*",
+    "@providers/youtube": "workspace:*",
+    "pino": "catalog:"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:unit": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build": "tsc -b tsconfig.build.json"
+  },
+  "devDependencies": {
+    "@packages/vitest-shared": "workspace:*",
+    "@shared/types": "workspace:*",
+    "@types/node": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

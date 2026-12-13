@@ -11,16 +11,7 @@
 // Initialize OpenTelemetry BEFORE any other imports
 import { publishingInstrumentation, databaseInstrumentation } from "./telemetry/initialization.js";
 
-import { createXAdapter } from "@providers/x";
-import { createInstagramAdapter } from "@providers/instagram";
-import { createFacebookAdapter } from "@providers/facebook";
-import { createYouTubeAdapter } from "@providers/youtube";
-import { createSnapchatAdapter } from "@providers/snapchat";
-import { createTelegramAdapter } from "@providers/telegram";
-import { createPinterestAdapter } from "@providers/pinterest";
-import { createLinkedInAdapter } from "@providers/linkedin";
-import { createBlueskyAdapter } from "@providers/bluesky";
-import { createThreadsAdapter } from "@providers/threads";
+import { createBuiltInAdapters } from "@providers/built-in";
 import { createBullMQConsumerAdapter, QUEUE_NAMES } from "@adapters/queue-bullmq";
 import { registerGracefulShutdown, type ShutdownTarget } from "./lib/gracefulShutdown.js";
 import { createPrismaRepoAdapter } from "@adapters/db-prisma";
@@ -48,18 +39,7 @@ const logger = createLogger("publish-worker");
  * scope (pure, no I/O) to avoid rebuilding on every `startPublishWorker()` call.
  * The worker reads `job.data.provider` to route to the correct adapter.
  */
-const providerRegistry: Record<string, PublishProvider> = {
-  x: createXAdapter({ logger }),
-  instagram: createInstagramAdapter({ logger }),
-  facebook: createFacebookAdapter({ logger }),
-  youtube: createYouTubeAdapter({ logger }),
-  snapchat: createSnapchatAdapter({ logger }),
-  telegram: createTelegramAdapter({ logger }),
-  pinterest: createPinterestAdapter({ logger }),
-  linkedin: createLinkedInAdapter({ logger }),
-  bluesky: createBlueskyAdapter({ logger }),
-  threads: createThreadsAdapter({ logger }),
-};
+const providerRegistry: Record<string, PublishProvider> = createBuiltInAdapters({ logger });
 
 /**
  * `PublishWorkerHandle` — the richer return type from `startPublishWorker`.

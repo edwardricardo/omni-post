@@ -221,6 +221,6 @@ Every provider package but Bluesky and Threads calls its provider through `Exter
 2. Add its metadata to `PROVIDER_CONFIGS` (`packages/shared/src/providers/providerConfig.ts`); `registerAdapter` refuses a provider that is not there.
 3. Create `packages/providers/<name>/` with the adapter class and its factory. `packages/providers/_template/` holds an `apiClient.ts`, an `index.ts` and a sandbox test example, and no vitest config.
 4. Route the provider's HTTP calls through `ExternalApiCircuitBreaker`.
-5. Register the adapter where adapters are built: `registerBuiltInAdapters()` in `apps/api/src/providers/providerRegistry.ts` and the maps of `apps/workers/src/publishWorker.ts` (every adapter) and `apps/workers/src/mentionIngestWorker.ts` (every adapter but Threads).
+5. Register the adapter where adapters are built: `createBuiltInAdapters` in `packages/providers/built-in/src/builtInAdapters.ts`, with the new package in that package's manifest and build references. The API's registry (`apps/api/src/providers/providerRegistry.ts`) and the two workers (`apps/workers/src/publishWorker.ts`, `apps/workers/src/mentionIngestWorker.ts`) build their adapters from it, each with its own logger, so no composition root lists a provider.
 6. Give the package a `vitest.config.ts` and a `test` script, as `docs/development/TESTING_INFRASTRUCTURE.md` "How to extend" says; a contract test follows its section 6.
 7. Classify the new OAuth scopes: `pnpm check:legal` (fitness #45) reads the provider adapters and fails on an unclassified scope.

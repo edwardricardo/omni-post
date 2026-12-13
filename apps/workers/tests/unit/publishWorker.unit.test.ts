@@ -29,16 +29,14 @@ vi.mock("../../src/telemetry/initialization.js", () => ({
   databaseInstrumentation: {},
 }));
 
-vi.mock("@providers/x", () => ({ createXAdapter: () => ({}) }));
-vi.mock("@providers/instagram", () => ({ createInstagramAdapter: () => ({}) }));
-vi.mock("@providers/facebook", () => ({ createFacebookAdapter: () => ({}) }));
-vi.mock("@providers/youtube", () => ({ createYouTubeAdapter: () => ({}) }));
-vi.mock("@providers/snapchat", () => ({ createSnapchatAdapter: () => ({}) }));
-vi.mock("@providers/telegram", () => ({ createTelegramAdapter: () => ({}) }));
-vi.mock("@providers/pinterest", () => ({ createPinterestAdapter: () => ({}) }));
-vi.mock("@providers/linkedin", () => ({ createLinkedInAdapter: () => ({}) }));
-vi.mock("@providers/bluesky", () => ({ createBlueskyAdapter: () => ({}) }));
-vi.mock("@providers/threads", () => ({ createThreadsAdapter: () => ({}) }));
+// What the worker handed the adapters' module at load: one entry per call.
+const adapterDeps = vi.hoisted((): Array<{ logger?: unknown }> => []);
+vi.mock("@providers/built-in", () => ({
+  createBuiltInAdapters: (deps: { logger?: unknown }) => {
+    adapterDeps.push(deps);
+    return {};
+  },
+}));
 
 // Fake Worker that records `on` calls so we can verify event handler wiring.
 const fakeWorkerOn = vi.fn();
@@ -544,5 +542,18 @@ describe("startPublishWorker", () => {
         "target.connections must contain the workerConnection so it quits after the Worker drains"
       );
     });
+  });
+});
+
+describe("the publish worker's adapters", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("are built once, with the worker's own logger", async () => {
+    await import("../../src/publishWorker.js");
+
+    expect(adapterDeps).toHaveLength(1);
+    expect(adapterDeps[0]?.logger).toBe(workerLogger);
   });
 });

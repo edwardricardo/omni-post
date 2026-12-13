@@ -866,36 +866,21 @@ importers:
       '@providers/bluesky':
         specifier: workspace:*
         version: link:../../packages/providers/bluesky
-      '@providers/facebook':
+      '@providers/built-in':
         specifier: workspace:*
-        version: link:../../packages/providers/facebook
-      '@providers/instagram':
-        specifier: workspace:*
-        version: link:../../packages/providers/instagram
+        version: link:../../packages/providers/built-in
       '@providers/linkedin':
         specifier: workspace:*
         version: link:../../packages/providers/linkedin
-      '@providers/pinterest':
-        specifier: workspace:*
-        version: link:../../packages/providers/pinterest
       '@providers/shared':
         specifier: workspace:*
         version: link:../../packages/providers/shared
-      '@providers/snapchat':
-        specifier: workspace:*
-        version: link:../../packages/providers/snapchat
       '@providers/telegram':
         specifier: workspace:*
         version: link:../../packages/providers/telegram
-      '@providers/threads':
-        specifier: workspace:*
-        version: link:../../packages/providers/threads
       '@providers/x':
         specifier: workspace:*
         version: link:../../packages/providers/x
-      '@providers/youtube':
-        specifier: workspace:*
-        version: link:../../packages/providers/youtube
       '@sentry/node':
         specifier: 'catalog:'
         version: 10.76.2(@opentelemetry/core@2.12.0(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.219.0(@opentelemetry/api@1.9.1))(supports-color@10.2.2)
@@ -1222,36 +1207,9 @@ importers:
       '@ports/core':
         specifier: workspace:*
         version: link:../../packages/ports
-      '@providers/bluesky':
+      '@providers/built-in':
         specifier: workspace:*
-        version: link:../../packages/providers/bluesky
-      '@providers/facebook':
-        specifier: workspace:*
-        version: link:../../packages/providers/facebook
-      '@providers/instagram':
-        specifier: workspace:*
-        version: link:../../packages/providers/instagram
-      '@providers/linkedin':
-        specifier: workspace:*
-        version: link:../../packages/providers/linkedin
-      '@providers/pinterest':
-        specifier: workspace:*
-        version: link:../../packages/providers/pinterest
-      '@providers/snapchat':
-        specifier: workspace:*
-        version: link:../../packages/providers/snapchat
-      '@providers/telegram':
-        specifier: workspace:*
-        version: link:../../packages/providers/telegram
-      '@providers/threads':
-        specifier: workspace:*
-        version: link:../../packages/providers/threads
-      '@providers/x':
-        specifier: workspace:*
-        version: link:../../packages/providers/x
-      '@providers/youtube':
-        specifier: workspace:*
-        version: link:../../packages/providers/youtube
+        version: link:../../packages/providers/built-in
       '@shared/types':
         specifier: workspace:*
         version: link:../../packages/shared
@@ -3151,6 +3109,58 @@ importers:
       '@packages/vitest-shared':
         specifier: workspace:*
         version: link:../../vitest-shared
+      '@types/node':
+        specifier: 'catalog:'
+        version: 26.6.11
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+      vitest:
+        specifier: 'catalog:'
+        version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@4.1.12)(@vitest/coverage-v8@4.1.12)(jsdom@31.0.1)(msw@2.15.0(@types/node@26.6.11)(typescript@6.0.3))(vite@8.4.0(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
+
+  packages/providers/built-in:
+    dependencies:
+      '@providers/bluesky':
+        specifier: workspace:*
+        version: link:../bluesky
+      '@providers/facebook':
+        specifier: workspace:*
+        version: link:../facebook
+      '@providers/instagram':
+        specifier: workspace:*
+        version: link:../instagram
+      '@providers/linkedin':
+        specifier: workspace:*
+        version: link:../linkedin
+      '@providers/pinterest':
+        specifier: workspace:*
+        version: link:../pinterest
+      '@providers/snapchat':
+        specifier: workspace:*
+        version: link:../snapchat
+      '@providers/telegram':
+        specifier: workspace:*
+        version: link:../telegram
+      '@providers/threads':
+        specifier: workspace:*
+        version: link:../threads
+      '@providers/x':
+        specifier: workspace:*
+        version: link:../x
+      '@providers/youtube':
+        specifier: workspace:*
+        version: link:../youtube
+      pino:
+        specifier: 'catalog:'
+        version: 10.4.0
+    devDependencies:
+      '@packages/vitest-shared':
+        specifier: workspace:*
+        version: link:../../vitest-shared
+      '@shared/types':
+        specifier: workspace:*
+        version: link:../../shared
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

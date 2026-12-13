@@ -106,6 +106,7 @@
       "@providers/linkedin": ["./packages/providers/linkedin/src/index.ts"],
       "@providers/bluesky": ["./packages/providers/bluesky/src/index.ts"],
       "@providers/threads": ["./packages/providers/threads/src/index.ts"],
+      "@providers/built-in": ["./packages/providers/built-in/src/index.ts"],
       "@providers/shared": ["./packages/providers/shared/src/index.ts"],
       "@providers/shared/*": ["./packages/providers/shared/src/*"],
       "@providers/instagram/*": ["./packages/providers/instagram/src/*"],
