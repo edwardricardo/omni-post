@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1185,
+      "total": 1187,
       "byShape": {
-        "test": 952,
+        "test": 954,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1041,
-        "ADJUDICATE": 84,
+        "KEEP": 1042,
+        "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1176,
+      "machine": 1178,
       "confirmed": 9,
-      "total": 1185
+      "total": 1187
     },
     "blocks": {
-      "total": 14121,
+      "total": 14130,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13880
+        "BEHAVIOURAL": 13889
       }
     },
     "deleted": {
@@ -4043,11 +4043,15 @@
           "bodyHash": "4d2c8add963737d0956e74b6c33fca0c40085d5cd9da976bec8edef549a62cfd"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "subject-not-imported",
       "status": "machine",
       "sliceId": "2.8.5",
-      "subject": null,
+      "subject": {
+        "stem": "analytics",
+        "module": "packages/shared/src/analytics.ts",
+        "imported": false
+      },
       "duplicate": null,
       "importers": null
     },
@@ -57915,7 +57919,7 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/offeredProviderNames.test.ts::returns the active Platforms in canonical order and leaves out TikTok, which is coming soon",
-          "line": 12,
+          "line": 16,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2da7da577b1566ec8c8c1b3df9c447cae4f5ea17c7c6476c53771b895179571e"
@@ -80732,102 +80736,109 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::unions the names without workspaces or build output, and derives production",
-          "line": 99,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "281698bf604d32d73e11b547f411432f8b995e25dd56289e06b0e965cf237c8d"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::returns each declaration's file, block, name and spec, without workspace names or specs",
-          "line": 110,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c81c0c8f3e1b86a4412b6aa8d42db3738ca4bfc7422efe70fac0bcf0368f64b2"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::renders the services and the providers no service reaches, byte-stable",
-          "line": 125,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f593aed9b46eb460dd45e1b3ceac3c05aef3613f3c323dbc7292e40ca3c3da6"
         },
         {
+          "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::leaves an enum value with no provider package out of the recipients, and names it as unreached",
+          "line": 140,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "42eb708e433672b2b42f542722a9b5270006ddabb4765533f82cadab64faca0b"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::keeps the page on an edit that adds no name, and moves the scan hash on a planted name",
-          "line": 139,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6302c8db7983b8abe1b5f94354e420461868ad24c49754d8683a978a30d4fd7f"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::counts a manual service as without a dependency, never as dev-only",
-          "line": 149,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "29a9a6bd0446131117f8b55e2c524f0075c395cde589ad48fee19e8754bed783"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::keeps a listed workspace's dependencies, and the workspaces it declares, out of production",
-          "line": 173,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2198eb49d3ea0df1ac1064ba75e9dcb28e56b176ea81018fbac525fef2e9dfa2"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::counts a workspace only tooling declares as tooling, until a manifest that is not declares it",
-          "line": 187,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0830c37e636ee11b82b24043a58421195f12b98b8cb5f6876a8dc2c1f237533b"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::renders the list it applied, and a listed workspace's service as dev-only",
-          "line": 196,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be9ed26a69a3b77f722775c27bdb2b96c0979c96517c59ed8c09c21dd4e0b86b"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::refuses %s, and does not apply it",
-          "line": 210,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1185b765d8cfa0511489848791beee44e3889f4dab0bd40c960797b65d0bcf82"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::refuses a duplicate, and applies the name once",
-          "line": 248,
+          "line": 267,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b78f0fef9354afd897547378fb1902310fe69f2e5fc7bbeb04fd4469bab14628"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::refuses %s",
-          "line": 260,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91cdbfe6b2fe9a4fa26dc49c455c0741bcb4554079b2bae8e4bf4b229320c30f"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::fails closed on %s",
-          "line": 278,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee8a205ba6876e20e22aa4679dbf902e32fa197cdbdb4560ba6905f695fd1f49"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::prints nothing when the scan fails closed",
-          "line": 293,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "507948f10f3c2abc49ab04b0c7c896817c888149273be94520f7e65d2c475aff"
         },
         {
           "id": "apps/api/tests/unit/scripts/subprocessorsInventory.test.ts::reports no problem, lists the payment and error-tracking SDKs, equals the page",
-          "line": 306,
+          "line": 325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9d7a9011158049b998e06c3b21958c8142a323ef378d162f7716a39da6fcbe9"
@@ -98592,35 +98603,42 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 4,
+      "blockCount": 5,
       "blocks": [
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::rejects with the registered error, marks nothing, counts it as $reason and logs it with the queue's job id when the lookup fails with $code",
-          "line": 165,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39a115c9d562418f7c9016c1cf710dcbcd1bbf5119a3aee6a38016d5507c2beb"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::records the auth failure once with the job's tenant and rejects with the recorder helper's error when a $operation job finds no credentials",
-          "line": 203,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39232b6797af9895c45807f1c4be4d870fb49de5d679c6b2c5a89b0c8d4a04d6"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::still rejects with CREDENTIALS_NOT_FOUND, handing out no credentials, when the recorder's helper resolves",
-          "line": 236,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "844e62f34623db415bbf472c3bdf976fbc076d2db0a58deb08f44ce80825d9c6"
         },
         {
           "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::refuses to start, naming the variable and never its value, before it opens a connection or a queue worker",
-          "line": 272,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8ec88ca50e8d8ffcd13ccf66d22006248d79851a0316ae6e291efdc98a89b0f"
+        },
+        {
+          "id": "apps/workers/tests/unit/mentionCredentials.unit.test.ts::are built once, with the worker's own logger",
+          "line": 288,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1161da05c003a6eb8d1f7065a0e56c9b522773ad5210fa0240eda947823e5a2"
         }
       ],
       "verdict": "KEEP",
@@ -98665,84 +98683,91 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/workers/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::returns a PublishWorkerHandle with target, repo, and metricsRegistry",
-          "line": 259,
+          "line": 257,
           "blockClass": "EXISTENCE-ONLY",
           "criteria": ["a"],
           "bodyHash": "caa9bf548db3edf1f3af464ca14f2341cbf96a2c53c50023f97bca335a91ae76"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::hands the repository adapter the decryptor built from the workers' key ring",
-          "line": 273,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e7f44668d807706a4d753926004f217c631b15699909554f57cbf23c183e2c7"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::handle.target.workers has exactly one BullMQ Worker",
-          "line": 298,
+          "line": 296,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeba633897f3e27386c5d127be60a539088b6f90f176858d3c6049ac0bbc080e"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::handle.target.prisma is the injected PrismaClient",
-          "line": 312,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00cb194a43a54c90ebd71659bb8111541a2213f1d03985ab3d7760a416672fa3"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::does NOT register shutdown when registerShutdown is false",
-          "line": 328,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "229d9e5c2fe37b3176e065b12ed5628d7bf9426611c468736fdeab11554b3014"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::builds its task scheduler with the logger adapter, so a task error reaches the worker's log",
-          "line": 342,
+          "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a3e32d18d295cee8d71af3fb8c2296c43742ed63d53c03435f8732d928719bc"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::logs one line for two errors of the saga-notify connection and reports it ready again",
-          "line": 353,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7204b356d1e50670077047ee6e6fc468f2b21dc7ac850b8a951f56202234ce22"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::logs a failed job with the registered code of its error, the error as err and the job's id",
-          "line": 385,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c45fafb9d87c7ba766aa56c2ea2cc84b8995012403c72f1e41e8d8cc247d5a8a"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::worker.close() resolves BEFORE notifyRedis.quit() BEFORE prisma.$disconnect() (source-coupled)",
-          "line": 408,
+          "line": 406,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ebb0675c3989cc8313ec6087c6b40a58f29a869b4f6faa91e20cde4ed4e69c6"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::target.connections contains the notifyRedis instance (REGRESSION B pin)",
-          "line": 462,
+          "line": 460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df4c581bcc07ee8437188159e9f141b82bf9b755b5d7ede5e0478cd7d3525674"
         },
         {
           "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::target.connections contains the dedicated workerConnection (null retries) and it reaches the consumer adapter",
-          "line": 495,
+          "line": 493,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d943011e39a1fefd97d6297335de835ac8ac9c494c047b31f2edb94c66f128"
+        },
+        {
+          "id": "apps/workers/tests/unit/publishWorker.unit.test.ts::are built once, with the worker's own logger",
+          "line": 553,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f120d909946fae599b898144f08370da245ac3f34e3387cea1a287a9b87f22b4"
         }
       ],
       "verdict": "REWRITE",
@@ -113070,6 +113095,86 @@
         "module": "packages/providers/bluesky/src/BlueskyClient.ts",
         "imported": true
       },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/providers/built-in/tests/builtInAdapters.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/providers/built-in/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/providers/built-in/tests/builtInAdapters.test.ts::returns the ten Platforms by lowercase name, in registration order",
+          "line": 30,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2385060254861aa4769df764030661e66af9b38c804cdae2f5faf1ae4fe6a10b"
+        },
+        {
+          "id": "packages/providers/built-in/tests/builtInAdapters.test.ts::builds under each name the adapter that identifies itself by that name",
+          "line": 34,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "17b3651bae8d7a14c8fcd179178da52a201af3fea4663db9f8a81492c111350c"
+        },
+        {
+          "id": "packages/providers/built-in/tests/builtInAdapters.test.ts::builds an adapter for every Platform the catalog offers and for no other",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e9776df05c5af9580d35212b2dfc3120ceca8aa9c38bed3392f79c35fca113b6"
+        },
+        {
+          "id": "packages/providers/built-in/tests/builtInAdapters.test.ts::builds new adapters on each call, so two composition roots share none",
+          "line": 50,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ab46dbdcdc5f022ae4aa8bddaa9feca6617e7b43586b21b5ed41c8d141cb5376"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "builtInAdapters",
+        "module": "packages/providers/built-in/src/builtInAdapters.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/providers/built-in/tests/builtInAdaptersDeps.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/providers/built-in/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "packages/providers/built-in/tests/builtInAdaptersDeps.test.ts::hands every factory the dependencies the composition root passed",
+          "line": 47,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "651142cb49c95574f4d1665229d283e5a7f0d74abf839c8ed5211ddf2e1464d6"
+        },
+        {
+          "id": "packages/providers/built-in/tests/builtInAdaptersDeps.test.ts::hands every factory an empty object when the composition root passes none",
+          "line": 57,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bafbaa9cd2a580db0a25269c204cdfea1408e279160b8842fb3730821084c89b"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
       "duplicate": null,
       "importers": null
     },

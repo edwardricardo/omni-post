@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1185  |
+| Files                   | 1187  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1041  |
-| ADJUDICATE              | 84    |
+| KEEP                    | 1042  |
+| ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1176  |
+| Machine rows            | 1178  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14121 |
+| Blocks                  | 14130 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -208,7 +208,7 @@ Deleted: 0 files, 59 blocks.
 | -------------------------------------------------------------------------------------------- | ---------------- | ------ | ---------- | ---------- | ------- | -------------------- |
 | `apps/api/tests/accountLifecycle.integration.test.ts`                                        | integration-test | 14     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/adapters.integration.test.ts`                                                | integration-test | 2      | 0          | KEEP       | machine | behavioural          |
-| `apps/api/tests/analytics.flow.integration.test.ts`                                          | integration-test | 11     | 0          | KEEP       | machine | behavioural          |
+| `apps/api/tests/analytics.flow.integration.test.ts`                                          | integration-test | 11     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `apps/api/tests/auth.integration.test.ts`                                                    | integration-test | 14     | 0          | ADJUDICATE | machine | subject-not-imported |
 | `apps/api/tests/cache.integration.test.ts`                                                   | integration-test | 26     | 0          | KEEP       | machine | behavioural          |
 | `apps/api/tests/integration/repositories/AccountQueryRepository.integration.test.ts`         | integration-test | 21     | 1          | ADJUDICATE | machine | subject-not-imported |
@@ -974,7 +974,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/singleVersionGate.test.ts`                                            | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/startEnvironmentPublicAddresses.test.ts`                              | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/storyPerComponentGate.test.ts`                                        | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
-| `apps/api/tests/unit/scripts/subprocessorsInventory.test.ts`                                       | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/subprocessorsInventory.test.ts`                                       | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/supportFrontMatter.test.ts`                                           | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/supportIndex.test.ts`                                                 | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/supportNonFeatures.test.ts`                                           | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
@@ -1149,9 +1149,9 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/env.unit.test.ts`                                                         | test             | 10     | 0          | ADJUDICATE | machine                         | subject-not-imported |
 | `apps/workers/tests/unit/healthConnection.unit.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/publishWorker.drain-order.test.ts`                                        | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                               | test             | 11     | 1          | REWRITE    | machine                         | some-decorative      |
+| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                               | test             | 12     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/workerScheduler.unit.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/worker.smoke.ts`                                                               | helper           | 0      | 0          | DELETE     | confirmed (machine: DELETE)     | dead-helper          |
@@ -1282,6 +1282,8 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/sentry-next/tests/server.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyAdapter.mentions.test.ts`                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/bluesky/tests/BlueskyClient.sdk.test.ts`                                       | test             | 15     | 0          | ADJUDICATE | machine                         | opaque               |
+| `packages/providers/built-in/tests/builtInAdapters.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/providers/built-in/tests/builtInAdaptersDeps.test.ts`                                    | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/facebook/tests/FacebookAdapter.comments.test.ts`                               | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/facebook/tests/FacebookApiClient.cacheIsolation.test.ts`                       | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/providers/instagram/tests/InstagramAdapter.comments.test.ts`                             | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
