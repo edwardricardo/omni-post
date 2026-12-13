@@ -3656,16 +3656,6 @@
       "count": 5
     }
   },
-  "packages/monitoring/circuit-breaker/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/monitoring/circuit-breaker/tests/index.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 18
-    }
-  },
   "packages/monitoring/health-checks/src/checkers/redis.ts": {
     "errors/no-runtime-error": {
       "count": 2

@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 221,
+  "count": 213,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/admin/i18n/navigation.ts::getPathname",
@@ -121,9 +121,6 @@
     "types::apps/client/components/ai/promptTemplateManager/index.ts::CreateFormState",
     "types::apps/client/components/editor/previews/index.ts::PreviewUserInfo",
     "types::apps/client/components/editor/previews/types.ts::PreviewUserInfo",
-    "types::apps/client/components/instagram/uploadZone/types.ts::MediaFileType",
-    "types::apps/client/components/instagram/utils/index.ts::ImageFileMetadata",
-    "types::apps/client/components/instagram/utils/index.ts::VideoFileMetadata",
     "types::apps/client/components/scheduling/schedulingDashboardTypes.ts::ScheduledPostContent",
     "types::apps/client/components/scheduling/schedulingDashboardTypes.ts::ScheduledPostMedia",
     "types::apps/client/components/templates/abTestTypes.ts::ABTestResults",
@@ -217,10 +214,6 @@
     "types::apps/client/types/scheduling.ts::CalendarDay",
     "types::apps/client/types/scheduling.ts::ScheduleFilters",
     "types::apps/client/types/scheduling.ts::ViewMode",
-    "types::apps/workers/src/publishHandler.ts::ContentMetrics",
-    "types::apps/workers/src/publishHandlerTypes.ts::CredentialsLookup",
-    "types::apps/workers/src/telemetry/initialization.ts::BusinessMetrics",
-    "types::apps/workers/src/telemetry/initialization.ts::ProviderMetrics",
-    "types::apps/workers/src/telemetry/initialization.ts::UserMetrics"
+    "types::apps/workers/src/publishHandlerTypes.ts::CredentialsLookup"
   ]
 }
