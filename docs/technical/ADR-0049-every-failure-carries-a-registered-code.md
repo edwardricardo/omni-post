@@ -44,7 +44,7 @@
    reports to Sentry or GlitchTip, chosen by its DSN with the same SDK, and may add an OTLP backend
    (OTEL-IN-EVERY-APPLICATION, `docs/product/plan/cross-cutting.md:127`).
 5. **The correlation id has a defect, read in the code.** The metrics `preHandler` sets
-   `request.correlationId` to a fresh UUID (`apps/api/src/middleware/metricsMiddleware.ts:26`), and
+   `request.correlationId` to a fresh UUID (`apps/api/src/middleware/metricsMiddleware.ts:26` at commit `d954ade8b`), and
    the failure line prefers it to the request id (`apps/api/src/lib/errors/sendProblem.ts:151`),
    so a failure answered after `preHandler` logs a correlation id that is not its request id,
    against ADR-0047 decision 2.10.

@@ -1880,7 +1880,7 @@ Recorded here so they cannot be lost; none is a live exploit today.
    re-authentication (`apps/api/src/admin/channelReauthRoutes.ts:56`) and the
    webhook secret rotation (`apps/api/src/admin/webhookAdminRoutes.ts:60`). The
    other sixteen literals are static: the ten scheduler ticks of
-   `apps/api/src/index.ts` (`:951` to `:1119`), `system:billing-webhook`
+   `apps/api/src/index.ts` (`:910` to `:1078`), `system:billing-webhook`
    (`apps/api/src/billing/billingWebhookRoutes.ts:200`, `:254`),
    `system:integration-key-auth` (`apps/api/src/auth/integrationAuthMiddleware.ts:134`),
    `public-link-redirect` (`apps/api/src/links/linkRoutes.ts:211`),

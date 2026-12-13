@@ -1507,7 +1507,7 @@ SRC_BAD=$(invocations | grep "^apps/api/src/" | grep -v "apiMetrics" | grep -c .
 TST_BAD=$(invocations | grep "^apps/api/tests/" | grep -vE "^($SEAM|$SEAMTEST|$PIN):" | grep -c . || true)
 echo "${SRC_BAD:-0}"   # expect 0 — the production root still passes the bootstrap instance
 echo "${TST_BAD:-0}"   # expect 0 — every harness goes through the seam
-# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:283` (1), the seam's own
+# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:280` (1), the seam's own
 # internal call (1), the seam suite's case that a container without the collector is refused
 # (1), and the pin's three directions (3) — omission, explicit-undefined, and the positive
 # control. The floor

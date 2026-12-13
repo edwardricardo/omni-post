@@ -927,12 +927,12 @@ The API registers no WebSocket route. Real-time delivery uses Server-Sent Events
 - A handler built on `BaseRouteHandler` validates the body, the path parameters and the query string with Zod schemas, and answers 400 when they fail (`apps/api/src/lib/route-handler/BaseRouteHandler.ts`)
 - Database access goes through Prisma
 - The server template engine's `sanitize` method runs DOMPurify over HTML content (`apps/api/src/lib/templates/ServerTemplateEngine.ts:190`)
-- A state-changing request (any method but `GET`, `HEAD` or `OPTIONS`) to a path under `/admin/` must carry an `X-CSRF-Token` header equal to the CSRF token of the caller's most recent active admin session: a missing token answers 403 with code `CSRF_MISSING`, and a wrong one 403 with `CSRF_INVALID`. The admin login, required password change, refresh and password-reset paths are exempt, and no path outside `/admin/` is checked (`apps/api/src/security/csrfMiddleware.ts`, registered at `apps/api/src/index.ts:514-516`)
+- A state-changing request (any method but `GET`, `HEAD` or `OPTIONS`) to a path under `/admin/` must carry an `X-CSRF-Token` header equal to the CSRF token of the caller's most recent active admin session: a missing token answers 403 with code `CSRF_MISSING`, and a wrong one 403 with `CSRF_INVALID`. The admin login, required password change, refresh and password-reset paths are exempt, and no path outside `/admin/` is checked (`apps/api/src/security/csrfMiddleware.ts`, registered at `apps/api/src/index.ts:491-493`)
 
 ### Security Headers
 
 - No CORS header on any response, a preflight included: no browser calls the API cross-origin, since both portals call their own `/api/backend/*` and their servers call the API. A feature that needs a cross-origin caller defines its own policy for its routes
-- Content-Security-Policy on every response: `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` and the other directives of `apps/api/src/index.ts:398-413`
+- Content-Security-Policy on every response: `default-src 'self'`, `script-src 'self'`, `object-src 'none'`, `frame-ancestors 'none'` and the other directives of `apps/api/src/index.ts:395-410`
 - `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and `Strict-Transport-Security` (one year, subdomains, preload)
 - `Cache-Control: no-store` on every response whose route has not set its own policy
 - `X-API-Version: 1.0`
