@@ -1875,7 +1875,7 @@ Recorded here so they cannot be lost; none is a live exploit today.
    are `system:account-restore:` and `system:account-hard-delete:` plus the account
    id (`apps/api/src/accounts/accountRoutes.ts:394`, `:482`), the project restore
    and hard delete (`apps/api/src/projects/projectRoutes.ts:593`, `:763`), the
-   channel hard delete (`apps/api/src/channels/channelRoutes.ts:584`), the post
+   channel hard delete (`apps/api/src/channels/channelRoutes.ts:605`), the post
    batch hard delete (`apps/api/src/posts/postRoutes.ts:506`), the channel force
    re-authentication (`apps/api/src/admin/channelReauthRoutes.ts:56`) and the
    webhook secret rotation (`apps/api/src/admin/webhookAdminRoutes.ts:60`). The
