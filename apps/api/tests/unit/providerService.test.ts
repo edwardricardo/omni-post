@@ -125,6 +125,18 @@ describe("ProviderService - Get Providers by Capability", () => {
     expect(result.capability).toBe("stories");
     expect(result.providers.every((p) => p.capabilities.stories === true)).toBeTruthy();
   });
+
+  it("answers the active Platforms only, so TikTok is not offered as able to publish", async () => {
+    const service = new ProviderService(mockPrisma);
+
+    const result = await service.getProvidersByCapability("publish");
+    const ids = result.providers.map((p) => p.id);
+
+    expect(ids).not.toContain("tiktok");
+    expect(ids).toContain("x");
+    expect(result.providers.every((p) => p.status === "active")).toBe(true);
+    expect(result.total).toBe(result.providers.length);
+  });
 });
 
 // ========================================

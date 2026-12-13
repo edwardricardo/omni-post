@@ -72,8 +72,8 @@ class ProviderRouteHandler extends BaseRouteHandler {
 
   /**
    * @method getProvidersByCapability
-   * @description GET /providers/by-capability/:capability. Answers the providers that support the
-   *   capability; 400 with the valid capabilities when it is not one of them.
+   * @description GET /providers/by-capability/:capability. Answers the active providers that
+   *   support the capability; 400 with the valid capabilities when it is not one of them.
    * @param ctx - The request, whose params carry the capability, and the reply
    */
   async getProvidersByCapability(ctx: RouteContext): Promise<void> {

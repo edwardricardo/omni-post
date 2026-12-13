@@ -70,10 +70,18 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
 
   it("should have adapters registered for all built-in providers", () => {
     const registry = new ProviderRegistryService();
-    const builtInProviders = ["x", "instagram", "facebook", "tiktok", "youtube"];
+    const builtInProviders = ["x", "instagram", "facebook", "youtube"];
     const allHaveAdapters = builtInProviders.every((id) => registry.hasAdapter(id));
 
     expect(allHaveAdapters).toBeTruthy();
+  });
+
+  it("holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered", () => {
+    const registry = new ProviderRegistryService();
+
+    expect(registry.getAdapter("tiktok")).toBeUndefined();
+    expect(registry.hasAdapter("tiktok")).toBe(false);
+    expect(registry.getProvider("tiktok")?.id).toBe("tiktok");
   });
 
   it("should get specific provider by ID", () => {
@@ -156,6 +164,16 @@ describe("Provider Registry - Filtering & Queries", () => {
 
     expect(allActive).toBeTruthy();
     expect(activeProviders.length > 0).toBeTruthy();
+  });
+
+  it("keeps TikTok in the catalog as coming soon and out of the active Platforms", () => {
+    const registry = new ProviderRegistryService();
+
+    const activeIds = registry.getActiveProviders().map((p) => p.id);
+
+    expect(registry.getProvider("tiktok")?.status).toBe("coming_soon");
+    expect(activeIds).not.toContain("tiktok");
+    expect(activeIds).toContain("x");
   });
 
   it("should check if individual provider supports capability", () => {

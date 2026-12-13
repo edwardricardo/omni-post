@@ -1,14 +1,13 @@
 /**
  * @file providerRegistry.ts
- * @description API-side provider registry managing metadata and runtime adapter instances
- *              for all 11 social media providers using centralized configuration.
+ * @description API-side provider registry: the metadata of every Platform of the centralized
+ *              catalog, and the runtime adapter of each Platform the product publishes to.
  * @layer infrastructure
  */
 import type { ProviderAdapter } from "@ports/core";
 import { createXAdapter } from "@providers/x";
 import { createInstagramAdapter } from "@providers/instagram";
 import { createFacebookAdapter } from "@providers/facebook";
-import { createTikTokAdapter } from "@providers/tiktok";
 import { createYouTubeAdapter } from "@providers/youtube";
 import { createSnapchatAdapter } from "@providers/snapchat";
 import { createTelegramAdapter } from "@providers/telegram";
@@ -52,7 +51,6 @@ class ProviderRegistryService {
     this.adapters.set("x", createXAdapter());
     this.adapters.set("instagram", createInstagramAdapter());
     this.adapters.set("facebook", createFacebookAdapter());
-    this.adapters.set("tiktok", createTikTokAdapter());
     this.adapters.set("youtube", createYouTubeAdapter());
     this.adapters.set("snapchat", createSnapchatAdapter());
     this.adapters.set("telegram", createTelegramAdapter());
@@ -63,11 +61,12 @@ class ProviderRegistryService {
   }
 
   /**
-   * Register a custom provider with both metadata and adapter.
-   * This is primarily for extending the system with new providers.
-   *
-   * Note: For built-in providers, metadata is already in PROVIDER_CONFIGS.
-   * This method is mainly for custom/plugin providers.
+   * @method registerProvider
+   * @description Registers the adapter of a custom provider under its metadata's id. The metadata
+   *   itself is not stored: a built-in provider's lives in PROVIDER_CONFIGS, so this method is for
+   *   custom or plugin providers, and it logs a warning that points to `registerAdapter`.
+   * @param metadata - The provider's metadata, whose id keys the adapter
+   * @param adapter - The adapter to register; nothing is registered without one
    */
   registerProvider(metadata: ProviderMetadata, adapter?: ProviderAdapter) {
     // Custom providers would need to be added to PROVIDER_CONFIGS externally
@@ -81,8 +80,12 @@ class ProviderRegistryService {
   }
 
   /**
-   * Register an adapter for an existing provider in PROVIDER_CONFIGS.
-   * This is the preferred method for adding adapter implementations.
+   * @method registerAdapter
+   * @description Registers, or replaces, the adapter of a provider PROVIDER_CONFIGS holds. This is
+   *   the preferred method for adding adapter implementations.
+   * @param providerId - The id of a provider of PROVIDER_CONFIGS
+   * @param adapter - The adapter to register under that id
+   * @throws Error when PROVIDER_CONFIGS holds no provider with that id
    */
   registerAdapter(providerId: string, adapter: ProviderAdapter) {
     const metadata = getProviderConfig(providerId);
@@ -96,42 +99,60 @@ class ProviderRegistryService {
   }
 
   /**
-   * Get provider metadata from the centralized configuration.
+   * @method getProvider
+   * @description Reads a provider's metadata from the centralized configuration, whatever its
+   *   status.
+   * @param id - The provider id
+   * @returns The provider's metadata, or undefined when the catalog holds no such id
    */
   getProvider(id: string): ProviderMetadata | undefined {
     return getProviderConfig(id);
   }
 
   /**
-   * Get provider adapter implementation.
+   * @method getAdapter
+   * @description Reads the adapter registered for a provider.
+   * @param id - The provider id
+   * @returns The adapter, or undefined when none is registered for that id
    */
   getAdapter(id: string): ProviderAdapter | undefined {
     return this.adapters.get(id);
   }
 
   /**
-   * Get all providers from the centralized configuration.
+   * @method getAllProviders
+   * @description Every provider of the centralized configuration, whatever its status.
+   * @returns The metadata of each provider of the catalog
    */
   getAllProviders(): ProviderMetadata[] {
     return Object.values(PROVIDER_CONFIGS);
   }
 
   /**
-   * Get only active providers (status: "active").
+   * @method getActiveProviders
+   * @description The providers whose status is "active", the ones the product offers.
+   * @returns The metadata of each active provider
    */
   getActiveProviders(): ProviderMetadata[] {
     return this.getAllProviders().filter((p) => p.status === "active");
   }
 
   /**
-   * Get providers that have a specific capability enabled.
+   * @method getProvidersByCapability
+   * @description The active Platforms that have a capability enabled. A Platform the catalog holds
+   *   with another status is offered for nothing, so it is never listed as able to publish, read
+   *   analytics or anything else.
+   * @param capability - The capability the Platforms must have
+   * @returns The metadata of each active Platform with that capability
    */
   getProvidersByCapability(capability: keyof ProviderCapabilities): ProviderMetadata[] {
-    return this.getAllProviders().filter((p) => p.capabilities[capability]);
+    return this.getActiveProviders().filter((p) => p.capabilities[capability]);
   }
 
   /**
-   * Get providers that have adapter implementations registered.
+   * @method getProvidersWithAdapters
+   * @description The providers of the catalog that have an adapter registered.
+   * @returns The metadata of each provider with an adapter
    */
   getProvidersWithAdapters(): ProviderMetadata[] {
     return this.getAllProviders().filter((p) => this.adapters.has(p.id));
@@ -152,15 +173,22 @@ class ProviderRegistryService {
   }
 
   /**
-   * Check if a provider has an adapter registered.
+   * @method hasAdapter
+   * @description Says whether an adapter is registered for a provider.
+   * @param id - The provider id
+   * @returns True when an adapter is registered for that id
    */
   hasAdapter(id: string): boolean {
     return this.adapters.has(id);
   }
 
   /**
-   * Check the health of a provider adapter by making a test call.
-   * This validates that the adapter is responsive and working correctly.
+   * @method checkProviderHealth
+   * @description Checks that a provider's adapter responds, by validating empty credentials: a
+   *   refusal or a raised error both count as a response.
+   * @param id - The provider id
+   * @returns The health and the latency of the call, or unhealthy with an error when no adapter is
+   *   registered for that id
    */
   async checkProviderHealth(id: string): Promise<{
     healthy: boolean;
@@ -191,8 +219,9 @@ class ProviderRegistryService {
   }
 
   /**
-   * Check the health of all registered provider adapters.
-   * Returns a map of provider ID to health status.
+   * @method checkAllProvidersHealth
+   * @description Checks the health of every registered adapter, one after another.
+   * @returns A map of provider id to the health `checkProviderHealth` answers for it
    */
   async checkAllProvidersHealth(): Promise<
     Map<
@@ -217,8 +246,13 @@ class ProviderRegistryService {
   }
 
   /**
-   * Validate content against provider limits.
-   * Uses the centralized validation from @shared/types.
+   * @method validateContent
+   * @description Validates content against a provider's limits through the centralized
+   *   validation of @shared/types.
+   * @param providerId - The provider id
+   * @param content - The text to validate
+   * @param mediaCount - The number of media attached, none by default
+   * @returns Whether the content is valid, with its errors and warnings
    */
   validateContent(
     providerId: string,
@@ -230,7 +264,10 @@ class ProviderRegistryService {
   }
 
   /**
-   * Get the character limit for a specific provider.
+   * @method getCharLimit
+   * @description Reads a provider's character limit.
+   * @param providerId - The provider id
+   * @returns The provider's limit, or 280 when the catalog holds no such provider
    */
   getCharLimit(providerId: string): number {
     const provider = this.getProvider(providerId);
@@ -238,7 +275,10 @@ class ProviderRegistryService {
   }
 
   /**
-   * Get media limits for a specific provider.
+   * @method getMediaLimits
+   * @description Reads a provider's limits.
+   * @param providerId - The provider id
+   * @returns The provider's limits, or undefined when the catalog holds no such provider
    */
   getMediaLimits(providerId: string): ProviderLimits | undefined {
     const provider = this.getProvider(providerId);
@@ -246,7 +286,11 @@ class ProviderRegistryService {
   }
 
   /**
-   * Check if a provider supports a specific capability.
+   * @method supportsCapability
+   * @description Says whether a provider's metadata enables a capability, whatever its status.
+   * @param providerId - The provider id
+   * @param capability - The capability
+   * @returns True when the catalog holds the provider with that capability enabled
    */
   supportsCapability(providerId: string, capability: keyof ProviderCapabilities): boolean {
     const provider = this.getProvider(providerId);
@@ -254,7 +298,12 @@ class ProviderRegistryService {
   }
 
   /**
-   * Check if content needs to be threaded for a given provider.
+   * @method needsThreading
+   * @description Says whether content must be split into a thread on a provider: it is longer
+   *   than the provider's character limit and the provider supports threading.
+   * @param providerId - The provider id
+   * @param content - The text to publish
+   * @returns True when the content must be threaded
    */
   needsThreading(providerId: string, content: string): boolean {
     const provider = this.getProvider(providerId);
@@ -264,7 +313,12 @@ class ProviderRegistryService {
   }
 
   /**
-   * Calculate the number of posts needed for threading.
+   * @method calculateThreadSize
+   * @description Counts the posts a thread of the content takes on a provider.
+   * @param providerId - The provider id
+   * @param content - The text to publish
+   * @returns 1 when the content needs no thread, otherwise its length over the character limit,
+   *   rounded up
    */
   calculateThreadSize(providerId: string, content: string): number {
     if (!this.needsThreading(providerId, content)) {

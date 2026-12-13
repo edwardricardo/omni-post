@@ -77,7 +77,6 @@ vi.mock("@providers/x", () => ({ createXAdapter: () => ({}) }));
 vi.mock("@providers/instagram", () => ({ createInstagramAdapter: () => ({}) }));
 vi.mock("@providers/facebook", () => ({ createFacebookAdapter: () => ({}) }));
 vi.mock("@providers/youtube", () => ({ createYouTubeAdapter: () => ({}) }));
-vi.mock("@providers/tiktok", () => ({ createTikTokAdapter: () => ({}) }));
 vi.mock("@providers/snapchat", () => ({ createSnapchatAdapter: () => ({}) }));
 vi.mock("@providers/telegram", () => ({ createTelegramAdapter: () => ({}) }));
 vi.mock("@providers/pinterest", () => ({ createPinterestAdapter: () => ({}) }));

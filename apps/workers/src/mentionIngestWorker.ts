@@ -37,7 +37,6 @@ import { createXAdapter } from "@providers/x";
 import { createInstagramAdapter } from "@providers/instagram";
 import { createFacebookAdapter } from "@providers/facebook";
 import { createYouTubeAdapter } from "@providers/youtube";
-import { createTikTokAdapter } from "@providers/tiktok";
 import { createSnapchatAdapter } from "@providers/snapchat";
 import { createTelegramAdapter } from "@providers/telegram";
 import { createPinterestAdapter } from "@providers/pinterest";
@@ -103,7 +102,6 @@ const providerAdapters: Record<string, ProviderAdapter> = {
   instagram: createInstagramAdapter({ logger }),
   facebook: createFacebookAdapter({ logger }),
   youtube: createYouTubeAdapter({ logger }),
-  tiktok: createTikTokAdapter({ logger }),
   snapchat: createSnapchatAdapter({ logger }),
   telegram: createTelegramAdapter({ logger }),
   pinterest: createPinterestAdapter({ logger }),
