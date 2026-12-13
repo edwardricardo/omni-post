@@ -129,7 +129,6 @@
     "prom-client": "catalog:",
     "qrcode": "1.5.4",
     "stripe": "21.0.1",
-    "uuid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

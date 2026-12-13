@@ -1,0 +1,222 @@
+/**
+ * @file metricsPlugin.composed.test.ts
+ * @description The HTTP metrics of an app composed as the API's entry point composes them: every
+ *   request id from `createCorrelationId`, the metrics plugin registered on the root ahead of the
+ *   error and not-found handlers, the security headers, and the routes in a prefixed plugin of their
+ *   own. Requests go through `app.inject`; the cases read the registry the plugin records on and the
+ *   lines the app logs. The env module is replaced by a double holding the values the error path and
+ *   the logger read when they load, so the composition does not depend on the environment the suite
+ *   runs in.
+ * @layer infrastructure
+ */
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import Fastify from "fastify";
+import type { ZodTypeProvider } from "fastify-type-provider-zod";
+import { Registry } from "prom-client";
+import { until } from "@packages/vitest-shared/determinism";
+import { ApiMetrics } from "../../src/metrics/apiMetrics.js";
+import { metricsPlugin } from "../../src/middleware/metricsMiddleware.js";
+import { createCorrelationId } from "../../src/lib/errors/correlationId.js";
+import { createErrorHandler, createNotFoundHandler } from "../../src/lib/errors/errorHandler.js";
+import { SecurityManager } from "../../src/security/securityHeaders.js";
+
+const { envDouble } = vi.hoisted(() => ({
+  envDouble: { NODE_ENV: "test", LOG_LEVEL: "silent", TRUSTED_PROXY_MODE: "socket-only" },
+}));
+
+vi.mock("../../src/config/env.js", () => ({ env: envDouble }));
+
+const ROUTE_PATTERN = "/v1/items/:id";
+const FAILING_ROUTE = "/v1/failure";
+const UNMATCHED_LABEL = "unmatched";
+const REQUESTS = "api_http_requests_total";
+const DURATION = "api_http_request_duration_seconds";
+const IN_FLIGHT = "api_http_requests_in_flight";
+const ERRORS_BY_ROUTE = "api_errors_by_endpoint_total";
+
+type LogLine = Record<string, unknown>;
+
+interface Sample {
+  readonly value: number;
+  readonly labels: Readonly<Record<string, string | number | undefined>>;
+  readonly metricName?: string;
+}
+
+/** The samples a family holds, each as its value and its labels. */
+async function samplesOf(registry: Registry, name: string): Promise<Sample[]> {
+  const metric = registry.getSingleMetric(name);
+  if (metric === undefined) throw new Error(`the registry declares no family ${name}`);
+  const { values } = await metric.get();
+  return values.map(({ value, labels, ...rest }) => ({
+    value,
+    labels,
+    ...("metricName" in rest && typeof rest.metricName === "string"
+      ? { metricName: rest.metricName }
+      : {}),
+  }));
+}
+
+/** The duration histogram's per-series observation counts. */
+async function durationCountsOf(registry: Registry): Promise<Sample[]> {
+  const samples = await samplesOf(registry, DURATION);
+  return samples
+    .filter((sample) => sample.metricName === `${DURATION}_count`)
+    .map(({ value, labels }) => ({ value, labels }));
+}
+
+/** The sum of every duration the histogram observed, in seconds. */
+async function durationSumOf(registry: Registry): Promise<number> {
+  const samples = await samplesOf(registry, DURATION);
+  return samples
+    .filter((sample) => sample.metricName === `${DURATION}_sum`)
+    .reduce((sum, sample) => sum + sample.value, 0);
+}
+
+/** The in-flight gauge's current value. */
+async function inFlightOf(registry: Registry): Promise<number> {
+  const [sample] = await samplesOf(registry, IN_FLIGHT);
+  return sample?.value ?? 0;
+}
+
+/** Builds the app as the entry point composes the metrics plugin, with three routes of its own. */
+async function composeApp() {
+  const lines: LogLine[] = [];
+  const app = Fastify({
+    genReqId: createCorrelationId,
+    logger: {
+      level: "info",
+      stream: {
+        write: (line: string) => {
+          lines.push(JSON.parse(line) as LogLine);
+        },
+      },
+    },
+  }).withTypeProvider<ZodTypeProvider>();
+  const registry = new Registry();
+  const apiMetrics = new ApiMetrics(registry);
+
+  await app.register(metricsPlugin, { apiMetrics });
+  app.setErrorHandler(createErrorHandler(app.log));
+  app.setNotFoundHandler(createNotFoundHandler(app.log));
+  await new SecurityManager().register(app);
+  await app.register(
+    async (routes) => {
+      routes.get("/items/:id", async () => ({ found: true }));
+      routes.get("/failure", async () => {
+        throw new Error("the route failed");
+      });
+      routes.get("/in-flight", async () => ({ inFlight: await inFlightOf(registry) }));
+    },
+    { prefix: "/v1" }
+  );
+  await app.ready();
+  return { app, registry, lines };
+}
+
+describe("the API's HTTP metrics over the composed app", () => {
+  let composed: Awaited<ReturnType<typeof composeApp>>;
+
+  beforeEach(async () => {
+    composed = await composeApp();
+  });
+
+  afterEach(async () => {
+    await composed.app.close();
+  });
+
+  it("records one request and one duration labelled by the route pattern when a registered route answers", async () => {
+    await composed.app.inject({ method: "GET", url: "/v1/items/41" });
+
+    expect(await samplesOf(composed.registry, REQUESTS)).toEqual([
+      { value: 1, labels: { method: "GET", status_code: "200", route: ROUTE_PATTERN } },
+    ]);
+    expect(await durationCountsOf(composed.registry)).toEqual([
+      { value: 1, labels: { method: "GET", route: ROUTE_PATTERN, status_class: "2xx" } },
+    ]);
+  });
+
+  it("records one request and one duration labelled unmatched when no route matches, with no part of the path in a label", async () => {
+    await composed.app.inject({ method: "GET", url: "/nowhere/71?token=opaque-value" });
+
+    expect(await samplesOf(composed.registry, REQUESTS)).toEqual([
+      { value: 1, labels: { method: "GET", status_code: "404", route: UNMATCHED_LABEL } },
+    ]);
+    expect(await durationCountsOf(composed.registry)).toEqual([
+      { value: 1, labels: { method: "GET", route: UNMATCHED_LABEL, status_class: "4xx" } },
+    ]);
+    const exposition = await composed.registry.metrics();
+    expect(exposition).not.toContain("nowhere");
+    expect(exposition).not.toContain("opaque-value");
+  });
+
+  it("labels two URLs of one route and a URL with a query string by the one route pattern", async () => {
+    for (const url of ["/v1/items/1", "/v1/items/2", "/v1/items/3?expand=all"]) {
+      await composed.app.inject({ method: "GET", url });
+    }
+
+    expect(await samplesOf(composed.registry, REQUESTS)).toEqual([
+      { value: 3, labels: { method: "GET", status_code: "200", route: ROUTE_PATTERN } },
+    ]);
+  });
+
+  it("counts a failed request once as a request and once as an error of its route", async () => {
+    const response = await composed.app.inject({ method: "GET", url: FAILING_ROUTE });
+
+    expect(response.statusCode).toBe(500);
+    expect(await samplesOf(composed.registry, REQUESTS)).toEqual([
+      { value: 1, labels: { method: "GET", status_code: "500", route: FAILING_ROUTE } },
+    ]);
+    expect(await samplesOf(composed.registry, ERRORS_BY_ROUTE)).toEqual([
+      {
+        value: 1,
+        labels: { endpoint: FAILING_ROUTE, status_code: "500", error_category: "server_error" },
+      },
+    ]);
+  });
+
+  it("observes the duration the request's completion line reports and answers with a positive X-Response-Time", async () => {
+    const response = await composed.app.inject({ method: "GET", url: "/v1/items/7" });
+
+    const completion = composed.lines.find((line) => line.msg === "request completed");
+    const responseTimeMs = Number(completion?.responseTime);
+    const header = String(response.headers["x-response-time"]);
+    expect(responseTimeMs).toBeGreaterThan(0);
+    expect(await durationSumOf(composed.registry)).toBeCloseTo(responseTimeMs / 1000, 9);
+    expect(header).toMatch(/^\d+ms$/);
+    expect(Number.parseInt(header, 10)).toBeGreaterThan(0);
+    // The header is set before the response finishes, so its rounded-up time cannot pass the
+    // completion line's.
+    expect(Number.parseInt(header, 10)).toBeLessThanOrEqual(Math.ceil(responseTimeMs));
+  });
+
+  it("answers a failed route with the request id as the body's correlation id, the id its lines carry", async () => {
+    const response = await composed.app.inject({ method: "GET", url: FAILING_ROUTE });
+
+    const { correlationId } = response.json<{ correlationId: string }>();
+    const incoming = composed.lines.find((line) => line.msg === "incoming request");
+    const failure = composed.lines.find((line) => "correlationId" in line);
+    expect(incoming?.reqId).toBe(correlationId);
+    expect(failure).toMatchObject({ requestId: correlationId, correlationId });
+  });
+
+  it("answers an unmatched path with the request id as the body's correlation id, the id its lines carry", async () => {
+    const response = await composed.app.inject({ method: "GET", url: "/nowhere" });
+
+    const { correlationId } = response.json<{ correlationId: string }>();
+    const incoming = composed.lines.find((line) => line.msg === "incoming request");
+    const failure = composed.lines.find((line) => "correlationId" in line);
+    expect(response.statusCode).toBe(404);
+    expect(incoming?.reqId).toBe(correlationId);
+    expect(failure).toMatchObject({ requestId: correlationId, correlationId });
+  });
+
+  it("counts a request in flight while its handler runs and releases it once its response closes", async () => {
+    const response = await composed.app.inject({ method: "GET", url: "/v1/in-flight" });
+
+    expect(response.json()).toEqual({ inFlight: 1 });
+    await until(async () => (await inFlightOf(composed.registry)) === 0, {
+      description: "the in-flight gauge to read 0 once the response closed",
+    });
+    expect(await inFlightOf(composed.registry)).toBe(0);
+  });
+});

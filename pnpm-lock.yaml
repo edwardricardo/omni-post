@@ -968,9 +968,6 @@ importers:
       stripe:
         specifier: 21.0.1
         version: 21.0.1(@types/node@26.6.11)
-      uuid:
-        specifier: 14.0.3
-        version: 14.0.3
       zod:
         specifier: 4.6.7
         version: 4.6.7

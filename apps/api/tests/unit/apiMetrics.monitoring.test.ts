@@ -82,68 +82,6 @@ describe("ApiMetrics - System Metrics Updates", () => {
   });
 });
 
-describe("ApiMetrics - Correlation ID Management", () => {
-  let registry: client.Registry;
-  let apiMetrics: ApiMetrics;
-
-  beforeEach(() => {
-    registry = createTestRegistry();
-    apiMetrics = new ApiMetrics(registry);
-  });
-
-  it("should generate unique correlation IDs", () => {
-    const id1 = apiMetrics.generateCorrelationId("request-1");
-    const id2 = apiMetrics.generateCorrelationId("request-2");
-
-    expect(id1).not.toBe(id2);
-    expect(id1.length > 0).toBeTruthy();
-    expect(id2.length > 0).toBeTruthy();
-  });
-
-  it("should retrieve correlation ID by request ID", () => {
-    const requestId = "request-123";
-    const correlationId = apiMetrics.generateCorrelationId(requestId);
-
-    const retrieved = apiMetrics.getCorrelationId(requestId);
-
-    expect(retrieved).toBe(correlationId);
-  });
-
-  it("should return undefined for non-existent request ID", () => {
-    const retrieved = apiMetrics.getCorrelationId("non-existent");
-
-    expect(retrieved).toBe(undefined);
-  });
-
-  it("should remove correlation ID", () => {
-    const requestId = "request-456";
-    apiMetrics.generateCorrelationId(requestId);
-
-    apiMetrics.removeCorrelationId(requestId);
-
-    const retrieved = apiMetrics.getCorrelationId(requestId);
-
-    expect(retrieved).toBe(undefined);
-  });
-
-  it("should track correlation count", async () => {
-    const before = await getGaugeValue(apiMetrics.metrics.correlationTracker);
-
-    apiMetrics.generateCorrelationId("req-1");
-    apiMetrics.generateCorrelationId("req-2");
-
-    const during = await getGaugeValue(apiMetrics.metrics.correlationTracker);
-
-    apiMetrics.removeCorrelationId("req-1");
-    apiMetrics.removeCorrelationId("req-2");
-
-    const after = await getGaugeValue(apiMetrics.metrics.correlationTracker);
-
-    expect(during > before).toBeTruthy();
-    expect(after).toBe(before);
-  });
-});
-
 describe("ApiMetrics - Provider API Metrics", () => {
   let registry: client.Registry;
   let apiMetrics: ApiMetrics;

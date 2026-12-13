@@ -58,8 +58,7 @@ describe("ApiMetrics - HTTP Request Metrics", () => {
       status_code: statusCode.toString(),
     });
 
-    const finishFn = apiMetrics.recordRequest(method, route);
-    finishFn(statusCode);
+    apiMetrics.recordRequest({ method, route, statusCode, durationSeconds: 0.05 });
 
     const afterCount = await getCounterValue(apiMetrics.metrics.httpRequests, {
       method,
@@ -71,16 +70,13 @@ describe("ApiMetrics - HTTP Request Metrics", () => {
   });
 
   it("should track in-flight requests", async () => {
-    const method = "POST";
-    const route = "/api/posts";
-
     const beforeInFlight = await getGaugeValue(apiMetrics.metrics.httpRequestsInFlight);
 
-    const finishFn = apiMetrics.recordRequest(method, route);
+    const endRequest = apiMetrics.startRequest();
 
     const duringInFlight = await getGaugeValue(apiMetrics.metrics.httpRequestsInFlight);
 
-    finishFn(201);
+    endRequest();
 
     const afterInFlight = await getGaugeValue(apiMetrics.metrics.httpRequestsInFlight);
 
@@ -92,14 +88,9 @@ describe("ApiMetrics - HTTP Request Metrics", () => {
     const method = "GET";
     const route = "/api/posts";
 
-    const finish200 = apiMetrics.recordRequest(method, route);
-    finish200(200);
-
-    const finish404 = apiMetrics.recordRequest(method, route);
-    finish404(404);
-
-    const finish500 = apiMetrics.recordRequest(method, route);
-    finish500(500);
+    for (const statusCode of [200, 404, 500]) {
+      apiMetrics.recordRequest({ method, route, statusCode, durationSeconds: 0.05 });
+    }
 
     const count200 = await getCounterValue(apiMetrics.metrics.httpRequests, {
       method,
@@ -127,8 +118,7 @@ describe("ApiMetrics - HTTP Request Metrics", () => {
     const route = "/api/posts";
 
     for (const method of methods) {
-      const finishFn = apiMetrics.recordRequest(method, route);
-      finishFn(200);
+      apiMetrics.recordRequest({ method, route, statusCode: 200, durationSeconds: 0.05 });
 
       const count = await getCounterValue(apiMetrics.metrics.httpRequests, {
         method,
@@ -139,63 +129,52 @@ describe("ApiMetrics - HTTP Request Metrics", () => {
       expect(count > 0).toBeTruthy();
     }
   });
-});
 
-describe("ApiMetrics - Endpoint Metrics", () => {
-  let registry: client.Registry;
-  let apiMetrics: ApiMetrics;
+  it("counts a request out once when its end is called twice", async () => {
+    const endRequest = apiMetrics.startRequest();
 
-  beforeEach(() => {
-    registry = createTestRegistry();
-    apiMetrics = new ApiMetrics(registry);
+    endRequest();
+    endRequest();
+
+    expect(await getGaugeValue(apiMetrics.metrics.httpRequestsInFlight)).toBe(0);
   });
 
-  it("should record endpoint request with status", async () => {
-    const endpoint = "/api/posts";
-    const method = "GET";
-    const status = "success";
-
-    const beforeCount = await getCounterValue(apiMetrics.metrics.endpointRequests, {
-      endpoint,
-      method,
-      status,
+  it("observes the duration it is given under the request's status class", async () => {
+    apiMetrics.recordRequest({
+      method: "GET",
+      route: "/api/posts",
+      statusCode: 201,
+      durationSeconds: 0.75,
     });
 
-    const finishFn = apiMetrics.recordEndpointRequest(endpoint, method);
-    finishFn(status);
-
-    const afterCount = await getCounterValue(apiMetrics.metrics.endpointRequests, {
-      endpoint,
-      method,
-      status,
+    const { values } = await apiMetrics.metrics.httpDuration.get();
+    const sum = values.find(
+      (sample) => sample.metricName === "api_http_request_duration_seconds_sum"
+    );
+    expect(sum).toEqual({
+      value: 0.75,
+      labels: { method: "GET", route: "/api/posts", status_class: "2xx" },
+      metricName: "api_http_request_duration_seconds_sum",
     });
-
-    expect(afterCount > beforeCount).toBeTruthy();
   });
 
-  it("should track different endpoint statuses", async () => {
-    const endpoint = "/api/posts";
-    const method = "POST";
+  it("counts one error of the route for a status of 400 or above and none below", async () => {
+    const route = "/api/posts";
+    for (const statusCode of [200, 302, 404, 503]) {
+      apiMetrics.recordRequest({ method: "GET", route, statusCode, durationSeconds: 0.01 });
+    }
 
-    const finishSuccess = apiMetrics.recordEndpointRequest(endpoint, method);
-    finishSuccess("success");
-
-    const finishError = apiMetrics.recordEndpointRequest(endpoint, method);
-    finishError("error");
-
-    const successCount = await getCounterValue(apiMetrics.metrics.endpointRequests, {
-      endpoint,
-      method,
-      status: "success",
-    });
-    const errorCount = await getCounterValue(apiMetrics.metrics.endpointRequests, {
-      endpoint,
-      method,
-      status: "error",
-    });
-
-    expect(successCount > 0).toBeTruthy();
-    expect(errorCount > 0).toBeTruthy();
+    const { values } = await apiMetrics.metrics.errorsByEndpoint.get();
+    expect(values).toEqual([
+      {
+        value: 1,
+        labels: { endpoint: route, status_code: "404", error_category: "client_error" },
+      },
+      {
+        value: 1,
+        labels: { endpoint: route, status_code: "503", error_category: "server_error" },
+      },
+    ]);
   });
 });
 

@@ -1,22 +1,26 @@
 /**
  * @file apiMetrics.ts
- * @description Prometheus metrics collector for HTTP requests, endpoints, database operations,
- *              queue operations, storage, and provider interactions with correlation ID tracking.
+ * @description Prometheus metrics collector for HTTP requests, database operations, queue
+ *              operations, storage, and provider interactions.
  * @layer infrastructure
  */
 import * as client from "prom-client";
-import { v4 as uuidv4 } from "uuid";
+
+/** One answered HTTP request, as the metrics plugin measured it. */
+export interface HttpRequestSample {
+  readonly method: string;
+  /** The matched route's pattern, or the fixed word of an unmatched request; never a raw URL. */
+  readonly route: string;
+  readonly statusCode: number;
+  readonly durationSeconds: number;
+  readonly responseBytes?: number;
+}
 
 interface ApiMetricsCollector {
   // HTTP request metrics
   httpRequests: client.Counter<string>;
   httpDuration: client.Histogram<string>;
   httpRequestsInFlight: client.Gauge<string>;
-
-  // API endpoint metrics
-  endpointRequests: client.Counter<string>;
-  endpointDuration: client.Histogram<string>;
-  endpointErrors: client.Counter<string>;
 
   // Database operation metrics
   dbOperations: client.Counter<string>;
@@ -71,9 +75,6 @@ interface ApiMetricsCollector {
   previewRequests: client.Counter<string>;
   cacheHitRate: client.Gauge<string>;
 
-  // Request correlation tracking
-  correlationTracker: client.Gauge<string>;
-
   // Provider API metrics
   providerApiCalls: client.Counter<string>;
   providerApiDuration: client.Histogram<string>;
@@ -87,10 +88,13 @@ interface ApiMetricsCollector {
   cacheEvictions: client.Counter<string>;
 }
 
+/**
+ * The API's Prometheus families, registered on the registry it is built with, and the helpers that
+ * record on them.
+ */
 export class ApiMetrics {
   private registry: client.Registry;
   public metrics: ApiMetricsCollector;
-  private correlationIds = new Map<string, string>();
 
   constructor(registry: client.Registry) {
     this.registry = registry;
@@ -122,29 +126,6 @@ export class ApiMetrics {
       httpRequestsInFlight: new client.Gauge({
         name: "api_http_requests_in_flight",
         help: "Current HTTP requests being processed",
-        registers: [registry],
-      }),
-
-      // API endpoint metrics
-      endpointRequests: new client.Counter({
-        name: "api_endpoint_requests_total",
-        help: "Requests by specific API endpoint",
-        labelNames: ["endpoint", "method", "status"],
-        registers: [registry],
-      }),
-
-      endpointDuration: new client.Histogram({
-        name: "api_endpoint_duration_seconds",
-        help: "Endpoint processing duration",
-        labelNames: ["endpoint", "method"],
-        buckets: [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2, 5],
-        registers: [registry],
-      }),
-
-      endpointErrors: new client.Counter({
-        name: "api_endpoint_errors_total",
-        help: "Errors by endpoint",
-        labelNames: ["endpoint", "error_type", "status_code"],
         registers: [registry],
       }),
 
@@ -406,13 +387,6 @@ export class ApiMetrics {
         registers: [registry],
       }),
 
-      // Request correlation tracking
-      correlationTracker: new client.Gauge({
-        name: "api_correlation_requests_active",
-        help: "Number of requests being tracked with correlation IDs",
-        registers: [registry],
-      }),
-
       // Provider API metrics
       providerApiCalls: new client.Counter({
         name: "provider_api_calls_total",
@@ -478,46 +452,59 @@ export class ApiMetrics {
     this.metrics.apiHealth.set(1);
   }
 
-  // Correlation ID management for request tracking
-  generateCorrelationId(requestId: string): string {
-    const correlationId = uuidv4();
-    this.correlationIds.set(requestId, correlationId);
-    this.metrics.correlationTracker.inc();
-    return correlationId;
+  /**
+   * @method startRequest
+   * @description Counts one request in flight.
+   * @returns The function that ends it; a second call changes nothing, so a request ended twice
+   *          is still counted out once
+   */
+  startRequest(): () => void {
+    this.metrics.httpRequestsInFlight.inc();
+    let ended = false;
+    return () => {
+      if (ended) return;
+      ended = true;
+      this.metrics.httpRequestsInFlight.dec();
+    };
   }
 
-  getCorrelationId(requestId: string): string | undefined {
-    return this.correlationIds.get(requestId);
-  }
-
-  removeCorrelationId(requestId: string): void {
-    if (this.correlationIds.delete(requestId)) {
-      this.metrics.correlationTracker.dec();
+  /**
+   * @method recordRequest
+   * @description Records one answered request: its count and its duration, its response size when
+   *              known, and, for a status of 400 or above, one error of its route.
+   * @param sample - The request's method, route label, status, duration and response size
+   */
+  recordRequest(sample: HttpRequestSample): void {
+    const { method, route, statusCode, durationSeconds, responseBytes } = sample;
+    const statusClass = `${Math.floor(statusCode / 100)}xx`;
+    const status = String(statusCode);
+    this.metrics.httpRequests.inc({ method, status_code: status, route });
+    this.metrics.httpDuration.observe(
+      { method, route, status_class: statusClass },
+      durationSeconds
+    );
+    if (responseBytes !== undefined) {
+      this.metrics.responseSize.observe(
+        { endpoint: route, status_class: statusClass },
+        responseBytes
+      );
+    }
+    if (statusCode >= 400) {
+      this.metrics.errorsByEndpoint.inc({
+        endpoint: route,
+        status_code: status,
+        error_category: statusCode >= 500 ? "server_error" : "client_error",
+      });
     }
   }
 
-  // Helper methods for common metric operations
-  recordRequest(method: string, route: string): (statusCode: number) => void {
-    this.metrics.httpRequestsInFlight.inc();
-    const timer = this.metrics.httpDuration.startTimer({ method, route, status_class: "pending" });
-
-    return (statusCode: number) => {
-      this.metrics.httpRequestsInFlight.dec();
-      const statusClass = Math.floor(statusCode / 100) + "xx";
-      timer({ status_class: statusClass });
-      this.metrics.httpRequests.inc({ method, status_code: statusCode.toString(), route });
-    };
-  }
-
-  recordEndpointRequest(endpoint: string, method: string): (status: string) => void {
-    const timer = this.metrics.endpointDuration.startTimer({ endpoint, method });
-
-    return (status: string) => {
-      timer();
-      this.metrics.endpointRequests.inc({ endpoint, method, status });
-    };
-  }
-
+  /**
+   * @method recordDbOperation
+   * @description Starts timing one database operation.
+   * @param operation - The operation's kind
+   * @param table - The table it acts on
+   * @returns The function that ends it with its result
+   */
   recordDbOperation(operation: string, table: string): (result: "success" | "error") => void {
     const timer = this.metrics.dbDuration.startTimer({ operation, table });
 
@@ -527,6 +514,13 @@ export class ApiMetrics {
     };
   }
 
+  /**
+   * @method recordQueueOperation
+   * @description Starts timing one queue operation.
+   * @param operation - The operation's kind
+   * @param queueName - The queue it acts on
+   * @returns The function that ends it with its result
+   */
   recordQueueOperation(
     operation: string,
     queueName: string
@@ -539,6 +533,13 @@ export class ApiMetrics {
     };
   }
 
+  /**
+   * @method recordStorageOperation
+   * @description Starts timing one storage operation.
+   * @param operation - The operation's kind
+   * @param provider - The storage provider it acts on
+   * @returns The function that ends it with its result
+   */
   recordStorageOperation(
     operation: string,
     provider: string
@@ -551,6 +552,13 @@ export class ApiMetrics {
     };
   }
 
+  /**
+   * @method recordError
+   * @description Counts one error by the component that raised it and its type.
+   * @param component - The component that raised it
+   * @param errorType - The error's type
+   * @param isRecoverable - Whether the component recovers from it
+   */
   recordError(component: string, errorType: string, isRecoverable: boolean): void {
     this.metrics.errorsByType.inc({
       component,
@@ -559,10 +567,24 @@ export class ApiMetrics {
     });
   }
 
+  /**
+   * @method recordValidationError
+   * @description Counts one input that failed validation.
+   * @param endpoint - The endpoint that received it
+   * @param field - The field that failed
+   * @param validationType - The rule it failed
+   */
   recordValidationError(endpoint: string, field: string, validationType: string): void {
     this.metrics.validationErrors.inc({ endpoint, field, validation_type: validationType });
   }
 
+  /**
+   * @method recordRateLimit
+   * @description Counts one rate-limit decision, and a block when it refused a known endpoint.
+   * @param clientIp - The key the decision was made for
+   * @param allowed - Whether the request was let through
+   * @param endpoint - The endpoint the request was for, when known
+   */
   recordRateLimit(clientIp: string, allowed: boolean, endpoint?: string): void {
     this.metrics.rateLimitHits.inc({ client_ip: clientIp, allowed: allowed ? "true" : "false" });
 
@@ -571,16 +593,26 @@ export class ApiMetrics {
     }
   }
 
-  // Health status management
+  /**
+   * @method setHealthy
+   * @description Sets the health gauge to healthy.
+   */
   setHealthy(): void {
     this.metrics.apiHealth.set(1);
   }
 
+  /**
+   * @method setUnhealthy
+   * @description Sets the health gauge to unhealthy.
+   */
   setUnhealthy(): void {
     this.metrics.apiHealth.set(0);
   }
 
-  // System metrics updates
+  /**
+   * @method updateMemoryUsage
+   * @description Sets the memory gauges from the process's current usage.
+   */
   updateMemoryUsage(): void {
     const memUsage = process.memoryUsage();
     this.metrics.memoryUsage.set({ type: "rss" }, memUsage.rss);
@@ -589,27 +621,51 @@ export class ApiMetrics {
     this.metrics.memoryUsage.set({ type: "external" }, memUsage.external);
   }
 
-  // Queue depth monitoring
+  /**
+   * @method updateQueueDepth
+   * @description Sets the depth gauge of one queue.
+   * @param queueName - The queue
+   * @param depth - Its current depth
+   */
   updateQueueDepth(queueName: string, depth: number): void {
     this.metrics.queueDepth.set({ queue_name: queueName }, depth);
   }
 
-  // Database connections monitoring
+  /**
+   * @method updateDbConnections
+   * @description Sets the active-connection gauge of one database pool.
+   * @param pool - The pool
+   * @param count - Its active connections
+   */
   updateDbConnections(pool: string, count: number): void {
     this.metrics.dbConnections.set({ pool }, count);
   }
 
-  // Active connections monitoring
+  /**
+   * @method updateActiveConnections
+   * @description Sets the gauge of currently active connections.
+   * @param count - The active connections
+   */
   updateActiveConnections(count: number): void {
     this.metrics.activeConnections.set(count);
   }
 
-  // Get registry for HTTP endpoint
+  /**
+   * @method getRegistry
+   * @description Returns the registry the families are registered on.
+   * @returns The registry
+   */
   getRegistry(): client.Registry {
     return this.registry;
   }
 
-  // Provider API metrics helpers
+  /**
+   * @method recordProviderApiCall
+   * @description Starts timing one call to a social provider's API.
+   * @param provider - The provider called
+   * @param operation - The operation called
+   * @returns The function that ends it with its status
+   */
   recordProviderApiCall(
     provider: string,
     operation: string
@@ -622,15 +678,34 @@ export class ApiMetrics {
     };
   }
 
+  /**
+   * @method recordProviderError
+   * @description Counts one error a social provider's API returned.
+   * @param provider - The provider
+   * @param errorType - The error's type
+   * @param operation - The operation that failed
+   */
   recordProviderError(provider: string, errorType: string, operation: string): void {
     this.metrics.providerApiErrors.inc({ provider, error_type: errorType, operation });
   }
 
+  /**
+   * @method updateProviderHealth
+   * @description Sets the health gauge of one social provider.
+   * @param provider - The provider
+   * @param isHealthy - Whether it is healthy
+   */
   updateProviderHealth(provider: string, isHealthy: boolean): void {
     this.metrics.providerHealthStatus.set({ provider }, isHealthy ? 1 : 0);
   }
 
-  // Cache metrics helpers
+  /**
+   * @method recordCacheOperation
+   * @description Starts timing one cache operation.
+   * @param operation - The operation's kind
+   * @param cacheType - The cache it acts on
+   * @returns The function that ends it with its result
+   */
   recordCacheOperation(
     operation: "get" | "set" | "delete" | "clear",
     cacheType: "memory" | "redis" | "distributed"
@@ -643,10 +718,22 @@ export class ApiMetrics {
     };
   }
 
+  /**
+   * @method updateCacheSize
+   * @description Sets the size gauge of one cache.
+   * @param cacheType - The cache
+   * @param sizeInBytes - Its current size in bytes
+   */
   updateCacheSize(cacheType: string, sizeInBytes: number): void {
     this.metrics.cacheSize.set({ cache_type: cacheType }, sizeInBytes);
   }
 
+  /**
+   * @method recordCacheEviction
+   * @description Counts one entry a cache evicted.
+   * @param cacheType - The cache
+   * @param reason - Why it evicted the entry
+   */
   recordCacheEviction(cacheType: string, reason: "size" | "ttl" | "manual"): void {
     this.metrics.cacheEvictions.inc({ cache_type: cacheType, reason });
   }
