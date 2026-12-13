@@ -1,13 +1,12 @@
 /**
  * @file providerTypes.ts
  * @description Shared type definitions used across provider adapter packages —
- *   metadata, constraints, content validation results, preview shape, media
- *   upload helpers, capabilities, and account/health-check return types.
+ *   metadata, constraints, connection configuration, credentials, capabilities,
+ *   and account/health-check return types.
  * @layer infrastructure
  */
 
 import type { ProviderId } from "@ports/core";
-import type { Media } from "@shared/types";
 
 export type ProviderAuthType = "oauth" | "api_key" | "username_password";
 
@@ -32,30 +31,6 @@ export interface ProviderConstraints {
   verificationRequired?: boolean;
 }
 
-export interface ProviderPreview {
-  providerId: ProviderId;
-  content: {
-    text: string;
-    truncated?: boolean;
-    media?: Array<{
-      type: Media["type"];
-      url: string;
-      optimized?: boolean;
-    }>;
-  };
-  constraints: {
-    charactersUsed: number;
-    charactersRemaining: number;
-    mediaCount: number;
-    mediaLimit: number;
-  };
-  warnings: string[];
-  threading?: {
-    threadCount: number;
-    posts: string[];
-  };
-}
-
 export interface ConnectionConfig {
   accessToken?: string;
   refreshToken?: string;
@@ -70,16 +45,6 @@ export interface ConnectionConfig {
 
 export interface ProviderCredentials {
   [key: string]: string | undefined;
-}
-
-export interface MediaUploadResult {
-  id: string;
-  url?: string;
-}
-
-export interface MediaUploadOptions {
-  maxRetries?: number;
-  timeout?: number;
 }
 
 export interface ProviderCapabilities {

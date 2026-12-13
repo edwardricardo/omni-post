@@ -36,7 +36,6 @@
     "@observability/logger": "workspace:*",
     "@ports/core": "workspace:*",
     "@shared/types": "workspace:*",
-    "ioredis": "catalog:",
     "opossum": "catalog:"
   },
   "devDependencies": {

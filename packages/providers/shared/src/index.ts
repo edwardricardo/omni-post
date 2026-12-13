@@ -7,14 +7,7 @@
  */
 
 // Composition helpers (stateless functions used by concrete adapters)
-export {
-  validateCredentialStructure,
-  uploadMediaWithRetry,
-  uploadMediaBatch,
-  mapErrorToPublishError,
-  validateApiResponse,
-  generateProviderPreview,
-} from "./helpers.js";
+export { validateCredentialStructure, mapErrorToPublishError } from "./helpers.js";
 
 // Structured provider errors
 export { ProviderError, ProviderErrorCode } from "./ProviderError.js";
@@ -22,12 +15,9 @@ export { ProviderError, ProviderErrorCode } from "./ProviderError.js";
 // Shared metadata and credential types
 export type {
   ProviderCredentials,
-  MediaUploadResult,
-  MediaUploadOptions,
   ProviderMetadata,
   ProviderConstraints,
   ProviderAuthType,
-  ProviderPreview,
   ConnectionConfig,
   ProviderCapabilities,
   HealthCheckResult,

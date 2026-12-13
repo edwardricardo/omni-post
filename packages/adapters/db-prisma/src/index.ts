@@ -9,7 +9,6 @@ import {
   withDatabaseRetry,
   DatabaseMetricsCollector,
   checkDatabaseConnection,
-  type DatabaseHealthMetrics,
 } from "./resilience.js";
 import type { PrismaClient } from "@infra/prisma";
 import { ok, err, type Result } from "@shared/types";
@@ -25,12 +24,6 @@ import { createChannelRepository, type ChannelCredentialsDecryptor } from "./Cha
 import { createPublishLogRepository } from "./PublishLogRepository.js";
 import { createAnalyticsRepository } from "./AnalyticsRepository.js";
 import { createThreadRepository } from "./ThreadRepository.js";
-
-export {
-  createCachedRepositoryAdapter,
-  type CacheConfiguration,
-  type CacheMetrics,
-} from "./cached.js";
 
 export { createAccountRepository } from "./AccountRepository.js";
 export { createProjectRepository, type CreateProjectInput } from "./ProjectRepository.js";
@@ -56,7 +49,6 @@ export {
   checkDatabaseConnection,
   isDatabaseErrorRetryable,
   getDatabaseConnectionConfig,
-  type DatabaseHealthMetrics,
   type DatabaseResilienceOptions,
   type DatabaseRetryOptions,
 } from "./resilience.js";
@@ -83,8 +75,8 @@ export {
  *   given) and the ping the database health check asks.
  * @param options - The Prisma client, the optional scheduler for the connection monitor, and the
  *   optional decryptor of channel credentials.
- * @returns The repository port, with its health metrics and a `close` that stops the monitor and
- *   disconnects the client.
+ * @returns The repository port, with a `close` that stops the monitor and disconnects the
+ *   client.
  */
 export function createPrismaRepoAdapter(options: {
   prisma: PrismaClient;
@@ -92,7 +84,6 @@ export function createPrismaRepoAdapter(options: {
   /** Receives each channel row's id with its envelope; see `ChannelCredentialsDecryptor`. */
   decryptChannelCredentials?: ChannelCredentialsDecryptor;
 }): RepoPort & {
-  getDatabaseHealthMetrics(): DatabaseHealthMetrics;
   close(): Promise<void>;
 } {
   const metricsCollector = new DatabaseMetricsCollector();
@@ -200,10 +191,6 @@ export function createPrismaRepoAdapter(options: {
 
     // Thread & Tweet methods
     ...threadRepo,
-
-    getDatabaseHealthMetrics(): DatabaseHealthMetrics {
-      return metricsCollector.getMetrics();
-    },
 
     async close(): Promise<void> {
       try {
