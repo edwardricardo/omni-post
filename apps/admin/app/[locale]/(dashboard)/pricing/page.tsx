@@ -16,7 +16,7 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@packages/ui";
-import { PROVIDER_NAMES } from "@shared/types";
+import { getOfferedProviderNames } from "@shared/types";
 
 import { isPermissionDenied, getErrorMessage } from "@packages/api-errors";
 import { AccessDenied } from "@/components/shared/AccessDenied";
@@ -516,7 +516,7 @@ function BundleFormDialog({
               {tp("bundles.providersSelected", { count: providerList.length })}
             </span>
             <div className="grid grid-cols-3 gap-1.5">
-              {PROVIDER_NAMES.map((provider) => {
+              {getOfferedProviderNames().map((provider) => {
                 const checked = providerList.includes(provider);
                 return (
                   <button

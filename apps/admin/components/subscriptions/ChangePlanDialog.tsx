@@ -27,10 +27,11 @@ import { Badge } from "@/components/ui/Badge";
 // Constants & Types
 // ---------------------------------------------------------------------------
 
-import { PROVIDER_NAMES, type PlanType } from "@shared/types";
+import { getOfferedProviderNames, type PlanType } from "@shared/types";
 import { ApiError, getErrorMessage } from "@packages/api-errors";
 
-const ALL_PROVIDERS = PROVIDER_NAMES.map((id) => ({ id, label: id }));
+/** The Platforms a custom plan can include: the ones the shared catalog marks `active`. */
+const OFFERED_PROVIDERS = getOfferedProviderNames().map((id) => ({ id, label: id }));
 
 interface PricingTier {
   minProviders: number;
@@ -318,12 +319,12 @@ export function ChangePlanDialog({
               <div className="flex items-baseline justify-between mb-4">
                 <p className="text-sm text-[var(--text-secondary)]">{tcp("selectPlatforms")}</p>
                 <span className="text-xs font-medium text-[var(--text-tertiary)]">
-                  {selectedProviders.length} / {ALL_PROVIDERS.length}
+                  {selectedProviders.length} / {OFFERED_PROVIDERS.length}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
-                {ALL_PROVIDERS.map(({ id, label }) => {
+                {OFFERED_PROVIDERS.map(({ id, label }) => {
                   const checked = selectedProviders.includes(id);
                   return (
                     <button

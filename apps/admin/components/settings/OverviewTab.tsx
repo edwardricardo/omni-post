@@ -98,7 +98,10 @@ export function OverviewTab({ status, onNavigate }: OverviewTabProps) {
           <div className="text-sm font-medium text-[var(--text-primary)]">{t("tabs.social")}</div>
           <div className="mt-1">
             <Badge variant={socialConfigured > 0 ? "success" : "neutral"} size="sm">
-              {t("overview.socialCount", { count: socialConfigured })}
+              {t("overview.socialCount", {
+                count: socialConfigured,
+                total: SOCIAL_GROUPS.length,
+              })}
             </Badge>
           </div>
         </button>
