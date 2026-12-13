@@ -1,0 +1,37 @@
+{
+  "base": "04bdd120a974f53729ecc6ecf07381180fe4a661",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "68fc7cd478a4f1d6eac9aa5d7e8d105cc655f8c1e9b374340817d57fa5a720e8",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for TikTok"
+        }
+      ],
+      "id": "tiktok-leaves-01-the-oauth-entry-of-tiktok-leaves",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts::ProviderOAuth - OAuth Initiation > should generate authorization URL for TikTok"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+          "apps/api/tests/unit/providerOAuth.tokenexchange.test.ts"
+        ]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

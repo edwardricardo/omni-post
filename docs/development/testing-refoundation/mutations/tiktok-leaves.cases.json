@@ -1,0 +1,14 @@
+[
+  {
+    "id": "tiktok-leaves-01-the-oauth-entry-of-tiktok-leaves",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/providerOAuth.initiation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for TikTok"
+    ],
+    "subject": "apps/api/src/auth/providerOAuth.ts",
+    "search": "  fastify.get(\"/auth/:provider\", { preHandler: [requireClientAuth] }, async (request, reply) => {",
+    "replace": "  fastify.get(\"/auth/:provider\", {}, async (request, reply) => {",
+    "note": "The OAuth configuration of TikTok left by the decisions D147 and D148 of the Product Owner and the Maintainer of 2026-12-13: TikTok stays in the catalog as a Platform not yet offered and nothing connects a TikTok account. The deleted block pinned that `oauthProviders.tiktok` exists and requests `video.upload`. On the new code its base body fails, because the map holds no entry under that key; the block that replaces it pins the absence. The subject is the module the suite imports, `providerOAuth.ts`, which re-exports the map of `providerOAuthConfigs.ts` and which the change does not touch, so the gate does not read the block as a behaviour change by its imports. With the configuration file as the subject the scope gains `providerOAuthCredentials.test.ts`, whose three table rows of TikTok also fail at the base on the new code and belong to another test file, so that case stays undecided: the verdict here comes from the clean runs of the two suites that import the module."
+  }
+]
