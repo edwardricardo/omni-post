@@ -5,7 +5,7 @@
  *   its own that redacts nothing; and an empty object when the root passes none.
  * @layer infrastructure
  */
-import pino from "pino";
+import { createLogger } from "@observability/logger";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createBuiltInAdapters } from "../src/index.js";
 
@@ -45,7 +45,7 @@ describe("createBuiltInAdapters, the dependencies each factory receives", () => 
   });
 
   it("hands every factory the dependencies the composition root passed", () => {
-    const deps = { logger: pino({ enabled: false }) };
+    const deps = { logger: createLogger("built-in-adapters-test") };
 
     const adapters = createBuiltInAdapters(deps);
 

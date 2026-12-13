@@ -27,7 +27,7 @@ export enum ProviderErrorCode {
  * Each instance carries:
  *  - `code`       – machine-readable enum
  *  - `statusCode` – HTTP-equivalent status (502 for external, 400 for bad request, etc.)
- *  - `provider`   – which platform threw (e.g. "youtube", "bluesky")
+ *  - `provider`   – which platform threw (e.g. "youtube")
  */
 export class ProviderError extends Error {
   public readonly code: ProviderErrorCode;

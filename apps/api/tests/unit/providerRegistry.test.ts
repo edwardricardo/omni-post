@@ -14,6 +14,7 @@
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
 import { ProviderRegistryService } from "../../src/providers/providerRegistry.js";
 import type { ProviderAdapter } from "@ports/core";
+import { getOfferedProviderNames } from "@shared/types";
 import type { Result } from "@packages/shared/src/types";
 
 // Configuration flag
@@ -74,6 +75,13 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
     const allHaveAdapters = builtInProviders.every((id) => registry.hasAdapter(id));
 
     expect(allHaveAdapters).toBeTruthy();
+  });
+
+  it("holds an adapter for every Platform the catalog offers and for no other", () => {
+    const registry = new ProviderRegistryService();
+    const withAdapter = registry.getProvidersWithAdapters().map((p) => p.id.toUpperCase());
+
+    expect(withAdapter.toSorted()).toEqual([...getOfferedProviderNames()].toSorted());
   });
 
   it("holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered", () => {

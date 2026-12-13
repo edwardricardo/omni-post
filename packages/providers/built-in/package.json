@@ -38,6 +38,7 @@
     "build": "tsc -b tsconfig.build.json"
   },
   "devDependencies": {
+    "@observability/logger": "workspace:*",
     "@packages/vitest-shared": "workspace:*",
     "@shared/types": "workspace:*",
     "@types/node": "catalog:",

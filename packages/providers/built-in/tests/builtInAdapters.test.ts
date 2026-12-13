@@ -44,7 +44,6 @@ describe("createBuiltInAdapters", () => {
     const built = Object.keys(createBuiltInAdapters()).map((name) => name.toUpperCase());
 
     expect(built.toSorted()).toEqual([...getOfferedProviderNames()].toSorted());
-    expect(built).not.toContain("TIKTOK");
   });
 
   it("builds new adapters on each call, so two composition roots share none", () => {
