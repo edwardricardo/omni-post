@@ -68,8 +68,7 @@
 - **R7** The storage port gains a signed-read method, implemented by every adapter: presigned
   `GetObject` (S3, Spaces), `getSignedUrl` with action `read` (GCS), read SAS (Azure). Keyless signing
   uses `iam.serviceAccounts.signBlob` (GCS) and a user-delegation SAS (Azure).
-- **R8** The database stores object keys. `PostMedia.url`, `processedMediaUrl`, `thumbnailUrl`,
-  `VideoProcessingJob.originalUrl` and `VideoSegment.url` are migrated to keys, and one key layout is
+- **R8** The database stores object keys. `PostMedia.url` is migrated to a key, and one key layout is
   used by every adapter.
 - **R9** The Instagram provider uses the configured storage port, injected by the composition root;
   its `AWS_*` adapter is removed.
@@ -161,9 +160,7 @@ Names are indicative; each slice fixes its own. A new model carrying `accountId`
 | `StorageConfiguration` | `provider`, `credentialMode`, `bucket`, `region?`, `endpoint?`, `accountName?`, `credentialGroup` (encrypted, in `PlatformCredential`), `configuredAt`, `lockedAt?`                | One row. `lockedAt` is the persisted lock          |
 | `UploadLimitSettings`  | `imageMaxBytes`, `gifMaxBytes`, `videoMaxBytes`, `documentMaxBytes`                                                                                                                | One row, seeded with §4.3                          |
 | `PendingUpload`        | `key` (PK), `accountId`, `mediaType`, `contentType`, `declaredBytes`, `maxBytes`, `sizeEnforcement`, `expiresAt`, `status`, `actualBytes?`, `detectedContentType?`, `confirmedAt?` | Tenant-scoped. Drives verification and the sweeper |
-| `PostMedia`            | `url` → `key`; `processedMediaUrl` → `processedKey`; `thumbnailUrl` → `thumbnailKey`                                                                                               | Data migration                                     |
-| `VideoProcessingJob`   | `originalUrl` → `originalKey`                                                                                                                                                      | Data migration                                     |
-| `VideoSegment`         | `url` → `key`                                                                                                                                                                      | Data migration                                     |
+| `PostMedia`            | `url` → `key`                                                                                                                                                                      | Data migration                                     |
 
 **Port additions** (`packages/ports/src/StoragePort.ts`)
 
@@ -273,7 +270,7 @@ cap), with its tests and documentation in the same change.
 | STOR-4  | Credential modes, and the GCS and Azure adapters, written and selectable: identity mode on AWS, GCP and Azure (`DefaultAzureCredential`), keys everywhere                                                                                       | STOR-3         | [0028](../technical/ADR-0028-storage-configuration-and-media-access.md) | —               |
 | STOR-5  | Signed-read method in the port and every adapter, including keyless signing (GCS `signBlob`, Azure user-delegation SAS)                                                                                                                         | STOR-4         | [0028](../technical/ADR-0028-storage-configuration-and-media-access.md) | —               |
 | STOR-6  | The Instagram provider on the injected storage port, reading through signed URLs; its `AWS_*` adapter removed                                                                                                                                   | STOR-5         | [0028](../technical/ADR-0028-storage-configuration-and-media-access.md) | F3              |
-| STOR-7  | Keys, not URLs: schema and data migration of the five columns, one key layout, URLs derived at read time; from here on no code builds a public object URL and buckets are private                                                               | STOR-6         | [0028](../technical/ADR-0028-storage-configuration-and-media-access.md) | —               |
+| STOR-7  | Keys, not URLs: schema and data migration of `PostMedia.url`, one key layout, URLs derived at read time; from here on no code builds a public object URL and buckets are private                                                                | STOR-6         | [0028](../technical/ADR-0028-storage-configuration-and-media-access.md) | —               |
 | STOR-8  | The single network-limits table, seeded from §6; `providerConfig.ts`, `MediaAttachment.ts`, the provider packages' limits and the scattered constants deleted in its favour                                                                     | —              | [0029](../technical/ADR-0029-media-upload-limits.md)                    | —               |
 | STOR-9  | `UploadTicket`, `verifyUpload` and the sweeper on S3 and Spaces, including the live test of `content-length-range` on Spaces                                                                                                                    | STOR-3         | [0029](../technical/ADR-0029-media-upload-limits.md)                    | —               |
 | STOR-10 | `UploadTicket` and `verifyUpload` on GCS (V4 POST policy) and Azure (create-only SAS, post-upload enforcement)                                                                                                                                  | STOR-4, STOR-9 | [0029](../technical/ADR-0029-media-upload-limits.md)                    | —               |

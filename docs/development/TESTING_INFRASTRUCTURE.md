@@ -201,7 +201,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@core/threading`                     | 1          | 18    | 0.9                 |                         |
 | `@core/engine`                        | 1          | 17    | 0.8                 | left the tree, #1121    |
 | `@core/security`                      | 2          | 15    | 0.9                 |                         |
-| `@monitoring/circuit-breaker`         | 1          | 14    | 0.8                 |                         |
+| `@monitoring/circuit-breaker`         | 1          | 14    | 0.8                 | left the tree, #@@PR@@  |
 | `@core/billing`                       | 2          | 14    | 0.8                 |                         |
 | `@core/recurring`                     | 2          | 13    | 0.9                 |                         |
 | `@adapters/crm-hubspot`               | 1          | 13    | 0.1                 | left the tree, #1061    |

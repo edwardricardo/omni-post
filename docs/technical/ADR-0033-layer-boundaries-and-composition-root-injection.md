@@ -57,7 +57,9 @@ resolution instead of failing, to be dereferenced later on the customer login pa
 **2. Five guards resolve per request** from `request.server.container`: `rbacMiddleware.ts:21`,
 `adminAuthMiddleware.ts:76,225`, `customerOrAdminAuth.ts:86`, `integrationAuthMiddleware.ts:78` and
 `auditMiddleware.ts:72`. The `container` decoration (`index.ts:280`, typed optional in
-`types/fastify.d.ts:62`) cannot leave Fastify while they read it.
+`types/fastify.d.ts:62`) cannot leave Fastify while they read it. On 2026-12-13 `auditMiddleware.ts`
+left the tree with the per-request audit hook (#@@PR@@); the other guards named here still read the
+container.
 
 **3. The core imports the concrete logger (R10).** Six services in `packages/core` —
 `GatewayBillingService`, `AiRequestService`, `RoleManagementService`, `ComplianceService`,
