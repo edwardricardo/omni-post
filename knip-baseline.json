@@ -53,7 +53,6 @@
     "exports::apps/client/lib/hooks/useProviders.ts::useProviderStatusLabel",
     "files::apps/admin/global.ts::apps/admin/global.ts",
     "files::apps/client/global.ts::apps/client/global.ts",
-    "files::scripts/audit-raw-sql.ts::scripts/audit-raw-sql.ts",
     "files::scripts/audit-routes-vs-hooks.ts::scripts/audit-routes-vs-hooks.ts",
     "optionalPeerDependencies::packages/shared/package.json::zustand",
     "types::apps/admin/components/settings/constants.ts::SettingsFieldKey",
