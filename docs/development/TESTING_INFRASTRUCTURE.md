@@ -148,6 +148,7 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | Package                       | Test files | Tests | vitest Duration (s) |
 | ----------------------------- | ---------- | ----- | ------------------- |
 | `@apps/api`                   | 577        | 8,988 | 449.0               |
+| `@providers/tiktok`           | 12         | 624   | 5.7                 |
 | `@apps/client`                | 43         | 541   | 22.9                |
 | `@adapters/cache-redis`       | 9          | 175   | 1.2                 |
 | `@providers/instagram`        | 9          | 125   | 2.8                 |
