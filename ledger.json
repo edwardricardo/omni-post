@@ -27,7 +27,7 @@
       "total": 1187
     },
     "blocks": {
-      "total": 14130,
+      "total": 14131,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13889
+        "BEHAVIOURAL": 13890
       }
     },
     "deleted": {
@@ -59638,221 +59638,228 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 31,
+      "blockCount": 32,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should initialize with built-in providers",
-          "line": 64,
+          "line": 65,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f57eb8490d9e95d19dbdf8db12c495080d8015f5b833a1f347dbe29584a0bd57"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should have adapters registered for all built-in providers",
-          "line": 71,
+          "line": 72,
           "blockClass": "EXISTENCE-ONLY",
           "criteria": ["a"],
           "bodyHash": "8fcbcd1940e2d36d326180bfed7ca14f76ba2b722fc37f04c39f717647347e1a"
         },
         {
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::holds an adapter for every Platform the catalog offers and for no other",
+          "line": 80,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6bc79066fd1d6b999f92f679cc0f0401d66be5f82e6aeef76bec09bc0e3bcb27"
+        },
+        {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered",
-          "line": 79,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbf58b46c6c77f82fc9d1c9e80019f8a8aea5c06710d359d4f54f0343a435b58"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should get specific provider by ID",
-          "line": 87,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7356b8198f48ae4ff5d0c3d3a1601d5cc84e7f887dc73acf6dd267e3795f897a"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return undefined for unknown provider ID",
-          "line": 95,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe17eda5a5dc8e5b03169e20ec4b5939e7722baf2836f9e419988ba6b66bf276"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return undefined for unknown provider adapter",
-          "line": 108,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "565628e5f118287c8daa295a97a8a37b399d8a8b2e5b19c53620714c6a43b517"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return true for hasAdapter on registered providers",
-          "line": 115,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c34567ac8b2bcc0d4c56add8b0c7c14a1f9b57e1095a4f13f1f5f6aedfe0d0a"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for hasAdapter on unknown providers",
-          "line": 121,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d508c9ed14e1780740eca3deb2ee90fc2e5b734ed1c1f702f7bca2cba9975f7"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should register new adapter for existing provider",
-          "line": 127,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53af76cf27be9ff2b07532b71ead7700c025bc04b4f107726d8345ee891ac193"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should throw error when registering adapter for unknown provider",
-          "line": 138,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32c84de943fe488a78a2f25e34df2c8ce04bb967d7cd3b209101c16f6c5c7464"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return providers with adapters",
-          "line": 147,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9353704401e7cdcefbf9a6eeb33aaba4a3ed8f3b9c80b3b8170e769cf31eccda"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should get only active providers",
-          "line": 160,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8318b56faccccb955c70e46dc3939f05beab942e46c513ffe80602167147d17"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::keeps TikTok in the catalog as coming soon and out of the active Platforms",
-          "line": 169,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a35f461781a84ba722bbc180ad2fe10daf944c46c56060070b13e7e1b5fdca90"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should check if individual provider supports capability",
-          "line": 179,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1516dee3443cb63f61a7e10fdbbab2735bb6fdc389ea445fd5627900fe1fecaa"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for capability check on unknown provider",
-          "line": 186,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb87c28d6671110c7ea738a99a7284f1a91fe6e2d7ce2f616951aeb670e0c5b2"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return correct character limit for X/Twitter",
-          "line": 199,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0073b90184ce7c2fbdf7221f5fbbd9d0d2ac84fb4f134a636b176bc11e100c1"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return default character limit for unknown provider",
-          "line": 206,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c5482d1c0d34d2403794db4187d926117dce5d973a1328089f32ac887b5f2f6"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return undefined media limits for unknown provider",
-          "line": 213,
+          "line": 221,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b37aeae33df2763d8bb4e39bbf8f920e0f38c49f90ed9e5f4df9dfd5045693a1"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should validate content within limits",
-          "line": 220,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c69d19b717c7a7ba0d66b39b14efcae74b69d06d5b4797bb197359866c4f5151"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should detect content exceeding character limit",
-          "line": 228,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a119a4172f41d06bc3af6ee162f95a7e38d93d3a5f9902110501b27c050e2551"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should detect excessive media count",
-          "line": 238,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "491489310931ddb49f9ede7105d7bc78d0b6d217a37a18ed9985915ec99d4834"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for short content",
-          "line": 251,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "17f5de1070b73bbd23043c975321ecb3fe879b92260fa23068865f0b9a7f7b1e"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return true for long content on X",
-          "line": 258,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3c3c9ef9edfcb05028150d0508d72c76345804b0ca15b6301993fdd6532784d"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should calculate thread size 1 for short content",
-          "line": 266,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "900914312c3a275a46d3b44aaf1c93bc1e8487dcf4652e91041a138469987161"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should calculate thread size 2 for content exactly 2x limit",
-          "line": 273,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50351dfcf66fdaa995f30bd020be4b452a906497486dcc7f36617f2a10dce883"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should round up thread size calculation",
-          "line": 281,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2875a47c6a91d1349ab55a7ef51e251d622775095dd8acc202ccbe81e784775a"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for unknown provider threading",
-          "line": 289,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46c3d9ef52406d14be2b94c5f67cd68015b122e1b28041942346e7524bd58495"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider",
-          "line": 315,
+          "line": 323,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b54f9d6f51784f0cb75573425db78d69c36420f947deffaadb6067bed5bcc56"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return unhealthy for unknown provider",
-          "line": 321,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed1dcec8f5ad6135cf549cbdc2c30096820397a0d87e8a951134e2a8cdf78207"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should include latency in health check",
-          "line": 328,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d9aada473fcf31defa32215b985a2979f1446415ae4a011c2c209b80a6f8d34"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should check all providers health",
-          "line": 334,
+          "line": 342,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "135e78bd60a5219c60d883162e925165a48e2c4ac0ba0723a0ffeb61602f3379"
@@ -113125,11 +113132,11 @@
           "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e9776df05c5af9580d35212b2dfc3120ceca8aa9c38bed3392f79c35fca113b6"
+          "bodyHash": "cf19ffccf275564d088ca548f7606f7152c5074d9dbd5d1835f30205de4acba6"
         },
         {
           "id": "packages/providers/built-in/tests/builtInAdapters.test.ts::builds new adapters on each call, so two composition roots share none",
-          "line": 50,
+          "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab46dbdcdc5f022ae4aa8bddaa9feca6617e7b43586b21b5ed41c8d141cb5376"
@@ -113160,7 +113167,7 @@
           "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "651142cb49c95574f4d1665229d283e5a7f0d74abf839c8ed5211ddf2e1464d6"
+          "bodyHash": "7b3f9f94c56f1c2b0917794fa644a20f42a0b36b0418292fa672903b9c913c9c"
         },
         {
           "id": "packages/providers/built-in/tests/builtInAdaptersDeps.test.ts::hands every factory an empty object when the composition root passes none",

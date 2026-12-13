@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1178  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14130 |
+| Blocks                  | 14131 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -120,7 +120,7 @@ Deleted: 0 files, 47 blocks. Floors lowered: statements from 59.3 to 59.2.
 | `apps/api/tests/unit/projectRoutes.test.ts`              | test  | 66     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/providerAdapterInterface.test.ts`   | test  | 32     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/providerOAuth.initiation.test.ts`   | test  | 11     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerRegistry.test.ts`           | test  | 31     | 1          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/providerRegistry.test.ts`           | test  | 32     | 1          | REWRITE | machine | some-decorative |
 | `apps/api/tests/unit/providerService.test.ts`            | test  | 29     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/roiCalculator.test.ts`              | test  | 19     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/sagaIntegration.init.test.ts`       | test  | 5      | 0          | KEEP    | machine | behavioural     |
