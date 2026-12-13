@@ -142,8 +142,6 @@ for (const model of [
   "tweet",
   "thread",
   "contentTemplate",
-  "instagramStoryProject",
-  "videoProcessingJob",
   "schedulingRule",
   "template",
 ]) {

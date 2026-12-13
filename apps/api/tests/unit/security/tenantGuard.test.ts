@@ -1279,11 +1279,11 @@ describe("tenantGuardExtension", () => {
   });
 
   describe("model classification", () => {
-    it("getTenantScopedModels returns 54 entries", () => {
-      expect(getTenantScopedModels().size).toBe(54);
+    it("getTenantScopedModels returns 52 entries", () => {
+      expect(getTenantScopedModels().size).toBe(52);
     });
 
-    it("getTenantScopedModels returns exactly the 54 tenant-scoped models, by name", () => {
+    it("getTenantScopedModels returns exactly the 52 tenant-scoped models, by name", () => {
       // The size alone passes a model taken out and another put in; the names do not.
       const enrolled = [...getTenantScopedModels()].sort();
 
@@ -1312,7 +1312,6 @@ describe("tenantGuardExtension", () => {
         "gatewaySwitchEvent",
         "generatedImage",
         "glossary",
-        "instagramStoryProject",
         "integrationApiKey",
         "integrationSubscription",
         "invoice",
@@ -1341,7 +1340,6 @@ describe("tenantGuardExtension", () => {
         "trackedTerm",
         "trendRadarResult",
         "usageMetric",
-        "videoProcessingJob",
       ]);
     });
 
