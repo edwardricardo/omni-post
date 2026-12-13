@@ -833,13 +833,12 @@ async function main() {
     {
       name: "Growth",
       slug: "growth",
-      description: "Starter + LinkedIn + TikTok + YouTube",
+      description: "Starter + LinkedIn + YouTube",
       providers: [
         Provider.X,
         Provider.INSTAGRAM,
         Provider.FACEBOOK,
         Provider.LINKEDIN,
-        Provider.TIKTOK,
         Provider.YOUTUBE,
       ],
       pricePerAccountMonth: 40.0,
@@ -850,13 +849,12 @@ async function main() {
     {
       name: "Agency Full",
       slug: "agency-full",
-      description: "All 11 providers",
+      description: "All 10 providers",
       providers: [
         Provider.X,
         Provider.INSTAGRAM,
         Provider.FACEBOOK,
         Provider.YOUTUBE,
-        Provider.TIKTOK,
         Provider.LINKEDIN,
         Provider.PINTEREST,
         Provider.SNAPCHAT,
@@ -913,12 +911,13 @@ async function seedTestAccounts() {
   const daysFromNow = (days: number) => new Date(now.getTime() + days * 24 * 60 * 60 * 1000);
   const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
-  const ALL_PROVIDERS: $Enums.Provider[] = [
+  // Every Platform the product offers. TikTok stays a value of the enum as a Platform not yet
+  // offered, so no seeded account subscribes to it or holds a channel of it.
+  const OFFERED_PROVIDERS: $Enums.Provider[] = [
     Provider.X,
     Provider.INSTAGRAM,
     Provider.FACEBOOK,
     Provider.YOUTUBE,
-    Provider.TIKTOK,
     Provider.LINKEDIN,
     Provider.PINTEREST,
     Provider.SNAPCHAT,
@@ -973,7 +972,7 @@ async function seedTestAccounts() {
       locale: "en",
       isOnTrial: false,
       maxProjects: 10,
-      providers: ALL_PROVIDERS,
+      providers: OFFERED_PROVIDERS,
       status: "ACTIVE" as const,
       price: 55,
       handle: "@deltamkt",
@@ -997,7 +996,7 @@ async function seedTestAccounts() {
       locale: "es",
       isOnTrial: false,
       maxProjects: 3,
-      providers: [Provider.INSTAGRAM, Provider.TIKTOK],
+      providers: [Provider.INSTAGRAM],
       status: "CANCELED" as const,
       price: 0,
       handle: "@zetacreative",

@@ -140,23 +140,17 @@
       "grants": "read replies to and by the account",
       "note": "`ThreadsAdapter` reads `/{userId}/replies` for its replies capability; only the adapter declares it."
     },
-    "tiktok:user.info.basic": {
-      "status": "required",
-      "sources": ["login", "adapter"],
-      "grants": "read the account's open id, avatar and display name",
-      "note": "The TikTok connect step reads `/v2/user/info/` with it; the shared metadata does not list it."
-    },
     "tiktok:video.publish": {
-      "status": "required",
+      "status": "unused",
       "sources": ["shared"],
       "grants": "post content directly to the account",
-      "note": "`TikTokApiClient` posts videos through `/post/publish/video/init/`, which TikTok gates behind this scope; only the shared metadata lists it, and the TikTok connect step never requests it."
+      "note": "Listed only by the shared metadata, which holds TikTok as `coming_soon`; the product has no TikTok connect step and no code path that calls TikTok, so no token carries it."
     },
     "tiktok:video.upload": {
-      "status": "required",
-      "sources": ["login", "adapter", "shared"],
+      "status": "unused",
+      "sources": ["shared"],
       "grants": "upload content to the account as a draft the user posts in TikTok",
-      "note": "Requested by the TikTok connect step; `TikTokApiClient` posts photos through `/post/publish/content/init/`, which TikTok accepts under this scope or `video.publish`."
+      "note": "Listed only by the shared metadata, which holds TikTok as `coming_soon`; the product has no TikTok connect step and no code path that calls TikTok, so no token carries it."
     },
     "x:offline.access": {
       "status": "required",

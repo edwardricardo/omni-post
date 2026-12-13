@@ -9,14 +9,13 @@
  *   - instagram     -- Instagram Basic Display API
  *   - facebook      -- Facebook Graph API v18.0
  *   - youtube       -- Google OAuth 2.0 / YouTube Data API v3
- *   - tiktok        -- TikTok Login Kit
  *   - linkedin      -- LinkedIn OAuth 2.0 (Posts API)
  *   - pinterest     -- Pinterest OAuth 2.0 (API v5)
  *   - snapchat      -- Snapchat OAuth 2.0 (Public Profile API)
  *
  * Non-OAuth provider:
  *   - telegram      -- Uses Bot API token, not OAuth. Stub entry satisfies
- *                      Record<ProviderId, OAuthProvider> type contract.
+ *                      the OAuthProviderMap type contract.
  *
  * @module auth/providerOAuthConfigs
  */
@@ -100,7 +99,7 @@ function createUnimplementedProvider(id: ProviderId): OAuthProvider {
 }
 
 type OAuthEnvPrefix =
-  "X" | "INSTAGRAM" | "FACEBOOK" | "YOUTUBE" | "TIKTOK" | "LINKEDIN" | "PINTEREST" | "SNAPCHAT";
+  "X" | "INSTAGRAM" | "FACEBOOK" | "YOUTUBE" | "LINKEDIN" | "PINTEREST" | "SNAPCHAT";
 
 /**
  * Reads a provider's client id and secret as one pair. An unset pair leaves the
@@ -141,9 +140,22 @@ function requireCredentials(provider: OAuthProvider): OAuthCredentials {
 }
 
 /**
+ * A Platform with an entry in `oauthProviders`. TikTok has none: the catalog holds it as a Platform
+ * not yet offered, so no connection to it can start or complete.
+ */
+type OAuthProviderId = Exclude<ProviderId, "tiktok">;
+
+/**
+ * The OAuth entries keyed by Platform. A lookup by any `ProviderId` may find no entry, which the
+ * connect flow checks before it starts or completes a connection.
+ */
+type OAuthProviderMap = Record<OAuthProviderId, OAuthProvider> &
+  Partial<Record<ProviderId, OAuthProvider>>;
+
+/**
  * OAuth Provider Configurations for all supported platforms
  */
-export const oauthProviders: Record<ProviderId, OAuthProvider> = {
+export const oauthProviders: OAuthProviderMap = {
   x: {
     id: "x",
     ...credentialsFromEnv("X"),
@@ -397,65 +409,6 @@ export const oauthProviders: Record<ProviderId, OAuthProvider> = {
     },
   },
 
-  tiktok: {
-    id: "tiktok",
-    ...credentialsFromEnv("TIKTOK"),
-    config: {
-      redirectUri: env.TIKTOK_REDIRECT_URI ?? "http://localhost:3000/auth/callback/tiktok",
-      scopes: ["user.info.basic", "video.upload"],
-      authUrl: "https://www.tiktok.com/auth/authorize/",
-      tokenUrl: "https://open-api.tiktok.com/oauth/access_token/",
-    },
-    async validateCode(code: string, _state: string) {
-      const authenticatedConfig = { ...this.config, ...requireCredentials(this) };
-      const tokenResponse = await fetch(authenticatedConfig.tokenUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: new URLSearchParams({
-          client_key: authenticatedConfig.clientId,
-          client_secret: authenticatedConfig.clientSecret,
-          code,
-          grant_type: "authorization_code",
-          redirect_uri: authenticatedConfig.redirectUri,
-        }),
-        signal: AbortSignal.timeout(10_000),
-      });
-
-      if (!tokenResponse.ok) {
-        const errorText = await tokenResponse.text();
-        throw new Error(`token_exchange_failure: ${errorText}`);
-      }
-
-      const tokens = await tokenResponse.json();
-
-      const userResponse = await fetch(
-        "https://open.tiktokapis.com/v2/user/info/?fields=open_id,union_id,avatar_url,display_name,username",
-        {
-          headers: { Authorization: `Bearer ${tokens.data.access_token}` },
-          signal: AbortSignal.timeout(10_000),
-        }
-      );
-
-      if (!userResponse.ok) {
-        throw new Error(`user_info_fetch_failure: Failed to fetch TikTok user info`);
-      }
-
-      const userInfo = await userResponse.json();
-
-      return {
-        accessToken: tokens.data.access_token,
-        refreshToken: tokens.data.refresh_token,
-        expiresIn: tokens.data.expires_in,
-        accountInfo: {
-          id: userInfo.data.user.open_id,
-          name: userInfo.data.user.display_name,
-          username: userInfo.data.user.username,
-          profileImage: userInfo.data.user.avatar_url,
-        },
-      };
-    },
-  },
-
   // -----------------------------------------------------------------
   // LinkedIn — OAuth 2.0 Authorization Code Flow (Posts API)
   // -----------------------------------------------------------------
@@ -637,7 +590,7 @@ export const oauthProviders: Record<ProviderId, OAuthProvider> = {
 
   // -----------------------------------------------------------------
   // Telegram — Uses Bot API token (not OAuth). This stub exists to
-  // satisfy the Record<ProviderId, OAuthProvider> type contract.
+  // satisfy the OAuthProviderMap type contract.
   // Telegram authentication is handled via TelegramAdapter.validateCredentials()
   // which validates the bot token by calling the getMe endpoint.
   // -----------------------------------------------------------------

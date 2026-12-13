@@ -15,8 +15,8 @@ import {
 } from "@core/domain/security/secretCatalog.js";
 
 describe("SECRETS_CATALOG", () => {
-  it("contains 30 entries (every secret listed in SECRETS.md §3-§5)", () => {
-    assert.equal(SECRETS_CATALOG.length, 30);
+  it("contains 29 entries (every secret listed in SECRETS.md §3-§5)", () => {
+    assert.equal(SECRETS_CATALOG.length, 29);
   });
 
   it("has unique secret names — no duplicates", () => {
@@ -43,9 +43,23 @@ describe("SECRETS_CATALOG", () => {
     assert.deepEqual(keks.sort(), ["OAUTH_ENCRYPTION_KEY", "PLATFORM_ENCRYPTION_KEY"]);
   });
 
-  it("includes all 8 OAuth provider client secrets", () => {
+  it("includes all 7 OAuth provider client secrets", () => {
     const oauth = SECRETS_CATALOG.filter((e) => e.category === "OAUTH_PROVIDER");
-    assert.equal(oauth.length, 8);
+    assert.equal(oauth.length, 7);
+  });
+
+  it("names the client secret of each Platform the connect flow offers, and no other", () => {
+    const oauth = SECRETS_CATALOG.filter((e) => e.category === "OAUTH_PROVIDER").map((e) => e.name);
+
+    assert.deepEqual(oauth.sort(), [
+      "FACEBOOK_CLIENT_SECRET",
+      "INSTAGRAM_CLIENT_SECRET",
+      "LINKEDIN_CLIENT_SECRET",
+      "PINTEREST_CLIENT_SECRET",
+      "SNAPCHAT_CLIENT_SECRET",
+      "X_CLIENT_SECRET",
+      "YOUTUBE_CLIENT_SECRET",
+    ]);
   });
 
   it("includes all 6 JWT/cookie signing secrets", () => {

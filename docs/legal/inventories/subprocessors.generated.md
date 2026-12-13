@@ -18,7 +18,6 @@ Every third-party service the product sends data to, as its dependencies declare
 | `@paddle/paddle-node-sdk`                 | Paddle                                                                                      | Subscription billing                                                                     | `PADDLE_API_KEY` with `PADDLE_WEBHOOK_SECRET`, for the accounts whose stored gateway is Paddle                   | the billing customer's email, and subscription and plan changes                                                       | yes             | apps/api/package.json                                                                              |
 | `@sentry/nextjs`                          | Sentry                                                                                      | Error tracking and performance tracing of both portals, in the browser and on the server | `NEXT_PUBLIC_SENTRY_DSN`                                                                                         | error events with stack traces, browser and request context, and a sample of performance traces                       | yes             | apps/admin/package.json, apps/client/package.json, packages/observability/sentry-next/package.json |
 | `@sentry/node`                            | Sentry                                                                                      | Error tracking of the API                                                                | a `sentryDsn` in the Admin `MONITORING` credentials                                                              | error events with stack traces and request context, and a sample of performance traces                                | yes             | apps/api/package.json                                                                              |
-| `axios`                                   | TikTok                                                                                      | Publishes videos and reads account data for connected TikTok accounts                    | an account connecting a channel of that provider                                                                 | the videos and captions the user publishes, with the account's OAuth token                                            | yes             | packages/providers/tiktok/package.json                                                             |
 | `google-auth-library`                     | Google (OAuth)                                                                              | Token exchange and refresh for connected YouTube channels                                | an account connecting a channel of that provider                                                                 | OAuth authorization codes and refresh tokens                                                                          | yes             | packages/providers/youtube/package.json                                                            |
 | `openai`                                  | OpenAI                                                                                      | AI content generation, analysis and text embeddings                                      | `OPENAI_API_KEY`, an OpenAI key in the Admin `AI_POOL` credentials, or an account's `AI_BYOK` credentials        | prompts built from the user's post text, brand and content context, and the text it embeds                            | yes             | apps/api/package.json                                                                              |
 | `openid-client`                           | The OpenID Connect provider an account configures                                           | Single sign-on                                                                           | an account's `OidcConfiguration`                                                                                 | authorization and token requests; the provider returns the user's identity claims                                     | yes             | apps/api/package.json                                                                              |
@@ -37,6 +36,7 @@ Social providers of the `Provider` enum whose provider package declares no `serv
 
 - `instagram`
 - `facebook`
+- `tiktok`
 - `snapchat`
 - `telegram`
 - `pinterest`
@@ -55,19 +55,19 @@ None.
 - **How a row gets here.** Each candidate is keyed by its package name as declared, scoped names included, and needs an entry in `docs/legal/classification/subprocessors.json`: `service` (the package talks to a third-party service that may receive personal data, or ships the product's telemetry to one), `library` (no third-party endpoint of its own) or `pending`. A service states its vendor, purpose, what turns it on, the data it sends and its production path (`yes`, `no` or `build-time only`). A service the code reaches by `fetch`, which no dependency traces, is added with `"manual": true`.
 - **Production or dev-only.** A name is production when a block other than `devDependencies` declares it in a manifest that is not tooling. Tooling is the root manifest, each workspace the `tooling` list of `docs/legal/classification/subprocessors.json` names (`@packages/test-contracts`), and every workspace whose every declaration is a `devDependencies` one or is made by a tooling manifest. A listed workspace is `private: true`, no manifest that is not tooling declares it outside `devDependencies`, and its entry says why it never reaches production; the check refuses any other.
 
-> Generated by `scripts/legal/subprocessors.mjs` from `**/package.json` (sha256 `a4e0d179dc39`) and `docs/legal/classification/subprocessors.json` (sha256 `065e25078805`); never edit it by hand. `pnpm legal:inventory` regenerates it and `pnpm check:legal` fails when it is stale.
+> Generated by `scripts/legal/subprocessors.mjs` from `**/package.json` (sha256 `1ba293205369`) and `docs/legal/classification/subprocessors.json` (sha256 `351dcb1472d5`); never edit it by hand. `pnpm legal:inventory` regenerates it and `pnpm check:legal` fails when it is stale.
 
 ## Summary
 
 | Measure                                | Count |
 | -------------------------------------- | ----- |
-| services traced by a dependency        | 18    |
+| services traced by a dependency        | 17    |
 | services without a dependency (manual) | 6     |
-| libraries                              | 129   |
+| libraries                              | 128   |
 | pending                                | 0     |
 | unclassified                           | 0     |
 | dev-only services                      | 0     |
-| providers without a dependency         | 7     |
+| providers without a dependency         | 8     |
 
 ## Inventory
 
@@ -85,7 +85,6 @@ None.
 | `@paddle/paddle-node-sdk`                 | service | production | apps/api/package.json                                                                              | `PaddlePaymentAdapter` creates customers and manages subscriptions.                                                                                                     |
 | `@sentry/nextjs`                          | service | production | apps/admin/package.json, apps/client/package.json, packages/observability/sentry-next/package.json | Each portal's `instrumentation.ts` (server) and `instrumentation-client.ts` (browser), and its `app/global-error.tsx`; `withSentryConfig` wraps each `next.config.mjs`. |
 | `@sentry/node`                            | service | production | apps/api/package.json                                                                              | `initSentry` in `apps/api/src/observability/sentryInit.ts`; `apps/api` is the one manifest that declares it.                                                            |
-| `axios`                                   | service | production | packages/providers/tiktok/package.json                                                             | Declared only by the TikTok provider package, whose API client makes every TikTok call through it.                                                                      |
 | `google-auth-library`                     | service | production | packages/providers/youtube/package.json                                                            | The YouTube provider package's OAuth client.                                                                                                                            |
 | `openai`                                  | service | production | apps/api/package.json                                                                              | `OpenAIProvider` in `apps/api/src/ai/providers/openai.ts` calls chat completions and embeddings.                                                                        |
 | `openid-client`                           | service | production | apps/api/package.json                                                                              | `apps/api/src/auth/oidcRoutes.ts` and `OpenidClientHandshakeProbe`.                                                                                                     |

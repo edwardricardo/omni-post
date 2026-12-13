@@ -100,7 +100,6 @@
       "@providers/instagram": ["./packages/providers/instagram/src/index.ts"],
       "@providers/facebook": ["./packages/providers/facebook/src/index.ts"],
       "@providers/youtube": ["./packages/providers/youtube/src/index.ts"],
-      "@providers/tiktok": ["./packages/providers/tiktok/src/index.ts"],
       "@providers/snapchat": ["./packages/providers/snapchat/src/index.ts"],
       "@providers/telegram": ["./packages/providers/telegram/src/index.ts"],
       "@providers/pinterest": ["./packages/providers/pinterest/src/index.ts"],

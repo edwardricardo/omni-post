@@ -54,11 +54,9 @@ describe("ProviderOAuth - OAuth Initiation", () => {
     expect(provider.config.scopes.some((s: string) => s.includes("youtube"))).toBeTruthy();
   });
 
-  it("should generate authorization URL for TikTok", () => {
-    const provider = oauthProviders.tiktok;
-
-    expect(provider).toBeTruthy();
-    expect(provider.config.scopes.includes("video.upload")).toBeTruthy();
+  it("holds no OAuth entry for TikTok, which the catalog keeps as a Platform not yet offered", () => {
+    expect(oauthProviders.tiktok).toBeUndefined();
+    expect(oauthProviders.youtube.id).toBe("youtube");
   });
 
   it("should include required OAuth parameters in URL", () => {

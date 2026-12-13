@@ -150,6 +150,17 @@ describe("SettingsService", () => {
       expect(result.ok).toBe(false);
       if (!result.ok) expect(result.error).toBe("DATABASE_ERROR");
     });
+
+    it("returns no key of SOCIAL_TIKTOK, a group with no accepted key, even when a row of it is stored", async () => {
+      (mockCreds.getGroup as ReturnType<typeof vi.fn>).mockResolvedValue({
+        ok: true,
+        value: { accessToken: "stored-value-of-the-group" },
+      });
+
+      const result = await service.getGroupSettings("SOCIAL_TIKTOK");
+
+      expect(result).toEqual({ ok: true, value: {} });
+    });
   });
 
   // ─── setGroupSettings ──────────────────────────────────────────────
@@ -187,6 +198,17 @@ describe("SettingsService", () => {
     it("returns ok on success", async () => {
       const result = await service.setGroupSettings("RESEND", { apiKey: "re_test_key" }, "admin-1");
       expect(result.ok).toBe(true);
+    });
+
+    it("refuses every key of SOCIAL_TIKTOK, a group with no accepted key, writing nothing", async () => {
+      const result = await service.setGroupSettings(
+        "SOCIAL_TIKTOK",
+        { accessToken: "value" },
+        "admin-1"
+      );
+
+      expect(result).toEqual({ ok: false, error: "VALIDATION_ERROR" });
+      expect(mockCreds.setCredential).not.toHaveBeenCalled();
     });
 
     it("returns first error if any setCredential fails", async () => {
@@ -253,6 +275,22 @@ describe("SettingsService", () => {
         expect(result.value.groups["SOCIAL_FACEBOOK"]).toBe(false);
         expect(result.value.groups["STRIPE"]).toBe(false);
       }
+    });
+
+    it("leaves a group with no accepted key out of the status answer and its health, even when a row of it is stored", async () => {
+      (mockCreds.listConfiguredGroups as ReturnType<typeof vi.fn>).mockResolvedValue({
+        ok: true,
+        value: ["SOCIAL_TIKTOK"],
+      });
+
+      const result = await service.getConfigurationStatus();
+      const listed = result.ok ? Object.keys(result.value.groups) : [];
+
+      expect(result).toMatchObject({
+        ok: true,
+        value: { overallHealth: "unconfigured", groups: { SOCIAL_X: false } },
+      });
+      expect(listed).not.toContain("SOCIAL_TIKTOK");
     });
   });
 
@@ -358,6 +396,24 @@ describe("SettingsService", () => {
       }
 
       vi.unstubAllGlobals();
+    });
+
+    it("calls no host for SOCIAL_TIKTOK, which has no connection test, even when a token of it is stored", async () => {
+      (mockCreds.getGroup as ReturnType<typeof vi.fn>).mockResolvedValue({
+        ok: true,
+        value: { accessToken: "stored-value-of-the-group" },
+      });
+      const mockFetch = vi.fn();
+      vi.stubGlobal("fetch", mockFetch);
+
+      const result = await service.testConnection("SOCIAL_TIKTOK");
+      vi.unstubAllGlobals();
+
+      expect(mockFetch).not.toHaveBeenCalled();
+      expect(result).toMatchObject({
+        ok: true,
+        value: { success: false, message: "No test available for SOCIAL_TIKTOK" },
+      });
     });
   });
 

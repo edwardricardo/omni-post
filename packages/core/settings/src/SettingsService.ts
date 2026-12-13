@@ -130,11 +130,13 @@ export class SettingsService {
     const configuredSet = new Set(configuredResult.value);
     const groups: Record<string, boolean> = {};
 
-    for (const group of Object.keys(CREDENTIAL_KEYS)) {
-      groups[group] = configuredSet.has(group as CredentialGroup);
+    // A group that accepts no key cannot be configured, so it has no place in the answer, and a
+    // row of it that is still stored counts toward nothing.
+    for (const [group, keys] of Object.entries(CREDENTIAL_KEYS)) {
+      if (keys.length > 0) groups[group] = configuredSet.has(group as CredentialGroup);
     }
 
-    const configuredCount = configuredResult.value.length;
+    const configuredCount = Object.values(groups).filter(Boolean).length;
     const criticalConfigured = CRITICAL_GROUPS.every((g) => configuredSet.has(g));
 
     let overallHealth: "healthy" | "partial" | "unconfigured";
@@ -196,6 +198,7 @@ export class SettingsService {
    * @description Creates a PlatformEncryptionKey rotation record and audit log.
    * @param adminId - The admin userId performing the rotation
    * @param note - Optional note about the rotation
+   * @returns Result with void on success, DATABASE_ERROR when the record is not read or written
    */
   async logEncryptionKeyRotation(
     adminId: string,
@@ -262,6 +265,7 @@ export class SettingsService {
    * @param accountId - The account
    * @param provider - The AI provider name
    * @param apiKey - The plaintext API key
+   * @returns Result with void on success, NOT_FOUND or DATABASE_ERROR when it is not stored
    */
   async setByokKey(
     accountId: string,
@@ -285,6 +289,7 @@ export class SettingsService {
    * @description Deletes a BYOK API key for an account.
    * @param accountId - The account
    * @param provider - The AI provider name
+   * @returns Result with void on success, NOT_FOUND or DATABASE_ERROR when it is not deleted
    */
   async deleteByokKey(accountId: string, provider: string): Promise<Result<void, SettingsError>> {
     const result = await this.credentialService.deleteAccountCredential(
@@ -534,11 +539,6 @@ export class SettingsService {
       },
       SOCIAL_YOUTUBE: {
         url: "https://www.googleapis.com/youtube/v3/channels?part=id&mine=true",
-        tokenKey: "accessToken",
-        authType: "bearer",
-      },
-      SOCIAL_TIKTOK: {
-        url: "https://open.tiktokapis.com/v2/user/info/",
         tokenKey: "accessToken",
         authType: "bearer",
       },

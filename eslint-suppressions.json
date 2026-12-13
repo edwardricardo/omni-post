@@ -453,7 +453,7 @@
       "count": 4
     },
     "errors/no-runtime-error": {
-      "count": 17
+      "count": 15
     }
   },
   "apps/api/src/auth/providerOAuthFlow.ts": {
@@ -3809,19 +3809,6 @@
     },
     "errors/no-runtime-error": {
       "count": 4
-    }
-  },
-  "packages/providers/tiktok/src/TikTokAdapter.ts": {
-    "errors/no-inline-error": {
-      "count": 17
-    },
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "packages/providers/tiktok/src/apiClient.ts": {
-    "errors/no-inline-error": {
-      "count": 8
     }
   },
   "packages/providers/x/src/XAdapter.ts": {

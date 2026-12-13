@@ -15,7 +15,7 @@
 
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
-import { ChannelId } from "@core/domain/index.js";
+import { ChannelId, ProjectId } from "@core/domain/index.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import { createMockPrismaModule, createStore, buildModelMock } from "./helpers/mockPrisma.js";
 import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
@@ -330,6 +330,33 @@ describe("channelRoutes", () => {
       expect(res.statusCode).toBe(400);
     });
 
+    it("answers TikTok with the body's validation answer and stores no channel, with or without credentials", async () => {
+      const before = await channelRepo.findByProjectId(ProjectId.fromStringUnsafe(testProjectId));
+
+      const bare = await injectCustomer({
+        method: "POST",
+        url: "/channels",
+        payload: { projectId: testProjectId, name: "@tiktok-bare", platform: "TIKTOK" },
+      });
+      const withCredentials = await injectCustomer({
+        method: "POST",
+        url: "/channels",
+        payload: {
+          projectId: testProjectId,
+          name: "@tiktok-with-credentials",
+          platform: "TIKTOK",
+          credentials: { accessToken: "value" },
+        },
+      });
+
+      const after = await channelRepo.findByProjectId(ProjectId.fromStringUnsafe(testProjectId));
+      for (const res of [bare, withCredentials]) {
+        expect(res.statusCode).toBe(400);
+        expect(JSON.parse(res.body)).toEqual({ ok: false, error: "Validation failed" });
+      }
+      expect(after).toHaveLength(before.length);
+    });
+
     it("should return 400 for missing required fields", async () => {
       const res = await injectCustomer({
         method: "POST",
@@ -523,7 +550,7 @@ describe("channelRoutes", () => {
         payload: {
           projectId: testProjectId,
           name: "@primary-a",
-          platform: "TIKTOK",
+          platform: "FACEBOOK",
           credentials: { accessToken: "tok-a" },
         },
       });
@@ -535,7 +562,7 @@ describe("channelRoutes", () => {
         payload: {
           projectId: testProjectId,
           name: "@primary-b",
-          platform: "TIKTOK",
+          platform: "FACEBOOK",
           credentials: { accessToken: "tok-b" },
         },
       });

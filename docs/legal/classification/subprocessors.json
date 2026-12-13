@@ -384,15 +384,6 @@
       "status": "library",
       "note": "Test, story or load-test tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
-    "axios": {
-      "status": "service",
-      "vendor": "TikTok",
-      "purpose": "Publishes videos and reads account data for connected TikTok accounts",
-      "envToggle": "an account connecting a channel of that provider",
-      "dataSent": "the videos and captions the user publishes, with the account's OAuth token",
-      "productionPath": "yes",
-      "note": "Declared only by the TikTok provider package, whose API client makes every TikTok call through it."
-    },
     "bullmq": {
       "status": "library",
       "note": "Connects to the deployment's own PostgreSQL or Redis, whose host is a deployment decision; no third-party endpoint of its own."
@@ -516,10 +507,6 @@
       "dataSent": "each email's recipient addresses, subject, body and attachments",
       "productionPath": "yes",
       "note": "`ResendEmailAdapter` posts to `https://api.resend.com/emails`; the API's Handlebars templates (`handlebars`) render the bodies locally."
-    },
-    "form-data": {
-      "status": "library",
-      "note": "Encodes multipart bodies for the TikTok provider package; the request goes to TikTok through `axios`."
     },
     "fuse.js": {
       "status": "library",

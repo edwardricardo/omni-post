@@ -87,10 +87,6 @@
       "project": ["src/**/*.ts"],
       "ignore": ["tests/**"]
     },
-    "packages/providers/tiktok": {
-      "project": ["src/**/*.ts"],
-      "ignore": ["tests/**"]
-    },
     "packages/providers/_template": {
       "project": ["src/**/*.ts"]
     },

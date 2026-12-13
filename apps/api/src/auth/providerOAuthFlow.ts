@@ -34,7 +34,6 @@ const ProviderIdSchema = z.enum([
   "instagram",
   "facebook",
   "youtube",
-  "tiktok",
   "linkedin",
   "pinterest",
   "snapchat",

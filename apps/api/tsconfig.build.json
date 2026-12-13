@@ -218,9 +218,6 @@
       "path": "../../packages/providers/threads/tsconfig.build.json"
     },
     {
-      "path": "../../packages/providers/tiktok/tsconfig.build.json"
-    },
-    {
       "path": "../../packages/providers/x/tsconfig.build.json"
     },
     {
