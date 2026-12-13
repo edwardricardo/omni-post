@@ -3,9 +3,10 @@
  * @description Holds the form of every forward migration written as statements that can run
  *   again: the session sets `lock_timeout` and `statement_timeout` as its first two statements
  *   and resets both as its last two, the file opens no transaction and no dollar-quoted block,
- *   and every DROP that names an object carries IF EXISTS. Prisma Migrate sends such a file
- *   statement by statement, each committing as it ends, so an abort leaves the statements before
- *   it applied and the recovery runs the file again from its top.
+ *   every DROP that names an object carries IF EXISTS, a comment stands on a line of its own and
+ *   a string literal closes on its line. Prisma Migrate sends such a file statement by statement,
+ *   each committing as it ends, so an abort leaves the statements before it applied and the
+ *   recovery runs the file again from its top.
  * @layer infrastructure
  */
 import { readdirSync, readFileSync } from "node:fs";
@@ -24,8 +25,11 @@ const NEWEST_RUN_AGAIN_MIGRATION = "20261212010000_remove_unused_instagram_story
 
 /** A migration directory's name: its fourteen-digit timestamp, an underscore and its subject. */
 const MIGRATION_DIRECTORY = /^\d{14}_/;
-/** The most words an object kind takes between DROP and IF EXISTS, as MATERIALIZED VIEW does. */
-const LONGEST_OBJECT_KIND = 2;
+/**
+ * The most bare words between DROP and IF EXISTS: an object kind of two words, as MATERIALIZED
+ * VIEW, or a kind and its modifier, as INDEX CONCURRENTLY.
+ */
+const MOST_WORDS_BEFORE_IF_EXISTS = 2;
 
 /** A migration's SQL text. */
 const sqlOf = (name: string): string =>
@@ -38,11 +42,19 @@ const statementLines = (sql: string): string[] =>
     .map((line) => line.trim().replace(/\s+/g, " "))
     .filter((line) => line !== "" && !line.startsWith("--"));
 
+/**
+ * The statement lines of a SQL text this check cannot read: a line that holds a comment after its
+ * SQL or a block comment, and a line on which a string literal does not close. A comment's text
+ * and an open literal can hold a semicolon, a quote or the word DROP, and would hide a statement.
+ */
+const unreadableLines = (sql: string): string[] =>
+  statementLines(sql).filter((line) => /--|\/\*|\*\/|'/.test(line.replace(/'[^']*'/g, "")));
+
 /** The statements of a SQL text, each on one line, with the text of its string literals left out. */
 const statementsOf = (sql: string): string[] =>
   statementLines(sql)
+    .map((line) => line.replace(/'[^']*'/g, "''"))
     .join(" ")
-    .replace(/'[^']*'/g, "''")
     .split(";")
     .map((statement) => statement.trim())
     .filter((statement) => statement !== "");
@@ -55,7 +67,7 @@ const statementsOf = (sql: string): string[] =>
  */
 const dropRunsAgain = (words: string[], at: number): boolean => {
   const after = words
-    .slice(at + 1, at + 1 + LONGEST_OBJECT_KIND + 2)
+    .slice(at + 1, at + 1 + MOST_WORDS_BEFORE_IF_EXISTS + 2)
     .map((word) => word.toUpperCase());
   if (after[0] === "DEFAULT" || (after[0] === "NOT" && after[1] === "NULL")) {
     return true;
@@ -63,15 +75,23 @@ const dropRunsAgain = (words: string[], at: number): boolean => {
   const ifAt = after.indexOf("IF");
   return (
     ifAt >= 1 &&
-    ifAt <= LONGEST_OBJECT_KIND &&
+    ifAt <= MOST_WORDS_BEFORE_IF_EXISTS &&
     after[ifAt + 1] === "EXISTS" &&
     after.slice(0, ifAt).every((word) => /^[A-Z]+$/.test(word))
   );
 };
 
-/** The statements of a SQL text that break the form: a transaction, a dollar-quoted block, a DROP that cannot run again. */
-const offendersOf = (sql: string): string[] =>
-  statementsOf(sql).filter((statement) => {
+/**
+ * The lines and statements of a SQL text that break the form. A text with a line this check cannot
+ * read is reported by those lines alone; any other, by each statement that opens or ends a
+ * transaction, holds a dollar-quoted block or holds a DROP that cannot run again.
+ */
+const offendersOf = (sql: string): string[] => {
+  const unreadable = unreadableLines(sql);
+  if (unreadable.length > 0) {
+    return unreadable;
+  }
+  return statementsOf(sql).filter((statement) => {
     const words = statement.split(" ");
     return (
       /^(BEGIN|COMMIT|ROLLBACK|START TRANSACTION)\b/i.test(statement) ||
@@ -79,6 +99,7 @@ const offendersOf = (sql: string): string[] =>
       words.some((word, at) => word.toUpperCase() === "DROP" && !dropRunsAgain(words, at))
     );
   });
+};
 
 /** The migration directories written as statements that can run again, oldest first. */
 const runAgainMigrations = (): string[] =>
@@ -169,6 +190,25 @@ describe("forward migrations written to run again", () => {
       "DO $body$ SELECT 1 $body$",
       "DO $$ SELECT 1 $$",
       "COMMIT",
+    ]);
+  });
+
+  it("returns each line the check cannot read given a comment after SQL, a block comment and a string literal left open", () => {
+    const sql = [
+      'DROP TABLE "Orders"; -- the table\'s rows leave',
+      "/* a block comment */",
+      'COMMENT ON TABLE "Kept" IS \'first line',
+      "second line';",
+      'DROP TABLE IF EXISTS "Kept";',
+    ].join("\n");
+
+    const offenders = offendersOf(sql);
+
+    expect(offenders).toEqual([
+      'DROP TABLE "Orders"; -- the table\'s rows leave',
+      "/* a block comment */",
+      'COMMENT ON TABLE "Kept" IS \'first line',
+      "second line';",
     ]);
   });
 });
