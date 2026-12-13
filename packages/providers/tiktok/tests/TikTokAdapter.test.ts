@@ -647,6 +647,20 @@ describe("TikTokAdapter", { concurrent: false }, () => {
       assert.ok(call);
       assert.equal((call[0] as { description: string }).description, "plain text");
     });
+
+    it("uploads the video with the post body unchanged when the post's meta asks for a hashtag strategy", async () => {
+      const client = makeFakeApiClient();
+      const adapter = makeAdapter({ client });
+
+      await adapter.publish(
+        makeInput({ body: "plain", meta: { useHashtagStrategy: true, contentCategory: "dance" } }),
+        VALID_CREDS
+      );
+
+      const call = client.uploadVideo.mock.calls[0];
+      assert.ok(call);
+      assert.equal((call[0] as { description: string }).description, "plain");
+    });
   });
 
   // --------------------------------------------------------------------------
