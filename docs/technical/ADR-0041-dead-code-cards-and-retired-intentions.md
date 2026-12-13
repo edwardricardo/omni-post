@@ -74,7 +74,7 @@
    | C5 — parallel event and query infrastructure            | `apps/api/src/infrastructure/integration-events/` (10 files, 1027) with its tokens; the query half of the CQRS bus (`PostQueryGetList.ts`, `PostQuerySearchAnalytics.ts`, `PostQueryHandlers.ts`) and its cache; both `withCacheKey`, `generateCacheKey`, `invalidateQueryCache` and the 5 `invalidateCaches`; ~1780 / ~3330                                                                                                                                                                                                                                                                                                          | A, 2026-10-05                                                                                                                                          | N-COR-13 (made precise); live code: the outbox relay and `IntegrationEventDeliveryHandler`, the routes that call `@core` queries (ADR-0033) and `CachePort`                                                                                                                                                                                                                                                                                                                                       |
    | C6 — observability instruments with no data             | `@monitoring/circuit-breaker` (413) and its 3 consumers, `CircuitBreakerHealthChecker`, 8 of the 9 methods of `BusinessKPITracker` with its 12 instruments, `apps/api/src/health/healthMetrics.ts`, `AnalyticsInstrumentation`, the portals' telemetry and 3 accessors; ~1100 / ~920                                                                                                                                                                                                                                                                                                                                                  | A, 2026-10-05; amended by F5 and F6                                                                                                                    | OBS-1, OBS-4; BI-KPI-1; AUTH-OBS-1; DEF-34, DEF-35; BILL-19 (MRR); F2-API-4; FN-025; live code: the breaker of `external-apis` and Sentry in both portals; PREG-5                                                                                                                                                                                                                                                                                                                                 |
    | C7 — inert schema                                       | one migration: `AdminLoginAttempt`, `AdminUserPermission` and `AdminRoleHistory` with their inverse relations in `AdminUser`; `ContentVersion.approvedAt` with its index and its twin `approvedBy` (F7); `TemplateComponent.isReusable` with its index; `OutboxInbox`; ~80 schema lines and 17 indexes. `ConsentRecord` stays: LEGAL-1 decides it                                                                                                                                                                                                                                                                                     | A, 2026-10-05                                                                                                                                          | AUTH-AUDIT-1; LEGAL-1 (made precise); live code: `AuditLog` (`LOGIN_FAILURE`, `USER_LOGIN`, `USER_ROLE_UPDATED`), the approval aggregate, `TemplateComponentUsage` and the idempotent consumers; PREG-2, PREG-3, PREG-4, PREG-6                                                                                                                                                                                                                                                                   |
-   | C8 — provider and media features never published        | six groups of `packages/providers/facebook/src` (5654, no tests); 4108 lines of TikTok in 12 files, with edits in `TikTokAdapter.ts` and `apiClient.ts`; the Instagram UI (3373) with the tables `InstagramStoryProject` and `InstagramStory`; `apps/api/src/video/` (2287) with the tables `VideoProcessingJob` and `VideoSegment`; 15 422 source and 194 schema / 10 406 test                                                                                                                                                                                                                                                       | intention mapped; waits for the approval of the Product Owner and the Maintainer (recommendation: B, delete everything that never ran)                 | F2-API-12 to F2-API-17, F2-WRK-4, F2-WRK-5, F2-CLI-6 to F2-CLI-8 and the amendment of F2-WRK-3 (the areas A-ANALYTICS, A-CONTENT and A-ENGAGE); F3-API-10 to F3-API-12, F3-WRK-4, F3-CLI-4 and the amendments of F3-API-7, F3-API-8, F3-WRK-2 and F1-CLI-5 (the areas A-ANALYTICS, A-CONTENT and A-PLATFORMS); "Never" (PLAN.md §What the product does not build); STOR-6, STOR-7, STOR-9; DEF-31, DEF-33; already covered: F2-API-4, F2-API-6, STOR-8, STOR-11, `OAUTH-REFRESH-UNWIRED`; PREG-11 |
+   | C8 — provider and media features never published        | six groups of `packages/providers/facebook/src` (5654, no tests); 4108 lines of TikTok in 12 files, with edits in `TikTokAdapter.ts` and `apiClient.ts`; the Instagram UI (3373) with the tables `InstagramStoryProject` and `InstagramStory`; `apps/api/src/video/` (2287) with the tables `VideoProcessingJob` and `VideoSegment`; 15 422 source and 194 schema / 10 406 test                                                                                                                                                                                                                                                       | intention mapped; waits for the approval of the Product Owner and the Maintainer (recommendation: B, delete everything that never ran)                 | F2-API-12 to F2-API-17, F2-WRK-4, F2-WRK-5, F2-CLI-6 to F2-CLI-8 and the amendment of F2-WRK-3 (the areas A-ANALYTICS, A-CONTENT and A-ENGAGE); F3-API-10 to F3-API-12, F3-WRK-4, F3-CLI-4 and the amendments of F3-API-7, F3-API-8, F3-API-3 and F1-CLI-5 (the areas A-ANALYTICS, A-CONTENT and A-PLATFORMS); "Never" (PLAN.md §What the product does not build); STOR-6, STOR-7, STOR-9; DEF-31, DEF-33; already covered: F2-API-4, F2-API-6, STOR-8, STOR-11, `OAUTH-REFRESH-UNWIRED`; PREG-11 |
    | C9 — templates, versioning and editors                  | the twin `/dashboard/content/templates` (1318), the versioning of `packages/ui` (1995), `TipTapContentEditor` and `ValidationContentEditor` (641) and the tables `TemplateCommit` and `TemplateCollaboration`; `/dashboard/templates` stays and enters the menu; 3954 source and 40 schema (93 if A/B is retired), no tests                                                                                                                                                                                                                                                                                                           | intention mapped; waits for the approval of the Product Owner and the Maintainer (recommendation: A, with the A/B decision inside TEMPLATE-AB-MEASURE) | CONTENT-VERSION-UI and TEMPLATE-AB-MEASURE; TEMPLATE-COLLAB; the amendment of F2-API-3; live code: `/dashboard/templates`, `VariableInserter.tsx`, `TemplateVersion`, `TipTapEditor.tsx` and `ClientContentEditor.tsx`                                                                                                                                                                                                                                                                            |
    | C10 — referral program                                  | nothing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | A (finish it), 2026-10-05                                                                                                                              | BILL-30, after the payment decisions; its deletion inventory is void                                                                                                                                                                                                                                                                                                                                                                                                                              |
    | C11 — backend and packages with no consumer nor promise | `posts/optimizedPostsRoutes.ts`, `analytics/engagementPredictor*.ts` (4), `infrastructure/billing/paymentAdapterFactory.ts` (already decided by BILL-5), `content/SyncScheduler.ts`, `packages/adapters/db-prisma/src/cached.ts`, `providers/instagram/src/schedulingService.ts`, `providerConstraintValidator.ts`, `providerCapabilityManager.ts`, 10 of the 12 exports of `packages/api-common/src/schemas.ts` (`IdSchema` stays), 4 of the 7 helpers of `providers/shared/src/helpers.ts`, `playlistAnalyticsHelpers.ts` and the 6 events of `Campaign.ts`; `InMemoryTokenBucketRateLimiter` moves to the tests; ~4650 / ~3150     | intention mapped; waits for the approval of the Product Owner and the Maintainer (recommendation: A)                                                   | PROVIDER-CAPS-DRIFT (SMELL-23); BILL-5; N-COR-13 (campaign events); ARCH-20; FN-009, FN-023, FN-025; the canon declines the per-network scheduler and the accessors (ARCHITECTURE_CANON §Dependency Injection); live code: `postRoutes` with `autoCachePlugin`, `PredictOptimalTimingUseCase`, `SyncEngineBase`, `CachePort`, the saga with `publishWorker`, the client's per-network limits and `providerConfig.ts`; PREG-9                                                                      |
@@ -86,7 +86,7 @@
    | Retired code (card)                                                       | Intention                                                                                                                               | Where it lives                                                                                                          |
    | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
    | `monitoring/performanceMonitor.ts` (C1)                                   | latency, errors and percentiles per endpoint; alerts; health; dashboard                                                                 | HTTP series of the metrics plugin (same change); DEF-34; OBS-1; §4.2.c; OBS-2; OBS-3                                    |
-   | hook `auditPlugin` (C1; not retired, repaired separately)                 | an audit row per authenticated request                                                                                                  | DEF-30                                                                                                                  |
+   | hook `auditPlugin` (C1; left the tree, #1130)                             | an audit row per authenticated request                                                                                                  | DEF-30, the requirement to build it from zero                                                                           |
    | `roleBasedRateLimit` (C2)                                                 | quotas per role                                                                                                                         | AUTH-RL-1 (closes L-26)                                                                                                 |
    | `auditPermissionAccess` (C2)                                              | audit of permission checks                                                                                                              | DEF-30                                                                                                                  |
    | `requireContextPermission` (C2)                                           | permission per context or project                                                                                                       | N-AUTH-3, N-SEC-3.b                                                                                                     |
@@ -106,9 +106,9 @@
    | `infrastructure/integration-events/` (C5)                                 | publishing and consuming, schema registry, upcasting                                                                                    | live: outbox and `IntegrationEventDeliveryHandler`; N-COR-13 (made precise)                                             |
    | query half of CQRS, its cache, `withCacheKey` and `generateCacheKey` (C5) | cached reads                                                                                                                            | live: routes that call `@core` (ADR-0033) and `CachePort`                                                               |
    | `@monitoring/circuit-breaker`, `CircuitBreakerHealthChecker` (C6)         | breaker state and alerts                                                                                                                | live: the breaker of `external-apis`; OBS-4                                                                             |
-   | 8 methods of `BusinessKPITracker` (C6)                                    | business KPIs, sessions, quality, retention                                                                                             | BILL-19 (MRR); BI-KPI-1; AUTH-OBS-1; F2-API-4; FN-025; PROD-ANALYTICS-1 (PREG-5)                                        |
+   | `BusinessKPITracker`, every method (C6)                                   | business KPIs, publications, sessions, quality, retention, system health                                                                | BILL-19 (MRR); BI-KPI-1; AUTH-OBS-1; F2-API-4; FN-025; PROD-ANALYTICS-1 (PREG-5); DEF-35; OBS-1; F2-API-12              |
    | `health/healthMetrics.ts` (C6)                                            | system health as metrics                                                                                                                | OBS-1                                                                                                                   |
-   | `AnalyticsInstrumentation` and the portals' telemetry (C6)                | product analytics; telemetry                                                                                                            | PROD-ANALYTICS-1 (PREG-5); live: Sentry                                                                                 |
+   | `AnalyticsInstrumentation`, span helpers, portals' telemetry (C6)         | product analytics; telemetry; the account on a span                                                                                     | PROD-ANALYTICS-1 (PREG-5); OBS-3; live: Sentry                                                                          |
    | `AdminLoginAttempt` (C7)                                                  | login forensics                                                                                                                         | live: `AuditLog` and brute force; AUTH-AUDIT-1; AUTH-RISK-1 (PREG-2)                                                    |
    | `AdminUserPermission` (C7)                                                | per-administrator permissions with expiry                                                                                               | SUPPORT-ACCESS-1, BREAKGLASS-1, ADM-JIT-1 (PREG-3)                                                                      |
    | `AdminRoleHistory` (C7)                                                   | role history                                                                                                                            | live: `USER_ROLE_UPDATED`                                                                                               |
@@ -124,7 +124,7 @@
    | `tiktok/src/authService.ts` (C8)                                          | Login Kit v2; revoke the token                                                                                                          | live: the OAuth of `providerOAuthConfigs.ts` and `OAUTH-REFRESH-UNWIRED` (TikTok v2); DEF-33                            |
    | `tiktok/src/videoProcessor*.ts` (C8)                                      | specification compliance, optimization and video templates                                                                              | STOR-8, STOR-11; F3-WRK-4; F1-CLI-5 (amended)                                                                           |
    | `tiktok/src/contentAnalyticsClient.ts` (C8)                               | video and profile metrics, competitors, hashtags                                                                                        | F2-API-12, F2-WRK-4, F2-API-13, F2-API-6                                                                                |
-   | `tiktok/src/researchApiClient.ts` (C8)                                    | native trends, content gaps and viral patterns                                                                                          | F3-WRK-2 (amended)                                                                                                      |
+   | `tiktok/src/researchApiClient.ts` (C8)                                    | native trends, content gaps and viral patterns                                                                                          | F3-API-3 (amended)                                                                                                      |
    | `tiktok/src/marketingApiClient.ts` (C8)                                   | ad, audience and creative reports; promotion                                                                                            | F3-API-7 and F3-API-8 (amended)                                                                                         |
    | `tiktok/src/hashtag*.ts` (C8)                                             | hashtag strategy and recommendations; branded challenges                                                                                | F2-API-17, F2-CLI-8; "Never" (branded hashtag challenges)                                                               |
    | Instagram UI with `InstagramStoryProject` and `InstagramStory` (C8)       | story editor and scheduling, interactive elements and story metrics; validation and thumbnails on upload; video splitting               | F3-API-10, F3-CLI-4, F2-API-12, F3-WRK-4, STOR-11; DEF-31                                                               |
@@ -304,8 +304,8 @@
 
 **Negative / costs**
 
-- The four cards that waited for an approval (C8, C9, C11 and C12) are decided: C12 left with #1126 and
-  C9 with #1128; the code of C8 and C11 stays in the tree until their deletion units run.
+- The four cards that waited for an approval (C8, C9, C11 and C12) are decided: C12 left with #1126,
+  C9 with #1128, and the code of C8 and C11 that DC-8 and DC-11 still held with #1130.
 
 ## Amendment of 2026-12-03: code no production file uses leaves the tree
 
@@ -379,7 +379,7 @@
    F3-API-12. No live code lets a Member upload a video in chunks, transcode it or get its covers,
    so C-14 has no code behind it; the one `ffmpeg` run that production reaches is the Instagram
    provider's, on a Reel it publishes (DEF-180). The tables `VideoProcessingJob` and
-   `VideoSegment` wait for part (e) of DC-8. Of card C11,
+   `VideoSegment` left with #1130, by part (e) of DC-8 (below). Of card C11,
    `infrastructure/billing/paymentAdapterFactory.ts` left with #1065, and with it
    `PAYMENT_PROVIDER`, the variable only it read: the live gateway registry
    (`infrastructure/billing/GatewayAdapterRegistry.ts`) builds the same two adapters for the
@@ -396,7 +396,8 @@
    stays as N-COR-13's base by the Product Owner's decision of 2026-12-04, so nothing else of
    card C5 is left to leave.
 
-   The removal of 2026-12-04, 2026-12-05, 2026-12-10 and 2026-12-11, by card:
+   The removal of 2026-12-04, 2026-12-05, 2026-12-10, 2026-12-11, 2026-12-12 and 2026-12-13, by
+   card:
    - **Card C8, Facebook.** The six groups of `packages/providers/facebook/src` left, 17 files and
      5654 lines that no source file imported. `analytics/insights*.ts` has its intention in
      F2-API-12 and F2-API-14, beside the live Page read of `FacebookAdapter.fetchAnalytics`;
@@ -757,6 +758,129 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      set, and the entries `TemplateCollaboration.userId` and `TemplateCommit.author` left the
      `personal-data` inventory with them. The migration destroys the rows the four tables held,
      which cannot be rebuilt.
+   - **Card C1, the performance monitor, and the audit hook.** The monitor
+     `apps/api/src/monitoring/performanceMonitor.ts`, its test files and its root hooks left on
+     2026-12-13 with #1130, by this record's card and the decision of the Product Owner and the
+     Maintainer of 2026-12-12 (decision D142, option B), and the metrics plugin was wrapped with
+     `fastify-plugin` and repaired in the same commit: it labels a request by its route pattern, or
+     `unmatched`, never by `request.url`, takes the time from `reply.elapsedTime`, counts an error
+     once and sets no correlation id (`apps/api/src/middleware/metricsMiddleware.ts`, held by
+     `apps/api/tests/unit/metricsPlugin.composed.test.ts`), and `X-Response-Time` takes the same
+     time (`apps/api/src/security/securityHeaders.ts`). The duplicate family `api_endpoint_*` left,
+     and so did the plugin's caller-less helpers, the gauge `api_correlation_requests_active` with
+     the correlation-id helpers of `apps/api/src/metrics/apiMetrics.ts`, and the declaration of
+     `uuid` in `apps/api/package.json`, whose last import they held; the panels of
+     `grafana/dashboards/api-performance.json` that read the family read `api_http_*`. The
+     per-request audit hook `apps/api/src/audit/auditMiddleware.ts`, with its suite, its import and
+     its registration, left with the same pull request by the decision of 2026-12-12 (decision
+     D143, option B), which amends the line of the ledger that kept it to be repaired separately:
+     DEF-30 is the requirement to build that hook from zero, and DEF-176 is folded into it. Both
+     were written with the first commit of the tree on 2026-03-08 (`5603d6be8`), read in `git log`:
+     the monitor for latency, errors and percentiles per endpoint, alerts and health, the hook for
+     an audit row per authenticated request. Only the monitor ran: it was the only
+     producer of the HTTP series, with a latency near 0 s, an in-flight gauge that read 0 and the
+     raw URL as the route label, and its alerts only logged; the hook, added in a child plugin
+     without `fastify-plugin`, reached no route. Today the repaired plugin serves the HTTP series,
+     and no audit row is written per request. The intentions of the monitor are in OBS-1, OBS-2,
+     OBS-3, OBS-6, DEF-34 and DEF-35, and that of the hook in DEF-30.
+   - **Card C4, the correlation tracking module.**
+     `packages/observability/opentelemetry/src/correlationTracking.ts` left on 2026-12-13 with
+     #1130, with its barrel line and the dependency `@observability/background-scheduler` of
+     `@observability/opentelemetry`, which only it needed, by this record's card, which the
+     Maintainer decided on 2026-10-05; the decision of the Product Owner and the Maintainer of
+     2026-12-12 (decision D141) joined it to this pull request. It was written with the first commit
+     of the tree on 2026-03-08 (`5603d6be8`), read in `git log`, to carry a correlation id, put the
+     tenant in the spans and follow user journeys. Nothing but its barrel line reached it, and the
+     tenant it would have put on a span came from a header the client sent. The live correlation
+     id is `request.id` (ADR-0013); the account on a span is OBS-3 and the journeys are
+     PROD-ANALYTICS-1.
+   - **Card C6, the observability instruments with no data.** The package
+     `@monitoring/circuit-breaker` with its consumers, `CircuitBreakerHealthChecker`, the whole of
+     `packages/observability/opentelemetry/src/businessMetrics.ts` with the workers' calls of
+     `trackContentPublication`, the tracker's member of the workers' telemetry and its mocks,
+     `AnalyticsInstrumentation` with its singleton and its counters, the span helpers
+     `addBusinessContext` and `createChildSpan`, the portal factories `createClientTelemetry` and
+     `createAdminTelemetry`, and the accessors `getCircuitBreakerMonitor`,
+     `getExternalApiCircuitBreaker` and `getHealthCheckManager` left on 2026-12-13 with #1130, by
+     this record's card and the decision of the Product Owner and the Maintainer of 2026-12-12
+     (decision D141, option B), on its condition that a row of each feature states the idea and
+     how it worked before the item leaves. They were written with the first commit of the tree on
+     2026-03-08 (`5603d6be8`), read in `git log`, to report the breakers' state and alert on it, to
+     measure business KPIs, publications, sessions, content quality and system health, and to give
+     the portals product analytics and telemetry. Little of it ran: nothing fed the
+     monitor; of the tracker's methods only `trackContentPublication` had a caller, and its series
+     left through an exporter on port 9464 that `prometheus/prometheus.yml` does not scrape; the
+     instrumentation, the span helpers and the portal factories had no caller. The breaker the
+     providers use stays in `packages/adapters/external-apis/src/circuitBreaker.ts` with its own
+     series, and the workers count publications per network in `worker_publish_success_total` and
+     `worker_publish_errors_total`. The intentions are in OBS-4 for the breakers, DEF-35 for the
+     publications, OBS-1 for system health, F2-API-12 for the content performance score, BI-KPI-1,
+     BILL-19 and AUTH-OBS-1 for the KPIs and the sessions, OBS-3 for the account on a span and
+     PROD-ANALYTICS-1 for product analytics.
+   - **Card C8, TikTok, the Instagram interface and the four tables.** They left on 2026-12-13 with
+     #1130, by this record's card and the decision of the Product Owner and the Maintainer of
+     2026-12-11 (decision D138, option A): the TikTok files that only the `require()` accessors of
+     `packages/providers/tiktok/src/apiClient.ts` reached, accessors that throw in an ES-module
+     package (`authService.ts`, `contentAnalyticsClient.ts` and the video processor's files), and
+     the hashtag manager with its types, the marketing client and the research client, which
+     `TikTokAdapter.ts` used only through optional factories production never passed, all with
+     their suites; the Instagram interface of the customer portal
+     (`apps/client/components/instagram/`, the pages `/dashboard/instagram/stories` and
+     `/dashboard/instagram/upload`, the message namespace `instagram` and the client's dependency
+     on `@providers/instagram`), which no menu linked and which called no backend route; and the
+     tables `InstagramStoryProject`, `InstagramStory`, `VideoProcessingJob` and `VideoSegment` with
+     the enums `StoryProjectStatus`, `StoryStatus`, `VideoProcessingStatus` and `SegmentStatus`, by
+     the migration `20261212010000_remove_unused_instagram_story_and_video_tables`. The TikTok
+     files were written with the first commit of the tree on 2026-03-08 (`5603d6be8`) and the
+     Instagram interface from 2026-03-30 (`597bccc6a`), read in `git log`, to sign in with Login
+     Kit v2 and revoke a token, read video, profile, competitor and hashtag analytics, process
+     video, build a hashtag strategy, read native trends and ad reports, and edit, schedule and
+     upload stories and video. Nothing reached them: no live path called the TikTok clients, no menu
+     linked the interface, and nothing read or wrote the four tables. What runs today: the OAuth of
+     `apps/api/src/auth/providerOAuthConfigs.ts` connects a TikTok account, `TikTokAdapter` reads
+     user-level analytics and publishes a post's body as written, and the Instagram provider
+     publishes a Reel with the type `VideoMetadata`, which stays.
+     `TikTokAdapter.createPromotedContent` and the error it raises stay too. The intentions are in the rows the ledger of
+     decision 3 names for each item, with F3-API-3 for the research client.
+     `instagramStoryProject` and `videoProcessingJob` left the tenant guard set, which
+     `apps/api/tests/unit/security/tenantGuard.test.ts` holds at 52 models; the other two tables
+     were not in it. The migration destroys the rows the four tables held, which cannot be rebuilt.
+   - **Card C11, the provider helpers and the repository cache.** `uploadMediaWithRetry`,
+     `uploadMediaBatch`, `validateApiResponse` and `generateProviderPreview` of
+     `packages/providers/shared/src/helpers.ts`, with the types only they used and their cases of
+     the suite, `packages/adapters/db-prisma/src/cached.ts` with its suite, the dependency `ioredis`
+     of `@adapters/db-prisma`, which only `cached.ts` imported, and `getDatabaseHealthMetrics`,
+     which only `cached.ts` read, left on 2026-12-13 with #1130, by this record's card and the
+     decision of the Product Owner and the Maintainer of 2026-12-11 (decision D137, option A).
+     `cached.ts` was written with the first commit of the tree on 2026-03-08 (`5603d6be8`) and the
+     helpers by 2026-05-03, when `helpers.ts` was written (`1a48bbf35`), read in `git log`, to
+     retry a media upload and upload a batch, to check a provider's response, to build a post's
+     preview, and to cache the reads of the repository port in Redis. Only their suites called
+     them; the adapters parse their responses with Zod, and a provider client's upload is retried
+     by the external-API circuit breaker it is sent through.
+     The intentions are in PLATFORM-MEDIA-UPLOAD-RETRY, written before the helpers left, in
+     PER-PLATFORM-POST-PREVIEW for the preview, and in DEF-108 for the cache, which opened a Redis
+     connection of its own against the caching canon.
+   - **On no card, the account subscription creation, the raw SQL audit and the codemods.** They
+     left on 2026-12-13 with #1130, each in a commit of its own, by the decision of the Product
+     Owner and the Maintainer of 2026-12-13 (decision D144, option B), under the rule of the
+     amendment of 2026-12-03: `CreateAccountSubscriptionUseCase` of `packages/core/billing` with
+     its adapter `PrismaCreateSubscriptionRepository`, its registration, its token, its barrel
+     entry and its cases of the suite, which keeps the cases of `ChangeAccountSubscriptionUseCase`
+     under that name; `scripts/audit-raw-sql.ts` with its key of `knip-baseline.json`; and the
+     codemods of `scripts/migrations/`, with the `knip.json` entry that ignored the folder. The use
+     case was written on 2026-04-07 (`7b510bb0e`) to create the subscription of an account that had
+     none, the script on 2026-05-12 (`0c4d1fc2e`) to compare what each raw SQL statement names with
+     the migrations and the schema, and the codemods on 2026-06-15 and 2026-06-16 (`3ce950d93`,
+     `24cc6c032`, `205a80952`) for the transpile-only build, read in `git log`. Nothing resolved
+     the use case: registration writes each new Organization's subscription and
+     `ChangeAccountSubscriptionUseCase` changes one. Nothing ran the script and nothing live does
+     its job, so RAW-SQL-NOT-CHECKED-AGAINST-THE-MIGRATED-SCHEMA is the requirement to build that
+     check from zero. The results of the one-off codemods are in the tree; the generators
+     `gen-build-projects.mjs` and `gen-vitest-source-resolution.mjs` no longer reproduced the
+     committed files and have no replacement, so NEW-PACKAGE-BUILD-FILES-KEPT-BY-HAND holds the
+     requirement of a generator for a new package, and ADR-0017 no longer tells the reader to run
+     them.
 
 ## Legal impact
 
@@ -765,7 +889,9 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
   `personal-data` inventory listed, with #1125, and their entries left the inventory with them,
   as did those of `ApiKey`, which that pull request removed, and DC-9 removed the models
   `TemplateCollaboration` and `TemplateCommit`, whose personal fields the inventory listed, with
-  #1128, and their entries left the inventory with them;
+  #1128, and their entries left the inventory with them; DC-8 removed `InstagramStoryProject`,
+  whose `name` and `timezone` the inventory classified as not personal, with #1130, and their
+  entries left it with them;
   `ConsentRecord` stays until LEGAL-5 decides it (PREG-6).
 - **Cookies and browser storage**: none — PREG-5 chooses product events emitted from the server with
   no browser SDK, and cookieless analytics on the marketing site.
@@ -805,8 +931,8 @@ the entries of the three candidates of the customer API key slice`, in the same 
 
 ## Revisit if
 
-- The deletion units of the cards C8 and C11, approved on 2026-12-11, have yet to run: they follow
-  that decision. C12's deletion unit is #1126 and C9's unit is #1128.
+- The deletion units of the cards C8 and C11, approved on 2026-12-11, ran with #1130 (DC-8 and
+  DC-11). C12's deletion unit is #1126 and C9's unit is #1128.
 - A third-party consumer of the public API exists: the OAuth 2.1 tier of PREG-1 is built then.
 
 ## Risks and Mitigations

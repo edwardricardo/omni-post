@@ -4,10 +4,7 @@
  *   @ports/core directly (no inheritance). Stateless w.r.t. credentials —
  *   credentials are passed per-call by the application layer. Supports video
  *   posts (with chunked init/upload/finalize handled inside the API client) and
- *   photo carousel posts via the Content Posting API. Optional research and
- *   marketing API clients are wired through dedicated factories so the
- *   composition root can enrich them with their additional secrets without
- *   leaking those secrets into adapter code.
+ *   photo carousel posts via the Content Posting API.
  * @layer infrastructure
  */
 
@@ -35,9 +32,6 @@ import {
 } from "@providers/shared";
 import pino, { type Logger } from "pino";
 import { TikTokApiClient, type TikTokCredentials } from "./apiClient.js";
-import { TikTokHashtagManager } from "./hashtagManager.js";
-import { TikTokMarketingApiClient } from "./marketingApiClient.js";
-import { TikTokResearchApiClient } from "./researchApiClient.js";
 
 export interface TikTokProviderCredentials extends TikTokCredentials {
   [key: string]: string | undefined;
@@ -88,20 +82,6 @@ const TIKTOK_CAPABILITIES = {
  */
 export type TikTokApiClientFactory = (credentials: TikTokCredentials) => TikTokApiClient;
 
-/**
- * Factory for creating the optional Research API client. The research endpoint
- * needs an additional key on top of the channel credentials; the composition
- * root closes over that key when constructing the factory so the adapter never
- * sees the secret directly. Tests provide a stub.
- */
-export type ResearchClientFactory = (credentials: TikTokCredentials) => TikTokResearchApiClient;
-
-/**
- * Factory for creating the optional Marketing API client. Needs an advertiser
- * account id; same composition-root pattern as `ResearchClientFactory`.
- */
-export type MarketingClientFactory = (credentials: TikTokCredentials) => TikTokMarketingApiClient;
-
 const defaultApiClientFactory: TikTokApiClientFactory = (credentials) =>
   new TikTokApiClient(credentials);
 
@@ -110,17 +90,12 @@ export interface TikTokAdapterDeps {
   logger?: Logger;
   /** Factory that constructs a TikTokApiClient given credentials. Default: real client. */
   apiClientFactory?: TikTokApiClientFactory;
-  /** Factory that constructs a TikTokResearchApiClient. Default: undefined — hashtag strategy becomes a no-op. */
-  researchClientFactory?: ResearchClientFactory;
-  /** Factory that constructs a TikTokMarketingApiClient. Default: undefined — promoted content stays NOT_IMPLEMENTED. */
-  marketingClientFactory?: MarketingClientFactory;
 }
 
 /**
  * @class TikTokAdapter
  * @description Publishes content to TikTok via the Content Posting API. Handles
- *   both video posts and photo carousels, optionally enriches the description
- *   with a hashtag strategy when a research client is wired.
+ *   both video posts and photo carousels.
  */
 export class TikTokAdapter implements ProviderAdapter {
   readonly id: ProviderId = "tiktok";
@@ -131,24 +106,18 @@ export class TikTokAdapter implements ProviderAdapter {
 
   private readonly logger: Logger;
   private readonly apiClientFactory: TikTokApiClientFactory;
-  private readonly researchClientFactory?: ResearchClientFactory;
-  private readonly marketingClientFactory?: MarketingClientFactory;
 
   constructor(deps: TikTokAdapterDeps = {}) {
     this.logger = deps.logger ?? pino({ name: "tiktok-adapter", level: "info" });
     this.apiClientFactory = deps.apiClientFactory ?? defaultApiClientFactory;
-    if (deps.researchClientFactory) {
-      this.researchClientFactory = deps.researchClientFactory;
-    }
-    if (deps.marketingClientFactory) {
-      this.marketingClientFactory = deps.marketingClientFactory;
-    }
   }
 
   /**
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
    *   by TikTok. Used by ConnectChannel before persisting a channel.
+   * @param credentials - The channel's credentials, checked for the four required fields
+   * @returns ok when TikTok accepts them; `AUTH_EXPIRED` on a 401, `AUTH_INVALID` otherwise
    */
   async validateCredentials(
     credentials: unknown
@@ -189,6 +158,8 @@ export class TikTokAdapter implements ProviderAdapter {
    * @description Validates that a canonical post fits TikTok's constraints
    *   (description length, allowed media types and counts, photo-vs-video rules)
    *   and produces the rendered content payload consumed by `publish`.
+   * @param canonical - The post to render
+   * @returns The rendered single post, or the render error of the first rule it breaks
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const description = canonical.body;
@@ -247,8 +218,10 @@ export class TikTokAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Routes a rendered post to either the photo-carousel or the
-   *   video-upload flow, optionally enriching the description with a hashtag
-   *   strategy when a research client is wired.
+   *   video-upload flow, with the post's body as the description.
+   * @param input - The rendered post and the channel it is published to
+   * @param credentials - The channel's credentials, checked for the four required fields
+   * @returns The receipt of the published post, or the publish error it maps to
    */
   async publish(
     input: PublishInput,
@@ -278,26 +251,12 @@ export class TikTokAdapter implements ProviderAdapter {
 
       const description = input.post.body || "";
 
-      let enhancedDescription = description;
-      if (input.post.meta) {
-        enhancedDescription = await this.applyHashtagStrategy(
-          validation.value,
-          description,
-          input.post.meta as Record<string, unknown>
-        );
-      }
-
       const isPhotoPost =
         input.post.meta?.contentType === "photo" ||
         input.post.media.every((m) => m.type === "image");
 
       if (isPhotoPost) {
-        return await this.publishPhotoPost(
-          apiClient,
-          validation.value,
-          input.post,
-          enhancedDescription
-        );
+        return await this.publishPhotoPost(apiClient, validation.value, input.post, description);
       }
 
       let privacy: "public" | "private" = "public";
@@ -306,7 +265,7 @@ export class TikTokAdapter implements ProviderAdapter {
       }
 
       const result = await apiClient.uploadVideo({
-        description: enhancedDescription,
+        description,
         videoUrl: firstMedia.url,
         privacy,
         ...(typeof input.post.meta?.disableComment === "boolean" && {
@@ -362,6 +321,9 @@ export class TikTokAdapter implements ProviderAdapter {
    * @description Retrieves user-level analytics from TikTok. The public API
    *   exposes follower / video counts and likes; share / comment metrics
    *   require additional approval and are reported as 0 here.
+   * @param q - The channel and the period the analytics are reported for
+   * @param credentials - The channel's credentials, checked for the four required fields
+   * @returns The channel's metrics, `AUTH` on malformed credentials, `NETWORK` on any failure
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -446,54 +408,6 @@ export class TikTokAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method applyHashtagStrategy
-   * @description Generates a hashtag strategy for the post description when
-   *   `meta.useHashtagStrategy` is set and a research client factory is wired.
-   *   On any failure the original description is returned unchanged so that
-   *   hashtag enrichment never blocks publishing.
-   */
-  private async applyHashtagStrategy(
-    credentials: TikTokCredentials,
-    description: string,
-    meta?: Record<string, unknown>
-  ): Promise<string> {
-    if (!meta?.useHashtagStrategy) {
-      return description;
-    }
-
-    if (!this.researchClientFactory) {
-      return description;
-    }
-
-    try {
-      const researchClient = this.researchClientFactory(credentials);
-      const hashtagManager = new TikTokHashtagManager(researchClient);
-
-      const strategy = await hashtagManager.generateHashtagStrategy({
-        contentCategory: (meta.contentCategory as string) || "general",
-        ...(meta.targetAudience ? { targetAudience: meta.targetAudience as string } : {}),
-        ...(meta.brandedHashtags ? { brandedHashtags: meta.brandedHashtags as string[] } : {}),
-      });
-
-      const allHashtags = [
-        ...strategy.strategy.primary,
-        ...strategy.strategy.trending.slice(0, 3),
-        ...strategy.strategy.niche.slice(0, 5),
-      ];
-
-      const hashtagString = allHashtags.map((h) => `#${h}`).join(" ");
-      return `${description}\n\n${hashtagString}`;
-    } catch (error: unknown) {
-      this.logger.error({
-        provider: this.id,
-        operation: "applyHashtagStrategy",
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return description;
-    }
-  }
-
-  /**
    * @method createPromotedContent
    * @description NOT_IMPLEMENTED — TikTok Marketing API requires advertiser
    *   account approval, which omni-post does not currently hold.
@@ -512,8 +426,10 @@ export class TikTokAdapter implements ProviderAdapter {
 /**
  * @function createTikTokAdapter
  * @description Factory used by the composition root to instantiate the adapter
- *   with explicit dependencies (logger, optional client factories for tests
- *   and for marketing/research enrichment).
+ *   with explicit dependencies (the logger, and the API client factory tests
+ *   replace).
+ * @param deps - The logger and the API client factory, each optional
+ * @returns The adapter
  */
 export function createTikTokAdapter(deps: TikTokAdapterDeps = {}): TikTokAdapter {
   return new TikTokAdapter(deps);

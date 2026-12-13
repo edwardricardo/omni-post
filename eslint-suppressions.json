@@ -1796,16 +1796,6 @@
       "count": 1
     }
   },
-  "apps/api/tests/unit/performanceMonitor.init.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 5
-    }
-  },
-  "apps/api/tests/unit/performanceMonitor.stats.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 12
-    }
-  },
   "apps/api/tests/unit/providerAdapterInterface.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 3
@@ -1947,21 +1937,6 @@
   "apps/client/components/ai/analytics/hooks/usePredictiveData.ts": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "apps/client/components/instagram/utils/generateVideoThumbnail.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
-    }
-  },
-  "apps/client/components/instagram/utils/useImageMetadata.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/client/components/instagram/utils/useVideoMetadata.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/client/hooks/api/useAIImages.ts": {
@@ -2687,11 +2662,6 @@
   "packages/core/billing/src/ChangeAccountSubscriptionUseCase.ts": {
     "errors/no-inline-error": {
       "count": 6
-    }
-  },
-  "packages/core/billing/src/CreateAccountSubscriptionUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
     }
   },
   "packages/core/billing/src/GatewayBillingService.ts": {
@@ -3686,16 +3656,6 @@
       "count": 5
     }
   },
-  "packages/monitoring/circuit-breaker/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/monitoring/circuit-breaker/tests/index.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 18
-    }
-  },
   "packages/monitoring/health-checks/src/checkers/redis.ts": {
     "errors/no-runtime-error": {
       "count": 2
@@ -3810,15 +3770,12 @@
   },
   "packages/providers/shared/src/helpers.ts": {
     "errors/no-inline-error": {
-      "count": 6
-    },
-    "errors/no-runtime-error": {
-      "count": 1
+      "count": 2
     }
   },
   "packages/providers/shared/tests/helpers.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 9
+      "count": 2
     }
   },
   "packages/providers/snapchat/src/SnapchatAdapter.ts": {
@@ -3865,39 +3822,6 @@
   "packages/providers/tiktok/src/apiClient.ts": {
     "errors/no-inline-error": {
       "count": 8
-    }
-  },
-  "packages/providers/tiktok/src/authService.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
-  "packages/providers/tiktok/src/contentAnalyticsClient.ts": {
-    "errors/no-inline-error": {
-      "count": 4
-    }
-  },
-  "packages/providers/tiktok/src/hashtagManager.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/providers/tiktok/src/marketingApiClient.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
-  "packages/providers/tiktok/src/researchApiClient.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
-  "packages/providers/tiktok/src/videoProcessor.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    },
-    "errors/no-runtime-error": {
-      "count": 5
     }
   },
   "packages/providers/x/src/XAdapter.ts": {

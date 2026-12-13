@@ -26,7 +26,7 @@ DB saturation, slow external dependencies, or an endpoint with a regression. The
 By root cause:
 
 - **DB-bound**: scale the Postgres connection pool (env `DATABASE_URL` + the `connection_limit` param). Add an index if one is missing. Re-run the query plan with `EXPLAIN ANALYZE`.
-- **Provider-bound**: the circuit breaker (`packages/monitoring/circuit-breaker`) should open within 60s. If it is open and the alert persists, the fallback strategy may be letting load through to the provider. Disable the endpoint with a short-lived feature flag.
+- **Provider-bound**: a network's calls pass through the external-API circuit breaker (`packages/adapters/external-apis/src/circuitBreaker.ts`) and an AI provider's through `apps/api/src/ai/providers/AICircuitBreaker.ts`; each opens on its provider's failures. If one is open and the alert persists, the fallback strategy may be letting load through to the provider. Disable the endpoint with a short-lived feature flag.
 - **Internal compute**: roll back the recent deploy with `git revert <sha> && git push`. Investigate the root cause on a separate branch.
 - **Genuine load**: scale apps/api horizontally. Verify the Redis cache hit rate — if it drops, warm the caches.
 

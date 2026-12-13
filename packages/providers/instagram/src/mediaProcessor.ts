@@ -17,24 +17,7 @@ import client from "prom-client";
 
 const execFileAsync = promisify(execFile);
 
-export interface VideoSegment {
-  id: string;
-  url: string;
-  duration: number; // Duration in seconds
-  sequence: number; // Order in the sequence
-  startTime: number; // Start time in original video
-  endTime: number; // End time in original video
-}
-
-export interface VideoSplitOptions {
-  segmentLength?: number; // Length of each segment in seconds (default: 15)
-  maxSegments?: number; // Maximum number of segments (default: 100 for Stories limit)
-  aspectRatio?: "9:16" | "1:1" | "16:9"; // Target aspect ratio
-  quality?: "low" | "medium" | "high"; // Video quality
-  addTransitions?: boolean; // Add fade transitions between segments
-}
-
-export interface VideoMetadata {
+interface VideoMetadata {
   duration: number;
   width: number;
   height: number;
@@ -104,9 +87,9 @@ export class InstagramMediaProcessor {
       maxRetries: 2,
       baseDelay: 1000,
       jitterEnabled: true,
-      // Scope by the media resource so distinct videos get distinct cache/STATE
-      // partitions (mirrors the tiktok videoProcessor precedent). Disclosure is
-      // already closed by the generic dispatcher (D8); this keys per resource.
+      // Each video gets a circuit state of its own, keyed by a hash of its location, so the
+      // failures of one video open no circuit for the others, and the location itself is never
+      // a key.
       cacheKeyDiscriminant: hashCallScope(videoUrl),
     });
   }
@@ -243,8 +226,8 @@ export class InstagramMediaProcessor {
       maxRetries: 1,
       baseDelay: 3000,
       jitterEnabled: true,
-      // Scope by the source video so distinct reels get distinct cache/STATE
-      // partitions (D8 already closes disclosure).
+      // Each source video gets a circuit state of its own, keyed by a hash of its location, so
+      // one video that keeps failing to re-encode opens no circuit for the others.
       cacheKeyDiscriminant: hashCallScope(videoUrl),
     });
   }

@@ -23,17 +23,13 @@ import {
   type CredentialFailureKind,
 } from "./services/CredentialResolver.js";
 import type {
-  ContentMetrics,
   PublishInstrumentation,
   DatabaseInstrumentation,
-  BusinessKPITracker,
 } from "./telemetry/instrumentationTypes.js";
 
 export type {
-  ContentMetrics,
   PublishInstrumentation,
   DatabaseInstrumentation,
-  BusinessKPITracker,
 } from "./telemetry/instrumentationTypes.js";
 export type {
   PublishRepo,
@@ -150,7 +146,6 @@ export class PublishHandler {
   private readonly logger: PublishHandlerDeps["logger"];
   private readonly instrumentation: PublishInstrumentation;
   private readonly databaseInstrumentation: DatabaseInstrumentation;
-  private readonly businessKPITracker: BusinessKPITracker;
   private readonly notifyRedis?: SagaNotifier;
 
   constructor(deps: PublishHandlerDeps) {
@@ -161,7 +156,6 @@ export class PublishHandler {
     this.logger = deps.logger;
     this.instrumentation = deps.instrumentation;
     this.databaseInstrumentation = deps.databaseInstrumentation;
-    this.businessKPITracker = deps.businessKPITracker;
     if (deps.notifyRedis) {
       this.notifyRedis = deps.notifyRedis;
     }
@@ -413,16 +407,6 @@ export class PublishHandler {
               }
             );
 
-            const contentMetrics: ContentMetrics = {
-              postId,
-              provider: providerName,
-              contentType: "single",
-              publishTime: new Date(),
-              success: false,
-              error: String(res.error),
-            };
-            this.businessKPITracker.trackContentPublication(contentMetrics);
-
             this.workerMetrics.metrics.publishErr.inc({
               provider: providerName,
               content_type: "single",
@@ -456,15 +440,6 @@ export class PublishHandler {
               dedupeKey,
             });
           });
-
-          const contentMetrics: ContentMetrics = {
-            postId,
-            provider: providerName,
-            contentType: "single",
-            publishTime: new Date(),
-            success: true,
-          };
-          this.businessKPITracker.trackContentPublication(contentMetrics);
 
           this.workerMetrics.metrics.publishOk.inc({
             provider: providerName,

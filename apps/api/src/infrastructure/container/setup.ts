@@ -55,8 +55,8 @@ export function setupContainer(options: ContainerSetupOptions): Container {
 
   // Wrap the Prisma client with the tenant guard (layer 1) and the request-scoped
   // GUC binding (layer 2). Every consumer that resolves PrismaClient from the
-  // container gets the extended instance; scripts/migrations that import `prisma`
-  // directly from `@infra/prisma` get the unwrapped client.
+  // container gets the extended instance; a script that imports `prisma` directly
+  // from `@infra/prisma` gets the unwrapped client.
   //
   // ONE `$extends`, guard-then-bind inside it. Two chained extensions were the first
   // shape, and folding them is the fallback the design names for this class of trouble.

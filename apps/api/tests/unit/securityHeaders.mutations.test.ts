@@ -30,10 +30,13 @@ function createMockRequest(overrides: Partial<FastifyRequest> = {}): FastifyRequ
   } as FastifyRequest;
 }
 
-function createMockReply(): FastifyReply & { body: any; getAllHeaders: () => Record<string, any> } {
+function createMockReply(
+  elapsedTime = 42.5
+): FastifyReply & { body: any; getAllHeaders: () => Record<string, any> } {
   const headers: Record<string, any> = {};
   const reply: any = {
     statusCode: 200,
+    elapsedTime,
     sent: false,
     body: null,
     getHeader: (name: string) => headers[name.toLowerCase()],
@@ -254,20 +257,6 @@ describe("SecurityManager — mutation-killing boundaries", () => {
   // --------------------------------------------------------------------------
 
   describe("createSecurityMiddleware edge paths", () => {
-    it("sets startTime on request", async () => {
-      const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
-      const req = createMockRequest();
-      const reply = createMockReply();
-
-      const before = Date.now();
-      await middleware(req, reply);
-      const after = Date.now();
-
-      expect((req as any).startTime).toBeGreaterThanOrEqual(before);
-      expect((req as any).startTime).toBeLessThanOrEqual(after);
-    });
-
     it("does not block on non-serious violations (suspicious UA only)", async () => {
       const mgr = new SecurityManager();
       const middleware = mgr.createSecurityMiddleware();
@@ -327,32 +316,38 @@ describe("SecurityManager — mutation-killing boundaries", () => {
       expect(reply.getHeader("permissions-policy")).toBeUndefined();
     });
 
-    it("calculates X-Response-Time using startTime", async () => {
+    it("sets X-Response-Time from the time Fastify measured for the reply", async () => {
       const mgr = new SecurityManager();
-      const _middleware = mgr.createSecurityMiddleware();
+      const middleware = mgr.createSecurityMiddleware();
       const req = createMockRequest();
-      (req as any).startTime = Date.now() - 50;
-      const reply = createMockReply();
+      const reply = createMockReply(50.25);
 
-      // Access addCustomHeaders directly to test with pre-existing startTime
-      (mgr as any).addCustomHeaders(req, reply);
+      await middleware(req, reply);
 
-      const responseTime = reply.getHeader("x-response-time") as string;
-      expect(responseTime).toMatch(/\d+ms/);
-      const ms = parseInt(responseTime);
-      expect(ms).toBeGreaterThanOrEqual(49);
+      expect(reply.getHeader("x-response-time")).toBe("51ms");
     });
 
-    it("handles missing startTime in X-Response-Time", async () => {
+    it("rounds an answer under a millisecond up to 1ms", async () => {
       const mgr = new SecurityManager();
+      const middleware = mgr.createSecurityMiddleware();
       const req = createMockRequest();
-      // No startTime set
-      const reply = createMockReply();
+      const reply = createMockReply(0.04);
 
-      (mgr as any).addCustomHeaders(req, reply);
+      await middleware(req, reply);
 
-      const responseTime = reply.getHeader("x-response-time") as string;
-      expect(responseTime).toMatch(/\d+ms/);
+      expect(reply.getHeader("x-response-time")).toBe("1ms");
+    });
+
+    it("writes 0ms when Fastify has not started timing the reply", async () => {
+      const mgr = new SecurityManager();
+      const middleware = mgr.createSecurityMiddleware();
+      const req = createMockRequest();
+      // Fastify's elapsedTime reads 0 for a reply whose timing never started
+      const reply = createMockReply(0);
+
+      await middleware(req, reply);
+
+      expect(reply.getHeader("x-response-time")).toBe("0ms");
     });
   });
 

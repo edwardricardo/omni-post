@@ -2,19 +2,14 @@
  * @file initialization.ts
  * @description OpenTelemetry instrumentation initialization for publish workers.
  *              Must be imported before other modules so spans wrap subsequent
- *              work. Provides publishing, database, and business KPI
- *              instrumentation, falling back to no-op implementations when
- *              tracing is disabled or the OTel package fails to start.
+ *              work. Provides publishing and database instrumentation,
+ *              falling back to no-op implementations when tracing is
+ *              disabled or the OTel package fails to start.
  * @layer infrastructure
  */
 
 import { createLogger } from "@observability/logger";
-import type {
-  PublishInstrumentation,
-  DatabaseInstrumentation,
-  BusinessKPITracker,
-  ContentMetrics,
-} from "./instrumentationTypes.js";
+import type { PublishInstrumentation, DatabaseInstrumentation } from "./instrumentationTypes.js";
 
 const telemetryLogger = createLogger("worker-telemetry");
 
@@ -49,23 +44,10 @@ const mockDatabaseInstrumentation: DatabaseInstrumentation = {
   },
 };
 
-const mockBusinessKPITracker: BusinessKPITracker = {
-  trackContentPublication: (_metrics: ContentMetrics) => {
-    /* no-op */
-  },
-};
-
-// ---- Placeholder metric aliases ----
-
-export type UserMetrics = any;
-export type ProviderMetrics = any;
-export type BusinessMetrics = any;
-
 // ---- Real OTel initialization with graceful fallback ----
 
 let publishingInstrumentation: PublishInstrumentation = mockPublishingInstrumentation;
 let databaseInstrumentation: DatabaseInstrumentation = mockDatabaseInstrumentation;
-let businessKPITracker: BusinessKPITracker = mockBusinessKPITracker;
 
 // Route through the workers typed env module — no raw process.env reads.
 const { env } = await import("../config/env.js");
@@ -86,7 +68,6 @@ if (tracingEnabled) {
     // handler-defined interfaces which are the contract both sides agree on.
     publishingInstrumentation = otel.publishingInstrumentation as unknown as PublishInstrumentation;
     databaseInstrumentation = otel.databaseInstrumentation as unknown as DatabaseInstrumentation;
-    businessKPITracker = otel.businessKPITracker as unknown as BusinessKPITracker;
   } catch (error) {
     telemetryLogger.warn(
       { err: error },
@@ -100,4 +81,4 @@ if (tracingEnabled) {
 }
 
 // Export instrumentation components for use in the application
-export { publishingInstrumentation, databaseInstrumentation, businessKPITracker };
+export { publishingInstrumentation, databaseInstrumentation };

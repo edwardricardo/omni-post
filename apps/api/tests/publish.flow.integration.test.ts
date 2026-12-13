@@ -20,7 +20,6 @@ import {
   createMockProvider,
   createMockInstrumentation,
   createMockDatabaseInstrumentation,
-  createMockBusinessKPITracker,
   createTestWorkerMetrics,
   createSilentLogger,
 } from "../../../apps/workers/tests/setup.js";
@@ -101,7 +100,6 @@ function buildHandler(ctx: TestContext, provider: PublishProvider): PublishHandl
     logger: createSilentLogger(),
     instrumentation: createMockInstrumentation(),
     databaseInstrumentation: createMockDatabaseInstrumentation(),
-    businessKPITracker: createMockBusinessKPITracker(),
   });
 }
 

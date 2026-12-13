@@ -8,18 +8,6 @@
  */
 
 /**
- * Content publication metric payload tracked on a successful/failed publish.
- */
-export type ContentMetrics = {
-  postId: string;
-  provider: string;
-  contentType: string;
-  publishTime: Date;
-  success: boolean;
-  error?: string;
-};
-
-/**
  * Instrumentation interface for OpenTelemetry spans.
  */
 export interface PublishInstrumentation {
@@ -45,11 +33,4 @@ export interface PublishInstrumentation {
  */
 export interface DatabaseInstrumentation {
   instrumentQuery(operation: string, table: string, fn: () => Promise<unknown>): Promise<unknown>;
-}
-
-/**
- * Business KPI tracker interface.
- */
-export interface BusinessKPITracker {
-  trackContentPublication(metrics: ContentMetrics): void;
 }

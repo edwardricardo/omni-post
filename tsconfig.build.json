@@ -176,9 +176,6 @@
       "path": "./packages/core/utm/tsconfig.build.json"
     },
     {
-      "path": "./packages/monitoring/circuit-breaker/tsconfig.build.json"
-    },
-    {
       "path": "./packages/monitoring/health-checks/tsconfig.build.json"
     },
     {

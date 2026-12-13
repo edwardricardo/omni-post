@@ -83,8 +83,7 @@ import { logger } from "./lib/logger.js";
 import { ApiMetrics } from "./metrics/apiMetrics.js";
 import { setPublishQueueHealthProvider } from "./metrics/sagaRecoveryMetrics.js";
 import { setDeletionRecordOverdueProvider } from "./metrics/deletionMetrics.js";
-import { createMetricsMiddleware } from "./middleware/metricsMiddleware.js";
-import { createCircuitBreakerMonitor } from "@monitoring/circuit-breaker";
+import { metricsPlugin } from "./middleware/metricsMiddleware.js";
 import { createDeadLetterQueue } from "@adapters/dead-letter-queue";
 import { QUEUE_NAMES, createBullMQConsumerAdapter } from "@adapters/queue-bullmq";
 import type { CachePort, AgentOrchestrationPort } from "@ports/core";
@@ -131,7 +130,6 @@ import { authRoutes } from "./auth/authRoutes.js";
 import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
 import { activityFeedRoutes } from "./audit/activityFeedRoutes.js";
-import { auditMiddleware } from "./audit/auditMiddleware.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
 import { accountLifecycleRoutes } from "./admin/accountLifecycleRoutes.js";
@@ -199,7 +197,6 @@ import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
 import { SecurityManager } from "./security/securityHeaders.js";
 import { makeTenantParamPreHandler } from "./security/tenantParamPreHandler.js";
 import { withSystemContext } from "./security/tenantContext.js";
-import { PerformanceMonitor } from "./monitoring/performanceMonitor.js";
 import { analyticsRoutes } from "./analytics/analyticsRoutes.js";
 import aiRoutes from "./ai/routes.js";
 
@@ -423,9 +420,6 @@ async function createApp(): Promise<FastifyInstance> {
     maxRetentionDays: 30,
   });
 
-  // Initialize circuit breaker monitor
-  const _circuitBreakerMonitor = createCircuitBreakerMonitor(client.register);
-
   // Initialize security manager
   const securityManager = new SecurityManager({
     contentSecurityPolicy: {
@@ -446,13 +440,6 @@ async function createApp(): Promise<FastifyInstance> {
     },
   });
 
-  // Initialize performance monitor
-  const performanceMonitor = new PerformanceMonitor(
-    apiMetrics,
-    redis,
-    container.resolve<BackgroundTaskScheduler>(TOKENS.BackgroundTaskScheduler)
-  );
-
   // Initialize tenant health monitor
   const tenantHealthMonitor = createTenantHealthMonitor(
     repoAdapter,
@@ -463,18 +450,8 @@ async function createApp(): Promise<FastifyInstance> {
 
   // Middleware registration (Fastify v5 patterns)
 
-  // Register audit middleware first (for all routes)
-  await typedApp.register(async function auditPlugin(fastify) {
-    await fastify.addHook("preHandler", auditMiddleware);
-  });
-
-  // Register metrics middleware
-  const metricsMiddleware = createMetricsMiddleware(apiMetrics);
-  await typedApp.register(async function metricsPlugin(fastify) {
-    await fastify.addHook("preHandler", metricsMiddleware.preHandler);
-    await fastify.addHook("onResponse", metricsMiddleware.onResponse);
-    await fastify.addHook("onError", metricsMiddleware.onError);
-  });
+  // The HTTP metrics' hooks, added to the root so they reach every route registered after them
+  await typedApp.register(metricsPlugin, { apiMetrics });
 
   // Initialize Sentry error tracking (reads DSN from MONITORING credentials)
   try {
@@ -553,24 +530,6 @@ async function createApp(): Promise<FastifyInstance> {
   // CSRF token validation on state-changing admin requests
   const { createCsrfMiddleware } = await import("./security/csrfMiddleware.js");
   typedApp.addHook("preHandler", createCsrfMiddleware(prisma));
-
-  // Performance monitoring hooks
-  typedApp.addHook(
-    "preHandler",
-    async (request: FastifyRequest & { startTime?: number }, _reply: FastifyReply) => {
-      request.startTime = Date.now();
-    }
-  );
-
-  typedApp.addHook(
-    "onResponse",
-    async (request: FastifyRequest & { startTime?: number }, reply: FastifyReply) => {
-      if (request.startTime) {
-        const responseTime = Date.now() - request.startTime;
-        await performanceMonitor.recordRequest(request, reply, responseTime);
-      }
-    }
-  );
 
   // Route registration (Fastify v5 async plugin pattern)
 

@@ -57,7 +57,9 @@ resolution instead of failing, to be dereferenced later on the customer login pa
 **2. Five guards resolve per request** from `request.server.container`: `rbacMiddleware.ts:21`,
 `adminAuthMiddleware.ts:76,225`, `customerOrAdminAuth.ts:86`, `integrationAuthMiddleware.ts:78` and
 `auditMiddleware.ts:72`. The `container` decoration (`index.ts:280`, typed optional in
-`types/fastify.d.ts:62`) cannot leave Fastify while they read it.
+`types/fastify.d.ts:62`) cannot leave Fastify while they read it. On 2026-12-13 `auditMiddleware.ts`
+left the tree with the per-request audit hook (#1130); the other guards named here still read the
+container.
 
 **3. The core imports the concrete logger (R10).** Six services in `packages/core` —
 `GatewayBillingService`, `AiRequestService`, `RoleManagementService`, `ComplianceService`,
@@ -247,7 +249,7 @@ implements it, and the composition root injects it into the six services." The p
 (`packages/ports/src/LoggerPort.ts`) takes pino's own `(context, message)` order, with a
 message-only overload per level, so the redacting `createLogger(name)` of
 `apps/api/src/lib/logger.ts` satisfies it by construction, and the composition root passes that
-logger directly (`setupBillingUseCases.ts:110`; `setupServices.ts:247,318,569,583`). Core entries
+logger directly (`setupBillingUseCases.ts:108`; `setupServices.ts:247,318,569,583`). Core entries
 therefore carry the API factory's redaction and its `name` binding, which `PR v-d1` fixed in that
 factory (its `bindings` formatter had dropped the name); `@observability/logger` never redacted, and
 `packages/core` no longer imports it. Two suites
@@ -340,7 +342,7 @@ task's error without its `taskId` or `err`.
 - Plan: [the plan](../product/PLAN.md), SMELL-183;
   [DEF-7 to DEF-15](../product/PLAN.md), which carry SMELL-194 to
   SMELL-202; [TESTING_REFOUNDATION.md](https://github.com/edwardricardo/omni-post/blob/a72e052577f4c74903de2e7b48487daa85658c7f/docs/development/TESTING_REFOUNDATION.md) D49 (a decision of its Decisions log; the tracker left the tree on 2026-11-11).
-- Code: `apps/api/src/index.ts:279-280,543,659`; `apps/api/src/types/fastify.d.ts:62`;
+- Code: `apps/api/src/index.ts:276-277,520,618`; `apps/api/src/types/fastify.d.ts:62`;
   `apps/api/src/infrastructure/container/Container.ts:86`; `apps/api/src/health/healthRoutes.ts:38-75`;
   `apps/api/src/auth/providerOAuth.ts:25-35`; the five guards named in Context; the six services in
   `packages/core`; `packages/observability/logger/src/index.ts:48,52`.

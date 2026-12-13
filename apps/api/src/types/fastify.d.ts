@@ -2,7 +2,7 @@
  * @file fastify.d.ts
  * @description Fastify module augmentation declaring custom decorators
  *              (prisma, container, cache, sagaIntegration) and request
- *              properties (correlationId, metrics hooks).
+ *              properties (correlationId, cache, principals, validated input).
  * @layer infrastructure
  */
 
@@ -73,7 +73,6 @@ declare module "fastify" {
       set: (key: string, value: unknown, ttl?: number, tags?: string[]) => Promise<void>;
       delete: (key: string) => Promise<void>;
     };
-    startTime?: number;
     routeConfig?: {
       cache?: boolean;
       cacheTTL?: number;
@@ -120,10 +119,6 @@ declare module "fastify" {
       id: string;
       [key: string]: unknown;
     };
-
-    // Metrics middleware (metricsMiddleware.ts)
-    finishRequest?: (statusCode: number) => void;
-    finishEndpoint?: (status: string) => void;
 
     // Cache middleware (autoCacheMiddleware.ts, cache-redis middleware)
     _cacheKey?: string;

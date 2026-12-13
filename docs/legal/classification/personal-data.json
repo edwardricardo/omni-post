@@ -655,14 +655,6 @@
       "status": "not-personal",
       "note": "Language of a glossary."
     },
-    "InstagramStoryProject.name": {
-      "status": "not-personal",
-      "note": "Name of an Instagram story project."
-    },
-    "InstagramStoryProject.timezone": {
-      "status": "not-personal",
-      "note": "Time zone the story project is scheduled in."
-    },
     "LinkClick.city": {
       "status": "personal",
       "category": "technical",

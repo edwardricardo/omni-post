@@ -153,7 +153,6 @@ export const TOKENS = {
   SubscriptionStatsQueryRepository: Symbol.for("SubscriptionStatsQueryRepository"),
 
   // Billing Use Cases (provider-based model)
-  CreateAccountSubscriptionUseCase: Symbol.for("CreateAccountSubscriptionUseCase"),
   ChangeAccountSubscriptionUseCase: Symbol.for("ChangeAccountSubscriptionUseCase"),
   UpdatePricingConfigUseCase: Symbol.for("UpdatePricingConfigUseCase"),
   ProviderService: Symbol.for("ProviderService"),

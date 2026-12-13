@@ -6,10 +6,8 @@
 
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
-import { CreateAccountSubscriptionUseCase } from "@core/billing/CreateAccountSubscriptionUseCase.js";
 import { ChangeAccountSubscriptionUseCase } from "@core/billing/ChangeAccountSubscriptionUseCase.js";
 import { UpdatePricingConfigUseCase } from "@core/billing/UpdatePricingConfigUseCase.js";
-import { PrismaCreateSubscriptionRepository } from "../repositories/PrismaCreateSubscriptionRepository.js";
 import { PrismaChangeSubscriptionRepository } from "../repositories/PrismaChangeSubscriptionRepository.js";
 import {
   GatewayAdapterRegistry,
@@ -113,14 +111,6 @@ export function setupBillingUseCases(container: Container): void {
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true // singleton
-  );
-
-  container.register<CreateAccountSubscriptionUseCase>(
-    TOKENS.CreateAccountSubscriptionUseCase,
-    () =>
-      new CreateAccountSubscriptionUseCase(
-        new PrismaCreateSubscriptionRepository(container.resolve<PrismaClient>(TOKENS.PrismaClient))
-      )
   );
 
   container.register<ChangeAccountSubscriptionUseCase>(

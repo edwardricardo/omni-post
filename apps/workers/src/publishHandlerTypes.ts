@@ -25,7 +25,6 @@ import type { WorkerMetrics } from "./metrics/workerMetrics.js";
 import type {
   PublishInstrumentation,
   DatabaseInstrumentation,
-  BusinessKPITracker,
 } from "./telemetry/instrumentationTypes.js";
 
 /**
@@ -125,7 +124,6 @@ export interface PublishHandlerDeps {
   logger: pino.Logger;
   instrumentation: PublishInstrumentation;
   databaseInstrumentation: DatabaseInstrumentation;
-  businessKPITracker: BusinessKPITracker;
   notifyRedis?: SagaNotifier;
 }
 

@@ -9,11 +9,7 @@
  */
 
 // Initialize OpenTelemetry BEFORE any other imports
-import {
-  publishingInstrumentation,
-  databaseInstrumentation,
-  businessKPITracker,
-} from "./telemetry/initialization.js";
+import { publishingInstrumentation, databaseInstrumentation } from "./telemetry/initialization.js";
 
 import { createXAdapter } from "@providers/x";
 import { createInstagramAdapter } from "@providers/instagram";
@@ -165,7 +161,6 @@ export async function startPublishWorker(
     logger,
     instrumentation: publishingInstrumentation,
     databaseInstrumentation,
-    businessKPITracker,
     notifyRedis,
   });
 

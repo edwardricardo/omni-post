@@ -38,17 +38,26 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
 // Mock Fastify Reply - Pick<> documents what methods the SUT actually uses
 type MockReply = Pick<
   FastifyReply,
-  "statusCode" | "getHeader" | "hasHeader" | "header" | "removeHeader" | "code" | "send" | "sent"
+  | "statusCode"
+  | "elapsedTime"
+  | "getHeader"
+  | "hasHeader"
+  | "header"
+  | "removeHeader"
+  | "code"
+  | "send"
+  | "sent"
 > & {
   body: any;
   getAllHeaders: () => Record<string, string | number>;
 };
 
-function createMockReply(): MockReply & FastifyReply {
+function createMockReply(elapsedTime = 42.5): MockReply & FastifyReply {
   const headers: Record<string, string | number> = {};
 
   const reply: MockReply = {
     statusCode: 200,
+    elapsedTime,
     getHeader: (name: string) => headers[name.toLowerCase()],
     hasHeader: (name: string) => headers[name.toLowerCase()] !== undefined,
     header(name: string, value: string | number) {
@@ -393,8 +402,7 @@ describe("SecurityManager Tests", () => {
     it("should add X-Response-Time header", () => {
       securityManager = new SecurityManager();
       const request = createMockRequest();
-      (request as any).startTime = Date.now();
-      const reply = createMockReply();
+      const reply = createMockReply(12.5);
 
       const middleware = securityManager.createSecurityMiddleware();
       middleware(request, reply);
@@ -403,6 +411,7 @@ describe("SecurityManager Tests", () => {
       expect(responseTime).toBeTruthy();
       expect(typeof responseTime === "string").toBeTruthy();
       expect(responseTime.includes("ms")).toBeTruthy();
+      expect(responseTime).toBe("13ms");
     });
   });
 
@@ -545,7 +554,7 @@ describe("SecurityManager Tests", () => {
 
       await middleware(request, reply);
 
-      expect((request as any).startTime > 0).toBe(true);
+      expect(reply.getHeader("x-api-version")).toBe("1.0");
       expect(reply.sent).toBe(false);
     });
 
@@ -577,7 +586,8 @@ describe("SecurityManager Tests", () => {
       await middleware(request, reply);
 
       // Should warn but not block (not a serious violation)
-      expect((request as any).startTime > 0).toBe(true);
+      expect(reply.sent).toBe(false);
+      expect(reply.getHeader("x-api-version")).toBe("1.0");
     });
   });
 

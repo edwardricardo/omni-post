@@ -691,7 +691,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(rate(api_endpoint_requests_total[5m])) by (endpoint, method)",
+          "expr": "sum(label_replace(rate(api_http_requests_total[5m]), \"endpoint\", \"$1\", \"route\", \"(.*)\")) by (endpoint, method)",
           "legendFormat": "{{method}} {{endpoint}}",
           "range": true,
           "refId": "A"
@@ -782,7 +782,7 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "histogram_quantile(0.95, sum(rate(api_endpoint_duration_seconds_bucket[5m])) by (le, endpoint))",
+          "expr": "histogram_quantile(0.95, sum(label_replace(rate(api_http_request_duration_seconds_bucket[5m]), \"endpoint\", \"$1\", \"route\", \"(.*)\")) by (le, endpoint))",
           "legendFormat": "p95 - {{endpoint}}",
           "range": true,
           "refId": "A"
@@ -873,13 +873,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(rate(api_endpoint_errors_total[5m])) by (endpoint, error_type)",
-          "legendFormat": "{{endpoint}} - {{error_type}}",
+          "expr": "sum(label_replace(rate(api_http_requests_total{status_code=~\"[45]..\"}[5m]), \"endpoint\", \"$1\", \"route\", \"(.*)\")) by (endpoint, status_code)",
+          "legendFormat": "{{endpoint}} - {{status_code}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Errors by Endpoint & Type",
+      "title": "Errors by Endpoint & Status Code",
       "type": "timeseries"
     }
   ],

@@ -2,24 +2,16 @@
  * @file TikTokAdapter.test.ts
  * @description Mutation-killing tests for TikTokAdapter — metadata, render
  *   (video + photo carousel), credential validation, publish flow (video and
- *   photo), hashtag strategy enrichment, fetchAnalytics, and the
+ *   photo), the description publish passes on unchanged, fetchAnalytics, and the
  *   not-yet-implemented promoted-content path. The adapter takes credentials
- *   per-call; tests inject fake API / research / marketing factories so no
- *   network call is made.
+ *   per-call; tests inject a fake API client factory so no network call is made.
  * @layer infrastructure
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
 import assert from "node:assert/strict";
-import {
-  TikTokAdapter,
-  type TikTokApiClientFactory,
-  type ResearchClientFactory,
-  type MarketingClientFactory,
-} from "../src/TikTokAdapter.js";
+import { TikTokAdapter, type TikTokApiClientFactory } from "../src/TikTokAdapter.js";
 import type { TikTokApiClient, TikTokCredentials } from "../src/apiClient.js";
-import type { TikTokResearchApiClient } from "../src/researchApiClient.js";
-import type { TikTokMarketingApiClient } from "../src/marketingApiClient.js";
 import type { CanonicalPost, RenderedPost } from "@shared/types";
 import type { PublishInput } from "@ports/core";
 
@@ -72,67 +64,15 @@ function makeFakeApiClient(overrides: Partial<FakeApiClient> = {}): FakeApiClien
   };
 }
 
-interface FakeResearchClient {
-  getTrendingHashtags: ReturnType<typeof vi.fn>;
-  getCredentialScope: ReturnType<typeof vi.fn>;
-}
-
-function makeFakeResearchClient(shouldFail = false): FakeResearchClient {
-  if (shouldFail) {
-    return {
-      getTrendingHashtags: vi.fn(async () => {
-        throw new Error("Research API unavailable");
-      }),
-      getCredentialScope: vi.fn(() => "mock-research-scope"),
-    };
-  }
-  return {
-    getTrendingHashtags: vi.fn(async () => [
-      {
-        hashtag: "viral",
-        volume: 100000,
-        growth: 50,
-        difficulty: 40,
-        engagement: 85,
-        category: "general",
-        relatedHashtags: ["trending"],
-        trendingScore: 90,
-      },
-    ]),
-    getCredentialScope: vi.fn(() => "mock-research-scope"),
-  };
-}
-
-interface FakeMarketingClient {
-  getAdAccount: ReturnType<typeof vi.fn>;
-}
-
 interface AdapterDepsForTest {
   client?: FakeApiClient;
-  research?: FakeResearchClient;
-  marketing?: FakeMarketingClient;
 }
 
 function makeAdapter(deps: AdapterDepsForTest = {}) {
   const apiClient = deps.client ?? makeFakeApiClient();
   const apiClientFactory: TikTokApiClientFactory = () => apiClient as unknown as TikTokApiClient;
 
-  const adapterDeps: {
-    apiClientFactory: TikTokApiClientFactory;
-    researchClientFactory?: ResearchClientFactory;
-    marketingClientFactory?: MarketingClientFactory;
-  } = { apiClientFactory };
-
-  if (deps.research) {
-    const research = deps.research;
-    adapterDeps.researchClientFactory = () => research as unknown as TikTokResearchApiClient;
-  }
-  if (deps.marketing) {
-    const marketing = deps.marketing;
-    adapterDeps.marketingClientFactory = () => marketing as unknown as TikTokMarketingApiClient;
-  }
-
-  return new TikTokAdapter(adapterDeps);
+  return new TikTokAdapter({ apiClientFactory });
 }
 
 const VALID_CREDS: TikTokCredentials = {
@@ -698,63 +638,28 @@ describe("TikTokAdapter", { concurrent: false }, () => {
   });
 
   // --------------------------------------------------------------------------
-  describe("publish — hashtag strategy enrichment", () => {
-    it("does not enrich description when useHashtagStrategy is unset", async () => {
+  describe("publish — video description", () => {
+    it("uploads the video with the post body as its description, unchanged", async () => {
       const client = makeFakeApiClient();
-      const research = makeFakeResearchClient();
-      const adapter = makeAdapter({ client, research });
+      const adapter = makeAdapter({ client });
       await adapter.publish(makeInput({ body: "plain text" }), VALID_CREDS);
       const call = client.uploadVideo.mock.calls[0];
       assert.ok(call);
       assert.equal((call[0] as { description: string }).description, "plain text");
     });
 
-    it("does not enrich when useHashtagStrategy is true but no research factory wired", async () => {
+    it("uploads the video with the post body unchanged when the post's meta asks for a hashtag strategy", async () => {
       const client = makeFakeApiClient();
-      const adapter = makeAdapter({ client }); // no research client
+      const adapter = makeAdapter({ client });
+
       await adapter.publish(
-        makeInput({ body: "plain", meta: { useHashtagStrategy: true } }),
+        makeInput({ body: "plain", meta: { useHashtagStrategy: true, contentCategory: "dance" } }),
         VALID_CREDS
       );
+
       const call = client.uploadVideo.mock.calls[0];
       assert.ok(call);
       assert.equal((call[0] as { description: string }).description, "plain");
-    });
-
-    it("enriches description with hashtags when research factory is wired", async () => {
-      const client = makeFakeApiClient();
-      const research = makeFakeResearchClient();
-      const adapter = makeAdapter({ client, research });
-      await adapter.publish(
-        makeInput({
-          body: "video",
-          meta: { useHashtagStrategy: true, contentCategory: "dance" },
-        }),
-        VALID_CREDS
-      );
-      const call = client.uploadVideo.mock.calls[0];
-      assert.ok(call);
-      const description = (call[0] as { description: string }).description;
-      assert.ok(description.startsWith("video"), "original body must be preserved");
-      assert.ok(description.includes("#"), "hashtags must be appended");
-    });
-
-    it("falls back to original description when research factory itself throws", async () => {
-      const client = makeFakeApiClient();
-      // Research factory throws synchronously — bypasses internal circuit breaker fallbacks.
-      const adapter = new TikTokAdapter({
-        apiClientFactory: () => client as unknown as TikTokApiClient,
-        researchClientFactory: () => {
-          throw new Error("Research client init failed");
-        },
-      });
-      await adapter.publish(
-        makeInput({ body: "fallback", meta: { useHashtagStrategy: true } }),
-        VALID_CREDS
-      );
-      const call = client.uploadVideo.mock.calls[0];
-      assert.ok(call);
-      assert.equal((call[0] as { description: string }).description, "fallback");
     });
   });
 

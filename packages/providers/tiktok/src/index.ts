@@ -10,8 +10,6 @@ export {
   createTikTokAdapter,
   type TikTokAdapterDeps,
   type TikTokApiClientFactory,
-  type ResearchClientFactory,
-  type MarketingClientFactory,
   type TikTokProviderCredentials,
 } from "./TikTokAdapter.js";
 export { TikTokApiClient } from "./apiClient.js";

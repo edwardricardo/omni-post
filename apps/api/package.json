@@ -88,7 +88,6 @@
     "@infra/prisma": "workspace:*",
     "@langchain/core": "catalog:",
     "@langchain/langgraph": "catalog:",
-    "@monitoring/circuit-breaker": "workspace:*",
     "@monitoring/health-checks": "workspace:*",
     "@node-saml/node-saml": "5.1.0",
     "@observability/background-scheduler": "workspace:*",
@@ -129,7 +128,6 @@
     "prom-client": "catalog:",
     "qrcode": "1.5.4",
     "stripe": "21.0.1",
-    "uuid": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {

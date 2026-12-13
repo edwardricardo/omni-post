@@ -16,7 +16,6 @@
       "@core/domain": ["../../packages/core/domain/src/index.ts"],
       "@core/domain/*": ["../../packages/core/domain/src/*"],
       "@core/application/*": ["../../packages/core/application/src/*"],
-      "@providers/instagram/*": ["../../packages/providers/instagram/*"],
       "@packages/api-errors": ["../../packages/api-errors/src/index.ts"],
       "@packages/ui": ["../../packages/ui/src/index.ts"],
       "@packages/ui/*": ["../../packages/ui/src/*"],

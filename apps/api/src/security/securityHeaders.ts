@@ -120,8 +120,8 @@ export class SecurityManager {
     });
 
     // Add custom security headers
-    fastify.addHook("onSend", async (request, reply, payload) => {
-      this.addCustomHeaders(request, reply);
+    fastify.addHook("onSend", async (_request, reply, payload) => {
+      this.addCustomHeaders(reply);
       return payload;
     });
   }
@@ -129,7 +129,7 @@ export class SecurityManager {
   /**
    * Add custom security headers
    */
-  private addCustomHeaders(request: FastifyRequest, reply: FastifyReply): void {
+  private addCustomHeaders(reply: FastifyReply): void {
     // Content Security Policy
     if (this.config.contentSecurityPolicy.enabled) {
       const cspValue = this.buildCSPHeader();
@@ -170,7 +170,11 @@ export class SecurityManager {
 
     // Add custom server header
     reply.header("X-API-Version", "1.0");
-    reply.header("X-Response-Time", `${Date.now() - (request.startTime || Date.now())}ms`);
+    // The time Fastify measured since it routed the request, the clock the request's metrics and
+    // its completion line read too. Whole milliseconds, because a finer figure would hand a client
+    // a sharper clock on the server's work; rounded up, so an answer under a millisecond does not
+    // read 0.
+    reply.header("X-Response-Time", `${Math.ceil(reply.elapsedTime)}ms`);
   }
 
   /**
@@ -274,16 +278,13 @@ export class SecurityManager {
 
   /**
    * @method createSecurityMiddleware
-   * @description Builds a hook that stamps the request's start time, refuses a
-   *              request whose URL matches a malicious pattern with 400, and
-   *              adds the custom security headers.
+   * @description Builds a hook that refuses a request whose URL matches a
+   *              malicious pattern with 400, and adds the custom security
+   *              headers.
    * @returns The hook
    */
   createSecurityMiddleware() {
     return async (request: FastifyRequest, reply: FastifyReply) => {
-      // Add start time for response time calculation
-      request.startTime = Date.now();
-
       // Validate request
       const validation = this.validateRequest(request);
 
@@ -310,7 +311,7 @@ export class SecurityManager {
       }
 
       // Apply security headers
-      this.addCustomHeaders(request, reply);
+      this.addCustomHeaders(reply);
     };
   }
 

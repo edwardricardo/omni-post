@@ -8,7 +8,7 @@ OmniPost supports 11 social media providers. Each provider adapter implements th
 
 ## Capabilities Matrix
 
-Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell. The Mentions row was read again on 2026-12-04: Instagram and Facebook declare `mentions: false` and have no method that reads a mention, since the inbound webhook pipeline and its mention fetch left the tree, by the Product Owner's decision of that day; X and Bluesky declare `mentions: true` and implement `searchMentions`. No production code reads an adapter's `mentions` flag: the mention search picks its providers by whether the adapter implements `searchMentions` (`apps/api/src/providers/providerRegistry.ts:147-151`, searched with `rg` on 2026-12-04). Both APIs give mentions, as the plan row WEBHOOK-INGEST records.
+Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell. The Mentions row was read again on 2026-12-04: Instagram and Facebook declare `mentions: false` and have no method that reads a mention, since the inbound webhook pipeline and its mention fetch left the tree, by the Product Owner's decision of that day; X and Bluesky declare `mentions: true` and implement `searchMentions`. No production code reads an adapter's `mentions` flag: the mention search picks its providers by whether the adapter implements `searchMentions` (`apps/api/src/providers/providerRegistry.ts:147-151`, searched with `rg` on 2026-12-04). Both APIs give mentions, as the plan row WEBHOOK-INGEST records. The Hashtags cell of TikTok was read again on 2026-12-13: nothing in `packages/providers/tiktok/src` reads a hashtag (`rg -i hashtag packages/providers/tiktok/src` finds none).
 
 | Capability       | X       | Instagram | Facebook   | YouTube | TikTok  | LinkedIn | Telegram | Snapchat | Pinterest | Bluesky | Threads |
 | ---------------- | ------- | --------- | ---------- | ------- | ------- | -------- | -------- | -------- | --------- | ------- | ------- |
@@ -24,7 +24,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 | **Stories**      | No      | Yes       | Yes        | No      | No      | No       | No       | Yes      | No        | No      | No      |
 | **Reels/Shorts** | No      | Yes       | Yes        | Yes     | No      | No       | No       | No       | No        | No      | No      |
 | **Carousel**     | Yes     | Yes       | Yes        | No      | Yes     | Yes      | Yes      | No       | No        | Yes     | Yes     |
-| **Hashtags**     | Unknown | Yes       | Yes        | Unknown | Yes     | Unknown  | Unknown  | Unknown  | Unknown   | Unknown | Yes     |
+| **Hashtags**     | Unknown | Yes       | Yes        | Unknown | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Unknown | Yes     |
 | **Mentions**     | Yes     | No        | No         | No      | No      | No       | No       | No       | No        | Yes     | No      |
 | **Links**        | Unknown | Unknown   | Unknown    | Unknown | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Yes     | Unknown |
 | **Polls**        | Yes     | No        | In stories | No      | No      | Yes      | Yes      | No       | No        | No      | No      |
@@ -83,10 +83,10 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 - **Auth**: TikTok Login Kit (OAuth 2.0)
 - **Max characters**: 2,200
 - **Max images**: 35 (photo carousel)
-- **Max video duration**: Unknown (the 180 seconds of `videoProcessorHelpers.ts` is not on the publish path)
+- **Max video duration**: Unknown (the adapter declares none)
 - **Content types**: Video, Photo carousel
 - **Photo posts**: Up to 35 images via Content Publishing API
-- **Hashtag strategy**: Automated via Research API (requires special approval)
+- **Hashtag strategy**: none; the adapter publishes the post's body as the description, unchanged (`packages/providers/tiktok/src/TikTokAdapter.ts`)
 - **Rate limits**: ~50 requests/hour
 - **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
 

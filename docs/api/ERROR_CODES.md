@@ -190,7 +190,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
 | `api/webhooks`                       | 38           | 0    |
-| `client`                             | 162          | 157  |
+| `client`                             | 162          | 153  |
 | `core/accounts`                      | 21           | 21   |
 | `core/ai`                            | 23           | 22   |
 | `core/ai-image`                      | 6            | 6    |
@@ -200,7 +200,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/approvals`                     | 31           | 31   |
 | `core/assets`                        | 32           | 32   |
 | `core/auth`                          | 66           | 66   |
-| `core/billing`                       | 111          | 111  |
+| `core/billing`                       | 111          | 106  |
 | `core/brand-kit`                     | 7            | 7    |
 | `core/brand-voice`                   | 10           | 10   |
 | `core/bulk-scheduling`               | 12           | 12   |
@@ -241,7 +241,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/utm`                           | 5            | 5    |
 | `core/webhooks`                      | 6            | 0    |
 | `infra/prisma`                       | 14           | 14   |
-| `monitoring/circuit-breaker`         | 1            | 1    |
+| `monitoring/circuit-breaker`         | 1            | 0    |
 | `monitoring/health-checks`           | 16           | 16   |
 | `observability/background-scheduler` | 4            | 4    |
 | `packages/shared`                    | 30           | 27   |
@@ -252,15 +252,15 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/instagram`                | 67           | 37   |
 | `providers/linkedin`                 | 17           | 17   |
 | `providers/pinterest`                | 14           | 14   |
-| `providers/shared`                   | 14           | 12   |
+| `providers/shared`                   | 14           | 7    |
 | `providers/snapchat`                 | 27           | 27   |
 | `providers/telegram`                 | 19           | 19   |
 | `providers/threads`                  | 17           | 17   |
-| `providers/tiktok`                   | 52           | 52   |
+| `providers/tiktok`                   | 52           | 26   |
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3636 |
+| **Total**                            | 4025         | 3595 |
 
 ### Rows
 
@@ -291,3 +291,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-11-customer-api-key-leaves.json`                  | 1 in `admin`, 2 in `api/admin`, 28 in `api/auth`, 3 in `api/infrastructure`, 2 in `api/lib`, 18 in `core/apiKeys`, 1 in `core/domain`                       | none                                                                                                                                                                                                                       |
 | `2026-12-12-portal-leftovers-leave.json`                   | 2 in `admin`                                                                                                                                                | none                                                                                                                                                                                                                       |
 | `2026-12-12-templates-leftovers-leave.json`                | 1 in `client`                                                                                                                                               | none                                                                                                                                                                                                                       |
+| `2026-12-13-removals-before-t4-leave.json`                 | 4 in `client`, 5 in `core/billing`, 1 in `monitoring/circuit-breaker`, 5 in `providers/shared`, 26 in `providers/tiktok`                                    | none                                                                                                                                                                                                                       |

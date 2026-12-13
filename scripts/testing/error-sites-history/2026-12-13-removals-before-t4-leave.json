@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "fixed": {
+    "client": 4,
+    "core/billing": 5,
+    "monitoring/circuit-breaker": 1,
+    "providers/shared": 5,
+    "providers/tiktok": 26
+  }
+}

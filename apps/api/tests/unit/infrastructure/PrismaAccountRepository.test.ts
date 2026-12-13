@@ -90,8 +90,6 @@ function makeMockPrisma() {
     thread: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     channel: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     contentTemplate: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    instagramStoryProject: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    videoProcessingJob: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     schedulingRule: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     template: { deleteMany: vi.fn(async () => ({ count: 0 })) },
   };

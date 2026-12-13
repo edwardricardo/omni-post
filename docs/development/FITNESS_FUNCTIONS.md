@@ -934,9 +934,9 @@ node scripts/testing/coverage-floor-gate.mjs   # expect exit 0 and:
 # imported by apps/api/src/index.ts, apps/api/src/health/healthRoutes.ts,
 # apps/workers/src/publishWorker.ts and apps/workers/src/mentionIngestWorker.ts,
 # and it constructs the Account / Project / Post / Channel / Thread
-# repositories in that package (UNUSED_CODE_INVENTORY.md marks only cached.ts
-# and its neighbours delete-recommended; it records the 7 repo factories as
-# CONSUMED). Their unfiltered reads are live, 9 of them. So a blanket
+# repositories in that package (UNUSED_CODE_INVENTORY.md records the 7 repo
+# factories as CONSUMED; cached.ts, which it marked delete-recommended, is no
+# longer in the package). Their unfiltered reads are live, 9 of them. So a blanket
 # exclusion was not a scope decision, it was live B-READS held invisible by a
 # false sentence. Sweeping them changes publish-worker and health-route
 # behaviour and needs its own tests, so it is owned as SMELL-87 rather than
@@ -1507,7 +1507,7 @@ SRC_BAD=$(invocations | grep "^apps/api/src/" | grep -v "apiMetrics" | grep -c .
 TST_BAD=$(invocations | grep "^apps/api/tests/" | grep -vE "^($SEAM|$SEAMTEST|$PIN):" | grep -c . || true)
 echo "${SRC_BAD:-0}"   # expect 0 — the production root still passes the bootstrap instance
 echo "${TST_BAD:-0}"   # expect 0 — every harness goes through the seam
-# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:283` (1), the seam's own
+# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:280` (1), the seam's own
 # internal call (1), the seam suite's case that a container without the collector is refused
 # (1), and the pin's three directions (3) — omission, explicit-undefined, and the positive
 # control. The floor

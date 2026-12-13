@@ -1,9 +1,7 @@
 /**
  * @file tiktokTypes.ts
- * @description Shared type definitions for TikTok provider API clients.
- * Extracted from apiClient.ts to break circular dependency cycles between
- * apiClient.ts and the specialist clients (authService, contentAnalyticsClient,
- * marketingApiClient, researchApiClient) that extend TikTokCredentials.
+ * @description Type definitions of the TikTok API client: its credentials, the video upload
+ *   request and response, the user's profile and the user's video list.
  * @layer infrastructure
  */
 

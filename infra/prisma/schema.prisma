@@ -35,8 +35,6 @@ model Account {
   projects                    Project[]
   channels                    Channel[]
   contentTemplates            ContentTemplate[]
-  instagramStoryProjects      InstagramStoryProject[]
-  videoProcessingJobs         VideoProcessingJob[]
   schedulingRules             SchedulingRule[]
   externalNotificationConfigs ExternalNotificationConfig[]
   campaigns                   Campaign[]
@@ -576,8 +574,6 @@ model Project {
   posts                       Post[]
   account                     Account                      @relation(fields: [accountId], references: [id], onDelete: Cascade)
   contentTemplates            ContentTemplate[]
-  instagramStoryProjects      InstagramStoryProject[]
-  videoProcessingJobs         VideoProcessingJob[]
   schedulingRules             SchedulingRule[]
   templates                   Template[]
   trackedLinks                TrackedLink[]
@@ -715,21 +711,19 @@ model PostContent {
 }
 
 model PostMedia {
-  id                  String               @id @default(uuid())
-  postId              String
-  accountId           String
-  url                 String
-  width               Int?
-  height              Int?
-  durationMs          Int?
-  alt                 String?
-  hash                String?
-  tags                String[]             @default([])
-  createdAt           DateTime             @default(now()) @db.Timestamptz(6)
-  type                MediaKind
-  post                Post                 @relation(fields: [postId, accountId], references: [id, accountId], onDelete: Cascade, onUpdate: NoAction)
-  instagramStories    InstagramStory[]
-  videoProcessingJobs VideoProcessingJob[]
+  id         String    @id @default(uuid())
+  postId     String
+  accountId  String
+  url        String
+  width      Int?
+  height     Int?
+  durationMs Int?
+  alt        String?
+  hash       String?
+  tags       String[]  @default([])
+  createdAt  DateTime  @default(now()) @db.Timestamptz(6)
+  type       MediaKind
+  post       Post      @relation(fields: [postId, accountId], references: [id, accountId], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([postId])
   @@index([type])
@@ -1058,206 +1052,6 @@ enum TweetStatus {
   FAILED
 }
 
-// Enhanced models for Instagram features
-
-model InstagramStoryProject {
-  id          String  @id @default(uuid())
-  accountId   String
-  projectId   String
-  name        String
-  description String?
-
-  // Story configuration
-  stories         InstagramStory[]
-  totalDuration   Int              @default(0) // Total duration in seconds
-  autoTransitions Boolean          @default(false)
-
-  // Scheduling
-  scheduledAt        DateTime? @db.Timestamptz(6)
-  timezone           String    @default("UTC")
-  publishImmediately Boolean   @default(false)
-
-  // Status tracking
-  status      StoryProjectStatus @default(DRAFT)
-  progress    Int                @default(0) // 0-100
-  startedAt   DateTime?          @db.Timestamptz(6)
-  completedAt DateTime?          @db.Timestamptz(6)
-
-  // Results
-  publishedStories Int  @default(0)
-  failedStories    Int  @default(0)
-  totalReach       Int?
-  totalImpressions Int?
-
-  // Error handling
-  lastError   String?
-  lastErrorAt DateTime? @db.Timestamptz(6)
-  retryCount  Int       @default(0)
-  maxRetries  Int       @default(3)
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account Account @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project Project @relation(fields: [projectId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, status])
-  @@index([projectId, status])
-  @@index([scheduledAt, status])
-  @@index([status, createdAt])
-  @@index([createdAt])
-  @@index([updatedAt])
-}
-
-model InstagramStory {
-  id             String @id @default(uuid())
-  storyProjectId String
-  sequence       Int // Order in the story sequence
-
-  // Content
-  mediaId  String? // Reference to PostMedia
-  text     String?
-  duration Int     @default(5) // Display duration in seconds
-
-  // Styling
-  backgroundColor    String?
-  backgroundGradient String?
-  textColor          String?
-  textPosition       Json? // {x, y} coordinates
-  textStyle          Json? // Font, size, etc.
-
-  // Stickers and overlays
-  stickers Json? // Array of sticker objects
-
-  // Processing status
-  status            StoryStatus @default(PENDING)
-  processedMediaUrl String? // URL after processing
-  thumbnailUrl      String?
-
-  // Publishing results
-  instagramStoryId String? // Instagram's story ID
-  publishedAt      DateTime? @db.Timestamptz(6)
-  expiresAt        DateTime? @db.Timestamptz(6) // Stories expire after 24 hours
-
-  // Analytics
-  views        Int?
-  replies      Int?
-  shares       Int?
-  taps_forward Int?
-  taps_back    Int?
-  exits        Int?
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  storyProject InstagramStoryProject @relation(fields: [storyProjectId], references: [id], onDelete: Cascade)
-  media        PostMedia?            @relation(fields: [mediaId], references: [id], onDelete: SetNull)
-
-  @@unique([storyProjectId, sequence])
-  // @@index([storyProjectId, sequence]) - REMOVED: Duplicate of unique constraint
-  @@index([status])
-  @@index([publishedAt])
-  @@index([expiresAt])
-  @@index([createdAt])
-}
-
-model VideoProcessingJob {
-  id        String @id @default(uuid())
-  accountId String
-  projectId String
-
-  // Source video
-  originalMediaId  String // Reference to original video
-  originalUrl      String
-  originalDuration Float // Duration in seconds
-  originalSize     Int // File size in bytes
-
-  // Processing configuration
-  targetContentType InstagramContentType
-  splitOptions      Json? // VideoSplitOptions
-  qualitySettings   Json? // Compression, bitrate, etc.
-
-  // Processing status
-  status      VideoProcessingStatus @default(QUEUED)
-  progress    Int                   @default(0) // 0-100
-  currentStep String? // Current processing step
-  startedAt   DateTime?             @db.Timestamptz(6)
-  completedAt DateTime?             @db.Timestamptz(6)
-
-  // Results
-  segments          VideoSegment[]
-  totalSegments     Int            @default(0)
-  processedSegments Int            @default(0)
-  failedSegments    Int            @default(0)
-
-  // Storage
-  outputFolder    String? // Storage folder for processed files
-  totalOutputSize Int? // Total size of processed files
-
-  // Error handling
-  error       String?
-  lastErrorAt DateTime? @db.Timestamptz(6)
-  retryCount  Int       @default(0)
-  maxRetries  Int       @default(3)
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account       Account   @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project       Project   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  originalMedia PostMedia @relation(fields: [originalMediaId], references: [id], onDelete: Cascade)
-
-  @@index([accountId, status])
-  @@index([projectId, status])
-  @@index([status, createdAt])
-  @@index([targetContentType])
-  @@index([createdAt])
-  @@index([updatedAt])
-}
-
-model VideoSegment {
-  id              String @id @default(uuid())
-  processingJobId String
-  sequence        Int // Order in the sequence
-
-  // Segment details
-  url       String
-  duration  Float // Duration in seconds
-  startTime Float // Start time in original video
-  endTime   Float // End time in original video
-  fileSize  Int? // File size in bytes
-
-  // Processing status
-  status       SegmentStatus @default(PENDING)
-  thumbnailUrl String?
-
-  // Quality metadata
-  width   Int?
-  height  Int?
-  bitrate Int?
-  fps     Int?
-  format  String?
-
-  // Publishing results
-  instagramMediaId String? // Instagram's media ID
-  publishedAt      DateTime? @db.Timestamptz(6)
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  processingJob VideoProcessingJob @relation(fields: [processingJobId], references: [id], onDelete: Cascade)
-
-  @@unique([processingJobId, sequence])
-  // @@index([processingJobId, sequence]) - REMOVED: Duplicate of unique constraint
-  @@index([status])
-  @@index([publishedAt])
-  @@index([createdAt])
-}
-
 model SchedulingRule {
   id          String  @id @default(uuid())
   accountId   String
@@ -1324,47 +1118,6 @@ model OutboxDeadLetter {
 }
 
 // Enhanced enums for Instagram features
-
-enum StoryProjectStatus {
-  DRAFT
-  READY
-  SCHEDULED
-  PROCESSING
-  PUBLISHING
-  PUBLISHED
-  FAILED
-  CANCELLED
-}
-
-enum StoryStatus {
-  PENDING
-  PROCESSING
-  READY
-  PUBLISHING
-  PUBLISHED
-  EXPIRED
-  FAILED
-}
-
-enum VideoProcessingStatus {
-  QUEUED
-  DOWNLOADING
-  ANALYZING
-  SPLITTING
-  OPTIMIZING
-  UPLOADING
-  COMPLETED
-  FAILED
-  CANCELLED
-}
-
-enum SegmentStatus {
-  PENDING
-  PROCESSING
-  READY
-  UPLOADED
-  FAILED
-}
 
 enum InstagramContentType {
   FEED

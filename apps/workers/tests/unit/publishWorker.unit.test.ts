@@ -27,7 +27,6 @@ const noopLogger: ShutdownLogger = {
 vi.mock("../../src/telemetry/initialization.js", () => ({
   publishingInstrumentation: {},
   databaseInstrumentation: {},
-  businessKPITracker: {},
 }));
 
 vi.mock("@providers/x", () => ({ createXAdapter: () => ({}) }));

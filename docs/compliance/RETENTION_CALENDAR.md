@@ -41,8 +41,8 @@ Legend:
 ## Scheduled enforcement
 
 The data-retention task is registered in
-`apps/api/src/index.ts:937-944` (the outbox has its own hourly `OutboxCleaner`,
-started at `:875`):
+`apps/api/src/index.ts:896-903` (the outbox has its own hourly `OutboxCleaner`,
+started at `:853`):
 
 ```typescript
 scheduler.register(

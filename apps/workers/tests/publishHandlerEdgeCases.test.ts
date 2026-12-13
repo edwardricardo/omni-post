@@ -166,33 +166,6 @@ describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
       assert.ok(logStatuses.includes("RUNNING"), "Should log RUNNING status");
       assert.ok(logStatuses.includes("ERR"), "Should log ERR status");
     });
-
-    it("tracks failed post KPI via businessKPITracker", async () => {
-      const xProvider = deps.providerRegistry["x"]!;
-      xProvider.publish = async () => ({
-        ok: false as const,
-        error: "AUTH" as const,
-      });
-
-      let trackedSuccess: boolean | undefined;
-      deps.businessKPITracker.trackContentPublication = (m) => {
-        trackedSuccess = (m as unknown as { success: boolean }).success;
-      };
-      handler = new PublishHandler(deps);
-
-      const job: PublishJobInput = {
-        payload: {
-          postId: "post-001",
-          channelId: "ch-001",
-          accountId: ACCOUNT_ID,
-          provider: "x",
-        },
-      };
-
-      await assert.rejects(handler.handleJob(job));
-
-      assert.strictEqual(trackedSuccess, false);
-    });
   });
 
   // ── 3. Multi-provider independence ───────────────────────────────────

@@ -73,7 +73,6 @@ import {
   createMockProvider,
   createMockInstrumentation,
   createMockDatabaseInstrumentation,
-  createMockBusinessKPITracker,
   createTestWorkerMetrics,
   createSilentLogger,
 } from "../../../../apps/workers/tests/setup.js";
@@ -147,7 +146,6 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
       logger: createSilentLogger(),
       instrumentation: createMockInstrumentation(),
       databaseInstrumentation: createMockDatabaseInstrumentation(),
-      businessKPITracker: createMockBusinessKPITracker(),
     });
   }
 

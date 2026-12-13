@@ -6,13 +6,13 @@
     "production": 90,
     "devOnly": 58,
     "types": 6,
-    "aboveFloor": 48,
-    "underFloor": 100,
+    "aboveFloor": 46,
+    "underFloor": 102,
     "atZero": 12,
-    "underFloorWithSites": 88,
+    "underFloorWithSites": 90,
     "kept": 99,
     "remove": 0,
-    "pending": 1
+    "pending": 3
   },
   "names": [
     {
@@ -1877,11 +1877,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/monitoring/circuit-breaker/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/monitoring/health-checks/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -2372,10 +2367,18 @@
         }
       ],
       "bins": [],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": null,
-      "sites": null
+      "verdict": "under-floor",
+      "real": 1,
+      "decision": "pending",
+      "sites": {
+        "runtime-import": {
+          "production": ["packages/providers/tiktok/src/apiClient.ts"],
+          "test": ["packages/providers/tiktok/tests/apiClient.test.ts"]
+        },
+        "test-mock": {
+          "test": ["packages/providers/tiktok/tests/apiClient.test.ts"]
+        }
+      }
     },
     {
       "name": "bullmq",
@@ -2721,11 +2724,14 @@
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 1,
+      "real": 2,
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": ["apps/api/src/middleware/autoCacheMiddleware.ts"]
+          "production": [
+            "apps/api/src/middleware/autoCacheMiddleware.ts",
+            "apps/api/src/middleware/metricsMiddleware.ts"
+          ]
         }
       }
     },
@@ -2780,6 +2786,7 @@
             "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
             "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
             "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
+            "apps/api/tests/unit/metricsPlugin.composed.test.ts",
             "apps/api/tests/unit/postRoutes.test.ts",
             "apps/api/tests/unit/securityHeaders.test.ts",
             "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
@@ -2933,11 +2940,6 @@
         },
         {
           "manifest": "packages/adapters/cache-redis/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/db-prisma/package.json",
           "block": "dependencies",
           "specifier": "catalog"
         },
@@ -3468,11 +3470,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/monitoring/circuit-breaker/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/monitoring/health-checks/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -3637,11 +3634,6 @@
         },
         {
           "manifest": "packages/adapters/storage-s3/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/monitoring/circuit-breaker/package.json",
           "block": "dependencies",
           "specifier": "catalog"
         },
@@ -4502,11 +4494,6 @@
           "specifier": "catalog"
         },
         {
-          "manifest": "packages/monitoring/circuit-breaker/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "packages/monitoring/health-checks/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
@@ -4639,11 +4626,6 @@
       "typedTarget": null,
       "declarations": [
         {
-          "manifest": "apps/api/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
           "manifest": "apps/workers/package.json",
           "block": "dependencies",
           "specifier": "catalog"
@@ -4655,10 +4637,28 @@
         }
       ],
       "bins": ["uuid"],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": null,
-      "sites": null
+      "verdict": "under-floor",
+      "real": 2,
+      "decision": "pending",
+      "sites": {
+        "runtime-import": {
+          "production": [
+            "apps/workers/src/metrics/workerMetrics.ts",
+            "packages/adapters/dead-letter-queue/src/index.ts"
+          ]
+        },
+        "test-mock": {
+          "test": [
+            "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts",
+            "packages/adapters/dead-letter-queue/tests/index.test.ts",
+            "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts",
+            "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts"
+          ]
+        },
+        "config-string": {
+          "test": ["apps/api/tests/unit/security/inputValidation.mutations.test.ts"]
+        }
+      }
     },
     {
       "name": "vite",
@@ -5024,11 +5024,6 @@
         },
         {
           "manifest": "packages/i18n/package.json",
-          "block": "devDependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/monitoring/circuit-breaker/package.json",
           "block": "devDependencies",
           "specifier": "catalog"
         },
