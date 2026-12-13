@@ -873,13 +873,13 @@
             "uid": "prometheus"
           },
           "editorMode": "code",
-          "expr": "sum(label_replace(label_replace(rate(api_http_requests_total{status_code=~\"[45]..\"}[5m]), \"endpoint\", \"$1\", \"route\", \"(.*)\"), \"error_type\", \"$1\", \"status_code\", \"(.*)\")) by (endpoint, error_type)",
-          "legendFormat": "{{endpoint}} - {{error_type}}",
+          "expr": "sum(label_replace(rate(api_http_requests_total{status_code=~\"[45]..\"}[5m]), \"endpoint\", \"$1\", \"route\", \"(.*)\")) by (endpoint, status_code)",
+          "legendFormat": "{{endpoint}} - {{status_code}}",
           "range": true,
           "refId": "A"
         }
       ],
-      "title": "Errors by Endpoint & Type",
+      "title": "Errors by Endpoint & Status Code",
       "type": "timeseries"
     }
   ],
