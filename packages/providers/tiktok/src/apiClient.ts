@@ -1,7 +1,8 @@
 /**
  * @file apiClient.ts
- * @description TikTok main API client orchestrating marketing, research, content analytics,
- *              auth, video processing, and hashtag helpers with circuit breaker protection.
+ * @description TikTok API client: reads the user's profile and video list, publishes a video
+ *              or a photo post, and refreshes the access token, each call behind the
+ *              circuit breaker of the TikTok operations.
  * @layer infrastructure
  */
 import {
@@ -16,12 +17,6 @@ import { createLogger } from "@observability/logger";
 
 const logger = createLogger("provider:tiktok:api-client");
 import FormData from "form-data";
-import type { TikTokMarketingApiClient } from "./marketingApiClient.js";
-import type { TikTokResearchApiClient } from "./researchApiClient.js";
-import type { TikTokContentAnalyticsClient } from "./contentAnalyticsClient.js";
-import type { TikTokAuthService } from "./authService.js";
-import type { TikTokVideoProcessor } from "./videoProcessor.js";
-import type { TikTokHashtagManager } from "./hashtagManager.js";
 
 // Re-export shared types so existing consumers can continue importing from here
 export type {
@@ -48,101 +43,17 @@ const TIKTOK_BASE_URL = "https://open.tiktokapis.com/v2";
 
 export class TikTokApiClient {
   private credentials: TikTokCredentials;
-  private marketingClient?: TikTokMarketingApiClient;
-  private researchClient?: TikTokResearchApiClient;
-  private analyticsClient?: TikTokContentAnalyticsClient;
-  private authService?: TikTokAuthService;
-  private videoProcessor?: TikTokVideoProcessor;
-  private hashtagManager?: TikTokHashtagManager;
 
   constructor(credentials: TikTokCredentials) {
     this.credentials = credentials;
   }
 
   /**
-   * Get marketing API client instance
-   */
-  getMarketingClient(): TikTokMarketingApiClient {
-    if (!this.marketingClient) {
-      const { TikTokMarketingApiClient } = require("./marketingApiClient.js");
-      this.marketingClient = new TikTokMarketingApiClient({
-        ...this.credentials,
-        advertiserAccountId: process.env.TIKTOK_ADVERTISER_ID || "",
-      });
-    }
-    return this.marketingClient!;
-  }
-
-  /**
-   * Get research API client instance
-   */
-  getResearchClient(): TikTokResearchApiClient {
-    if (!this.researchClient) {
-      const { TikTokResearchApiClient } = require("./researchApiClient.js");
-      this.researchClient = new TikTokResearchApiClient({
-        ...this.credentials,
-      });
-    }
-    return this.researchClient!;
-  }
-
-  /**
-   * Get content analytics client instance
-   */
-  getAnalyticsClient(): TikTokContentAnalyticsClient {
-    if (!this.analyticsClient) {
-      const { TikTokContentAnalyticsClient } = require("./contentAnalyticsClient.js");
-      this.analyticsClient = new TikTokContentAnalyticsClient({
-        ...this.credentials,
-      });
-    }
-    return this.analyticsClient!;
-  }
-
-  /**
-   * Get auth service instance
-   */
-  getAuthService(): TikTokAuthService {
-    if (!this.authService) {
-      const { TikTokAuthService } = require("./authService.js");
-      this.authService = new TikTokAuthService({
-        clientKey: this.credentials.clientKey,
-        clientSecret: this.credentials.clientSecret,
-        redirectUri: process.env.TIKTOK_REDIRECT_URI || "",
-        scopes: ["user.info.basic", "video.upload", "video.publish"],
-      });
-    }
-    return this.authService!;
-  }
-
-  /**
-   * Get video processor instance
-   */
-  getVideoProcessor(): TikTokVideoProcessor {
-    if (!this.videoProcessor) {
-      const { TikTokVideoProcessor } = require("./videoProcessor.js");
-      this.videoProcessor = new TikTokVideoProcessor();
-    }
-    return this.videoProcessor!;
-  }
-
-  /**
-   * Get hashtag manager instance
-   */
-  getHashtagManager(): TikTokHashtagManager {
-    if (!this.hashtagManager) {
-      const { TikTokHashtagManager } = require("./hashtagManager.js");
-      this.hashtagManager = new TikTokHashtagManager(this.getResearchClient());
-    }
-    return this.hashtagManager!;
-  }
-
-  // Future: getSoundManager()
-  // TikTok Sound API endpoints are not available in the public API.
-  // Requires: TikTok Sound API access.
-
-  /**
-   * Validate credentials by fetching user info
+   * @method validateCredentials
+   * @description Reads the user's profile from the user info endpoint with the stored access
+   *   token. A response that carries an error code is raised as an external-service error. The
+   *   profile is cached per credential for five minutes.
+   * @returns The user's profile
    */
   async validateCredentials(): Promise<TikTokUserInfoResponse> {
     const apiCall = async (): Promise<TikTokUserInfoResponse> => {
@@ -209,7 +120,13 @@ export class TikTokApiClient {
   }
 
   /**
-   * Upload video to TikTok using Content Posting API
+   * @method uploadVideo
+   * @description Publishes a video in four steps: initialises the upload, downloads the video
+   *   from its URL, uploads it to the upload URL TikTok returned, and publishes it. A step whose
+   *   response carries an error code or a status other than 200 is raised as an
+   *   external-service error. Never cached and never answered by a fallback.
+   * @param request - The description, the video URL, the privacy and the interaction switches
+   * @returns The share id, share URL and unique id of the published video
    */
   async uploadVideo(request: TikTokVideoUploadRequest): Promise<TikTokUploadResponse> {
     const apiCall = async (): Promise<TikTokUploadResponse> => {
@@ -326,14 +243,22 @@ export class TikTokApiClient {
   }
 
   /**
-   * Get user info (serves as basic analytics)
+   * @method getUserInfo
+   * @description Reads the user's profile, the source of the adapter's account analytics,
+   *   through the same call as `validateCredentials`.
+   * @returns The user's profile
    */
   async getUserInfo(): Promise<TikTokUserInfoResponse> {
     return this.validateCredentials(); // Reuse the same endpoint
   }
 
   /**
-   * Get user videos list
+   * @method getUserVideos
+   * @description Reads one page of the user's videos, at most 20, cached per credential and
+   *   page. The fallback the breaker is given answers an empty page.
+   * @param cursor - The position of the page, 0 for the first
+   * @param maxCount - The number of videos asked for, capped at 20
+   * @returns The videos of the page, the next cursor and whether more exist
    */
   async getUserVideos(cursor = 0, maxCount = 20): Promise<TikTokVideoListResponse> {
     const apiCall = async (): Promise<TikTokVideoListResponse> => {
@@ -422,13 +347,11 @@ export class TikTokApiClient {
   }
 
   /**
-   * Get circuit breaker status for TikTok API operations
-   */
-  /**
    * @method publishPhotoPost
    * @description Creates a photo post (carousel) on TikTok using the Content Posting API.
    *              Supports up to 35 images per post.
    * @param params - Photo post configuration (description, imageUrls, privacy)
+   * @returns The publish id as share id and unique id, with an empty share URL
    */
   async publishPhotoPost(params: {
     description: string;
@@ -490,37 +413,62 @@ export class TikTokApiClient {
     });
   }
 
+  /**
+   * @method getCircuitBreakerStatus
+   * @description Reports the state of every breaker the module's circuit breaker holds.
+   * @returns The status of each breaker, keyed by `service:operation`, with the credential's
+   *   partition appended where the breaker is partitioned
+   */
   getCircuitBreakerStatus(): Record<string, unknown> {
     return circuitBreaker.getAllStatuses();
   }
 
   /**
-   * Get API metrics registry for monitoring
+   * @method getMetricsRegistry
+   * @description Gives the Prometheus registry the module's circuit breaker records into.
+   * @returns The registry shared by every instance of the client
    */
   static getMetricsRegistry(): client.Registry {
     return registry;
   }
 
   /**
-   * Clear API cache
+   * @method clearCache
+   * @description Drops every response the module's circuit breaker holds in its in-process
+   *   cache: given a service and no operation, the breaker clears its whole cache.
    */
   clearCache(): void {
     circuitBreaker.clearCache("tiktok-api");
   }
 
   /**
-   * Force circuit breaker state (for testing/emergency)
+   * @method forceCircuitBreakerOpen
+   * @description Opens every breaker of one TikTok operation, each credential's partition
+   *   included.
+   * @param operation - The operation whose breakers open, such as `upload-video`
+   * @returns Whether at least one breaker of that operation existed and was opened
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("tiktok-api", operation);
   }
 
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Closes every breaker of one TikTok operation, each credential's partition
+   *   included.
+   * @param operation - The operation whose breakers close, such as `upload-video`
+   * @returns Whether at least one breaker of that operation existed and was closed
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("tiktok-api", operation);
   }
 
   /**
-   * Refresh access token (if using OAuth flow)
+   * @method refreshToken
+   * @description Posts a refresh grant to the OAuth token endpoint with the client key and
+   *   secret, sending the stored access token as the refresh token, and stores the access token
+   *   it answers. A response that carries an error code is raised as an unauthorized error.
+   * @returns The new access token
    */
   async refreshToken(): Promise<string> {
     const response = await axios.post("https://open.tiktokapis.com/v2/oauth/token/", {
