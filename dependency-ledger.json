@@ -2,17 +2,17 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 148,
-    "production": 90,
+    "names": 147,
+    "production": 89,
     "devOnly": 58,
     "types": 6,
     "aboveFloor": 46,
-    "underFloor": 102,
+    "underFloor": 101,
     "atZero": 12,
-    "underFloorWithSites": 90,
+    "underFloorWithSites": 89,
     "kept": 99,
     "remove": 0,
-    "pending": 3
+    "pending": 2
   },
   "names": [
     {
@@ -4619,46 +4619,6 @@
       "real": null,
       "decision": null,
       "sites": null
-    },
-    {
-      "name": "uuid",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "apps/workers/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        },
-        {
-          "manifest": "packages/adapters/dead-letter-queue/package.json",
-          "block": "dependencies",
-          "specifier": "catalog"
-        }
-      ],
-      "bins": ["uuid"],
-      "verdict": "under-floor",
-      "real": 2,
-      "decision": "pending",
-      "sites": {
-        "runtime-import": {
-          "production": [
-            "apps/workers/src/metrics/workerMetrics.ts",
-            "packages/adapters/dead-letter-queue/src/index.ts"
-          ]
-        },
-        "test-mock": {
-          "test": [
-            "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts",
-            "packages/adapters/dead-letter-queue/tests/index.test.ts",
-            "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts",
-            "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts"
-          ]
-        },
-        "config-string": {
-          "test": ["apps/api/tests/unit/security/inputValidation.mutations.test.ts"]
-        }
-      }
     },
     {
       "name": "vite",

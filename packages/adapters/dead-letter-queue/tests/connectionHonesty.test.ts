@@ -16,7 +16,7 @@
  *                 until `close()`.
  *              3. The event loop starts when the manager starts consuming, not before.
  *
- * Tier 0: bullmq, ioredis, uuid and the logger are all mocked; no Redis is contacted.
+ * Tier 0: bullmq, ioredis, the id generator and the logger are all mocked; no Redis is contacted.
  * @layer infrastructure
  */
 
@@ -95,7 +95,10 @@ vi.mock("bullmq", () => ({
   Job: class {},
 }));
 
-vi.mock("uuid", () => ({ v4: () => "mock-uuid" }));
+vi.mock("node:crypto", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:crypto")>()),
+  randomUUID: () => "mock-uuid",
+}));
 
 // ── Mock the shared logger factory so routed errors are observable ───────────
 

@@ -46,8 +46,7 @@
     "bullmq": "catalog:",
     "ioredis": "catalog:",
     "pino": "catalog:",
-    "prom-client": "catalog:",
-    "uuid": "catalog:"
+    "prom-client": "catalog:"
   },
   "devDependencies": {
     "@packages/vitest-shared": "workspace:*",

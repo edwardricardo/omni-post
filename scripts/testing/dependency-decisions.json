@@ -1,7 +1,7 @@
 {
   "generator": "scripts/testing/dependency-ledger.mjs",
   "floor": 3,
-  "pendingBaseline": 3,
+  "pendingBaseline": 2,
   "entries": {
     "@faker-js/faker": {
       "status": "pending",
@@ -10,10 +10,6 @@
     "axios": {
       "status": "pending",
       "note": "One real site, packages/providers/tiktok/src/apiClient.ts: the TikTok clients that held the others left the tree. The other provider clients make their calls with fetch or a platform SDK. Plan row DEP-AXIOS-UNDER-THE-FLOOR-TIKTOK-CLIENT holds the replacement."
-    },
-    "uuid": {
-      "status": "pending",
-      "note": "Two real sites, both v4: apps/workers/src/metrics/workerMetrics.ts and packages/adapters/dead-letter-queue/src/index.ts; apps/api no longer declares it. randomUUID of node:crypto does the same. Plan row DEP-UUID-UNDER-THE-FLOOR-TWO-V4-SITES holds the replacement; the catalog entry and its override stay as the CVE floor of the transitive consumers."
     },
     "@langchain/core": {
       "status": "kept",

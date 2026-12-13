@@ -101052,63 +101052,63 @@
       "blocks": [
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::registers an error listener on the Queue",
-          "line": 140,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e7d9bfe274eeabefb01e43319249d026a2ba3e755c5d6135c703a41008e4b64"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::registers an error listener on the QueueEvents",
-          "line": 151,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccb4efeab4045c9bfe40dd42626cd35b2496a7c441919011a3423a880534212e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::routes a Queue error to the logger instead of throwing",
-          "line": 162,
+          "line": 165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a4cee096a1024a8edbeaec22125bb08ce6d3612c96d91aa1619c320217384c64"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::routes a QueueEvents error to the logger instead of throwing",
-          "line": 175,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3fc33aecf613c7f28d36e699577fc1ab4b4fd9e138af54a975c5c55cac816fc2"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::routes a Worker error to the logger as one worker-error line for two identical errors",
-          "line": 188,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f56a088d903b557c107c3e69dadf3f92906cf0d67787e9c69f80fc8e244d007"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::constructs QueueEvents with autorun disabled",
-          "line": 210,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "77f78d6c9971ff3b0d91db8db30e742f8200dc194084cd1b64f191f9da43810a"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::does not start the event loop until processing starts",
-          "line": 222,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01ca27cb13da423c18a6ae349f93af524eab84abf876e56d803857e887b007da"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::starts the event loop when processing starts",
-          "line": 232,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31946ee044f06943e790642358932f85b9d254925a9bb0bc292510073bab3f1c"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/connectionHonesty.test.ts::registers an error listener on a retry queue too",
-          "line": 244,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c165c9d31abd34559cd0935f4bfd19573fbf039fc3ed13db4ec554b183fdce97"
@@ -101132,154 +101132,154 @@
       "blocks": [
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::is idempotent — returns the SAME instance on repeated calls",
-          "line": 166,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5d023730b64acfc89fb6232dc8d6fd2fe5c36db36f637e305bdbf4c307e085e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::returns null when no manager has been created yet",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf71c94e4555e4cb64fa6f4c8adc8547d3f77886a5e515c64f309f07154957ec"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::returns the manager after createDeadLetterQueue() is called",
-          "line": 187,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f90deead9b7871b329bca8c9c9a6b8bf8549fe78b643dd2067dba0ff3bbb082"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::resets the singleton so getDeadLetterQueue() returns null",
-          "line": 200,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e310d355674d6a521adc47596afeba9ed2aeb867d7d17dd5004f9ad78f4a52c"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::allows a new instance to be created after reset",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f90c9b516ec60a90bf2e3bc685191434b7ea01b042228ea274094710fc1b047"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::is safe to call multiple times",
-          "line": 214,
+          "line": 215,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90d1a840b0434838e4479bbb5a9c68a89c9610cf27f82737fe9411cbc32d98b4"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::returns deterministic values for the same inputs (jitter enabled)",
-          "line": 230,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "540bd35d4b4e83bb966ea933eb48dc6425cde261cb540ca12cac19a2e7e83f9b"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::returns different delays for different attempt numbers (jitter enabled)",
-          "line": 236,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18333c3876953fe36ebf0a6e57c8c46bec2e2f2632e9b016d6e90724f45d4b06"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::applies exponential backoff correctly (jitter disabled)",
-          "line": 242,
+          "line": 243,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08188049b978c13aeceb48c1c2efe26ff62baca9a8218b780de1065cf2e62db8"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::caps delay at maxDelay (jitter disabled)",
-          "line": 259,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee4b7186224683d4d38bbd5f05602870fb7111031b0f8b649392f3bf47244b17"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::caps delay at maxDelay (jitter enabled)",
-          "line": 265,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9434e86b6517013c161f4b12ddaaa85135407f3361a946deb534aef16b329a26"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::returns exactly baseDelay for attempt 0 with multiplier 2 (jitter disabled)",
-          "line": 276,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7e6a3f8311f85c0e8bdd5041e139ac9395e7ff1a3d3f678219e7a6ad9fa877f"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::never returns a negative value (jitter enabled)",
-          "line": 281,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "307218f10de4faebfc5aab5ccd55f6125eea29dfa7998760a3265482529bc8ca"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::applies correct default values when only redisUrl is provided",
-          "line": 304,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68fb83528e270b6db8e3b2ff9102b24dc0f9c5030e9451a15af5cde5741ce253"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::allows overriding default values",
-          "line": 315,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b16a491b92971f17aa0196333854adacc1685e784c70b47a4d28a1fd2925570"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::assigns correct priority scores (critical > high > normal > low)",
-          "line": 348,
+          "line": 349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "64c3f124a3845da954fc1263cef148d183f51fd0d711047faa039d0beea086b2"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::assigns higher initial delay for lower priorities",
-          "line": 376,
+          "line": 377,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfefcc2076122a669009ed9f40b6eece60f15a04a5890d47ca841d54440f9c56"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::processFailedOperation abandons when retryCount >= maxRetries",
-          "line": 414,
+          "line": 415,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34dc935c52d0db6f12371b1dabaf1a802e89d4ba53718ab45e9bfb2a8cff99fd"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::processFailedOperation abandons when no retry target is registered",
-          "line": 450,
+          "line": 451,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3acf53b9eb419c20973b938f3c2358dfb80732fa2632aeaddff12ed84569020"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::processFailedOperation re-enqueues when retryCount < maxRetries and target is registered",
-          "line": 483,
+          "line": 484,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d302368df54008e96bc3cefadfde5b8718b626541b62cee02f778f37d17525a"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::registers a retry target for a service",
-          "line": 538,
+          "line": 539,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80cf783b2074c925d6f3b3abdfab2b9376011d80cc999a4c6e8ec35b806ac88a"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/index.test.ts::overwrites an existing target for the same service",
-          "line": 546,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40b2673b344431aedf47bab96414a3becf0ff48c481a4cadb3bb458725ba9aed"
@@ -101307,203 +101307,203 @@
       "blocks": [
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::passes correct job name, full data shape, and options",
-          "line": 193,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ad45446945ce0402612d649ca04797177c6b70e8b486b7e39dc128538ad6a34"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::sets correct initial delay per priority level",
-          "line": 245,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1bd9aecc1bae9e87904976e2060d13bbfc8024231441da797de22a611dba1dcb"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::re-enqueues with correct _dlqRetry payload and jobId pattern",
-          "line": 279,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60dbeb2353a7439a4314a7216ac0ac78cc68001a1a9061b1a1e494ea6722bece"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::increments retryCount and updates lastAttempt and updatedAt",
-          "line": 325,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cd544b5494b8586a3b197f1536f3a236ba844b9f065053ad4a05e5d865e00e2"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::returns err('QUEUE_ERROR') when queue.add throws",
-          "line": 356,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "123ca64c85f793d814dc16c6e46d187e8bedc0d788728a2ff3b520d7c99c7ca3"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::resets status to 'pending' and rethrows on retryQueue.add error",
-          "line": 389,
+          "line": 390,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "074c149114122efd3629474996974ce871b50162e67373d26207feabf6a6ebe7"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::addFailedOperation success returns ok with the uuid",
-          "line": 423,
+          "line": 424,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3941d5a1e046ba8670829d6624da053e4ae2c94a8674b140b07d4ab15c3acb7"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::manualRetry returns exactly 'NOT_FOUND' when job missing",
-          "line": 437,
+          "line": 438,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa8636198d463fa13bfb935911d9d8b6badd71e6aab4ecf31d21b1a8e7abb48b"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::manualRetry returns exactly 'QUEUE_ERROR' on exception",
-          "line": 446,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ceea983b564566dd39c9816d343d7bdc37cbb975b174a24fa4f0c4a9abb9dd0c"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::addFailedOperation sets status to exactly 'pending'",
-          "line": 459,
+          "line": 460,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "371f71a318fa955c8516dc2ec28b1b32fe93b1d5c3685d5e2143a808ee7a079d"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::processFailedOperation sets status 'retrying' on success",
-          "line": 470,
+          "line": 471,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c129c29dc1fd29fa0f2c4ae942f77b1a5e3fc88b00520e89ffac0210ee2e7f4"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::processFailedOperation sets status 'abandoned' on max retries",
-          "line": 478,
+          "line": 479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4fadc23210471c3d787ffe7cd353bb8e66c299a25f2f7fcb11c826deb34c6eb"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::isProcessing starts false",
-          "line": 504,
+          "line": 505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7f0697c90a6d251416efeb5da89af935c0906a5a4aef6b234596ec54042867d"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::isProcessing becomes true after startProcessing()",
-          "line": 509,
+          "line": 510,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1df7d930e581ad607b706090a22cabf83bd0037b4dd7a40d0e2aabfb29b9c7e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::isProcessing becomes false after stopProcessing()",
-          "line": 515,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf2bbd9796d52a03b659642dc9ac8b7b8306f13d8a8df13ce4aeaf11b3a90f2d"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::worker is not null after start, null after stop",
-          "line": 522,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "014f146bb369d040d8b6d29aae39cbcab52efaf26f6f715c7f57de5b3f34b45e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::second startProcessing call is a no-op (same worker)",
-          "line": 530,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7e3961c089d6c3e5742d52e6a91f13cfa36d5c4801380e688993139a2700762"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::stopProcessing when not started is a safe no-op",
-          "line": 538,
+          "line": 539,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32a0534a0f2adacfc6b3b59688aef7162064d8891e9348d865027f36494e2478"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::returns correct shape with zero-length arrays",
-          "line": 558,
+          "line": 559,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b68bd30df3ef4061e2a8ecf65bcdac6b85bcd27abf11f77d20c2ffd809aafc8"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::returns empty array when no jobs exist",
-          "line": 579,
+          "line": 580,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18f5c2340099e024f2b4714029fb341a367c2a4c1a1fc243b8b1d6b7ca768d87"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::returns empty when filtering by status with no matches",
-          "line": 583,
+          "line": 584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a97d93a47f21469b571adb597a2c90a7e01437d6337272b4b375747ce6d20d5"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::filters by status and sorts by createdAt descending",
-          "line": 587,
+          "line": 588,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "082ecdad0f6a603649a9b8ecf50e99f790a8cbcca2b1bdca7afc345cdb70d576"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::returns all operations when no status filter given",
-          "line": 602,
+          "line": 603,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "330410d27f1606fa10ee07c8f2bf7c5e4bcdd0fd370e524909c91552fbf6873d"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::finds job, resets status, re-enqueues with priority 100",
-          "line": 625,
+          "line": 626,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c886d2d515f6d492495c7b4cc989550f346fe4c662ab0ad1d20d0f6d894e0d5d"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::calls queue.clean with correct retention ms",
-          "line": 656,
+          "line": 657,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57f146f26d077905d2e5dc4df125515b96718cc3ac715bacaec87134ef0b416f"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::clears retryQueues and sets isProcessing false",
-          "line": 685,
+          "line": 686,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3c5b3602a47910e80f5cbeef6b126f8e3508aa2bb4cf00e0e6e01c5d3153038"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::continues closing even if a retry queue close throws",
-          "line": 699,
+          "line": 700,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fe97fec3529872c8b364f91a623ec3b5c641a217018dc54fcec5cce8bc667c6"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::reuses the same queue instance on repeated calls",
-          "line": 730,
+          "line": 731,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9426ca7312f7fd557b9f88cdd1265d8fd61aebe31544192ca951f6c64f37d99c"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts::creates separate instances for different names",
-          "line": 738,
+          "line": 739,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ace54afc0436cd7ac90dd6a4414d1b53490d8188e7417881e63fc54dbc1ab2a"
@@ -101527,238 +101527,238 @@
       "blocks": [
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=0 returns exactly 60000",
-          "line": 195,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1141ed1f7fb72176fc5a7bdf07e182d581db293f3145b438ad146f64ec94f0e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=1 returns exactly 120000",
-          "line": 199,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec1e0389405930ae311fdcedeace9b9a36536ee6e89f046787edff91bfb6aaad"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=2 returns exactly 240000",
-          "line": 203,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96c4d509689edb8eda2663b7833e28fa327d35a670f503bc7c3936b101c245e3"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=3 returns exactly 480000",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d05c2b28c8eb4b7aada54fafe0b052d032aaaad3c17ba5ced92d8a12f5633998"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=4 returns exactly 960000",
-          "line": 211,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "967913660f4a7327e25dafd5aa998fe4c05856204c12222ef0fccbeb871b4269"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=5 returns exactly 1920000",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82b8383e53db42100eb7a0f13996128a1db12bfab3ab516c9e47055ede5c4850"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=10 is capped at 3600000",
-          "line": 219,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c45e25654e6803c0601709cfc6e8e680b6b1099913b2e1aac422a5ed2781b4e0"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=20 is still capped at 3600000",
-          "line": 223,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67ba00a17dc7784cfb98a9ecc9bf2a6e57c5910bf9fa1e61895f8142b0beaa88"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::multiplier=3 attempt=2 returns base * 9 = 540000",
-          "line": 227,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e61247936574d043dcc1c0d3544282f1cfdd59a8d48b836c19b4030a5d6b5921"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::multiplier=1 always returns baseDelay regardless of attempt",
-          "line": 231,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58a228858f6998d7134c3e27fc4dfd8a9a3d35f7a56829e24a62717f47510e3f"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=0: factor=0.00, result=45000",
-          "line": 251,
+          "line": 252,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc531a292c8cac26381cd02bc594666e704d6490e93294488a8e0ded928221a7"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=1: factor=0.61, result=126600",
-          "line": 255,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "166a751c55f99eb2d665b6ce7d5bb62157fe225c74970d4bfeceb2082058ba1c"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=2: factor=0.22, result=206400",
-          "line": 259,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb79bd71eeecadfc9614944858b7f45e7a2e28afb5e88a9d77a29c220c440388"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=3: factor=0.83, result=559200",
-          "line": 263,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88563753a1dac8f983fb0be1a26ce99dd7afcfd1f1ef9c012f658dc320ec4f8e"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::attempt=4: factor=0.44, result=931200",
-          "line": 267,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a908f75630ffb905907c86922de839051d8a14594a82d039a0ada3ed33e65ea5"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::small base with attempt=0 triggers negative jitter guard",
-          "line": 271,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83c6159ef1b6db74b060d541781cd2259a5863db6067fcf4d0a400ee8d904949"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::retryCount=4 with target registered retries (not abandon)",
-          "line": 292,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b9fc8a7da23e2cec60e3f7a7f3df2531a3119bad8e6b1ca1d07cab783d7c870"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::retryCount=5 (equals maxRetries) abandons",
-          "line": 303,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "662a022927b8f23fe34551e2ef3b07128b5dbd5f19e631114f98d150117bcab4"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::retryCount=6 (exceeds maxRetries) abandons",
-          "line": 313,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a298d681a4c0865fc7e1969562d205bdfcbfb4185784b7ed1345080157bf2907"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::retryCount=0 with registered target retries",
-          "line": 323,
+          "line": 324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80a9873dd3c3d4e5c388e5f1b93cc27650c323a44b87646bec8ea514cb03a592"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::retryCount=0 without registered target abandons",
-          "line": 332,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9188732181c6359973c5815025557e7e05f391c57e8744570e90de0106a59229"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::sets updatedAt when abandoned due to max retries",
-          "line": 339,
+          "line": 340,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "065336d5cbae57e5c2b60d79fa626d226ac2f8ef38facd0660ea549e1455c663"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::sets updatedAt when abandoned due to missing target",
-          "line": 350,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "318f45adea450ebc25c6f0ed75081588f8cbf454b71895b94cf6586f425a1b53"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::includes fallbackError when provided",
-          "line": 375,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc39b8a2643e5ee9ce904d1d2361582d61855338558e49de4205785bc881f20f"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::excludes fallbackError when not provided",
-          "line": 393,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bdafdc7908480d9e89d90085293c15e57b15ed03ae1cb6c5a1b69ffa01d1f514"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::includes userId when provided",
-          "line": 404,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5051537818c25e3c7bda081741dca905cfd31eac6a8d00abc3d7d96f7441f08b"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::excludes userId when not provided",
-          "line": 417,
+          "line": 418,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8208f7ee236272fa03583419d62ca9818d67250ec1a8d14f90fe633ec902c0b2"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::includes requestId when provided",
-          "line": 430,
+          "line": 431,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "076d2d46c426000126bdc855795591f0369d23985d7edfe6e3f1e6b8e5bdb493"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::excludes requestId when not provided",
-          "line": 443,
+          "line": 444,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d913aea7af3254a1b989a27aa817cd0dfb20c66518f5505121da85710c23703b"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::defaults priority to 'normal'",
-          "line": 456,
+          "line": 457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fa130515040263602db03743444700ff6bb550d1437864c77375f20a27b0961"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::uses explicit priority 'critical'",
-          "line": 469,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2ffff50743eeaf67b5c4bde5e8fd33d0b93d4499167362ce4d8277180ecabe8"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::defaults source to 'unknown'",
-          "line": 482,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fee7525cc6b7064c1b7177bafd145debab3e845b0121ab9270da159f3d8ca306"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::uses explicit source",
-          "line": 495,
+          "line": 496,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f60f0847f3d6b026dfea46818f6a1845d31bee887f8c2ff679337a5fd03c5840"
         },
         {
           "id": "packages/adapters/dead-letter-queue/tests/mutation-killing.test.ts::defaults all metadata when metadata object omitted",
-          "line": 508,
+          "line": 509,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4053ab2993f1f6805c62f5a97b82889e22ae82bf6d97f9c0c2c673faa39b0232"

@@ -4,8 +4,8 @@
  *              covering publishing, threading, job processing, and system health.
  * @layer infrastructure
  */
+import { randomUUID } from "node:crypto";
 import client from "prom-client";
-import { v4 as uuidv4 } from "uuid";
 
 export interface WorkerMetricsCollector {
   // Core publishing metrics
@@ -251,7 +251,7 @@ export class WorkerMetrics {
    * @returns The generated correlation UUID.
    */
   generateCorrelationId(dedupeKey: string): string {
-    const correlationId = uuidv4();
+    const correlationId = randomUUID();
     this.correlationIds.set(dedupeKey, correlationId);
     this.metrics.correlationTracker.inc();
     return correlationId;

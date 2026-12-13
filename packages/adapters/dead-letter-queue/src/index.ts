@@ -4,10 +4,10 @@
  *              metadata, supports manual reprocessing, and emits Prometheus metrics.
  * @layer infrastructure
  */
+import { randomUUID } from "node:crypto";
 import { ok, err, type Result } from "@shared/types";
 import { Queue, Worker, Job, QueueEvents } from "bullmq";
 import { Redis } from "ioredis";
-import { v4 as uuidv4 } from "uuid";
 import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 import { createLogger, createThrottledWorkerErrorListener } from "@observability/logger";
 
@@ -234,7 +234,7 @@ export class DeadLetterQueueManager {
   ): Promise<Result<string, "QUEUE_ERROR">> {
     try {
       const failedOp: FailedOperation = {
-        id: uuidv4(),
+        id: randomUUID(),
         service,
         operation,
         args,

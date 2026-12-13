@@ -27,8 +27,7 @@
     "@observability/logger": "workspace:*",
     "@shared/types": "workspace:*",
     "bullmq": "catalog:",
-    "ioredis": "catalog:",
-    "uuid": "catalog:"
+    "ioredis": "catalog:"
   },
   "scripts": {
     "test": "vitest run",
