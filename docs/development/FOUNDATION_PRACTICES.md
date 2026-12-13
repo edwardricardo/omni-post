@@ -35,6 +35,7 @@ It is read by whoever starts the next application, by whoever writes that prompt
 | FP-040 | Testing              | A browser test that types a secret asserts by values; lint bars page matchers         | construction and gate |
 | FP-052 | Testing              | An atomic operation is tested in the staggered interleaving, not the simultaneous one | construction          |
 | FP-061 | Testing              | A loader hook or plugin is tested once through the real process it customizes         | construction          |
+| FP-062 | Testing              | A per-request hook is proven by a request through the composed app, not by its call   | construction          |
 | FP-003 | CI and gates         | A gate fails closed on a missing scope, an empty scan or no measurement               | construction and gate |
 | FP-004 | CI and gates         | A gate merges only after its red path shows a real non-zero exit                      | construction and gate |
 | FP-008 | CI and gates         | Every root config a package extends is part of the build cache key                    | gate                  |
@@ -247,6 +248,13 @@ The "Foundation practices flow" paragraph of [CLAUDE.md](../../CLAUDE.md) §Docu
 - **Why:** omni-post's differential mutation tool stated that a test file the working tree lacks runs from a copy whose imports resolve from the original's path, and a test held its resolve hook to that by calling it. Under the real runner the copy loaded as CommonJS, for which Node never asks that hook, so the first deleted integration suite measured from the tree that deleted it could not load, and its case read UNDECIDED.
 - **Day-one enforcement:** construction. Construction: the suite of such code holds, from the code's first commit, one case per documented path that runs the real program as a child process and reads its result.
 - **Loosen if:** the customized program offers a supported in-process harness that runs its real resolution; the case may then use it in place of a child process.
+
+### FP-062 — A hook that must run for every request is proven by a request through the composed application, never by a call to its function
+
+- **Practice:** A hook that claims every request (metrics, an audit trail, security headers, a guard) is registered on the application's root, through a plugin that opens no scope of its own, and its proof is a test that composes the application in the entry point's order, sends requests and reads the effect: a registered route, a path no route matches, and a request an earlier hook refuses. A second test boots the real entry point and reads the same effect, so a registration moved into a child plugin fails it.
+- **Why:** A framework that scopes hooks to the plugin that adds them runs a hook added inside a child plugin for that child's routes alone, and a child with no routes runs it never. In omni-post two hooks reached no route this way. The per-request audit hook did not run from its first commit in 2026-03 until it left the tree (plan row `DEF-30`). The metrics plugin did not run either: another module's root hooks produced the HTTP series the whole time, and removing that module would have left every series dark (plan row `DC-1`). Each hook had a unit suite that called its function with a hand-built request, and each suite passed.
+- **Day-one enforcement:** construction. Construction: the first request hook lands with its composed-application test in the same change, and the entry point's own boot test reads one of its effects. omni-post's are [`metricsPlugin.composed.test.ts`](../../apps/api/tests/unit/metricsPlugin.composed.test.ts) and [`metricsComposition.integration.test.ts`](../../apps/api/tests/integration/metricsComposition.integration.test.ts). No gate refuses a new hook that lands without one.
+- **Loosen if:** the hook is meant for one plugin's routes: its JSDoc states that scope, and its test sends the request to those routes.
 
 ## CI and gates
 
