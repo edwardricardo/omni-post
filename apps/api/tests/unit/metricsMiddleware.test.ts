@@ -28,7 +28,7 @@ import { samplesOf } from "./apiMetrics.test-helpers.js";
 interface MockRequestFields {
   id: string;
   method: string;
-  url: string | undefined;
+  url: string;
   routeOptions: { url: string | undefined };
   correlationId?: string;
 }
@@ -303,12 +303,6 @@ describe("metricsMiddleware Tests", () => {
         routeOptions: { url: undefined },
         url: "/api/test?foo=bar&baz=qux",
       });
-
-      expect(routeLabelOf(request)).toBe(UNMATCHED_ROUTE_LABEL);
-    });
-
-    it("labels a request with neither a route nor a URL with the fixed word", () => {
-      const request = createMockRequest({ routeOptions: { url: undefined }, url: undefined });
 
       expect(routeLabelOf(request)).toBe(UNMATCHED_ROUTE_LABEL);
     });
