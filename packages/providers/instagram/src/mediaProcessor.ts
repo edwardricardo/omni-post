@@ -87,9 +87,9 @@ export class InstagramMediaProcessor {
       maxRetries: 2,
       baseDelay: 1000,
       jitterEnabled: true,
-      // Scope by the media resource so distinct videos get distinct cache/STATE
-      // partitions (mirrors the tiktok videoProcessor precedent). Disclosure is
-      // already closed by the generic dispatcher (D8); this keys per resource.
+      // Each video gets a circuit state of its own, keyed by a hash of its location, so the
+      // failures of one video open no circuit for the others, and the location itself is never
+      // a key.
       cacheKeyDiscriminant: hashCallScope(videoUrl),
     });
   }
@@ -226,8 +226,8 @@ export class InstagramMediaProcessor {
       maxRetries: 1,
       baseDelay: 3000,
       jitterEnabled: true,
-      // Scope by the source video so distinct reels get distinct cache/STATE
-      // partitions (D8 already closes disclosure).
+      // Each source video gets a circuit state of its own, keyed by a hash of its location, so
+      // one video that keeps failing to re-encode opens no circuit for the others.
       cacheKeyDiscriminant: hashCallScope(videoUrl),
     });
   }
