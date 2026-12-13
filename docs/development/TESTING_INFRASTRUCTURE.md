@@ -158,6 +158,8 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@providers/linkedin`         | 6          | 108   | 1.2                 |
 | `@adapters/dead-letter-queue` | 4          | 94    | 1.6                 |
 
+`@providers/tiktok` left the tree after this run (#@@PR@@); the full table marks every package that did.
+
 <details>
 <summary>All 86 packages</summary>
 
