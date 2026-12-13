@@ -25,7 +25,7 @@
         "scripts/support/run.mjs"
       ],
       "project": ["*.{ts,js,cjs,mjs}", "scripts/**/*.{ts,js,mjs}"],
-      "ignore": ["performance/**", "security/**", "scripts/migrations/**", "scripts/depscan.mjs"],
+      "ignore": ["performance/**", "security/**", "scripts/depscan.mjs"],
       "ignoreBinaries": ["du"],
       "ignoreDependencies": ["react", "msw"]
     },
