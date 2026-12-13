@@ -18,7 +18,6 @@
   },
   "dependencies": {
     "@fastify/otel": "0.21.2",
-    "@observability/background-scheduler": "workspace:*",
     "@opentelemetry/api": "catalog:otel",
     "@opentelemetry/auto-instrumentations-node": "catalog:otel",
     "@opentelemetry/core": "catalog:otel",
