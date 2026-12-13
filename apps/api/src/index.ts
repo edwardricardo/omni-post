@@ -131,7 +131,6 @@ import { authRoutes } from "./auth/authRoutes.js";
 import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
 import { activityFeedRoutes } from "./audit/activityFeedRoutes.js";
-import { auditMiddleware } from "./audit/auditMiddleware.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
 import { accountLifecycleRoutes } from "./admin/accountLifecycleRoutes.js";
@@ -462,11 +461,6 @@ async function createApp(): Promise<FastifyInstance> {
   );
 
   // Middleware registration (Fastify v5 patterns)
-
-  // Register audit middleware first (for all routes)
-  await typedApp.register(async function auditPlugin(fastify) {
-    await fastify.addHook("preHandler", auditMiddleware);
-  });
 
   // Register metrics middleware
   const metricsMiddleware = createMetricsMiddleware(apiMetrics);
