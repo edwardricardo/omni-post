@@ -19,6 +19,7 @@ import {
 import { ApiMetrics } from "../../src/metrics/apiMetrics.js";
 import * as promClient from "prom-client";
 import type { FastifyRequest, FastifyReply } from "fastify";
+import { samplesOf } from "./apiMetrics.test-helpers.js";
 
 // ============================================================================
 // Test Utilities
@@ -28,7 +29,6 @@ interface MockRequestFields {
   id: string;
   method: string;
   url: string | undefined;
-  is404: boolean;
   routeOptions: { url: string | undefined };
   correlationId?: string;
 }
@@ -39,7 +39,6 @@ function createMockRequest(overrides: Partial<MockRequestFields> = {}): FastifyR
     id: "req-metrics",
     method: "GET",
     url: "/api/test",
-    is404: false,
     routeOptions: { url: "/api/test" },
     ...overrides,
   };
@@ -79,24 +78,6 @@ function createMockDone() {
   };
   done.wasCalled = () => called;
   return done;
-}
-
-interface Sample {
-  value: number;
-  labels: Record<string, string | number | undefined>;
-}
-
-async function samplesOf(
-  metric: promClient.Counter<string> | promClient.Gauge<string> | promClient.Histogram<string>,
-  metricName?: string
-): Promise<Sample[]> {
-  const { values } = await metric.get();
-  return values
-    .filter(
-      (sample) =>
-        metricName === undefined || ("metricName" in sample && sample.metricName === metricName)
-    )
-    .map(({ value, labels }) => ({ value, labels }));
 }
 
 // ============================================================================
@@ -342,16 +323,6 @@ describe("metricsMiddleware Tests", () => {
       const request = createMockRequest({
         routeOptions: { url: undefined },
         url: "/api/search?q=test&filters[]=active&filters[]=pending&sort=date",
-      });
-
-      expect(routeLabelOf(request)).toBe(UNMATCHED_ROUTE_LABEL);
-    });
-
-    it("labels a request the not-found handler answers with the fixed word, whatever pattern the handler carries", () => {
-      const request = createMockRequest({
-        is404: true,
-        routeOptions: { url: "/v1/*" },
-        url: "/v1/missing",
       });
 
       expect(routeLabelOf(request)).toBe(UNMATCHED_ROUTE_LABEL);

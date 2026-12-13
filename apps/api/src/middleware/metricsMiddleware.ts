@@ -21,12 +21,13 @@ export interface MetricsPluginOptions {
 /**
  * @function routeLabelOf
  * @description Names the route a request reached by its pattern, never by its URL, so two URLs of
- *              one route, or one URL with a query string, share a series.
+ *              one route, or one URL with a query string, share a series. A request the not-found
+ *              handler answers carries no pattern, whatever sent it there, and Fastify derives
+ *              `request.is404` from that same absent pattern, so the one check covers both.
  * @param request - The request being counted
  * @returns The matched route's pattern, or the fixed word for a request no route matched
  */
 export function routeLabelOf(request: FastifyRequest): string {
-  if (request.is404) return UNMATCHED_ROUTE_LABEL;
   return request.routeOptions.url ?? UNMATCHED_ROUTE_LABEL;
 }
 
