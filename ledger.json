@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1179,
+      "total": 1181,
       "byShape": {
-        "test": 947,
-        "integration-test": 87,
+        "test": 948,
+        "integration-test": 88,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1035,
+        "KEEP": 1037,
         "ADJUDICATE": 84,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1170,
+      "machine": 1172,
       "confirmed": 9,
-      "total": 1179
+      "total": 1181
     },
     "blocks": {
-      "total": 14197,
+      "total": 14206,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13956
+        "BEHAVIOURAL": 13965
       }
     },
     "deleted": {
@@ -6998,6 +6998,44 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09fa8b90e33d15f7bdeadefb78afd51b4d063a1dcb2926d849f24cddead5859d"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/metricsComposition.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 3,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::adds the requests of two parameter values of one route to one series under its pattern",
+          "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "90aedf65e693a01d20e0c1c40731ce9f8901deac0af25383b8a86851c4f89d18"
+        },
+        {
+          "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::adds an unmatched path to the unmatched series and leaves no part of the path in the exposition",
+          "line": 144,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ed414283fbf3efa90bb57f4ecebbe427db3f3da78f045326a3698749df2df1e2"
+        },
+        {
+          "id": "apps/api/tests/integration/metricsComposition.integration.test.ts::answers an unmatched path with the server's own request id as the body's correlation id, none of the ids the client's headers chose",
+          "line": 161,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "776b7c81d778e71b868fa521e9c5cc200c9b18917ac8200bab34d3d037cecc6b"
         }
       ],
       "verdict": "KEEP",
@@ -22122,7 +22160,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/application/AnalyticsUseCases.test.ts",
@@ -56855,147 +56893,140 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 20,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts the request in flight and sets no correlation id of its own",
-          "line": 136,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f4cc891dd529f886acf19da43d6471b510e2c4fc98067f308c03a2c7e77819b"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a POST request in flight until its response closes",
-          "line": 148,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc481387a6d0daecac831bdc14f72245eb40ae03bacbdf1b7d85a1436be67af1"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a PUT request in flight until its response closes",
-          "line": 160,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c139910b7c8b720e392954b52a4e95004413cb4fa52884ce9a080e935ad5928"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a DELETE request in flight until its response closes",
-          "line": 172,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fca32ec9602de3f9c20251f79891e657eaf5ace0dec93ca054b69c892d9b6944"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records the response size when the content-length header is present",
-          "line": 190,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01e34693e438f0ae40c9a098a0321872d1fb0280146bf896e2c7750bc9856d51"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records a 201 as one request of its route and no error",
-          "line": 201,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12b016662db4123d3b41dd034a8c39ab44f2632ea8eb737b1db0dd3ff0b77ed0"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::records a 204 as one request of its route and no error",
-          "line": 213,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "961a99139bd982291caa8a3bf55043fe5b4b841d529743d61a2ec34e56a2c941"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::observes the duration Fastify measured for the reply, in seconds",
-          "line": 225,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "092a533c87c5b968c33e1d2c208c49620435cee1a1e3ce2bd5db16f10a5ab657"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 400 once as a client error of its route",
-          "line": 244,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b230e9063798a69fc95c349545dbc36ee2ee42b0da058f8cbac4a07d812d03fd"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 429 once as a client error of its route",
-          "line": 255,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23283980e62646dcf0bc348511a02d1e6bd77514e5960837297120f813954a79"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts a 500 once as a server error of its route",
-          "line": 266,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4a8c35e53c5ae275badd52ae5debe8719f0f91f392855ed789d26aa7f0bdc346"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::categorizes a 422 as a client error",
-          "line": 277,
+          "line": 258,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c023ab7130dab8a23985fc3269683a7eb7c154371a55e20426d9bb74bfe6bf24"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::categorizes a 504 as a server error",
-          "line": 288,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91f1809322cdbb549381792d873abc7c71891bf6cfb2f38972189958bf6980d1"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a matched request by its route pattern",
-          "line": 305,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ad6dcdca08bfddb385cc0082fe072f9af732771ba87c22f812d10f33db46ac5"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a request no route matched with the fixed word, not its URL",
-          "line": 314,
+          "line": 295,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8da9bd7da77792731d6691854809008fce739cde9caf5ff584062d279815470"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels an unmatched URL that carries a query string with the fixed word",
-          "line": 320,
+          "line": 301,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57ba4f98c40e3c78665cd0cf06b81893dd3b461383ec3520a635d3536159acb5"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a request with neither a route nor a URL with the fixed word",
-          "line": 329,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d5e1f9105ab9cdc3ca50f83f8dd07bf06060992d2135b0d4aa2b4f7f80f9e6c"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels the root route by its pattern",
-          "line": 335,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf71349f0b2ed1f5b12ee4121bdbc3a07f9c70fa6e76046ab18cfc21dd250b1b"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels an unmatched URL with a complex query string with the fixed word",
-          "line": 341,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ce978b2846f73b7982dcb03e2bf80d4ac9292f574b61a5654717d123f38d841"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a request the not-found handler answers with the fixed word, whatever pattern the handler carries",
-          "line": 350,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7757f4b1f5c35dd82353dd915aeecf09d08a381cd5a7b5d4af369fb60eac8e79"
         }
       ],
       "verdict": "KEEP",
@@ -57016,63 +57047,91 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled by the route pattern when a registered route answers",
-          "line": 127,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c8bb1f9e4d70702440bbc945b36cac51ec0a473297c154faa407f8be2f105b45"
-        },
-        {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled unmatched when no route matches, with no part of the path in a label",
           "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "82498c9822f72486a8910908dcfc45fd2fe6d772a48ee1dfbcc993fde3b1abff"
+          "bodyHash": "a1c16c1e4337cacfa2bc0d686661f66350665e9f491db20671e3ef62bcc9d547"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request and one duration labelled unmatched when no route matches, with no part of the path in a label",
+          "line": 149,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9dcb2b505d7fd8ac27546f223105265cb0d430b0a8903db1bed6452b9a11b235"
         },
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::labels two URLs of one route and a URL with a query string by the one route pattern",
-          "line": 152,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b42b09b3c1961a1657e0959178f7eeb4b97ddc93dbf15b9afe159ed0222761c4"
+          "bodyHash": "9395d2195ede455f1c394b9fe3104be6680dc75145ddedd8948af8c62af59171"
         },
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a failed request once as a request and once as an error of its route",
-          "line": 162,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d8e39cc9f6f733317fb105f55a85c9ddcfb464366c0ca2041c7d0a213a4987d2"
+          "bodyHash": "bcb640059324334d7a44bda5ed47181bb1f6a9e976f910e70bfbdec66d291147"
         },
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::observes the duration the request's completion line reports and answers with a positive X-Response-Time",
-          "line": 177,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22f1d21eb073e44f2b42ac65df386e7b029f0414b41cbfa586a03758d31de253"
         },
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the request id as the body's correlation id, the id its lines carry",
-          "line": 192,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8f21d16422031a387051f543793a138604f4463cd38d6b548bba71eb3312f6d"
         },
         {
           "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers an unmatched path with the request id as the body's correlation id, the id its lines carry",
-          "line": 202,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcbfc661a57e12cf06f20f597ae2ae80b6f2fcc7454c27498eb5e002f4942d6c"
         },
         {
-          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a request in flight while its handler runs and releases it once its response closes",
-          "line": 213,
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::answers a failed route with the server's own request id as the body's correlation id, none of the ids the client's headers chose",
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0b6dfe8551db8327eacf2b1922a9ceefcb92316d83101d3742f3e34011a3e8e8"
+          "bodyHash": "fc96d0b6275c16099a6f364fe3d424d0cd5e9917b88884ec78302dbd5d4ee151"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when the path is registered for another method only, with no part of the path in a label",
+          "line": 237,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ec3ae132f100a6eba67484f81f7540b3285f721891f83c988b181d2371b76f1c"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled unmatched when a route's handler hands the request to the not-found handler, with no part of the path in a label",
+          "line": 248,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3570b6d9545a5c7ed0b78829e329df1fa6e12d71717abbb507297fe2bf246e87"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::records one request labelled by its route pattern and releases it from flight when a root onRequest hook refuses it before its handler",
+          "line": 257,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "16bf8eba1f34477e98e023a1df4a3115d0c9b1d58c750c4418daccced9d42077"
+        },
+        {
+          "id": "apps/api/tests/unit/metricsPlugin.composed.test.ts::counts a request in flight while its handler runs and releases it once its response closes",
+          "line": 269,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f8a11ac390ca05c6bc95464fba86b5ab02d35efb23098216d0e5398ecfbcca1a"
         }
       ],
       "verdict": "KEEP",
@@ -74707,6 +74766,37 @@
       ],
       "verdict": "ADJUDICATE",
       "basis": "opaque",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns the two session timeouts first and their two resets last given each migration of that form",
+          "line": 44,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "59e4fe8267a274034a90e99c149c2e2bca8b3d3dec7ea59efd8081f02549f4fb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts::returns no transaction, no dollar-quoted block and no DROP without IF EXISTS given each migration of that form",
+          "line": 66,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0e7e5cb57c907d50432ffa8abb005c1fd6436908870e91cdf1f97bde323e8138"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
       "subject": null,
@@ -116835,7 +116925,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/providers/tiktok/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 60,
+      "blockCount": 61,
       "blocks": [
         {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::has correct provider id",
@@ -117223,36 +117313,43 @@
           "bodyHash": "e78b3b45df2818273ac5d44d60e6e855d24d3e495ad7f7abcb6f2c1db4fdd144"
         },
         {
+          "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::uploads the video with the post body unchanged when the post's meta asks for a hashtag strategy",
+          "line": 651,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dd0ac1cf0780ee538dda997be20108f3a877e6c97cf5dce70958947a37333c04"
+        },
+        {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::logs and swallows the NOT_IMPLEMENTED error when meta.promotedContent is set",
-          "line": 654,
+          "line": 668,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a493e50c6547cf7c93c1a063b6d7131d75ae163e1ad070b0520443204ec5b58a"
         },
         {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns AUTH when credentials are missing #2",
-          "line": 673,
+          "line": 687,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48d43218543bd6d6415e82fd308d66c2751032d52df3e6dd7ee464e347213871"
         },
         {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns ok with channel analytics under metrics",
-          "line": 680,
+          "line": 694,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6056f42bf4c62fd9af5f57e7ca1b497a0d92921b1b179e0f2bee0967c7b44bba"
         },
         {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns NETWORK on circuit-breaker open",
-          "line": 705,
+          "line": 719,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e40f76eb7ffc5aaa3948bac37105aa65e459fe67567f97e4a55a709c1ec6e0c2"
         },
         {
           "id": "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns NETWORK on generic error",
-          "line": 717,
+          "line": 731,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47ccc1b2b5b33391fd80c6585a5865d2fde870e5439027c3ee3a822ba0b0cf09"

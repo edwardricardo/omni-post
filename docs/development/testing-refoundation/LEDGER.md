@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1179  |
+| Files                   | 1181  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1035  |
+| KEEP                    | 1037  |
 | ADJUDICATE              | 84    |
 | unmeasured              | 0     |
-| Machine rows            | 1170  |
+| Machine rows            | 1172  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14197 |
+| Blocks                  | 14206 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -109,7 +109,7 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 | `apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts` | test  | 7      | 1          | REWRITE    | machine | some-decorative |
 | `apps/api/tests/unit/cacheStatsRoutes.test.ts`                     | test  | 20     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/healthRoutes.test.ts`                         | test  | 18     | 0          | ADJUDICATE | machine | opaque          |
-| `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 20     | 0          | KEEP       | machine | behavioural     |
+| `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 19     | 0          | KEEP       | machine | behavioural     |
 
 ## Slice 2.8.2c
 
@@ -286,7 +286,7 @@ Deleted: 0 files, 43 blocks.
 | `packages/providers/snapchat/tests/SnapchatApiClient.writeFailFast.test.ts`   | test  | 1      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/snapchat/tests/responseParsers.test.ts`                   | test  | 49     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/telegram/tests/TelegramAdapter.test.ts`                   | test  | 62     | 0          | KEEP       | machine | behavioural          |
-| `packages/providers/tiktok/tests/TikTokAdapter.test.ts`                       | test  | 60     | 0          | KEEP       | machine | behavioural          |
+| `packages/providers/tiktok/tests/TikTokAdapter.test.ts`                       | test  | 61     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/tiktok/tests/apiClient.test.ts`                           | test  | 47     | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/x/tests/XAdapter.content.test.ts`                         | test  | 6      | 0          | KEEP       | machine | behavioural          |
 | `packages/providers/x/tests/XAdapter.test.ts`                                 | test  | 22     | 0          | KEEP       | machine | behavioural          |
@@ -413,6 +413,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/inboxRoutes.live.test.ts`                                              | live-test        | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/linkRoutes.live.test.ts`                                               | live-test        | 12     | 12         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
 | `apps/api/tests/integration/mentionIngest.integration.test.ts`                                     | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/metricsComposition.integration.test.ts`                                | integration-test | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/mfaBackupCodeSingleUse.integration.test.ts`                            | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/mfaCustomer.live.test.ts`                                              | live-test        | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/mfaTotpSingleUse.integration.test.ts`                                  | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
@@ -855,7 +856,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/metrics/deletionMetrics.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/metrics/guardrailMetrics.test.ts`                                             | test             | 3      | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/api/tests/unit/metrics/publishQueueAttendance.test.ts`                                       | test             | 6      | 0          | ADJUDICATE | machine                         | title-contradiction  |
-| `apps/api/tests/unit/metricsPlugin.composed.test.ts`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/metricsPlugin.composed.test.ts`                                               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/mfaRoutes.test.ts`                                                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/mfaTotpSingleUse.test.ts`                                                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/notifications/NotificationEventHandlers.test.ts`                              | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
@@ -947,6 +948,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/legalSourceScan.test.ts`                                              | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/listedTestFiles.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/maturityWatchlist.test.ts`                                            | test             | 54     | 0          | ADJUDICATE | machine                         | opaque               |
+| `apps/api/tests/unit/scripts/migrationRunAgainForm.test.ts`                                        | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/mutationDiff.test.ts`                                                 | test             | 64     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/mutationDiffNode.test.ts`                                             | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/nodeRuntimeAdvisoryGate.test.ts`                                      | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
