@@ -81,7 +81,7 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
     const registry = new ProviderRegistryService();
     const withAdapter = registry.getProvidersWithAdapters().map((p) => p.id.toUpperCase());
 
-    expect(withAdapter.toSorted()).toEqual([...getOfferedProviderNames()].toSorted());
+    expect([...withAdapter].sort()).toEqual([...getOfferedProviderNames()].sort());
   });
 
   it("holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered", () => {
