@@ -27,7 +27,7 @@
       "total": 1181
     },
     "blocks": {
-      "total": 14206,
+      "total": 14205,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13965
+        "BEHAVIOURAL": 13964
       }
     },
     "deleted": {
@@ -56893,7 +56893,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 18,
       "blocks": [
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::counts the request in flight and sets no correlation id of its own",
@@ -57008,22 +57008,15 @@
           "bodyHash": "57ba4f98c40e3c78665cd0cf06b81893dd3b461383ec3520a635d3536159acb5"
         },
         {
-          "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels a request with neither a route nor a URL with the fixed word",
-          "line": 310,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0d5e1f9105ab9cdc3ca50f83f8dd07bf06060992d2135b0d4aa2b4f7f80f9e6c"
-        },
-        {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels the root route by its pattern",
-          "line": 316,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf71349f0b2ed1f5b12ee4121bdbc3a07f9c70fa6e76046ab18cfc21dd250b1b"
         },
         {
           "id": "apps/api/tests/unit/metricsMiddleware.test.ts::labels an unmatched URL with a complex query string with the fixed word",
-          "line": 322,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ce978b2846f73b7982dcb03e2bf80d4ac9292f574b61a5654717d123f38d841"

@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1172  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14206 |
+| Blocks                  | 14205 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -109,7 +109,7 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 | `apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts` | test  | 7      | 1          | REWRITE    | machine | some-decorative |
 | `apps/api/tests/unit/cacheStatsRoutes.test.ts`                     | test  | 20     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/healthRoutes.test.ts`                         | test  | 18     | 0          | ADJUDICATE | machine | opaque          |
-| `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 19     | 0          | KEEP       | machine | behavioural     |
+| `apps/api/tests/unit/metricsMiddleware.test.ts`                    | test  | 18     | 0          | KEEP       | machine | behavioural     |
 
 ## Slice 2.8.2c
 
