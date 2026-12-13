@@ -7,7 +7,8 @@
  *   data sent and production path. A service no dependency traces, which the code reaches by
  *   `fetch`, is added with `"manual": true`. The social providers of the `Provider` enum whose
  *   provider package declares no `service` dependency are derived as recipients without a
- *   dependency. The classification's `tooling` list names the private workspaces that only tooling
+ *   dependency; a value of the enum that no provider package holds is no recipient, and the page
+ *   names it as one the product does not reach. The classification's `tooling` list names the private workspaces that only tooling
  *   runs, which no field can mark as such, so their run-time dependencies are not production.
  *   Versions and the lockfile are not read. A missing root, an unreadable manifest, zero manifests
  *   or zero names is a scope error, reported with the classification's own problems. The page
@@ -285,11 +286,13 @@ export async function buildInventory({ root = REPO_ROOT } = {}) {
   if (pending < pendingBaseline)
     problems.push(`stale pendingBaseline ${pendingBaseline}: lower it to ${pending}`);
   const services = keys.filter((key) => statusOf(key) === "service");
+  const manifestOf = (/** @type {string} */ provider) =>
+    `packages/providers/${provider}/package.json`;
+  const packaged = providers.filter((provider) => scan.manifests.includes(manifestOf(provider)));
+  const unreached = providers.filter((provider) => !packaged.includes(provider));
   const traced = (/** @type {string} */ provider) =>
-    services.some((key) =>
-      names.get(key)?.manifests.includes(`packages/providers/${provider}/package.json`)
-    );
-  const without = providers.filter((provider) => !traced(provider));
+    services.some((key) => names.get(key)?.manifests.includes(manifestOf(provider)));
+  const without = packaged.filter((provider) => !traced(provider));
   const counts = {
     "services traced by a dependency": services.filter((key) => names.has(key)).length,
     "services without a dependency (manual)": services.filter((key) => !names.has(key)).length,
@@ -319,6 +322,7 @@ export async function buildInventory({ root = REPO_ROOT } = {}) {
       table(HEAD, serviceRows),
       "## Recipients without a dependency",
       "Social providers of the `Provider` enum whose provider package declares no `service` dependency: the product reaches them by `fetch`, so no row above names them. Their OAuth permissions are in the [OAuth scopes inventory](oauth-scopes.generated.md).",
+      `No provider package holds these values of the enum, so the product reaches none of them: ${unreached.map((provider) => `\`${provider}\``).join(", ") || "none"}.`,
       without.map((provider) => `- \`${provider}\``).join("\n") || "None.",
       "## Pending",
       pendingLines.map((key) => `- \`${key}\`: ${entryOf(key).note}`).join("\n") || "None.",

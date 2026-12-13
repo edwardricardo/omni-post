@@ -34,9 +34,10 @@ Every third-party service the product sends data to, as its dependencies declare
 
 Social providers of the `Provider` enum whose provider package declares no `service` dependency: the product reaches them by `fetch`, so no row above names them. Their OAuth permissions are in the [OAuth scopes inventory](oauth-scopes.generated.md).
 
+No provider package holds these values of the enum, so the product reaches none of them: `tiktok`.
+
 - `instagram`
 - `facebook`
-- `tiktok`
 - `snapchat`
 - `telegram`
 - `pinterest`
@@ -67,7 +68,7 @@ None.
 | pending                                | 0     |
 | unclassified                           | 0     |
 | dev-only services                      | 0     |
-| providers without a dependency         | 8     |
+| providers without a dependency         | 7     |
 
 ## Inventory
 
