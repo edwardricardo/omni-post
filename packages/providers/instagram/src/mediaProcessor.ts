@@ -17,24 +17,7 @@ import client from "prom-client";
 
 const execFileAsync = promisify(execFile);
 
-export interface VideoSegment {
-  id: string;
-  url: string;
-  duration: number; // Duration in seconds
-  sequence: number; // Order in the sequence
-  startTime: number; // Start time in original video
-  endTime: number; // End time in original video
-}
-
-export interface VideoSplitOptions {
-  segmentLength?: number; // Length of each segment in seconds (default: 15)
-  maxSegments?: number; // Maximum number of segments (default: 100 for Stories limit)
-  aspectRatio?: "9:16" | "1:1" | "16:9"; // Target aspect ratio
-  quality?: "low" | "medium" | "high"; // Video quality
-  addTransitions?: boolean; // Add fade transitions between segments
-}
-
-export interface VideoMetadata {
+interface VideoMetadata {
   duration: number;
   width: number;
   height: number;
