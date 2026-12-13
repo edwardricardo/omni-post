@@ -1,6 +1,6 @@
 # OmniPost Documentation
 
-OmniPost is a multi-channel social media content management system: content is written once and published to the 11 platforms of the `Provider` enum in `infra/prisma/schema.prisma` (X, Instagram, Facebook, YouTube, TikTok, Snapchat, Telegram, Pinterest, LinkedIn, Bluesky, Threads), each with an adapter under `packages/providers/`.
+OmniPost is a multi-channel social media content management system: content is written once and published to the platforms of the `Provider` enum in `infra/prisma/schema.prisma` that have an adapter under `packages/providers/` (X, Instagram, Facebook, YouTube, Snapchat, Telegram, Pinterest, LinkedIn, Bluesky, Threads). The enum's other value, TikTok, is a Platform the catalog (`packages/shared/src/providers/providerConfig.ts`) holds as `coming_soon`: nothing connects a TikTok account or publishes to one.
 
 This page indexes the living documents under `docs/`. [`CLAUDE.md`](../CLAUDE.md) at the repository root holds the development commands, the project structure and the rules of the fitness checks, whose inventory is in [Fitness Functions](development/FITNESS_FUNCTIONS.md).
 

@@ -836,11 +836,12 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      Kit v2 and revoke a token, read video, profile, competitor and hashtag analytics, process
      video, build a hashtag strategy, read native trends and ad reports, and edit, schedule and
      upload stories and video. Nothing reached them: no live path called the TikTok clients, no menu
-     linked the interface, and nothing read or wrote the four tables. What runs today: the OAuth of
-     `apps/api/src/auth/providerOAuthConfigs.ts` connects a TikTok account, `TikTokAdapter` reads
-     user-level analytics and publishes a post's body as written, and the Instagram provider
-     publishes a Reel with the type `VideoMetadata`, which stays.
-     `TikTokAdapter.createPromotedContent` and the error it raises stay too. The intentions are in the rows the ledger of
+     linked the interface, and nothing read or wrote the four tables. What ran that day: the OAuth
+     of `apps/api/src/auth/providerOAuthConfigs.ts` connected a TikTok account, and `TikTokAdapter`
+     read user-level analytics and published a post's body as written; the adapter, its
+     `createPromotedContent` and the error that member raised left with the rest of the TikTok
+     provider with #@@PR@@ (the amendment of 2026-12-13, below). The Instagram provider publishes a
+     Reel with the type `VideoMetadata`, which stays. The intentions are in the rows the ledger of
      decision 3 names for each item, with F3-API-3 for the research client.
      `instagramStoryProject` and `videoProcessingJob` left the tenant guard set, which
      `apps/api/tests/unit/security/tenantGuard.test.ts` holds at 52 models; the other two tables
@@ -881,6 +882,50 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      committed files and have no replacement, so NEW-PACKAGE-BUILD-FILES-KEPT-BY-HAND holds the
      requirement of a generator for a new package, and ADR-0017 no longer tells the reader to run
      them.
+
+## Amendment of 2026-12-13: what does not serve is torn down, and its intention stays in a plan row
+
+1. **The rule.** By the rule the Product Owner and the Maintainer stated on 2026-12-13, what does
+   not serve is torn down and is not put to a decision: its idea and its intention are written
+   into its plan row, and it is built again, correctly, in the phase the plan gives it. It widens
+   the rule of 2026-12-03, which covered code no production file uses: the TikTok client below
+   was used by production and served nothing. A decision is still asked for what a removal leaves
+   behind: stored data or a migration, the fate of a document, or a thing that still has a
+   reader; decision D148 below is one.
+2. **The TikTok provider.** It left on 2026-12-13 with #@@PR@@, by the decisions of the Product
+   Owner and the Maintainer of that day D147 (option A) and D148 (option 1). The client of
+   `packages/providers/tiktok/src/apiClient.ts`, written with the first commit of the tree on
+   2026-03-08 (`5603d6be8`), was read that day against TikTok's documentation and matched no
+   documented call: every documented success carries `error.code: "ok"` and the client raised on
+   any `error.code`; the user information call is documented as a GET with `fields` in the query
+   and the client posted a body; the upload is documented as a PUT of raw bytes with
+   `Content-Range` and the client sent a multipart body; and the client confirmed each upload
+   with a POST to `/v2/post/publish/`, which the documentation does not have. Its suite held 47
+   cases against its own mocks. The package left whole, with its suites and its three
+   registrations (`apps/api/src/providers/providerRegistry.ts`, `apps/workers/src/publishWorker.ts`
+   and `apps/workers/src/mentionIngestWorker.ts`), and with it `axios` and `form-data`, which only
+   it declared. Nothing connects a TikTok account or publishes to one: the OAuth configuration,
+   the acceptance of `TIKTOK` when a channel is created, the variables `TIKTOK_CLIENT_ID`,
+   `TIKTOK_CLIENT_SECRET` and `TIKTOK_REDIRECT_URI` with their entry of the secret catalog, the
+   administrators' credential group and its connection test, the composer preview and the
+   customer portal's rules, the seeded bundles and the plan options left with it.
+3. **What stays.** TikTok stays in the catalog of Platforms as one not yet offered: its entry of
+   `PROVIDER_CONFIGS` (`packages/shared/src/providers/providerConfig.ts`) has the status
+   `coming_soon`, and the values `TIKTOK` of the enum `Provider` and `SOCIAL_TIKTOK` of the enum
+   `CredentialGroup` stay in the schema, with no migration. Every other catalog that names TikTok
+   as a member (limits, colors, costs, AI profiles, template rules, trend sets, the inbox filter
+   and the k6 load tests) stays as it is.
+4. **Where the intention lives.** The plan row of the TikTok Platform, in the area of the
+   Platforms, holds its idea, its intention, the history of the package and the facts of TikTok's
+   documentation with their source, for the Platform's turn. The entry of card C8 in the
+   amendment of 2026-12-03, which said the OAuth connects a TikTok account and that
+   `TikTokAdapter.createPromotedContent` and its error stay, reads what ran until this amendment.
+5. **Legal and deployment impact.** No connect flow requests TikTok's scopes `user.info.basic` and
+   `video.upload`, and the OAuth scopes inventory lists the two the catalog still names for TikTok,
+   `video.publish` and `video.upload`, as unused. The `axios` row of the subprocessors inventory,
+   the one dependency that reached TikTok, left with the package.
+   `docs/deployment/DEPLOYMENT_CHECKLIST.md`: the TikTok row of §"Social network apps" names no
+   operator app and no variable.
 
 ## Legal impact
 

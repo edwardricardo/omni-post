@@ -287,7 +287,9 @@ Rotation procedure: [T0A §2.5](./T0A_SECRETS_ROTATION_RUNBOOK.md#25-billing-str
 
 ### 5.5 Provider OAuth client secrets
 
-Eight social platforms follow the same trio pattern:
+The social platforms whose client secret the secret catalog lists
+(`packages/core/domain/src/security/secretCatalog.ts`), the rows of the table
+below, follow the same trio pattern:
 
 ```text
 {PLATFORM}_CLIENT_ID       — public, identifies the omni-post OAuth app
@@ -303,7 +305,6 @@ Only the `_CLIENT_SECRET` is a secret. The other two are configuration.
 | Instagram   | `INSTAGRAM_CLIENT_SECRET` | Same                                                 | Shares Meta developer flow with Facebook |
 | X / Twitter | `X_CLIENT_SECRET`         | Same                                                 | OAuth 2.0 client secret                  |
 | LinkedIn    | `LINKEDIN_CLIENT_SECRET`  | Same                                                 | OAuth 2.0 client secret                  |
-| TikTok      | `TIKTOK_CLIENT_SECRET`    | Same                                                 | TikTok Marketing API                     |
 | YouTube     | `YOUTUBE_CLIENT_SECRET`   | Same                                                 | Google OAuth client (Cloud Console)      |
 | Pinterest   | `PINTEREST_CLIENT_SECRET` | Same                                                 | OAuth 2.0 client secret                  |
 | Snapchat    | `SNAPCHAT_CLIENT_SECRET`  | Same                                                 | Snapchat Marketing API                   |

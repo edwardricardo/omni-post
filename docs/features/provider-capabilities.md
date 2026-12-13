@@ -4,30 +4,30 @@ Last updated: 2026-03-27
 
 ## Supported Providers
 
-OmniPost supports 11 social media providers. Each provider adapter implements the `ProviderAdapter` interface from `@ports/core`.
+OmniPost's catalog of Platforms (`packages/shared/src/providers/providerConfig.ts`) holds 11 social media providers. Each provider adapter implements the `ProviderAdapter` interface from `@ports/core`. TikTok, whose catalog status is `coming_soon`, is not offered: it has no adapter, no connect flow and no publishing, and its capabilities are the plan's to define when the Platform is built (the plan row of the TikTok Platform, in the area of the Platforms).
 
 ## Capabilities Matrix
 
-Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell. The Mentions row was read again on 2026-12-04: Instagram and Facebook declare `mentions: false` and have no method that reads a mention, since the inbound webhook pipeline and its mention fetch left the tree, by the Product Owner's decision of that day; X and Bluesky declare `mentions: true` and implement `searchMentions`. No production code reads an adapter's `mentions` flag: the mention search picks its providers by whether the adapter implements `searchMentions` (`apps/api/src/providers/providerRegistry.ts:147-151`, searched with `rg` on 2026-12-04). Both APIs give mentions, as the plan row WEBHOOK-INGEST records. The Hashtags cell of TikTok was read again on 2026-12-13: nothing in `packages/providers/tiktok/src` reads a hashtag (`rg -i hashtag packages/providers/tiktok/src` finds none).
+Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Replies, Threading and Mentions are its `capabilities` flags; Images, Videos and GIFs its `limits.allowedMedia`; Stories, Reels/Shorts, Carousel (more than one media item in one post), Hashtags, Links and Polls its publish path. Unknown means nothing in the provider's package decides the cell. The Mentions row was read again on 2026-12-04: Instagram and Facebook declare `mentions: false` and have no method that reads a mention, since the inbound webhook pipeline and its mention fetch left the tree, by the Product Owner's decision of that day; X and Bluesky declare `mentions: true` and implement `searchMentions`. No production code reads an adapter's `mentions` flag: the mention search picks its providers by whether the adapter implements `searchMentions` (`apps/api/src/providers/providerRegistry.ts:147-151`, searched with `rg` on 2026-12-04). Both APIs give mentions, as the plan row WEBHOOK-INGEST records. TikTok is not offered and has no adapter to read, so it has no column.
 
-| Capability       | X       | Instagram | Facebook   | YouTube | TikTok  | LinkedIn | Telegram | Snapchat | Pinterest | Bluesky | Threads |
-| ---------------- | ------- | --------- | ---------- | ------- | ------- | -------- | -------- | -------- | --------- | ------- | ------- |
-| **Publish**      | Yes     | Yes       | Yes        | Yes     | Yes     | Yes      | Yes      | Yes      | Yes       | Yes     | Yes     |
-| **Schedule**     | Yes     | No        | Yes        | Yes     | No      | Yes      | No       | No       | Yes       | No      | No      |
-| **Analytics**    | Yes     | Yes       | Yes        | Yes     | Yes     | Yes      | Yes      | Yes      | Yes       | No      | Yes     |
-| **Comments**     | Yes     | Yes       | Yes        | Yes     | No      | Yes      | No       | No       | No        | No      | Yes     |
-| **Replies**      | Yes     | Yes       | Yes        | Yes     | No      | Yes      | No       | No       | No        | No      | Yes     |
-| **Threading**    | Yes     | Yes       | No         | No      | No      | No       | No       | No       | No        | No      | No      |
-| **Images**       | Yes     | Yes       | Yes        | No      | Yes     | Yes      | Yes      | Yes      | Yes       | Yes     | Yes     |
-| **Videos**       | Yes     | Yes       | Yes        | Yes     | Yes     | Yes      | Yes      | Yes      | Yes       | No      | Yes     |
-| **GIFs**         | Yes     | No        | No         | No      | No      | No       | No       | No       | No        | No      | No      |
-| **Stories**      | No      | Yes       | Yes        | No      | No      | No       | No       | Yes      | No        | No      | No      |
-| **Reels/Shorts** | No      | Yes       | Yes        | Yes     | No      | No       | No       | No       | No        | No      | No      |
-| **Carousel**     | Yes     | Yes       | Yes        | No      | Yes     | Yes      | Yes      | No       | No        | Yes     | Yes     |
-| **Hashtags**     | Unknown | Yes       | Yes        | Unknown | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Unknown | Yes     |
-| **Mentions**     | Yes     | No        | No         | No      | No      | No       | No       | No       | No        | Yes     | No      |
-| **Links**        | Unknown | Unknown   | Unknown    | Unknown | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Yes     | Unknown |
-| **Polls**        | Yes     | No        | In stories | No      | No      | Yes      | Yes      | No       | No        | No      | No      |
+| Capability       | X       | Instagram | Facebook   | YouTube | LinkedIn | Telegram | Snapchat | Pinterest | Bluesky | Threads |
+| ---------------- | ------- | --------- | ---------- | ------- | -------- | -------- | -------- | --------- | ------- | ------- |
+| **Publish**      | Yes     | Yes       | Yes        | Yes     | Yes      | Yes      | Yes      | Yes       | Yes     | Yes     |
+| **Schedule**     | Yes     | No        | Yes        | Yes     | Yes      | No       | No       | Yes       | No      | No      |
+| **Analytics**    | Yes     | Yes       | Yes        | Yes     | Yes      | Yes      | Yes      | Yes       | No      | Yes     |
+| **Comments**     | Yes     | Yes       | Yes        | Yes     | Yes      | No       | No       | No        | No      | Yes     |
+| **Replies**      | Yes     | Yes       | Yes        | Yes     | Yes      | No       | No       | No        | No      | Yes     |
+| **Threading**    | Yes     | Yes       | No         | No      | No       | No       | No       | No        | No      | No      |
+| **Images**       | Yes     | Yes       | Yes        | No      | Yes      | Yes      | Yes      | Yes       | Yes     | Yes     |
+| **Videos**       | Yes     | Yes       | Yes        | Yes     | Yes      | Yes      | Yes      | Yes       | No      | Yes     |
+| **GIFs**         | Yes     | No        | No         | No      | No       | No       | No       | No        | No      | No      |
+| **Stories**      | No      | Yes       | Yes        | No      | No       | No       | Yes      | No        | No      | No      |
+| **Reels/Shorts** | No      | Yes       | Yes        | Yes     | No       | No       | No       | No        | No      | No      |
+| **Carousel**     | Yes     | Yes       | Yes        | No      | Yes      | Yes      | No       | No        | Yes     | Yes     |
+| **Hashtags**     | Unknown | Yes       | Yes        | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Unknown | Yes     |
+| **Mentions**     | Yes     | No        | No         | No      | No       | No       | No       | No        | Yes     | No      |
+| **Links**        | Unknown | Unknown   | Unknown    | Unknown | Unknown  | Unknown  | Unknown  | Unknown   | Yes     | Unknown |
+| **Polls**        | Yes     | No        | In stories | No      | Yes      | Yes      | No       | No        | No      | No      |
 
 ## Per-Provider Details
 
@@ -80,15 +80,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 
 ### TikTok
 
-- **Auth**: TikTok Login Kit (OAuth 2.0)
-- **Max characters**: 2,200
-- **Max images**: 35 (photo carousel)
-- **Max video duration**: Unknown (the adapter declares none)
-- **Content types**: Video, Photo carousel
-- **Photo posts**: Up to 35 images via Content Publishing API
-- **Hashtag strategy**: none; the adapter publishes the post's body as the description, unchanged (`packages/providers/tiktok/src/TikTokAdapter.ts`)
-- **Rate limits**: ~50 requests/hour
-- **Webhook events**: none; no inbound receiver exists (the plan row WEBHOOK-INGEST)
+- **Status**: Not offered. The catalog holds TikTok as `coming_soon`; there is no adapter, no connect flow and no publishing, and its capabilities are the plan's to define when the Platform is built (the plan row of the TikTok Platform, in the area of the Platforms)
 
 ### LinkedIn
 
@@ -178,7 +170,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 | Instagram | OAuth 2.0 (`api.instagram.com`)                     | `instagram_basic`, `instagram_content_publish`                                               |
 | Facebook  | Facebook Login                                      | `pages_manage_posts`, `pages_read_engagement`                                                |
 | YouTube   | Google OAuth 2.0                                    | `youtube.upload`, `youtube.readonly`                                                         |
-| TikTok    | OAuth 2.0                                           | `video.upload`, `user.info.basic`                                                            |
+| TikTok    | Not offered                                         | Not offered                                                                                  |
 | LinkedIn  | OAuth 2.0                                           | `w_member_social`, `w_organization_social`, `openid`, `profile`                              |
 | Telegram  | Bot Token                                           | N/A (bot token is the auth)                                                                  |
 | Snapchat  | OAuth 2.0                                           | `snapchat-marketing-api`, `snapchat-profile-api`                                             |
@@ -188,7 +180,7 @@ Read from each adapter on 2026-10-17: Publish, Schedule, Analytics, Comments, Re
 
 ## Rate Limits
 
-Burst and Window are each adapter's `rateLimitHints` (`burst` calls per `perSeconds`). The limits each provider enforces are not recorded in the packages, so every Notes cell reads Unknown.
+Burst and Window are each adapter's `rateLimitHints` (`burst` calls per `perSeconds`). The limits each provider enforces are not recorded in the packages, so every Notes cell reads Unknown. TikTok is not offered and has no adapter, so it has no row.
 
 | Provider  | Burst | Window   | Notes   |
 | --------- | ----- | -------- | ------- |
@@ -196,7 +188,6 @@ Burst and Window are each adapter's `rateLimitHints` (`burst` calls per `perSeco
 | Instagram | 25    | 24 hours | Unknown |
 | Facebook  | 200   | 1 hour   | Unknown |
 | YouTube   | 100   | 1 hour   | Unknown |
-| TikTok    | 50    | 1 hour   | Unknown |
 | LinkedIn  | 100   | 24 hours | Unknown |
 | Telegram  | 30    | 1 second | Unknown |
 | Snapchat  | 20    | 1 second | Unknown |
@@ -212,7 +203,7 @@ No provider has a webhook processor. The eight that existed, with the inbound pi
 
 Read from the code on 2026-10-17. This section and the next two replace the provider system page, [`docs/architecture/PROVIDERS.md`](https://github.com/edwardricardo/omni-post/blob/9fddf03d1ed40e5bda6ea1ccf7de6f25bc39fc9b/docs/architecture/PROVIDERS.md), which was removed from the repository that day (git history keeps it; the link is its last version).
 
-Each of the 11 adapters is a class in `packages/providers/<name>/src/<Name>Adapter.ts` that implements `ProviderAdapter` from `@ports/core` (`packages/ports/src/ProviderAdapter.ts`), built by a `create<Name>Adapter` factory. The port holds `id`, `limits` (`ProviderLimits`: `maxChars`, `maxMediaPerPost` and `allowedMedia` required, the rest optional) and `capabilities` (`publish`, `schedule`, `analytics`, `comments`, `replies`, `threading`, `mentions`), and three required methods:
+Each adapter is a class in `packages/providers/<name>/src/<Name>Adapter.ts` that implements `ProviderAdapter` from `@ports/core` (`packages/ports/src/ProviderAdapter.ts`), built by a `create<Name>Adapter` factory. The port holds `id`, `limits` (`ProviderLimits`: `maxChars`, `maxMediaPerPost` and `allowedMedia` required, the rest optional) and `capabilities` (`publish`, `schedule`, `analytics`, `comments`, `replies`, `threading`, `mentions`), and three required methods:
 
 - `validateCredentials(credentials)`, which fails with `AUTH_INVALID` or `AUTH_EXPIRED`;
 - `render(canonical)`, a pure transformation with no I/O;
@@ -222,7 +213,7 @@ The optional methods are `planThread` and `publishThread`, `fetchAnalytics`, `ha
 
 ## Circuit breaker
 
-Nine of the 11 packages, all but Bluesky and Threads, call their provider through `ExternalApiCircuitBreaker` (`packages/adapters/external-apis/src/circuitBreaker.ts`). Its defaults, `DEFAULT_EXTERNAL_API_OPTIONS`, are a 10-second timeout, opening at 50% errors, a 30-second reset, and 3 retries with exponential backoff from 1 to 30 seconds with jitter; its states are `CLOSED`, `OPEN` and `HALF_OPEN`. It has no fallback by default: a failed write surfaces its error instead of a synthetic receipt, which fitness #25 holds. A read that may degrade opts in with `ANALYTICS_CB_OPTIONS` or `METADATA_CB_OPTIONS`, which serve the last cached response (30 minutes and 1 hour) and fail when there is none.
+Every provider package but Bluesky and Threads calls its provider through `ExternalApiCircuitBreaker` (`packages/adapters/external-apis/src/circuitBreaker.ts`). Its defaults, `DEFAULT_EXTERNAL_API_OPTIONS`, are a 10-second timeout, opening at 50% errors, a 30-second reset, and 3 retries with exponential backoff from 1 to 30 seconds with jitter; its states are `CLOSED`, `OPEN` and `HALF_OPEN`. It has no fallback by default: a failed write surfaces its error instead of a synthetic receipt, which fitness #25 holds. A read that may degrade opts in with `ANALYTICS_CB_OPTIONS` or `METADATA_CB_OPTIONS`, which serve the last cached response (30 minutes and 1 hour) and fail when there is none.
 
 ## Adding a provider
 
@@ -230,6 +221,6 @@ Nine of the 11 packages, all but Bluesky and Threads, call their provider throug
 2. Add its metadata to `PROVIDER_CONFIGS` (`packages/shared/src/providers/providerConfig.ts`); `registerAdapter` refuses a provider that is not there.
 3. Create `packages/providers/<name>/` with the adapter class and its factory. `packages/providers/_template/` holds an `apiClient.ts`, an `index.ts` and a sandbox test example, and no vitest config.
 4. Route the provider's HTTP calls through `ExternalApiCircuitBreaker`.
-5. Register the adapter where adapters are built: `registerBuiltInAdapters()` in `apps/api/src/providers/providerRegistry.ts` and the maps of `apps/workers/src/publishWorker.ts` (all 11 today) and `apps/workers/src/mentionIngestWorker.ts` (10, without Threads).
+5. Register the adapter where adapters are built: `registerBuiltInAdapters()` in `apps/api/src/providers/providerRegistry.ts` and the maps of `apps/workers/src/publishWorker.ts` (every adapter) and `apps/workers/src/mentionIngestWorker.ts` (every adapter but Threads).
 6. Give the package a `vitest.config.ts` and a `test` script, as `docs/development/TESTING_INFRASTRUCTURE.md` "How to extend" says; a contract test follows its section 6.
 7. Classify the new OAuth scopes: `pnpm check:legal` (fitness #45) reads the provider adapters and fails on an unclassified scope.
