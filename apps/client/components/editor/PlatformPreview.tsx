@@ -25,7 +25,6 @@ import {
   PinterestPreview,
   SnapchatPreview,
   TelegramPreview,
-  TikTokPreview,
   TwitterPreview,
   YouTubePreview,
   useObjectURLs,
@@ -103,8 +102,6 @@ export function PlatformPreview({
         return <InstagramPreview {...previewProps} />;
       case "facebook":
         return <FacebookPreview {...previewProps} />;
-      case "tiktok":
-        return <TikTokPreview {...previewProps} />;
       case "youtube":
         return <YouTubePreview {...previewProps} />;
       case "snapchat":

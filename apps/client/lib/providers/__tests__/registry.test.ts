@@ -230,12 +230,6 @@ describe("providerRegistry.validateContent", () => {
     expect(result.valid).toBe(false);
   });
 
-  it("returns error when TikTok exceeds 2200 chars", () => {
-    const longContent = "x".repeat(2201);
-    const result = providerRegistry.validateContent("tiktok", longContent, []);
-    expect(result.valid).toBe(false);
-  });
-
   it("avoids duplicate error messages", () => {
     const result = providerRegistry.validateContent("x", "", []);
     const uniqueErrors = new Set(result.errors);
@@ -274,10 +268,10 @@ describe("providerRegistry.getOptimalTimes", () => {
     expect(times).toEqual([]);
   });
 
-  it("returns times for TikTok", () => {
+  it("returns no times for TikTok, a Platform with no optimal-times entry, as for an unknown one", () => {
     const wednesday = new Date("2025-03-19T12:00:00");
     const times = providerRegistry.getOptimalTimes("tiktok", wednesday);
-    expect(times.length).toBeGreaterThan(0);
+    expect(times).toEqual([]);
   });
 
   // The weekday is a lookup key, not display text, so it never depends on a locale. The dates
@@ -384,10 +378,9 @@ describe("providerRegistry.getRateLimit", () => {
     expect(limits.postsPerDay).toBe(10);
   });
 
-  it("returns TikTok rate limits", () => {
+  it("returns the default rate limits for TikTok, a Platform with no rate-limit entry", () => {
     const limits = providerRegistry.getRateLimit("tiktok");
-    expect(limits.postsPerHour).toBe(3);
-    expect(limits.postsPerDay).toBe(4);
+    expect(limits).toEqual({ postsPerHour: 10, postsPerDay: 50 });
   });
 
   it("returns default rate limits for unknown provider", () => {
@@ -584,20 +577,6 @@ describe("providerRegistry.validateContent — requirement messages", () => {
       result.errors.some((e) => e.toLowerCase().includes("one video") || e.includes("1"))
     ).toBe(true);
   });
-
-  it("TikTok requires exactly 1 video", () => {
-    const result = providerRegistry.validateContent("tiktok", "Caption", []);
-    expect(
-      result.errors.some((e) => e.toLowerCase().includes("one video") || e.includes("1"))
-    ).toBe(true);
-  });
-
-  it("TikTok char limit is 2200", () => {
-    const result = providerRegistry.validateContent("tiktok", "a".repeat(2201), [
-      new File([""], "vid.mp4"),
-    ]);
-    expect(result.errors.some((e) => e.includes("2,200") || e.includes("2200"))).toBe(true);
-  });
 });
 
 // ============================================================================
@@ -657,12 +636,6 @@ describe("providerRegistry.getOptimalTimes — specific values", () => {
   it("YouTube has optimal times for all days", () => {
     const config = providerRegistry.getProvider("youtube");
     expect(config?.optimalTimes.monday?.length).toBeGreaterThan(0);
-  });
-
-  it("TikTok has 4 time slots on weekdays", () => {
-    const config = providerRegistry.getProvider("tiktok");
-    expect(config?.optimalTimes.monday?.length).toBe(4);
-    expect(config?.optimalTimes.saturday?.length).toBe(4);
   });
 });
 

@@ -172,20 +172,6 @@ class ProviderRegistry {
         validate: (_content: string, media: File[]) => media.length === 1,
       },
     ]);
-
-    // TikTok requirements
-    this.requirements.set("tiktok", [
-      {
-        field: "media",
-        message: "Exactly one video is required for TikTok",
-        validate: (_content: string, media: File[]) => media.length === 1,
-      },
-      {
-        field: "charLimit",
-        message: "Caption exceeds TikTok character limit (2,200 characters)",
-        validate: (content: string) => content.length <= 2200,
-      },
-    ]);
   }
 
   /**
@@ -241,16 +227,6 @@ class ProviderRegistry {
       friday: ["14:00", "16:00", "18:00"],
       saturday: ["09:00", "11:00", "14:00"],
       sunday: ["09:00", "11:00", "14:00"],
-    });
-
-    this.optimalTimesCache.set("tiktok", {
-      monday: ["06:00", "12:00", "19:00", "22:00"],
-      tuesday: ["06:00", "12:00", "19:00", "22:00"],
-      wednesday: ["06:00", "12:00", "19:00", "22:00"],
-      thursday: ["06:00", "12:00", "19:00", "22:00"],
-      friday: ["06:00", "12:00", "19:00", "22:00"],
-      saturday: ["10:00", "13:00", "19:00", "22:00"],
-      sunday: ["10:00", "13:00", "19:00", "22:00"],
     });
   }
 
@@ -453,7 +429,6 @@ class ProviderRegistry {
       linkedin: { postsPerHour: 10, postsPerDay: 50 },
       facebook: { postsPerHour: 25, postsPerDay: 200 },
       youtube: { postsPerHour: 6, postsPerDay: 10 },
-      tiktok: { postsPerHour: 3, postsPerDay: 4 },
     };
 
     return (

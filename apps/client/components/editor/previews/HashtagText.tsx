@@ -1,8 +1,8 @@
 /**
  * @file HashtagText.tsx
  * @description Splits a string into spans, highlighting `#hashtag` runs with
- *              a configurable className. Applied uniformly to TikTok, Twitter,
- *              Bluesky, and Instagram previews so hashtags read consistently.
+ *              a configurable className. Shared by every preview that highlights
+ *              hashtags, so they read the same in each.
  * @component HashtagText
  * @layer infrastructure
  */
