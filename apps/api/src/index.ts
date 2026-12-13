@@ -84,7 +84,6 @@ import { ApiMetrics } from "./metrics/apiMetrics.js";
 import { setPublishQueueHealthProvider } from "./metrics/sagaRecoveryMetrics.js";
 import { setDeletionRecordOverdueProvider } from "./metrics/deletionMetrics.js";
 import { metricsPlugin } from "./middleware/metricsMiddleware.js";
-import { createCircuitBreakerMonitor } from "@monitoring/circuit-breaker";
 import { createDeadLetterQueue } from "@adapters/dead-letter-queue";
 import { QUEUE_NAMES, createBullMQConsumerAdapter } from "@adapters/queue-bullmq";
 import type { CachePort, AgentOrchestrationPort } from "@ports/core";
@@ -420,9 +419,6 @@ async function createApp(): Promise<FastifyInstance> {
     queueName: QUEUE_NAMES.DEAD_LETTER_QUEUE,
     maxRetentionDays: 30,
   });
-
-  // Initialize circuit breaker monitor
-  const _circuitBreakerMonitor = createCircuitBreakerMonitor(client.register);
 
   // Initialize security manager
   const securityManager = new SecurityManager({

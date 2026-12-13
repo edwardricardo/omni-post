@@ -50,10 +50,6 @@ export default defineConfig({
       "@infra/prisma/extensions": path.join(root, "infra/prisma/src/extensions"),
       "@infra/prisma": path.join(root, "infra/prisma/src/vitest-entry.ts"),
       "@observability/logger": path.join(root, "packages/observability/logger/src/index.ts"),
-      "@monitoring/circuit-breaker": path.join(
-        root,
-        "packages/monitoring/circuit-breaker/src/index.ts"
-      ),
       "@adapters/queue-bullmq": path.join(root, "packages/adapters/queue-bullmq/src/index.ts"),
       "@adapters/cache-redis": path.join(root, "packages/adapters/cache-redis/src/index.ts"),
       "@providers/shared": path.join(root, "packages/providers/shared/src/index.ts"),

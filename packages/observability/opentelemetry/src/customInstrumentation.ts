@@ -34,11 +34,6 @@ const publishingDuration = meter.createHistogram("social_publishing_duration_ms"
   unit: "ms",
 });
 
-const engagementCounter = meter.createCounter("social_engagement_total", {
-  description: "Total social media engagement events",
-  unit: "1",
-});
-
 const providerApiCounter = meter.createCounter("social_provider_api_calls_total", {
   description: "Total API calls to social media providers",
   unit: "1",
@@ -54,11 +49,6 @@ const queueProcessingDuration = meter.createHistogram("queue_processing_duration
   unit: "ms",
 });
 
-const userJourneyCounter = meter.createCounter("user_journey_events_total", {
-  description: "User journey tracking events",
-  unit: "1",
-});
-
 /**
  * Instrumentation wrapper for social media publishing operations
  */
@@ -70,7 +60,17 @@ export class PublishingInstrumentation {
   }
 
   /**
-   * Instrument a publishing operation with comprehensive tracing
+   * @method instrumentPublishing
+   * @description Runs a publishing operation inside a span that names its provider, channel and
+   *              content type, and counts it as started, then completed or failed, with its
+   *              duration.
+   * @param operation - The publishing operation's name
+   * @param provider - The social network published to
+   * @param channelId - The channel published to
+   * @param contentType - The kind of content published
+   * @param fn - The operation, given its span
+   * @param metadata - Further attributes for the span
+   * @returns What the operation returns; its error is rethrown after it is recorded
    */
   async instrumentPublishing<T>(
     operation: string,
@@ -184,7 +184,15 @@ export class PublishingInstrumentation {
   }
 
   /**
-   * Instrument provider API calls
+   * @method instrumentProviderAPI
+   * @description Runs a call to a social provider's API inside a client span, and counts it as
+   *              started, then succeeded or failed, with its duration.
+   * @param provider - The provider called
+   * @param endpoint - The endpoint called
+   * @param method - The HTTP method of the call
+   * @param fn - The call, given its span
+   * @param requestMetadata - Further attributes for the span
+   * @returns What the call returns; its error is rethrown after it is recorded
    */
   async instrumentProviderAPI<T>(
     provider: string,
@@ -269,7 +277,14 @@ export class PublishingInstrumentation {
   }
 
   /**
-   * Instrument queue processing operations
+   * @method instrumentQueueProcessing
+   * @description Runs a queue job inside a consumer span and records its duration when it ends.
+   * @param queueName - The queue the job came from
+   * @param jobType - The job's type
+   * @param jobId - The job's id
+   * @param fn - The job's processing, given its span
+   * @param jobData - Further attributes for the span
+   * @returns What the processing returns; its error is rethrown after it is recorded
    */
   async instrumentQueueProcessing<T>(
     queueName: string,
@@ -333,103 +348,6 @@ export class PublishingInstrumentation {
 }
 
 /**
- * Instrumentation for analytics and engagement tracking
- */
-export class AnalyticsInstrumentation {
-  private tracer: Tracer;
-
-  constructor() {
-    this.tracer = getTracer();
-  }
-
-  /**
-   * Track engagement events with context
-   */
-  trackEngagement(
-    provider: string,
-    engagementType: string,
-    postId: string,
-    metadata: Attributes = {}
-  ): void {
-    const span = this.tracer.startSpan(`analytics.engagement.${engagementType}`, {
-      kind: SpanKind.INTERNAL,
-      attributes: {
-        "social.provider": provider,
-        "social.engagement_type": engagementType,
-        "social.post_id": postId,
-        "business.domain": "engagement_analytics",
-        ...metadata,
-      },
-    });
-
-    try {
-      engagementCounter.add(1, {
-        provider,
-        engagement_type: engagementType,
-      });
-
-      span.setStatus({ code: SpanStatusCode.OK });
-
-      logger.debug(
-        {
-          provider,
-          engagementType,
-          postId,
-          metadata,
-          traceId: span.spanContext().traceId,
-        },
-        "Engagement event tracked"
-      );
-    } finally {
-      span.end();
-    }
-  }
-
-  /**
-   * Track user journey events
-   */
-  trackUserJourney(
-    userId: string,
-    action: string,
-    context: string,
-    metadata: Attributes = {}
-  ): void {
-    const span = this.tracer.startSpan(`user_journey.${action}`, {
-      kind: SpanKind.INTERNAL,
-      attributes: {
-        "user.id": userId,
-        "user.action": action,
-        "user.context": context,
-        "business.domain": "user_analytics",
-        ...metadata,
-      },
-    });
-
-    try {
-      userJourneyCounter.add(1, {
-        action,
-        context,
-      });
-
-      span.setStatus({ code: SpanStatusCode.OK });
-
-      logger.debug(
-        {
-          userId,
-          action,
-          context,
-          metadata,
-          traceId: span.spanContext().traceId,
-        },
-        "User journey event tracked"
-      );
-    } finally {
-      span.end();
-    }
-  }
-}
-
-/**
  * Database operation instrumentation
  */
 export class DatabaseInstrumentation {
@@ -440,7 +358,14 @@ export class DatabaseInstrumentation {
   }
 
   /**
-   * Instrument database operations with query analysis
+   * @method instrumentQuery
+   * @description Runs a database operation inside a client span that names its operation and
+   *              table, and records its outcome and duration on the span.
+   * @param operation - The operation's kind
+   * @param table - The table it acts on
+   * @param fn - The operation, given its span
+   * @param queryMetadata - Further attributes for the span
+   * @returns What the operation returns; its error is rethrown after it is recorded
    */
   async instrumentQuery<T>(
     operation: string,
@@ -499,27 +424,4 @@ export class DatabaseInstrumentation {
 
 // Export singleton instances
 export const publishingInstrumentation = new PublishingInstrumentation();
-export const analyticsInstrumentation = new AnalyticsInstrumentation();
 export const databaseInstrumentation = new DatabaseInstrumentation();
-
-/**
- * Utility function to add business context to current span
- */
-export function addBusinessContext(attributes: Attributes): void {
-  const currentSpan = trace.getActiveSpan();
-  if (currentSpan) {
-    currentSpan.setAttributes(attributes);
-  }
-}
-
-/**
- * Utility function to create child spans for complex operations
- */
-export async function createChildSpan<T>(
-  name: string,
-  attributes: Attributes,
-  fn: (span: Span) => Promise<T>
-): Promise<T> {
-  const tracer = getTracer();
-  return await tracer.startActiveSpan(name, { attributes }, fn);
-}

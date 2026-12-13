@@ -1,7 +1,7 @@
 /**
  * @file index.ts
  * @description Health-check orchestrator that runs registered checkers (DB, Redis, storage,
- *              providers, circuit breakers), aggregates status, and emits Prometheus metrics.
+ *              providers), aggregates status, and emits Prometheus metrics.
  * @layer infrastructure
  */
 import { randomUUID } from "node:crypto";
@@ -593,15 +593,6 @@ export function createHealthCheckManager(
   return globalHealthManager;
 }
 
-/**
- * @function getHealthCheckManager
- * @description Returns the process's health manager when `createHealthCheckManager` built one.
- * @returns The manager, or `null` before it was built.
- */
-export function getHealthCheckManager(): HealthCheckManager | null {
-  return globalHealthManager;
-}
-
 export { isUsable } from "./usable.js";
 
 // Export all health checkers
@@ -609,7 +600,6 @@ export { DatabaseHealthChecker, DatabaseConnectionPoolHealthChecker } from "./ch
 export { RedisHealthChecker, CacheHealthChecker } from "./checkers/redis.js";
 export { QueueHealthChecker } from "./checkers/queue.js";
 export { ConsumerPresenceHealthChecker } from "./checkers/consumerPresence.js";
-export { CircuitBreakerHealthChecker } from "./checkers/circuitBreaker.js";
 export { StorageHealthChecker } from "./checkers/storage.js";
 export { ProviderHealthChecker } from "./checkers/provider.js";
 

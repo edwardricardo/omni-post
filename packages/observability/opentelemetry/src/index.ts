@@ -347,49 +347,5 @@ export const createWorkerTelemetry = (environment: string = "development") => {
   });
 };
 
-/**
- * @description Builds the client portal's telemetry: OTLP traces, no Prometheus exporter, and
- *              detailed diagnostics in development.
- * @param environment - The runtime environment name
- * @returns The telemetry instance, to be started with `start()`
- */
-export const createClientTelemetry = (environment: string = "development") => {
-  return initializeTelemetry({
-    serviceName: process.env.OTEL_SERVICE_NAME || "omnipost-client",
-    serviceVersion: process.env.npm_package_version || "1.0.0",
-    environment,
-    otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4318",
-    enablePrometheusExporter: false, // Client apps typically don't expose metrics
-    enableDetailedLogging: environment === "development",
-    samplingRatio: environment === "production" ? 0.05 : 1.0,
-    customAttributes: {
-      "service.type": "client",
-      "deployment.environment": environment,
-    },
-  });
-};
-
-/**
- * @description Builds the admin portal's telemetry: OTLP traces, no Prometheus exporter, and
- *              detailed diagnostics in development.
- * @param environment - The runtime environment name
- * @returns The telemetry instance, to be started with `start()`
- */
-export const createAdminTelemetry = (environment: string = "development") => {
-  return initializeTelemetry({
-    serviceName: process.env.OTEL_SERVICE_NAME || "omnipost-admin",
-    serviceVersion: process.env.npm_package_version || "1.0.0",
-    environment,
-    otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4318",
-    enablePrometheusExporter: false,
-    enableDetailedLogging: environment === "development",
-    samplingRatio: environment === "production" ? 0.05 : 1.0,
-    customAttributes: {
-      "service.type": "admin",
-      "deployment.environment": environment,
-    },
-  });
-};
-
 export * from "./customInstrumentation.js";
 export * from "./businessMetrics.js";
