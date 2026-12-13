@@ -348,4 +348,3 @@ export const createWorkerTelemetry = (environment: string = "development") => {
 };
 
 export * from "./customInstrumentation.js";
-export * from "./businessMetrics.js";

@@ -26,7 +26,6 @@ import type {
   PublishProvider,
   PublishInstrumentation,
   DatabaseInstrumentation,
-  BusinessKPITracker,
   PublishHandlerDeps,
 } from "../src/publishHandler.js";
 
@@ -248,16 +247,6 @@ export function createMockDatabaseInstrumentation(): DatabaseInstrumentation {
 }
 
 /**
- * @description Builds a business KPI tracker that records nothing.
- * @returns The tracker.
- */
-export function createMockBusinessKPITracker(): BusinessKPITracker {
-  return {
-    trackContentPublication: () => {},
-  };
-}
-
-/**
  * @description Builds a pino logger at the silent level.
  * @returns The logger.
  */
@@ -304,7 +293,6 @@ export function createTestDeps(overrides?: Partial<PublishHandlerDeps>): Publish
     logger: createSilentLogger(),
     instrumentation: createMockInstrumentation(),
     databaseInstrumentation: createMockDatabaseInstrumentation(),
-    businessKPITracker: createMockBusinessKPITracker(),
     ...overrides,
   };
 }

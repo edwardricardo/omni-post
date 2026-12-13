@@ -88,35 +88,6 @@ describe("PublishHandler.publishSinglePost", { sequential: true }, () => {
     assert.strictEqual(match.value, 1);
   });
 
-  it("should call businessKPITracker with success metrics", async () => {
-    const rendered = createTestRenderedPost();
-    xProvider.publish = async () => ({
-      ok: true,
-      value: createTestPublishReceipt(),
-    });
-
-    let trackedMetrics: Record<string, unknown> | undefined;
-    deps.businessKPITracker.trackContentPublication = (m) => {
-      trackedMetrics = m as unknown as Record<string, unknown>;
-    };
-
-    await handler.publishSinglePost(
-      POST_ID,
-      CHANNEL_ID,
-      DEDUPE_KEY,
-      rendered,
-      PROVIDER_NAME,
-      xProvider,
-      ACCOUNT_ID
-    );
-
-    assert.ok(trackedMetrics);
-    assert.strictEqual(trackedMetrics.postId, POST_ID);
-    assert.strictEqual(trackedMetrics.provider, "x");
-    assert.strictEqual(trackedMetrics.success, true);
-    assert.strictEqual(trackedMetrics.contentType, "single");
-  });
-
   it("should throw and log ERR when provider returns error", async () => {
     const rendered = createTestRenderedPost();
     xProvider.publish = async () => ({
@@ -209,37 +180,6 @@ describe("PublishHandler.publishSinglePost", { sequential: true }, () => {
     );
     assert.ok(match);
     assert.strictEqual(match.value, 1);
-  });
-
-  it("should call businessKPITracker with failure metrics on error", async () => {
-    const rendered = createTestRenderedPost();
-    xProvider.publish = async () => ({
-      ok: false,
-      error: "NETWORK" as const,
-    });
-
-    let trackedMetrics: Record<string, unknown> | undefined;
-    deps.businessKPITracker.trackContentPublication = (m) => {
-      trackedMetrics = m as unknown as Record<string, unknown>;
-    };
-
-    try {
-      await handler.publishSinglePost(
-        POST_ID,
-        CHANNEL_ID,
-        DEDUPE_KEY,
-        rendered,
-        PROVIDER_NAME,
-        xProvider,
-        ACCOUNT_ID
-      );
-    } catch {
-      // expected
-    }
-
-    assert.ok(trackedMetrics);
-    assert.strictEqual(trackedMetrics.success, false);
-    assert.strictEqual(trackedMetrics.error, "NETWORK");
   });
 
   it("should generate and track correlation ID", async () => {
