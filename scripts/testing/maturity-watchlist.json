@@ -80,25 +80,19 @@
     {
       "kind": "package",
       "name": "minimatch",
-      "version": "11.0.10",
-      "published": "2026-11-30T19:39:15.988Z",
+      "version": "11.0.13",
+      "published": "2026-12-12T22:12:50.942Z",
       "entered": {
-        "date": "2026-12-01",
-        "commit": "9a416bb1",
-        "pr": 1030,
-        "via": "the CVE floor for GHSA-cf2h-pxjq-68xw (high: quadratic compile time; >=11.0.0 <=11.0.6), GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (moderate, fixed 11.0.8) and GHSA-3924-r96c-gp9w (low, upstream's repository advisory: a __proto__ options key poisons the shared matcher cache; >=11.0.6 <=11.0.9), the range-scoped override minimatch@>=9.0.0 <11.0.10 lifting the 10.x copy of @fastify/otel and @typescript-eslint/typescript-estree, with glob 14.0.6 taking it unaided, a security-tied deviation approved by the Maintainer on 2026-12-01, 1.1 days after publication; the whole diff of the published tarball against 11.0.8 was read first; loaded by @fastify/otel only for a string ignorePaths, which nothing sets, and by the lint toolchain, not reachable"
+        "date": "2026-12-14",
+        "commit": "PENDING",
+        "pr": 1133,
+        "via": "the CVE floor for GHSA-2mvf-44v5-7m6v (low: the matcher cache key omits options inherited through defaults(); >=11.0.6 <=11.0.10, fixed 11.0.11) and GHSA-49wm-jrhm-7jr8 (low: the cache key gives null, NaN and the infinities of a limit option one value; >=11.0.3 <=11.0.11, fixed 11.0.12), upstream's repository advisories, which GitHub's global database and OSV do not list, beside the four that 11.0.10 closed; the range-scoped override minimatch@>=9.0.0 <11.0.13 lifting the 10.x copy of @fastify/otel and holding @typescript-eslint/typescript-estree and glob 14.0.6 on it; 11.0.13 is the latest stable release, one fix after 11.0.12, the first release outside both ranges; a security-tied deviation approved by the Maintainer on 2026-12-14, 1.3 days after publication; the whole diff of the published tarball against 11.0.10 was read first; loaded by @fastify/otel, with no options, only for a string ignorePaths, which nothing sets, and by the lint toolchain, not reachable"
       },
       "milestones": {
-        "maturity": "2026-12-07",
-        "final": "2026-12-14"
+        "maturity": "2026-12-19",
+        "final": "2026-12-26"
       },
-      "reviews": {
-        "maturity": {
-          "date": "2026-12-08",
-          "outcome": "flagged",
-          "note": "Reviewed 2026-12-08, one day after its milestone. OSV, read 2026-12-08T19:14Z: nothing for 11.0.10 or 11.0.12, and GitHub's advisory database lists nothing that affects 11.0.10. Upstream's repository advisories list two that do, both low: GHSA-2mvf-44v5-7m6v (published 2026-12-07: cache poisoning through defaults(), the JSON key of the shared matcher cache omits inherited options; >=11.0.6 <=11.0.10, fixed in 11.0.11) and GHSA-49wm-jrhm-7jr8 (published 2026-12-08: cache poisoning through that key, which maps null, NaN and the infinities to one value; >=11.0.3 <=11.0.11, fixed in 11.0.12). Both continue GHSA-3924-r96c-gp9w, the advisory 11.0.10 was taken for. Whether a caller in this tree passes minimatch options a request controls was not measured in this review. Upstream since 11.0.10: 11.0.11 (2026-12-07T18:05Z) and 11.0.12 (2026-12-08T18:07Z, latest), which carry the two fixes; one issue was opened since, #347, on a test snapshot file, and is closed. Works here: the lockfile holds 11.0.10 beside the 3.1.5 of the ESLint chain, and the local battery of 2026-12-08 is green on it. Flagged: 11.0.12 is the first release outside both ranges and is mature from 2026-12-15T18:07Z; whether its floor moves before that, as a security-tied deviation, is the Maintainer's decision."
-        }
-      }
+      "reviews": {}
     },
     {
       "kind": "date",

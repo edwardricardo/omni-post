@@ -308,23 +308,28 @@ overrides:
   # band forces 10 -> 14 and 13 -> 14. Measured on each consumer, with the remove-when, in
   # DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `glob`.
   "glob@<14.0.6": 14.0.6
-  # CVE floor for four advisories, each fixed by 11.0.10 at the latest: GHSA-cf2h-pxjq-68xw (high,
+  # CVE floor for six advisories, each fixed by 11.0.12 at the latest: GHSA-cf2h-pxjq-68xw (high,
   # CVE-2026-140008, quadratic compile time of long wildcard patterns, >=11.0.0 <=11.0.6),
   # GHSA-c859-jr93-m5j4 (moderate, CVE-2026-140006, escape() output that matches more or less than
   # its input, >=7.4.0 <=11.0.7), GHSA-hqmv-qgp3-jx75 (moderate, CVE-2026-140007, the pattern cache
-  # retains large expansions, >=11.0.3 <=11.0.7) and upstream's GHSA-3924-r96c-gp9w (low, a
-  # `__proto__` options key poisons the shared matcher cache, >=11.0.6 <=11.0.9), which GitHub's
+  # retains large expansions, >=11.0.3 <=11.0.7), GHSA-3924-r96c-gp9w (low, CVE-2026-141514, a
+  # `__proto__` options key poisons the shared matcher cache, >=11.0.6 <=11.0.9), and upstream's
+  # GHSA-2mvf-44v5-7m6v (low, the cache key omits options inherited through defaults(), >=11.0.6
+  # <=11.0.10, fixed 11.0.11) and GHSA-49wm-jrhm-7jr8 (low, the cache key gives null, NaN and the
+  # infinities of a limit option one value, >=11.0.3 <=11.0.11, fixed 11.0.12), which GitHub's
   # global database and OSV do not list. OSV, GitHub's first_patched_version and the
-  # isaacs/minimatch repository advisories agree on the other three; 11.0.10 is the minimal version that
-  # closes all four, taken inside the maturity buffer by the Maintainer's decision. The band lifts
-  # the 10.x copy of @fastify/otel 0.21.2 (`^10.2.4`), a forced major 10 -> 11, while
-  # @typescript-eslint/typescript-estree 8.74.0 (`^11.0.1`) admits 11.0.10 in its own range. It
+  # isaacs/minimatch repository advisories agree on the first four. 11.0.12 is the minimal version
+  # that closes all six; 11.0.13, the latest stable release, adds one fix (an alternative with an
+  # unclosed `[` is not merged into `@(...)`) and is taken inside the maturity buffer by the
+  # Maintainer's decision of 2026-12-14. The band lifts the 10.x copy of @fastify/otel 0.21.2
+  # (`^10.2.4`), a forced major 10 -> 11, while @typescript-eslint/typescript-estree 8.74.0
+  # (`^11.0.1`) and glob 14.0.6 (`^11.0.5`) admit 11.0.13 in their own ranges. It
   # starts at 9.0.0, not 0: the full band fails
   # `pnpm lint` (`_minimatch.default is not a function` in eslint-plugin-jsx-a11y 6.10.2), so the
   # 3.x copy of eslint 9.39.5, @eslint/eslintrc 3.3.7, @eslint/config-array 0.21.2 (`^3.1.5`) and
   # jsx-a11y (`^3.1.2`) stays on 3.1.5, outside every range above. Measured, with the
   # remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `minimatch`.
-  "minimatch@>=9.0.0 <11.0.10": 11.0.10
+  "minimatch@>=9.0.0 <11.0.13": 11.0.13
   # CVE floor added 2026-11-19 for GHSA-7589-6fvf-x4pw (high, CVE-2026-121707, CWE-1333):
   # Schema.TemplateLiteral decodes each Schema.String span with the lazy wildcard `[\s\S]*?`, so a
   # template with two or more string spans backtracks cubically on an input it does not match.
