@@ -11824,155 +11824,155 @@
           "bodyHash": "2fa1c172b777a85ea6afa4fc54214566315dd079525bc74b08965c9d0b4c03b5"
         },
         {
-          "id": "apps/api/tests/providerRegistry.live.test.ts::should have exactly 11 active providers",
+          "id": "apps/api/tests/providerRegistry.live.test.ts::returns the ten active Platforms and leaves out TikTok, which the catalog holds as coming soon",
           "line": 161,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
-          "bodyHash": "f32e2e62b5683ea9dc4d93e742d6c4d5d65d31d2732faf84705b71a7baf04c0e"
+          "bodyHash": "23fc6a411246dcb6f3c05251334485d0147383eb0ebe3433ed11f2f0d7267d05"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return X provider details",
-          "line": 177,
+          "line": 175,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "d7b9f342ff150b666c6e9c1b75058d26acd9c238081d03e47e7bc92491742671"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include correct display name",
-          "line": 191,
+          "line": 189,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "2a869026e6f6b3b09e98fff912eb7e08356f9d23975a760b47317475511c4b8b"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include character limits",
-          "line": 205,
+          "line": 203,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "209938e0f85bd9594e007d96ab20010d0d35c11157100c1c1a4b017d9a952cd6"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return 404 for non-existent provider",
-          "line": 220,
+          "line": 218,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "04d84ae28624e8f12e67931fe72907a2467272923df66d0c2aee4651a285d15b"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include provider capabilities",
-          "line": 229,
+          "line": 227,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "37b794ca4604520c6fbade427bd16ab293f4b8d3af39d3b7ca31af15642855ef"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should filter providers by threading capability",
-          "line": 242,
+          "line": 240,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "f4a2c34da16cf2de80dfc4404f18a1c4bbe6303c0eaba549fa01938e5c81ccab"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include X in threading capability",
-          "line": 257,
+          "line": 255,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "dd1b556b6b2f2c47460ffc672b6dcc33a5d8499a97e19b525de8458a1465a95b"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return providers count for threading",
-          "line": 269,
+          "line": 267,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "578f87f380a486c8467342aec08684b8e41fa298947fbea8cf73173a4e46281b"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return 400 for invalid capability",
-          "line": 279,
+          "line": 277,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "fbbd0017372ea20d9342f5d685db1787e76e294e9af073014ca75a4c5f24cf75"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle capability filtering within timeout",
-          "line": 288,
+          "line": 286,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "6b159f873bd635f68c189d638b93d3511375cbe29123b899dc7bfc1daa906e54"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return connections for test project",
-          "line": 301,
+          "line": 299,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "b56a9734b628803d66271edaa9c54b0dc8ec3ac02d617e892ebbac3b4e25ec7a"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle non-existent project gracefully",
-          "line": 316,
+          "line": 314,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "25ff5a7621bc57adb2b3bdfd8864ed03145242979b1843c9a5f2a348720a79d0"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return connection count",
-          "line": 335,
+          "line": 333,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "973dc9b2a660f441f5f35a21fd2fd7f34cbf1f57e550f321b6c6d13c95549cf2"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle non-existent provider gracefully",
-          "line": 350,
+          "line": 348,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "fbf0eedb6256ae5e23a93bc896644495c7ac31c03431fd9f6e364aed76972915"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should validate capability parameters",
-          "line": 359,
+          "line": 357,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "a37b14aed27de96342655f51b83e8150aa0807999acdbcd53dc1df4a7f501fc3"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle malformed requests",
-          "line": 368,
+          "line": 366,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "1d170a89e1a5f4939391b0c7464fed4f5045fe284d831f553cbd159134fbd3cb"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return JSON content type",
-          "line": 383,
+          "line": 381,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "0ce12795afb537d8c3cc09afb25738798c5c0a2dff0caa48d7a37237868f5e0d"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should have consistent response structure",
-          "line": 391,
+          "line": 389,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "67d3c5b49249880710754a507386c65c10b80dc8c464b76d89b23bca8be10e2e"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include provider metadata",
-          "line": 401,
+          "line": 399,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "f76e94e5c2076900e9462ae90d951f19c63ddeacab4c23c5ba2170f93f33158f"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should respond to all providers within 500ms",
-          "line": 415,
+          "line": 413,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "a1025fadea6182b93d78b3bfffe474855106fff23867f7e98df3d1b81aed1074"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle concurrent requests",
-          "line": 424,
+          "line": 422,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "e1432afa8063607993fb9b8fa0e01f0a7fc7e43fbd6cb6ef336af480a93fcd90"

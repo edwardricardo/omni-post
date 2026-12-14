@@ -158,18 +158,16 @@ describe("Provider Registry System", () => {
       assert.ok(allActive, "All returned providers should have active status");
     });
 
-    it("should have exactly 11 active providers", async (t) => {
+    it("returns the ten active Platforms and leaves out TikTok, which the catalog holds as coming soon", async (t) => {
       if (skipIfUnavailable(t)) return;
       const response = await fetch(`${BASE_URL}/providers/active`, {
         headers: { Authorization: authHeader },
       });
       const json = await response.json();
+      const ids = json.data.providers.map((p: any) => p.id);
 
-      assert.strictEqual(
-        json.data.providers.length,
-        11,
-        `Expected 11 active providers, got ${json.data.providers.length}`
-      );
+      assert.strictEqual(ids.length, 10, `Expected 10 active providers, got ${ids.length}`);
+      assert.ok(!ids.includes("tiktok"), "TikTok is not an active provider");
     });
   });
 
