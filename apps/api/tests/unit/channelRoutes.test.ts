@@ -13,7 +13,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeAll, beforeEach, afterAll, expect, vi } from "vitest";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { ChannelId, ProjectId } from "@core/domain/index.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
@@ -73,6 +73,23 @@ vi.mock("../../src/auth/customerAuthMiddleware.js", async () => {
 vi.mock("../../src/admin/auth/adminAuthMiddleware.js", async () => {
   const { createAdminAuthMock } = await import("./helpers/mockAuthMiddleware.js");
   return createAdminAuthMock();
+});
+
+// Bluesky's sign-in is the one network call of the connect route: each case decides its answer.
+const blueskyLogin = vi.hoisted(() => vi.fn());
+
+vi.mock("@providers/bluesky", async (importOriginal) => {
+  const original = await importOriginal<Record<string, unknown>>();
+  return {
+    ...original,
+    BlueskyClient: class {
+      constructor(private readonly credentials: { identifier: string; appPassword: string }) {}
+
+      login() {
+        return blueskyLogin(this.credentials);
+      }
+    },
+  };
 });
 
 vi.mock("../../src/lib/logger.js", () => {
@@ -364,6 +381,158 @@ describe("channelRoutes", () => {
         payload: { projectId: testProjectId },
       });
       expect(res.statusCode).toBe(400);
+    });
+  });
+
+  // ── POST /channels/bluesky/connect ─────────────────────────────────────
+
+  describe("POST /channels/bluesky/connect", () => {
+    const APP_PASSWORD = "fake-test-only-pass";
+    const ROTATED_APP_PASSWORD = "next-fake-test-pass";
+
+    function connect(payload: Record<string, unknown>): Promise<LightMyRequestResponse> {
+      return injectCustomer({ method: "POST", url: "/channels/bluesky/connect", payload });
+    }
+
+    function blueskyChannelsOf(
+      projectId: string,
+      identifier: string
+    ): Promise<Array<Record<string, unknown>>> {
+      return extraModels.channel.findMany({
+        where: { projectId, provider: "BLUESKY", providerAccountId: identifier },
+      });
+    }
+
+    function sessionOf(identifier: string) {
+      return {
+        accessJwt: "access-jwt",
+        refreshJwt: "refresh-jwt",
+        did: "did:plc:brand",
+        handle: identifier,
+      };
+    }
+
+    beforeEach(() => {
+      blueskyLogin.mockReset();
+    });
+
+    it("answers 400 without signing in to Bluesky when the App Password is not in Bluesky's format", async () => {
+      const res = await connect({
+        projectId: testProjectId,
+        identifier: "format.bsky.social",
+        appPassword: "my-account-password",
+      });
+
+      expect(res.statusCode).toBe(400);
+      expect(res.body).not.toContain("my-account-password");
+      expect(blueskyLogin).not.toHaveBeenCalled();
+      expect(await blueskyChannelsOf(testProjectId, "format.bsky.social")).toEqual([]);
+    });
+
+    it("answers 404 for a project of another Organization, without signing in to Bluesky or storing a channel", async () => {
+      const otherAccount = await (mockPrisma.prisma.account as { create: Function }).create({
+        data: {
+          email: `account-bluesky-other-${timestamp}@example.com`,
+          name: "Another Organization",
+          subscription: "PRO",
+          maxProjects: 5,
+        },
+      });
+      const otherProject = await (mockPrisma.prisma.project as { create: Function }).create({
+        data: { accountId: otherAccount.id, name: "Another Organization's project", locale: "en" },
+      });
+
+      const res = await connect({
+        projectId: otherProject.id,
+        identifier: "foreign.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+      const unknownProject = await connect({
+        projectId: NONEXISTENT_UUID,
+        identifier: "foreign.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+
+      expect(res.statusCode).toBe(404);
+      expect(res.body).toBe(unknownProject.body);
+      expect(blueskyLogin).not.toHaveBeenCalled();
+      expect(await blueskyChannelsOf(otherProject.id, "foreign.bsky.social")).toEqual([]);
+    });
+
+    it("answers 401 and stores no channel when Bluesky refuses the credentials", async () => {
+      blueskyLogin.mockResolvedValue({ ok: false, error: "AUTH" });
+
+      const res = await connect({
+        projectId: testProjectId,
+        identifier: "refused.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+
+      expect(res.statusCode).toBe(401);
+      expect(res.body).not.toContain(APP_PASSWORD);
+      expect(blueskyLogin).toHaveBeenCalledWith({
+        identifier: "refused.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+      expect(await blueskyChannelsOf(testProjectId, "refused.bsky.social")).toEqual([]);
+    });
+
+    it("stores the App Password encrypted under the project's Organization and answers 201 without it", async () => {
+      blueskyLogin.mockResolvedValue({ ok: true, value: sessionOf("brand.bsky.social") });
+
+      const res = await connect({
+        projectId: testProjectId,
+        identifier: "brand.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+
+      expect(res.statusCode).toBe(201);
+      expect(res.body).not.toContain(APP_PASSWORD);
+      const body = JSON.parse(res.body);
+      expect(body.data).toEqual({
+        channelId: body.data.channelId,
+        handle: "brand.bsky.social",
+        provider: "BLUESKY",
+      });
+
+      const stored = await blueskyChannelsOf(testProjectId, "brand.bsky.social");
+      expect(stored).toHaveLength(1);
+      expect(stored[0]).toMatchObject({
+        id: body.data.channelId,
+        accountId: testAccountId,
+        projectId: testProjectId,
+        handle: "brand.bsky.social",
+        providerAccountId: "brand.bsky.social",
+      });
+      expect(JSON.stringify(stored[0])).not.toContain(APP_PASSWORD);
+      expect(await storedCredentials(body.data.channelId)).toEqual({
+        identifier: "brand.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+    });
+
+    it("keeps one channel and replaces its App Password when the same handle connects again", async () => {
+      blueskyLogin.mockResolvedValue({ ok: true, value: sessionOf("rotating.bsky.social") });
+      const first = await connect({
+        projectId: testProjectId,
+        identifier: "rotating.bsky.social",
+        appPassword: APP_PASSWORD,
+      });
+
+      const res = await connect({
+        projectId: testProjectId,
+        identifier: "rotating.bsky.social",
+        appPassword: ROTATED_APP_PASSWORD,
+      });
+
+      expect(res.statusCode).toBe(201);
+      const body = JSON.parse(res.body);
+      expect(body.data.channelId).toBe(JSON.parse(first.body).data.channelId);
+      expect(await blueskyChannelsOf(testProjectId, "rotating.bsky.social")).toHaveLength(1);
+      expect(await storedCredentials(body.data.channelId)).toEqual({
+        identifier: "rotating.bsky.social",
+        appPassword: ROTATED_APP_PASSWORD,
+      });
     });
   });
 

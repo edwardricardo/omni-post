@@ -158,6 +158,25 @@ describe("Provider Registry - Adapter Management", () => {
 
     expect(providersWithAdapters.length >= 5).toBeTruthy();
   });
+
+  it("offers for mention search exactly the Platforms whose adapter searches mentions", () => {
+    const registry = new ProviderRegistryService();
+
+    expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "x"]);
+  });
+
+  it("follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can", () => {
+    const registry = new ProviderRegistryService();
+    const searching = registry.getAdapter("x");
+    const notSearching = registry.getAdapter("linkedin");
+    if (!searching || !notSearching)
+      throw new Error("the registry holds no adapter for X or LinkedIn");
+
+    registry.registerAdapter("x", notSearching);
+    registry.registerAdapter("linkedin", searching);
+
+    expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "linkedin"]);
+  });
 });
 
 // ============================================================================

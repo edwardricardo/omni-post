@@ -5,6 +5,7 @@
  */
 import { describe, it, beforeEach, expect } from "vitest";
 import { randomBytes } from "node:crypto";
+import { AppError, ErrorCode } from "@shared/types";
 import { oauthProviders } from "../../src/auth/providerOAuth.js";
 
 let oauthStates: Map<string, Record<string, unknown>>;
@@ -58,6 +59,22 @@ describe("ProviderOAuth - OAuth Initiation", () => {
     expect(oauthProviders.tiktok).toBeUndefined();
     expect(oauthProviders.youtube.id).toBe("youtube");
   });
+
+  it.each(["telegram", "bluesky", "threads"] as const)(
+    "refuses an authorization code for %s, which has no OAuth flow, with a configuration error that names it",
+    async (id) => {
+      const refusal: unknown = await oauthProviders[id]
+        .validateCode("auth-code", "state")
+        .catch((error: unknown) => error);
+
+      expect(refusal).toBeInstanceOf(AppError);
+      expect(refusal).toMatchObject({
+        code: ErrorCode.CONFIGURATION_ERROR,
+        statusCode: 500,
+        details: { provider: id },
+      });
+    }
+  );
 
   it("should include required OAuth parameters in URL", () => {
     const provider = oauthProviders.x;

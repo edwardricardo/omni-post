@@ -249,6 +249,29 @@ describe("ProviderService - Validate Provider Constraints", () => {
     }
   });
 
+  it("names the media types X does not allow and leaves the allowed ones out of the error", async () => {
+    const service = new ProviderService(mockPrisma);
+    const result = await service.validateProviderConstraints("x", {
+      text: "Launch day",
+      mediaTypes: ["image", "document", "video", "link"],
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      value: { valid: false, errors: ["Unsupported media types: document, link"] },
+    });
+  });
+
+  it("accepts content whose every media type X allows", async () => {
+    const service = new ProviderService(mockPrisma);
+    const result = await service.validateProviderConstraints("x", {
+      text: "Launch day",
+      mediaTypes: ["image", "video", "gif"],
+    });
+
+    expect(result).toEqual({ ok: true, value: { valid: true } });
+  });
+
   it("should return error for unknown provider", async () => {
     const service = new ProviderService(mockPrisma);
     const result = await service.validateProviderConstraints("nonexistent", {
