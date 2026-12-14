@@ -457,7 +457,7 @@ Both are multi-arch indexes, read on 2026-12-14 between 04:35:17Z and 04:35:31Z.
 The `latest` tag of `gcr.io/distroless/nodejs26-debian13` resolved to `a307edfd`
 (the registry's `Docker-Content-Digest` and the sha256 of the index's own bytes),
 an OCI image index of four platforms and the newest index of the image in the
-repository's tag list, uploaded on 2026-12-09T21:24:05Z. The tag
+repository's tag list (its `nonroot` and `debug` variants are indexes of their own), uploaded on 2026-12-09T21:24:05Z. The tag
 `node:26.15.0-bookworm-slim` resolved to `4a580776` (the registry's
 `Docker-Content-Digest`, the sha256 of the index's own bytes and Docker Hub's tag
 API), an OCI image index of three platforms with their attestations, pushed on
