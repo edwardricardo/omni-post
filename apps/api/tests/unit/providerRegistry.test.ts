@@ -14,6 +14,7 @@
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
 import { ProviderRegistryService } from "../../src/providers/providerRegistry.js";
 import type { ProviderAdapter } from "@ports/core";
+import { getOfferedProviderNames } from "@shared/types";
 import type { Result } from "@packages/shared/src/types";
 
 // Configuration flag
@@ -70,10 +71,25 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
 
   it("should have adapters registered for all built-in providers", () => {
     const registry = new ProviderRegistryService();
-    const builtInProviders = ["x", "instagram", "facebook", "tiktok", "youtube"];
+    const builtInProviders = ["x", "instagram", "facebook", "youtube"];
     const allHaveAdapters = builtInProviders.every((id) => registry.hasAdapter(id));
 
     expect(allHaveAdapters).toBeTruthy();
+  });
+
+  it("holds an adapter for every Platform the catalog offers and for no other", () => {
+    const registry = new ProviderRegistryService();
+    const withAdapter = registry.getProvidersWithAdapters().map((p) => p.id.toUpperCase());
+
+    expect([...withAdapter].sort()).toEqual([...getOfferedProviderNames()].sort());
+  });
+
+  it("holds no adapter for TikTok, which the catalog keeps as a Platform not yet offered", () => {
+    const registry = new ProviderRegistryService();
+
+    expect(registry.getAdapter("tiktok")).toBeUndefined();
+    expect(registry.hasAdapter("tiktok")).toBe(false);
+    expect(registry.getProvider("tiktok")?.id).toBe("tiktok");
   });
 
   it("should get specific provider by ID", () => {
@@ -142,6 +158,25 @@ describe("Provider Registry - Adapter Management", () => {
 
     expect(providersWithAdapters.length >= 5).toBeTruthy();
   });
+
+  it("offers for mention search exactly the Platforms whose adapter searches mentions", () => {
+    const registry = new ProviderRegistryService();
+
+    expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "x"]);
+  });
+
+  it("follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can", () => {
+    const registry = new ProviderRegistryService();
+    const searching = registry.getAdapter("x");
+    const notSearching = registry.getAdapter("linkedin");
+    if (!searching || !notSearching)
+      throw new Error("the registry holds no adapter for X or LinkedIn");
+
+    registry.registerAdapter("x", notSearching);
+    registry.registerAdapter("linkedin", searching);
+
+    expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "linkedin"]);
+  });
 });
 
 // ============================================================================
@@ -156,6 +191,16 @@ describe("Provider Registry - Filtering & Queries", () => {
 
     expect(allActive).toBeTruthy();
     expect(activeProviders.length > 0).toBeTruthy();
+  });
+
+  it("keeps TikTok in the catalog as coming soon and out of the active Platforms", () => {
+    const registry = new ProviderRegistryService();
+
+    const activeIds = registry.getActiveProviders().map((p) => p.id);
+
+    expect(registry.getProvider("tiktok")?.status).toBe("coming_soon");
+    expect(activeIds).not.toContain("tiktok");
+    expect(activeIds).toContain("x");
   });
 
   it("should check if individual provider supports capability", () => {

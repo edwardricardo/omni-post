@@ -105,8 +105,9 @@ vi.mock("@adapters/queue-bullmq", async (importOriginal) => {
 });
 
 let uuidCounter = 0;
-vi.mock("uuid", () => ({
-  v4: () => `mock-uuid-${++uuidCounter}`,
+vi.mock("node:crypto", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("node:crypto")>()),
+  randomUUID: () => `mock-uuid-${++uuidCounter}`,
 }));
 
 // The unit logs through `createLogger` from @observability/logger. Mocking `pino` instead

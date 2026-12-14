@@ -194,6 +194,9 @@
       "path": "./packages/providers/bluesky/tsconfig.build.json"
     },
     {
+      "path": "./packages/providers/built-in/tsconfig.build.json"
+    },
+    {
       "path": "./packages/providers/facebook/tsconfig.build.json"
     },
     {
@@ -216,9 +219,6 @@
     },
     {
       "path": "./packages/providers/threads/tsconfig.build.json"
-    },
-    {
-      "path": "./packages/providers/tiktok/tsconfig.build.json"
     },
     {
       "path": "./packages/providers/x/tsconfig.build.json"

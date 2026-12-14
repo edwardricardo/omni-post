@@ -1,5 +1,5 @@
 {
-  "name": "@providers/tiktok",
+  "name": "@providers/built-in",
   "private": true,
   "engines": {
     "node": ">=26.13.1 <27"
@@ -16,11 +16,20 @@
       "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
-    },
-    "./*": {
-      "development": "./src/*",
-      "default": "./dist/*"
     }
+  },
+  "dependencies": {
+    "@providers/bluesky": "workspace:*",
+    "@providers/facebook": "workspace:*",
+    "@providers/instagram": "workspace:*",
+    "@providers/linkedin": "workspace:*",
+    "@providers/pinterest": "workspace:*",
+    "@providers/snapchat": "workspace:*",
+    "@providers/telegram": "workspace:*",
+    "@providers/threads": "workspace:*",
+    "@providers/x": "workspace:*",
+    "@providers/youtube": "workspace:*",
+    "pino": "catalog:"
   },
   "scripts": {
     "test": "vitest run",
@@ -28,20 +37,10 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc -b tsconfig.build.json"
   },
-  "dependencies": {
-    "@adapters/external-apis": "workspace:*",
-    "@adapters/fallback-strategies": "workspace:*",
-    "@observability/logger": "workspace:*",
-    "@ports/core": "workspace:*",
-    "@providers/shared": "workspace:*",
-    "@shared/types": "workspace:*",
-    "axios": "catalog:",
-    "form-data": "catalog:",
-    "pino": "catalog:",
-    "prom-client": "catalog:"
-  },
   "devDependencies": {
+    "@observability/logger": "workspace:*",
     "@packages/vitest-shared": "workspace:*",
+    "@shared/types": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

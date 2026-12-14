@@ -34,7 +34,6 @@ const KIND = "social";
 const SCAN_RESULT = "the oauth-scopes scan result";
 const NOT_SCANNED = [
   "`apps/client/lib/utils/providerMapper.ts` (`getDefaultScopes`): client display metadata whose names, such as `read`, `write` and `r_liteprofile`, are not the providers' scope strings.",
-  "`packages/providers/tiktok/src/apiClient.ts` (the `scopes` of its auth service): the TikTok package's internal authorization service, which no connect flow of `apps/api` calls.",
 ];
 
 /** @typedef {import("./lib/inventory.mjs").Entry & { sources?: string[], grants?: string }} ScopeEntry */

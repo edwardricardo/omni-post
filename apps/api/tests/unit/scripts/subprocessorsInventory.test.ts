@@ -48,12 +48,13 @@ const MANIFESTS: Record<string, Entry> = {
   "packages/core/package.json": { name: "@w/core", peerDependencies: { peer: "1" } },
   "packages/testing/package.json": { name: "@w/t", dependencies: { mock: "1" } },
   "packages/providers/x/package.json": { name: "@w/x", dependencies: { xsdk: "1" } },
+  "packages/providers/instagram/package.json": { name: "@w/instagram" },
   [DB]: { name: "@w/db", optionalDependencies: { pay: "1" }, devDependencies: { lint: "1" } },
   "apps/api/node_modules/hidden/package.json": { dependencies: { hidden: "1" } },
   "packages/core/dist/package.json": { dependencies: { built: "1" } },
   "apps/admin/.next/package.json": { dependencies: { next: "1" } },
 };
-const KEPT = Object.keys(MANIFESTS).slice(0, 6);
+const KEPT = Object.keys(MANIFESTS).slice(0, 7);
 
 let root = "";
 let entries: Record<string, Entry> = {};
@@ -81,7 +82,7 @@ const section = (markdown: string, heading: string): string =>
 beforeEach(() => {
   root = mkdtempSync(path.join(tmpdir(), "subprocessors-inventory-test-"));
   Object.entries(MANIFESTS).forEach(([file, data]) => put(file, data));
-  put(SCHEMA, "enum Provider {\n  X\n  INSTAGRAM // reached by fetch\n}\n");
+  put(SCHEMA, "enum Provider {\n  X\n  INSTAGRAM // reached by fetch\n  TIKTOK // no package\n}\n");
   pendingBaseline = 0;
   tooling = [];
   const service = { ...SERVICE, productionPath: "yes", note: "N." };
@@ -134,6 +135,24 @@ describe("the scan", () => {
     expect(second.markdown).toBe(first.markdown);
     entries["xsdk"] = LIBRARY;
     expect(without((await build()).markdown)).toMatch(/\n- `x`\n- `instagram`$/);
+  });
+
+  it("leaves an enum value with no provider package out of the recipients, and names it as unreached", async () => {
+    const recipients = async (): Promise<string> =>
+      section((await build()).markdown, "Recipients without a dependency");
+    const unreached =
+      "No provider package holds these values of the enum, so the product reaches none of them:";
+    const before = await recipients();
+
+    expect(before).not.toMatch(/^- `tiktok`$/m);
+    expect(before).toContain(`${unreached} \`tiktok\`.`);
+    expect(section((await build()).markdown, "Summary")).toMatch(
+      /\| providers without a dependency +\| 1 +\|/
+    );
+    put("packages/providers/tiktok/package.json", { name: "@w/tiktok" });
+    const after = await recipients();
+    expect(after).toMatch(/\n- `instagram`\n- `tiktok`$/);
+    expect(after).toContain(`${unreached} none.`);
   });
 
   it("keeps the page on an edit that adds no name, and moves the scan hash on a planted name", async () => {

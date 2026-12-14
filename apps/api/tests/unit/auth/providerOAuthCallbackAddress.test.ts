@@ -61,18 +61,22 @@ async function loadHandler(variables: Record<string, string> = {}) {
     channels as unknown as ChannelRepository,
     { findById: vi.fn(async () => ({ ok: true, value: {} })) } as unknown as ProjectRepositoryPort
   );
-  return { handler, channels };
+  return { handler, channels, store };
 }
 
-/** A callback request to `/auth/callback/x`, with the query and headers a case gives it. */
+/**
+ * A callback request to `/auth/callback/<provider>`, X unless a case names another, with the query
+ * and headers a case gives it.
+ */
 function makeCallbackRequest(
   query: Record<string, string>,
-  headers: Record<string, string> = {}
+  headers: Record<string, string> = {},
+  provider = "x"
 ): FastifyRequest {
   return {
     method: "GET",
-    url: "/auth/callback/x",
-    params: { provider: "x" },
+    url: `/auth/callback/${provider}`,
+    params: { provider },
     query,
     headers,
   } as unknown as FastifyRequest;
@@ -167,5 +171,23 @@ describe("the OAuth callback's redirect", () => {
       query: { provider: "x", status: "connected" },
     });
     expect(channels.save).toHaveBeenCalledTimes(1);
+  });
+
+  it("lands on the client portal's connections page with the validation answer when the callback names TikTok, consuming no flow and storing no channel", async () => {
+    const { handler, channels, store } = await loadHandler(X_PAIR);
+    const { reply, sent } = makeReply();
+
+    await handler.handleCallback(
+      makeCallbackRequest({ code: "auth-code-1", state: "state-1" }, {}, "tiktok"),
+      reply
+    );
+
+    expect(landing(sent.location)).toEqual({
+      at: CONNECTIONS,
+      query: { error: "Invalid OAuth callback parameters" },
+    });
+    expect(store.consume).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(channels.save).not.toHaveBeenCalled();
   });
 });

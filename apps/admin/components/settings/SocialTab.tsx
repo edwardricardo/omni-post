@@ -1,7 +1,7 @@
 /**
  * @file SocialTab.tsx
  * @description Settings tab for social media provider OAuth credentials.
- *   Covers all 11 supported platforms in collapsible sections.
+ *   Covers every social credential group the form offers, each in a collapsible section.
  * @layer infrastructure
  */
 "use client";
@@ -68,7 +68,7 @@ interface SocialTabProps {
 
 /**
  * @component SocialTab
- * @description Renders 11 social platform credential forms in collapsible sections.
+ * @description Renders one credential form per social group, each in a collapsible section.
  *   Each section lazy-mounts its CredentialForm when opened.
  * @param props.groupStatus - Optional map of group → configured boolean from status
  */

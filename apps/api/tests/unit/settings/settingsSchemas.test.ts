@@ -37,6 +37,15 @@ describe("Settings Schemas", () => {
       expect(credentialGroupSchema.safeParse("").success).toBe(false);
       expect(credentialGroupSchema.safeParse("stripe").success).toBe(false);
     });
+
+    it("refuses SOCIAL_TIKTOK in every group parameter, so no settings route reads, writes, tests or deletes it", () => {
+      expect(credentialGroupSchema.safeParse("SOCIAL_TIKTOK").success).toBe(false);
+      expect(groupParamsSchema.safeParse({ group: "SOCIAL_TIKTOK" }).success).toBe(false);
+      expect(
+        groupKeyParamsSchema.safeParse({ group: "SOCIAL_TIKTOK", key: "accessToken" }).success
+      ).toBe(false);
+      expect(groupParamsSchema.safeParse({ group: "SOCIAL_YOUTUBE" }).success).toBe(true);
+    });
   });
 
   // ─── groupParamsSchema ─────────────────────────────────────────────

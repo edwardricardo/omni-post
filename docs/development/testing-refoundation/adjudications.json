@@ -182,7 +182,7 @@
         "apps/api/tests/providerRegistry.live.test.ts::should return only active providers",
         "apps/api/tests/providerRegistry.live.test.ts::should have X as active provider",
         "apps/api/tests/providerRegistry.live.test.ts::should only return active status providers",
-        "apps/api/tests/providerRegistry.live.test.ts::should have exactly 11 active providers",
+        "apps/api/tests/providerRegistry.live.test.ts::returns the ten active Platforms and leaves out TikTok, which the catalog holds as coming soon",
         "apps/api/tests/providerRegistry.live.test.ts::should return X provider details",
         "apps/api/tests/providerRegistry.live.test.ts::should include correct display name",
         "apps/api/tests/providerRegistry.live.test.ts::should include character limits",

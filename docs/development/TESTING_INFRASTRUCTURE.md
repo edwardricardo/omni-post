@@ -158,13 +158,15 @@ CI timings, from the plan (P): the merge critical path is about 10 minutes, `Tes
 | `@providers/linkedin`         | 6          | 108   | 1.2                 |
 | `@adapters/dead-letter-queue` | 4          | 94    | 1.6                 |
 
+`@providers/tiktok` left the tree after this run (#1131); the full table marks every package that did.
+
 <details>
 <summary>All 86 packages</summary>
 
 | Package                               | Test files | Tests | vitest Duration (s) | Notes                   |
 | ------------------------------------- | ---------- | ----- | ------------------- | ----------------------- |
 | `@apps/api`                           | 577        | 8,988 | 449.0               |                         |
-| `@providers/tiktok`                   | 12         | 624   | 5.7                 |                         |
+| `@providers/tiktok`                   | 12         | 624   | 5.7                 | left the tree, #1131    |
 | `@apps/client`                        | 43         | 541   | 22.9                |                         |
 | `@adapters/cache-redis`               | 9          | 175   | 1.2                 |                         |
 | `@providers/instagram`                | 9          | 125   | 2.8                 |                         |

@@ -333,8 +333,6 @@
         "packages/providers/snapchat/tests/SnapchatApiClient.writeFailFast.test.ts",
         "packages/providers/snapchat/tests/responseParsers.test.ts",
         "packages/providers/telegram/tests/TelegramAdapter.test.ts",
-        "packages/providers/tiktok/tests/TikTokAdapter.test.ts",
-        "packages/providers/tiktok/tests/apiClient.test.ts",
         "packages/providers/x/tests/XAdapter.content.test.ts",
         "packages/providers/x/tests/XAdapter.test.ts",
         "packages/providers/x/tests/XApiClient.writeFailFast.test.ts",

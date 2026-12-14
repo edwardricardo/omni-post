@@ -216,11 +216,6 @@ export const SECRETS_CATALOG: readonly SecretEntry[] = [
     description: "LinkedIn OAuth 2.0 client secret",
   },
   {
-    name: "TIKTOK_CLIENT_SECRET",
-    category: "OAUTH_PROVIDER",
-    description: "TikTok Marketing API client secret",
-  },
-  {
     name: "YOUTUBE_CLIENT_SECRET",
     category: "OAUTH_PROVIDER",
     description: "YouTube (Google Cloud Console) OAuth client secret",

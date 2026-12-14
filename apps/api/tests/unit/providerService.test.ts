@@ -125,6 +125,18 @@ describe("ProviderService - Get Providers by Capability", () => {
     expect(result.capability).toBe("stories");
     expect(result.providers.every((p) => p.capabilities.stories === true)).toBeTruthy();
   });
+
+  it("answers the active Platforms only, so TikTok is not offered as able to publish", async () => {
+    const service = new ProviderService(mockPrisma);
+
+    const result = await service.getProvidersByCapability("publish");
+    const ids = result.providers.map((p) => p.id);
+
+    expect(ids).not.toContain("tiktok");
+    expect(ids).toContain("x");
+    expect(result.providers.every((p) => p.status === "active")).toBe(true);
+    expect(result.total).toBe(result.providers.length);
+  });
 });
 
 // ========================================
@@ -235,6 +247,29 @@ describe("ProviderService - Validate Provider Constraints", () => {
       expect(Array.isArray(result.value.errors)).toBeTruthy();
       expect(result.value.errors.length >= 2).toBeTruthy();
     }
+  });
+
+  it("names the media types X does not allow and leaves the allowed ones out of the error", async () => {
+    const service = new ProviderService(mockPrisma);
+    const result = await service.validateProviderConstraints("x", {
+      text: "Launch day",
+      mediaTypes: ["image", "document", "video", "link"],
+    });
+
+    expect(result).toEqual({
+      ok: true,
+      value: { valid: false, errors: ["Unsupported media types: document, link"] },
+    });
+  });
+
+  it("accepts content whose every media type X allows", async () => {
+    const service = new ProviderService(mockPrisma);
+    const result = await service.validateProviderConstraints("x", {
+      text: "Launch day",
+      mediaTypes: ["image", "video", "gif"],
+    });
+
+    expect(result).toEqual({ ok: true, value: { valid: true } });
   });
 
   it("should return error for unknown provider", async () => {

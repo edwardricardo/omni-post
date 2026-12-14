@@ -33,16 +33,7 @@ import {
 } from "./services/CredentialResolver.js";
 import { ChannelAuthFailureRecorder } from "./services/ChannelAuthFailureRecorder.js";
 import { CredentialResolver } from "./services/CredentialResolver.js";
-import { createXAdapter } from "@providers/x";
-import { createInstagramAdapter } from "@providers/instagram";
-import { createFacebookAdapter } from "@providers/facebook";
-import { createYouTubeAdapter } from "@providers/youtube";
-import { createTikTokAdapter } from "@providers/tiktok";
-import { createSnapchatAdapter } from "@providers/snapchat";
-import { createTelegramAdapter } from "@providers/telegram";
-import { createPinterestAdapter } from "@providers/pinterest";
-import { createLinkedInAdapter } from "@providers/linkedin";
-import { createBlueskyAdapter } from "@providers/bluesky";
+import { createBuiltInAdapters } from "@providers/built-in";
 import type { Provider, PrismaClient } from "@infra/prisma";
 import { setTenantGuc } from "@infra/prisma/extensions/tenantGuc.js";
 import { verifyDatabaseAuth } from "./container/workerContainer.js";
@@ -98,18 +89,7 @@ const MENTION_CREDENTIALS_FAILED_REASON_BY_KIND: Readonly<
   [CREDENTIAL_FAILURE_KINDS.lookupFailed]: MENTION_CREDENTIALS_FAILED_REASONS.lookupFailed,
 };
 
-const providerAdapters: Record<string, ProviderAdapter> = {
-  x: createXAdapter({ logger }),
-  instagram: createInstagramAdapter({ logger }),
-  facebook: createFacebookAdapter({ logger }),
-  youtube: createYouTubeAdapter({ logger }),
-  tiktok: createTikTokAdapter({ logger }),
-  snapchat: createSnapchatAdapter({ logger }),
-  telegram: createTelegramAdapter({ logger }),
-  pinterest: createPinterestAdapter({ logger }),
-  linkedin: createLinkedInAdapter({ logger }),
-  bluesky: createBlueskyAdapter({ logger }),
-};
+const providerAdapters: Record<string, ProviderAdapter> = createBuiltInAdapters({ logger });
 
 interface TrackedTermPayload {
   id: string;

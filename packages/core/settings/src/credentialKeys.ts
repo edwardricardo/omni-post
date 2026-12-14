@@ -9,7 +9,9 @@ import type { CredentialGroup } from "@core/domain/value-objects/CredentialGroup
 
 /**
  * Expected keys for each credential group. Acts as a whitelist —
- * setGroupSettings rejects any key not listed here.
+ * setGroupSettings rejects any key not listed here. A group with an empty
+ * list is not configurable: no key of it is accepted or returned, and the
+ * configuration status leaves it out.
  */
 export const CREDENTIAL_KEYS: Record<CredentialGroup, string[]> = {
   STRIPE: [
@@ -61,7 +63,9 @@ export const CREDENTIAL_KEYS: Record<CredentialGroup, string[]> = {
   SOCIAL_INSTAGRAM: ["appId", "appSecret", "accessToken"],
   SOCIAL_X: ["apiKey", "apiSecret", "accessToken", "accessTokenSecret"],
   SOCIAL_YOUTUBE: ["clientId", "clientSecret", "accessToken"],
-  SOCIAL_TIKTOK: ["clientId", "clientSecret", "accessToken", "analyticsApiKey", "researchApiKey"],
+  // The catalog holds TikTok as a Platform not yet offered, so its group stays a value of the enum
+  // and accepts no key.
+  SOCIAL_TIKTOK: [],
   SOCIAL_LINKEDIN: ["clientId", "clientSecret", "accessToken"],
   SOCIAL_SNAPCHAT: ["clientId", "clientSecret", "accessToken"],
   SOCIAL_TELEGRAM: ["botToken"],

@@ -1,0 +1,41 @@
+{
+  "extends": "../../../tsconfig.build.base.json",
+  "compilerOptions": {
+    "outDir": "./dist",
+    "rootDir": "./src"
+  },
+  "include": ["src/**/*"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.test.tsx", "**/*.stories.tsx"],
+  "references": [
+    {
+      "path": "../bluesky/tsconfig.build.json"
+    },
+    {
+      "path": "../facebook/tsconfig.build.json"
+    },
+    {
+      "path": "../instagram/tsconfig.build.json"
+    },
+    {
+      "path": "../linkedin/tsconfig.build.json"
+    },
+    {
+      "path": "../pinterest/tsconfig.build.json"
+    },
+    {
+      "path": "../snapchat/tsconfig.build.json"
+    },
+    {
+      "path": "../telegram/tsconfig.build.json"
+    },
+    {
+      "path": "../threads/tsconfig.build.json"
+    },
+    {
+      "path": "../x/tsconfig.build.json"
+    },
+    {
+      "path": "../youtube/tsconfig.build.json"
+    }
+  ]
+}

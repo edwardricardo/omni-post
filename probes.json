@@ -28753,114 +28753,6 @@
       "subjectHash": "5414e0362b2c621fc1ec297f4188c79358925e80913d9e6b49b56dc722ba78a4",
       "testHash": "c4836b60a0b37f33c66c94c063f6eb2db025c4f1ed9ef6708608ebf192331911"
     },
-    "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns AUTH when credentials are incomplete": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/TikTokAdapter.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^TikTokAdapter publish — auth & validation returns AUTH when credentials are incomplete$",
-          "--reporter=json"
-        ],
-        "cwd": "packages/providers/tiktok"
-      },
-      "gutted": 5,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["packages/providers/tiktok/src/TikTokAdapter.ts"],
-      "subjectHash": "dcd9c1167719d6a6552c6dc6c6d75a3dd66bfc2f39fec253fb2da056dda279f8",
-      "testHash": "0e47da9f6611c2c97ab9d82ba92f998d1664a19fd3f939f38d4e1657a6cbfe2e"
-    },
-    "packages/providers/tiktok/tests/TikTokAdapter.test.ts::returns INVALID_MEDIA_TYPE for mixed image+video media": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/TikTokAdapter.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^TikTokAdapter render — video posts returns INVALID_MEDIA_TYPE for mixed image\\+video media$",
-          "--reporter=json"
-        ],
-        "cwd": "packages/providers/tiktok"
-      },
-      "gutted": 5,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["packages/providers/tiktok/src/TikTokAdapter.ts"],
-      "subjectHash": "dcd9c1167719d6a6552c6dc6c6d75a3dd66bfc2f39fec253fb2da056dda279f8",
-      "testHash": "0e47da9f6611c2c97ab9d82ba92f998d1664a19fd3f939f38d4e1657a6cbfe2e"
-    },
-    "packages/providers/tiktok/tests/apiClient.test.ts::returns mapped video list": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/apiClient.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^TikTokApiClient getUserVideos returns mapped video list$",
-          "--reporter=json"
-        ],
-        "cwd": "packages/providers/tiktok"
-      },
-      "gutted": 17,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["packages/providers/tiktok/src/apiClient.ts"],
-      "subjectHash": "d4e1f77bf419fc7952d2401ab946a147c2ec2179bb35ce814ebee46f39440099",
-      "testHash": "90ebec2be5bda212fb65df0d38f34f4479a0346e28d4819c4c402920c9a49df0"
-    },
-    "packages/providers/tiktok/tests/apiClient.test.ts::throws on error response": {
-      "blockClass": "BEHAVIOURAL",
-      "command": {
-        "argv": [
-          "pnpm",
-          "exec",
-          "vitest",
-          "run",
-          "tests/apiClient.test.ts",
-          "--config",
-          "vitest.config.ts",
-          "-t",
-          "^TikTokApiClient getUserVideos throws on error response$",
-          "--reporter=json"
-        ],
-        "cwd": "packages/providers/tiktok"
-      },
-      "gutted": 17,
-      "outcome": "RED",
-      "partial": [],
-      "reason": null,
-      "sample": "behavioural",
-      "sha": "aefe478739d9ee28cdd54e49cdf5b2443c432e93",
-      "subject": ["packages/providers/tiktok/src/apiClient.ts"],
-      "subjectHash": "d4e1f77bf419fc7952d2401ab946a147c2ec2179bb35ce814ebee46f39440099",
-      "testHash": "90ebec2be5bda212fb65df0d38f34f4479a0346e28d4819c4c402920c9a49df0"
-    },
     "packages/providers/x/tests/XApiClient.writeFailFast.test.ts::does NOT return a synthetic {id:'queued'} response on failure": {
       "blockClass": "TITLE-CONTRADICTION",
       "command": {
@@ -29678,11 +29570,11 @@
     "BEHAVIOURAL": {
       "GREEN": 34,
       "LOAD-ERROR": 173,
-      "RED": 395,
-      "conclusive": 429,
-      "greenRate": 0.0793,
+      "RED": 391,
+      "conclusive": 425,
+      "greenRate": 0.08,
       "lintRule": false,
-      "probes": 602
+      "probes": 598
     },
     "CONDITIONAL-ONLY": {
       "GREEN": 0,

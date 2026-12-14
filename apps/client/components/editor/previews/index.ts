@@ -15,7 +15,6 @@ export { MediaGrid } from "./MediaGrid";
 export { PinterestPreview } from "./PinterestPreview";
 export { SnapchatPreview } from "./SnapchatPreview";
 export { TelegramPreview } from "./TelegramPreview";
-export { TikTokPreview } from "./TikTokPreview";
 export { TwitterPreview } from "./TwitterPreview";
 export { YouTubePreview } from "./YouTubePreview";
 export { useObjectURLs } from "./useObjectURL";

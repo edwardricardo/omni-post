@@ -270,7 +270,6 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
-| TikTok      | axios 1.21.1                                                                                | Publish, analytics, hashtag discovery        |
 | LinkedIn    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | Pinterest   | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Snapchat    | Direct API (fetch)                                                                          | Publish, analytics                           |
@@ -435,7 +434,7 @@ Docker Hub when the mirror cannot answer.
 
 ### Social Platform Registrations Required
 
-X Developer Portal, Meta (Instagram + Facebook), Google (YouTube), TikTok for Developers, LinkedIn Developer, Pinterest Developers, Snapchat for Business, Telegram Bot API, Bluesky AT Protocol.
+X Developer Portal, Meta (Instagram + Facebook), Google (YouTube), LinkedIn Developer, Pinterest Developers, Snapchat for Business, Telegram Bot API, Bluesky AT Protocol.
 
 ---
 

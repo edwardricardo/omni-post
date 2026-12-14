@@ -5,6 +5,8 @@
  * @layer domain
  */
 
+import { PROVIDER_NAMES, type ProviderName } from "../types.js";
+
 export type ProviderId =
   | "x"
   | "instagram"
@@ -206,7 +208,7 @@ export const PROVIDER_CONFIGS: Record<string, ProviderMetadata> = {
       maxVideoDuration: 10 * 60, // 10 minutes
       maxVideoSize: 4 * 1024 * 1024 * 1024, // 4GB
     },
-    status: "active",
+    status: "coming_soon",
     description: "Create and share short-form videos on TikTok",
     authType: "oauth",
     requiredScopes: ["video.publish", "video.upload"],
@@ -386,35 +388,54 @@ export const PROVIDER_CONFIGS: Record<string, ProviderMetadata> = {
 } as const;
 
 /**
- * Get provider configuration by ID
+ * @description Looks up the catalog entry of a Platform.
+ * @param providerId - Catalog id of the Platform, lower case.
+ * @returns The entry, or `undefined` when the catalog holds no Platform under that id.
  */
 export function getProviderConfig(providerId: string): ProviderMetadata | undefined {
   return PROVIDER_CONFIGS[providerId];
 }
 
 /**
- * Get all active providers
+ * @description Lists the catalog entries whose status is `active`.
+ * @returns The active entries, in catalog order.
  */
 export function getActiveProviders(): ProviderMetadata[] {
   return Object.values(PROVIDER_CONFIGS).filter((p) => p.status === "active");
 }
 
 /**
- * Get provider IDs
+ * @description Lists the Platforms a plan can include: the provider names whose catalog entry is
+ *   `active`. A Platform in another status is not sold.
+ * @returns The offered provider names, in the order of `PROVIDER_NAMES`.
+ */
+export function getOfferedProviderNames(): ProviderName[] {
+  return PROVIDER_NAMES.filter((name) => PROVIDER_CONFIGS[name.toLowerCase()]?.status === "active");
+}
+
+/**
+ * @description Lists the catalog id of every Platform, whatever its status.
+ * @returns The ids, in catalog order.
  */
 export function getProviderIds(): string[] {
   return Object.keys(PROVIDER_CONFIGS);
 }
 
-/**
- * Validate content against provider constraints
- */
+/** The verdict of a content check against one Platform's limits. */
 export interface ValidationResult {
   valid: boolean;
   errors: string[];
   warnings: string[];
 }
 
+/**
+ * @description Checks a post's text and media count against one Platform's limits. Text above 80%
+ *   of the character limit, and within it, yields a warning.
+ * @param providerId - Catalog id of the Platform, lower case.
+ * @param content - Text of the post.
+ * @param mediaCount - Number of media files attached to the post.
+ * @returns The verdict; invalid with one error when the catalog holds no Platform under that id.
+ */
 export function validateContentForProvider(
   providerId: string,
   content: string,
@@ -463,7 +484,11 @@ export function validateContentForProvider(
 }
 
 /**
- * Validate content for multiple providers
+ * @description Checks a post's text and media count against the limits of several Platforms.
+ * @param providerIds - Catalog ids of the Platforms, lower case.
+ * @param content - Text of the post.
+ * @param mediaCount - Number of media files attached to the post.
+ * @returns The verdict of each Platform, keyed by its id.
  */
 export function validateContentForProviders(
   providerIds: string[],
@@ -480,7 +505,9 @@ export function validateContentForProviders(
 }
 
 /**
- * Get the most restrictive character limit from selected providers
+ * @description Finds the lowest character limit among the given Platforms.
+ * @param providerIds - Catalog ids of the Platforms, lower case; an unknown id is skipped.
+ * @returns The lowest limit; 280 when no id names a Platform of the catalog.
  */
 export function getMostRestrictiveCharLimit(providerIds: string[]): number {
   let minLimit = Infinity;
@@ -496,7 +523,9 @@ export function getMostRestrictiveCharLimit(providerIds: string[]): number {
 }
 
 /**
- * Get the most restrictive media limit from selected providers
+ * @description Finds the lowest media-per-post limit among the given Platforms.
+ * @param providerIds - Catalog ids of the Platforms, lower case; an unknown id is skipped.
+ * @returns The lowest limit; 4 when no id names a Platform of the catalog.
  */
 export function getMostRestrictiveMediaLimit(providerIds: string[]): number {
   let minLimit = Infinity;

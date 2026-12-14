@@ -4,7 +4,9 @@
  *              environment. Neither variable set leaves the provider unconfigured: initiation
  *              never redirects to consent and the callback never sends a token request. Exactly
  *              one set stops the module from loading and names the missing variable. Both set
- *              run the flow with that pair. The env module is replaced by a mutable object and
+ *              run the flow with that pair. A Platform the flow does not offer, TikTok, is
+ *              refused by the request's validation however the environment is set. The env
+ *              module is replaced by a mutable object and
  *              the provider modules are re-imported per case, because they read env at load.
  * @layer infrastructure
  */
@@ -25,7 +27,6 @@ const PROVIDERS = [
   ["instagram", "INSTAGRAM_CLIENT_ID", "INSTAGRAM_CLIENT_SECRET"],
   ["facebook", "FACEBOOK_CLIENT_ID", "FACEBOOK_CLIENT_SECRET"],
   ["youtube", "YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET"],
-  ["tiktok", "TIKTOK_CLIENT_ID", "TIKTOK_CLIENT_SECRET"],
   ["linkedin", "LINKEDIN_CLIENT_ID", "LINKEDIN_CLIENT_SECRET"],
   ["pinterest", "PINTEREST_CLIENT_ID", "PINTEREST_CLIENT_SECRET"],
   ["snapchat", "SNAPCHAT_CLIENT_ID", "SNAPCHAT_CLIENT_SECRET"],
@@ -90,12 +91,12 @@ const makeReply = () => {
   return { reply: reply as unknown as FastifyReply, sent };
 };
 
-const initiationRequest = () =>
+const initiationRequest = (provider = "x") =>
   ({
     method: "GET",
-    url: "/auth/x",
+    url: `/auth/${provider}`,
     customerUser: { accountId: ACCOUNT_ID },
-    params: { provider: "x" },
+    params: { provider },
     query: { projectId: PROJECT_ID },
   }) as unknown as FastifyRequest;
 
@@ -174,6 +175,18 @@ describe("OAuth provider credentials", () => {
     expect(consent.origin + consent.pathname).toBe("https://twitter.com/i/oauth2/authorize");
     expect(consent.searchParams.get("client_id")).toBe("x-client-id");
     expect(store.put).toHaveBeenCalledTimes(1);
+  });
+
+  it("refuses initiation for TikTok with the request's validation answer, storing no flow", async () => {
+    const { handler, store } = await loadHandler(X_PAIR);
+    const { reply, sent } = makeReply();
+
+    await handler.initiateOAuth(initiationRequest("tiktok"), reply);
+
+    expect(sent.statusCode).toBe(400);
+    expect(sent.body).toEqual({ ok: false, error: "Invalid request parameters" });
+    expect(sent.location).toBeUndefined();
+    expect(store.put).not.toHaveBeenCalled();
   });
 
   it("authenticates the X token request with the configured pair", async () => {

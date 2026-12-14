@@ -1405,7 +1405,7 @@
       "healthy": "All critical services configured",
       "partial": "Some services need configuration",
       "unconfigured": "No services configured yet",
-      "socialCount": "{count}/11 configured",
+      "socialCount": "{count}/{total} configured",
       "clickToConfigure": "Click any card to configure"
     },
     "groups": {
@@ -1420,7 +1420,6 @@
       "SOCIAL_INSTAGRAM": "Instagram",
       "SOCIAL_X": "X (Twitter)",
       "SOCIAL_YOUTUBE": "YouTube",
-      "SOCIAL_TIKTOK": "TikTok",
       "SOCIAL_LINKEDIN": "LinkedIn",
       "SOCIAL_SNAPCHAT": "Snapchat",
       "SOCIAL_TELEGRAM": "Telegram",
@@ -1475,8 +1474,6 @@
       "defaultLanguage": "Default Language",
       "turnstileSiteKey": "Turnstile Site Key",
       "turnstileSecretKey": "Turnstile Secret Key",
-      "analyticsApiKey": "Analytics API Key",
-      "researchApiKey": "Research API Key",
       "priceStarterMonthly": "Starter Monthly Price ID",
       "priceStarterYearly": "Starter Yearly Price ID",
       "priceProMonthly": "Pro Monthly Price ID",

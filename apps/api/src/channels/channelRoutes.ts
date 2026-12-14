@@ -37,7 +37,7 @@ import { withSystemContext } from "../security/tenantContext.js";
 const CreateChannelBody = z.object({
   projectId: IdSchema,
   name: z.string().min(1).max(256),
-  platform: z.enum(["X", "INSTAGRAM", "FACEBOOK", "YOUTUBE", "TIKTOK"]),
+  platform: z.enum(["X", "INSTAGRAM", "FACEBOOK", "YOUTUBE"]),
   credentials: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -234,11 +234,15 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * POST /channels
-   * Create a new channel within a project. Credentials are optional at creation
-   * time: omitted or `{}` registers the channel PENDING for the OAuth flow to
-   * fill; anything else must satisfy the channel credentials invariant or the
-   * request is answered 400 with the invariant's message.
+   * @method createChannel
+   * @description POST /channels. Creates a channel within a project, on one of the Platforms the
+   *   body accepts; any other Platform is answered 400. Credentials are optional at creation
+   *   time: omitted or `{}` registers the channel PENDING for the OAuth flow to fill; anything
+   *   else must satisfy the channel credentials invariant or the request is answered 400 with the
+   *   invariant's message.
+   * @param request - The request, whose body carries the project, the name, the Platform and the
+   *   credentials
+   * @param reply - The reply that carries the created channel, or the refusal
    */
   async createChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -308,8 +312,10 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /channels/:channelId
-   * Retrieve a single channel by ID.
+   * @method getChannel
+   * @description GET /channels/:channelId. Answers one channel of the caller's account.
+   * @param request - The request, whose params carry the channel id
+   * @param reply - The reply that carries the channel, or the refusal
    */
   async getChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -328,10 +334,12 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * GET /projects/:projectId/channels
-   * List all channels belonging to a project. Project name is looked up once
-   * (all rows share the same project); usage is batched across all channels
-   * in a single `groupBy` query — no N+1.
+   * @method listChannelsByProject
+   * @description GET /projects/:projectId/channels. Lists the channels of one of the caller's
+   *   projects. Project name is looked up once (all rows share the same project); usage is
+   *   batched across all channels in a single `groupBy` query — no N+1.
+   * @param request - The request, whose params carry the project id
+   * @param reply - The reply that carries the channels, or the refusal
    */
   async listChannelsByProject(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -359,11 +367,14 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * PUT /channels/:channelId
-   * Update a channel's handle or credentials. Sent credentials replace the
-   * stored ones whole, so they must satisfy the channel credentials invariant
-   * (`{}` included: storing it would erase them) or the request is answered
-   * 400 with the invariant's message. Omitted credentials keep the stored ones.
+   * @method updateChannel
+   * @description PUT /channels/:channelId. Updates a channel's handle or credentials. Sent
+   *   credentials replace the stored ones whole, so they must satisfy the channel credentials
+   *   invariant (`{}` included: storing it would erase them) or the request is answered 400 with
+   *   the invariant's message. Omitted credentials keep the stored ones.
+   * @param request - The request, whose params carry the channel id and whose body carries the
+   *   name and the credentials
+   * @param reply - The reply that carries the updated channel, or the refusal
    */
   async updateChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -412,8 +423,11 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * DELETE /channels/:channelId
-   * Soft-delete a channel (sets deletedAt = now, data retained for audit).
+   * @method deleteChannel
+   * @description DELETE /channels/:channelId. Soft-deletes a channel of the caller's account (sets
+   *   deletedAt = now, data retained for audit).
+   * @param request - The request, whose params carry the channel id
+   * @param reply - The reply that confirms the deletion, or the refusal
    */
   async deleteChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -441,11 +455,14 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * POST /channels/bluesky/connect
-   * Connect a Bluesky account using App Password authentication.
-   * Validates credentials immediately by calling AtpAgent.login(), then stores
-   * the identifier + appPassword as the channel credentials JSON so the worker
-   * can re-authenticate on each publish.
+   * @method connectBluesky
+   * @description POST /channels/bluesky/connect. Connects a Bluesky account using App Password
+   *   authentication. Validates credentials immediately by calling AtpAgent.login(), then stores
+   *   the identifier + appPassword as the channel credentials JSON so the worker can
+   *   re-authenticate on each publish.
+   * @param request - The request, whose body carries the project, the identifier and the App
+   *   Password
+   * @param reply - The reply that carries the connected channel, or the refusal
    */
   async connectBluesky(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -522,10 +539,12 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * PATCH /channels/:channelId/set-primary
-   * Promotes a channel to primary for its (project, provider) pair. Atomically
-   * unmarks any sibling that was previously primary, so the partial unique index
-   * is never violated. Idempotent — re-marking a primary channel is a no-op.
+   * @method setPrimaryChannel
+   * @description PATCH /channels/:channelId/set-primary. Promotes a channel to primary for its
+   *   (project, provider) pair. Atomically unmarks any sibling that was previously primary, so the
+   *   partial unique index is never violated. Idempotent — re-marking a primary channel is a no-op.
+   * @param request - The request, whose params carry the channel id
+   * @param reply - The reply that carries the promoted channel, or the refusal
    */
   async setPrimaryChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -563,9 +582,11 @@ class ChannelRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * DELETE /channels/:channelId/hard
-   * Hard-delete a channel and ALL cascade data permanently (irreversible).
-   * SUPER_ADMIN only. Cascades to publishLogs, analytics.
+   * @method hardDeleteChannel
+   * @description DELETE /channels/:channelId/hard. Hard-deletes a channel and ALL cascade data
+   *   permanently (irreversible). SUPER_ADMIN only. Cascades to publishLogs, analytics.
+   * @param request - The request, whose params carry the channel id
+   * @param reply - The reply that confirms the deletion, or the refusal
    */
   async hardDeleteChannel(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -599,8 +620,8 @@ class ChannelRouteHandler extends BaseRouteHandler {
 // ─── Plugin ──────────────────────────────────────────────────────────────────
 
 /**
- * Fastify plugin registering all channel management endpoints.
- * Resolves ChannelRepository and ProjectRepositoryPort from the DI container.
+ * @description Fastify plugin registering all channel management endpoints.
+ * @param fastify - The instance the endpoints are registered on
  */
 export const channelRoutes: FastifyPluginAsync = async (fastify) => {
   const container = (

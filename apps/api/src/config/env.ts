@@ -290,11 +290,6 @@ const serverSchema = {
   LINKEDIN_CLIENT_SECRET: z.string().optional(),
   LINKEDIN_REDIRECT_URI: urlString.optional(),
 
-  // ── Provider OAuth — TikTok ─────────────────────────────────────────
-  TIKTOK_CLIENT_ID: z.string().optional(),
-  TIKTOK_CLIENT_SECRET: z.string().optional(),
-  TIKTOK_REDIRECT_URI: urlString.optional(),
-
   // ── Provider OAuth — YouTube ────────────────────────────────────────
   YOUTUBE_CLIENT_ID: z.string().optional(),
   YOUTUBE_CLIENT_SECRET: z.string().optional(),

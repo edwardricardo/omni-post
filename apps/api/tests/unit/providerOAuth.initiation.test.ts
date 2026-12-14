@@ -5,6 +5,7 @@
  */
 import { describe, it, beforeEach, expect } from "vitest";
 import { randomBytes } from "node:crypto";
+import { AppError, ErrorCode } from "@shared/types";
 import { oauthProviders } from "../../src/auth/providerOAuth.js";
 
 let oauthStates: Map<string, Record<string, unknown>>;
@@ -54,12 +55,24 @@ describe("ProviderOAuth - OAuth Initiation", () => {
     expect(provider.config.scopes.some((s: string) => s.includes("youtube"))).toBeTruthy();
   });
 
-  it("should generate authorization URL for TikTok", () => {
-    const provider = oauthProviders.tiktok;
-
-    expect(provider).toBeTruthy();
-    expect(provider.config.scopes.includes("video.upload")).toBeTruthy();
+  it("holds no OAuth entry for TikTok, which the catalog keeps as a Platform not yet offered", () => {
+    expect(oauthProviders.tiktok).toBeUndefined();
+    expect(oauthProviders.youtube.id).toBe("youtube");
   });
+
+  it.each(["telegram", "bluesky", "threads"] as const)(
+    "refuses an authorization code for %s, which has no OAuth flow, with a configuration error that names it",
+    async (id) => {
+      const refusal = oauthProviders[id].validateCode("auth-code", "state");
+
+      await expect(refusal).rejects.toBeInstanceOf(AppError);
+      await expect(refusal).rejects.toMatchObject({
+        code: ErrorCode.CONFIGURATION_ERROR,
+        statusCode: 500,
+        details: { provider: id },
+      });
+    }
+  );
 
   it("should include required OAuth parameters in URL", () => {
     const provider = oauthProviders.x;
