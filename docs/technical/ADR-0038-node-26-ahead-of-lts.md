@@ -17,6 +17,8 @@
 - **Amended**: 2026-12-09, §"Amendment of 2026-12-09: the story runs without the DEP0205 flag" (the
   Storybook family moves to 11.0.0, which loads `.storybook/main.ts` without `module.register()` on
   Node 26, and both `test:stories` scripts drop `--disable-warning=DEP0205`)
+- **Amended**: 2026-12-14, §"Amendment of 2026-12-14: Node 26.15.0" (both image stages move to
+  26.15.0, the security release of 2026-12-09, and the `libc6-patched` stage leaves)
 - **Amends**: slice `0.16` of `openspec/changes/testing-refoundation/tasks.md` ("the runtime follows
   LTS, never Current") and its dating to 2026-10-28 by tracker decisions D46 and D51 (entries of the tracker's Decisions log, removed from the tree on 2026-11-11)
 - **Related**: [ADR-0017](ADR-0017-production-build-bundler.md) (the image build model);
@@ -415,6 +417,75 @@ a DEP0205 a later release prints there, the fallback to `module.register()` amon
 run's output, where the battery reads it as a warning line. The review is recorded in the watchlist
 entry `storybook-11-dep0205` (`scripts/testing/maturity-watchlist.json`).
 
+## Amendment of 2026-12-14: Node 26.15.0
+
+Taken on 2026-12-14 by the Maintainer's decisions of 2026-12-09 and 2026-12-14: Node 26.15.0, the
+security release of 2026-12-09 (`nodejs.org/dist/index.json` dates it 2026-12-07), in both stages of
+the four images. It is the case "A 26.x security release" of §"Revisit if", and a deviation inside
+the 7-day buffer, as ADR-0036 takes every security floor: 26.15.0, published at
+2026-12-09T08:56:45Z, matures from 2026-12-16T08:56Z. The Maintainer decided on 2026-12-09 that Node
+is raised in a change of its own as soon as images that run the release exist, and on 2026-12-14
+that the change is made that day. The sentences of the amendments of 2026-11-14 and 2026-11-18 that
+name 26.13.1 as the release both image stages run describe the state before this amendment. This
+amendment inserts no pointer into those sections, which stay as accepted, and gives the reach in
+prose rather than in a per-CVE table, because no per-CVE reach assessment was made.
+
+**What 26.15.0 fixes on the 26.x line** (the [release notes](https://github.com/nodejs/node/releases/tag/v26.15.0),
+read on 2026-12-14): seventeen CVEs, four High, twelve Medium and one Low. The High ones are
+"http2: keep FileHandle alive during in-flight reads" (CVE-2026-143941), "tls: reset authorized
+when renegotiating" (CVE-2026-143942), "tls: handle bracketed IPv6 server identities"
+(CVE-2026-143943) and "crypto: avoid prompts when parsing public PEM" (CVE-2026-143948). The Medium
+ones are in `http2`, `tls`, `https`, `http`, `net` and `fs`, and the Low one in the permission
+model. The release moves the bundled OpenSSL to 3.5.10 and undici to 8.14.1, and also updates
+llhttp (9.5.0), libffi (3.8.2), simdjson (5.3.0), nbytes (0.1.5) and zstd (1.6.0). The
+`llhttp_errno` list of llhttp 9.5.0 holds the same 37 names, in the same order, as that of 9.4.4,
+which 26.13.1 vendors (`deps/llhttp/include/llhttp.h` at the tags `v26.13.1` and `v26.15.0`).
+
+**Reach in this repository**, read on 2026-12-14: no non-test source file of `apps/api`,
+`apps/workers`, `infra` or `packages` imports `node:http2`, `node:https` or `node:tls`, under
+either name, so no process of the four images terminates TLS or serves HTTP/2 itself; the portals
+run Next's plain-HTTP standalone server. The reach through dependencies was not measured, and the
+outbound `fetch` path takes the undici update. The floor is taken without a per-CVE reach
+assessment, as ADR-0036 asks of a security floor.
+
+**What moved.**
+
+| Site                                | Before                                                                                                                   | After                                                                                                                                                                       |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build stage of the four Dockerfiles | `node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1`                     | `node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`                                                                        |
+| Production stage                    | `gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84` (v26.13.1) | `gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed` (v26.15.0; the `latest` index, uploaded 2026-12-09T21:24:05Z) |
+| `libc6-patched` stage               | present in all four Dockerfiles                                                                                          | removed: the new runtime digest holds `libc6` `2.41-12+deb13u6` itself                                                                                                      |
+
+`engines.node` moves from `>=26.13.1 <27` to `>=26.15.0 <27` in the same pull request, in a commit
+of its own, by the Maintainer's decision of 2026-12-14; `.nvmrc` stays `26`.
+
+Measured on 2026-12-14 on that commit, under Node 26.15.0: `scripts/testing/engines-node-gate.mjs`
+reads 92 manifests at `>=26.15.0 <27`; `pnpm install --frozen-lockfile` leaves `pnpm-lock.yaml`
+unchanged; and the `actions/node-versions` manifest lists 26.15.0 as its newest 26.x, the release
+the shared `setup-node` step resolves from `.nvmrc`. The floor is a declaration and fails nothing by
+itself: that residual is still the plan row `ENGINES-NODE-FLOOR-FAILS-NOTHING`
+(`docs/product/plan/cross-cutting.md`).
+
+**Measured on 2026-12-14.**
+
+- The `latest` index of `gcr.io/distroless/nodejs26-debian13` (`a307edfd`) and the tag
+  `node:26.15.0-bookworm-slim` (`4a580776`) were read at their registries, and the `linux/amd64`
+  image of each was run with `podman`: both run v26.15.0, and the distroless image's
+  `var/lib/dpkg/status.d/libc6` reads `2.41-12+deb13u6` (DSA-6693-1) and its
+  `var/lib/dpkg/status.d/libssl3t64` reads `3.5.10-1~deb13u1` (DSA-6682-1).
+- Trivy 0.76.2 (database of 2026-12-14T01:16:37Z) with the gate's flags and an ignore file that
+  holds no entry finds three HIGH vulnerabilities in `13e3ac17` (CVE-2026-136270 in `libc6`,
+  CVE-2026-107494 and CVE-2026-124709 in `libssl3t64`) and none in `a307edfd` (debian 13.8).
+- The four images build with `podman` from this change; each runs `/nodejs/bin/node` v26.15.0 as
+  `nonroot`; argon2 round-trips in the API image; the API and workers `CMD` entries resolve their
+  module graph and stop at the environment validation; both portal images answer 200 on
+  `/api/health` and `/` and pass `podman healthcheck run`; and the same Trivy finds no HIGH or
+  CRITICAL vulnerability in any of the four, with the ignore file that holds no entry and with this
+  repository's `.trivyignore`, which the two OpenSSL entries left with this change.
+- Build and runtime both run 26.15.0.
+
+**The re-check.** The watchlist entry `libc6-stage-remove` left with the stage it watched.
+
 ## Legal impact
 
 None: the runtime version changes. No personal data, cookie or storage key, OAuth scope, recipient,
@@ -448,6 +519,12 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   `docs/deployment/DEPLOYMENT_CHECKLIST.md — updated: Node.js 26 and pnpm 12.6.0` (operators need
   v26.13.1 or a later 26.x; `engines.node` `>=26.13.1 <27`). No Dockerfile, repository variable or
   secret, runtime variable or external account changes.
+- The amendment of 2026-12-14: both stages of the four Dockerfiles move to 26.15.0 and the
+  `libc6-patched` stage leaves, recorded in `docs/deployment/base-images.md` (§"Moved to Node
+  26.15.0 on 2026-12-14");
+  `docs/deployment/DEPLOYMENT_CHECKLIST.md — updated: Node.js 26 and pnpm 12.6.0` (operators need
+  v26.15.0 or a later 26.x; `engines.node` `>=26.15.0 <27`). No repository variable or secret,
+  runtime variable or external account changes.
 
 ## Revisit if
 
@@ -492,7 +569,10 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   since 2026-10-22, `docker.io/library/node:26.12.1-bookworm-slim@sha256:28147155d47dc31abe0a46e0d12b59b2fb3d0a2dcc5dc65fce76a074180b16fe`
   and `gcr.io/distroless/nodejs26-debian13@sha256:456bd22a48bc4b8b82b19041d7d9ff9c14e4ff0b80ea32c0b912be2f8288dbf7`;
   since 2026-11-14, `docker.io/library/node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1`
-  and `gcr.io/distroless/nodejs26-debian13@sha256:80631bd2f0e7ef192138a7409013b47d92fd11b8ff3bb35f5c0a65be3ecaea4c`
+  and `gcr.io/distroless/nodejs26-debian13@sha256:80631bd2f0e7ef192138a7409013b47d92fd11b8ff3bb35f5c0a65be3ecaea4c`;
+  since 2026-12-14, `docker.io/library/node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`
+  and `gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`
+- Node.js 26.15.0: [release notes](https://github.com/nodejs/node/releases/tag/v26.15.0)
 - Node.js 26.13.1: [release notes](https://github.com/nodejs/node/releases/tag/v26.13.1)
 - Node.js 26.12.1: [release notes](https://nodejs.org/en/blog/release/v26.12.1);
   [security releases of 2026-10-21](https://nodejs.org/en/blog/vulnerability/october-2026-security-releases);
@@ -508,4 +588,5 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   `Module#registerHooks` instead of `Module#register` on Node 26+"; Node.js CLI,
   [`--no-experimental-webstorage`](https://nodejs.org/docs/latest-v26.x/api/cli.html)
 - Branch: `workstream/node-26`; the amendment of 2026-10-22, `workstream/runtime-node-26-12-1`; the
-  amendment of 2026-11-14, `workstream/node-26-13-1`
+  amendment of 2026-11-14, `workstream/node-26-13-1`; the amendment of 2026-12-14,
+  `workstream/node-26-15-0`
