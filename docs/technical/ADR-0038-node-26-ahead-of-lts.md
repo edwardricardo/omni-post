@@ -459,6 +459,13 @@ assessment, as ADR-0036 asks of a security floor.
 `engines.node` moves from `>=26.13.1 <27` to `>=26.15.0 <27` in the same pull request, in a commit
 of its own, by the Maintainer's decision of 2026-12-14; `.nvmrc` stays `26`.
 
+Measured on 2026-12-14 on that commit, under Node 26.15.0: `scripts/testing/engines-node-gate.mjs`
+reads 92 manifests at `>=26.15.0 <27`; `pnpm install --frozen-lockfile` leaves `pnpm-lock.yaml`
+unchanged; and the `actions/node-versions` manifest lists 26.15.0 as its newest 26.x, the release
+the shared `setup-node` step resolves from `.nvmrc`. The floor is a declaration and fails nothing by
+itself: that residual is still the plan row `ENGINES-NODE-FLOOR-FAILS-NOTHING`
+(`docs/product/plan/cross-cutting.md`).
+
 **Measured on 2026-12-14.**
 
 - The `latest` index of `gcr.io/distroless/nodejs26-debian13` (`a307edfd`) and the tag
@@ -514,8 +521,10 @@ decision touches (.nvmrc, the workspace manifests, pnpm-workspace.yaml, the four
   secret, runtime variable or external account changes.
 - The amendment of 2026-12-14: both stages of the four Dockerfiles move to 26.15.0 and the
   `libc6-patched` stage leaves, recorded in `docs/deployment/base-images.md` (§"Moved to Node
-  26.15.0 on 2026-12-14"). No repository variable or secret, runtime variable or external account
-  changes.
+  26.15.0 on 2026-12-14");
+  `docs/deployment/DEPLOYMENT_CHECKLIST.md — updated: Node.js 26 and pnpm 12.6.0` (operators need
+  v26.15.0 or a later 26.x; `engines.node` `>=26.15.0 <27`). No repository variable or secret,
+  runtime variable or external account changes.
 
 ## Revisit if
 
