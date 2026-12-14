@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1178  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14131 |
+| Blocks                  | 14143 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -119,9 +119,9 @@ Deleted: 0 files, 47 blocks. Floors lowered: statements from 59.3 to 59.2.
 | -------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
 | `apps/api/tests/unit/projectRoutes.test.ts`              | test  | 66     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/providerAdapterInterface.test.ts`   | test  | 32     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerOAuth.initiation.test.ts`   | test  | 11     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/providerRegistry.test.ts`           | test  | 32     | 1          | REWRITE | machine | some-decorative |
-| `apps/api/tests/unit/providerService.test.ts`            | test  | 29     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/providerOAuth.initiation.test.ts`   | test  | 12     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/providerRegistry.test.ts`           | test  | 34     | 1          | REWRITE | machine | some-decorative |
+| `apps/api/tests/unit/providerService.test.ts`            | test  | 31     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/roiCalculator.test.ts`              | test  | 19     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/sagaIntegration.init.test.ts`       | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/sagaIntegration.monitoring.test.ts` | test  | 6      | 0          | KEEP    | machine | behavioural     |
@@ -657,7 +657,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/bulk-scheduling/bulkScheduleWorker.test.ts`                                   | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/cache/deleteInvalidatesCachedFeed.test.ts`                                    | test             | 3      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/cacheConfig.test.ts`                                                          | test             | 49     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/channelRoutes.test.ts`                                                        | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/channelRoutes.test.ts`                                                        | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/cli/firstAdministratorCommand.test.ts`                                        | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/comments/commentRoutes.test.ts`                                               | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/compliance/DataRetentionService.test.ts`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |

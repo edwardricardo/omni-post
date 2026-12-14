@@ -27,7 +27,7 @@
       "total": 1187
     },
     "blocks": {
-      "total": 14131,
+      "total": 14143,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13890
+        "BEHAVIOURAL": 13902
       }
     },
     "deleted": {
@@ -34109,207 +34109,256 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 36,
       "blocks": [
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should create a channel successfully",
-          "line": 253,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "917b9ac3201c0921f6d13854f752396564889dc987f0f84806627d2b24b1529e"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should create a channel with credentials",
-          "line": 271,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aee6ac50cb5629d072a147f291dd074e17eb32d7689f3145bc9abe68a9aee0a1"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::stores an empty credentials object when the channel is created without credentials",
-          "line": 288,
+          "line": 307,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9b8c1c26e5db19c76ca3957eb432edc4828f3dd3fca868755a70e07bb66565cd"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 400 without echoing them when given credentials holding a key with no value",
-          "line": 298,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7123de34c1f8cd1a2faf0edb738dfa3e1fb03eb2038f3f410b1e142c9873dff"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent project",
-          "line": 313,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e48a885b1751cacdac2d1892cb9060971a966172f9133198c5b42c3e745feb14"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid platform",
-          "line": 324,
+          "line": 343,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74d49ce6ca21d582c22c29ebc995d688d4a6d0389699fadf9cdd42b318686a4e"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::answers TikTok with the body's validation answer and stores no channel, with or without credentials",
-          "line": 333,
+          "line": 352,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f1d4c6047951c1d14318f82c4e18eddeff0b1abd50ad2fd99aa48d55d9c201b"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for missing required fields",
-          "line": 360,
+          "line": 379,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3711e2ff287a8312e446d5a076927d832536b2af30806f5028eeddb164233794"
         },
         {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 401 without signing in to Bluesky when the request carries no session",
+          "line": 439,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "28575c137411a27dc639fbdc24be2211ef7aad48c3a14ae149e121021b644b77"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 400 without signing in to Bluesky when the App Password is not in Bluesky's format",
+          "line": 454,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d4d8dac42bb54e7a5abcf8cb5f6f3b65fbb6c846bfff90ee71af4b1c1af4c425"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 404 for a project of another Organization, without signing in to Bluesky or storing a channel",
+          "line": 470,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ab4a1adffd29d33acb75ea518e8f863f2fabc1692204681280a080e429e9cebc"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 401 and stores no channel when Bluesky refuses the credentials",
+          "line": 500,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1c038bc08438101cbb7576c6ab30c1674ebed06b524ca9ef6435db76f9b509ab"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 500 without the App Password and stores no channel when the channel cannot be stored",
+          "line": 517,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b0a9dee650072e2444ffd0c05f15ca8e890f9de23e7b4343a871307927d68f98"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::stores the App Password encrypted, on a channel of the project's Organization that carries Bluesky's handle, and answers 201 without it",
+          "line": 536,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "943d8e6fdc6a16b11261e4001dbd1e8b41dcba84fdc94a632b7adb63d1639400"
+        },
+        {
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::keeps one channel of a handle and replaces its credentials when the handle connects again by another identifier",
+          "line": 568,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "39c2af3858d0e0e5483d03575893e89f266d76a3724cdb91c84509ab34ab1ec5"
+        },
+        {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return channel by ID",
-          "line": 373,
+          "line": 601,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01cb6f693622e1ad9f536eb490f02bada1ac9e4ba24001efd84a58881835a274"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel",
-          "line": 385,
+          "line": 613,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab5309b1ef4009b3fa9c24c26280c2d2536e0216a10c34ab96f6c63a5f92a1d7"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid UUID format",
-          "line": 395,
+          "line": 623,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85e96b6deadc0779729bb9779ba2de89e945a66cd1dca0308c338f72a118f99d"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should list channels for a project",
-          "line": 407,
+          "line": 635,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c831e0c736df882f72d13c6858a67b2abfe4bafa9f8f116e093a37b684d1a781"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns the rich DTO shape (UX fields populated)",
-          "line": 419,
+          "line": 647,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c09f1639839110e2231366df0dce5addef0e358b0183d9439bf3c72f71bffffd"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent project #2",
-          "line": 449,
+          "line": 677,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6588de17ec8dfab06edbc6461f7de7c5e0c57368d5eebb2e19fdf8c9a4afc2e3"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for invalid project UUID",
-          "line": 459,
+          "line": 687,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0728b01997d94390f23b3c98baa06c3833a5612ab9cca280f5a2c7d90a893cc1"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should update channel name",
-          "line": 471,
+          "line": 699,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d128b5a89fa0412be0e30851270aa16923e762cd9d4f8868eaee5b52b132c86"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::stores valid provider-shaped credentials whole, replacing the previous ones",
-          "line": 483,
+          "line": 711,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b8b999a79dc930e2a4adce73d778088bbbd9508aba4b0e04e6f575613ee363d"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::answers 400 and keeps the stored credentials when given $shape",
-          "line": 500,
+          "line": 728,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "912507d3710a3a3b62db7f4e477e5caeba2ba8084d9cb5c8a42efcf463f038c9"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel #2",
-          "line": 518,
+          "line": 746,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f484098e51a23cb1baeca7f139b4b451c683b5bc9e5475b62204cb735d4da772"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 400 for name exceeding max length",
-          "line": 527,
+          "line": 755,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e49c6bb5707b61fd321b509b0edc8826fe571d48ed9c70ae1f531cfb1b67c6f4"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::promotes channel A to primary",
-          "line": 572,
+          "line": 800,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e122a207a3af744ed60868b1526af715a4e68de081026e9a63acff43dfa0a4f"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::swaps primary from A to B",
-          "line": 584,
+          "line": 812,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1df737c46cbedd6a796068bda960c0b30541cfa3ec9971abb369722cece5d112"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::is idempotent when channel is already primary",
-          "line": 595,
+          "line": 823,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "353bb8265f73acf73f2cac792c4621f3c7c840234e510b0c6d2aadd7fd9736eb"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns 404 for non-existent channel",
-          "line": 605,
+          "line": 833,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df234b30302434ed7a76e580ea4d97bc692d0d17edc5b48339735aafb3cc8cd2"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::returns 400 for invalid channel id",
-          "line": 613,
+          "line": 841,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d34efdbeb6e69b70c61a3149312c0ffb15cb2a9397051f0fcfad0059a6fbb36a"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should soft-delete channel and return deleted: true",
-          "line": 635,
+          "line": 863,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34f5975dcd2fad3cd4f2d42849f8a2ae845f07c85702cb4095e0ed3f65a92cc5"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 404 for non-existent channel #3",
-          "line": 646,
+          "line": 874,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc724f41120bc9ce45d4e85b317da54da48fd001424c728fefcf28f341f85b77"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should return 401 without auth token",
-          "line": 681,
+          "line": 909,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a40991c6d180644b7f46da8fe7b139f2216765abf2efd735c41de7f2b3c49e96"
         },
         {
           "id": "apps/api/tests/unit/channelRoutes.test.ts::should hard-delete channel with SUPER_ADMIN token",
-          "line": 690,
+          "line": 918,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9fa76cd8647e9c11203c576285869e2516a5e3c869888cae1f3fdc166a187a2"
@@ -59449,81 +59498,88 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for X/Twitter",
-          "line": 25,
+          "line": 26,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e84ce5df824240e2b8736cf3f04c5262e324db33cc072af925dc73d316fad3f"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for Instagram",
-          "line": 34,
+          "line": 35,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d750569a2fb9e0358219d78219145395ee59c3d2f5db56fb27ca4f1ef2981f86"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for Facebook",
-          "line": 42,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19be38357f7578d598d852fb2db5c44a58e233cc7652b78580b188183636038b"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate authorization URL for YouTube",
-          "line": 50,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a2ef64b00c7fddabfea08bccecd439b8809358a15a5dbfb8f473aa9adca5908"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::holds no OAuth entry for TikTok, which the catalog keeps as a Platform not yet offered",
-          "line": 57,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84148c01d2edaea43a117093d6560ceee695d36449756d08092d838a2a1d0e99"
         },
         {
+          "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::refuses an authorization code for %s, which has no OAuth flow, with a configuration error that names it",
+          "line": 63,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "983d5ad41bccb7d5ebc81e03377fd8ffd9b3ac239bf44c4b8ab7d2d59485d751"
+        },
+        {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should include required OAuth parameters in URL",
-          "line": 62,
+          "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1a903cb311f190d0396fb2578626304fed07aa56b0ab375c00fe23c1388bc81"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should include PKCE parameters for X/Twitter",
-          "line": 81,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "212ecba5c0baad51b4e3766b014e84a2b21bace141b5cfd2777c9f154d00bc6c"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should generate secure random state",
-          "line": 106,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "385f7d048d9030fb76a79eed535f5acf91b4e6df7f370cdff862dfbc22589be0"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should store state with provider and account information",
-          "line": 114,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62cc093c7d935e81fdebcacbb2472bc912aa389455b9aa58267e28682364ed0a"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should cleanup expired states",
-          "line": 131,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "266d9e1a56168ed72b411354c9525310ea29936c58c974430febc787feaa84b7"
         },
         {
           "id": "apps/api/tests/unit/providerOAuth.initiation.test.ts::should not have OAuth providers for unsupported platforms",
-          "line": 166,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d98f265333242b2bf4a0bb6ddfa4682e831d424c6e280b2df4d7d1857bf5f096"
@@ -59638,7 +59694,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 32,
+      "blockCount": 34,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should initialize with built-in providers",
@@ -59725,141 +59781,155 @@
           "bodyHash": "9353704401e7cdcefbf9a6eeb33aaba4a3ed8f3b9c80b3b8170e769cf31eccda"
         },
         {
-          "id": "apps/api/tests/unit/providerRegistry.test.ts::should get only active providers",
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::offers for mention search exactly the Platforms whose adapter searches mentions",
+          "line": 162,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6d75fd30461be5602c3c0260f1ae1bdc7ee1b4fb7b8e73a54d0c581ea61d76e6"
+        },
+        {
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can",
           "line": 168,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "01eb42585eed41ef46122b15da7ef08ae462d063f3ab0b838d65d034c89edf02"
+        },
+        {
+          "id": "apps/api/tests/unit/providerRegistry.test.ts::should get only active providers",
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8318b56faccccb955c70e46dc3939f05beab942e46c513ffe80602167147d17"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::keeps TikTok in the catalog as coming soon and out of the active Platforms",
-          "line": 177,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a35f461781a84ba722bbc180ad2fe10daf944c46c56060070b13e7e1b5fdca90"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should check if individual provider supports capability",
-          "line": 187,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1516dee3443cb63f61a7e10fdbbab2735bb6fdc389ea445fd5627900fe1fecaa"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for capability check on unknown provider",
-          "line": 194,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb87c28d6671110c7ea738a99a7284f1a91fe6e2d7ce2f616951aeb670e0c5b2"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return correct character limit for X/Twitter",
-          "line": 207,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0073b90184ce7c2fbdf7221f5fbbd9d0d2ac84fb4f134a636b176bc11e100c1"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return default character limit for unknown provider",
-          "line": 214,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c5482d1c0d34d2403794db4187d926117dce5d973a1328089f32ac887b5f2f6"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return undefined media limits for unknown provider",
-          "line": 221,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b37aeae33df2763d8bb4e39bbf8f920e0f38c49f90ed9e5f4df9dfd5045693a1"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should validate content within limits",
-          "line": 228,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c69d19b717c7a7ba0d66b39b14efcae74b69d06d5b4797bb197359866c4f5151"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should detect content exceeding character limit",
-          "line": 236,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a119a4172f41d06bc3af6ee162f95a7e38d93d3a5f9902110501b27c050e2551"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should detect excessive media count",
-          "line": 246,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "491489310931ddb49f9ede7105d7bc78d0b6d217a37a18ed9985915ec99d4834"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for short content",
-          "line": 259,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "17f5de1070b73bbd23043c975321ecb3fe879b92260fa23068865f0b9a7f7b1e"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return true for long content on X",
-          "line": 266,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3c3c9ef9edfcb05028150d0508d72c76345804b0ca15b6301993fdd6532784d"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should calculate thread size 1 for short content",
-          "line": 274,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "900914312c3a275a46d3b44aaf1c93bc1e8487dcf4652e91041a138469987161"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should calculate thread size 2 for content exactly 2x limit",
-          "line": 281,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50351dfcf66fdaa995f30bd020be4b452a906497486dcc7f36617f2a10dce883"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should round up thread size calculation",
-          "line": 289,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2875a47c6a91d1349ab55a7ef51e251d622775095dd8acc202ccbe81e784775a"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return false for unknown provider threading",
-          "line": 297,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46c3d9ef52406d14be2b94c5f67cd68015b122e1b28041942346e7524bd58495"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return health status for registered provider",
-          "line": 323,
+          "line": 342,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b54f9d6f51784f0cb75573425db78d69c36420f947deffaadb6067bed5bcc56"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should return unhealthy for unknown provider",
-          "line": 329,
+          "line": 348,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed1dcec8f5ad6135cf549cbdc2c30096820397a0d87e8a951134e2a8cdf78207"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should include latency in health check",
-          "line": 336,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d9aada473fcf31defa32215b985a2979f1446415ae4a011c2c209b80a6f8d34"
         },
         {
           "id": "apps/api/tests/unit/providerRegistry.test.ts::should check all providers health",
-          "line": 342,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "135e78bd60a5219c60d883162e925165a48e2c4ac0ba0723a0ffeb61602f3379"
@@ -59883,7 +59953,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 29,
+      "blockCount": 31,
       "blocks": [
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should return list of providers with correct structure",
@@ -60005,85 +60075,99 @@
           "bodyHash": "2ae1268ba37df08037d7437b276e0290bf0022b7512646fceffc07c87f57497b"
         },
         {
-          "id": "apps/api/tests/unit/providerService.test.ts::should return error for unknown provider",
+          "id": "apps/api/tests/unit/providerService.test.ts::names the media types X does not allow and leaves the allowed ones out of the error",
           "line": 252,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "89b664dea60302db3c9334ba77c8241a912af755c031f365da5d7ee64717d9ca"
+        },
+        {
+          "id": "apps/api/tests/unit/providerService.test.ts::accepts content whose every media type X allows",
+          "line": 265,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9b7e3e2f37ae11019d129270afb9a0d77534daec22037884f8ab80815f9659bd"
+        },
+        {
+          "id": "apps/api/tests/unit/providerService.test.ts::should return error for unknown provider",
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2acd0f4d3f5bfdad4f73e85e962da2bd003b6812fc05f03b310d757ad4968e05"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should return X configuration with all required fields",
-          "line": 270,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90cea859d744453709fa883007240093e6c5c781a34356869fdad3bca26fea84"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should return Instagram configuration with all required fields",
-          "line": 282,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f78a348c252580fd9b7d704ae361e31ae3bfacabda236bab95e49c52d4b7a57f"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should throw error for unknown provider",
-          "line": 291,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df87220117ac4babe084abb5bcfb8a9342dc28f8c0d155ce4d666737f285a729"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle empty text validation",
-          "line": 303,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7549658125ac2543d8bca794836f8782daacd21040b9f311f2534dca6e174b4f"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle zero media count validation",
-          "line": 315,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3c4ac502e8d9250516d8192d49f37427d9632e7bc431334b20979123501fb59"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation with only text (no media)",
-          "line": 327,
+          "line": 350,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "683d2022679f07fcf2aa8b90da56efddac81acb7bcf7fa29da81eb285779c36d"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation with only media (no text)",
-          "line": 339,
+          "line": 362,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89843667c93c3e779ac17a8dedaf2ea5ff92dbd54a13e80e34555c5ccbf659a4"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation at exact character limit",
-          "line": 351,
+          "line": 374,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5967a03f87ea1ce233b3c4451019f33f5dda30911e3da7d0b7da7b3928ea31cb"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation at exact media limit",
-          "line": 364,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f7967797c57141a368d118eb4b9c4f223736be26023ab604cbe9f3114c27e10"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation one character over limit",
-          "line": 376,
+          "line": 399,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a18b29c55947e34a651097c0312ab70e182ce501918b3a36f30d3bb1cba4c5a0"
         },
         {
           "id": "apps/api/tests/unit/providerService.test.ts::should handle validation one media over limit",
-          "line": 389,
+          "line": 412,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "21ad81e00a0da0735e5d503aed97245cafe9af9422dad03670b03a3efef5e977"
