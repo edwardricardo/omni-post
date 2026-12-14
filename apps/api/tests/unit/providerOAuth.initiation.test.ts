@@ -63,12 +63,10 @@ describe("ProviderOAuth - OAuth Initiation", () => {
   it.each(["telegram", "bluesky", "threads"] as const)(
     "refuses an authorization code for %s, which has no OAuth flow, with a configuration error that names it",
     async (id) => {
-      const refusal: unknown = await oauthProviders[id]
-        .validateCode("auth-code", "state")
-        .catch((error: unknown) => error);
+      const refusal = oauthProviders[id].validateCode("auth-code", "state");
 
-      expect(refusal).toBeInstanceOf(AppError);
-      expect(refusal).toMatchObject({
+      await expect(refusal).rejects.toBeInstanceOf(AppError);
+      await expect(refusal).rejects.toMatchObject({
         code: ErrorCode.CONFIGURATION_ERROR,
         statusCode: 500,
         details: { provider: id },
