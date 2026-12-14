@@ -840,7 +840,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      of `apps/api/src/auth/providerOAuthConfigs.ts` connected a TikTok account, and `TikTokAdapter`
      read user-level analytics and published a post's body as written; the adapter, its
      `createPromotedContent` and the error that member raised left with the rest of the TikTok
-     provider with #@@PR@@ (the amendment of 2026-12-13, below). The Instagram provider publishes a
+     provider with #1131 (the amendment of 2026-12-13, below). The Instagram provider publishes a
      Reel with the type `VideoMetadata`, which stays. The intentions are in the rows the ledger of
      decision 3 names for each item, with F3-API-3 for the research client.
      `instagramStoryProject` and `videoProcessingJob` left the tenant guard set, which
@@ -892,7 +892,7 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
    was used by production and served nothing. A decision is still asked for what a removal leaves
    behind: stored data or a migration, the fate of a document, or a thing that still has a
    reader; decision D148 below is one.
-2. **The TikTok provider.** It left on 2026-12-13 with #@@PR@@, by the decisions of the Product
+2. **The TikTok provider.** It left on 2026-12-13 with #1131, by the decisions of the Product
    Owner and the Maintainer of that day D147 (option A) and D148 (option 1). The client of
    `packages/providers/tiktok/src/apiClient.ts`, written with the first commit of the tree on
    2026-03-08 (`5603d6be8`), was read that day against TikTok's documentation and matched no
