@@ -12,7 +12,7 @@
 # docs/deployment/image-build-model.md and is not restated in either.
 # ==============================================================================
 
-FROM node:26.13.1-bookworm-slim@sha256:5df79989ed685e09f0a98019db4cebfb22fb9df1a53c0161664a011f7ff6b0f1 AS base
+FROM node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f AS base
 # Node 26 ships no corepack, so pnpm comes from its immutable v12.6.0 GitHub
 # release, checked against the sha256 GitHub records for the asset; the slim
 # image has no curl, so node's own fetch downloads it, three attempts 5 s then
@@ -117,30 +117,6 @@ RUN timeout 120 node --input-type=module -e '\
   process.exit(failed ? 1 : 0);'
 WORKDIR /app
 
-# ---- libc6: Debian's fix, until a distroless digest holds it -------------------
-# DSA-6693-1 fixes CVE-2026-136270 and seven more in glibc, as libc6
-# 2.41-12+deb13u6, and no digest of the distroless image holds that version. This
-# stage takes the package from Debian's archive, which apt verifies, and accepts it
-# only from the fix up to, and not including, 2.41-13: nothing older, and no libc6
-# of a later glibc line, which trixie does not ship. It names the version it
-# refuses. The production stage copies its files over the image's, with the status
-# entry a scanner reads.
-# Remove-when: a digest of the distroless image holds that version or a later one.
-# The record and the measurements: docs/deployment/base-images.md
-FROM debian:trixie-slim@sha256:a72b4433de1cf7d6bae0c4cee74d0547f58601a643b3375f070c51600d63b6b2 AS libc6-patched
-RUN apt-get update -qq \
-  && cd /tmp \
-  && apt-get download libc6 \
-  && version="$(dpkg-deb -f libc6_*.deb Version)" \
-  && if ! dpkg --compare-versions "$version" ge "2.41-12+deb13u6" || ! dpkg --compare-versions "$version" lt "2.41-13"; then \
-       echo "libc6 $version is outside what this stage accepts: at least 2.41-12+deb13u6 and below 2.41-13" >&2; exit 1; \
-     fi \
-  && dpkg-deb -x libc6_*.deb /out \
-  && dpkg-deb -e libc6_*.deb /tmp/control \
-  && mkdir -p /out/var/lib/dpkg/status.d \
-  && cp /tmp/control/control /out/var/lib/dpkg/status.d/libc6 \
-  && cp /tmp/control/md5sums /out/var/lib/dpkg/status.d/libc6.md5sums
-
 # ---- production: distroless, non-root ----------------------------------------
 # Pinned by digest, and debian13 rather than debian12: the bookworm image ships
 # an openssl carrying one CRITICAL and five HIGH advisories that Google had not
@@ -149,9 +125,7 @@ RUN apt-get update -qq \
 # updates an ALREADY-pinned digest and does not add one to a bare reference.
 # The measurements, the glibc-direction reading and what the CI smoke proves:
 # docs/deployment/base-images.md
-FROM gcr.io/distroless/nodejs26-debian13@sha256:13e3ac17e2911d238622fea7808a7a161ba6b33a41e542ded6e399387e1dbc84 AS production
-# Debian's libc6 over the image's, before the app and before any USER (the stage above).
-COPY --from=libc6-patched /out/ /
+FROM gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed AS production
 WORKDIR /app
 
 # ONE copy of the app. The deploy tree is already the whole runtime: `dist`, its own

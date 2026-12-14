@@ -18,7 +18,7 @@ stage:
 FROM gcr.io/distroless/nodejs26-debian13@sha256:<digest> AS production
 ```
 
-The build chain stays on Debian bookworm, `node:26.13.1-bookworm-slim`, pinned by
+The build chain stays on Debian bookworm, `node:26.15.0-bookworm-slim`, pinned by
 digest as well. That asymmetry is deliberate and is explained under §"The glibc
 direction" below. The Node 26 line arrived on 2026-10-15, ahead of its LTS date
 ([ADR-0038](../technical/ADR-0038-node-26-ahead-of-lts.md)); §"Moved to Node 26
@@ -27,9 +27,12 @@ security release of 2026-10-21, on 2026-10-22 (§"Moved to Node 26.12.1 on
 2026-10-22"), and to 26.13.1, the security release of 2026-11-11, on 2026-11-14
 (§"Moved to Node 26.13.1 on 2026-11-14"). The production digest moved again on
 2026-11-26, for Debian's `libzstd1` fix, with Node unchanged (§"Re-pinned on
-2026-11-26: libzstd1 `1.5.7+dfsg-1+deb13u1`"). Since 2026-12-09 the production
-stage also copies Debian's fixed `libc6` over the image, until a digest holds it
-(§"libc6 from Debian's archive on 2026-12-09").
+2026-11-26: libzstd1 `1.5.7+dfsg-1+deb13u1`"). Both stages moved to 26.15.0, the
+security release of 2026-12-09, on 2026-12-14 (§"Moved to Node 26.15.0 on
+2026-12-14"): the build stage pins
+`node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`
+and the production stage
+`gcr.io/distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`.
 
 ---
 
@@ -53,8 +56,7 @@ its files and the `status.d` entry written from its own `control` and
 option for `zlib1g` from 2026-11-07, while no digest held Debian's fix, to
 2026-11-14, the day they moved to a digest that holds it: the first such digest,
 `e2a8b92e` (Node 26.13.0), was uploaded on 2026-11-08T21:54:58Z
-(§"zlib1g from Debian's archive on 2026-11-07"). They take it again for `libc6`
-since 2026-12-09 (§"libc6 from Debian's archive on 2026-12-09").
+(§"zlib1g from Debian's archive on 2026-11-07").
 
 ---
 
@@ -367,70 +369,158 @@ of the distroless image held that version: read on `linux/amd64` that day, the
 pinned `13e3ac17`, the `8a1239ac` an open Dependabot pull request proposes and the
 `latest` index `f85ef944` all hold `2.41-12+deb13u5`.
 
-The image cannot reach the flaw: its 1,762 paths (1,297 regular files) hold no
-setuid or setgid file, no file capability and no shell, and its processes run as
+The image could not reach the flaw: its 1,762 paths (1,297 regular files) held no
+setuid or setgid file, no file capability and no shell, and its processes ran as
 `nonroot`. The record admits an ignored image CVE only when the image's Debian
 release has no fixed package (`docs/security/DEPENDENCY_AUDIT_RECORD.md`, "Ignored
-image CVEs"), and this one has it, so the images take the fix as they took
-`zlib1g`'s on 2026-11-07. All four Dockerfiles gain a stage, `libc6-patched`, on
-the same `debian:trixie-slim` digest. It downloads the package apt verifies from
-Debian's archive, accepts it only from the fix up to, and not including,
-`2.41-13`, unpacks it to `/out` and writes the `status.d` entry from the package's
-own `control` and `md5sums`. The production stage runs
+image CVEs"), and this one had it, so the images took the fix as they took
+`zlib1g`'s on 2026-11-07. All four Dockerfiles gained a stage, `libc6-patched`, on
+the same `debian:trixie-slim` digest. It downloaded the package apt verifies from
+Debian's archive, accepted it only from the fix up to, and not including,
+`2.41-13`, unpacked it to `/out` and wrote the `status.d` entry from the package's
+own `control` and `md5sums`. The production stage ran
 `COPY --from=libc6-patched /out/ /` right after its `FROM`, before the app and
 before any `USER`.
 
-The accepted range has two ends for two reasons. The lower end is a floor and not
+The accepted range had two ends for two reasons. The lower end was a floor and not
 a pin, for the reason given for `zlib1g`: Debian's archive drops a superseded
-security upload. The upper end keeps out a `libc6` of a later glibc line, which
+security upload. The upper end kept out a `libc6` of a later glibc line, which
 trixie does not ship: a floor alone accepts any higher version an index offers.
-A version outside the range stops the build with a line that names it. A build
-takes the next security upload only when it runs the stage again: Docker reuses
+A version outside the range stopped the build with a line that named it. A build
+took the next security upload only when it ran the stage again: Docker reuses
 the layer of a `RUN` while its text and its parent stay the same, and a build that
-reuses it keeps the package that layer downloaded.
+reused it kept the package that layer downloaded.
 
 This package is not `zlib1g`: every program of the image loads it. Measured on
 2026-12-09 on a scratch build of the stage over `13e3ac17`:
 
-- The package the stage took is `2.41-12+deb13u6`: 300 paths, all under `usr/lib`,
-  `usr/lib64`, `usr/share` and `etc/ld.so.conf.d`. The status entry reads that
-  version. The patched image holds exactly the paths of the base, none more and
-  none fewer, and ten files differ in content, all of the package: the loader
-  `ld-linux-x86-64.so.2`, `libc.so.6`, four `gconv` modules (`IBM1390`, `IBM1399`,
-  `ISO-2022-CN-EXT`, `UHC`), the package's `NEWS.gz` and Debian changelog, and its
-  two `status.d` files.
-- `/nodejs/bin/node` runs v26.13.1 as `nonroot` on the patched image and answers
-  as it does on the base to a script that reads the runtime glibc (2.41),
+- The package the stage took was `2.41-12+deb13u6`: 300 paths, all under
+  `usr/lib`, `usr/lib64`, `usr/share` and `etc/ld.so.conf.d`. The status entry
+  read that version. The patched image held exactly the paths of the base, none
+  more and none fewer, and ten files differed in content, all of the package: the
+  loader `ld-linux-x86-64.so.2`, `libc.so.6`, four `gconv` modules (`IBM1390`,
+  `IBM1399`, `ISO-2022-CN-EXT`, `UHC`), the package's `NEWS.gz` and Debian
+  changelog, and its two `status.d` files.
+- `/nodejs/bin/node` ran v26.13.1 as `nonroot` on the patched image and answered
+  as it did on the base to a script that reads the runtime glibc (2.41),
   compresses and expands with zlib, hashes on a worker thread, resolves
   `localhost`, formats a date and writes and reads a file.
 - Trivy 0.76.2, the version the jobs pin, with this repository's `.trivyignore`:
-  the base exits 1 with one finding, CVE-2026-136270, and the patched image exits
-  0 with none.
-- The stage stops with its line when its floor is raised to `deb13u7`, and when
-  its ceiling is lowered to the fix. `dpkg --compare-versions` puts `2.43-8`, the
+  the base exited 1 with one finding, CVE-2026-136270, and the patched image
+  exited 0 with none.
+- The stage stopped with its line when its floor was raised to `deb13u7`, and when
+  its ceiling was lowered to the fix. `dpkg --compare-versions` put `2.43-8`, the
   version Debian's tracker lists for forky, outside the range, and
   `2.41-12+deb13u10` inside it.
-- The copied layer adds 13 MB to each image: the files it replaces stay in the
+- The copied layer added 13 MB to each image: the files it replaced stayed in the
   layer below.
 
-An image build that runs the stage needs Debian's archive: out of reach, the build
-stops there. The Container Security jobs of the pull request build the four real
-images and hold the verdict.
+An image build that ran the stage needed Debian's archive: out of reach, the build
+stopped there. The Container Security jobs of the pull request built the four real
+images and held the verdict.
 
-**Remove-when.** A digest of the distroless image holds `libc6` `2.41-12+deb13u6`
-or a later version. The entry `libc6-stage-remove` of
-`scripts/testing/maturity-watchlist.json` reads the newest digest in each weekly
-window, from 2026-12-15 on. The day the images move to such a digest, the stage
-and its `COPY` leave all four Dockerfiles and the entry leaves with them. So do the
-sentences that say the stage stands: the one of §"What the four images run on",
+**Removed on 2026-12-14.** The stage's remove-when was a digest of the distroless
+image holding `libc6` `2.41-12+deb13u6` or a later version, and the entry
+`libc6-stage-remove` of `scripts/testing/maturity-watchlist.json` was to read the
+newest digest in each weekly window from 2026-12-15 on. Read on 2026-12-14, the
+`latest` index `a307edfd`, uploaded on 2026-12-09T21:24:05Z, holds `libc6`
+`2.41-12+deb13u6` in its own `var/lib/dpkg/status.d/libc6`. The stage and its
+`COPY` left all four Dockerfiles with the move to that digest (§"Moved to Node
+26.15.0 on 2026-12-14"), and the watchlist entry left with them, as did the
+sentences that said the stage stood: the one of §"What the four images run on",
 the one of §"Why distroless", the parenthesis of
 [image-build-model.md](image-build-model.md) and the last sentence of the comment
 over the `docker` entry of `.github/dependabot.yml`.
 
+### Moved to Node 26.15.0 on 2026-12-14
+
+Node 26.15.0 (`nodejs.org/dist/index.json` dates it 2026-12-07; the GitHub release
+was published at 2026-12-09T08:56:45Z) fixes seventeen CVEs on the 26.x line
+([release notes](https://github.com/nodejs/node/releases/tag/v26.15.0)): four
+High, in `http2` (CVE-2026-143941), in `tls` (CVE-2026-143942, CVE-2026-143943)
+and in the parsing of a public PEM key by `crypto` (CVE-2026-143948); twelve
+Medium; and one Low. It moves the bundled OpenSSL to 3.5.10 and undici to 8.14.1.
+[ADR-0038](../technical/ADR-0038-node-26-ahead-of-lts.md) §"Revisit if" makes a
+26.x security release a floor taken at once
+([ADR-0036](../technical/ADR-0036-dependency-update-cadence.md)), so both stages
+of all four Dockerfiles moved on 2026-12-14, inside the 7-day buffer (it matures
+from 2026-12-16T08:56Z), by the Maintainer's decisions of 2026-12-09 (Node is
+raised in a change of its own as soon as images that run the release exist) and
+of 2026-12-14 (that change is made that day):
+
+| Stage      | Before                                          | After                                                                                                            |
+| ---------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| build      | `node:26.13.1-bookworm-slim@sha256:5df79989…`   | `node:26.15.0-bookworm-slim@sha256:4a5807762790d6e489c993634938788d597859e636be4c5219f4f3690119ba2f`             |
+| production | `distroless/nodejs26-debian13@sha256:13e3ac17…` | `distroless/nodejs26-debian13@sha256:a307edfda334371b461bf80568737212ebe54ce19db8d52a258b97b89d9350ed`, `latest` |
+
+Both are multi-arch indexes, read on 2026-12-14 between 04:35:17Z and 04:35:31Z.
+The `latest` tag of `gcr.io/distroless/nodejs26-debian13` resolved to `a307edfd`
+(the registry's `Docker-Content-Digest` and the sha256 of the index's own bytes),
+an OCI image index of four platforms and the newest index of the image in the
+repository's tag list, uploaded on 2026-12-09T21:24:05Z. The tag
+`node:26.15.0-bookworm-slim` resolved to `4a580776` (the registry's
+`Docker-Content-Digest`, the sha256 of the index's own bytes and Docker Hub's tag
+API), an OCI image index of three platforms with their attestations, pushed on
+2026-12-09T17:53:05Z; `node:26-bookworm-slim` resolved to the same digest. The
+digests Dependabot proposed do not qualify: #1050 moves the build stage to
+`node:26.14.0-bookworm-slim@sha256:c54438ba…`, a release the index does not mark
+as a security release; #1051 moves the production stage to `ffe2e25a`, uploaded on
+2026-12-09T20:56:52Z, 27 minutes before `a307edfd`, whose `linux/amd64` image,
+read on 2026-12-14, runs v26.15.0 and holds `libssl3t64` `3.5.10-1~deb13u1` but
+`libc6` `2.41-12+deb13u5`, so the `libc6-patched` stage could not leave on it; and
+#1113 moves the `debian:trixie-slim` image of that stage, which leaves with this
+change. All three move the four Dockerfiles, and this change supersedes them.
+
+Measured on 2026-12-14 from the `linux/amd64` image of each digest (production
+manifests `521609db…` and `31957e65…`, build manifest `da84d761…`), by reading the
+image's own `var/lib/dpkg/status.d` from `podman create` and `podman export` and
+running its `node` with `podman run --network=none`:
+
+|                       | `13e3ac17` (2026-11-26)                                                                                                              | `a307edfd` (2026-12-14)                        |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- |
+| debian                | 13.8                                                                                                                                 | 13.8                                           |
+| openssl               | `libssl3t64` 3.5.9-1~deb13u1                                                                                                         | **`libssl3t64` 3.5.10-1~deb13u1** (DSA-6682-1) |
+| glibc                 | `libc6` 2.41-12+deb13u5                                                                                                              | **`libc6` 2.41-12+deb13u6** (DSA-6693-1)       |
+| node                  | v26.13.1 (OpenSSL 3.5.9, undici 8.12.4)                                                                                              | **v26.15.0** (OpenSSL 3.5.10, undici 8.14.1)   |
+| Trivy `HIGH,CRITICAL` | 3 (debian 13.8): `libc6` CVE-2026-136270, `libssl3t64` CVE-2026-107494 and CVE-2026-124709, all HIGH, fixed in the versions opposite | 0 (debian 13.8)                                |
+
+The two `status.d` inventories, fifteen packages each, differ in `libc6` and
+`libssl3t64` only, and the two file trees hold the same 1,762 paths. The `node` of
+both reports `node_shared_openssl` `false` and `process.features.quic` `false`.
+Debian's tracker, read on 2026-12-14, lists trixie-security fixed in
+`2.41-12+deb13u6` for CVE-2026-136270 and in `3.5.10-1~deb13u1` for CVE-2026-107494
+and CVE-2026-124709. The build stage moved from v26.13.1 to v26.15.0, kept Debian
+12.15 and glibc 2.36-9+deb12u14, moved npm from 11.20.0 to 11.21.3, and still ships
+no corepack. Build and runtime run the same release, v26.15.0. `engines.node`
+moves from `>=26.13.1 <27` to `>=26.15.0 <27` in the same pull request, in a
+commit of its own, by the Maintainer's decision of 2026-12-14; `.nvmrc` stays
+`26`.
+
+Trivy 0.76.2, the version the gate names, with the gate's flags (`CRITICAL,HIGH`,
+exit code 1, table format), its database of 2026-12-14T01:16:37Z and an ignore file
+that holds no entry, produced the last row, over the `linux/amd64` image of each
+digest saved from podman storage with `podman save --format docker-archive`: exit
+1 for `13e3ac17`, exit 0 for `a307edfd`. The four images built with `podman` from
+this change on 2026-12-14 each run `/nodejs/bin/node` v26.15.0 as `nonroot` (uid 65532) and report `libc6` `2.41-12+deb13u6` and `libssl3t64` `3.5.10-1~deb13u1` in
+their own `var/lib/dpkg/status.d`; outside `/app`, the API image holds the 1,762
+paths of `a307edfd`, none more and none fewer; argon2 round-trips in the API
+image, run from `/app` because podman refuses the workflow's
+`--workdir /app/apps/api` (plan row CI-ARGON2-SMOKE-WORKDIR); the API and workers
+`CMD` entries resolve their whole module graph and stop at the environment
+validation, which this smoke does not satisfy; both portal images answer 200 on
+`/api/health` and `/` (68573 bytes for `admin`, 102664 for `client`) and pass
+`podman healthcheck run`; and the same Trivy, over each built image saved the same
+way, exits 0 with no HIGH or CRITICAL vulnerability in any of the four, both with
+the ignore file that holds no entry and with this repository's `.trivyignore`,
+which holds none since this change (`debian 13.8` and 742, 516, 25 and 25
+`node-pkg` targets for `api`, `workers`, `admin` and `client`). The gate itself is
+the `Container Security` job of the pull request; this section records the local
+read.
+
 ### pnpm in the build stage
 
 Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
-(nodejs/node#61207), and `node:26.13.1-bookworm-slim` carries `node`, `npm` and
+(nodejs/node#61207), and `node:26.15.0-bookworm-slim` carries `node`, `npm` and
 `npx` only. Each build stage therefore installs pnpm 12.6.0 itself:
 
 1. **The source** is pnpm's own GitHub release `v12.6.0`, an immutable release,
@@ -453,7 +543,7 @@ Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
    the image builds with the release it verified.
 
 The asset is pnpm's single executable, which embeds its own Node runtime. pnpm
-runs lifecycle scripts with the `node` on `PATH`, the image's 26.13.1, and
+runs lifecycle scripts with the `node` on `PATH`, the image's 26.15.0, and
 compares `engines` against that same `node` when `engineStrict` asks it to
 (measured on 2026-10-15: under Node 24.15.0 it reports `current:
 {"node":"24.15.0"}`).
@@ -479,7 +569,7 @@ that day, with no record of what changed or when.
 
 The build stage read `node:24-bookworm-slim`, a floating tag, until 2026-10-15.
 Since then it names an exact release and its index digest,
-`node:26.13.1-bookworm-slim@sha256:…`, so Dependabot tracks both `FROM` lines of
+`node:26.15.0-bookworm-slim@sha256:…`, so Dependabot tracks both `FROM` lines of
 every Dockerfile.
 
 ---
@@ -517,7 +607,7 @@ version and one digest.
 ## The glibc direction
 
 `argon2` ships a prebuilt native binary that must match the runtime ABI. The
-build chain stays on `node:26.13.1-bookworm-slim` (glibc 2.36) while the runtime
+build chain stays on `node:26.15.0-bookworm-slim` (glibc 2.36) while the runtime
 is trixie (glibc 2.41).
 
 That is the **safe** direction: glibc is forward-compatible, so a binary built
