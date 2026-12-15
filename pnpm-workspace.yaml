@@ -170,11 +170,15 @@ catalog:
   "@vitest/browser": 4.1.12
   "@vitest/browser-playwright": 4.1.12
   "@vitest/coverage-v8": 4.1.12
-  # Storybook family (atomic). 11.0.0 since 2026-12-09: the newest stable 11.x seven days old at the
-  # read (2026-12-09T08:05Z), published 2026-12-01 between 15:15Z and 15:23Z by GitHub Actions with
-  # an SLSA provenance attestation, mature since 2026-12-08T15:23Z, taken in the weekly dependency
-  # window (ADR-0036); 11.0.1 matures 2026-12-09T12:05Z, 11.0.2 2026-12-10T13:03Z and 11.0.3
-  # 2026-12-14T12:12Z. OSV lists nothing for the family at 11.0.0. The 11 line registers its
+  # Storybook family (atomic). 11.0.3 since 2026-12-15: the newest stable 11.x seven days old at the
+  # read (2026-12-15T21:43Z), published 2026-12-07 between 12:04Z and 12:12Z by GitHub Actions with
+  # an SLSA provenance attestation, mature since 2026-12-14T12:12Z, taken in the weekly dependency
+  # window (ADR-0036); 11.0.4 matures 2026-12-17T14:19Z, 11.0.5 2026-12-18T14:55Z and 11.0.6
+  # 2026-12-22T10:21Z. OSV lists nothing for the family at 11.0.3. 11.0.1 to 11.0.3 carry fixes and
+  # speed-ups (axe-core always pre-bundled on Vite, the Vitest addon's cursor reset once per page,
+  # the dev server's WebSocket options passed as server.ws on Vite 8.1+, the update check no longer
+  # blocking the dev start, JSON import attributes kept by the Next.js Vite framework), with the
+  # dependency ranges of 11.0.0, the family's value from 2026-12-09. The 11 line registers its
   # TypeScript loader with module.registerHooks() on Node 26 (storybookjs/storybook#35337), so the
   # story runs print no DEP0205 and test:stories carries no --disable-warning (ADR-0038, Amendment
   # of 2026-12-09); storybook/test bundles @vitest/expect, @vitest/spy, chai and the testing-library
@@ -188,9 +192,9 @@ catalog:
   # GHSA-px85-f4q5-jh77 (high; DEPENDENCY_AUDIT_RECORD CVE-floor row `storybook`). 10.6.1 before it, since 2026-10-06 (hold bump), and 10.6.0 since 2026-10-02
   # (slice 0.11); the family moves as one. Since 2026-10-05 (slice 0.22) @apps/client runs on
   # @storybook/nextjs-vite, and @storybook/addon-vitest runs its stories as vitest browser tests.
-  # @storybook/nextjs-vite@11.0.0 peers next "^15.0.0 || ^16.0.0" (repo 16.4.6), vite ^6.3 to ^8
+  # @storybook/nextjs-vite@11.0.3 peers next "^15.0.0 || ^16.0.0" (repo 16.4.6), vite ^6.3 to ^8
   # (8.4.2), react/react-dom "^18.0.0 || ^19.0.0" (19.3.1) and typescript ^5.9 to ^7 (6.0.3);
-  # @storybook/addon-vitest@11.0.0 peers vitest, @vitest/browser and @vitest/browser-playwright ^4
+  # @storybook/addon-vitest@11.0.3 peers vitest, @vitest/browser and @vitest/browser-playwright ^4
   # or ^5, all optional (4.1.12 here).
   # The admin Storybook left on 2026-10-06 with its webpack framework @storybook/nextjs: it had no
   # stories and its build exited 1 with SB_BUILDER-WEBPACK5_0002 at 10.4.6 and at 10.6.0
@@ -201,13 +205,13 @@ catalog:
   # storybook, the framework and the addons; since 2026-10-06 (slice 0.22) @packages/ui declares
   # storybook and @storybook/react for the stories colocated with its components, which the client
   # Storybook runs. @storybook/react has that one declarer and is a catalog member anyway, because
-  # the family moves as one; 11.0.0 peers react/react-dom "^18.0.0 || ^19.0.0" (19.3.1), storybook
-  # ^11.0.0 and typescript ^5.9 to ^7 (6.0.3).
-  storybook: 11.0.0
-  "@storybook/addon-a11y": 11.0.0
-  "@storybook/addon-vitest": 11.0.0
-  "@storybook/nextjs-vite": 11.0.0
-  "@storybook/react": 11.0.0
+  # the family moves as one; 11.0.3 peers react/react-dom "^18.0.0 || ^19.0.0" (19.3.1), storybook
+  # ^11.0.3 and typescript ^5.9 to ^7 (6.0.3).
+  storybook: 11.0.3
+  "@storybook/addon-a11y": 11.0.3
+  "@storybook/addon-vitest": 11.0.3
+  "@storybook/nextjs-vite": 11.0.3
+  "@storybook/react": 11.0.3
   "@types/opossum": 8.1.9
 
 catalogs:
