@@ -745,6 +745,28 @@ describe("--compare: the mask of identifiers", () => {
     }
   );
 
+  it.each([
+    ["identifiers only", "the runtime chunk names in `runtimeModuleIds`", "runtimeModuleIds", true],
+    ["changed", "another property of the runtime chunk holds", "moduleCounts", true],
+    ["changed", "the runtime chunk names and no chunk declares", "runtimeModuleIds", false],
+  ])("calls a file %s when the renamed number is one %s", (kind, _, property, declared) => {
+    const runtime = (id: string): string =>
+      chunk(turbopack(`{otherChunks:["static/chunks/shared.js"],${property}:[${id}]}`));
+    const library = (id: string): string =>
+      chunk(turbopack(`${declared ? id : "59395"},e=>{"use strict"}`));
+    const [base, tip] = adminPair(
+      { "chunks/main.js": runtime("70001"), "chunks/library.js": library("70001") },
+      { "chunks/main.js": runtime("80001"), "chunks/library.js": library("80001") }
+    );
+
+    const result = compare("--compare", base, tip);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toContain(
+      `${pair("admin", kind, ["chunks/main.js", runtime("70001")], ["chunks/main.js", runtime("80001")])}\n`
+    );
+  });
+
   it("calls each file changed when two files rename one module id of the base to two of the tip", () => {
     const importing = (id: string): string =>
       chunk(turbopack(`59395,t=>{"use strict";t.i(${id})}`));
