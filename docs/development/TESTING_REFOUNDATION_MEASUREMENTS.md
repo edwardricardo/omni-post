@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-15T21:27:21Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-15T21:28:40Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 46 packages in `scripts/testing/toolchain-population.json` (45 direct, 1
-named transitive, no declared-absent candidate left), 25 sit below latest mature: 17 within the 30-day
+named transitive, no declared-absent candidate left), 24 sit below latest mature: 16 within the 30-day
 budget of ADR-0036, 0 past it unheld, 8 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -98,6 +98,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 69. `2026-12-15T21:24:03Z` — **27** (19 within budget, 8 held, 0 undocumented), of 46 population packages since `syncpack` entered: the toolchain pass of the weekly dependency window of 2026-12-15 ([ADR-0036](../technical/ADR-0036-dependency-update-cadence.md)) took `knip` 6.50.0 → 6.52.0, with `oxc-parser` 0.160.0 → 0.161.0 and its 19 bindings, `@oxc-project/types` 0.161.0 beside the 0.160.0 that `rolldown` keeps, and `globster` 1.0.0 → 1.0.1. **27** before it (19 within budget, 8 held, 0 undocumented): the count does not move, because `knip` stays a lag within budget toward 6.54.0, mature since `2026-12-15T21:17Z`; 6.53.0 to 6.56.0 pin `oxc-resolver` 11.25.0, whose wasm32-wasi binding pins the pre-release `@emnapi/core` 2.0.0-beta.3, and no pre-release enters the lockfile. Its 213 findings are the baseline's, so the ratchet's ledger does not move.
 70. `2026-12-15T21:25:37Z` — **26** (18 within budget, 8 held, 0 undocumented): `lint-staged` 17.6.3 → 17.7.0, with the same dependency ranges, so nothing else moves in the lockfile; the hook's command loads the root configuration and exits 0 on no staged file, and no stash is left.
 71. `2026-12-15T21:27:21Z` — **25** (17 within budget, 8 held, 0 undocumented): `prettier` 3.10.1 → 3.10.2, the newest release mature at the read (3.10.3 matures `2026-12-21T03:00Z`), with no dependency of its own, so only the Storybook snapshots that carry it as `storybook`'s optional peer re-key; `pnpm format:check` reads the whole tree clean.
+72. `2026-12-15T21:28:40Z` — **24** (16 within budget, 8 held, 0 undocumented): `syncpack` 15.3.5 → 15.5.0 with its eight platform binaries, which it pins exactly; the single-version gate, `syncpack lint --dependency-types prod,dev,peer,overrides`, reads `.syncpackrc.json` and prints "No issues found" on both versions.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
