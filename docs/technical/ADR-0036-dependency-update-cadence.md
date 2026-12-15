@@ -9,7 +9,8 @@
 - **Superseded by**: —
 - **Amended**: 2026-12-08, §"Amendment of 2026-12-08: the weekly window leaves a row, and a gate
   reads it" (point 3 gains two red conditions; the clock-driven gates run on a schedule; the
-  follow-up unit is disposed of)
+  follow-up unit is disposed of); 2026-12-15, §"Amendment of 2026-12-15: a pass that moves the
+  portals' build compares what they emit" (point 2 gains a step before the battery of such a pass)
 - **Amends**: [ADR-0018](ADR-0018-dependency-freshness-canon.md) (its "latest stable" is reached in
   a weekly window, not on the day a release matures, and its CI guard tolerates a young lag);
   the `testing-toolchain-alignment` requirement "every lag below latest mature carries a documented
@@ -242,3 +243,44 @@ The Maintainer's decision of 2026-12-02. Measured before it: the windows of 2026
    scheduled red check reports an advisory. No workflow reads the secrets `DEPENDENCY_UPDATE_TOKEN`
    and `SLACK_WEBHOOK` any more: where they exist, they are deleted in the repository's settings and
    the personal access token behind the first is revoked.
+
+## Amendment of 2026-12-15: a pass that moves the portals' build compares what they emit
+
+The Maintainer's decision of 2026-12-09. Measured before it: the move of `dependency-cruiser`
+from 18.7.2 to 18.9.0 (#1045) moved the lockfile's one `enhanced-resolve`, which the portals'
+build resolves through `webpack` and `@tailwindcss/node`, and the family's checks built no portal;
+the toolchain pass of the window of 2026-12-08 compared the two builds of both portals by hand and
+found every script renamed by the patch of a test tool that `next` declares as an optional peer
+(the plan rows ENHANCED-RESOLVE-MOVED-BY-A-TOOLCHAIN-FAMILY-IS-ON-THE-PORTAL-BUILD and
+PLAYWRIGHT-BUMP-REKEYS-NEXT-AND-CHANGES-EVERY-EMITTED-SCRIPT).
+
+1. **Point 2 gains a step.** A dependency pass that moves a package the build of the portals uses
+   (`pnpm why <name> --filter @apps/admin --filter @apps/client` prints a path to it) builds both
+   portals at its base and at its tip, in one worktree, and compares what they emit before its
+   battery runs. The size check CI runs after publication, the `size-limit` job of
+   `.github/workflows/audit.yml`, is not taken as enough: it says how much the portals weigh, not
+   whether what they ship changed. `scripts/testing/portal-build-compare.mjs` makes the comparison
+   (its suite: `apps/api/tests/unit/scripts/portalBuildCompare.test.ts`), and the cadence section of
+   `docs/technical/DEPENDENCIES.md` gives its commands in order.
+2. **What is compared.** Every file of each portal's `.next/static`, of every extension, by its
+   path and its bytes, built as that job builds: its command plus `--force`, its four dummy
+   variables, and no other value of the caller's environment but `PATH` and `HOME`, so neither
+   `NODE_OPTIONS` nor `CI` reaches the build; and the job's size-limit figures. A portal that holds
+   an environment file Next loads into a production build (`.env`, `.env.production`, `.env.local`,
+   `.env.production.local`) is not built, since its public values would land in what is compared.
+   A file that differs only in four identifiers is reported as differing in identifiers only,
+   never as identical: the debug id Sentry injects, the names of the emitted files, the record's
+   own commit where Sentry is given it as its release, and Turbopack's module ids, read from the
+   syntax of each script, an id masked only where the build declares it or its runtime's own calls
+   name it. A value both records hold is never masked, and a renaming is one for the whole portal,
+   or every file that disagrees with it is reported as changed; one-letter names the minifier chose
+   are not masked. The directory Next names after each build's id, which it draws on every build,
+   is read as one directory.
+3. **What is not compared.** `.next/server`. Each build draws the key that encrypts its Server
+   Actions and writes it there (`server-reference-manifest.json`), which a record must not copy;
+   it also holds the build id inside page and payload files, and source maps.
+4. **What each exit code asks.** 0: every file and every figure is equal, and there is nothing to
+   read. 1 between the two records of the tip: the build is not repeatable, and a comparison with
+   the base is worthless. 1 between base and tip: the reader reads each file named and says in the
+   pull request what changed and why, before the battery runs. 2, from either mode: it did not
+   measure, or its usage was wrong, and the step is not done.

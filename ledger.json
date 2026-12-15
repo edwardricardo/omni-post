@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1187,
+      "total": 1188,
       "byShape": {
-        "test": 954,
+        "test": 955,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1042,
+        "KEEP": 1043,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1178,
+      "machine": 1179,
       "confirmed": 9,
-      "total": 1187
+      "total": 1188
     },
     "blocks": {
-      "total": 14143,
+      "total": 14174,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13902
+        "BEHAVIOURAL": 13933
       }
     },
     "deleted": {
@@ -79179,6 +79179,240 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 31,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::exits 0 when every file of both portals has the same path and bytes and every figure is equal",
+          "line": 287,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a5a644b3c231c12444a45a2e346aa9d5a40fa9ab68046feb781638009e916d5e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::reads the directory each record names after its own build id as one directory",
+          "line": 306,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8d82f14c0660e9021f6ade250aa812eea0cfde0faa54109011591ad633f68fa7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::exits 1 and names, with its length, a file the tip adds and a file it removes",
+          "line": 345,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a2725bca0bebe0af97ca23854bd53096a67ceba9350658acdcd9ba09666cdceb"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::exits 1 and calls a file changed, with both names and lengths, when a string literal changes",
+          "line": 372,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "36cb599f99e5c7e42b387108b4beb2dc3d9c66cd7c65e89bfb7ee8112f38e01d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a file the tip empties changed",
+          "line": 399,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "29c326fc03c0a929131cd6151fd9258711ee41085c9ddd3eff19bdf39d2025cc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls two files that swap their contents changed, each by its own path",
+          "line": 413,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "601749ce4ebbc5be38b74d4f7418b5418efd3753c0165bbbf55ccbb7d49037d2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::exits 1 and prints both figures of each check with their difference when only a figure moves",
+          "line": 433,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c2419a35d642e79400867484d11907904c75a283022bf99ce6cb620a5fc0fa9c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls files identifiers only when their debug id, module ids and the names of emitted files are all that differ",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "299a48476926b3aeccb7813d62eab9bc72a31555def38bd75485017e723c9fa2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a file identifiers only when a stylesheet names a renamed font file",
+          "line": 540,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "732b105e28134f942bbf5526aa85b0290292be0eaaec4b8d37038f4eda36b39e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a file changed when %s differs, even with every identifier renamed too",
+          "line": 572,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf82c19f08ab22eb9904491cde845ca57d956e5fb59339dcd874af72d16af913"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a script changed when it %s of modules a third file declares in both records",
+          "line": 655,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "095269945afcdca3dd821a870000766faa90f9f10995a5caf9c71b92771b89e3"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a script changed when it %s that both records hold unchanged",
+          "line": 686,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "05bca3f1f7073745709abe81094ab6fa46859a64ef0258d5b938aaac2339ee1f"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a file changed when a declared id it renames stands where the runtime names no module: %s",
+          "line": 717,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a4c46613ebc6c07448f84bf9a530ed0ee15a9bc5aed6318ec5c76c3b57e970a6"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls each file changed when two files rename one module id of the base to two of the tip",
+          "line": 748,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ee7859e907d3ec8942388083fe7066b8e341421bcb4751d3102ffb7d8ddd424e"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::reads the name of an emitted file only where the name ends",
+          "line": 785,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "093a221215ff278ce96e990fb34863266ca56f3bb621668d2301ea81e916ff0a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::names a renamed file whose content changed as removed and the new one as added",
+          "line": 809,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1380724f71c9460dc764ed8ec1bcbe840831f55b9595316d113b1fa31a12bb7d"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::calls a script %s when its Sentry release %s, the record's commit masked there alone",
+          "line": 827,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e6d3c6f35b0349626c88b48794d2569d7492480d95a0ff6649a9352da01c30b9"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::compares by bytes alone a file of an extension it does not mask, or a script that is not UTF-8",
+          "line": 852,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "2876b2e44d54ff6354df7c6cb7c1bec3028e9a252b6c2e5408e9c13553277343"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 two records made at two paths of the tree",
+          "line": 882,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bf2e1058bb2c40c0e302cd5b444755fd56332c3f23aa4d40024edda034a48e23"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 the same record given twice, under any spelling",
+          "line": 900,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "497fc74dfff2e3cf04919a3e278d1fddf609540488afb67fe2eeb7be4d34b3f5"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 a record with %s",
+          "line": 912,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13b984ee8ee5d411d186875afac70508fce23e5be2fae68fe464d57d6fe84f12"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 a record with %s #2",
+          "line": 962,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3ee51d5949f01754e0b72fe813ecd72069bc9d3221be3fd2cb5ef26a198a91b2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 a record that holds a symbolic link",
+          "line": 987,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3b238f17020770411740a85f135881346eb0a9974281cfc195f570e43e763e1"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 and prints the usage, which gives the order, for %j",
+          "line": 1013,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6f3cbfa6af9fe536f0d7e9f3d14f7bbe597cb6c611d9a89ee366fac2961b1560"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::builds as the size-limit job of audit.yml does, copies every file of every extension and writes meta.json last",
+          "line": 1307,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cf1a5686d774409b7e694b37f8898391851519ea58f782ebd12aff87b7aaa7c2"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::records the figures size-limit prints when it exits 1 over a threshold",
+          "line": 1361,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4092f49fc50d778c6df3fee9193b2f32f9258efc4f8e56308e9977bdb5c751a0"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::hands the build no value of the caller's environment but PATH and HOME, NODE_OPTIONS and CI included, so none reaches a record or its log",
+          "line": 1378,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5f77fbaeb331ac15bc5519297ec1fc85a77cc4a800916b167bcb371115bd2339"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::moves no ref, no HEAD and no index, runs git only to read, and leaves the tree clean",
+          "line": 1413,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "35dc3e89656dce5010b0be6d55acada1a2406865f3f38ca9ed4054ecb02a2a2a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::makes two records of one tree that --compare finds identical, build ids apart",
+          "line": 1429,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e12b5dbf518501472668271361e23250e86b4771242ca4172e596e08a21ee310"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 %s, and builds nothing",
+          "line": 1454,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "eb4ccc005fd65886f6c89dacf22204252a4647353086e2754d05a40e637e08f7"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 %s and leaves no record a later --compare accepts",
+          "line": 1538,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "844d08eff1cba076bfaa484d2bae52283ebb0cf87a0130457ffd2642ab0d72ad"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/pullImage.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -80370,7 +80604,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 2
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/scripts/seedProductionRefusal.test.ts",
@@ -81273,7 +81507,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 2
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts",

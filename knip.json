@@ -13,6 +13,7 @@
         "scripts/testing/battery-state.mjs",
         "scripts/testing/battery-static.mjs",
         "scripts/testing/sentry-init-probe.mjs",
+        "scripts/testing/portal-build-compare.mjs",
         "scripts/testing/node-summary-reporter.mjs",
         "scripts/legal/lib/inventory.mjs",
         "scripts/legal/lib/source-scan.mjs",
