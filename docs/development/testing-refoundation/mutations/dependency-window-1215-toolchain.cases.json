@@ -1,0 +1,14 @@
+[
+  {
+    "id": "require-param-names-the-destructured-parameter",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/scripts/jsdocRules.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/jsdocRules.test.ts::a React component in the portals or the UI package needs a description only; elsewhere the full form"
+    ],
+    "subject": "eslint.jsdoc.config.ts",
+    "search": "\"jsdoc/require-param\": [\n      \"error\",",
+    "replace": "\"jsdoc/require-param\": [\n      \"off\",",
+    "note": "`eslint-plugin-jsdoc` moves from 65.4.5 to 65.7.5, whose `require-param` names the destructured parameter in its message. The block pins that message whole, so its base form fails on the new release and its head form passes: the two clean runs decide the verdict. The mutation, the rule turned off in the config, is the one the block exists to catch. The suite hands the config to ESLint by its path, outside the runner's modules, so the tool does not serve that mutation to it, and this record claims no result for it."
+  }
+]
