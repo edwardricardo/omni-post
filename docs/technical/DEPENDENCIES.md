@@ -367,7 +367,7 @@ Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/
 | @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.1  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.6.3  | Pre-commit staged file linting                              |
+| lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
 | dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
