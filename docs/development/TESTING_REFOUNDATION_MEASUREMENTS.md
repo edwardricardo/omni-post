@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-09T08:26:50Z by `node scripts/testing/holds-gate.mjs` under Node 26.13.1,
-exit 0 with EMPTY stderr: of the 45 packages in `scripts/testing/toolchain-population.json` (44 direct, 1
-named transitive, no declared-absent candidate left), 13 sit below latest mature: 5 within the 30-day
+**CURRENT, re-measured 2026-12-15T21:24:03Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+exit 0 with EMPTY stderr: of the 46 packages in `scripts/testing/toolchain-population.json` (45 direct, 1
+named transitive, no declared-absent candidate left), 27 sit below latest mature: 19 within the 30-day
 budget of ADR-0036, 0 past it unheld, 8 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -95,6 +95,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 66. `2026-12-08T23:46:48Z` — **17** (9 within budget, 8 held, 0 undocumented): `vite` 8.3.8 → 8.4.0, the newest release mature at the read (8.4.1 matures `2026-12-09T03:26Z`), with `rolldown` 1.2.18 → 1.3.4, `postcss` 8.5.32 → 8.5.34 (parser fixes for `url()` and `important`, the output of `CssSyntaxError`, the line breaks left when a source-map annotation is removed, types) and `source-map-js` 1.2.2 → 1.3.0 (a minor release: it adds `SourceMapConsumer#ignoreList`, fixes the reading of index maps and drops a mapping with a negative generated column); one copy of `rolldown` and of `source-map-js`, while `postcss` keeps two, 8.5.34 and the exact 8.5.23 that `next` declares; the client suite runs 698 of 698 tests in 60 files and the client stories, the `packages/ui` stories among them, 69 of 69 in 10.
 67. `2026-12-08T23:49:46Z` — **15** (7 within budget, 8 held, 0 undocumented): `@playwright/test` and `playwright` 1.65.1 → 1.65.2, with `playwright-core` 1.65.2, one copy each, next's optional `@playwright/test` peer included; 1.65.2 drives the same Chromium 159.0.8154.6 (revision 1255), so no browser download. The client stories run 69 of 69 in 10 files.
 68. `2026-12-09T08:26:50Z` — **13** (5 within budget, 8 held, 0 undocumented), of 45 population packages: the Storybook family 10.6.9 → 11.0.0, five lags at once, the newest stable 11.x mature at the read (11.0.1 matures `2026-12-09T12:05Z`), with the three packages it pins exactly (`@storybook/builder-vite`, `@storybook/react-vite`, `vite-plugin-storybook-nextjs`); `@storybook/react-dom-shim` leaves, and `storybook` no longer brings the `@vitest/*` 3.2.4 copies. Three lags matured since entry 67, each `within budget (0 d of 30)`: `@testing-library/user-event` 14.6.14, `@vitejs/plugin-react` 6.3.1 and `vite` 8.4.1. The client stories run 69 of 69 in 10 files and the admin's 15 of 15 in 3, without `--disable-warning=DEP0205`.
+69. `2026-12-15T21:24:03Z` — **27** (19 within budget, 8 held, 0 undocumented), of 46 population packages since `syncpack` entered: the toolchain pass of the weekly dependency window of 2026-12-15 ([ADR-0036](../technical/ADR-0036-dependency-update-cadence.md)) took `knip` 6.50.0 → 6.52.0, with `oxc-parser` 0.160.0 → 0.161.0 and its 19 bindings, `@oxc-project/types` 0.161.0 beside the 0.160.0 that `rolldown` keeps, and `globster` 1.0.0 → 1.0.1. **27** before it (19 within budget, 8 held, 0 undocumented): the count does not move, because `knip` stays a lag within budget toward 6.54.0, mature since `2026-12-15T21:17Z`; 6.53.0 to 6.56.0 pin `oxc-resolver` 11.25.0, whose wasm32-wasi binding pins the pre-release `@emnapi/core` 2.0.0-beta.3, and no pre-release enters the lockfile. Its 213 findings are the baseline's, so the ratchet's ledger does not move.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
