@@ -365,7 +365,7 @@ Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/
 | eslint-plugin-jsdoc              | 65.4.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
 | @typescript-eslint/parser        | 8.74.0  | TypeScript parser for ESLint                                |
 | @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
-| prettier                         | 3.10.1  | Code formatting                                             |
+| prettier                         | 3.10.2  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
 | lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |

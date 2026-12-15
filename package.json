@@ -101,7 +101,7 @@
     "knip": "6.52.0",
     "lint-staged": "17.7.0",
     "msw": "catalog:",
-    "prettier": "3.10.1",
+    "prettier": "3.10.2",
     "react": "catalog:",
     "secretlint": "14.1.0",
     "size-limit": "14.3.0",
