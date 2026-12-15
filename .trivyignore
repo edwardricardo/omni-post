@@ -45,11 +45,12 @@
 # runs `aquasecurity/trivy-action` at the commit of its release v0.36.0, with
 # `version: v0.77.0`. The measurement above is of 0.74.0, and the expiry was
 # measured again on 0.77.0 on 2026-12-15, on the base image of digest
-# sha256:13e3ac17 with the gate's severities, a scan that reports three ids when
-# the ignore file holds no entry:
+# sha256:13e3ac17 with the gate's severities and exit code, a scan that reports
+# three ids when the ignore file holds no entry. With the other two ids held by
+# entries of a future date, so that this one alone decides the exit code:
 #
-#   CVE-2026-107494 exp:2027-01-31 (future) -> 2 findings, this id suppressed
-#   CVE-2026-107494 exp:2026-11-01 (past)   -> 3 findings, this id among them
+#   CVE-2026-107494 exp:2027-01-31 (future) -> 0 findings, exit 0
+#   CVE-2026-107494 exp:2026-11-01 (past)   -> 1 finding (this id), exit 1
 #
 # A Trivy release the workflow names later is covered by neither measurement.
 #
