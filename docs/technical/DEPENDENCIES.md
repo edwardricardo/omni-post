@@ -369,7 +369,7 @@ Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/
 | husky                            | 9.1.7   | Git hooks                                                   |
 | lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
-| dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
+| dependency-cruiser               | 18.9.1  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
 | syncpack                         | 15.5.0  | Single-version and literal-range gate (`syncpack lint`)     |
 

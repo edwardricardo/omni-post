@@ -89,7 +89,7 @@
     "@typescript-eslint/eslint-plugin": "8.75.0",
     "@typescript-eslint/parser": "catalog:",
     "@vitest/eslint-plugin": "1.6.28",
-    "dependency-cruiser": "18.9.0",
+    "dependency-cruiser": "18.9.1",
     "eslint": "catalog:",
     "eslint-config-prettier": "10.1.9",
     "eslint-plugin-jsdoc": "65.7.5",
