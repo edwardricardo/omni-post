@@ -73382,7 +73382,7 @@
           "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fe69a14d3375385ba6a6401e67187a6ea29a27c503e00c49913e235c3c3b9b0a"
+          "bodyHash": "590fa58d381a5714c1c4f9d8965c9b7fd2fd38ab24ead98211bb713b658cd82a"
         },
         {
           "id": "apps/api/tests/unit/scripts/jsdocRules.test.ts::a default-exported or const component needs a description only, while a default-exported function without JSX needs the full form",
