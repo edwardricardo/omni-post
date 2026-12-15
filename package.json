@@ -107,7 +107,7 @@
     "size-limit": "14.3.0",
     "syncpack": "15.5.0",
     "tsx": "catalog:",
-    "turbo": "2.11.13",
+    "turbo": "2.11.14",
     "typescript": "catalog:",
     "vitest": "catalog:"
   },
