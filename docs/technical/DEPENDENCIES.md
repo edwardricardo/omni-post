@@ -159,7 +159,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package              | Version | Purpose                                           |
 | -------------------- | ------- | ------------------------------------------------- |
 | zod                  | 4.6.5   | Schema validation — TypeScript-native, composable |
-| isomorphic-dompurify | 4.9.0   | HTML sanitization                                 |
+| isomorphic-dompurify | 4.10.0  | HTML sanitization                                 |
 
 ### Observability
 
