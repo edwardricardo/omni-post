@@ -81,7 +81,7 @@
   },
   "devDependencies": {
     "@eslint/js": "9.39.5",
-    "@formatjs/icu-messageformat-parser": "3.5.18",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
     "@packages/eslint-plugin-errors": "workspace:*",
     "@packages/eslint-plugin-testing": "workspace:*",
     "@size-limit/preset-small-lib": "14.3.0",
