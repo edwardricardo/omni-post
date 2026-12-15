@@ -289,7 +289,7 @@ describe("the canon rules", () => {
     ]);
     expect(api).toEqual([
       "1 jsdoc/require-description Missing JSDoc @description declaration.",
-      '1 jsdoc/require-param Missing JSDoc @param "root0" declaration.',
+      '1 jsdoc/require-param Missing JSDoc @param "root0" declaration for the destructured parameter `{ title }: { title: string }`.',
       "1 jsdoc/require-returns Missing JSDoc @returns declaration.",
       "5 jsdoc/require-description Missing JSDoc @description declaration.",
       "5 jsdoc/require-returns Missing JSDoc @returns declaration.",

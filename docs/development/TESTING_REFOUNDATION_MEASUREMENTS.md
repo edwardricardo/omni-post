@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-15T21:48:32Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-15T21:52:00Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 46 packages in `scripts/testing/toolchain-population.json` (45 direct, 1
-named transitive, no declared-absent candidate left), 12 sit below latest mature: 4 within the 30-day
+named transitive, no declared-absent candidate left), 11 sit below latest mature: 3 within the 30-day
 budget of ADR-0036, 0 past it unheld, 8 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -105,6 +105,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 76. `2026-12-15T21:42:44Z` — **18** (10 within budget, 8 held, 0 undocumented): the `@typescript-eslint` pair 8.74.0 → 8.75.0, two lags at once, the newest release mature at the read (8.76.0 matures `2026-12-21T17:07Z`), with its eight internal packages at 8.75.0, one copy each after `pnpm dedupe` (`eslint-plugin-jsdoc` 65.4.5 takes `@typescript-eslint/utils` `^8.72.1`); `pnpm lint` exits 0 with 0 errors and 0 warnings, and the RuleTester suites of `@packages/eslint-plugin-errors` and `@packages/eslint-plugin-testing` run 235 of 235 and 558 of 558. Both packages still peer `typescript` `<6.1.0`, so the `typescript` hold stands.
 77. `2026-12-15T21:45:25Z` — **13** (5 within budget, 8 held, 0 undocumented): the Storybook family 11.0.0 → 11.0.3, five lags at once, the newest release mature at the read (11.0.4 matures `2026-12-17T14:19Z`), with the three packages it pins exactly (`@storybook/builder-vite`, `@storybook/react-vite`, `vite-plugin-storybook-nextjs`) and nothing else moved. The client stories run 78 of 78 in 12 files and the admin's 21 of 21 in 4.
 78. `2026-12-15T21:48:32Z` — **12** (4 within budget, 8 held, 0 undocumented): `isomorphic-dompurify` 4.9.0 → 4.10.0, with `dompurify` 3.5.0 → 3.5.1 and `jsdom` unchanged at 31.0.1; the API's `tests/unit/security` run passes 710 of 710 tests in 26 files, and the five sanitizer and template suites 105 of 105, as on the base. The four lags left within budget are `knip`, held at 6.52.0 by the pre-release rule, `@testing-library/jest-dom`, whose vitest peer the vitest hold blocks, `dependency-cruiser` and `eslint-plugin-jsdoc`.
+79. `2026-12-15T21:52:00Z` — **11** (3 within budget, 8 held, 0 undocumented): `eslint-plugin-jsdoc` 65.4.5 → 65.7.5, the newest release mature at the read (65.8.0 matures `2026-12-18T09:13Z`), with `@es-joy/jsdoccomment` 1.1.0 → 1.2.7, `comment-parser` 1.4.9 → 1.4.11 and `jsdoc-type-pratt-parser` 9.5.0 → 9.5.1, and `@types/estree` 1.0.10 → 1.0.11, one copy for every `^1.0` consumer after `pnpm dedupe`. Its `require-param` names the destructured parameter in its message, so the one pinned expectation of `apps/api/tests/unit/scripts/jsdocRules.test.ts` takes the new text; that suite runs 11 of 11, `pnpm lint` exits 0 with 0 errors and 0 warnings, and `check:jsdoc --all` reads the same 603 of 1891 files and 4190 violations, file by file, on 65.4.5 and on 65.7.5.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the

@@ -362,7 +362,7 @@ Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/
 | Tool                             | Version | Purpose                                                     |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | eslint                           | 9.39.5  | Static analysis (flat config, v9)                           |
-| eslint-plugin-jsdoc              | 65.4.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
+| eslint-plugin-jsdoc              | 65.7.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
 | @typescript-eslint/parser        | 8.75.0  | TypeScript parser for ESLint                                |
 | @typescript-eslint/eslint-plugin | 8.75.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.2  | Code formatting                                             |
