@@ -109,7 +109,7 @@
     "bullmq": "catalog:",
     "fastify": "catalog:",
     "fastify-plugin": "5.1.0",
-    "fastify-type-provider-zod": "6.1.0",
+    "fastify-type-provider-zod": "7.0.0",
     "ioredis": "catalog:",
     "ipaddr.js": "2.5.0",
     "isomorphic-dompurify": "4.10.0",
