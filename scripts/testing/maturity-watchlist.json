@@ -95,6 +95,34 @@
       "reviews": {}
     },
     {
+      "kind": "package",
+      "name": "next",
+      "version": "16.5.2",
+      "published": "2026-12-15T18:55:01.941Z",
+      "members": [
+        "@next/env@16.5.2",
+        "@next/swc-darwin-arm64@16.5.2",
+        "@next/swc-darwin-x64@16.5.2",
+        "@next/swc-linux-arm64-gnu@16.5.2",
+        "@next/swc-linux-arm64-musl@16.5.2",
+        "@next/swc-linux-x64-gnu@16.5.2",
+        "@next/swc-linux-x64-musl@16.5.2",
+        "@next/swc-win32-arm64-msvc@16.5.2",
+        "@next/swc-win32-x64-msvc@16.5.2"
+      ],
+      "entered": {
+        "date": "2026-12-16",
+        "commit": "3776405f",
+        "pr": 1141,
+        "via": "the security floor for eight vercel/next.js repository advisories of 2026-12-15, five high, each covering 16.0.0 to 16.5.1 and patched only in 16.5.2, which neither OSV nor GitHub's global database listed; two reachable on the client portal through the image optimizer; taken about 9 hours after publication under the line on a security advisory of docs/technical/DEPENDENCIES.md, section \"Update cadence\""
+      },
+      "milestones": {
+        "maturity": "2026-12-22",
+        "final": "2026-12-29"
+      },
+      "reviews": {}
+    },
+    {
       "kind": "date",
       "id": "contract-0.16-node-26",
       "title": "Re-check the Node 26 move once its 2026-10-28 LTS promotion is published: LTS status, distroless digest, pins",
