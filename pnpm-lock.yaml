@@ -950,6 +950,9 @@ importers:
       '@faker-js/faker':
         specifier: 10.6.0
         version: 10.6.0
+      '@opentelemetry/api':
+        specifier: catalog:otel
+        version: 1.9.1
       '@packages/vitest-shared':
         specifier: workspace:*
         version: link:../../packages/vitest-shared

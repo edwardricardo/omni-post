@@ -127,6 +127,7 @@
   "devDependencies": {
     "@packages/vitest-shared": "workspace:*",
     "@faker-js/faker": "10.6.0",
+    "@opentelemetry/api": "catalog:otel",
     "@types/jsonwebtoken": "9.0.10",
     "@types/node": "catalog:",
     "@types/qrcode": "1.5.6",

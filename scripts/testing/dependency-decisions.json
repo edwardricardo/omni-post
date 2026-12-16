@@ -474,7 +474,7 @@
     "fastify-plugin": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "Wraps autoCachePlugin (registered index.ts:308) so its hooks apply app-wide. Its other site, apps/api/src/lib/errors/errorPlugin.ts, was imported only by its test and left on 2026-10-25 (deps-remove-2).",
+      "utility": "Wraps autoCachePlugin and metricsPlugin so its hooks apply app-wide. Its other site, apps/api/src/lib/errors/errorPlugin.ts, was imported only by its test and left on 2026-10-25 (deps-remove-2).",
       "replacement": "None: the way a Fastify plugin's hooks apply app-wide instead of to one encapsulation context.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/api (dependencies). Its other site, apps/api/src/lib/errors/errorPlugin.ts (33 lines, plus 398 of test), was imported only by its own test; both left on 2026-10-25 (deps-remove-2)."

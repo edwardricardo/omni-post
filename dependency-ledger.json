@@ -580,6 +580,11 @@
       "typedTarget": null,
       "declarations": [
         {
+          "manifest": "apps/api/package.json",
+          "block": "devDependencies",
+          "specifier": "catalog:otel"
+        },
+        {
           "manifest": "packages/observability/opentelemetry/package.json",
           "block": "dependencies",
           "specifier": "catalog:otel"

@@ -62,7 +62,7 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
    * @description Writes one glossary entry, identified by its account, locale and term. The
    *   embedding is written apart, by `updateEmbedding`.
    * @param input - The values to store
-   * @returns The stored glossary entry with a null embedding, or `PERSISTENCE_ERROR` when the database refuses
+   * @returns The stored glossary entry, its embedding left out (null) even when the row holds one, or `PERSISTENCE_ERROR` when the database refuses
    */
   async upsert(
     input: GlossaryEntryUpsertInput
@@ -184,7 +184,7 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
    * @param id - The row's id
    * @param embedding - The vector, with as many values as the column holds
    * @param embeddingModel - The model that produced it
-   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses
+   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses or no account is bound
    */
   async updateEmbedding(
     id: string,

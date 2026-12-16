@@ -61,7 +61,7 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
    * @description Writes one style-guide rule: the one the input's id names, or a new one when it
    *   names none. The embedding is written apart, by `updateEmbedding`.
    * @param input - The values to store
-   * @returns The stored style-guide rule with a null embedding, or `PERSISTENCE_ERROR` when the database refuses
+   * @returns The stored style-guide rule, its embedding left out (null) even when the row holds one, or `PERSISTENCE_ERROR` when the database refuses
    */
   async upsert(
     input: StyleGuideRuleUpsertInput
@@ -203,7 +203,7 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
    * @param id - The row's id
    * @param embedding - The vector, with as many values as the column holds
    * @param embeddingModel - The model that produced it
-   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses
+   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses or no account is bound
    */
   async updateEmbedding(
     id: string,

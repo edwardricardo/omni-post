@@ -814,7 +814,7 @@ Content-Type: application/json
 }
 ```
 
-`messages` holds at least one entry, each with a `role` of `system`, `user` or `assistant`. `options` (`model`, `maxTokens`, `temperature`, `topP`), `provider` and `accountId` (a UUID) are optional.
+`messages` holds at least one entry, each with a `role` of `system`, `user` or `assistant`. `options` (`model`, `maxTokens`, `temperature`, `topP`), `provider` and `accountId` (a UUID) are optional. Claude takes no `temperature`: its adapter leaves it out.
 
 **Response**: `{ ok: true, data: { success: true, content, metadata } }`. A body with no message answers 400 with `"Messages array is required"`.
 
