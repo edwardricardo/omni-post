@@ -22,7 +22,7 @@ export const ADMIN_USER = {
 /** The tokens a successful sign-in returns. */
 export const ADMIN_TOKENS = {
   accessToken: "access",
-  refreshToken: "refresh",
+  refreshToken: "fixture-renewal-credential-7f3a",
   expiresIn: 900,
   csrfToken: "csrf",
 };

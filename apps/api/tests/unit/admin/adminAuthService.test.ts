@@ -706,32 +706,19 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
       ipAddress: "127.0.0.1",
     };
 
-    it("should successfully logout and invalidate session", async () => {
-      // First login
-      const loginResult = await authService.login(
-        {
-          email: TEST_EMAIL,
-          password: TEST_PASSWORD,
-          rememberMe: false,
-        },
+    it("refuses to renew the session of a sign-in once its refresh token signed out", async () => {
+      const signedIn = await authService.login(
+        { email: TEST_EMAIL, password: TEST_PASSWORD, rememberMe: false },
         { ...testDevice, deviceId: randomUUID() }
       );
+      if (!signedIn.ok) throw new Error(`the sign-in must succeed, got ${signedIn.error}`);
+      const { refreshToken, csrfToken } = signedIn.value.tokens;
 
-      expect(loginResult.ok).toBeTruthy();
-      if (!loginResult.ok) return;
+      const signedOut = await authService.logout(refreshToken);
+      const renewed = await authService.refreshToken({ refreshToken, csrfToken });
 
-      // Then logout (logout takes userId, sessionId, allSessions)
-      const logoutResult = await authService.logout(testUserId, undefined, true);
-
-      expect(logoutResult.ok).toBeTruthy();
-
-      // Try to refresh with the old token - should fail
-      const refreshResult = await authService.refreshToken({
-        refreshToken: loginResult.value.tokens.refreshToken,
-        csrfToken: loginResult.value.tokens.csrfToken,
-      });
-
-      expect(refreshResult.ok).toBeFalsy();
+      expect(signedOut).toEqual({ ok: true, value: true });
+      expect(renewed).toEqual({ ok: false, error: "SESSION_EXPIRED" });
     });
   });
 

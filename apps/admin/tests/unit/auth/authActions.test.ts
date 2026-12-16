@@ -40,14 +40,10 @@ vi.mock("next-intl/server", () => ({ getLocale: async () => "es" }));
 
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ "x-forwarded-for": "198.51.100.4" }),
-  cookies: async () => ({ get: () => undefined }),
 }));
 
 vi.mock("@/lib/auth/sessionCookie", () => ({
-  CSRF_COOKIE_NAME: "admin-csrf",
-  SESSION_COOKIE_NAME: "admin-session",
   setAuthTokens: session.setAuthTokens,
-  clearAuthCookies: vi.fn(),
 }));
 
 const EMAIL = ADMIN_EMAIL;
@@ -100,7 +96,7 @@ describe("loginAction", () => {
 
     expect(session.setAuthTokens).toHaveBeenCalledWith({
       accessToken: "access",
-      refreshToken: "refresh",
+      refreshToken: TOKENS.refreshToken,
       csrfToken: "csrf",
     });
     expect(navigation.redirects).toEqual(["/es"]);

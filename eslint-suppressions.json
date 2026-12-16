@@ -237,7 +237,7 @@
   },
   "apps/api/src/admin/auth/adminAuthRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 30
+      "count": 29
     },
     "errors/no-runtime-error": {
       "count": 1

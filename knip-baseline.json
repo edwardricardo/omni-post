@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 213,
+  "count": 212,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/admin/i18n/navigation.ts::getPathname",
@@ -62,7 +62,6 @@
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::JwtConfig",
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::LoginAttempt",
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::LoginFailureReason",
-    "types::apps/api/src/admin/auth/adminAuthTypes.ts::LogoutRequest",
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::MfaBackupCodeRequest",
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::MfaVerifyRequest",
     "types::apps/api/src/admin/auth/adminAuthTypes.ts::PasswordPolicy",

@@ -42,7 +42,6 @@ interface AuthUser {
 
 interface AuthContext {
   user: AuthUser;
-  sessionId: string;
 }
 
 function sendError(reply: FastifyReply, status: number, code: string, message: string) {
@@ -86,7 +85,6 @@ function buildAuthContext(decoded: DecodedToken): AuthContext {
       createdAt: new Date(),
       updatedAt: new Date(),
     },
-    sessionId: decoded.sessionId || "",
   };
 }
 

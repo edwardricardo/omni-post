@@ -353,6 +353,11 @@ export interface StatefulAdminUserPrismaFake {
   /** Make every write touching `userId` throw, modelling a per-row write failure. */
   failWritesFor(userId: string): void;
   /**
+   * Run `work` as a transaction: when it throws, every row goes back to what it was before. A
+   * suite that adds delegates of its own builds its client's `$transaction` on it.
+   */
+  inTransaction<T>(work: () => Promise<T>): Promise<T>;
+  /**
    * Every `adminUser` write the flow attempted, in order, with the predicate it
    * carried and the count it matched. The predicate is recorded because "the CAS
    * names the snapshot the read returned" is a property of the predicate, and no
@@ -576,6 +581,21 @@ export function createStatefulAdminUserPrismaFake(): StatefulAdminUserPrismaFake
 
     failWritesFor(userId) {
       failing.add(userId);
+    },
+
+    // Every write stores a new row object, so a copy of the two maps is the state to go back to.
+    async inTransaction(work) {
+      const adminsBefore = [...admins];
+      const sessionsBefore = [...sessions];
+      try {
+        return await work();
+      } catch (error) {
+        admins.clear();
+        sessions.clear();
+        for (const [id, row] of adminsBefore) admins.set(id, row);
+        for (const [id, row] of sessionsBefore) sessions.set(id, row);
+        throw error;
+      }
     },
 
     writes() {

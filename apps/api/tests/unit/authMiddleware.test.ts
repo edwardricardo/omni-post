@@ -238,7 +238,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-001",
         };
         const reply = createMockReply();
 
@@ -266,7 +265,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-002",
         };
         const reply = createMockReply();
 
@@ -308,7 +306,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-003",
         };
         const reply = createMockReply();
 
@@ -347,7 +344,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-002",
         };
         const reply = createMockReply();
 
@@ -387,7 +383,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-001",
         };
         const reply = createMockReply();
 
@@ -418,7 +413,6 @@ describe("adminAuthMiddleware", () => {
             createdAt: new Date(),
             updatedAt: new Date(),
           },
-          sessionId: "session-003",
         };
         const reply = createMockReply();
 

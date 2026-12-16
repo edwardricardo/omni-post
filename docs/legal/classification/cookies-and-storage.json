@@ -16,7 +16,7 @@
     "admin:cookie:admin-refresh": {
       "status": "essential",
       "lifetime": "7 days",
-      "note": "The admin refresh token, httpOnly; `lib/auth/sessionCookie.ts` sets and clears it, and the refresh route and the backend proxy read it to obtain a new access token."
+      "note": "The admin refresh token, httpOnly; `lib/auth/sessionCookie.ts` sets and clears it, the refresh route and the backend proxy read it to obtain a new access token, and the sign-out sends it to end the session."
     },
     "admin:cookie:admin-session": {
       "status": "essential",

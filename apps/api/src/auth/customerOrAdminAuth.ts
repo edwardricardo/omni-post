@@ -107,7 +107,6 @@ export async function requireCustomerOrAdminAuth(
           createdAt: new Date(),
           updatedAt: new Date(),
         },
-        sessionId: "", // Not available from an access token, mirroring requireAdminAuth.
         ...(payload.deviceId && { deviceId: payload.deviceId }),
         ...(request.ip && { ipAddress: request.ip }),
         ...(request.headers["user-agent"] && { userAgent: request.headers["user-agent"] }),

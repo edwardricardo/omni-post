@@ -9,6 +9,8 @@
  */
 
 import type { AdminUser, PrismaClient } from "@infra/prisma";
+import { withGucBoundTransaction } from "@infra/prisma/extensions/tenantGuc.js";
+import { getAmbientGucScope } from "../../security/tenantContext.js";
 import { ok, err, type Result } from "@shared/types";
 import {
   MFA_SUBJECT_TYPE,
@@ -406,48 +408,40 @@ export class AdminAuthService {
 
   /**
    * @method logout
-   * @description Revokes every active session of the administrator, or the one named, and
-   *   records the sign-out.
-   * @param userId - The administrator signing out
-   * @param sessionId - The session to revoke when not revoking all of them
-   * @param allSessions - Whether every active session is revoked
-   * @returns `ok(true)` once the sessions are revoked and the event recorded
+   * @description Ends the session the refresh token names, and records the sign-out when this
+   *   call is the one that ended it. The refresh token is what identifies a session and lives as
+   *   long as it does, so a sign-out closes its session after the access token has expired too.
+   *   An access token already issued stays valid until its own expiry.
+   * @param refreshToken - The refresh token of the session to end
+   * @returns `ok(true)` once that session can renew nothing, whether this call ended it or it had
+   *   already ended or expired; `INVALID_TOKEN` when the token is not a refresh token of this API
    */
-  async logout(
-    userId: string,
-    sessionId?: string,
-    allSessions = false
-  ): Promise<Result<boolean, AuthErrorCode>> {
-    if (allSessions) {
-      // Revoke all sessions
-      await this.prisma.adminSession.updateMany({
-        where: {
-          userId,
-          isActive: true,
-        },
-        data: {
-          isActive: false,
-          revokedAt: new Date(),
-          revokeReason: ADMIN_SESSION_REVOKE_REASONS.USER_LOGOUT,
-        },
-      });
-    } else if (sessionId) {
-      // Revoke specific session
-      await this.prisma.adminSession.update({
-        where: { id: sessionId },
-        data: {
-          isActive: false,
-          revokedAt: new Date(),
-          revokeReason: ADMIN_SESSION_REVOKE_REASONS.USER_LOGOUT,
-        },
-      });
+  async logout(refreshToken: string): Promise<Result<boolean, AuthErrorCode>> {
+    const token = this.tokenService.verifyRefreshToken(refreshToken);
+    if (!token.ok) {
+      // The session expires with its refresh token, so there is none left to end.
+      return token.error === "TOKEN_EXPIRED" ? ok(true) : err(token.error);
     }
 
-    await this.logSecurityEvent({
-      type: "LOGOUT",
-      userId,
-      success: true,
-      timestamp: new Date(),
+    const { sub: userId, sessionId } = token.value;
+    // One transaction: a session ended without its record could never be recorded afterwards,
+    // since a repeated sign-out finds nothing left to end.
+    await withGucBoundTransaction(this.prisma, getAmbientGucScope(), async (tx) => {
+      const ended = await tx.adminSession.updateMany({
+        where: { id: sessionId, userId, isActive: true },
+        data: {
+          isActive: false,
+          revokedAt: new Date(),
+          revokeReason: ADMIN_SESSION_REVOKE_REASONS.USER_LOGOUT,
+        },
+      });
+
+      if (ended.count > 0) {
+        await this.logSecurityEvent(
+          { type: "LOGOUT", userId, success: true, timestamp: new Date() },
+          tx
+        );
+      }
     });
 
     return ok(true);
@@ -717,7 +711,10 @@ export class AdminAuthService {
   /**
    * Log security event to audit log
    */
-  private async logSecurityEvent(event: SecurityEvent): Promise<void> {
+  private async logSecurityEvent(
+    event: SecurityEvent,
+    db: Pick<PrismaClient, "auditLog"> = this.prisma
+  ): Promise<void> {
     // Build audit log data object conditionally
     const auditData: Record<string, unknown> = {
       action: event.type,
@@ -748,8 +745,8 @@ export class AdminAuthService {
       auditData.error = event.error;
     }
 
-    await this.prisma.auditLog.create({
-      data: auditData as Parameters<typeof this.prisma.auditLog.create>[0]["data"],
+    await db.auditLog.create({
+      data: auditData as Parameters<typeof db.auditLog.create>[0]["data"],
     });
   }
 }

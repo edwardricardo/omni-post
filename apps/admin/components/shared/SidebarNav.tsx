@@ -11,7 +11,6 @@ import React, { Fragment, useState, useCallback, useTransition } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type AppLocale } from "@/i18n/routing";
 import { useTranslations, useLocale } from "next-intl";
-import { logoutAction } from "@/app/actions/auth";
 import type enMessages from "@/messages/en.json";
 import {
   LayoutDashboard,
@@ -431,8 +430,10 @@ export function SidebarNav({ userName, userRole }: SidebarNavProps) {
           {!collapsed && <span>{theme === "dark" ? t("lightMode") : t("darkMode")}</span>}
         </button>
 
-        {/* Logout — Server Action invalidates the JWT backend-side before clearing cookies. */}
-        <form action={logoutAction}>
+        {/* A plain form to a route: the session gate redirects a Server Action once the session
+            cookie has expired, and the sign-out must work then too. */}
+        <form action="/api/auth/logout" method="post">
+          <input type="hidden" name="locale" value={locale} />
           <button
             type="submit"
             aria-label={tc("logout")}

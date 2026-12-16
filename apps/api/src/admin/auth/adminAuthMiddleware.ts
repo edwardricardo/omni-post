@@ -141,7 +141,6 @@ export async function requireAdminAuth(
       createdAt: new Date(),
       updatedAt: new Date(),
     },
-    sessionId: "", // Not available from access token
     ...(payload.deviceId && { deviceId: payload.deviceId }),
     ...(request.ip && { ipAddress: request.ip }),
     ...(request.headers["user-agent"] && { userAgent: request.headers["user-agent"] }),

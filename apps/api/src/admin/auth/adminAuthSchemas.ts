@@ -82,8 +82,7 @@ export const refreshTokenSchema = z.object({
  * Logout request schema
  */
 export const logoutSchema = z.object({
-  refreshToken: z.string().optional(),
-  allSessions: z.boolean().optional().default(false),
+  refreshToken: z.string().min(1, { message: "Refresh token is required" }),
 });
 
 // ============================================================================
