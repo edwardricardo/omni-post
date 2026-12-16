@@ -78,7 +78,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 
 | Package              | Version | Purpose                          |
 | -------------------- | ------- | -------------------------------- |
-| jsonwebtoken         | 9.0.2   | JWT signing/verification         |
+| jsonwebtoken         | 9.0.3   | JWT signing/verification         |
 | argon2               | 0.45.2  | Password hashing (argon2id)      |
 | @node-saml/node-saml | 5.1.0   | SAML 2.0 SSO                     |
 | openid-client        | 6.8.2   | OpenID Connect (PKCE)            |
