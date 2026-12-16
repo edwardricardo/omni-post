@@ -27,7 +27,7 @@
       "total": 1207
     },
     "blocks": {
-      "total": 14307,
+      "total": 14309,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14066
+        "BEHAVIOURAL": 14068
       }
     },
     "deleted": {
@@ -113191,7 +113191,7 @@
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/prometheusHost.test.ts::serves a counter of the SDK at /metrics, on an address other than the loopback one",
-          "line": 47,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bc403dbb852568c0c8beb0588baaf837667a4c6ebd225014cb93f30c0344267"
@@ -113323,7 +113323,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 21,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::replaces the value of every listed name with REDACTED and keeps the name",
@@ -113466,8 +113466,22 @@
           "bodyHash": "4556d41b36e4cfed7b671a222d96acc4ad3cada4f87803566f29d83ffd759457"
         },
         {
-          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::comes back itself: %s",
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is replaced whole when it is bytes, which may hold a text",
           "line": 201,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "26e6adb1297097ab237518cd1ec9e069dab638bc051cb888d258e214a6b97493"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is replaced below the last depth that is read, however deep it goes",
+          "line": 207,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "37b528d1edbc070c6995f593fd03d8cb1d498b05138b0ea6891f58bc44e98ae2"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::comes back itself: %s",
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ad93056bc623327287d6d84402c02e94b0a5e591b68198abec6f70ec4a9939b"

@@ -28,7 +28,8 @@ function outsideAddress(): string {
   const found = Object.values(networkInterfaces())
     .flat()
     .find((address) => address?.family === "IPv4" && !address.internal);
-  return found?.address ?? "127.0.0.1";
+  if (!found) throw new Error("this machine has no address but the loopback one to read from");
+  return found.address;
 }
 
 describe("the metrics endpoint of the telemetry set-up", () => {

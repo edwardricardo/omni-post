@@ -198,9 +198,24 @@ describe("redactSensitiveQueryAttribute", () => {
       expect(redactSensitiveQueryAttribute("x", value as never)).toEqual(expected);
     });
 
+    it("is replaced whole when it is bytes, which may hold a text", () => {
+      const bytes = new TextEncoder().encode(SECRET_URL);
+
+      expect(redactSensitiveQueryAttribute("x", { bytes } as never)).toEqual({ bytes: "REDACTED" });
+    });
+
+    it("is replaced below the last depth that is read, however deep it goes", () => {
+      let deep: unknown = SECRET_URL;
+      for (let level = 0; level < 100_000; level += 1) deep = { deep };
+
+      const redacted = JSON.stringify(redactSensitiveQueryAttribute("x", deep as never));
+
+      expect(redacted).toBe(`${'{"deep":'.repeat(8)}"REDACTED"${"}".repeat(8)}`);
+    });
+
     it.each([
       ["a map with nothing to redact", { url: "https://h.test/p?page=2" }],
-      ["bytes", new Uint8Array([1, 2])],
+      ["a list at the last depth that is read", [[[[[[[["https://h.test/p?page=2"]]]]]]]]],
     ])("comes back itself: %s", (_shape, value) => {
       expect(redactSensitiveQueryAttribute("x", value as never)).toBe(value);
     });

@@ -72,22 +72,33 @@ const redactStringAttribute = (key: string, value: string): string =>
     ? redactSensitiveQueryParameters(`?${value}`).slice(1)
     : redactSensitiveQueryParameters(value);
 
-/** Whether a value holds others by name, as a map attribute does; bytes hold none. */
+/**
+ * How many lists and maps one inside another are read. A deeper value is replaced whole: nothing here
+ * records one, and following it to the end could exhaust the stack of the code that ends the span.
+ */
+const MAX_DEPTH = 8;
+
+/** Whether a value holds others by name, as a map attribute does. */
 const isMap = (value: unknown): value is Readonly<Record<string, unknown>> =>
-  typeof value === "object" && value !== null && !ArrayBuffer.isView(value);
+  typeof value === "object" && value !== null;
 
 /**
  * Redacts every string inside a value of any shape, each read under the key that names it. A list or
- * a map with nothing to redact comes back itself; otherwise the changed levels are copies.
+ * a map with nothing to redact comes back itself; otherwise the changed levels are copies. Bytes are
+ * replaced, because a text may travel in them and no reader here tells which.
  */
-const redactValue = (key: string, value: unknown): unknown => {
+const redactValue = (key: string, value: unknown, depth = 0): unknown => {
   if (typeof value === "string") return redactStringAttribute(key, value);
+  if (!isMap(value)) return value;
+  if (ArrayBuffer.isView(value) || depth === MAX_DEPTH) return REDACTED_QUERY_VALUE;
   if (Array.isArray(value)) {
-    const items = value.map((item: unknown) => redactValue(key, item));
+    const items = value.map((item: unknown) => redactValue(key, item, depth + 1));
     return items.some((item, index) => item !== value[index]) ? items : value;
   }
-  if (!isMap(value)) return value;
-  const entries = Object.entries(value).map(([name, item]) => [name, redactValue(name, item)]);
+  const entries = Object.entries(value).map(([name, item]) => [
+    name,
+    redactValue(name, item, depth + 1),
+  ]);
   return entries.some(([name, item]) => item !== value[name as string])
     ? Object.fromEntries(entries)
     : value;
@@ -95,9 +106,10 @@ const redactValue = (key: string, value: unknown): unknown => {
 
 /**
  * @description Redacts one attribute value of a span: a string, and each string inside a list or a
- *              map, at any depth, since a span accepts structured values. `url.query` and
- *              `http.query` are read as a query even without their leading `?`. Numbers, booleans
- *              and bytes, and a value with nothing to redact, come back as the very value given, so a
+ *              map, since a span accepts structured values; bytes, and what lies
+ *              deeper than `MAX_DEPTH`, are replaced whole. `url.query` and
+ *              `http.query` are read as a query even without their leading `?`. Numbers and
+ *              booleans, and a value with nothing to redact, come back as the very value given, so a
  *              caller can tell a change by identity.
  * @param key - The attribute's key
  * @param value - The attribute's value
