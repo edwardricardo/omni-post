@@ -27,7 +27,7 @@
       "total": 1196
     },
     "blocks": {
-      "total": 14259,
+      "total": 14261,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14018
+        "BEHAVIOURAL": 14020
       }
     },
     "deleted": {
@@ -1544,7 +1544,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 22,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::reports an administrator who must change the password as its own result",
@@ -1603,99 +1603,106 @@
           "bodyHash": "9bb174bafbedfd548bb613a4167eff360c6a88c8e3303489ed28f7505308885d"
         },
         {
-          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::logs a refusal with its status and code, and never the token",
+          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::gives up on an API that never answers, so the caller goes on to clear the cookies",
           "line": 150,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dfab3695b81d34b0c80e99f8f45111b3dbe2eab92121ff9c716a80855e2d9e17"
+        },
+        {
+          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::logs a refusal with its status and code, and never the token",
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b2d0aa6053c099988b6900bbf198461c1e938a5d8090d44a8b063e4b803e691b"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::posts exactly the four fields to the endpoint, relaying the caller's address",
-          "line": 165,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8f3f785bf54a0bdbefcd6cf95befc747aab6cac3a17b85c72444f0460a884bf"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::leaves the second factor's code out of the body when none was given",
-          "line": 185,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d43378318578eeead016fd37dc2bd007ff1d853598d2d8a4e25e1a15c655307"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the API's success as a changed password",
-          "line": 195,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13e1e085611cda35fabd9112b600d1cd003aa2658498f93e46919af1b25d5a4c"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::does not count a 200 whose body is not the API's envelope as a change",
-          "line": 203,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28d0982bd488016f6a8cdb8f58e5d1db88140bac1a2e096e01186d78a9a219d1"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::does not count a 200 whose envelope is not ok as a change",
-          "line": 216,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f68ff9474cb8dc328bc566951e943bdba8e04423b7a64464a3c859798be9ea4"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a %i with the code %s as an error",
-          "line": 224,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b820bc5210baf43ef595037c9d73bde3c152fb1238860fdf15384d9655e0175"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the route limiter's 429, whose error is an object, with its code as text #2",
-          "line": 243,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a70fbd271ed486fe89e77b9e1a8db32d5e8e30a6330aff65eaadd6b564ce531e"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the IP allowlist's 403, whose error is an object, with its code as text",
-          "line": 259,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efa2c98a75e4c71b3726736114e6c9f8198097cc568cce79d1cd9d78e8d33f1"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::keeps the issues of a validation failure",
-          "line": 272,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cda8a64a0fd998aa984c5fb57d650b9f0fc35cab46ae065bed2845976222c55"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::reads a validation failure by its issues, whatever sentence the API words it with",
-          "line": 298,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5982486afa0904d788bc7e6270810f9a11ffff187f45a957283e7dd12c1b8c95"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a body that is not JSON with the portal's own code #2",
-          "line": 316,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc8674074fd2f6a3890a0f98e5c5d65f39b069b9d02d922cfd426e00ec3ebb18"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers an error envelope that names no code with the portal's own code",
-          "line": 324,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f77bfbec3376c29dd8e967a806ed72bdc1fb3d720c39c0cd84d9e5ae565862dd"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a request that never reached the API with the portal's own code",
-          "line": 332,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9c80dbbdaee1bd5a0affcbd1ba6638f9f23eb765a3803a8c3e99e66bf56410f"
@@ -3026,7 +3033,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/proxy.test.ts::lets an anonymous visitor reach /es/login",
@@ -3111,6 +3118,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a249b4dec7495def5d0be57f2eff728bd6ffb25af584e2d4c928db8b1f04fcf"
+        },
+        {
+          "id": "apps/admin/tests/unit/proxy.test.ts::decides %s by the matcher",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b8f9c3c060083de97477f4f0fe07d3a0fe4c482bd98dbc0b17815f2305ad886"
         }
       ],
       "verdict": "KEEP",

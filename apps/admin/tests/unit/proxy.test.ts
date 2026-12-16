@@ -172,3 +172,19 @@ describe("admin proxy with a routing that declares a third locale (fr)", () => {
     expect(response.headers.get("location")).toBe(`${ORIGIN}/fr/login`);
   });
 });
+
+describe("the paths the gate runs on", () => {
+  it.each([
+    [
+      "the sign-out route, which must work once the session cookie has expired",
+      "/api/auth/logout",
+      false,
+    ],
+    ["the dashboard", "/en", true],
+    ["a page of the dashboard", "/es/accounts", true],
+  ])("decides %s by the matcher", async (_case: string, path: string, gated: boolean) => {
+    const { config } = await import("@/proxy");
+
+    expect(config.matcher.some((source) => new RegExp(`^${source}$`).test(path))).toBe(gated);
+  });
+});

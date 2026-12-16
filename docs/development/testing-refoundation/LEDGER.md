@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1187  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14259 |
+| Blocks                  | 14261 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -330,7 +330,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/auth/apiStandIns.ts`                                                        | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/admin/tests/unit/auth/authActions.test.ts`                                                   | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/auth/authPages.test.tsx`                                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/auth/backendClient.test.ts`                                                 | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/auth/backendClient.test.ts`                                                 | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/auth/loginForm.test.tsx`                                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/auth/requiredPasswordChangeForm.test.tsx`                                   | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/billing/gatewaySwitchesDates.test.tsx`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
@@ -350,7 +350,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/admin/tests/unit/outbox/OutboxDeadLetterPanel.test.tsx`                                      | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/OutboxDeadLetterPanelPermissions.test.tsx`                           | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/outbox/outboxPage.test.tsx`                                                 | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/admin/tests/unit/proxy.test.ts`                                                              | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/admin/tests/unit/proxy.test.ts`                                                              | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/settings/socialCredentialGroups.test.tsx`                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/admin/tests/unit/setup.ts`                                                                   | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/admin/tests/unit/shared/LoadingSpinner.test.tsx`                                             | test             | 9      | 0          | KEEP       | machine                         | behavioural          |

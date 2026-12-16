@@ -147,6 +147,28 @@ describe("logoutFromBackend", () => {
     expect(sent.get("x-forwarded-for")).toBe(CLIENT_CHAIN);
   });
 
+  it("gives up on an API that never answers, so the caller goes on to clear the cookies", async () => {
+    const timeout = new AbortController();
+    const timeoutOf = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+            timeout.abort(new DOMException("The operation timed out.", "TimeoutError"));
+          })
+      )
+    );
+
+    await expect(logoutFromBackend(TOKENS.refreshToken)).resolves.toBeUndefined();
+
+    expect(timeoutOf).toHaveBeenCalledWith(5_000);
+    timeoutOf.mockRestore();
+    logged.mockRestore();
+  });
+
   it("logs a refusal with its status and code, and never the token", async () => {
     answerWith(jsonAnswer(401, { ok: false, error: "INVALID_TOKEN" }));
     const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);

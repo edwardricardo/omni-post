@@ -314,6 +314,12 @@ export const verifyAccessToken = cache(
 );
 
 /**
+ * How long a sign-out waits for the API. The caller clears the browser's cookies afterwards, so an
+ * API that does not answer must not keep the administrator signed in.
+ */
+const SIGN_OUT_TIMEOUT_MS = 5_000;
+
+/**
  * Ends the administrator's session in the API with the refresh token, the credential that names it
  * and lives as long as it does. The access token would not do: it expires within minutes, and a
  * sign-out after that would leave the session open.
@@ -329,6 +335,7 @@ export async function logoutFromBackend(refreshToken: string): Promise<void> {
       headers: { "Content-Type": "application/json", ...forwardedForHeaders(await headers()) },
       body: JSON.stringify({ refreshToken }),
       cache: "no-store",
+      signal: AbortSignal.timeout(SIGN_OUT_TIMEOUT_MS),
     });
 
     if (!response.ok) {
