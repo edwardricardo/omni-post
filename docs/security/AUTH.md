@@ -340,6 +340,13 @@ Repeated login failures are throttled separately, by backoff and account lockout
 - Failed OTP attempts are logged and contribute to account lockout after repeated failures
 - Successful OTP validation requires both the OTP and the session ID from the initial login
 
+### The seed of a second factor
+
+A seed has 160 bits, the length RFC 4226 §4 recommends, and one shorter than 128 bits is refused: the right code of such a seed answers a server error, and the log names `SecretTooShortError`. Seeds enrolled before `otplib` 13 have 80 bits, and by the Maintainer's decision of 2026-12-16 they are enrolled again instead of accepted, because no environment in production holds one.
+
+- **A Member** signs in with a backup code, turns the second factor off with another and enrols again.
+- **An administrator** cannot do it alone, because the Admin sign-in takes six digits and no backup code: another administrator with the permission to manage users turns it off (`POST /admin/users/:userId/mfa/force-disable`), and where there is no other, it is turned off in the database.
+
 ### Accepted residuals of the single-use claims
 
 Each single-use credential is consumed by one compare-and-swap the database serialises. Four costs of that design are accepted, and each is named at its site so a reader meets it where the code is; a change that closes one updates its site and this list.
