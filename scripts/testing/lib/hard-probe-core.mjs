@@ -65,7 +65,7 @@ export const RUNNABLE = /^(vitest|node):/;
 const SUMMARY_REPORTER = "scripts/testing/node-summary-reporter.mjs";
 
 /** What joins the titles of a block in the name vitest's `-t` matches. */
-const VITEST_FILTER_SEPARATOR = " ";
+const VITEST_FILTER_SEPARATOR = " > ";
 
 /** Where a vitest run writes its report, from the root of the probe worktree: beside it. */
 const VITEST_REPORT = "../vitest-report.json";

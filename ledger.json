@@ -71198,7 +71198,7 @@
           "line": 544,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d78ec5fab96b4d2e860a5987ee7d42c4ad662d12add3c20a2162032bd5f2010c"
+          "bodyHash": "a11717ecc95c7e31d7f3a64180a32b576d8c3d335c0bfda969c75a628494310a"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a node:test block as run-tests.sh runs one file, with its summary reporter and the name pattern",
@@ -71429,7 +71429,7 @@
           "line": 1672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7aa2093fb54d589ec539cc971e0cfb1f2c63df249e1c0cc7ca313c134c52724d"
+          "bodyHash": "d13aa6606ffa4c126378ff3cf61c41a54b138456beeda01e172c3623e11e8afc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::aborts with 3, naming the files, when a probe leaves the probe worktree dirty, and still removes it",

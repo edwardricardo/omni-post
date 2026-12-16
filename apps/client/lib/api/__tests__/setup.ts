@@ -1,7 +1,8 @@
 /**
  * @file setup.ts
- * @description Vitest test setup — configures jsdom, mocks localStorage/File/FormData globals,
- *              exposes React globally, and resets mocks before each test.
+ * @description Vitest test setup — configures jsdom, mocks the localStorage global, keeps
+ *              jsdom's own File and FormData, exposes React globally, and resets mocks before
+ *              each test.
  * @layer infrastructure
  */
 import { beforeEach, vi } from "vitest";
@@ -44,37 +45,10 @@ Object.defineProperty(window, "localStorage", {
   value: localStorageMock,
 });
 
-// Mock File constructor for upload tests.
-// `any` casts here are intentional: re-implementing the full DOM File / FormData lib types
-// would balloon the mock surface for zero test value. Limited to this test-only setup file.
-global.File = class File {
-  name: string;
-  type: string;
-  size: number;
-
-  constructor(chunks: any[], name: string, options: any = {}) {
-    this.name = name;
-    this.type = options.type || "";
-    this.size = chunks.reduce((acc, chunk) => acc + chunk.length, 0);
-  }
-} as any;
-
-// Mock FormData
-global.FormData = class FormData {
-  private data: Map<string, any> = new Map();
-
-  append(key: string, value: any) {
-    this.data.set(key, value);
-  }
-
-  get(key: string) {
-    return this.data.get(key);
-  }
-
-  has(key: string) {
-    return this.data.has(key);
-  }
-} as any;
+// `File` and `FormData` are jsdom's own. vitest's jsdom environment hands a body that is an
+// instance of the window's `FormData` to Node's `Request` through its iteration, and an
+// assignment to a global replaces the window's class, so a partial stand-in here breaks every
+// request that carries a form.
 
 // Make React globally available
 global.React = React;
