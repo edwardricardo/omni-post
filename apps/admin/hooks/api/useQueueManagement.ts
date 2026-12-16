@@ -15,7 +15,6 @@ export interface QueueStats {
   processing: number;
   published: number;
   failed: number;
-  paused: number;
   successRate: number;
   waiting?: number;
   active?: number;

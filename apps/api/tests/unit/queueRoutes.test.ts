@@ -99,7 +99,6 @@ const publishQueue: Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob"> 
     completed: 6,
     failed: 2,
     delayed: 1,
-    paused: 0,
   })),
   getJobs: vi.fn(async () => [storedJob]),
   getJob: vi.fn(async (id: string) => (id === storedJob.id ? storedJob : undefined)),
@@ -174,9 +173,15 @@ describe("queueRoutes", () => {
         processing: 1,
         published: 6,
         failed: 2,
-        paused: 0,
         successRate: 75,
       });
+      expect(publishQueue.getJobCounts).toHaveBeenCalledWith(
+        "waiting",
+        "active",
+        "completed",
+        "failed",
+        "delayed"
+      );
     });
   });
 

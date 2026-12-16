@@ -37,20 +37,11 @@ const ListJobsQuerySchema = z.object({
   end: z.coerce.number().int().min(0).optional(),
 });
 
-// BullMQ job states accepted by getJobs()
-type BullMQJobState = "waiting" | "active" | "completed" | "failed" | "delayed" | "paused";
+/** The job states these routes count and list. A job of a paused queue waits. */
+const JOB_STATES = ["waiting", "active", "completed", "failed", "delayed"] as const;
 
-const VALID_STATES = new Set<string>([
-  "waiting",
-  "active",
-  "completed",
-  "failed",
-  "delayed",
-  "paused",
-]);
-
-function filterValidStates(input: string[]): BullMQJobState[] {
-  return input.filter((s) => VALID_STATES.has(s)) as BullMQJobState[];
+function isJobState(state: string): state is (typeof JOB_STATES)[number] {
+  return JOB_STATES.some((known) => known === state);
 }
 
 // ---------------------------------------------------------------------------
@@ -76,14 +67,7 @@ class QueueRouteHandler extends BaseRouteHandler {
     this.logInfo(ctx, "Getting queue stats");
 
     try {
-      const counts = await this.queue.getJobCounts(
-        "waiting",
-        "active",
-        "completed",
-        "failed",
-        "delayed",
-        "paused"
-      );
+      const counts = await this.queue.getJobCounts(...JOB_STATES);
 
       const completedCount = counts.completed ?? 0;
       const failedCount = counts.failed ?? 0;
@@ -99,7 +83,6 @@ class QueueRouteHandler extends BaseRouteHandler {
         processing: counts.active ?? 0,
         published: completedCount,
         failed: failedCount,
-        paused: counts.paused ?? 0,
         successRate: Math.round(successRate * 100) / 100,
       });
     } catch (error) {
@@ -135,7 +118,7 @@ class QueueRouteHandler extends BaseRouteHandler {
       "delayed",
       "completed",
     ];
-    const validStates = filterValidStates(rawTypes);
+    const validStates = rawTypes.filter(isJobState);
     const rangeStart = start ?? 0;
     const rangeEnd = end ?? 49;
 

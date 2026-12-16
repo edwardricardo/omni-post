@@ -60837,63 +60837,63 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 401 without auth",
-          "line": 158,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3d6779e51c2ace6cd4a854ccaa37aa9c31d4768bc9c4dc88bed745c7ce1041b"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns the publish queue's counts with the success rate over finished jobs",
-          "line": 163,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "42a9d2f93941a82e77d2ded7d3c2e2aaa6ff83e90ac308fea07bd931e28f5b77"
+          "bodyHash": "b087c373f9a580418760fd30c3f4d2de3d4e9ab7139b239072a3c5c9241c15cd"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::lists the first page of jobs in the default states",
-          "line": 186,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbd3a13a94f61b0ef0fc74dd056b3389ca1ed1f9c807fe43ad12eb75f42646cb"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the valid requested states only",
-          "line": 204,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef2c19b983b2121c1a111fcd11d89b446ef872f2e11bfd8c267b7a690b50d73"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the requested page bounds",
-          "line": 215,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b751a2bea2e54f7986c401b0654bd258ab9d2ba7f0c433c444701c0bfc98dc5"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 400 for invalid start parameter",
-          "line": 226,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f68c3c3c37d7cac9ba7a8594088e1d83ca1661b08bd5c008af924f96c5997145"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns 404 and retries nothing for a job the queue does not hold",
-          "line": 242,
+          "line": 247,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b660bc97034aff937225ef8a62f756f86b816d791d74f23b8117daed2da9b34"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::retries the job the queue holds",
-          "line": 254,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c17c216eb5604b6ec5bf3b1e42cdf74f9b09c435a9d351a94cefc0c4e1eb7d4"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::answers 404 to POST /admin/queue/jobs/job-1/remove and removes nothing",
-          "line": 270,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7fec334d65f2ee636cd4722d69532f20c04bd006045662f08f7e8c1e19fc878"
