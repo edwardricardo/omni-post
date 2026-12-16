@@ -198,7 +198,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: vitest-blob-${{ matrix.shard }}
-          path: apps/api/.vitest-reports/
+          # The blob's own directory, not `.vitest/`, which also holds attachments
+          # and other reports: the merge refuses a directory with anything else in it.
+          path: apps/api/.vitest/blob/
           # Dot-directories are excluded by default since upload-artifact v4.4;
           # the blob lives in a hidden dir, so opt it back in explicitly.
           include-hidden-files: true
@@ -261,7 +263,7 @@ jobs:
         uses: actions/download-artifact@v8
         with:
           pattern: vitest-blob-*
-          path: apps/api/.vitest-reports/
+          path: apps/api/.vitest/blob/
           merge-multiple: true
 
       - name: Merge blobs and enforce coverage thresholds
