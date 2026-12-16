@@ -188,7 +188,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package    | Version | Purpose                                         |
 | ---------- | ------- | ----------------------------------------------- |
-| next       | 16.4.6  | React framework (App Router, server components) |
+| next       | 16.5.1  | React framework (App Router, server components) |
 | react      | 19.3.1  | UI library                                      |
 | react-dom  | 19.3.1  | DOM rendering                                   |
 | typescript | 6.0.3   | Language                                        |
@@ -241,7 +241,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 ## Frontend — Owner Portal (apps/admin)
 
-Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts), without the utilities listed under the customer product: this portal declares no `date-fns` (`apps/admin/package.json`, read on 2026-12-05). 25 pages (counted on 2026-12-05 with `fd page.tsx apps/admin/app`) focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, the outbox's dead letters, executive dashboard.
+Same core stack as apps/client (Next.js 16.5.1, React 19.3.1, Tailwind, Recharts), without the utilities listed under the customer product: this portal declares no `date-fns` (`apps/admin/package.json`, read on 2026-12-05). 25 pages (counted on 2026-12-05 with `fd page.tsx apps/admin/app`) focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, the outbox's dead letters, executive dashboard.
 
 ---
 
