@@ -236,7 +236,7 @@ catalogs:
   # No member has been extended to transitive copies by an override since 2026-10-22, when the
   # `core` CVE-floor override left (the overrides header below).
   otel:
-    # The OpenTelemetry 3 set, which moves as one: every package of it peers `api` `>=1.10.0 <1.11.0`, and two
+    # The OpenTelemetry 3 set, which moves as one: every package of it peers `api` 1.10, and two
     # copies of the API lose spans without an error. Each is the latest mature release, measured 2026-12-16.
     "@opentelemetry/api": 1.10.0 # was 1.9.1
     "@opentelemetry/auto-instrumentations-node": 0.84.1 # was 0.77.0

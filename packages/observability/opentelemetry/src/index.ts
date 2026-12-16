@@ -122,8 +122,8 @@ export class SocialMediaTelemetry {
     // Configure Prometheus exporter for metrics
     if (this.config.enablePrometheusExporter) {
       metricsReader = new PrometheusExporter({
-        // Every interface: Prometheus scrapes from another container, and the exporter's own default is
-        // the loopback address.
+        // Every interface, so that a scraper in another container reaches it: the exporter's own default
+        // is the loopback address. Nothing in this repository scrapes it yet.
         host: "0.0.0.0",
         port: parseInt(process.env.PROMETHEUS_PORT || "9464"),
         endpoint: "/metrics",

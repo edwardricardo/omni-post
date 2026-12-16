@@ -660,9 +660,6 @@
       "sites": {
         "runtime-import": {
           "production": ["packages/observability/opentelemetry/src/index.ts"]
-        },
-        "test-mock": {
-          "test": ["packages/observability/opentelemetry/tests/prometheusHost.test.ts"]
         }
       }
     },

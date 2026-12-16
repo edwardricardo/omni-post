@@ -27,7 +27,7 @@
       "total": 1207
     },
     "blocks": {
-      "total": 14304,
+      "total": 14307,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14063
+        "BEHAVIOURAL": 14066
       }
     },
     "deleted": {
@@ -113190,11 +113190,11 @@
       "blockCount": 1,
       "blocks": [
         {
-          "id": "packages/observability/opentelemetry/tests/prometheusHost.test.ts::listens on every interface, at the path Prometheus scrapes",
-          "line": 26,
+          "id": "packages/observability/opentelemetry/tests/prometheusHost.test.ts::serves a counter of the SDK at /metrics, on an address other than the loopback one",
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "41425a0d782de75083635138704591893aa2c4dfce0cd6171b891c04c1cc6a00"
+          "bodyHash": "7bc403dbb852568c0c8beb0588baaf837667a4c6ebd225014cb93f30c0344267"
         }
       ],
       "verdict": "KEEP",
@@ -113323,7 +113323,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 21,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::replaces the value of every listed name with REDACTED and keeps the name",
@@ -113457,6 +113457,20 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e511cee187c04b6f6135f7a2ba580264f7bbf8d300563fbb2bdf70558121cd6f"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::is redacted inside: %s",
+          "line": 187,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4556d41b36e4cfed7b671a222d96acc4ad3cada4f87803566f29d83ffd759457"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/queryRedaction.test.ts::comes back itself: %s",
+          "line": 201,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7ad93056bc623327287d6d84402c02e94b0a5e591b68198abec6f70ec4a9939b"
         }
       ],
       "verdict": "KEEP",
@@ -113525,7 +113539,7 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the HTTP server span with code, state and access_token redacted in url.query",
@@ -113584,8 +113598,15 @@
           "bodyHash": "8b7e41104f8b5db3a243c0ea2125be0d5b6695090dbbd06ee2ba206a77e88e01"
         },
         {
-          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports an event with its name and its string attributes redacted and its other attributes as set",
+          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports the structured attributes of a span redacted at every depth",
           "line": 338,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8fec870a01fe22e32a5eb7cbe70043b8bdc68ee3c19cd89d7a5ba19b3b19d432"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/querySecretSpans.test.ts::exports an event with its name and its string attributes redacted and its other attributes as set",
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2f51e0853edc9d62a85bc3fd591cb8aedf433d4ceade8adc13ec1cd65a692f0"

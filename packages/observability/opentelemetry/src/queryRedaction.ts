@@ -21,9 +21,8 @@ export const REDACTED_QUERY_VALUE = "REDACTED";
 const SENSITIVE_NAMES: ReadonlySet<string> = new Set(SENSITIVE_QUERY_PARAMETERS);
 
 /**
- * Attributes that hold a query without the rest of its URL. The HTTP instrumentation writes
- * `url.query` without its `?` and the undici instrumentation with it; Sentry writes `http.query`
- * without it.
+ * Attributes that hold a query without the rest of its URL, and may hold it without its `?`: the
+ * HTTP and undici instrumentations write `url.query` so.
  */
 const QUERY_ONLY_ATTRIBUTES: ReadonlySet<string> = new Set(["url.query", "http.query"]);
 
@@ -73,25 +72,37 @@ const redactStringAttribute = (key: string, value: string): string =>
     ? redactSensitiveQueryParameters(`?${value}`).slice(1)
     : redactSensitiveQueryParameters(value);
 
-/** Whether an attribute value is an array whose items are strings or empty. */
-const isStringArray = (value: AttributeValue): value is (string | null | undefined)[] =>
-  Array.isArray(value) &&
-  value.every((item) => item === null || item === undefined || typeof item === "string");
+/** Whether a value holds others by name, as a map attribute does; bytes hold none. */
+const isMap = (value: unknown): value is Readonly<Record<string, unknown>> =>
+  typeof value === "object" && value !== null && !ArrayBuffer.isView(value);
 
 /**
- * @description Redacts one attribute value of a span: a string, or each string of a string array.
- *              `url.query` and `http.query` are read as a query even without their leading `?`.
- *              Numbers and booleans, and a value with nothing to redact, come back as the very value
- *              given, so a caller can tell a change by identity.
+ * Redacts every string inside a value of any shape, each read under the key that names it. A list or
+ * a map with nothing to redact comes back itself; otherwise the changed levels are copies.
+ */
+const redactValue = (key: string, value: unknown): unknown => {
+  if (typeof value === "string") return redactStringAttribute(key, value);
+  if (Array.isArray(value)) {
+    const items = value.map((item: unknown) => redactValue(key, item));
+    return items.some((item, index) => item !== value[index]) ? items : value;
+  }
+  if (!isMap(value)) return value;
+  const entries = Object.entries(value).map(([name, item]) => [name, redactValue(name, item)]);
+  return entries.some(([name, item]) => item !== value[name as string])
+    ? Object.fromEntries(entries)
+    : value;
+};
+
+/**
+ * @description Redacts one attribute value of a span: a string, and each string inside a list or a
+ *              map, at any depth, since a span accepts structured values. `url.query` and
+ *              `http.query` are read as a query even without their leading `?`. Numbers, booleans
+ *              and bytes, and a value with nothing to redact, come back as the very value given, so a
+ *              caller can tell a change by identity.
  * @param key - The attribute's key
  * @param value - The attribute's value
  * @returns The value with every sensitive query value replaced
  */
-export function redactSensitiveQueryAttribute(key: string, value: AttributeValue): AttributeValue {
-  if (typeof value === "string") return redactStringAttribute(key, value);
-  if (!isStringArray(value)) return value;
-  const redacted = value.map((item) =>
-    typeof item === "string" ? redactStringAttribute(key, item) : item
-  );
-  return redacted.some((item, index) => item !== value[index]) ? redacted : value;
+export function redactSensitiveQueryAttribute<T extends AttributeValue>(key: string, value: T): T {
+  return redactValue(key, value) as T;
 }

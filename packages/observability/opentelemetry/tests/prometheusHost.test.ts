@@ -1,36 +1,56 @@
 /**
  * @file prometheusHost.test.ts
- * @description The metrics endpoint of the telemetry set-up answers on every interface, because
- *              Prometheus scrapes it from another container, and the exporter listens on the loopback
- *              address unless it is told otherwise. The exporter is a double that records its options.
+ * @description The metrics endpoint of the telemetry set-up answers on every interface, at
+ *              `/metrics`, with the series of the SDK: the exporter listens on the loopback address
+ *              unless it is told otherwise, and serves nothing unless the SDK holds it as a reader.
  * @layer infrastructure
  */
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { networkInterfaces } from "node:os";
+import { metrics } from "@opentelemetry/api";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { SocialMediaTelemetry, type TelemetryConfig } from "../src/index.js";
 
-const built = vi.hoisted(() => [] as unknown[]);
-vi.mock("@opentelemetry/exporter-prometheus", () => ({
-  PrometheusExporter: class {
-    constructor(options: unknown) {
-      built.push(options);
-    }
-  },
-}));
+const PORT = 19_464;
 
-import { SocialMediaTelemetry } from "../src/index.js";
+/** A telemetry configuration that serves metrics and exports no trace. */
+function makeConfig(overrides: Partial<TelemetryConfig> = {}): TelemetryConfig {
+  return {
+    serviceName: "metrics-endpoint-test",
+    serviceVersion: "1.0.0",
+    environment: "test",
+    enablePrometheusExporter: true,
+    ...overrides,
+  };
+}
+
+/** An address of this machine that is not the loopback one, as another container would use. */
+function outsideAddress(): string {
+  const found = Object.values(networkInterfaces())
+    .flat()
+    .find((address) => address?.family === "IPv4" && !address.internal);
+  return found?.address ?? "127.0.0.1";
+}
 
 describe("the metrics endpoint of the telemetry set-up", () => {
+  let telemetry: SocialMediaTelemetry;
+
   beforeEach(() => {
-    built.length = 0;
+    vi.stubEnv("PROMETHEUS_PORT", String(PORT));
+    telemetry = new SocialMediaTelemetry(makeConfig());
   });
 
-  it("listens on every interface, at the path Prometheus scrapes", () => {
-    new SocialMediaTelemetry({
-      serviceName: "host-test",
-      serviceVersion: "1.0.0",
-      environment: "test",
-      enablePrometheusExporter: true,
-    });
+  afterEach(async () => {
+    await telemetry.shutdown();
+    vi.unstubAllEnvs();
+  });
 
-    expect(built).toEqual([expect.objectContaining({ host: "0.0.0.0", endpoint: "/metrics" })]);
+  it("serves a counter of the SDK at /metrics, on an address other than the loopback one", async () => {
+    await telemetry.start();
+    metrics.getMeter("endpoint").createCounter("endpoint_probe").add(3);
+
+    const response = await fetch(`http://${outsideAddress()}:${PORT}/metrics`);
+
+    expect(response.status).toBe(200);
+    expect(await response.text()).toMatch(/^endpoint_probe_total(\{[^}]*\})? 3$/m);
   });
 });

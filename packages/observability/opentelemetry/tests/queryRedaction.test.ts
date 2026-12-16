@@ -179,4 +179,30 @@ describe("redactSensitiveQueryAttribute", () => {
     expect(redactSensitiveQueryAttribute("http.response.status_code", 200)).toBe(200);
     expect(redactSensitiveQueryAttribute("app.cached", false)).toBe(false);
   });
+
+  describe("a structured value", () => {
+    const SECRET_URL = "https://h.test/p?access_token=FAKE&page=2";
+    const REDACTED_URL = "https://h.test/p?access_token=REDACTED&page=2";
+
+    it.each([
+      ["a map", { url: SECRET_URL, n: 1 }, { url: REDACTED_URL, n: 1 }],
+      ["a list of mixed values", [SECRET_URL, 1, null], [REDACTED_URL, 1, null]],
+      ["a list in a list", [[SECRET_URL]], [[REDACTED_URL]]],
+      ["a map in a list in a map", { a: [{ b: SECRET_URL }] }, { a: [{ b: REDACTED_URL }] }],
+      [
+        "a query under its own name",
+        { "url.query": "code=FAKE" },
+        { "url.query": "code=REDACTED" },
+      ],
+    ])("is redacted inside: %s", (_shape, value, expected) => {
+      expect(redactSensitiveQueryAttribute("x", value as never)).toEqual(expected);
+    });
+
+    it.each([
+      ["a map with nothing to redact", { url: "https://h.test/p?page=2" }],
+      ["bytes", new Uint8Array([1, 2])],
+    ])("comes back itself: %s", (_shape, value) => {
+      expect(redactSensitiveQueryAttribute("x", value as never)).toBe(value);
+    });
+  });
 });

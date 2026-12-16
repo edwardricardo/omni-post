@@ -335,6 +335,25 @@ describe("query secrets on a span no instrumentation of the set-up configures", 
     expect(leakedStrings()).toEqual([]);
   });
 
+  it("exports the structured attributes of a span redacted at every depth", async () => {
+    const url = `https://h.test/p?access_token=${FAKE_TOKEN}`;
+
+    trace
+      .getTracer("structured")
+      .startSpan("structured", { attributes: { map: { url }, list: [url, 1], nested: [[url]] } })
+      .end();
+    await flush();
+
+    const [span] = exporter.getFinishedSpans();
+    const redacted = "https://h.test/p?access_token=REDACTED";
+    expect(span?.attributes).toMatchObject({
+      map: { url: redacted },
+      list: [redacted, 1],
+      nested: [[redacted]],
+    });
+    expect(JSON.stringify(span?.attributes)).not.toContain(FAKE_TOKEN);
+  });
+
   it("exports an event with its name and its string attributes redacted and its other attributes as set", async () => {
     const span = trace.getTracer("instrumentation-added-later").startSpan("event-carrier");
     span.addEvent(`redirect to /cb?state=${FAKE_STATE}`, {

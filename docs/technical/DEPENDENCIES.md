@@ -166,6 +166,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package                                   | Version | Purpose                                           |
 | ----------------------------------------- | ------- | ------------------------------------------------- |
 | @opentelemetry/sdk-node                   | 0.302.0 | OpenTelemetry SDK                                 |
+| @opentelemetry/sdk-trace                  | 3.1.2   | Span processors and exporters, for the redaction  |
 | @opentelemetry/api                        | 1.10.0  | Tracing API                                       |
 | @fastify/otel                             | 1.0.3   | Fastify route and hook spans                      |
 | @opentelemetry/auto-instrumentations-node | 0.84.1  | HTTP, fs, ioredis and other auto-instrumentations |
