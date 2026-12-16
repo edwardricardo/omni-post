@@ -44,7 +44,7 @@
 
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
-| fastify                   | 5.12.8  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
+| fastify                   | 5.12.9  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
 | fastify-plugin            | 5.1.0   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 6.1.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |

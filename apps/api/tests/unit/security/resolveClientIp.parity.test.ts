@@ -32,6 +32,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { resolveClientIp, normalizeIp } from "../../../src/security/resolveClientIp.js";
 import {
   fastifyTrustProxyOption,
+  parseTrustedProxyRanges,
   type TrustedProxyPolicy,
 } from "../../../src/security/trustedProxy.js";
 
@@ -125,6 +126,26 @@ describe("numeric trustProxy is fail-closed in fastify >= 5.12.1 (do not restore
   it("a numeric trustProxy cannot be produced by the policy translation", () => {
     expect(typeof fastifyTrustProxyOption(SOCKET_ONLY)).not.toBe("number");
     expect(typeof fastifyTrustProxyOption(TRUSTED_RANGES)).not.toBe("number");
+  });
+});
+
+describe("an IPv4-mapped range with a short prefix trusts only its block (GHSA-8cmm-mhw6-v7xq)", () => {
+  // `::ffff:10.0.0.0/8` misspells `::ffff:10.0.0.0/104`, and the env parser admits it.
+  const SHORT_MAPPED: TrustedProxyPolicy = {
+    mode: "trusted-ranges",
+    ranges: ["::ffff:10.0.0.0/8"],
+  };
+
+  it("refuses the forwarded identity an IPv4 client outside the block asserts, in request.ip and in the resolver", async () => {
+    const app = await appWith(fastifyTrustProxyOption(SHORT_MAPPED));
+    const native = await nativeIp(app, "1.1.1.1", "203.0.113.9");
+    const resolved = resolveClientIp(
+      { ip: native, socket: { remoteAddress: "203.0.113.9" } },
+      SHORT_MAPPED
+    );
+
+    expect(parseTrustedProxyRanges("::ffff:10.0.0.0/8").ok).toBe(true);
+    expect([normalizeIp(native), resolved]).toEqual(["203.0.113.9", "203.0.113.9"]);
   });
 });
 

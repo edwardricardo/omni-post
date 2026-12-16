@@ -123,6 +123,23 @@
       "reviews": {}
     },
     {
+      "kind": "package",
+      "name": "fastify",
+      "version": "5.12.9",
+      "published": "2026-12-11T11:19:02.392Z",
+      "entered": {
+        "date": "2026-12-16",
+        "commit": "53217522",
+        "pr": 1143,
+        "via": "the security floor for four fastify repository advisories of 2026-12-11, two high, each covering 5.12.8 and fixed in 5.12.9, which neither OSV nor GitHub's global database listed; one of them, GHSA-xf8g-mcp2-r5vm, let a refused request reach its handler in a suite that runs the API's own pre-handlers behind a hook that waits; taken 4.8 days after publication under the line on a security advisory of docs/technical/DEPENDENCIES.md, section \"Update cadence\"; the 27 commits from 5.12.8 were read first"
+      },
+      "milestones": {
+        "maturity": "2026-12-18",
+        "final": "2026-12-25"
+      },
+      "reviews": {}
+    },
+    {
       "kind": "date",
       "id": "contract-0.16-node-26",
       "title": "Re-check the Node 26 move once its 2026-10-28 LTS promotion is published: LTS status, distroless digest, pins",
@@ -229,6 +246,19 @@
           "note": "Reviewed 2026-11-24, three days after the due date, in the weekly dependency window (issue #964). Read at 23:12Z: 3.4.18 was published 2026-11-14T14:18:25Z and is mature since 2026-11-21T14:18Z; the only later release, 3.5.0 (2026-11-22T14:32:04Z, now `latest`), is mature from 2026-11-29T14:32Z and its release notes say there will be no further 3.4.x release. The repository advisory is still published and not withdrawn, vulnerable < 3.4.18, patched in 3.4.18; GitHub's global endpoint still answers 404, and OSV lists nothing for 3.4.17, 3.4.18 or 3.5.0. Taken: `pnpm update -r dompurify --config.minimum-release-age=10080` moved the lockfile's one copy from 3.4.17 to 3.4.18 inside isomorphic-dompurify 4.7.0's ^3.4.17, with no override band, and nothing else in the lockfile moved; `pnpm --filter @apps/api why dompurify --prod` finds one version, 3.4.18, and `pnpm audit --audit-level low` reports no known vulnerability. Reachability unchanged: the one call, apps/api/src/lib/templates/ServerTemplateEngine.ts:190, is `DOMPurify.sanitize(content)` with the default profile, no file under apps/ or packages/ sets SAFE_FOR_TEMPLATES, and none of the 102 tracked package.json files declares vue or angular. The record's row `dompurify` (§\"CVE-floor pins\") holds 3.4.18 and its §\"Floor history\" block the dated measurements. The entry stays as a date entry with this review as its evidence, the shape the list's description gives a reviewed date entry, and carries no later date: isomorphic-dompurify 4.8.0, which declares dompurify ^3.4.18, is a separate unit."
         }
       }
+    },
+    {
+      "kind": "date",
+      "id": "repository-advisories-wait-for-maturity",
+      "title": "Are the releases that close the repository advisories left open on 2026-12-16 mature, so they are taken?",
+      "due": "2026-12-22",
+      "refs": [
+        "Opened 2026-12-16 by #1143, which raised every floor whose fix was mature or whose hole the product reaches. These two wait, because nothing the product runs reaches them",
+        "mysql2 (the Prisma command line alone; the lockfile holds 3.26.4 by an override band): GHSA-c6cg-h79r-5wjp, medium, fixed in 3.26.5, mature from 2026-12-17T00:35Z. Nothing starts a MySQL server or connects to one",
+        "next-intl: GHSA-xccw-x2vr-f6qm, medium, fixed in 4.17.3, mature from 2026-12-21T08:59Z. Both proxies send every form of path the advisory names to the sign-in page when there is no session (probed on 2026-12-16)",
+        "The review, on the due date: take each at its newest mature release in the weekly window, raise its row of docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with that change"
+      ],
+      "reviews": {}
     }
   ]
 }

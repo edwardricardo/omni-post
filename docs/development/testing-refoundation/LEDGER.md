@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1188  |
+| Files                   | 1189  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1043  |
+| KEEP                    | 1044  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1179  |
+| Machine rows            | 1180  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14176 |
+| Blocks                  | 14178 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -985,6 +985,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/ChannelCredentialsCrypto.test.ts`                                    | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/PlatformCredentialService.test.ts`                                   | test             | 22     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/adminRateLimit.test.ts`                                              | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts`                               | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts`                             | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/csrfMiddleware.test.ts`                                              | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/decryptAuditContext.test.ts`                                         | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
@@ -996,7 +997,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/nameDigestCanonicalize.test.ts`                                      | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/nameDigestUnicodeTable.test.ts`                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/noCorsHeaders.test.ts`                                               | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/resolveClientIp.parity.test.ts`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/resolveClientIp.parity.test.ts`                                      | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/resolveClientIp.test.ts`                                             | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/sanitizerOutputs.test.ts`                                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantContext.test.ts`                                               | test             | 15     | 0          | KEEP       | machine                         | behavioural          |

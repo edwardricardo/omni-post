@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1188,
+      "total": 1189,
       "byShape": {
-        "test": 955,
+        "test": 956,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1043,
+        "KEEP": 1044,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1179,
+      "machine": 1180,
       "confirmed": 9,
-      "total": 1188
+      "total": 1189
     },
     "blocks": {
-      "total": 14176,
+      "total": 14178,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13935
+        "BEHAVIOURAL": 13937
       }
     },
     "deleted": {
@@ -82066,6 +82066,30 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client disconnects while an $name hook holds the 401",
+          "line": 174,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a458e9a6c5b880d2b880f6f8f7fffbf3b86ac46a1e5feaa0c2abe13d64b79f78"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/security/channelCredentialsCrypto.shared.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -84358,74 +84382,81 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 10,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::trusted-ranges: request.ip is the address the trusted proxy vouched for",
-          "line": 71,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d96c55ff6f317518babf103dcafd36cb646fc2dcfe66124cbdf4019a14b21e6a"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::trusted-ranges: the walk stops at the first UNTRUSTED address in the chain",
-          "line": 77,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c72f0952c601ef70375bdd4decd51f0cdbf9346ee660c72d44b89197c7f86709"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::trusted-ranges: an UNTRUSTED socket peer gets no forwarded identity at all",
-          "line": 85,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ce7fd0a0fa4cc9f53fe0ec7072d3116814d41aa49b023407849fc4ceff3901a9"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::socket-only: request.ip is the socket peer regardless of the chain",
-          "line": 92,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7042ad4c5a89366c15e6e263dbbc1e83b33ae87556c345b6356e6f1cf5db3737"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::resolver and native agree on the happy path (no divergence to correct)",
-          "line": 98,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cfd7a65beedd002b15ec5e9a93cb4385da8a352536994a669d7e6f8b98a9457"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::a numeric trustProxy resolves request.ip to the SOCKET, not xff[len - hops]",
-          "line": 112,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52de01c060e3172084b47774a07fb397192f56ae4a103c3d96e9d71cfc5bde42"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::a numeric trustProxy cannot be produced by the policy translation",
-          "line": 125,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f88e0b1f00716847e15bb063af8d6bd8b1ddbd0640120272dd9d18d5dbd0e3e0"
         },
         {
+          "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::refuses the forwarded identity an IPv4 client outside the block asserts, in request.ip and in the resolver",
+          "line": 139,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c63fa095c7e91fe73e5a18b2698ab029901cb5ca73e29413a59475923b1a1526"
+        },
+        {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::native returns the client-controlled leftmost entry when every inner hop is trusted",
-          "line": 132,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "761db0059429b3e41e38a131b4b05c541cc372cf144d5bbe77d6dc147b103479"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::the resolver does NOT override this — the defence is narrow ranges, not a guard",
-          "line": 140,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7263cda10c644846bf941ea3c142b8d56fb7955a1bd54d867285ca6ea215e460"
         },
         {
           "id": "apps/api/tests/unit/security/resolveClientIp.parity.test.ts::but an untrusted PEER still fails closed, whatever request.ip claims",
-          "line": 157,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60dcfbd07a9ed3ea02ee9bdd71fe965d28626251c0975819e204077566591718"
