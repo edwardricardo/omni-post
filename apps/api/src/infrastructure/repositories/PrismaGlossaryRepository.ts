@@ -11,7 +11,7 @@
 import { ok, err, type Result } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
 import { Prisma } from "@infra/prisma";
-import pgvector from "pgvector/utils";
+import pgvector from "pgvector";
 import { requireTenantContext } from "../../security/tenantContext.js";
 import type {
   GlossaryEntry,
@@ -57,6 +57,13 @@ function rowToEntry(row: GlossaryRow): GlossaryEntry {
 export class PrismaGlossaryRepository implements GlossaryRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * @method upsert
+   * @description Writes one glossary entry, identified by its account, locale and term. The
+   *   embedding is written apart, by `updateEmbedding`.
+   * @param input - The values to store
+   * @returns The stored glossary entry with a null embedding, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async upsert(
     input: GlossaryEntryUpsertInput
   ): Promise<Result<GlossaryEntry, GlossaryRepositoryError>> {
@@ -102,6 +109,12 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
     }
   }
 
+  /**
+   * @method findById
+   * @description Reads one glossary entry with its embedding.
+   * @param id - The row's id
+   * @returns The glossary entry, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async findById(id: string): Promise<Result<GlossaryEntry, GlossaryRepositoryError>> {
     try {
       const rows = await this.prisma.$queryRaw<GlossaryRow[]>(Prisma.sql`
@@ -120,6 +133,12 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
     }
   }
 
+  /**
+   * @method delete
+   * @description Deletes one glossary entry.
+   * @param id - The row's id
+   * @returns `ok` once deleted, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async delete(id: string): Promise<Result<void, GlossaryRepositoryError>> {
     try {
       await this.prisma.glossary.delete({ where: { id } });
@@ -132,6 +151,13 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
     }
   }
 
+  /**
+   * @method listByAccountLocale
+   * @description Reads every glossary entry of an account in one locale, with its embedding.
+   * @param accountId - The account the rows belong to
+   * @param locale - The locale of the rows
+   * @returns The rows, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async listByAccountLocale(
     accountId: string,
     locale: string
@@ -151,6 +177,15 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
     }
   }
 
+  /**
+   * @method updateEmbedding
+   * @description Writes the embedding of one glossary entry of the account the context is bound
+   *   to.
+   * @param id - The row's id
+   * @param embedding - The vector, with as many values as the column holds
+   * @param embeddingModel - The model that produced it
+   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async updateEmbedding(
     id: string,
     embedding: number[],

@@ -10,7 +10,7 @@
 
 import type { PrismaClient } from "@infra/prisma";
 import { Prisma } from "@infra/prisma";
-import pgvector from "pgvector/utils";
+import pgvector from "pgvector";
 import type {
   GlossaryHit,
   SemanticRetrievalPort,
@@ -37,6 +37,13 @@ interface StyleGuideHitRow {
 export class PrismaSemanticRetrievalAdapter implements SemanticRetrievalPort {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * @method searchGlossary
+   * @description Finds the glossary entries of an account and locale nearest to a vector, by
+   *   cosine distance.
+   * @param query - The account, the locale, the vector and how many to return
+   * @returns The entries, nearest first, each with its distance
+   */
   async searchGlossary(query: SemanticRetrievalQuery): Promise<GlossaryHit[]> {
     const vectorLiteral = pgvector.toSql(query.queryEmbedding) as string;
     const rows = await this.prisma.$queryRaw<GlossaryHitRow[]>(Prisma.sql`
@@ -58,6 +65,13 @@ export class PrismaSemanticRetrievalAdapter implements SemanticRetrievalPort {
     }));
   }
 
+  /**
+   * @method searchStyleGuide
+   * @description Finds the style-guide rules of an account and locale nearest to a vector, by
+   *   cosine distance.
+   * @param query - The account, the locale, the vector and how many to return
+   * @returns The rules, nearest first, each with its distance
+   */
   async searchStyleGuide(query: SemanticRetrievalQuery): Promise<StyleGuideHit[]> {
     const vectorLiteral = pgvector.toSql(query.queryEmbedding) as string;
     const rows = await this.prisma.$queryRaw<StyleGuideHitRow[]>(Prisma.sql`

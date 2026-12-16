@@ -10,7 +10,7 @@
 import { ok, err, type Result } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
 import { Prisma } from "@infra/prisma";
-import pgvector from "pgvector/utils";
+import pgvector from "pgvector";
 import { requireTenantContext } from "../../security/tenantContext.js";
 import type {
   StyleGuideRule,
@@ -56,6 +56,13 @@ function rowToRule(row: StyleGuideRuleRow): StyleGuideRule {
 export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
+  /**
+   * @method upsert
+   * @description Writes one style-guide rule: the one the input's id names, or a new one when it
+   *   names none. The embedding is written apart, by `updateEmbedding`.
+   * @param input - The values to store
+   * @returns The stored style-guide rule with a null embedding, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async upsert(
     input: StyleGuideRuleUpsertInput
   ): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>> {
@@ -121,6 +128,12 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
     }
   }
 
+  /**
+   * @method findById
+   * @description Reads one style-guide rule with its embedding.
+   * @param id - The row's id
+   * @returns The style-guide rule, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async findById(id: string): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>> {
     try {
       const rows = await this.prisma.$queryRaw<StyleGuideRuleRow[]>(Prisma.sql`
@@ -139,6 +152,12 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
     }
   }
 
+  /**
+   * @method delete
+   * @description Deletes one style-guide rule.
+   * @param id - The row's id
+   * @returns `ok` once deleted, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async delete(id: string): Promise<Result<void, StyleGuideRuleRepositoryError>> {
     try {
       await this.prisma.styleGuideRule.delete({ where: { id } });
@@ -151,6 +170,13 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
     }
   }
 
+  /**
+   * @method listByAccountLocale
+   * @description Reads every style-guide rule of an account in one locale, with its embedding.
+   * @param accountId - The account the rows belong to
+   * @param locale - The locale of the rows
+   * @returns The rows, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async listByAccountLocale(
     accountId: string,
     locale: string
@@ -170,6 +196,15 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
     }
   }
 
+  /**
+   * @method updateEmbedding
+   * @description Writes the embedding of one style-guide rule of the account the context is bound
+   *   to.
+   * @param id - The row's id
+   * @param embedding - The vector, with as many values as the column holds
+   * @param embeddingModel - The model that produced it
+   * @returns `ok` once written, `NOT_FOUND` when the account has no such row, or `PERSISTENCE_ERROR` when the database refuses
+   */
   async updateEmbedding(
     id: string,
     embedding: number[],
