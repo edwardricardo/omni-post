@@ -2,32 +2,32 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1198,
+      "total": 1201,
       "byShape": {
-        "test": 963,
+        "test": 964,
         "integration-test": 89,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 113,
+        "helper": 115,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1052,
+        "KEEP": 1055,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1189,
+      "machine": 1192,
       "confirmed": 9,
-      "total": 1198
+      "total": 1201
     },
     "blocks": {
-      "total": 14273,
+      "total": 14283,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14032
+        "BEHAVIOURAL": 14042
       }
     },
     "deleted": {
@@ -28689,130 +28689,137 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 18,
+      "blockCount": 19,
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::creates SAML configuration with valid input",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "386c9a32dce230df492484bac0cf2206279ec705a9871a5f3c93aaed34e30674"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::generates entityId as https://omnipost.app/saml/{accountId}",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4b65434f7a1423bd4301144195c0f696490ac95c824eeddf4ee0e0b7a9394bf"
         },
         {
+          "id": "apps/api/tests/unit/application/samlUseCases.test.ts::saves nothing when the identity provider's id is blank",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "abab6c367b383e0809503d482e428a653eccc970dee01101863585e0c7eb6bf1"
+        },
+        {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::replaces existing configuration on re-configure",
-          "line": 119,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f261b87f1ee734f35e277f850984710695af7669d515f8c09e301c2ec219870a"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns validation error for empty accountId",
-          "line": 141,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6786da3d9c8abf1bb27a4d71ba520f6c6bacb4df2e284a2cc16532ee88debc10"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns validation error for non-HTTPS idpSsoUrl",
-          "line": 154,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "459faa55e2b781120d798721e0f13ed869ddd0308435b04972e42042641e60d3"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns validation error for missing email in attributeMapping",
-          "line": 167,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87665c2f4e63a40ed86e2e62d2c403164ab842f68dbd79c22c41d3ae8fe62fc6"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::enables SSO when SAML config exists and is active",
-          "line": 195,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58a7f825bb1d0c1594f63185f00d672bf339fbbb4dab6d2d8cf416bcafd04d1b"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::fails when no SAML configuration exists",
-          "line": 204,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4f483ff0f025d6ed91d8b86cc6db3029ec46285d0a24bad0adcd5492dc4e824"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::fails when SAML configuration is inactive",
-          "line": 214,
+          "line": 229,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b899f13dc93bb7d3dcef522d6aa746b6db8ae5714d0d1cc2e2c4939b858c225"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::fails with empty accountId",
-          "line": 224,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d204e3f54e880b386c596266b35f795db42104cde60a121c4ba3f6e32d9aba"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns internal error when account update fails",
-          "line": 231,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bd41e108a53944f7dea8db79b871d847f0febe7a50267520f6d4bc4ec06d18c"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::sets ssoEnabled to false",
-          "line": 254,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a18c2a32cc3b0462f678b53c88e7f06ea46fe386bfa560eb5acb6366864ca32d"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::does NOT delete the SAML configuration",
-          "line": 261,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01c0145ea5f5eaa2e630926b1704c81f14895355db4836e2889a3c713dddba39"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::fails with empty accountId #2",
-          "line": 269,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "91d204e3f54e880b386c596266b35f795db42104cde60a121c4ba3f6e32d9aba"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns internal error when account update fails #2",
-          "line": 276,
+          "line": 291,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35193052bad64244137321bcbe718bf929e878583ef99ca260475a4c8f75aac0"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns null when no config exists",
-          "line": 298,
+          "line": 313,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2da015f59bd0a945d8f0dac5f3be255808b65233512db0b684da97c75ea017fe"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::returns config data when it exists",
-          "line": 307,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f074214a3ff1baa3819184f093327dc1199784f67aa13d394a133ad1778e2520"
         },
         {
           "id": "apps/api/tests/unit/application/samlUseCases.test.ts::fails with empty accountId #3",
-          "line": 318,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27d714ddbffc0c13dc5c3dad70da7aaf177208399d4ec9d541aa41529e2f4aab"
@@ -32112,6 +32119,65 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::accepts the answer of the configured identity provider and reads the member's email",
+          "line": 72,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bde9f09b8bd7167422483ddedc533f4410502933a9b99629cc00108799a9e67f"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an answer signed with another key",
+          "line": 84,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1085a8e351de0dbd74aeb127081550c2af971df46ce0103dcc42eb43b15b8dd7"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::names both identifiers when the identity provider writes its own with a trailing slash",
+          "line": 90,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "df69221c1d0fcde5fdd3d7bf4d99ab53f3eb5342aa3dc701aa66c443fcd3d0c0"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an answer meant for another service provider",
+          "line": 101,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a1dce2b10d66125182f2aa5d10fc73df3087a5cf2216a26a2dd2fd1e404dc658"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an assertion whose conditions ended a second ago",
+          "line": 112,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "23446c45f32b219f5d2468039f33f46fd2f50670ff291b445c51cbc58716fde7"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an assertion delivered after its time, whose conditions still hold",
+          "line": 119,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "473ec16550c5dcb437e167740b28acdb6e80cdbaa143353171138fe8cbc5ccc5"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -32121,28 +32187,28 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts::gives the OIDC library a redirect_uri on API_BASE_URL at login, whatever host the request names",
-          "line": 157,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70a9be3f7b1e4db1117a5e0d4009c856b6a07d5962654f31e41a6c91009386e2"
         },
         {
           "id": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts::exchanges the OIDC code against the same redirect_uri, whatever host the request names",
-          "line": 175,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd293240db4ad3645e24c25926a80fffd49e93343b5245a27a306859ac6edcc8"
         },
         {
           "id": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts::publishes the SAML ACS URL on API_BASE_URL in the metadata, whatever host the request names",
-          "line": 201,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cfb02e48ca13202c9f4a25b37e2fec0a9e980ec864d466658107b3c12fa9fc7c"
         },
         {
           "id": "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts::sends the SAML ACS URL on API_BASE_URL in the AuthnRequest, whatever host the request names",
-          "line": 216,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d331a1dea086eb0c6f4e5b2489e7b3e021e17983372571b19b37dd2ec03a40f3"
@@ -41551,7 +41617,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 14,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::creates a valid SamlConfiguration with all required fields",
@@ -41575,78 +41641,99 @@
           "bodyHash": "5efb00ea22d09188e9efcc1575f6aa2d67457b5d024dc9c615cb1cf914e19b52"
         },
         {
-          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects empty idpCertificate",
+          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::refuses an idpEntityId that is %s",
           "line": 63,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d5ca1c7d9122fc0fa608fc5964380db6a556be3268dabbe225156fc24e8a79b5"
+        },
+        {
+          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::drops the spaces around an idpEntityId, which no answer carries",
+          "line": 74,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "84ef1db8515ecbbf9b41f1ac4d323e7b33da4eadf1a8f2bfa4493d288fa85e02"
+        },
+        {
+          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::keeps an idpEntityId with %s as it was written",
+          "line": 83,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6b8fff16f37891b03ebf4713ecdaf4659812e885a53445da747db13da3275642"
+        },
+        {
+          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects empty idpCertificate",
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf439ff45e9b4cc563be2b66234b182f510191d46e3dd440f3310f73589a354f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects whitespace-only idpCertificate",
-          "line": 69,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ec00b21af6dc9670245f3867b824578026d481208c9b6330c3af95daa4b448e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects attributeMapping without email key",
-          "line": 74,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d670ee857fdca2cff32a15946ee68ba2a9e2c9422f823d697fdb79d39d2f0ae"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects attributeMapping with empty email value",
-          "line": 84,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dcb377e10f3901f1c3635ca423cf190ec4a306cf21f74b8b2f70d0b7bbe7f8d8"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::rejects null attributeMapping",
-          "line": 93,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b890a8c6759433916b2f05135f2c63b5535b01725ac33dbfa3804e3ff49ccee"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::sets createdAt and updatedAt",
-          "line": 102,
+          "line": 134,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d8c37d66b5e5deb4cb37784e8ab1df2f0bdb615bfc791f07432c47cf6ce4c0c"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::recreates entity from persisted props without validation",
-          "line": 112,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f1336b66dce7c14a80974ece485061e5f14a07e543e00ad7697de44d775c08a"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::returns correct shape with truncated certificate",
-          "line": 134,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "697c512a0c0ac6a740551a116c76aa9c9d729cc9db9171572c7c28061cc58f91"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::includes attributeMapping in output",
-          "line": 152,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "31f0f2a58e6124adafb8f04f2017ea902c682e60f7fca93d98912fbc2a75e2b3"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::createdAt returns a new Date instance",
-          "line": 162,
+          "line": 194,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06bbb1c658f139701f9794f4992bca2c52fda6df487f457ec48d70d6122acdc0"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::attributeMapping returns a copy",
-          "line": 171,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b5af956f4c50e726f04eeef913d18a54b9dc21469ec02f3714fac1114418743"
@@ -47269,6 +47356,22 @@
       "importers": 12
     },
     {
+      "path": "apps/api/tests/unit/helpers/samlAnswer.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 1
+    },
+    {
       "path": "apps/api/tests/unit/helpers/seedCustomerRoles.ts",
       "shape": "helper",
       "framework": null,
@@ -47324,6 +47427,22 @@
     },
     {
       "path": "apps/api/tests/unit/helpers/seedSystemRoles.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 2
+    },
+    {
+      "path": "apps/api/tests/unit/helpers/ssoApp.ts",
       "shape": "helper",
       "framework": null,
       "collectors": null,

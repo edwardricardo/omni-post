@@ -64,9 +64,13 @@ export class SamlConfiguration {
   /**
    * @method create
    * @description Validates input and creates a new SamlConfiguration.
+   *   - idpEntityId must not be empty, and loses the spaces around it: the sign-in compares it
+   *     character by character with the issuer of the identity provider's answer
    *   - idpSsoUrl must start with https://
    *   - idpCertificate must not be empty
    *   - attributeMapping must contain an 'email' key
+   * @param input - The values of the configuration, as the Owner wrote them
+   * @returns The active configuration, or the `InvalidValueError` that names the field
    */
   static create(input: CreateSamlConfigurationInput): Result<SamlConfiguration, InvalidValueError> {
     // Validate idpSsoUrl starts with https://
@@ -76,11 +80,14 @@ export class SamlConfiguration {
       );
     }
 
-    // Validate idpCertificate not empty
-    if (!input.idpCertificate || input.idpCertificate.trim().length === 0) {
-      return err(
-        new InvalidValueError("idpCertificate", "[REDACTED]", "IdP certificate cannot be empty")
-      );
+    const idpEntityId = input.idpEntityId.trim();
+    for (const [field, value, name] of [
+      ["idpEntityId", idpEntityId, "IdP entity ID"],
+      ["idpCertificate", input.idpCertificate?.trim(), "IdP certificate"],
+    ] as const) {
+      if (!value) {
+        return err(new InvalidValueError(field, "[REDACTED]", `${name} cannot be empty`));
+      }
     }
 
     // Validate attributeMapping has 'email' key
@@ -105,7 +112,7 @@ export class SamlConfiguration {
         id: input.id,
         accountId: input.accountId,
         entityId: input.entityId,
-        idpEntityId: input.idpEntityId,
+        idpEntityId,
         idpSsoUrl: input.idpSsoUrl,
         idpCertificate: input.idpCertificate,
         attributeMapping: input.attributeMapping,
@@ -123,6 +130,8 @@ export class SamlConfiguration {
   /**
    * @method reconstitute
    * @description Recreates a SamlConfiguration from persisted data. No validation -- trusts DB.
+   * @param props - The stored row
+   * @returns The configuration as it was stored
    */
   static reconstitute(props: SamlConfigurationProps): SamlConfiguration {
     return new SamlConfiguration(props);
@@ -170,6 +179,7 @@ export class SamlConfiguration {
   /**
    * @method toJSON
    * @description Returns a plain-object representation. Certificate is truncated for safety.
+   * @returns The configuration with its dates as ISO strings
    */
   toJSON(): Record<string, unknown> {
     return {

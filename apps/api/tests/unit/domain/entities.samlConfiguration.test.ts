@@ -60,6 +60,38 @@ describe("SamlConfiguration entity", () => {
       assert.ok(!result.ok, "should fail for empty URL");
     });
 
+    it.each([
+      ["empty", ""],
+      ["made of spaces", "  \n"],
+    ])("refuses an idpEntityId that is %s", (_case, idpEntityId) => {
+      const result = SamlConfiguration.create(makeValidInput({ idpEntityId }));
+
+      assert.ok(!result.ok, "should fail");
+      assert.equal(result.error.field, "idpEntityId");
+      assert.equal(result.error.message, "IdP entity ID cannot be empty");
+    });
+
+    it("drops the spaces around an idpEntityId, which no answer carries", () => {
+      const result = SamlConfiguration.create(
+        makeValidInput({ idpEntityId: " https://idp.example.com/entity\n" })
+      );
+
+      assert.ok(result.ok, "should succeed");
+      assert.equal(result.value.idpEntityId, "https://idp.example.com/entity");
+    });
+
+    it.each([
+      ["a trailing slash", "https://sts.example.com/tenant-1/"],
+      ["a query", "https://idp.example.com/o/saml2?idpid=C01"],
+      ["a URN", "urn:example:idp"],
+      ["a space inside", "https://idp.example.com/my entity"],
+    ])("keeps an idpEntityId with %s as it was written", (_case, idpEntityId) => {
+      const result = SamlConfiguration.create(makeValidInput({ idpEntityId }));
+
+      assert.ok(result.ok, "should succeed");
+      assert.equal(result.value.idpEntityId, idpEntityId);
+    });
+
     it("rejects empty idpCertificate", () => {
       const result = SamlConfiguration.create(makeValidInput({ idpCertificate: "" }));
       assert.ok(!result.ok, "should fail for empty certificate");

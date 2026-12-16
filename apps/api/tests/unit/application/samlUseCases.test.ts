@@ -16,6 +16,7 @@ import type {
   SamlConfigurationData,
 } from "@core/domain/repositories/SamlConfigurationRepository.js";
 import type { AccountQueryRepositoryPort } from "@core/domain/repositories/AccountQueryRepository.js";
+import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { ok } from "@shared/types";
 
 // ── Mock Factories ──────────────────────────────────────────────────────────
@@ -114,6 +115,20 @@ describe("ConfigureSamlUseCase", () => {
     const savedCall = vi.mocked(repo.save).mock.calls[0];
     const savedEntity = savedCall[0];
     assert.equal(savedEntity.entityId, "https://omnipost.app/saml/my-account-123");
+  });
+
+  it("saves nothing when the identity provider's id is blank", async () => {
+    const result = await useCase.execute({
+      accountId: "account-001",
+      idpEntityId: " ",
+      idpSsoUrl: "https://idp.example.com/sso",
+      idpCertificate: "MIICmTCCAg-valid-cert",
+      attributeMapping: { email: "mail" },
+    });
+
+    assert.ok(!result.ok);
+    assert.equal(result.error.code, USE_CASE_ERRORS.VALIDATION_FAILED);
+    expect(repo.save).toHaveBeenCalledTimes(0);
   });
 
   it("replaces existing configuration on re-configure", async () => {
