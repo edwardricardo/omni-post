@@ -33,7 +33,7 @@
     "@adapters/queue-bullmq": "workspace:*",
     "@adapters/storage-do-spaces": "workspace:*",
     "@adapters/storage-s3": "workspace:*",
-    "@anthropic-ai/sdk": "0.104.1",
+    "@anthropic-ai/sdk": "0.104.2",
     "@core/accounts": "workspace:*",
     "@core/ai": "workspace:*",
     "@core/ai-image": "workspace:*",
