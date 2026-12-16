@@ -296,7 +296,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes the content editor `ContentEditorCore`, a plain-text editor with a character count against the limits of the selected networks, which the client's post editor wraps, and the emoji picker; the rich-text TipTap editor is the client's own (`apps/client/components/templates/TipTapEditor.tsx`).
 
-Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
+Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.2.
 
 ---
 
