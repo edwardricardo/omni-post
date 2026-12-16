@@ -3258,7 +3258,8 @@
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": ["apps/api/src/ai/providers/openai.ts"]
+          "production": ["apps/api/src/ai/providers/openai.ts"],
+          "test": ["apps/api/tests/integration/sentryAiPayload.integration.test.ts"]
         },
         "config-string": {
           "production": [

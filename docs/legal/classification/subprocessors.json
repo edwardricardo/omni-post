@@ -211,7 +211,7 @@
       "vendor": "Sentry",
       "purpose": "Error tracking and performance tracing of both portals, in the browser and on the server",
       "envToggle": "`NEXT_PUBLIC_SENTRY_DSN`",
-      "dataSent": "error events with stack traces, and a sample of performance traces, each with the method and address of its request, its query without the values of the sensitive parameters, and four headers (language, length, type and browser); never a cookie, a token, a body or the visitor's address (`SENTRY_DATA_COLLECTION`)",
+      "dataSent": "error events with stack traces, and a sample of performance traces, each with the method and address of its request, its query without the values of the sensitive parameters, and four headers (language, length, type and browser); never a cookie, an authorization header, a body, an AI prompt or answer, or the visitor's address (`SENTRY_DATA_COLLECTION`)",
       "productionPath": "yes",
       "note": "Each portal's `instrumentation.ts` (server) and `instrumentation-client.ts` (browser), and its `app/global-error.tsx`; `withSentryConfig` wraps each `next.config.mjs`."
     },
@@ -220,7 +220,7 @@
       "vendor": "Sentry",
       "purpose": "Error tracking of the API",
       "envToggle": "a `sentryDsn` in the Admin `MONITORING` credentials",
-      "dataSent": "error events with stack traces, and a sample of performance traces, each with the method and address of its request, its query without the values of the sensitive parameters, and four headers (language, length, type and browser); never a cookie, a token, a body or the caller's address (`SENTRY_DATA_COLLECTION`, held by `apps/api/tests/integration/sentryRequestPayload.integration.test.ts`)",
+      "dataSent": "error events with stack traces, and a sample of performance traces, each with the method and address of its request, its query without the values of the sensitive parameters, and four headers (language, length, type and browser); never a cookie, an authorization header, a body, an AI prompt or answer, or the caller's address (`SENTRY_DATA_COLLECTION`, held by `apps/api/tests/integration/sentryRequestPayload.integration.test.ts`)",
       "productionPath": "yes",
       "note": "`initSentry` in `apps/api/src/observability/sentryInit.ts`; `apps/api` is the one manifest that declares it."
     },

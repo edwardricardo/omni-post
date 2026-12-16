@@ -20,6 +20,9 @@ const sentryLogger = createLogger("sentry");
 
 let initialized = false;
 
+/** Every category the installed Sentry knows: one it adds fails the typecheck until it is decided. */
+type EveryCategory = Required<NonNullable<Sentry.NodeOptions["dataCollection"]>>;
+
 /** The span attribute Sentry's database instrumentations write the connection's user name to. */
 const DB_USER_ATTRIBUTE = "db.user";
 
@@ -90,7 +93,8 @@ export function scrubSpanForSentry(span: SentrySpanJson): SentrySpanJson {
  * @description Initializes Sentry error tracking. Skips in test environment.
  * @param dsn - Sentry DSN from MONITORING credentials (null to skip)
  * @param environment - Runtime environment name
- * @param tracesSampleRate - Sampling rate for performance traces (0-1)
+ * @param tracesSampleRate - Sampling rate for performance traces (0-1), not read when
+ *   `TRACING_ENABLED` is on: Sentry then sends errors and no trace
  */
 export function initSentry(
   dsn: string | null,
@@ -108,7 +112,12 @@ export function initSentry(
   Sentry.init({
     dsn,
     environment,
-    tracesSampleRate: Math.min(Math.max(tracesSampleRate, 0), 1),
+    // With the platform's own tracing on, OpenTelemetry owns the spans and Sentry links its errors to
+    // them. Two tracers at once would trace every operation twice and send two unrelated trace ids
+    // on each outgoing request.
+    ...(env.TRACING_ENABLED
+      ? { integrations: [Sentry.openTelemetryIntegration()] }
+      : { tracesSampleRate: Math.min(Math.max(tracesSampleRate, 0), 1) }),
     beforeSend(event) {
       if (event.exception?.values) {
         for (const ex of event.exception.values) {
@@ -123,7 +132,7 @@ export function initSentry(
     // when it is wrapped for the lifecycle the client runs, and drops the mismatch without a word.
     traceLifecycle: "static",
     beforeSendSpan: Sentry.withStaticSpan(scrubSpanForSentry),
-    dataCollection: SENTRY_DATA_COLLECTION,
+    dataCollection: SENTRY_DATA_COLLECTION satisfies EveryCategory,
   });
 
   initialized = true;

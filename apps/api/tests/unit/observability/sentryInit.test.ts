@@ -20,6 +20,7 @@ const sentry = vi.hoisted(() => ({
   init: vi.fn(),
   captureException: vi.fn(),
   withStaticSpan: vi.fn((hook: unknown) => ({ wrapped: hook })),
+  openTelemetryIntegration: vi.fn(() => "linked to OpenTelemetry"),
 }));
 vi.mock("@sentry/node", () => sentry);
 
@@ -237,6 +238,32 @@ describe("initSentry", () => {
     assert.deepEqual(options["dataCollection"], SENTRY_DATA_COLLECTION);
     assert.equal(options["traceLifecycle"], "static");
     assert.deepEqual(options["beforeSendSpan"], { wrapped: api.scrubSpanForSentry });
+  });
+
+  it.each([
+    [
+      "samples traces at the rate it is given when the platform traces nothing",
+      false,
+      { rate: 0.1, integrations: undefined },
+    ],
+    [
+      "links its errors to OpenTelemetry and samples nothing when the platform traces",
+      true,
+      { rate: undefined, integrations: ["linked to OpenTelemetry"] },
+    ],
+  ])("%s", async (_case, tracing, expected) => {
+    vi.resetModules();
+    vi.doMock("../../../src/config/env.js", () => ({ env: { ...env, TRACING_ENABLED: tracing } }));
+    const api = await import("../../../src/observability/sentryInit.js");
+    vi.doUnmock("../../../src/config/env.js");
+
+    api.initSentry(DSN, "production", 0.1);
+
+    const [options] = sentry.init.mock.calls[0] as [Record<string, unknown>];
+    assert.deepEqual(
+      { rate: options["tracesSampleRate"], integrations: options["integrations"] },
+      expected
+    );
   });
 
   it("calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured", async () => {
