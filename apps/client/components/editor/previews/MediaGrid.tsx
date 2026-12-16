@@ -50,7 +50,7 @@ export function MediaGrid({ media, showOverflowBadge = false }: MediaGridProps) 
             </div>
           )}
           {showOverflowBadge && media.length > 4 && index === 3 && (
-            <div className="absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center text-white font-bold">
+            <div className="absolute inset-0 bg-black/50 flex items-center justify-center text-white font-bold">
               +{overflowCount}
             </div>
           )}

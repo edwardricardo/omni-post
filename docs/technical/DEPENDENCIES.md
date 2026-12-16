@@ -46,7 +46,7 @@
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
 | fastify                   | 5.12.9  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
 | fastify-plugin            | 5.1.0   | Plugin system           |                                                               |
-| fastify-type-provider-zod | 6.1.0   | Zod schema integration  | Type-safe request/response validation                         |
+| fastify-type-provider-zod | 7.0.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |
 | @fastify/helmet           | 13.2.1  | Security headers        |                                                               |
 | @fastify/swagger          | 9.9.6   | OpenAPI spec generation |                                                               |
@@ -123,7 +123,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 
 | Package               | Version | Purpose           | Why Chosen                                     |
 | --------------------- | ------- | ----------------- | ---------------------------------------------- |
-| openai                | 6.49.0  | OpenAI API client | GPT-4 for content generation, primary provider |
+| openai                | 7.71.0  | OpenAI API client | GPT-4 for content generation, primary provider |
 | @google/genai         | 1.20.0  | Google Gemini API | Fast fallback, cost-efficient for simple tasks |
 | (Perplexity via REST) | —       | Perplexity Sonar  | Web-aware predictions, no SDK needed           |
 
@@ -296,7 +296,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes the content editor `ContentEditorCore`, a plain-text editor with a character count against the limits of the selected networks, which the client's post editor wraps, and the emoji picker; the rich-text TipTap editor is the client's own (`apps/client/components/templates/TipTapEditor.tsx`).
 
-Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.2.
+Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 3.7.3.
 
 ---
 

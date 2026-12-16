@@ -389,6 +389,34 @@ export default defineConfig([
       "errors/no-runtime-error": ["error", ...ERROR_RULE_OPTIONS["errors/no-runtime-error"]],
     },
   },
+  // A class the installed Tailwind does not know compiles to nothing and fails no build, so
+  // `bg-black bg-opacity-50` paints an opaque black where a translucent backdrop was written. The
+  // names are the ones the upgrade guide of Tailwind 4 lists under "Removed deprecated utilities"
+  // (https://tailwindcss.com/docs/upgrade-guide). The rule reads the strings and the templates of
+  // every TypeScript file whose classes reach a portal's stylesheet, and leaves `flex-grow` and
+  // `flex-shrink` alone as object keys, where they are CSS properties. It reads no stylesheet: there
+  // `@apply` of an opacity utility fails the build, and the other names still compile to what they
+  // always painted.
+  {
+    files: ["apps/admin/**/*.{ts,tsx}", "apps/client/**/*.{ts,tsx}", "packages/ui/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "Literal[value=PATTERN]:not(Property > .key[value=/^flex-(grow|shrink)$/])",
+          "TemplateElement[value.raw=PATTERN]",
+        ].map((selector) => ({
+          selector: selector.replace(
+            "PATTERN",
+            () =>
+              String.raw`/(^|[\s:!])((bg|text|border|divide|ring|placeholder)-opacity-|flex-(shrink|grow)(-|!|\s|$)|overflow-ellipsis|decoration-(slice|clone))/`
+          ),
+          message:
+            "Tailwind 4 removed this utility: write the opacity after the colour (bg-black/50), shrink-* and grow-*, text-ellipsis, or box-decoration-*.",
+        })),
+      ],
+    },
+  },
   // The first administrator's journey types passwords into the portal. A Playwright page or
   // locator matcher that fails attaches an aria snapshot of the page, which holds the value of
   // every input, to the error context Playwright writes to a file; `expect.poll` over a value

@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1192,
+      "total": 1194,
       "byShape": {
-        "test": 959,
+        "test": 961,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1047,
+        "KEEP": 1049,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1183,
+      "machine": 1185,
       "confirmed": 9,
-      "total": 1192
+      "total": 1194
     },
     "blocks": {
-      "total": 14226,
+      "total": 14238,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13985
+        "BEHAVIOURAL": 13997
       }
     },
     "deleted": {
@@ -81038,6 +81038,65 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::reads %s",
+          "line": 37,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fd3294b97a7c177a145f880a60ee7dfea377004ce19d71d590a7d93e5bfd3b23"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::leaves the files of the API alone",
+          "line": 47,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d9f040fa6617ae33dc59324dc7cefea1fe83ea4278791a085c86a965dda83bc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses %s among other classes",
+          "line": 56,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f7f97350d41229bb00129ef6f4fe3106f57061c3b95fccf77ecfba18ccc58a59"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses a removed utility inside a template, the one that takes a value included",
+          "line": 82,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ca2e7a91a55139bf0e8eee5e8377c9d54fe3cdc1e1ed7639ed9de7f0f180d30b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses a removed utility written as the key of a conditional class",
+          "line": 92,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76b8021b5b898bee0d1e363b94c3605ec5f19a433da14bbdbba3dd4c5870a9ef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::leaves alone the current spellings and a CSS property used as a key",
+          "line": 98,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8f96a6e37760553194d5daa385d528c15f2478d11c1a42de132ef11e52fc4a90"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts",
       "shape": "helper",
       "framework": null,
@@ -98255,6 +98314,65 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1853161673e384c8a5404b037770c236fda4ecac66cf34adb8154d0e09eee102"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/unit/styles/cn.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the background colour of a component beside the gradient of its caller",
+          "line": 14,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6343b94013424c4d5c29cb0c6cbfea6e57e90edc7fdff784461773b92e4e40b1"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two gradients",
+          "line": 20,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a84312200c5625b856d7956b47d39b6bcc80f1b909336fb0e03d7326ea20c872"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two outline styles, the hidden one of Tailwind 4 included",
+          "line": 24,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "710bd2a9afddd39d8ffe57ced2d48a9e20acd6640cfc78c12e72cd6c39701b72"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two important utilities written with the mark at the end",
+          "line": 28,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a13e7c63472a21e3001075e3c62240a137216ab6862c6d6ee874d944a52f4b37"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::resolves %s",
+          "line": 32,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a2477cc2138a88e247ea86b0907070c274bcdb4972395325e9568c3b9f8a1b2c"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::leaves out what is false, null or undefined",
+          "line": 46,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f827160bd786f1fd7770a7150e7d78e1b763233b9e8106832ec1b1f9b64636f"
         }
       ],
       "verdict": "KEEP",

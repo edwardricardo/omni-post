@@ -93,7 +93,7 @@ function TrendCard({ trend }: { trend: ScoredTrend }) {
 
         {trend.postIdea ? (
           <div className="mt-2 p-2 rounded bg-muted/50 text-sm flex items-start gap-2">
-            <Sparkles className="h-3 w-3 mt-0.5 text-primary flex-shrink-0" aria-hidden="true" />
+            <Sparkles className="h-3 w-3 mt-0.5 text-primary shrink-0" aria-hidden="true" />
             <span>{trend.postIdea}</span>
           </div>
         ) : null}

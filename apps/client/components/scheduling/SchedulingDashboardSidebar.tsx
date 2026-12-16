@@ -39,6 +39,10 @@ interface SchedulingDashboardSidebarProps {
 // ---------------------------------------------------------------------------
 // Component
 // ---------------------------------------------------------------------------
+/**
+ * Renders the filters of the scheduling dashboard and the posts of the selected date, or of today
+ * when none is selected.
+ */
 export function SchedulingDashboardSidebar({
   filters,
   setFilters,
@@ -291,7 +295,7 @@ export function SchedulingDashboardSidebar({
               }}
             >
               <div className="flex items-start space-x-3">
-                <div className="flex-shrink-0">
+                <div className="shrink-0">
                   <div className="text-lg">{getContentTypeIcon(post.contentType)}</div>
                 </div>
 

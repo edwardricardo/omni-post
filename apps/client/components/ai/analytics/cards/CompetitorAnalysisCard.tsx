@@ -94,7 +94,7 @@ export const CompetitorAnalysisCard: React.FC<CompetitorAnalysisCardProps> = ({ 
           <div className="space-y-2 text-sm">
             {competitor.opportunities.map((opportunity, idx) => (
               <div key={idx} className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-2 flex-shrink-0"></div>
+                <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-2 shrink-0"></div>
                 <span className="text-gray-700">{opportunity}</span>
               </div>
             ))}
@@ -109,7 +109,7 @@ export const CompetitorAnalysisCard: React.FC<CompetitorAnalysisCardProps> = ({ 
           <div className="space-y-2 text-sm">
             {competitor.threats.map((threat, idx) => (
               <div key={idx} className="flex items-start space-x-2">
-                <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-2 flex-shrink-0"></div>
+                <div className="w-1.5 h-1.5 bg-red-500 rounded-full mt-2 shrink-0"></div>
                 <span className="text-gray-700">{threat}</span>
               </div>
             ))}

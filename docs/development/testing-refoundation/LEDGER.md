@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1192  |
+| Files                   | 1194  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1047  |
+| KEEP                    | 1049  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1183  |
+| Machine rows            | 1185  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14226 |
+| Blocks                  | 14238 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -972,6 +972,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/pullImage.test.ts`                                                    | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/recordCoverageGate.test.ts`                                           | test             | 80     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/redCheck.test.ts`                                                     | test             | 62     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts`                                     | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/scriptBeside.test-helpers.ts`                                         | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/scripts/seedProductionRefusal.test.ts`                                        | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/shardReporters.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
@@ -1135,6 +1136,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/shared/LanguageSwitcher.test.tsx`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/cronDescription.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/scheduledReportsCronLocale.test.tsx`                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/unit/styles/cn.test.ts`                                                         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/styles/tailwindSources.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.tenantScope.test.ts`                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
