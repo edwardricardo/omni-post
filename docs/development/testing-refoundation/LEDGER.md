@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1179  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14176 |
+| Blocks                  | 14177 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -996,7 +996,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/security/nameDigestCanonicalize.test.ts`                                      | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/nameDigestUnicodeTable.test.ts`                                      | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/noCorsHeaders.test.ts`                                               | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/security/resolveClientIp.parity.test.ts`                                      | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/security/resolveClientIp.parity.test.ts`                                      | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/resolveClientIp.test.ts`                                             | test             | 26     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/sanitizerOutputs.test.ts`                                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/security/tenantContext.test.ts`                                               | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
