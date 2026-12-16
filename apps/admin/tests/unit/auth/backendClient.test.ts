@@ -1,7 +1,7 @@
 /**
  * @file backendClient.test.ts
  * @description Pins how the portal's backend client reads the API's answers to the sign-in and to
- *   the required password change: what it sends, with the caller's address relayed, and the result
+ *   the required password change, and what it sends to sign out: what it sends, with the caller's address relayed, and the result
  *   it hands back for every answer the API gives. An error comes back as a code in text whether the
  *   API sent it as a string or as an object with a code; a validation failure is read by its
  *   issues, not by its sentence, and keeps them; a body that is not JSON and a request that never
@@ -12,7 +12,11 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { authenticateAdmin, changeRequiredPassword } from "@/lib/auth/backend-client";
+import {
+  authenticateAdmin,
+  changeRequiredPassword,
+  logoutFromBackend,
+} from "@/lib/auth/backend-client";
 import { ADMIN_AUTH_ERROR } from "@/lib/auth/types";
 
 import {
@@ -125,6 +129,57 @@ describe("authenticateAdmin", () => {
     const result = await authenticateAdmin({ email: USER.email, password: "secret" });
 
     expect(result).toEqual({ status: "mfa_required", mfaSessionToken: "" });
+  });
+});
+
+describe("logoutFromBackend", () => {
+  it("posts the refresh token alone, with no bearer token, relaying the caller's address", async () => {
+    const fetchStub = answerWith(jsonAnswer(200, { ok: true, data: {} }));
+
+    await logoutFromBackend(TOKENS.refreshToken);
+
+    const { url, init } = onlyCall(fetchStub);
+    const sent = new Headers(init.headers);
+    expect(url.pathname).toBe("/admin/auth/logout");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(String(init.body))).toEqual({ refreshToken: TOKENS.refreshToken });
+    expect(sent.get("authorization")).toBeNull();
+    expect(sent.get("x-forwarded-for")).toBe(CLIENT_CHAIN);
+  });
+
+  it("gives up on an API that never answers, so the caller goes on to clear the cookies", async () => {
+    const timeout = new AbortController();
+    const timeoutOf = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timeout.signal);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () => reject(init.signal?.reason));
+            timeout.abort(new DOMException("The operation timed out.", "TimeoutError"));
+          })
+      )
+    );
+
+    await expect(logoutFromBackend(TOKENS.refreshToken)).resolves.toBeUndefined();
+
+    expect(timeoutOf).toHaveBeenCalledWith(5_000);
+    timeoutOf.mockRestore();
+    logged.mockRestore();
+  });
+
+  it("logs a refusal with its status and code, and never the token", async () => {
+    answerWith(jsonAnswer(401, { ok: false, error: "INVALID_TOKEN" }));
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    await logoutFromBackend(TOKENS.refreshToken);
+
+    const line = JSON.stringify(logged.mock.calls);
+    logged.mockRestore();
+    expect(line).toContain("INVALID_TOKEN");
+    expect(line).toContain("401");
+    expect(line).not.toContain(TOKENS.refreshToken);
   });
 });
 

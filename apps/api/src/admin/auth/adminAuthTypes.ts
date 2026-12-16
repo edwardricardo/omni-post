@@ -111,14 +111,6 @@ export interface RefreshTokenResponse {
 }
 
 /**
- * Logout request
- */
-export interface LogoutRequest {
-  refreshToken?: string; // Optional: specific session to logout
-  allSessions?: boolean; // Logout all sessions
-}
-
-/**
  * Change password request
  */
 export interface ChangePasswordRequest {
@@ -421,7 +413,6 @@ export type AuthErrorCode =
  */
 export interface AuthContext {
   user: AdminUserProfile;
-  sessionId: string;
   deviceId?: string;
   ipAddress?: string;
   userAgent?: string;

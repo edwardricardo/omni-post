@@ -1,8 +1,8 @@
 /**
  * @file adminAuthRoutes.accountSecurity.test.ts
  * @description Route-level boundary for the administrators' account-security routes: the
- *   profile, the password change, the forgotten-password request, the token refresh, and the
- *   second factor's enrolment, activation, removal and status. Drives the real Fastify plugin,
+ *   profile, the password change, the forgotten-password request, the token refresh, the
+ *   sign-out, and the second factor's enrolment, activation, removal and status. Drives the real Fastify plugin,
  *   its schemas, its status maps and the real `requireAdminAuth` over a stubbed service, so what
  *   a caller receives is pinned: who the service is asked about (the administrator the access
  *   token names, never an id the body carries), the refusals before the service is reached, the
@@ -58,6 +58,7 @@ const RESET_ANSWER = { message: "If the email exists, a password reset link has 
 /** What each stubbed collaborator answers. */
 interface Answers {
   refreshToken: Result<unknown, string>;
+  logout: Result<boolean, string>;
   changePassword: Result<boolean, string>;
   initiatePasswordReset: Result<string, string>;
   contact: { name: string; email: string } | null;
@@ -85,6 +86,7 @@ const STATUS = { enabled: true, backupCodesRemaining: 6 };
 /** Every collaborator succeeds unless a test names its answer. */
 const SUCCESSFUL: Answers = {
   refreshToken: ok(NEW_TOKENS),
+  logout: ok(true),
   changePassword: ok(true),
   initiatePasswordReset: ok(RESET_TOKEN),
   contact: { name: ADMIN.name, email: STORED_EMAIL },
@@ -104,6 +106,7 @@ function makeAdminAuthService(answers: Answers) {
         : err("INVALID_TOKEN")
     ),
     refreshToken: vi.fn(async (_request: unknown) => answers.refreshToken),
+    logout: vi.fn(async (_refreshToken: string) => answers.logout),
     changePassword: vi.fn(
       async (_userId: string, _current: string, _next: string) => answers.changePassword
     ),
@@ -210,6 +213,49 @@ describe("the access token every account-security route requires", () => {
       expect(target.service.verifyAndEnableMfa).not.toHaveBeenCalled();
       expect(target.service.disableMfa).not.toHaveBeenCalled();
       expect(target.service.getMfaStatus).not.toHaveBeenCalled();
+    }
+  );
+});
+
+describe("POST /admin/auth/logout", () => {
+  it("closes the session of the refresh token without asking for an access token, and never reads an id from the body", async () => {
+    const target = await arrange();
+
+    const res = await send(
+      target,
+      "POST",
+      "/admin/auth/logout",
+      { refreshToken: REFRESH_TOKEN, userId: SECOND_ADMIN_ID, sessionId: "session-of-another" },
+      null
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ ok: true, data: { message: "Logged out successfully" } });
+    expect(target.service.logout).toHaveBeenCalledTimes(1);
+    expect(target.service.logout).toHaveBeenCalledWith(REFRESH_TOKEN);
+  });
+
+  it("answers 401 with the code when the service refuses the token", async () => {
+    const target = await arrange({ logout: err("INVALID_TOKEN") });
+
+    const res = await send(target, "POST", "/admin/auth/logout", { refreshToken: "forged" }, null);
+
+    expect(res.status).toBe(401);
+    expect(res.body).toEqual({ ok: false, error: "INVALID_TOKEN" });
+  });
+
+  it.each([
+    ["no refresh token", {}],
+    ["an empty refresh token", { refreshToken: "" }],
+  ])(
+    "refuses a body with %s with 400 and closes nothing, whatever access token comes with it",
+    async (_case: string, body: Record<string, unknown>) => {
+      const target = await arrange();
+
+      const res = await send(target, "POST", "/admin/auth/logout", body);
+
+      expect(res.status).toBe(400);
+      expect(target.service.logout).not.toHaveBeenCalled();
     }
   );
 });

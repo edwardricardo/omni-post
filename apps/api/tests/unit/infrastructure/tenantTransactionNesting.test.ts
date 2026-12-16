@@ -94,7 +94,7 @@ const SEAM_ROOTS = [
 ];
 
 /** Measured population; the #41 convention — it may fall only with a deliberate removal. */
-const SEAM_FILE_POPULATION = 16;
+const SEAM_FILE_POPULATION = 17;
 
 /** Every `.ts` under a directory, excluding declaration files. */
 function walk(dir: string): string[] {

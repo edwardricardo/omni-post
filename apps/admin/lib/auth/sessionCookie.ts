@@ -2,9 +2,9 @@
  * @file sessionCookie.ts
  * @description Single source of truth for the admin app's auth-cookie lifecycle.
  *              Centralizes cookie names, TTLs, and the helpers that set/clear
- *              session/refresh/csrf cookies. Both the Server Action
- *              (`app/actions/auth.ts`) and the refresh route
- *              (`app/api/auth/refresh/route.ts`) consume these helpers — no
+ *              session/refresh/csrf cookies. The sign-in's Server Action
+ *              (`app/actions/auth.ts`) and the refresh and sign-out routes
+ *              (`app/api/auth/`) consume these helpers — no
  *              other module should call `cookies().set(...)` for auth tokens.
  *
  *              TTLs match the JWT lifetimes assumed by the Fastify backend:
@@ -23,7 +23,7 @@ import { cookies } from "next/headers";
 // Cookie names + TTLs (single source of truth)
 // ---------------------------------------------------------------------------
 
-export const SESSION_COOKIE_NAME = "admin-session";
+const SESSION_COOKIE_NAME = "admin-session";
 export const REFRESH_COOKIE_NAME = "admin-refresh";
 export const CSRF_COOKIE_NAME = "admin-csrf";
 
@@ -49,7 +49,10 @@ const BASE_COOKIE_OPTIONS = {
 // Setters / clearers
 // ---------------------------------------------------------------------------
 
-/** Persist the access token as the httpOnly admin-session cookie. */
+/**
+ * @description Persists the access token as the httpOnly admin-session cookie.
+ * @param token - The access token
+ */
 export async function setSessionCookie(token: string): Promise<void> {
   const store = await cookies();
   store.set(SESSION_COOKIE_NAME, token, {
@@ -77,9 +80,8 @@ async function setCsrfCookie(token: string): Promise<void> {
 }
 
 /**
- * Persist the full admin auth token bundle in one call. Used by the login
- * Server Action. CSRF is optional — if the backend stops issuing it, callers
- * pass `undefined`.
+ * @description Persists the three tokens of a sign-in, each in its httpOnly cookie.
+ * @param tokens - The access and refresh tokens, and the CSRF token when the API issued one
  */
 export async function setAuthTokens(tokens: {
   accessToken: string;
@@ -93,7 +95,9 @@ export async function setAuthTokens(tokens: {
   }
 }
 
-/** Clear all auth cookies — used on logout and refresh failure. */
+/**
+ * @description Clears the three auth cookies, on a sign-out and on a refused refresh.
+ */
 export async function clearAuthCookies(): Promise<void> {
   const store = await cookies();
   store.delete(SESSION_COOKIE_NAME);

@@ -217,33 +217,24 @@ class AdminAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method logout
-   * @description POST /admin/auth/logout. Revokes the current session, or every session when
-   *   the body asks for it.
-   * @param request - The authenticated request
+   * @description POST /admin/auth/logout. Ends the session of the refresh token the body carries.
+   *   The refresh token is the credential of the call: no access token is asked for, since it may
+   *   have expired by the time the administrator signs out.
+   * @param request - The request, whose body carries the refresh token
    * @param reply - The reply the outcome is sent on
    */
   async logout(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
-
-    if (!request.auth) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
     const validation = logoutSchema.safeParse(request.body);
 
     if (!validation.success) {
       return this.sendValidationError(ctx, validation.error);
     }
 
-    const { allSessions } = validation.data;
-    const result = await this.adminAuthService.logout(
-      request.auth.user.id,
-      request.auth.sessionId,
-      allSessions
-    );
+    const result = await this.adminAuthService.logout(validation.data.refreshToken);
 
     if (!result.ok) {
-      return this.sendError(ctx, 500, result.error);
+      return this.sendError(ctx, 401, result.error);
     }
 
     return this.sendSuccess(ctx, { message: "Logged out successfully" });
@@ -605,6 +596,13 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => handler.refreshToken(request, reply)
   );
 
+  // Logout: the refresh token in the body is its credential
+  fastify.post(
+    "/admin/auth/logout",
+    { schema: { tags: ["Admin Auth"], summary: "Admin logout" } },
+    async (request, reply) => handler.logout(request, reply)
+  );
+
   // Password reset request (with rate limiting)
   fastify.post(
     "/admin/auth/password/reset",
@@ -637,13 +635,6 @@ const adminAuthRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Admin Auth"], summary: "Get current admin user" },
     },
     async (request, reply) => handler.getCurrentUser(request, reply)
-  );
-
-  // Logout
-  fastify.post(
-    "/admin/auth/logout",
-    { preHandler: [requireAdminAuth], schema: { tags: ["Admin Auth"], summary: "Admin logout" } },
-    async (request, reply) => handler.logout(request, reply)
   );
 
   // Change password

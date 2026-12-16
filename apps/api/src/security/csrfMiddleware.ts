@@ -4,7 +4,8 @@
  *   Reads X-CSRF-Token header (forwarded by the Next.js proxy from the httpOnly cookie)
  *   and validates against the active AdminSession in DB.
  *   Skips safe methods (GET/HEAD/OPTIONS) and exempt routes (login, required password change,
- *   refresh, reset).
+ *   refresh, logout, reset). None of these reads a credential the browser attaches by itself:
+ *   the API reads no Admin cookie, and what they need travels in the body.
  * @layer infrastructure
  */
 
@@ -20,6 +21,7 @@ const EXEMPT_PATHS = new Set([
   "/admin/auth/login",
   "/admin/auth/password/change-required",
   "/admin/auth/refresh",
+  "/admin/auth/logout",
   "/admin/auth/password/reset",
   "/admin/auth/password/reset/confirm",
 ]);

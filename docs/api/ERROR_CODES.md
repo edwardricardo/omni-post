@@ -132,7 +132,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/storage-s3`                | 7            | 7    |
 | `admin`                              | 41           | 36   |
 | `api/accounts`                       | 26           | 26   |
-| `api/admin`                          | 339          | 318  |
+| `api/admin`                          | 339          | 317  |
 | `api/ai`                             | 78           | 72   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 43   |
@@ -260,7 +260,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/x`                        | 22           | 22   |
 | `providers/youtube`                  | 78           | 70   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3567 |
+| **Total**                            | 4025         | 3566 |
 
 ### Rows
 
@@ -293,3 +293,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-12-templates-leftovers-leave.json`                | 1 in `client`                                                                                                                                               | none                                                                                                                                                                                                                       |
 | `2026-12-13-removals-before-t4-leave.json`                 | 4 in `client`, 5 in `core/billing`, 1 in `monitoring/circuit-breaker`, 5 in `providers/shared`, 26 in `providers/tiktok`                                    | none                                                                                                                                                                                                                       |
 | `2026-12-13-tiktok-leaves.json`                            | 2 in `api/auth`, 26 in `providers/tiktok`                                                                                                                   | none                                                                                                                                                                                                                       |
+| `2026-12-16-admin-sign-out-takes-the-refresh-token.json`   | 1 in `api/admin`                                                                                                                                            | none                                                                                                                                                                                                                       |

@@ -20,6 +20,7 @@ import { verifyCustomerToken } from "./customerJwt.js";
 import type { CustomerRequestUser } from "./customerAuthMiddleware.js";
 import { enterTenantContext } from "../security/tenantContext.js";
 import { TOKENS } from "../infrastructure/container/types.js";
+import { adminAuthContextOf } from "../admin/auth/adminAuthContext.js";
 import type { AdminAuthService } from "../admin/auth/AdminAuthService.js";
 import { authLogger } from "../lib/logger.js";
 
@@ -89,29 +90,7 @@ export async function requireCustomerOrAdminAuth(
   if (adminAuthService) {
     const result = adminAuthService.verifyAccessToken(token);
     if (result.ok) {
-      const payload = result.value;
-      request.auth = {
-        user: {
-          id: payload.sub,
-          email: payload.email,
-          name: payload.name,
-          role: payload.role,
-          isActive: true,
-          emailVerified: true,
-          mfaEnabled: false,
-          timezone: null,
-          locale: null,
-          department: null,
-          team: null,
-          lastLoginAt: null,
-          createdAt: new Date(),
-          updatedAt: new Date(),
-        },
-        sessionId: "", // Not available from an access token, mirroring requireAdminAuth.
-        ...(payload.deviceId && { deviceId: payload.deviceId }),
-        ...(request.ip && { ipAddress: request.ip }),
-        ...(request.headers["user-agent"] && { userAgent: request.headers["user-agent"] }),
-      };
+      request.auth = adminAuthContextOf(result.value, request);
       return;
     }
   }

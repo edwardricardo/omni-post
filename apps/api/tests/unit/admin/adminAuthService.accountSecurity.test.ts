@@ -2,8 +2,8 @@
  * @file adminAuthService.accountSecurity.test.ts
  * @description Unit tier for the account-security operations an administrator runs on the
  *   administrator's own account through `AdminAuthService`: the password change, the
- *   forgotten-password request and its completion, and the second factor's enrolment,
- *   activation, removal and status. The service and its `PasswordService` run for real over the
+ *   forgotten-password request and its completion, the sign-out, and the second factor's
+ *   enrolment, activation, removal and status. The service and its `PasswordService` run for real over the
  *   stateful fake of the Prisma client, so each outcome is read from the stored rows and the
  *   audit rows. The MFA service is a recording double: these methods own the subject they name
  *   and the codes they answer, not the second factor's state.
@@ -16,6 +16,7 @@ import { MFA_SUBJECT_TYPE, type BruteForceProtectionPort } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
 import { AdminAuthService } from "../../../src/admin/auth/AdminAuthService.js";
 import type { MfaService } from "../../../src/admin/auth/MfaService.js";
+import { TokenService } from "../../../src/admin/auth/TokenService.js";
 import { hashPassword, verifyPassword } from "../../../src/auth/passwordHashing.js";
 import {
   createStatefulAdminUserPrismaFake,
@@ -27,6 +28,7 @@ const ADMIN_ID = "admin-account-security";
 const ADMIN_EMAIL = "owner.admin@account-security.test";
 const TYPED_EMAIL = "  Owner.Admin@Account-Security.TEST ";
 const SESSION_ID = "session-of-the-signed-in-admin";
+const OTHER_DEVICE_SESSION_ID = "session-of-the-same-admin-elsewhere";
 const SECOND_ADMIN_ID = "admin-account-security-second";
 const SECOND_ADMIN_EMAIL = "second.admin@account-security.test";
 const SECOND_SESSION_ID = "session-of-the-second-admin";
@@ -42,6 +44,8 @@ const GUESSED_PASSWORD = "Fixture-Guessed-Pw-2z?";
 const RESET_TOKEN = "00000000-0000-4000-8000-000000000001";
 const FORGED_RESET_TOKEN = "00000000-0000-4000-8000-000000000002";
 const STAND_IN_TOKEN = "reset_token_placeholder";
+const AUDIT_WRITE_FAILURE = "the fixture's audit write fails";
+const FORGED_REFRESH_TOKEN = "fixture-refresh-token-nobody-signed";
 const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
 const MFA_CODE = "482913";
@@ -134,7 +138,12 @@ interface Harness {
  * real service. The audit `create` records, so the security events are observable.
  */
 function makeHarness(
-  options: { admin?: Partial<FakeAdminUserRow>; mfa?: Partial<MfaAnswers> } = {}
+  options: {
+    admin?: Partial<FakeAdminUserRow>;
+    mfa?: Partial<MfaAnswers>;
+    /** How many audit writes fail before they succeed. */
+    auditFailures?: number;
+  } = {}
 ): Harness {
   const fake = createStatefulAdminUserPrismaFake();
   fake.seedAdmin({
@@ -152,14 +161,24 @@ function makeHarness(
   fake.seedSession({ id: SECOND_SESSION_ID, userId: SECOND_ADMIN_ID });
 
   const audit: Record<string, unknown>[] = [];
-  const client = {
+  let auditFailures = options.auditFailures ?? 0;
+  const delegates = {
     ...(fake.client as unknown as Record<string, unknown>),
     auditLog: {
       create: async (args: { data: Record<string, unknown> }) => {
+        if (auditFailures > 0) {
+          auditFailures -= 1;
+          throw new Error(AUDIT_WRITE_FAILURE);
+        }
         audit.push(args.data);
         return args.data;
       },
     },
+  };
+  const client = {
+    ...delegates,
+    $transaction: <T>(work: (tx: unknown) => Promise<T>) =>
+      fake.inTransaction(() => work(delegates)),
   } as unknown as PrismaClient;
 
   const mfa = makeMfa(options.mfa);
@@ -339,6 +358,137 @@ describe("AdminAuthService.confirmPasswordReset", () => {
     expect(result).toEqual(err("INVALID_TOKEN"));
     expect(harness.fake.writes()).toEqual([]);
     expect(stored(harness, ADMIN_ID).passwordHash).toBe(hashes.current);
+    expect(harness.audit).toEqual([]);
+  });
+});
+
+describe("AdminAuthService.logout", () => {
+  const tokens = new TokenService();
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.useFakeTimers({ now: NOW, toFake: ["Date"] });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("closes the session the refresh token names and records the sign-out, and leaves the other sessions open", async () => {
+    const harness = makeHarness();
+    harness.fake.seedSession({ id: OTHER_DEVICE_SESSION_ID, userId: ADMIN_ID });
+
+    const result = await harness.service.logout(
+      tokens.generateRefreshToken(ADMIN_ID, SESSION_ID, false)
+    );
+
+    expect(result).toEqual(ok(true));
+    const [closed, elsewhere] = harness.fake.readSessions(ADMIN_ID);
+    expect(closed).toMatchObject({
+      id: SESSION_ID,
+      isActive: false,
+      revokedAt: NOW,
+      revokeReason: "USER_LOGOUT",
+    });
+    expect(elsewhere).toMatchObject({ id: OTHER_DEVICE_SESSION_ID, isActive: true });
+    expect(sessionsActive(harness, SECOND_ADMIN_ID)).toEqual([true]);
+    expect(harness.audit).toEqual([
+      expect.objectContaining({
+        action: "LOGOUT",
+        userId: ADMIN_ID,
+        actorType: "ADMIN",
+        success: true,
+      }),
+    ]);
+  });
+
+  it("answers success for a session that is already closed, keeps how it was closed and records nothing", async () => {
+    const harness = makeHarness();
+    const closedAt = new Date(NOW.getTime() - ONE_HOUR_MS);
+    harness.fake.seedSession({
+      id: SESSION_ID,
+      userId: ADMIN_ID,
+      isActive: false,
+      revokedAt: closedAt,
+      revokeReason: "PASSWORD_CHANGED",
+    });
+
+    const result = await harness.service.logout(
+      tokens.generateRefreshToken(ADMIN_ID, SESSION_ID, false)
+    );
+
+    expect(result).toEqual(ok(true));
+    expect(harness.fake.readSessions(ADMIN_ID)[0]).toMatchObject({
+      isActive: false,
+      revokedAt: closedAt,
+      revokeReason: "PASSWORD_CHANGED",
+    });
+    expect(harness.audit).toEqual([]);
+  });
+
+  it("answers success for a token past its expiry, whose session renews nothing, and records nothing", async () => {
+    const harness = makeHarness();
+    const token = tokens.generateRefreshToken(ADMIN_ID, SESSION_ID, false);
+    vi.setSystemTime(new Date(NOW.getTime() + 8 * 24 * ONE_HOUR_MS));
+
+    const result = await harness.service.logout(token);
+
+    expect(result).toEqual(ok(true));
+    expect(harness.fake.readSessions(ADMIN_ID)[0]).toMatchObject({
+      isActive: true,
+      revokedAt: null,
+    });
+    expect(harness.audit).toEqual([]);
+  });
+
+  it("leaves the session open when its record cannot be written, so a second sign-out ends it and records it", async () => {
+    const harness = makeHarness({ auditFailures: 1 });
+    const token = tokens.generateRefreshToken(ADMIN_ID, SESSION_ID, false);
+
+    await expect(harness.service.logout(token)).rejects.toThrow(AUDIT_WRITE_FAILURE);
+    const openAfterFailure = sessionsActive(harness, ADMIN_ID);
+    const retried = await harness.service.logout(token);
+
+    expect(openAfterFailure).toEqual([true]);
+    expect(retried).toEqual(ok(true));
+    expect(sessionsActive(harness, ADMIN_ID)).toEqual([false]);
+    expect(harness.audit.map((row) => row.action)).toEqual(["LOGOUT"]);
+  });
+
+  it.each([
+    ["a token nobody signed", () => FORGED_REFRESH_TOKEN],
+    [
+      "an access token in the place of the refresh token",
+      () =>
+        tokens.generateAccessToken({
+          id: ADMIN_ID,
+          email: ADMIN_EMAIL,
+          name: "Owner Admin",
+          role: "ADMIN",
+        } as Parameters<TokenService["generateAccessToken"]>[0]),
+    ],
+  ])(
+    "refuses %s with INVALID_TOKEN, closes nothing and records nothing",
+    async (_case: string, token: () => string) => {
+      const harness = makeHarness();
+
+      const result = await harness.service.logout(token());
+
+      expect(result).toEqual(err("INVALID_TOKEN"));
+      expect(sessionsActive(harness, ADMIN_ID)).toEqual([true]);
+      expect(harness.audit).toEqual([]);
+    }
+  );
+
+  it("closes no session of another administrator", async () => {
+    const harness = makeHarness();
+
+    const result = await harness.service.logout(
+      tokens.generateRefreshToken(SECOND_ADMIN_ID, SESSION_ID, false)
+    );
+
+    expect(result).toEqual(ok(true));
+    expect(sessionsActive(harness, ADMIN_ID)).toEqual([true]);
     expect(harness.audit).toEqual([]);
   });
 });

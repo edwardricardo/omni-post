@@ -120,6 +120,16 @@ describe("csrfMiddleware", () => {
     expect(reply.status).not.toHaveBeenCalled();
   });
 
+  it("skips exempt routes (logout, whose body carries the refresh token)", async () => {
+    const prisma = makeMockPrisma();
+    const hook = createCsrfMiddleware(prisma);
+    const reply = makeMockReply();
+
+    await hook(makeMockRequest({ url: "/admin/auth/logout", method: "POST", headers: {} }), reply);
+
+    expect(reply.status).not.toHaveBeenCalled();
+  });
+
   it("returns 403 when X-CSRF-Token header missing on POST", async () => {
     const prisma = makeMockPrisma("valid-csrf-token");
     const hook = createCsrfMiddleware(prisma);

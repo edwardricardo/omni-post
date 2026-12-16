@@ -6,7 +6,7 @@ The OmniPost application uses a two-tier authentication system with separate Nex
 
 Both the **client app** (`apps/client`) and **admin app** (`apps/admin`) use the same cookie-based authentication pattern:
 
-- **Server Actions** handle login/logout logic
+- **Server Actions** handle the login logic
 - **httpOnly cookies** store JWT access tokens (never visible to browser JavaScript)
 - **API proxy routes** inject Bearer tokens from cookies before forwarding requests to the backend
 
@@ -265,12 +265,12 @@ if (!user) {
 
 | File                                  | Purpose                                                                                   |
 | ------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `app/actions/auth.ts`                 | `loginAction()`, `logoutAction()` — Server Actions with MFA support                       |
+| `app/actions/auth.ts`                 | `loginAction()` and `changeRequiredPasswordAction()` — Server Actions, with MFA support   |
 | `app/api/backend/[...path]/route.ts`  | API proxy that reads `admin-session`, injects the Bearer token and retries once on expiry |
 | `app/api/auth/refresh/route.ts`       | Page-load token refresh from the `admin-refresh` and `admin-csrf` cookies                 |
 | `app/[locale]/(dashboard)/layout.tsx` | Server Component guard: verifies the token, or redirects to refresh or login              |
 | `components/auth/login-form.tsx`      | Client component: `useActionState` login form with the two-step MFA input                 |
-| `components/shared/SidebarNav.tsx`    | Calls `logoutAction()`                                                                    |
+| `components/shared/SidebarNav.tsx`    | Posts the sign-out form to `app/api/auth/logout/route.ts`                                 |
 | `proxy.ts`                            | Route gate on cookie presence, composed with locale routing                               |
 | `lib/auth/backend-client.ts`          | `authenticateAdmin()`, `verifyAccessToken()`, `logoutFromBackend()`                       |
 | `lib/auth/sessionCookie.ts`           | The only module that sets or clears the three admin auth cookies                          |
@@ -300,12 +300,12 @@ All routes are in `apps/api/src/auth/customerAuthRoutes.ts`; the client app reac
 
 ### Admin Auth Endpoints
 
-| Endpoint              | Method | Purpose                   | Request                                           | Response                                                               |
-| --------------------- | ------ | ------------------------- | ------------------------------------------------- | ---------------------------------------------------------------------- |
-| `/admin/auth/login`   | POST   | Admin login (MFA support) | `{ email, password, mfaToken?, deviceId? }`       | `{ ok: true, data: { user, tokens, requiresMfa?, mfaSessionToken? } }` |
-| `/admin/auth/me`      | GET    | Get admin user            | `Authorization: Bearer <token>`                   | `{ ok: true, data: { user } }`                                         |
-| `/admin/auth/logout`  | POST   | Invalidate admin session  | `Authorization: Bearer <token>, { allSessions? }` | `{ ok: true }`                                                         |
-| `/admin/auth/refresh` | POST   | Refresh admin tokens      | `{ refreshToken, csrfToken }`                     | `{ ok: true, data: { tokens } }`                                       |
+| Endpoint              | Method | Purpose                                | Request                                     | Response                                                               |
+| --------------------- | ------ | -------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------------- |
+| `/admin/auth/login`   | POST   | Admin login (MFA support)              | `{ email, password, mfaToken?, deviceId? }` | `{ ok: true, data: { user, tokens, requiresMfa?, mfaSessionToken? } }` |
+| `/admin/auth/me`      | GET    | Get admin user                         | `Authorization: Bearer <token>`             | `{ ok: true, data: { user } }`                                         |
+| `/admin/auth/logout`  | POST   | Close the session of the refresh token | `{ refreshToken }`                          | `{ ok: true, data: { message } }`                                      |
+| `/admin/auth/refresh` | POST   | Refresh admin tokens                   | `{ refreshToken, csrfToken }`               | `{ ok: true, data: { tokens } }`                                       |
 
 ## Security Notes
 
@@ -396,9 +396,9 @@ const data = body.ok ? body.data : undefined;
 The two applications log out through different paths:
 
 - **Client:** the auth context's `logout()` calls `POST /api/backend/auth/customer/logout` (`lib/auth/authApi.ts`); the backend proxy adds the refresh token from `customer-refresh`, forwards the call to `POST /auth/customer/logout`, which revokes the session, and clears both cookies whatever the backend answered.
-- **Admin:** the Server Action `logoutAction()` calls `POST /admin/auth/logout` with the `admin-session` token and the `admin-csrf` token (the backend logout is CSRF-protected), catches and ignores a backend error, clears the three cookies with `clearAuthCookies()` and redirects to the login page.
+- **Admin:** the sidebar's form posts to the portal's route `POST /api/auth/logout` (`app/api/auth/logout/route.ts`), which sends the refresh token from `admin-refresh` to `POST /admin/auth/logout`, clears the three cookies with `clearAuthCookies()` and redirects to the sign-in. The route is outside the session gate (`proxy.ts`), which redirects every request without the 15-minute `admin-session` cookie, a Server Action's included, so a sign-out closes the session from a page left open longer than that too. It refuses a request whose `Origin` is not the portal's.
 
-Both are idempotent: even if the backend logout fails, the cookies are still deleted, so the user is logged out locally.
+Both are idempotent: even if the backend logout fails, the cookies are still deleted, so the user is logged out locally. In both, an access token already issued stays valid until it expires.
 
 ## Troubleshooting
 

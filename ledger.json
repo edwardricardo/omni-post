@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1194,
+      "total": 1196,
       "byShape": {
-        "test": 961,
-        "integration-test": 88,
+        "test": 962,
+        "integration-test": 89,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1049,
+        "KEEP": 1051,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1185,
+      "machine": 1187,
       "confirmed": 9,
-      "total": 1194
+      "total": 1196
     },
     "blocks": {
-      "total": 14238,
+      "total": 14261,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13997
+        "BEHAVIOURAL": 14020
       }
     },
     "deleted": {
@@ -1211,6 +1211,65 @@
       "importers": null
     },
     {
+      "path": "apps/admin/tests/unit/api/authLogout.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/admin/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::ends the session of the refresh cookie with no session cookie, clears the cookies and goes to the sign-in of the locale",
+          "line": 62,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1560d211c4458502bdb053282c7240e015bbad233fc67f7d29886b0751e7f98a"
+        },
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::still clears the cookies and goes to the sign-in when %s",
+          "line": 74,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f655dbc0ec55e2d9a96f40b655b5c708edb47471ff26846b49d7693f7e2e65b7"
+        },
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::asks the API for nothing without a refresh cookie, and still clears the others",
+          "line": 92,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fff8435fe80011c4290594ac7bcca4309af02e0f56dc5501234162bccd90b7b3"
+        },
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::goes to the sign-in of the default locale with %s",
+          "line": 103,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a2772455fde71d22dbf7a676c3855204369c739ee427833d6d751ccd402d1f30"
+        },
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::refuses %s with 403, ends nothing and clears nothing",
+          "line": 117,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3287d11d1cacdc3b7d1a72e8070c568f3579893ce9bf9d1866db465200aef9f8"
+        },
+        {
+          "id": "apps/admin/tests/unit/api/authLogout.test.ts::reads the host %s",
+          "line": 134,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9c3fef43a80f1d0044ad8d434f63b6f29e7fa1080b59ebade361dc67ea8e4072"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/admin/tests/unit/api/authRefresh.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -1324,7 +1383,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 2
+      "importers": 3
     },
     {
       "path": "apps/admin/tests/unit/auth/authActions.test.ts",
@@ -1336,91 +1395,91 @@
       "blocks": [
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::sends an administrator who must change the password to the change page, with nothing in the URL and no session",
-          "line": 83,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "72283bbaf7cb5eb2d61323d17be131928ebc61dde53819e3c889d89719e16dd5"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::still opens the session and goes to the dashboard after a sign-in",
-          "line": 94,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4343b676f4e695d37d3913347ef6cbc9c9fc0f588d76a24ebc46aa6df8c27b15"
+          "bodyHash": "b430a7cb22ada4762028ff4cbd7342272b41897e411091ef07c5a433e5122726"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::still returns the API's code for wrong credentials, with no redirect",
-          "line": 109,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b6eced8cbb8e579bcdbad8b6fc4a13e2cb0cd0f5b1877eb308e74966a311c780"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::sends the form's e-mail, current password and new password, never the confirmation",
-          "line": 121,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b473189d564adcb98b6f1a19b11dc83aee93f9dd7e0508837d479900964a3127"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::sends the second factor's code once the form holds it",
-          "line": 135,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80004a6d0b042499895ef3128a26a45d25890464f3c019389a8867d18a4ff17d"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::redirects to the sign-in of the locale with the changed flag after a change",
-          "line": 150,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "378d9a864ece8f3ba822eccff18884f7d0629a2a8a3b23f6d17deec5b04f85e7"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::returns the API's code when the change is refused, with no redirect",
-          "line": 161,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93d2305742b0ca349310dd4a624fc91ab1aa0f5a527667c0aabf3de3d792aceb"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::asks for the second factor's code when the API requires it",
-          "line": 170,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7283d01528086f8f92d43630e8b3e60e4c98d00bfe6c80431324e449c321f16"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::keeps asking for the code once the form holds it, whatever the API refuses",
-          "line": 178,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e95cc6a0bd9b7fa4e517954116ef4ca825856f01e5ab7d8444ead67269e93613"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::returns the fields a validation failure names",
-          "line": 189,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a950fe08868e472ca328af5c34cc7a6fd7ab29ccb3462a001db4389c874a8b1"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::refuses a new password that differs from its confirmation, and posts nothing",
-          "line": 211,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6fe7ca294292d0be09017c14398c63157138db966aee242750f1283e62a7e0a"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::refuses a form without the confirmation, and posts nothing",
-          "line": 224,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7114db79df52351e3cbd0e3240dadaeb5705c280313a1b2a1bee76b6da33bd4a"
         },
         {
           "id": "apps/admin/tests/unit/auth/authActions.test.ts::keeps asking for the code when the confirmation it refuses came with one",
-          "line": 234,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59c855be77f2fa46d44bfbd540e2a2a646028c1e2126e0bce2a260cfae82cfff"
@@ -1485,144 +1544,165 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 20,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::reports an administrator who must change the password as its own result",
-          "line": 52,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40a21c5c0877cb97b2cc6c246f516e37ddef74f8bae4c4f28bacdd9502bb6030"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the route limiter's 429, whose error is an object, with its code as text",
-          "line": 60,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8383f03f1ff9981fb813c3f367fd87a4e128d512867c430d82d618f8499c65a5"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a body that is not JSON with the portal's own code",
-          "line": 76,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b63496dab511a262b981375c013d5264409609cf9f61f15309e4469cb02aacc6"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a validation failure with the portal's code, whatever sentence the API words it with",
-          "line": 84,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f3f7c4644549aee0b47ab3ee68f2216540fdce7446ea6bdddba0210b4743c66"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::still answers wrong credentials with the API's code",
-          "line": 98,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e4213c183dce3c243a402f899b93f2ff60046acd71674833f3e4de61ee25497"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::still signs in with the user and the tokens, relaying the caller's address",
-          "line": 106,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4387e0f895c0764bd96d449e4bf43815d6ffe9fca7b9dcccf50387206cd3d394"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::still asks for the second factor when the API answers that it is required",
-          "line": 122,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5c6874a39ff83d3d5ef2fb7320b271046fc9c20cdf8cef45bd1a3f6309b21f64"
         },
         {
+          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::posts the refresh token alone, with no bearer token, relaying the caller's address",
+          "line": 136,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9bb174bafbedfd548bb613a4167eff360c6a88c8e3303489ed28f7505308885d"
+        },
+        {
+          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::gives up on an API that never answers, so the caller goes on to clear the cookies",
+          "line": 150,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dfab3695b81d34b0c80e99f8f45111b3dbe2eab92121ff9c716a80855e2d9e17"
+        },
+        {
+          "id": "apps/admin/tests/unit/auth/backendClient.test.ts::logs a refusal with its status and code, and never the token",
+          "line": 172,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b2d0aa6053c099988b6900bbf198461c1e938a5d8090d44a8b063e4b803e691b"
+        },
+        {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::posts exactly the four fields to the endpoint, relaying the caller's address",
-          "line": 132,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c8f3f785bf54a0bdbefcd6cf95befc747aab6cac3a17b85c72444f0460a884bf"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::leaves the second factor's code out of the body when none was given",
-          "line": 152,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d43378318578eeead016fd37dc2bd007ff1d853598d2d8a4e25e1a15c655307"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the API's success as a changed password",
-          "line": 162,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13e1e085611cda35fabd9112b600d1cd003aa2658498f93e46919af1b25d5a4c"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::does not count a 200 whose body is not the API's envelope as a change",
-          "line": 170,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28d0982bd488016f6a8cdb8f58e5d1db88140bac1a2e096e01186d78a9a219d1"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::does not count a 200 whose envelope is not ok as a change",
-          "line": 183,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f68ff9474cb8dc328bc566951e943bdba8e04423b7a64464a3c859798be9ea4"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a %i with the code %s as an error",
-          "line": 191,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7b820bc5210baf43ef595037c9d73bde3c152fb1238860fdf15384d9655e0175"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the route limiter's 429, whose error is an object, with its code as text #2",
-          "line": 210,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a70fbd271ed486fe89e77b9e1a8db32d5e8e30a6330aff65eaadd6b564ce531e"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers the IP allowlist's 403, whose error is an object, with its code as text",
-          "line": 226,
+          "line": 281,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2efa2c98a75e4c71b3726736114e6c9f8198097cc568cce79d1cd9d78e8d33f1"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::keeps the issues of a validation failure",
-          "line": 239,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6cda8a64a0fd998aa984c5fb57d650b9f0fc35cab46ae065bed2845976222c55"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::reads a validation failure by its issues, whatever sentence the API words it with",
-          "line": 265,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5982486afa0904d788bc7e6270810f9a11ffff187f45a957283e7dd12c1b8c95"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a body that is not JSON with the portal's own code #2",
-          "line": 283,
+          "line": 338,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc8674074fd2f6a3890a0f98e5c5d65f39b069b9d02d922cfd426e00ec3ebb18"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers an error envelope that names no code with the portal's own code",
-          "line": 291,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f77bfbec3376c29dd8e967a806ed72bdc1fb3d720c39c0cd84d9e5ae565862dd"
         },
         {
           "id": "apps/admin/tests/unit/auth/backendClient.test.ts::answers a request that never reached the API with the portal's own code",
-          "line": 299,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9c80dbbdaee1bd5a0affcbd1ba6638f9f23eb765a3803a8c3e99e66bf56410f"
@@ -2953,7 +3033,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/admin/tests/unit/proxy.test.ts::lets an anonymous visitor reach /es/login",
@@ -3038,6 +3118,13 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a249b4dec7495def5d0be57f2eff728bd6ffb25af584e2d4c928db8b1f04fcf"
+        },
+        {
+          "id": "apps/admin/tests/unit/proxy.test.ts::decides %s by the matcher",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b8f9c3c060083de97477f4f0fe07d3a0fe4c482bd98dbc0b17815f2305ad886"
         }
       ],
       "verdict": "KEEP",
@@ -3196,67 +3283,74 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/admin/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
+          "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::posts the interface's locale to the sign-out route",
+          "line": 69,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e04aa2bd495c60836ed925a7d6671c992518cdf64dccdd15f0c28ebfe1bee853"
+        },
+        {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the configuration group and its settings item from the catalog, never by their keys",
-          "line": 70,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80b0f6127f75ddac5ccbdfff3a2afcd1c9dcac1d97853038868cbf21c45e1d55"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the gateway switches item from the catalog, never by its key",
-          "line": 81,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e70efbc6445b60681a7a91d2507928eef1a7c573ae1f3f9b94592a76906be3f"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::links the outbox entry to /outbox right after the logs entry, labelled from the English catalog",
-          "line": 90,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88935c919831b6d93603db5d7117c20ecd09b755dfc81d8bdc69695102b69d00"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::labels the outbox entry from the Spanish catalog and links it to /outbox",
-          "line": 106,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d590d9b6680c9faa42ca0080b72a9b3879a8bef9efe65329cfb2df119f901862"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::renders one button per routing locale, labelled with its code and named in the interface language",
-          "line": 119,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e68366fa5f3efd6e7ea9900adf7d118e3cd25f0c03966f3372f188af547ad830"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::marks only the active locale's button as pressed",
-          "line": 127,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14efacc5811ebf622decb5f56654fcc95f3ef7de99c0037c9be79853affa685b"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::names each target language inside the Spanish sentence on the Spanish interface",
-          "line": 140,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae6194c20df35804aadbc349be24cff598c7c7dfdbf076eb5fe6d6d76d4d38e6"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::replaces the route with the chosen locale and ignores a click on the active one",
-          "line": 153,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "996089fd38ff2960bef520d8c30b59da1716439295e47c70cc860784f676e2b7"
         },
         {
           "id": "apps/admin/tests/unit/shared/SidebarNav.test.tsx::renders a button for a third locale the routing declares",
-          "line": 163,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ebf7d7562fc9516ec47b54b6bc68b586e8c8408ca37640694c22e08eb713d715"
@@ -4988,6 +5082,37 @@
       ],
       "verdict": "ADJUDICATE",
       "basis": "opaque",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/adminSignOut.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::refuses to renew the session that signed out, and still renews the one on another device",
+          "line": 139,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3dd6193987d13ac27fc2fc0eb03e6864f482163c4a398588b2c71dacefb2083f"
+        },
+        {
+          "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::leaves the session open when the audit row cannot be written, and the next sign-out ends and records it, with ${bound} bound",
+          "line": 173,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "96be50774c5ff5cb4376b9ecebbdfc658ea63eab193d0375223c07a3e34bab5d"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
       "status": "machine",
       "sliceId": null,
       "subject": null,
@@ -6879,7 +7004,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 88
+      "importers": 89
     },
     {
       "path": "apps/api/tests/integration/inboxRoutes.live.test.ts",
@@ -16196,144 +16321,186 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 20,
+      "blockCount": 26,
       "blocks": [
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores the new password, revokes the administrator's sessions and records the change when the current password verifies",
-          "line": 191,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8b4892019e5dcbbb67d1181506e34907c3d2929550b0f743abe34cf65179b12"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::leaves a second administrator's password and session untouched",
-          "line": 212,
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1311d9f6f729a21cdd4fc9a43f46c30012a930b9be39b9b8e7f8024a2693348"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a guessed current password with INVALID_CREDENTIALS, keeps the password and the sessions, and records the refused attempt",
-          "line": 221,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6e7e2777053e82f59069a355f345aff891d4d3753dfac9ccffc14b35f7c8e2ff"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores a token valid for one hour on the administrator the typed e-mail names, records the request and returns that token",
-          "line": 253,
+          "line": 272,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "24421d7ed40a5fa6ab643f905100ed11e32787a599cfb507a95c992649613887"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value to an address probed for existence that no administrator holds, and writes nothing",
-          "line": 274,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "644be778ac79b7a760d67500f6e4a759dae7a1a741ceaa10656e8e67ad69a862"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value for a deactivated administrator, whose row gets no token",
-          "line": 284,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba09d5158449f2f69576b9f031fce1ecb5a1d9b89af5c825d2afe9e12664418a"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::consumes a live token: the new password verifies, the token is cleared, the sessions are revoked and the completion is recorded",
-          "line": 310,
+          "line": 329,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "972523f6c44de94d2f04f380fdaf66208989328f2408cca845e6c61e52ffb1a0"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a forged token no administrator was issued with INVALID_TOKEN and changes no password",
-          "line": 334,
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa498ed5650ad8311906a3a9b85220db9f4ea9789b584b33585e91bf1876e223"
         },
         {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::closes the session the refresh token names and records the sign-out, and leaves the other sessions open",
+          "line": 377,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "56f9febfce50ebcc74e5e80ab1e0b6c876f193d3d3a044f22d8409924433821a"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers success for a session that is already closed, keeps how it was closed and records nothing",
+          "line": 405,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8975d53f3d6a9a56ca916aa45ed9602862f2d0d956e3eaf364ad591ed71cadb5"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers success for a token past its expiry, whose session renews nothing, and records nothing",
+          "line": 429,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "79525dff6d12888ad56b32636f8b7a6809ee326f224fb366e7bd6104e13b58c2"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::leaves the session open when its record cannot be written, so a second sign-out ends it and records it",
+          "line": 444,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c4e7e44e0f55aa7d5796966bd994d4a95b20a06d0464ff77759629482b5a13c6"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses %s with INVALID_TOKEN, closes nothing and records nothing",
+          "line": 458,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7eff262474e60e686d855139e8d4865b293f0e4f92cec3dc8019fcf181f4a7e8"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::closes no session of another administrator",
+          "line": 483,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6de5b31a34af7f4dc6d197f1656c0e32f0c3a35a5d8c3dc58c6d00d10cee5d19"
+        },
+        {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::returns the secret, the QR code and the backup codes, also as recovery codes, enrolled for the administrator subject",
-          "line": 351,
+          "line": 501,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0fa1bbaec9b1b34cbd05c301eb3eb9ed2964b9298a8d3f881df740c55cc55ce"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds and never reaches the MFA service",
-          "line": 367,
+          "line": 517,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5f89b912ebd509462c9858059c0d43cb3f1ff25ec56a56d944bc51aca842bda"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the enrolment with $refusal",
-          "line": 376,
+          "line": 526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5b0f61b2c0f6aa96adecec0636b32748140ad44ad4881af64a307b9c52aac0f3"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::enables the second factor once the code verifies, naming the administrator subject and the code",
-          "line": 397,
+          "line": 547,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "edfd49e48402b76253595ecd2af3c2c1706094b23c7e73f5ec1bb429834a1042"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal",
-          "line": 406,
+          "line": 556,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afa64e8483870a8eb927c5c8361d0572468fa6a299fc1b334e6c1e7c4401c0fa"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::disables the second factor when the password and the code verify, naming the administrator subject and the code",
-          "line": 428,
+          "line": 578,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e574f323770b882169652c1a53d4fe9b8b68326da11ff7250e46993533436e11"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a holder of the session who presents a guessed password with INVALID_CREDENTIALS, and the second factor stays",
-          "line": 437,
+          "line": 587,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dceebfcacbe40b13ff6a2b68d9c94d8a81f0a3f779c3bfdc070e67372d1d5226"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers INVALID_REQUEST when no second factor is enabled, and the MFA service is not reached",
-          "line": 446,
+          "line": 596,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bfdeabf41b2f8d3ff890eb0c8f8ec96646895645d1872dec472ffefcd7583fcc"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds",
-          "line": 455,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "350fd3e67886cd1978afcd5f35f09d1aa678efc87f96007fdab9c6611812b435"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal #2",
-          "line": 464,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "332cfc8a50a3c4024daf9096c4ee8461127218c1c39d870c10b21147d7ba0a60"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers whether the second factor is enabled and how many backup codes remain, for the administrator subject",
-          "line": 489,
+          "line": 639,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1c695177ff2acc48261c08132cce98c8375294073c80db7ccade7a0dc1a065c"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the read with $refusal",
-          "line": 500,
+          "line": 650,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff253fcf7bc0902bb9d0e77687ab04790e58e9f52bbbc0ea071e4cfa3abb0b87"
@@ -16737,15 +16904,15 @@
           "bodyHash": "72e57325bdb86c8c50fabd1c1a1af580da746504e22151a126d79150695add54"
         },
         {
-          "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should successfully logout and invalidate session",
+          "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::refuses to renew the session of a sign-in once its refresh token signed out",
           "line": 709,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "32919302e32bfdefe6160acc79c3ac86563a3cd2a8a00e532ad170e07ab525d2"
+          "bodyHash": "c7d696f358aacba57288c0acfd14c4768b22b3138ac66aded208afa7aebc1e03"
         },
         {
           "id": "apps/api/tests/unit/admin/adminAuthService.test.ts::should accept strong passwords",
-          "line": 739,
+          "line": 726,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b225bc5744f6c60687fc0b5aec84e3d531b7a2c9458d7f75724379030dea075"
@@ -17257,151 +17424,172 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 21,
+      "blockCount": 24,
       "blocks": [
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a forged access token on $method $url with 401 INVALID_TOKEN and reaches no service method",
-          "line": 183,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68f948036beee2b06a2cc05913a9fc1056a3d573e337166251a6ce26882fb6ba"
         },
         {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::closes the session of the refresh token without asking for an access token, and never reads an id from the body",
+          "line": 221,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d996fdc2d9a6b7e7fe3e894c07e7a70aecf5bea35c85185b4f37096ec10d9805"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 401 with the code when the service refuses the token",
+          "line": 238,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6635cff01f5e6ad37fc249fc1f5b3b6f0420814c9e1ddef71ae683abe1009436"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a body with %s with 400 and closes nothing, whatever access token comes with it",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c7d51cee08d54d9d1300a6b3206f7c3fd72db212fbeac98452a745c94e4b034f"
+        },
+        {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the profile of the administrator the access token names",
-          "line": 218,
+          "line": 264,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ba0c87f3585d7091f26d94c4af3b6efcf4a20e2cc26869ade14f789c8f9df3e"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and both passwords, never the id a body names",
-          "line": 231,
+          "line": 277,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1776fc8317a3e69980732f07ef785fb63d570bf3b0b08ecee0e604907c992763"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a new password the policy rejects with 400 and never reaches the service",
-          "line": 251,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aefaa5ef0b54cbd9fb8a5cb53d8a24719bca25c6e8bdc72a5873143db54af6d2"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the change with $code",
-          "line": 264,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f76bd9d7de7ecb4318afe33b7a1223534214c3dba5db4e27bb78b152ab7880a"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::e-mails the reset link, carrying the issued token, to the stored address of the administrator",
-          "line": 286,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d169ef7035fb3be66b2b24877c0d7ed0b21a56c9455a0f790fbac753bb5b043"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 to an address probed for existence, and sends no e-mail",
-          "line": 309,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6829616800df038ae99250b31d90fb85b08d0c043218dd5001fcd2616739121f"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 when the service cannot start the reset, and sends no e-mail",
-          "line": 324,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "806c3c5424bfef102dfb5142971b4d4617cad9fbe798d30ec2da1c41de7d85ec"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the tokens the service issues for the refresh token and the CSRF token",
-          "line": 341,
+          "line": 387,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5996d730b85ed97c317f30202ed460df62351eef864ba22a226e0bbe2a91573f"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a CSRF token that is not a UUID with 400 and never reaches the service",
-          "line": 359,
+          "line": 405,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da256d8b5107acf2c66105ef5fab01649039470653000464a66158b04671a439"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the refresh with $code",
-          "line": 375,
+          "line": 421,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a4cc240d7b6970f8b461faeab9d29e3f04f61b0561b903322381d173cbe70f9"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the enrolment the service starts for the token's administrator",
-          "line": 400,
+          "line": 446,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f4d9137fa5e3a2fb027f37cdff5c42947eac807609b1afc6650cc99d32b25658"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the enrolment is refused",
-          "line": 409,
+          "line": 455,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8bbb35cc1f77ce42b4cf38755b263663738986dc4f043a87416cb7ce9aa48981"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and the code, and answers that the factor is enabled",
-          "line": 419,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28411801a816ce0997ebb7a70f2e8e9d2522416d28fb8d7ebd71cb10828a233c"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a code that is not six digits with 400 and never reaches the service",
-          "line": 431,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "248094addf096c52e3712ed00e8a8e6d360abf5348900ffb0859ec82e01f54fb"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the code does not verify",
-          "line": 441,
+          "line": 487,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13d0c9ce7bc32ce08de447bb0bb666150619a6b9636dc720eb489571e18f0f41"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator, the password and the code, never the id a body names",
-          "line": 451,
+          "line": 497,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7188aaaac80f309ca6db0a640119aa37f8c240526d461a9d41e7e397222fb9c"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a holder of the session who sends a code without the password with 400, and the service is not reached",
-          "line": 467,
+          "line": 513,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c127b3c6302a708d25c78b7115b1df335d4b367d4ab1652bec38983c1cffaea"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the removal with $code",
-          "line": 477,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3714c7276302c88acb25de0b51df9e0e7cfb4c7499de1fb8a3c91d35eea66788"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the status the service reads for the token's administrator",
-          "line": 499,
+          "line": 545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "37e68102b5b45ab0a1710edce114c4dd8170e3fa04d6d6dc7fab3424a40aaa27"
         },
         {
           "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 500 with the service's code when the status cannot be read",
-          "line": 508,
+          "line": 554,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c11aa74cfa115a4cc59d92f5950c236d11c7c8e1fbcc43beed50a78c5a9a43c4"
@@ -32002,67 +32190,67 @@
           "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "de7e2924413a26f8a4c61950811b7a2c1367a392ebd6853c21e763631704cc18"
+          "bodyHash": "c799aa1056c636fece2613e7cfd4eb8f69237e43ad21f2459fbf41c31dab06aa"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::passes when user has SUPER_ADMIN role",
-          "line": 250,
+          "line": 249,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "42841892a028698debc65c0e13ee570d9021ba1540b626b405ffb712faec63fc"
+          "bodyHash": "d6d11069e7cf9e13b4c3f836d67e390e942d16cac8b78b76db506a95525d11d9"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when request.auth is not set",
-          "line": 280,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c34abb922029c5876f4c15077b7bbd5b5cc8eacaa68d673685042ba82af1a29"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has SUPPORT role",
-          "line": 292,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e66576b7bb471454aef43b419523857860b140adbb73f50c01fcc0594a82e4d1"
+          "bodyHash": "b3343a1e816eca0fc1183428bc1567fd873f32af6262c5d6b60186d5ca02f1b9"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::passes when user has SUPER_ADMIN role #2",
-          "line": 331,
+          "line": 328,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "08dad5f1294daf88ced98e10e8d5952bd266f167236cf27f04f677dbff9cae15"
+          "bodyHash": "e10a5f35d38246967f7e12cc68bd694fcdcc28b90735ffecec608e04df9e03e6"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 401 when request.auth is not set #2",
-          "line": 361,
+          "line": 357,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8973dffd0d0df22ab5f6e549932ad4f321d0fcb0d6e64538181591f2331a1876"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has ADMIN role",
-          "line": 371,
+          "line": 367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "215ce88f0ccfc69392c15c0b692b0b7b79b4d70c3e3ccc133a40a00c781ca4e6"
+          "bodyHash": "4c5072c2580680eb635554845a0bebf740259032473f540cea77bd9e90c231cf"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 403 when user has SUPPORT role #2",
-          "line": 402,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3e7096525eec8a3c6929c999644366584557926f8b000d0bca60d8493c940004"
+          "bodyHash": "cdd21c98ea7c53d42ea3cfb46401166909f88f7ededa2fc2eef01ba2265857ff"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::allows requests under the limit",
-          "line": 438,
+          "line": 432,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "102546e1864d8df6f50a2d26d7190539c55613b30c260d34d9fdfb4c634a5362"
         },
         {
           "id": "apps/api/tests/unit/authMiddleware.test.ts::returns 429 when rate limit is exceeded",
-          "line": 451,
+          "line": 445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e06532bb5b1e486f422488a6bf9eeb9ea3a3e2b3cbdc28f41b33a43f632e6d83"
@@ -82748,7 +82936,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::skips GET requests",
@@ -82800,29 +82988,36 @@
           "bodyHash": "993468498c05c27a257c3ba4a2565541b056644c42f2048fabcae3bac0ca681e"
         },
         {
-          "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::returns 403 when X-CSRF-Token header missing on POST",
+          "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::skips exempt routes (logout, whose body carries the refresh token)",
           "line": 123,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76a77497f4fc23ef3d80d836294b835c9b5dfc3d249077da00127b4477b06ba6"
+        },
+        {
+          "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::returns 403 when X-CSRF-Token header missing on POST",
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d82a1e40d2143b6746954891d880b22d4948941aa8f7ec045879e1e53b1ebf3"
         },
         {
           "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::returns 403 when CSRF token does not match session",
-          "line": 139,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4046758bec148486ec9d6800f74d06be8a78737491ce2529458a32bad3c0f4e"
         },
         {
           "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::allows request when CSRF token matches session",
-          "line": 161,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b1affcb202ca5acd04f5d104fa020bc5d886ceb15a980c7f202a184697620846"
         },
         {
           "id": "apps/api/tests/unit/security/csrfMiddleware.test.ts::skips validation when no auth context (auth middleware handles it)",
-          "line": 177,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a55685b340619b4fbc8c8df11aa40d57ecf82642cfcd2ac7d5a7196cc1c2ed84"

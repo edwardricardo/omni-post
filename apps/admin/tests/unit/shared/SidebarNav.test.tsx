@@ -5,7 +5,8 @@
  *   target's name in the interface's language, the active one pressed; its navigation
  *   labels to the catalog; and its outbox entry to /outbox, beside the logs entry. The
  *   three-locale case mocks
- *   the routing; next-intl's navigation, the logout action and the theme are stand-ins.
+ *   the routing; next-intl's navigation and the theme are stand-ins. The sign-out is a form to the
+ *   route outside the session gate, with the interface's locale.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,8 +26,6 @@ vi.mock("@/i18n/navigation", () => ({
   usePathname: () => "/accounts",
   useRouter: () => ({ replace: navigation.replace }),
 }));
-
-vi.mock("@/app/actions/auth", () => ({ logoutAction: vi.fn() }));
 
 vi.mock("@/providers/ThemeProvider", () => ({
   useTheme: () => ({ theme: "light", toggleTheme: vi.fn() }),
@@ -64,6 +63,20 @@ beforeEach(() => {
 afterEach(() => {
   vi.doUnmock("@/i18n/routing");
   vi.resetModules();
+});
+
+describe("SidebarNav sign-out", () => {
+  it("posts the interface's locale to the sign-out route", async () => {
+    await renderSidebar("es");
+
+    const form = screen
+      .getByRole("button", { name: esMessages.common.logout })
+      .closest("form") as HTMLFormElement;
+
+    expect(form.getAttribute("action")).toBe("/api/auth/logout");
+    expect(form.method).toBe("post");
+    expect(Object.fromEntries(new FormData(form))).toEqual({ locale: "es" });
+  });
 });
 
 describe("SidebarNav labels", () => {

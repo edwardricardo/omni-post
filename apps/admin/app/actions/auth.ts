@@ -1,8 +1,8 @@
 /**
  * @file auth.ts
  * @description Server Actions for admin authentication using the httpOnly cookie pattern.
- *              Handles login (with optional MFA), the password change an administrator must
- *              make before signing in, and logout. Cookie names + TTLs come from
+ *              Handles login (with optional MFA) and the password change an administrator must
+ *              make before signing in. Cookie names + TTLs come from
  *              the shared `lib/auth/sessionCookie` module — single source of truth shared
  *              with the refresh route handler. Session TTL = 15min (matches access token).
  * @layer infrastructure
@@ -11,7 +11,6 @@
 
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
-import { cookies } from "next/headers";
 
 import { ConsoleLoggerAdapter } from "@observability/browser-logger";
 
@@ -20,17 +19,8 @@ import {
   type AdminAuthState,
   type RequiredPasswordChangeState,
 } from "@/lib/auth/types";
-import {
-  authenticateAdmin,
-  changeRequiredPassword,
-  logoutFromBackend,
-} from "@/lib/auth/backend-client";
-import {
-  CSRF_COOKIE_NAME,
-  SESSION_COOKIE_NAME,
-  setAuthTokens,
-  clearAuthCookies,
-} from "@/lib/auth/sessionCookie";
+import { authenticateAdmin, changeRequiredPassword } from "@/lib/auth/backend-client";
+import { setAuthTokens } from "@/lib/auth/sessionCookie";
 
 const log = new ConsoleLoggerAdapter("admin.auth-actions", { alwaysEmit: true });
 
@@ -179,44 +169,4 @@ export async function changeRequiredPasswordAction(
 
   // `changeRequiredPassword` never throws, so the redirect needs no try/catch around it.
   redirect(`/${await getLocale()}/login?passwordChanged=1`);
-}
-
-// ---------------------------------------------------------------------------
-// Logout Action
-// ---------------------------------------------------------------------------
-
-/**
- * Server Action for admin logout.
- *
- * Reads the admin-session cookie, calls the backend logout endpoint to
- * invalidate the token, deletes all auth cookies, and redirects to the login page.
- *
- * Backend errors are intentionally swallowed — the cookie is always deleted
- * so the user is always logged out on the frontend regardless.
- *
- * @description Ends the session in the API and in the portal's cookies, then redirects to the
- *   sign-in of the active locale.
- */
-export async function logoutAction(): Promise<void> {
-  try {
-    const cookieStore = await cookies();
-    const session = cookieStore.get(SESSION_COOKIE_NAME);
-    const csrf = cookieStore.get(CSRF_COOKIE_NAME);
-
-    if (session) {
-      // Backend logout is CSRF-protected — pass the token from the cookie so
-      // the request actually reaches `AdminAuthService.logout` instead of
-      // being rejected at the middleware (403 CSRF_MISSING) and silently
-      // swallowed, which would leave the JWT valid server-side post-"logout".
-      await logoutFromBackend(session.value, csrf?.value ?? null, false);
-    }
-
-    await clearAuthCookies();
-  } catch (error) {
-    log.error("Logout error", error);
-    // Still redirect even if there's an unexpected error
-  }
-
-  // Redirect OUTSIDE try/catch — redirect() throws internally (NEXT_REDIRECT)
-  redirect(`/${await getLocale()}/login`);
 }
