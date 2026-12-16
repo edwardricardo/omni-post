@@ -269,7 +269,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 | X (Twitter) | twitter-api-v2 1.31.0                                                                       | Publish, analytics, inbox, threads           |
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
-| YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
+| YouTube     | @googleapis/youtube 40.1.1, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.4.0 | Publish, analytics                           |
 | LinkedIn    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | Pinterest   | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Snapchat    | Direct API (fetch)                                                                          | Publish, analytics                           |
