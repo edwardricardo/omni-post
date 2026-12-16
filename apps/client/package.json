@@ -56,7 +56,7 @@
     "@tiptap/pm": "catalog:",
     "@tiptap/react": "catalog:",
     "@tiptap/starter-kit": "catalog:",
-    "cronstrue": "3.13.0",
+    "cronstrue": "3.66.0",
     "csv-parse": "catalog:",
     "date-fns": "catalog:",
     "fuse.js": "7.0.0",

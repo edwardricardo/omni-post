@@ -234,7 +234,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package   | Version | Purpose                                                                                                  |
 | --------- | ------- | -------------------------------------------------------------------------------------------------------- |
 | date-fns  | 4.4.0   | Date manipulation                                                                                        |
-| cronstrue | 3.13.0  | Human-readable cron expressions                                                                          |
+| cronstrue | 3.66.0  | Human-readable cron expressions                                                                          |
 | csv-parse | 7.0.3   | CSV parsing (bulk upload): the browser build here, the Node build in `@core/bulk-scheduling` for the API |
 
 ---

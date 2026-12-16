@@ -1057,8 +1057,8 @@ importers:
         specifier: 'catalog:'
         version: 3.35.2
       cronstrue:
-        specifier: 3.13.0
-        version: 3.13.0
+        specifier: 3.66.0
+        version: 3.66.0
       csv-parse:
         specifier: 'catalog:'
         version: 7.0.3
@@ -8817,8 +8817,8 @@ packages:
     engines: {node: '>=12.0.0'}
     deprecated: v4 is no longer maintained, upgrade to v5
 
-  cronstrue@3.13.0:
-    resolution: {integrity: sha512-M06cKwRIN46AyuM8BOmF1HUkBTkd3/h7uYImnrH1T3wtRKBGOibVo3jZ42VheEvx8LtgZbG/4GI35vfIxYxMug==}
+  cronstrue@3.66.0:
+    resolution: {integrity: sha512-p/Vtxv04dpdayMBRhsUy8cMI5dQrDvqlRDybH8UQYORQl5Oi4nKrH1WNmLDlREEdo1FOcHBooZRmdi560G8afA==}
     hasBin: true
 
   cross-env@10.1.0:
@@ -17404,7 +17404,7 @@ snapshots:
     dependencies:
       luxon: 3.7.2
 
-  cronstrue@3.13.0: {}
+  cronstrue@3.66.0: {}
 
   cross-env@10.1.0:
     dependencies:
