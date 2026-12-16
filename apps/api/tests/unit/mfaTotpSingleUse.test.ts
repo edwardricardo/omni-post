@@ -215,10 +215,10 @@ describe("MfaService TOTP single-use", () => {
 
     it("refuses the right code of a seed of 80 bits as a fault, and still opens with a backup code", async () => {
       const { backupCodes } = await enroll(h, subject, email);
-      const stored = await repoFor(h, subject).findById(subject.id);
-      if (!stored.ok) throw new Error(stored.error);
+      const stored = repoFor(h, subject).raw(subject.id);
+      if (!stored) throw new Error("the enrolment stored no row");
       const shortSeed = "JBSWY3DPEHPK3PXP";
-      repoFor(h, subject).seed({ ...stored.value, mfaSecret: shortSeed });
+      repoFor(h, subject).seed({ ...stored, mfaSecret: shortSeed });
 
       const withCode = await h.service.verifyMfaToken(subject, totpCode(shortSeed));
       const withBackup = await h.service.verifyMfaToken(subject, backupCodes[0] ?? "");
