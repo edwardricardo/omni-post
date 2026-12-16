@@ -1357,6 +1357,17 @@ const gitState = (): string =>
       .digest("hex"),
   ].join("\n");
 
+/** A target `--record` refuses: its name, what prepares and returns it, and the reason printed. */
+type RefusedTarget = readonly [name: string, arrange: () => string, reason: () => string];
+
+/** A build `--record` refuses: its name, the two doubles and the reason, given the record directory. */
+type RefusedBuild = readonly [
+  name: string,
+  build: () => BuildDouble,
+  size: SizeDouble,
+  reason: (out: string) => string,
+];
+
 describe("--record", () => {
   it("builds as the size-limit job of audit.yml does, copies every file of every extension and writes meta.json last", () => {
     const head = plant();
@@ -1505,7 +1516,7 @@ describe("--record", () => {
     });
   });
 
-  it.each([
+  it.each<RefusedTarget>([
     [
       "a relative directory",
       () => "out/tip-a",
@@ -1605,7 +1616,7 @@ describe("--record", () => {
     expect(existsSync(path.join(tree, "records"))).toBe(false);
   });
 
-  it.each([
+  it.each<RefusedBuild>([
     [
       "a build that fails",
       () => makeBuild({ exit: 1 }),

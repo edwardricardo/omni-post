@@ -79370,49 +79370,49 @@
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::builds as the size-limit job of audit.yml does, copies every file of every extension and writes meta.json last",
-          "line": 1361,
+          "line": 1372,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cf1a5686d774409b7e694b37f8898391851519ea58f782ebd12aff87b7aaa7c2"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::records the figures size-limit prints when it exits 1 over a threshold",
-          "line": 1415,
+          "line": 1426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4092f49fc50d778c6df3fee9193b2f32f9258efc4f8e56308e9977bdb5c751a0"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::hands the build no value of the caller's environment but PATH and HOME, NODE_OPTIONS and CI included, so none reaches a record or its log",
-          "line": 1432,
+          "line": 1443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f77fbaeb331ac15bc5519297ec1fc85a77cc4a800916b167bcb371115bd2339"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::moves no ref, no HEAD and no index, runs git only to read, and leaves the tree clean",
-          "line": 1467,
+          "line": 1478,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35dc3e89656dce5010b0be6d55acada1a2406865f3f38ca9ed4054ecb02a2a2a"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::makes two records of one tree that --compare finds identical, build ids apart",
-          "line": 1483,
+          "line": 1494,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e12b5dbf518501472668271361e23250e86b4771242ca4172e596e08a21ee310"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 %s, and builds nothing",
-          "line": 1508,
+          "line": 1519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb4ccc005fd65886f6c89dacf22204252a4647353086e2754d05a40e637e08f7"
         },
         {
           "id": "apps/api/tests/unit/scripts/portalBuildCompare.test.ts::refuses with 2 %s and leaves no record a later --compare accepts",
-          "line": 1608,
+          "line": 1619,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "844d08eff1cba076bfaa484d2bae52283ebb0cf87a0130457ffd2642ab0d72ad"
