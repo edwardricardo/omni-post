@@ -1,0 +1,14 @@
+[
+  {
+    "id": "a-list-that-lacks-a-reserved-pattern-is-a-violation",
+    "kind": "rewrite",
+    "test": "packages/test-contracts/tests/exclude-contract.test.ts",
+    "blocks": [
+      "packages/test-contracts/tests/exclude-contract.test.ts::holds an inline project that does not extend its root, which loses the root's list"
+    ],
+    "subject": "packages/test-contracts/src/lib/exclude-contract.ts",
+    "search": "      if (missing.length === 0) continue;",
+    "replace": "      if (missing.length >= 0) continue;",
+    "note": "vitest moves from 4.1.12 to 5.1.2, where an inline project extends its root unless it says otherwise. The block holds a project that inherits nothing from its root, so its planted config says `extends: false` now; without it the project inherits the root's list, and the base form fails on the new release. The mutation makes the contract pass every list: the block's head form goes red on it."
+  }
+]
