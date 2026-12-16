@@ -40,7 +40,7 @@ vi.mock("@/i18n/navigation", () => ({
 const PROXY = "/api/backend";
 const messages = TEST_CATALOGS.es.ai.components;
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

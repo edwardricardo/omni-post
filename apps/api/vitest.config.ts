@@ -60,7 +60,7 @@ export default defineConfig({
     // `*.integration.test.ts`: the reserved suffixes keep its files out of this collector.
     exclude: ["**/node_modules/**", ...RESERVED_TIER_EXCLUDES],
     pool: "forks",
-    // Node 26's experimental `localStorage` global warns when msw reads it; nothing here uses
+    // Node 26's experimental `localStorage` global warns when it is read; nothing here uses
     // Web Storage on the server, so the shared worker arguments turn it off (NODE_TEST_EXEC_ARGV).
     execArgv: [...NODE_TEST_EXEC_ARGV],
     // Serialize to a single fork. Each fork loads the full monorepo module

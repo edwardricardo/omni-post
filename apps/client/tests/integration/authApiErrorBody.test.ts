@@ -17,7 +17,7 @@ import { server } from "../mocks/server";
 
 const AUTH_BASE = "/api/backend/auth/customer";
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

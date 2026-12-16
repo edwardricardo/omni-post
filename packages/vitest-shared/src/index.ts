@@ -172,14 +172,13 @@ export const SOURCE_CONDITIONS = ["development", "node"] as const;
 /**
  * The Node arguments every worker of a node-environment test run starts with. Node 26 defines an
  * experimental `localStorage` global that prints an `ExperimentalWarning` when it is read without
- * `--localstorage-file`, and msw 2.15.0 reads it when its cookie-store module loads, so every test
- * file that imports msw printed the warning. Nothing on the server side of this repository uses
- * Web Storage, so the argument turns the feature off rather than giving it a file. It applies to
- * the node environment only: a DOM environment installs its own `localStorage`, which the DOM tests
- * use. {@link defineWorkspaceVitestConfig} writes it for every package that goes through it, and
+ * `--localstorage-file`. Nothing on the server side of this repository uses Web Storage, so the
+ * argument turns the feature off rather than giving it a file. It applies to the node environment
+ * only: a DOM environment installs its own `localStorage`, which the DOM tests use.
+ * {@link defineWorkspaceVitestConfig} writes it for every package that goes through it, and
  * `apps/api` and `apps/workers`, whose node configs do not, spread it into their own `execArgv`.
- * msw 3 no longer reads `localStorage` under Node (`cookieStore` is `null` there); the argument
- * can go once msw 3 is installed and a node run measures no warning without it.
+ * msw 3 builds no cookie store under Node, and a node run that imports msw 3 prints no warning
+ * without the argument.
  */
 export const NODE_TEST_EXEC_ARGV = ["--no-experimental-webstorage"] as const;
 

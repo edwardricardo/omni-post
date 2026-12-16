@@ -8152,14 +8152,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts::returns err(…) — not ok({ providerPostId: 'queued', … })",
-          "line": 112,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16224e027f29ef55bfeb6de1e8cc49c9a8d7f9035f53edeb5f3940144355c811"
         },
         {
           "id": "apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts::returns err(…) — not ok({ providerPostId: 'queued', … }) #2",
-          "line": 151,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0061bb059886695c1d768a26d33532e7191ceb5036a96a35db7b099beadcb2cb"

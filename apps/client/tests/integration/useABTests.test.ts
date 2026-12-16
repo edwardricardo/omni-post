@@ -20,7 +20,7 @@ const PROXY = "/api/backend";
 const PROJECT = "proj-1";
 const BASE = `${PROXY}/projects/${PROJECT}/templates/ab-tests`;
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

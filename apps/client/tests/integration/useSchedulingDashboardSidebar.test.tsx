@@ -27,10 +27,10 @@ const PROXY = "/api/backend";
 // MSW lifecycle scoped to THIS file. Per-test-file rather than global
 // (vitest setupFiles) so tests using vi.stubGlobal('fetch') keep
 // working — MSW intercepts at the http/undici level, below the fetch
-// global, so a global listen() with onUnhandledRequest: 'error' breaks
+// global, so a global listen() with onUnhandledFrame: 'error' breaks
 // any test that didn't declare handlers. Strict 'error' is
 // preserved within this file's scope.
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

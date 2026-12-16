@@ -15,7 +15,7 @@ import { server } from "../mocks/server";
 
 const PROBLEM_MEDIA_TYPE = "application/problem+json; charset=utf-8";
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

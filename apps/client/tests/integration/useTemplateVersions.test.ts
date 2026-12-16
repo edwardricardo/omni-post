@@ -21,7 +21,7 @@ const PROJECT = "proj-1";
 const TEMPLATE = "tmpl-1";
 const BASE = `${PROXY}/projects/${PROJECT}/templates/${TEMPLATE}/versions`;
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -57,7 +57,7 @@ describe("useTemplateVersions", () => {
       wrapper: createWrapper(),
     });
 
-    // Query is disabled — no request fires (onUnhandledRequest would error otherwise).
+    // Query is disabled — no request fires (onUnhandledFrame would error otherwise).
     expect(result.current.versions).toEqual([]);
     expect(result.current.isLoading).toBe(false);
   });
