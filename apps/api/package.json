@@ -121,7 +121,7 @@
     "pino": "catalog:",
     "prom-client": "catalog:",
     "qrcode": "1.5.4",
-    "stripe": "21.0.1",
+    "stripe": "23.3.0",
     "zod": "catalog:"
   },
   "devDependencies": {
