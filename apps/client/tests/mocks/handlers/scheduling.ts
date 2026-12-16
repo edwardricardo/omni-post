@@ -1,6 +1,6 @@
 /**
  * @file scheduling.ts
- * @description MSW v2 handlers for the scheduling-domain endpoints
+ * @description MSW 3 handlers for the scheduling-domain endpoints
  *              consumed by `useSchedulingDashboardSidebar`. Default
  *              responses match the envelope shape produced by
  *              `BaseRouteHandler.sendSuccess` (`{ ok: true, data: T }`)

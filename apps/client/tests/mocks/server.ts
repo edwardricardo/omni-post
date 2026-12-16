@@ -1,6 +1,6 @@
 /**
  * @file server.ts
- * @description MSW v2 setupServer instance for the client app's Vitest tests.
+ * @description MSW 3 setupServer instance for the client app's Vitest tests.
  *              Each app runs its own server with its own handlers array (admin
  *              has independent setup if/when wired).
  *

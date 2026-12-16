@@ -7,6 +7,11 @@
 - **Informed**: —
 - **Supersedes**: —
 - **Superseded by**: —
+- **Amended**: 2026-12-16 (vitest and its browser packages moved to 5.1.2, and the stories were
+  re-measured on it in the same change: the client's 12 story files, 78 tests, and the admin's 4,
+  21 tests, pass in Chromium, the client's run listening on `[::1]:23315` alone; msw moved to
+  3.0.10, which the `msw` peer of `@vitest/mocker` 5.1.2 admits, so the two holds this record names
+  under Consequences and Revisit if are gone)
 - **Amends**: [CODING_STANDARDS.md](../development/CODING_STANDARDS.md) §Test Framework Rules (a row for
   component stories, and the criterion under it) and §Mandatory Requirements for Every Sprint (a
   story for every new component, and the gate); creates

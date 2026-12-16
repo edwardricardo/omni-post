@@ -1,6 +1,6 @@
 /**
  * @file notifications.ts
- * @description MSW v2 handlers for the notifications-domain endpoints
+ * @description MSW 3 handlers for the notifications-domain endpoints
  *              consumed by `useNotificationsApi`. Returns the canonical
  *              `{ ok: true, data: T }` envelope shape per backend's
  *              `BaseRouteHandler.sendSuccess`. Per-test scenarios (errors,

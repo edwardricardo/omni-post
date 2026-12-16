@@ -2,7 +2,7 @@
  * @file page.test.tsx
  * @description Component tests of the channels page's connect dialog: no dialog is shown until a
  *              provider is chosen, choosing one opens the dialog of that provider, and cancelling
- *              closes it. The backend is served by MSW v2.
+ *              closes it. The backend is served by MSW 3.
  * @layer infrastructure
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll } from "vitest";

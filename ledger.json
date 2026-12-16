@@ -27,7 +27,7 @@
       "total": 1189
     },
     "blocks": {
-      "total": 14178,
+      "total": 14172,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13937
+        "BEHAVIOURAL": 13931
       }
     },
     "deleted": {
@@ -119233,25 +119233,25 @@
           "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a1c8c04451d8342bf552a0b08ff70c03b4923c4f09c21e4eeb13c575cdaa8c63"
+          "bodyHash": "49584811a26fbc32513c29d5a81faefc0078b54ab351d5d1c945ea0110c15637"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::returns an error for a config only the CLI fallback could list",
-          "line": 261,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae1b7969628ca1896248b8158d36e72bc3345cb1606112b9a5a958dc4a476592"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::keeps only what the last collect resolved",
-          "line": 285,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b6aaa238c4e98f28a8f7c637cb6eaa858592f89982e932e8822049c87e1e0f01"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::returns true for the vitest collector and false for any other",
-          "line": 304,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b52e4f4cf958b6b98339c95f582c23cd64a5f56dde68ca313af24ba7adb6ba02"
@@ -120660,112 +120660,70 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/vitest-shared/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names exactly the suffixes another collector owns",
-          "line": 39,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d125ec8ceeb8a6dff2e6777c264887d322aa124973df0339afc05b9cc4647967"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names development before node, so an unaliased package resolves to its src/",
-          "line": 50,
+          "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecbee3a9106aa5f11159021e7be3abd335a4cce9b71257ea080d54d9781ad6f0"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::sets the source conditions on the ssr environment, which node tests resolve through",
-          "line": 54,
+          "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9946fe2d9326981ca59a58b003f7e6003dec79ac19e4866fc20aae96d8247cae"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::sets the source conditions on the client environment, which DOM tests resolve through",
-          "line": 60,
+          "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ffa45d2e28e718471f911380d35316cef328cd7bbe7ea0ce43af02cbff23704"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields vitest's default exclusions and every reserved suffix when the caller names none",
-          "line": 68,
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d0d9e132f354fe35c034d0e7efc42cec9ac9cabbe0111957ac3585fd0e3690e"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::adds the caller's exclusions to the reserved suffixes instead of replacing them",
-          "line": 76,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9539c8a78258cab0024c0913d52a1c7baba054818f3c06bdc4e1c36b7110a33b"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields exactly the caller's reporters, never concatenated onto the factory's",
-          "line": 90,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03515a6117295e61dadd211b7a200ea98675269f85cb6010771e46e40d722ccc"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields every derived reporter when the caller names none and both signals are set",
-          "line": 101,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b3a48ac625c1cfc5dec9778a6751142e625062fb7a96ab0e5141a992bd22e7b"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields only the default reporter when the caller names none and neither signal is set",
-          "line": 115,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "789ab08a4710e4504fb6f87493ab51914bc9b38ccfaae7782c7920145308e8cd"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names exactly the argument that turns Node's Web Storage off",
-          "line": 128,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a8d68c00b8ac03966063a7ff61cda149caf85d0091cd81bd91f3c4133abafcc"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::starts a node-environment worker with the shared arguments when the caller names none",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "557d4d02380119b504e5dffa23b8ce97ec0f900af9808bb46e01f5d59d0b1e6e"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::starts the worker with the shared arguments when the caller names the node environment",
-          "line": 140,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "551c405baa54f57ba2367a85c3333ed141864b3727ecf1a4d3a5f3859027d6cb"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::keeps the shared arguments ahead of the caller's own instead of replacing them",
-          "line": 148,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d39b4a89fedb1a6e9193313d536b947c9adbeb36bdce794314397bb9ded042ab"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::writes no argument for a DOM environment, whose localStorage is the DOM's",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0c8694166eb6d2bd2da61a0e5a3c05a003e135ef975755f299791091bf0db60"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::runs this suite in a worker with no Node localStorage global, because the factory built its config",
-          "line": 164,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9c89e89a4cafe5519cc14bced161e71faf093e3d830f231b6776a3d267380769"
         }
       ],
       "verdict": "KEEP",

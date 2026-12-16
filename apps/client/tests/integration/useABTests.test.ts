@@ -2,7 +2,7 @@
  * @file useABTests.test.ts
  * @description Integration tests for the useABTests hook — project-scoped A/B test
  *              list query (with optional status filter) + create / start / stop
- *              lifecycle mutations, exercised through the proxy with MSW v2.
+ *              lifecycle mutations, exercised through the proxy with MSW 3.
  *
  *              Canon: `msw-v2-setup-for-vitest-tests-with-tanstack-query`.
  * @layer infrastructure

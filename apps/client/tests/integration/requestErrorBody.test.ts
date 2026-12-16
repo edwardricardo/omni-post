@@ -3,7 +3,7 @@
  * @description How the client's request helpers turn a failed response into an `ApiError`: the
  *              API's problem body gives its code and its `detail`, and the body of a route that
  *              still answers through a legacy helper keeps giving its `message`, its `error`,
- *              its `code` and its `details`. Exercised through MSW v2.
+ *              its `code` and its `details`. Exercised through MSW 3.
  * @layer infrastructure
  */
 import { describe, it, expect, beforeAll, afterEach, afterAll } from "vitest";

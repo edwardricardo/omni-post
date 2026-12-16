@@ -1,7 +1,7 @@
 /**
  * @file useTrendRadar.test.tsx
  * @description Integration tests for the `useTrendRadar` TanStack Query
- *              hook against MSW v2. Default handler in
+ *              hook against MSW 3. Default handler in
  *              `tests/mocks/handlers/trendRadar.ts` serves the happy path;
  *              per-test overrides via `server.use(...)` cover the error,
  *              missing-data, and protocol-violation branches.

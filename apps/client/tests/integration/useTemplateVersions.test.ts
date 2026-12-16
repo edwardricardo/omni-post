@@ -2,7 +2,7 @@
  * @file useTemplateVersions.test.ts
  * @description Integration tests for the useTemplateVersions hook — version
  *              history list (only when both ids are present) + create / restore
- *              mutations, exercised through the proxy with MSW v2.
+ *              mutations, exercised through the proxy with MSW 3.
  *
  *              Canon: `msw-v2-setup-for-vitest-tests-with-tanstack-query`.
  * @layer infrastructure

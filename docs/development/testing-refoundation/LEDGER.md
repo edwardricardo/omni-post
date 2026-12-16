@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1180  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14178 |
+| Blocks                  | 14172 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -1327,7 +1327,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/test-contracts/tests/scopes.test.ts`                                                     | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/test-contracts/tests/source-resolution.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/test-contracts/tests/vitest-collector.test.ts`                                           | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts`                                 | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts`                                 | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/vitest-shared/tests/determinism.test.ts`                                                 | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/vitest-shared/tests/workspaceReporters.test.ts`                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `performance/k6/config/endurance-test-config.js`                                                   | helper           | 0      | 0          | DELETE     | machine                         | dead-helper          |

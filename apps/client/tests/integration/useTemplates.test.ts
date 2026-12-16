@@ -2,7 +2,7 @@
  * @file useTemplates.test.ts
  * @description Integration tests for the useTemplates hook — project-scoped
  *              template list query + create / update / delete / duplicate
- *              mutations, exercised through the proxy with MSW v2.
+ *              mutations, exercised through the proxy with MSW 3.
  *
  *              Canon: `msw-v2-setup-for-vitest-tests-with-tanstack-query`.
  * @layer infrastructure
