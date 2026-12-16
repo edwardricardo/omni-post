@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1193  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14284 |
+| Blocks                  | 14286 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -642,7 +642,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/auth/rbacRoleWrites.test.ts`                                                  | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/refreshTokenHash.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/requireCallerOwnsAccountParam.test.ts`                                   | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/auth/samlCallbackAnswers.test.ts`                                             | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auth/samlCallbackAnswers.test.ts`                                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/ssoCallbackAddress.test.ts`                                              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/authMiddleware.test.ts`                                                       | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/authRoutes.test.ts`                                                           | test             | 19     | 0          | KEEP       | machine                         | behavioural          |

@@ -71,7 +71,7 @@ describe("SamlConfiguration entity", () => {
       assert.equal(result.error.message, "IdP entity ID cannot be empty");
     });
 
-    it("drops the spaces around an idpEntityId, which no answer carries", () => {
+    it("drops the spaces around an idpEntityId", () => {
       const result = SamlConfiguration.create(
         makeValidInput({ idpEntityId: " https://idp.example.com/entity\n" })
       );

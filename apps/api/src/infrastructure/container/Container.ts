@@ -230,14 +230,6 @@ export function getContainer(): Container {
 }
 
 /**
- * @description Set the global container instance (useful for testing).
- * @param container - Container to install as the global instance
- */
-export function setContainer(container: Container): void {
-  globalContainer = container;
-}
-
-/**
  * @description Reset the global container (useful for testing).
  */
 export function resetContainer(): void {

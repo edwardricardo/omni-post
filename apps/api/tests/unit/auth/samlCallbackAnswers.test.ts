@@ -87,6 +87,26 @@ describe("the answers a SAML callback accepts", () => {
     ).toEqual({ status: 401, body: { error: "Invalid document signature" } });
   });
 
+  it("refuses an answer whose assertion is signed with another key", async () => {
+    const assertionSignedWith = makeIdentityProviderKey().privateKey;
+
+    expect(await answerOf(makeAnswer({ assertionSignedWith }))).toEqual({
+      status: 401,
+      body: { error: "Invalid signature" },
+    });
+  });
+
+  it("refuses an answer whose assertion names another identity provider", async () => {
+    const assertionIssuer = "https://elsewhere.example.test/entity";
+
+    expect(await answerOf(makeAnswer({ assertionIssuer }))).toEqual({
+      status: 401,
+      body: {
+        error: `Unknown SAML issuer. Expected: ${CONFIGURATION.idpEntityId} Received: ${assertionIssuer}`,
+      },
+    });
+  });
+
   it("names both identifiers when the identity provider writes its own with a trailing slash", async () => {
     const issuer = `${CONFIGURATION.idpEntityId}/`;
 

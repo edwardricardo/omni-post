@@ -1,8 +1,8 @@
 /**
  * @file oidcProviderTimeout.test.ts
- * @description An OpenID Connect provider that does not answer holds a sign-in for thirty seconds
- *   at most, in the exchange of the code as in the requests before and after it. The library is the
- *   real one over a provider of doubles; the case ends the limit itself instead of waiting for it.
+ * @description Each request a sign-in makes to an OpenID Connect provider ends after thirty seconds
+ *   with no answer. The library is the real one over a provider of doubles, which answers up to the
+ *   request a case leaves hanging; the case ends that request's limit instead of waiting for it.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +15,7 @@ vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undef
 const LIMIT_MS = 30_000;
 const ISSUER = makeOidcConfiguration().issuerUrl;
 
-/** What the provider answers to a discovery; every other request of it stays unanswered. */
+/** What the provider answers to a discovery. */
 const METADATA = {
   issuer: ISSUER,
   authorization_endpoint: `${ISSUER}/authorize`,
@@ -46,11 +46,18 @@ describe("an OpenID Connect provider that does not answer", () => {
     await closeSsoApp();
   });
 
-  it("ends the sign-in with the timeout when the code is never exchanged", async () => {
+  it.each([
+    ["the code is never exchanged", "/token", 3],
+    ["the user's data never arrives", "/userinfo", 4],
+  ])("ends the sign-in with the timeout when %s", async (_what, hangs, requests) => {
     vi.stubGlobal(
       "fetch",
       vi.fn(async (input: string | URL, init?: RequestInit) => {
-        if (String(input).includes("/.well-known/")) return Response.json(METADATA);
+        const { pathname } = new URL(String(input));
+        if (pathname.startsWith("/.well-known/")) return Response.json(METADATA);
+        if (pathname !== hangs) {
+          return Response.json({ access_token: "access-1", token_type: "bearer" });
+        }
         return new Promise<Response>((_resolve, reject) => {
           const { signal } = init ?? {};
           signal?.addEventListener("abort", () => reject(signal.reason));
@@ -72,6 +79,8 @@ describe("an OpenID Connect provider that does not answer", () => {
       status: 401,
       body: { error: "operation timed out" },
     });
-    expect(limits.map((limit) => limit.milliseconds)).toEqual([LIMIT_MS, LIMIT_MS, LIMIT_MS]);
+    expect(limits.map((limit) => limit.milliseconds)).toEqual(
+      Array.from({ length: requests }, () => LIMIT_MS)
+    );
   });
 });

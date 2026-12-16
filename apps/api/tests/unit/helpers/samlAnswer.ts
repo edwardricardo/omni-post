@@ -15,8 +15,10 @@ const SHA256 = "http://www.w3.org/2001/04/xmlenc#sha256";
 
 /** What an answer states; each field is a check the callback makes. */
 export interface SamlAnswer {
-  /** The identity provider, as it names itself in the response and in the assertion. */
+  /** The identity provider, as the response names it. */
   readonly issuer: string;
+  /** The identity provider, as the assertion names it; `issuer` when left out. */
+  readonly assertionIssuer?: string;
   /** The service provider the assertion is meant for. */
   readonly audience: string;
   /** The callback the assertion is delivered to. */
@@ -28,6 +30,8 @@ export interface SamlAnswer {
   /** The end of the time the assertion may be delivered in. */
   readonly deliveryEnd: Date;
   readonly signedWith: KeyObject;
+  /** The key of the assertion's own signature; `signedWith` when left out. */
+  readonly assertionSignedWith?: KeyObject;
 }
 
 /** A key pair of an identity provider that exists for one suite. */
@@ -72,7 +76,7 @@ function signed(element: string, id: string, key: KeyObject): string {
 
 /**
  * @function encodeSamlAnswer
- * @description The response with one assertion, both signed with the same key.
+ * @description The response with one assertion, each with a signature of its own.
  * @param answer - What the answer states.
  * @returns The `SAMLResponse` field of the form the browser posts.
  */
@@ -81,7 +85,7 @@ export function encodeSamlAnswer(answer: SamlAnswer): string {
   const samlNamespace = ' xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"';
   const assertion =
     `<saml:Assertion${samlNamespace} ID="_assertion-1" IssueInstant="${issuedAt}" Version="2.0">` +
-    `<saml:Issuer>${answer.issuer}</saml:Issuer>` +
+    `<saml:Issuer>${answer.assertionIssuer ?? answer.issuer}</saml:Issuer>` +
     `<saml:Subject><saml:NameID>${answer.email}</saml:NameID>` +
     `<saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer">` +
     `<saml:SubjectConfirmationData NotOnOrAfter="${answer.deliveryEnd.toISOString()}" Recipient="${answer.recipient}"></saml:SubjectConfirmationData>` +
@@ -95,6 +99,6 @@ export function encodeSamlAnswer(answer: SamlAnswer): string {
     `<samlp:Response xmlns:samlp="urn:oasis:names:tc:SAML:2.0:protocol" Destination="${answer.recipient}" ID="_response-1" IssueInstant="${issuedAt}" Version="2.0">` +
     `<saml:Issuer${samlNamespace}>${answer.issuer}</saml:Issuer>` +
     `<samlp:Status><samlp:StatusCode Value="urn:oasis:names:tc:SAML:2.0:status:Success"></samlp:StatusCode></samlp:Status>` +
-    `${signed(assertion, "_assertion-1", answer.signedWith)}</samlp:Response>`;
+    `${signed(assertion, "_assertion-1", answer.assertionSignedWith ?? answer.signedWith)}</samlp:Response>`;
   return Buffer.from(signed(response, "_response-1", answer.signedWith)).toString("base64");
 }

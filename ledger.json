@@ -27,7 +27,7 @@
       "total": 1202
     },
     "blocks": {
-      "total": 14284,
+      "total": 14286,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14043
+        "BEHAVIOURAL": 14045
       }
     },
     "deleted": {
@@ -31576,11 +31576,11 @@
       "blockCount": 1,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/auth/oidcProviderTimeout.test.ts::ends the sign-in with the timeout when the code is never exchanged",
+          "id": "apps/api/tests/unit/auth/oidcProviderTimeout.test.ts::ends the sign-in with the timeout when %s",
           "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f43a893acbf6b9b6d9b55b921a10ea841b718e6be0d24150593222946e76d769"
+          "bodyHash": "3d310b85a9b908ba2760949a793c25d84ef26916aa712a7894e61f401752ff76"
         }
       ],
       "verdict": "KEEP",
@@ -32148,7 +32148,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 6,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::accepts the answer of the configured identity provider and reads the member's email",
@@ -32165,29 +32165,43 @@
           "bodyHash": "1085a8e351de0dbd74aeb127081550c2af971df46ce0103dcc42eb43b15b8dd7"
         },
         {
-          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::names both identifiers when the identity provider writes its own with a trailing slash",
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an answer whose assertion is signed with another key",
           "line": 90,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0ad0a40c7ecf75343f160f0096f9616d6190e34f7a309db90c5fe800aaeac3cd"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an answer whose assertion names another identity provider",
+          "line": 99,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "435b7d34f18eb83cf76172293c43c0c17999db2263e7592db17be5a10c1baf4c"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::names both identifiers when the identity provider writes its own with a trailing slash",
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df69221c1d0fcde5fdd3d7bf4d99ab53f3eb5342aa3dc701aa66c443fcd3d0c0"
         },
         {
           "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an answer meant for another service provider",
-          "line": 101,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1dce2b10d66125182f2aa5d10fc73df3087a5cf2216a26a2dd2fd1e404dc658"
         },
         {
           "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an assertion whose conditions ended a second ago",
-          "line": 112,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23446c45f32b219f5d2468039f33f46fd2f50670ff291b445c51cbc58716fde7"
         },
         {
           "id": "apps/api/tests/unit/auth/samlCallbackAnswers.test.ts::refuses an assertion delivered after its time, whose conditions still hold",
-          "line": 119,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "473ec16550c5dcb437e167740b28acdb6e80cdbaa143353171138fe8cbc5ccc5"
@@ -41672,7 +41686,7 @@
           "bodyHash": "d5ca1c7d9122fc0fa608fc5964380db6a556be3268dabbe225156fc24e8a79b5"
         },
         {
-          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::drops the spaces around an idpEntityId, which no answer carries",
+          "id": "apps/api/tests/unit/domain/entities.samlConfiguration.test.ts::drops the spaces around an idpEntityId",
           "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
