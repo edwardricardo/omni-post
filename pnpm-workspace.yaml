@@ -244,7 +244,7 @@ catalogs:
     "@opentelemetry/exporter-prometheus": 0.219.0 # 0.222.0 is newer and mature; was 0.217.0
     "@opentelemetry/sdk-node": 0.219.0 # 0.222.0 is newer and mature; was 0.217.0
     "@opentelemetry/exporter-trace-otlp-http": 0.219.0 # 0.222.0 is newer and mature; was 0.214.0
-    "@opentelemetry/resources": 2.8.0 # 2.11.0 is newer and mature; was 2.6.1
+    "@opentelemetry/resources": 2.12.1 # the CVE floor of GHSA-qrww-3xmv-qhgm (DEPENDENCY_AUDIT_RECORD row `@opentelemetry/resources`), the newest of the 2.x line; was 2.8.0
 
 # Dependency resolution overrides. Migrated verbatim from the package.json `pnpm`
 # field (ADR-0019). `catalog:` / `catalog:otel` values resolve against the catalogs
@@ -293,6 +293,13 @@ overrides:
   "@opentelemetry/instrumentation-pg@<0.73.0": 0.73.0
   "@opentelemetry/instrumentation-tedious@<0.40.0": 0.40.0
   "@opentelemetry/propagator-jaeger@<2.9.0": 2.9.0
+  # CVE floor added 2026-12-16 for GHSA-qrww-3xmv-qhgm (high, a repository advisory of
+  # open-telemetry/opentelemetry-js that OSV and GitHub's global database do not list): the host
+  # detector runs `ioreg` (macOS) and `kenv` (BSD) by a name resolved through PATH. 2.12.1 is the
+  # minimal patched version of the 2.x line. The SDK 0.219.0 and its exporters pin 2.8.0 exactly, so
+  # the band is forced over them. See DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row
+  # `@opentelemetry/resources`.
+  "@opentelemetry/resources@<2.12.1": 2.12.1
   # CVE floor added 2026-11-13 for GHSA-3v2p-hm54-8qcq (moderate, CVE-2026-128080, CWE-200 and
   # CWE-532): server spans write the raw inbound query string into `url.query`, and the
   # `redactedQueryParams` option reaches client spans only. OSV `introduced 0.204.0, fixed
