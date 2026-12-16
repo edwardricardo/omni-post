@@ -14,6 +14,7 @@ import type { RateLimiterPort } from "@ports/core";
 import type { AdminAuthService } from "./AdminAuthService.js";
 import { TOKENS } from "../../infrastructure/container/types.js";
 import { resolveClientIp } from "../../security/resolveClientIp.js";
+import { adminAuthContextOf } from "./adminAuthContext.js";
 import type { AuthContext, AuthErrorCode } from "./adminAuthTypes.js";
 
 // ============================================================================
@@ -121,30 +122,7 @@ export async function requireAdminAuth(
     });
   }
 
-  const payload = result.value;
-
-  // Attach auth context to request
-  request.auth = {
-    user: {
-      id: payload.sub,
-      email: payload.email,
-      name: payload.name,
-      role: payload.role,
-      isActive: true,
-      emailVerified: true,
-      mfaEnabled: false,
-      timezone: null,
-      locale: null,
-      department: null,
-      team: null,
-      lastLoginAt: null,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    },
-    ...(payload.deviceId && { deviceId: payload.deviceId }),
-    ...(request.ip && { ipAddress: request.ip }),
-    ...(request.headers["user-agent"] && { userAgent: request.headers["user-agent"] }),
-  };
+  request.auth = adminAuthContextOf(result.value, request);
 }
 
 // ============================================================================
