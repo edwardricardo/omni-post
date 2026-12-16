@@ -97,8 +97,8 @@ const publishQueue: Pick<Queue, "name" | "getJobCounts" | "getJobs" | "getJob"> 
     waiting: 2,
     active: 1,
     completed: 6,
-    failed: 2,
-    delayed: 1,
+    failed: 3,
+    delayed: 5,
   })),
   getJobs: vi.fn(async () => [storedJob]),
   getJob: vi.fn(async (id: string) => (id === storedJob.id ? storedJob : undefined)),
@@ -168,12 +168,12 @@ describe("queueRoutes", () => {
 
       expect(res.statusCode).toBe(200);
       expect(JSON.parse(res.body).data).toEqual({
-        total: 12,
-        queued: 3,
+        total: 17,
+        queued: 7,
         processing: 1,
         published: 6,
-        failed: 2,
-        successRate: 75,
+        failed: 3,
+        successRate: 66.67,
       });
       expect(publishQueue.getJobCounts).toHaveBeenCalledWith(
         "waiting",
@@ -216,6 +216,20 @@ describe("queueRoutes", () => {
       expect(res.statusCode).toBe(200);
       expect(publishQueue.getJobs).toHaveBeenCalledWith(["failed", "waiting"], 0, 49);
     });
+
+    it.each(["paused", "unknown", ""])(
+      "answers 400 and lists nothing when no requested state is valid: %o",
+      async (types) => {
+        const res = await app.inject({
+          method: "GET",
+          url: `/admin/queue/jobs?types=${types}`,
+          headers: { authorization: `Bearer ${adminToken}` },
+        });
+
+        expect(res.statusCode).toBe(400);
+        expect(publishQueue.getJobs).toHaveBeenCalledTimes(0);
+      }
+    );
 
     it("asks the queue for the requested page bounds", async () => {
       const res = await app.inject({

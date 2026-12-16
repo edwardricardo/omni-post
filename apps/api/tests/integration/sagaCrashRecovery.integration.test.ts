@@ -683,14 +683,7 @@ describe("Saga crash recovery (MERGE-BLOCKING)", { concurrency: 1 }, () => {
 
   /** Every job in the queue addressed at one (post, channel) pair, any state. */
   async function jobsForTarget(postId: string, channelId: string): Promise<Job[]> {
-    const jobs = await inspector().getJobs([
-      "waiting",
-      "active",
-      "delayed",
-      "completed",
-      "failed",
-      "paused",
-    ]);
+    const jobs = await inspector().getJobs(["waiting", "active", "delayed", "completed", "failed"]);
     return jobs.filter((job) => {
       const data = job.data as { postId?: unknown; channelId?: unknown };
       return data.postId === postId && data.channelId === channelId;

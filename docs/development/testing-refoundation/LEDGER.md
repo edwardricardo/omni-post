@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1187  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14264 |
+| Blocks                  | 14265 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -880,7 +880,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/postRoutes.test.ts`                                                           | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerName.guard.test.ts`                                                   | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/providerOAuth.tokenexchange.test.ts`                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/queueRoutes.test.ts`                                                          | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/queueRoutes.test.ts`                                                          | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacMiddleware.test.ts`                                                       | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacRoutes.test.ts`                                                           | test             | 38     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/rbacService.test.ts`                                                          | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
