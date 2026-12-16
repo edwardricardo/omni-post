@@ -156,7 +156,7 @@ export function AccountBillingPanel({
 
       {/* Trial Info — only when on trial */}
       {data.trial?.isOnTrial && (
-        <div className="flex items-center gap-2 rounded-lg border border-[var(--accent)] border-opacity-30 bg-[var(--accent-subtle)] p-3">
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-subtle)] p-3">
           <Clock className="h-4 w-4 text-[var(--accent)]" />
           <span className="text-sm text-[var(--text-primary)]">
             {tb("trialRemaining", { days: data.trial.daysRemaining })}
@@ -173,7 +173,7 @@ export function AccountBillingPanel({
 
       {/* Grandfathering Detail + Adjust */}
       {data.isGrandfathered && data.grandfathering && (
-        <div className="rounded-lg border border-[var(--warning)] border-opacity-30 bg-[var(--warning-subtle)] p-3">
+        <div className="rounded-lg border border-[var(--warning)]/30 bg-[var(--warning-subtle)] p-3">
           <div className="flex items-center justify-between">
             <p className="text-xs text-[var(--text-secondary)]">
               {tb("lockedAt")}{" "}
@@ -305,7 +305,7 @@ export function AccountBillingPanel({
 
       {/* Cheaper Bundle Suggestion */}
       {data.cheaperBundle && (
-        <div className="rounded-lg border border-[var(--accent)] border-opacity-30 bg-[var(--accent-subtle)] p-3 text-sm">
+        <div className="rounded-lg border border-[var(--accent)]/30 bg-[var(--accent-subtle)] p-3 text-sm">
           <p className="text-[var(--text-secondary)]">
             <span className="font-semibold text-[var(--accent)]">
               {data.cheaperBundle.bundle.name}

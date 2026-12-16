@@ -228,7 +228,7 @@ function CompliancePageContent() {
                     >
                       <span
                         className={[
-                          "flex-shrink-0 h-4 w-4 rounded-full flex items-center justify-center text-[10px]",
+                          "shrink-0 h-4 w-4 rounded-full flex items-center justify-center text-[10px]",
                           check.passing
                             ? "bg-[var(--success-subtle)] text-[var(--success)]"
                             : "bg-[var(--error-subtle)] text-[var(--error)]",

@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1192,
+      "total": 1193,
       "byShape": {
-        "test": 959,
+        "test": 960,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1047,
+        "KEEP": 1048,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1183,
+      "machine": 1184,
       "confirmed": 9,
-      "total": 1192
+      "total": 1193
     },
     "blocks": {
-      "total": 14226,
+      "total": 14232,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13985
+        "BEHAVIOURAL": 13991
       }
     },
     "deleted": {
@@ -81027,6 +81027,65 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9531c8769abe874796cb3b917cacba7951a2ed4a69fbd008aeccf92cf20515c7"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::reads %s",
+          "line": 33,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fd3294b97a7c177a145f880a60ee7dfea377004ce19d71d590a7d93e5bfd3b23"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::leaves the files of the API alone",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4d9f040fa6617ae33dc59324dc7cefea1fe83ea4278791a085c86a965dda83bc"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses %s among other classes",
+          "line": 52,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f7f97350d41229bb00129ef6f4fe3106f57061c3b95fccf77ecfba18ccc58a59"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses a removed utility inside a template, the one that takes a value included",
+          "line": 78,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ca2e7a91a55139bf0e8eee5e8377c9d54fe3cdc1e1ed7639ed9de7f0f180d30b"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::refuses a removed utility written as the key of a conditional class",
+          "line": 88,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "76b8021b5b898bee0d1e363b94c3605ec5f19a433da14bbdbba3dd4c5870a9ef"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/removedTailwindUtilities.test.ts::leaves alone the current spellings and a CSS property used as a key",
+          "line": 94,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8f96a6e37760553194d5daa385d528c15f2478d11c1a42de132ef11e52fc4a90"
         }
       ],
       "verdict": "KEEP",

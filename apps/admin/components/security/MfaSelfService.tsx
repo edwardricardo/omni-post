@@ -301,7 +301,7 @@ export function MfaSelfService() {
 
       {/* Backup codes display after successful setup */}
       {backupCodes && backupCodes.length > 0 && (
-        <div className="mt-3 rounded-lg border border-[var(--warning)] border-opacity-30 bg-[var(--warning-subtle)] p-3">
+        <div className="mt-3 rounded-lg border border-[var(--warning)]/30 bg-[var(--warning-subtle)] p-3">
           <p className="text-xs font-medium text-[var(--warning)] mb-2">
             {ms("backupCodesWarning")}
           </p>

@@ -291,7 +291,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         <button
           type="button"
           aria-label={tCommon("closeSidebar")}
-          className="fixed inset-0 z-40 bg-black bg-opacity-25 lg:hidden cursor-default"
+          className="fixed inset-0 z-40 bg-black/25 lg:hidden cursor-default"
           onClick={() => setSidebarOpen(false)}
         />
       )}
