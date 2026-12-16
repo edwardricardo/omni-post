@@ -30,10 +30,10 @@ type SentrySpanJson = Parameters<NonNullable<Sentry.NodeOptions["beforeSendSpan"
  * @description The first step of the `beforeSendSpan` hook, `scrubSpanForSentry`: removes the
  *   `db.user` attribute from a span before Sentry sends it, and changes nothing else. Sentry's own
  *   database instrumentations write the connection's user name there on every pg connect and
- *   query span: `@sentry/node` 10.76.2
+ *   query span: `@sentry/node` 10.78.0
  *   vendors the pg instrumentation that sets it (`build/esm/integrations/tracing/postgres/
  *   vendored/utils.js`, lines 50 and 71), and its channel-based pg integration in
- *   `@sentry/server-utils` 10.76.2 does too. The overrides that hold
+ *   `@sentry/server-utils` 10.78.0 does too. The overrides that hold
  *   `@opentelemetry/instrumentation-pg` and its siblings at releases without the attribute cover
  *   only the OpenTelemetry SDK this API starts when tracing is enabled, never the copies Sentry
  *   vendors. The boot order is not a control either. `pg` loads with `@infra/prisma` before
@@ -85,7 +85,7 @@ const redactSpanQueryParameters = (span: SentrySpanJson): SentrySpanJson => {
  *   with `REDACTED`, keeping its name. Sentry filters some names itself (`access_token` became
  *   `[Filtered]`) but sends `code` and `state` as written: an inbound request's span carries the
  *   whole query in `url.full`, `http.url`, `http.target` and `http.query` (measured with
- *   `@sentry/node` 10.76.2 on loopback with fake values). The names are
+ *   `@sentry/node` 10.78.0 on loopback with fake values). The names are
  *   `SENSITIVE_QUERY_PARAMETERS` of `@observability/opentelemetry`, the list the OpenTelemetry
  *   export uses, so the two channels redact the same parameters. The hook never drops a span.
  * @param span - A root or child span, as Sentry serializes it immediately before sending.

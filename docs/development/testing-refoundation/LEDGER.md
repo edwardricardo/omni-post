@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1187  |
+| Files                   | 1188  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1042  |
+| KEEP                    | 1043  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1178  |
+| Machine rows            | 1179  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14143 |
+| Blocks                  | 14176 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -965,6 +965,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/planReadersAgree.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/planRecords.test.ts`                                                  | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/platformStart.test.ts`                                                | test             | 189    | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/portalBuildCompare.test.ts`                                           | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/pullImage.test.ts`                                                    | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/recordCoverageGate.test.ts`                                           | test             | 80     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/redCheck.test.ts`                                                     | test             | 62     | 0          | KEEP       | machine                         | behavioural          |

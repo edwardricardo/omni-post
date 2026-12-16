@@ -34,7 +34,7 @@
     "@tiptap/core": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.1) of every @tiptap extension the editors use; the family moves atomically.",
+      "utility": "Exact peer (3.35.2) of every @tiptap extension the editors use; the family moves atomically.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
@@ -42,7 +42,7 @@
     "@tiptap/pm": {
       "status": "kept",
       "grounds": "peer",
-      "utility": "Exact peer (3.35.1) of every @tiptap extension; the ProseMirror layer the editors run on.",
+      "utility": "Exact peer (3.35.2) of every @tiptap extension; the ProseMirror layer the editors run on.",
       "replacement": "None: the extensions require it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
@@ -133,7 +133,7 @@
       "utility": "parse() and its element guards drive scripts/testing/i18n-lint.mjs, fitness #51 (pnpm check:i18n), which holds every portal's catalogs to its routing's locales, valid ICU, and the default locale's keys and argument names (admin 1,311 messages and client 2,232 at the 2026-10-26 run, both passing).",
       "replacement": "None: the ICU MessageFormat parser the i18n check is built on.",
       "decidedOn": "2026-10-25",
-      "note": "Declared in the root (devDependencies) as a literal since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. The literal is 3.5.23 since 2026-12-15 (3.5.18 before it), and the tree holds two copies: icu-minify 4.15.3 (^3.4.0) shares the root's 3.5.23, while intl-messageformat 11.2.15, which use-intl 4.15.1 takes through ^11.1.0 || ^12.0.0, pins 3.5.18 exactly; intl-messageformat 12.2.1, mature, pins 3.5.23 (measured 2026-12-15)."
+      "note": "Declared in the root (devDependencies) as a literal since 2026-10-26, when the two per-portal validators it served, apps/admin/scripts/i18n-validate.mjs and apps/client/scripts/i18n-validate.mjs, which only their unrun package script i18n:lint called, were replaced by the one gate, run by the battery step i18n and the Dependency Consistency job; the Maintainer decided that unit on 2026-10-25 and kept the ground tool. The literal is 3.5.23 since 2026-12-15 (3.5.18 before it), and since 2026-12-16 the tree holds one copy, the root's: @eloqnt/icu-minify 4.16.1 (^3.4.0), which next-intl 4.17.1 and use-intl 4.16.1 depend on, shares it, and so does intl-messageformat 12.2.1, which use-intl 4.16.1 takes through ^11.1.0 || ^12.0.0 and which pins 3.5.23 exactly; it replaced intl-messageformat 11.2.15 and its 3.5.18 in the lockfile alone, with no override and no new declaration, and use-intl's createTranslator formats the four catalogs of apps/admin/messages and apps/client/messages the same on both (6,392 messages and 7,022 value sets with plurals, selects, numbers, dates and tags, compared byte for byte on 2026-12-16)."
     },
     "@tanstack/react-query-devtools": {
       "status": "kept",
@@ -330,16 +330,16 @@
     "@radix-ui/react-popover": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "Popover primitives render the notification panel (9 uses). Redundant: packages/ui exports a Popover wrapper over radix-ui, which carries the same @radix-ui/react-popover 1.3.1.",
-      "replacement": "The Popover wrapper packages/ui exports over radix-ui (the same 1.3.1); a follow-up moves NotificationBell onto it and drops this declaration.",
+      "utility": "Popover primitives render the notification panel (9 uses). Redundant: packages/ui exports a Popover wrapper over radix-ui, which carries the same @radix-ui/react-popover 1.3.4.",
+      "replacement": "The Popover wrapper packages/ui exports over radix-ui (the same 1.3.4); a follow-up moves NotificationBell onto it and drops this declaration.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client (dependencies). Redundant with the packages/ui wrapper; the declaration leaves when NotificationBell moves onto it."
     },
     "@radix-ui/react-scroll-area": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "ScrollArea primitives in the notification panel (7 uses). Redundant: packages/ui exports a ScrollArea over radix-ui (same 1.4.0).",
-      "replacement": "The ScrollArea wrapper packages/ui exports over radix-ui (the same 1.4.0); a follow-up moves NotificationBell onto it and drops this declaration.",
+      "utility": "ScrollArea primitives in the notification panel (7 uses). Redundant: packages/ui exports a ScrollArea over radix-ui (same 1.4.3).",
+      "replacement": "The ScrollArea wrapper packages/ui exports over radix-ui (the same 1.4.3); a follow-up moves NotificationBell onto it and drops this declaration.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client (dependencies). Redundant with the packages/ui wrapper; the declaration leaves when NotificationBell moves onto it."
     },

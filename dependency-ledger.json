@@ -3856,9 +3856,13 @@
       ],
       "bins": ["size-limit"],
       "verdict": "under-floor",
-      "real": 1,
+      "real": 2,
       "decision": "kept",
       "sites": {
+        "config-string": {
+          "test": ["apps/api/tests/unit/scripts/portalBuildCompare.test.ts"],
+          "config": ["scripts/testing/portal-build-compare.mjs"]
+        },
         "binary": {
           "config": [".github/workflows/audit.yml"]
         }

@@ -188,7 +188,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package    | Version | Purpose                                         |
 | ---------- | ------- | ----------------------------------------------- |
-| next       | 16.4.6  | React framework (App Router, server components) |
+| next       | 16.5.2  | React framework (App Router, server components) |
 | react      | 19.3.1  | UI library                                      |
 | react-dom  | 19.3.1  | DOM rendering                                   |
 | typescript | 6.0.3   | Language                                        |
@@ -197,8 +197,8 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                        | Version | Purpose                                               |
 | ------------------------------ | ------- | ----------------------------------------------------- |
-| @tanstack/react-query          | 5.108.4 | Server state management (caching, background refetch) |
-| @tanstack/react-query-devtools | 5.95.0  | DevTools for debugging queries                        |
+| @tanstack/react-query          | 5.108.7 | Server state management (caching, background refetch) |
+| @tanstack/react-query-devtools | 5.108.7 | DevTools for debugging queries                        |
 | zustand                        | 5.1.0   | Client state (notifications store)                    |
 
 ### UI Components
@@ -206,42 +206,42 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package                  | Version | Purpose                                   |
 | ------------------------ | ------- | ----------------------------------------- |
 | tailwindcss              | 4.3.5   | Utility CSS framework                     |
-| lucide-react             | 1.80.0  | Icon library                              |
-| radix-ui                 | 1.8.1   | Accessible component primitives           |
+| lucide-react             | 1.89.0  | Icon library                              |
+| radix-ui                 | 1.8.4   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
-| fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
+| fuse.js                  | 7.5.0   | Client-side fuzzy search                  |
 
 ### Rich Text Editor
 
 | Package                           | Version | Purpose                    |
 | --------------------------------- | ------- | -------------------------- |
-| @tiptap/core                      | 3.35.1  | Rich text editor framework |
-| @tiptap/react                     | 3.35.1  | React integration          |
-| @tiptap/pm                        | 3.35.1  | ProseMirror wrapper        |
-| @tiptap/starter-kit               | 3.35.1  | Basic editor features      |
-| @tiptap/extension-character-count | 3.35.1  | Character counting         |
-| @tiptap/extension-color           | 3.35.1  | Text color                 |
-| @tiptap/extension-highlight       | 3.35.1  | Text highlighting          |
-| @tiptap/extension-link            | 3.35.1  | Link handling              |
-| @tiptap/extension-placeholder     | 3.35.1  | Placeholder text           |
-| @tiptap/extension-text-style      | 3.35.1  | Text styling               |
-| @tiptap/extension-typography      | 3.35.1  | Smart typography           |
+| @tiptap/core                      | 3.35.2  | Rich text editor framework |
+| @tiptap/react                     | 3.35.2  | React integration          |
+| @tiptap/pm                        | 3.35.2  | ProseMirror wrapper        |
+| @tiptap/starter-kit               | 3.35.2  | Basic editor features      |
+| @tiptap/extension-character-count | 3.35.2  | Character counting         |
+| @tiptap/extension-color           | 3.35.2  | Text color                 |
+| @tiptap/extension-highlight       | 3.35.2  | Text highlighting          |
+| @tiptap/extension-link            | 3.35.2  | Link handling              |
+| @tiptap/extension-placeholder     | 3.35.2  | Placeholder text           |
+| @tiptap/extension-text-style      | 3.35.2  | Text styling               |
+| @tiptap/extension-typography      | 3.35.2  | Smart typography           |
 
 ### Utilities
 
 | Package   | Version | Purpose                                                                                                  |
 | --------- | ------- | -------------------------------------------------------------------------------------------------------- |
 | date-fns  | 4.4.0   | Date manipulation                                                                                        |
-| cronstrue | 3.13.0  | Human-readable cron expressions                                                                          |
+| cronstrue | 3.66.0  | Human-readable cron expressions                                                                          |
 | csv-parse | 7.0.3   | CSV parsing (bulk upload): the browser build here, the Node build in `@core/bulk-scheduling` for the API |
 
 ---
 
 ## Frontend — Owner Portal (apps/admin)
 
-Same core stack as apps/client (Next.js 16.4.6, React 19.3.1, Tailwind, Recharts), without the utilities listed under the customer product: this portal declares no `date-fns` (`apps/admin/package.json`, read on 2026-12-05). 25 pages (counted on 2026-12-05 with `fd page.tsx apps/admin/app`) focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, the outbox's dead letters, executive dashboard.
+Same core stack as apps/client (Next.js 16.5.2, React 19.3.1, Tailwind, Recharts), without the utilities listed under the customer product: this portal declares no `date-fns` (`apps/admin/package.json`, read on 2026-12-05). 25 pages (counted on 2026-12-05 with `fd page.tsx apps/admin/app`) focused on platform administration: accounts, subscriptions, pricing, security, compliance, audit logs, the outbox's dead letters, executive dashboard.
 
 ---
 
@@ -296,7 +296,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes the content editor `ContentEditorCore`, a plain-text editor with a character count against the limits of the selected networks, which the client's post editor wraps, and the emoji picker; the rich-text TipTap editor is the client's own (`apps/client/components/templates/TipTapEditor.tsx`).
 
-Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
+Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.2.
 
 ---
 
@@ -333,6 +333,8 @@ How a dependency moves, since 2026-10-14 ([ADR-0036](ADR-0036-dependency-update-
 Dependabot proposes the bumps: its three entries wait seven days for a release (`cooldown: default-days: 7` in `.github/dependabot.yml`), the maturity buffer the holds gate measures. For the `docker` entry it applies the cooldown only where the registry gives it a publication date, Docker Hub: the `node` build image waits, and the distroless runtime image on `gcr.io` does not (the plan row DEPENDABOT-SKIPS-THE-COOLDOWN-FOR-THE-RUNTIME-IMAGE). It opens no security update for Docker, so a base image that carries a fix that cannot wait is pinned by hand ([base-images.md](../deployment/base-images.md), "How to extend", item 2). Its security updates are on for the repository's npm and GitHub Actions dependencies since 2026-12-04; a cooldown applies to version updates only, so a security update never waits for one.
 
 Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/testing/red-check.mjs`) is run on a checkout of `main`: it runs the five gates a tree nobody changes can still turn red, because an advisory, a release or the calendar moves (the audit, the holds gate, the maturity watchlist, `pnpm dedupe --check` on an empty metadata cache, and `pnpm check:dependency-window`), prints one line each, `<gate><TAB><GREEN|RED|UNMEASURED><TAB><detail>`, and exits 0 when all are green, 1 when one is red and 3 when none is red and one could not be measured. A red that no change of ours caused is taken first, in a change of its own. The same run writes `.claude/state/dependency-window.json` under the main checkout, which the turn-start hook reads into one line: the last window, the oldest lag no hold row names with its days in the budget, the held count, Dependabot's open pull requests and the red gates, marked stale when the measurement is more than a day old. `.github/workflows/clock-gates.yml` runs the same command four times a day with `--remind`, keeping one issue per red gate under the label `clock-gate-red`; `node scripts/testing/red-check.mjs --gate <name>` runs one of the five alone, as the static battery reads `dedupe`.
+
+A pass that moves a package the portals' build uses (`pnpm why <name> --filter @apps/admin --filter @apps/client` prints a path to it) compares what both portals emit at its base and at its tip before its battery, in one worktree, because a build embeds values that depend on where its tree lives ([ADR-0036](ADR-0036-dependency-update-cadence.md) §"Amendment of 2026-12-15"). The commands, in order: with the pass committed and the tree clean, `node scripts/testing/portal-build-compare.mjs --record <tip-a>`, then `--record <tip-b>`, then `--compare <tip-a> <tip-b>`; then the base checked out in the same worktree, `pnpm install --frozen-lockfile` and `--record <base>`; then `--compare <base> <tip-a>`; then the tip checked out again and `pnpm install --frozen-lockfile`. Each record directory is an absolute path outside the checkout, absent or empty; the command checks its own checkout and no other working tree of the repository. `--record` builds both portals with the command and the four dummy variables of the `size-limit` job of `.github/workflows/audit.yml`, plus `--force`, passes the build no other value of the caller's environment but `PATH` and `HOME`, so neither `NODE_OPTIONS` nor `CI` reaches it, refuses before it builds when a portal holds `.env`, `.env.production`, `.env.local` or `.env.production.local`, which Next would load into the build and git ignores, and keeps every file of each portal's `.next/static` with that job's size-limit figures; `.next/server` is not compared. `--compare` exits 0 when every file of both portals has the same path and bytes and every figure is equal, the directory Next names after each build's id read as one: there is nothing to read. It exits 1 when a file differs in identifiers only, changed, was added or was removed, or when a figure moved, one line per file with its names and lengths. The identifiers are four, each masked only where one record holds the value and the other does not, and each renamed the same way in every file of a portal: the debug id Sentry injects, the names of the emitted files, the record's own commit where Sentry is given it as its release, and Turbopack's module ids, read from each script's syntax. A file renamed because its content changed is named removed and its successor added. Between the two records of the tip, exit 1 means the build is not repeatable and a comparison with the base is worthless; between base and tip, the reader reads each file named and says in the pull request what changed and why, before the battery runs. Either mode exits 2 when it cannot measure or the usage is wrong, such as `--record` on a tree with an uncommitted change or after a build that failed, and `--compare` on records made at two paths or a record with no `meta.json`: the step is done only when a run measures.
 
 `node scripts/testing/holds-gate.mjs --json <path>` also writes the holds gate's measurement as one JSON document at `<path>`, for a program that needs it without parsing the printed lines: every population package it measured with its state, and for each lag the instant its oldest unmet release matured, the whole days since then and the `Package` cell of the hold row that covers it, a lag inside the budget included. Its `complete` is `false` when a population entry was refused rather than measured, such as a package whose registry document cannot be read, and that entry is absent from the document; it is also `false` when a lag cannot be dated or the hold row of a lag inside the budget cannot be looked up. The document is written whole or not at all. A run that measures nothing (no hold row, no population package, an instant that does not parse) or cannot read the record, the population, the installed listing or the outdated report writes no document and leaves `<path>` as it was, so a caller names a fresh path for each run. With the flag, the gate's stdout, stderr and exit code are what they are without it, except that a document that cannot be written is named on stderr and the run exits 1; the gate's usage line lists the flag.
 
