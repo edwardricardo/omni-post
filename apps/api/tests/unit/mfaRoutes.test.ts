@@ -7,7 +7,8 @@
 
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { randomUUID } from "crypto";
-import { authenticator } from "otplib";
+import QRCode from "qrcode";
+import { totpCode } from "./helpers/totp.js";
 import { MFA_SUBJECT_TYPE } from "@ports/core";
 import { createMockPrismaModule } from "./helpers/mockPrisma.js";
 import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
@@ -235,7 +236,7 @@ describe("mfaRoutes Unit Tests", () => {
 
   describe("POST /auth/mfa/setup", () => {
     it("should setup MFA for authenticated customer", async () => {
-      const keyuriSpy = vi.spyOn(authenticator, "keyuri");
+      const drawn = vi.spyOn(QRCode, "toDataURL");
 
       const response = await app.inject({
         method: "POST",
@@ -252,11 +253,14 @@ describe("mfaRoutes Unit Tests", () => {
       expect(Array.isArray(body.data?.setup?.backupCodes)).toBeTruthy();
       expect(body.data?.setup?.backupCodes?.length).toBe(8);
 
-      // userEmail anchor: the TOTP key URI label is the customer's real email
-      // (derived from MfaUserRecord.email inside MfaService.setupMfa), never
-      // the customer id (the mfaRoutes.ts:99 bug this fixes).
-      expect(keyuriSpy).toHaveBeenCalledWith(customerEmail, expect.any(String), expect.any(String));
-      keyuriSpy.mockRestore();
+      // The URI the QR code carries: its label is the customer's e-mail, never the customer's id,
+      // and its secret is the key shown for manual entry.
+      const uri = new URL(String(drawn.mock.calls[0]?.[0]));
+      drawn.mockRestore();
+      expect(uri.protocol).toBe("otpauth:");
+      expect(decodeURIComponent(uri.pathname)).toContain(`:${customerEmail}`);
+      expect(uri.searchParams.get("secret")).toBe(body.data?.setup?.manualEntryKey);
+      expect(uri.searchParams.get("issuer")).toBe("OmniPost Admin");
 
       _mfaSecret = body.data?.setup?.manualEntryKey || "";
       _backupCodes = body.data?.setup?.backupCodes || [];
@@ -271,7 +275,7 @@ describe("mfaRoutes Unit Tests", () => {
         id: customerId,
       });
       if (setupResult.ok) {
-        const token = authenticator.generate(setupResult.value.secret);
+        const token = totpCode(setupResult.value.secret);
         await mfaService.verifyMfaSetup({ type: MFA_SUBJECT_TYPE.CUSTOMER, id: customerId }, token);
       }
 
@@ -587,7 +591,7 @@ describe("mfaRoutes Unit Tests", () => {
       });
       expect(setupResult.ok).toBe(true);
       if (setupResult.ok) {
-        const token = authenticator.generate(setupResult.value.secret);
+        const token = totpCode(setupResult.value.secret);
         await mfaService.verifyMfaSetup({ type: MFA_SUBJECT_TYPE.CUSTOMER, id: customerId }, token);
       }
       const adminRowBefore = stores.adminUser.all().find((u) => u.id === userId);

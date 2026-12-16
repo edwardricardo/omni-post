@@ -82,7 +82,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | argon2               | 0.45.2  | Password hashing (argon2id)      |
 | @node-saml/node-saml | 5.1.0   | SAML 2.0 SSO                     |
 | openid-client        | 6.8.2   | OpenID Connect (PKCE)            |
-| otplib               | 12.0.1  | TOTP MFA                         |
+| otplib               | 13.6.0  | TOTP MFA                         |
 | qrcode               | 1.5.4   | QR code generation for MFA setup |
 
 **Two separate auth systems:**

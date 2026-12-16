@@ -6,6 +6,7 @@
  * @layer infrastructure
  */
 
+import { totpCode } from "./helpers/totp.js";
 import { describe, it, beforeEach, expect, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import { err, ok } from "@shared/types";
@@ -947,8 +948,7 @@ describe("AuthService", () => {
       if (!setupResult.ok) return;
       mfaSecret = setupResult.value.secret;
 
-      const { authenticator } = await import("otplib");
-      const validToken = authenticator.generate(mfaSecret);
+      const validToken = totpCode(mfaSecret);
 
       const result = await mfaService.verifyMfaSetup(
         { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },
@@ -965,10 +965,9 @@ describe("AuthService", () => {
       );
       if (setupResult.ok) {
         mfaSecret = setupResult.value.secret;
-        const { authenticator } = await import("otplib");
         await mfaService.verifyMfaSetup(
           { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },
-          authenticator.generate(mfaSecret)
+          totpCode(mfaSecret)
         );
       }
 
@@ -992,10 +991,9 @@ describe("AuthService", () => {
       );
       if (setupResult.ok) {
         mfaSecret = setupResult.value.secret;
-        const { authenticator } = await import("otplib");
         await mfaService.verifyMfaSetup(
           { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },
-          authenticator.generate(mfaSecret)
+          totpCode(mfaSecret)
         );
       }
 
@@ -1019,15 +1017,13 @@ describe("AuthService", () => {
       );
       if (setupResult.ok) {
         mfaSecret = setupResult.value.secret;
-        const { authenticator } = await import("otplib");
         await mfaService.verifyMfaSetup(
           { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },
-          authenticator.generate(mfaSecret)
+          totpCode(mfaSecret)
         );
       }
 
-      const { authenticator } = await import("otplib");
-      const validToken = authenticator.generate(mfaSecret);
+      const validToken = totpCode(mfaSecret);
 
       const result = await authService.login(
         { email: testEmail, password: testPassword, mfaToken: validToken },
@@ -1049,15 +1045,13 @@ describe("AuthService", () => {
       );
       if (setupResult.ok) {
         mfaSecret = setupResult.value.secret;
-        const { authenticator } = await import("otplib");
         await mfaService.verifyMfaSetup(
           { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },
-          authenticator.generate(mfaSecret)
+          totpCode(mfaSecret)
         );
       }
 
-      const { authenticator } = await import("otplib");
-      const validToken = authenticator.generate(mfaSecret);
+      const validToken = totpCode(mfaSecret);
 
       const result = await mfaService.disableMfa(
         { type: MFA_SUBJECT_TYPE.ADMIN, id: testUserId },

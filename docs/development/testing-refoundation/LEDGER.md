@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1196  |
+| Files                   | 1197  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1051  |
+| KEEP                    | 1052  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1187  |
+| Machine rows            | 1188  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14265 |
+| Blocks                  | 14269 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -754,6 +754,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/helpers/statefulCustomerUserPrismaFake.ts`                                    | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/helpers/testContainer.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/helpers/testContainer.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
+| `apps/api/tests/unit/helpers/totp.ts`                                                              | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts`                            | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/inbox/inboxSyncConsumer.test.ts`                                              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/infrastructure/FetchHttpClient.test.ts`                                       | test             | 7      | 0          | ADJUDICATE | machine                         | duplicate-union      |
@@ -863,7 +864,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/metrics/publishQueueAttendance.test.ts`                                       | test             | 6      | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/metricsPlugin.composed.test.ts`                                               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/mfaRoutes.test.ts`                                                            | test             | 29     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/mfaTotpSingleUse.test.ts`                                                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/mfaTotpSingleUse.test.ts`                                                     | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/notifications/NotificationEventHandlers.test.ts`                              | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/notifications/notificationRoutes.test.ts`                                     | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/observability/sentryInit.test.ts`                                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |

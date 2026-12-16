@@ -34,14 +34,11 @@ vi.mock("../../src/lib/logger.js", () => {
   return { logger: silent, authLogger: silent };
 });
 
-import { authenticator } from "otplib";
+import { decodeBase32, totpCode, TOTP_STEP_MS } from "./helpers/totp.js";
 import { MFA_SUBJECT_TYPE, type MfaSubject } from "@ports/core";
 import { MfaService } from "../../src/admin/auth/MfaService.js";
 import { InMemoryMfaUserRepository } from "./helpers/InMemoryMfaUserRepository.js";
 import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
-
-/** Default TOTP time-step period in milliseconds (otplib default). */
-const TOTP_STEP_MS = 30_000;
 
 interface Harness {
   service: MfaService;
@@ -75,7 +72,7 @@ async function enroll(
   });
   const setup = await h.service.setupMfa(subject);
   if (!setup.ok) throw new Error(`setup failed: ${setup.error}`);
-  const token = authenticator.generate(setup.value.secret);
+  const token = totpCode(setup.value.secret);
   const verify = await h.service.verifyMfaSetup(subject, token);
   if (!verify.ok) throw new Error(`verify-setup failed: ${verify.error}`);
   return { secret: setup.value.secret, backupCodes: setup.value.backupCodes };
@@ -102,7 +99,7 @@ describe("MfaService TOTP single-use", () => {
   ] as const)("subject: %s", (_label, subject, email) => {
     it("accepts a TOTP once and rejects the same TOTP on replay", async () => {
       const { secret } = await enroll(h, subject, email);
-      const token = authenticator.generate(secret);
+      const token = totpCode(secret);
 
       const first = await h.service.verifyMfaToken(subject, token);
       expect(first.ok && first.value.verified).toBe(true);
@@ -115,7 +112,7 @@ describe("MfaService TOTP single-use", () => {
 
     it("audits a HIGH MFA_TOTP_REPLAY_REJECTED event on replay", async () => {
       const { secret } = await enroll(h, subject, email);
-      const token = authenticator.generate(secret);
+      const token = totpCode(secret);
 
       await h.service.verifyMfaToken(subject, token);
       await h.service.verifyMfaToken(subject, token);
@@ -132,7 +129,7 @@ describe("MfaService TOTP single-use", () => {
       vi.useFakeTimers();
       vi.setSystemTime(base);
 
-      const firstToken = authenticator.generate(secret);
+      const firstToken = totpCode(secret);
       const first = await h.service.verifyMfaToken(subject, firstToken);
       expect(first.ok && first.value.verified).toBe(true);
 
@@ -140,7 +137,7 @@ describe("MfaService TOTP single-use", () => {
       // than the claimed one, so it must be accepted (a rejected replay must
       // never lock the user out of the very next code).
       vi.setSystemTime(new Date(base.getTime() + TOTP_STEP_MS));
-      const nextToken = authenticator.generate(secret);
+      const nextToken = totpCode(secret);
       expect(nextToken).not.toBe(firstToken);
 
       const next = await h.service.verifyMfaToken(subject, nextToken);
@@ -149,7 +146,7 @@ describe("MfaService TOTP single-use", () => {
 
     it("rejects reusing a consumed TOTP for a follow-up regenerate within the window", async () => {
       const { secret } = await enroll(h, subject, email);
-      const token = authenticator.generate(secret);
+      const token = totpCode(secret);
 
       const login = await h.service.verifyMfaToken(subject, token);
       expect(login.ok).toBe(true);
@@ -161,7 +158,7 @@ describe("MfaService TOTP single-use", () => {
 
     it("rejects reusing a consumed TOTP for a follow-up disable within the window", async () => {
       const { secret } = await enroll(h, subject, email);
-      const token = authenticator.generate(secret);
+      const token = totpCode(secret);
 
       const login = await h.service.verifyMfaToken(subject, token);
       expect(login.ok).toBe(true);
@@ -171,10 +168,71 @@ describe("MfaService TOTP single-use", () => {
       expect(!disable.ok && disable.error).toBe("INVALID_TOKEN");
     });
 
+    it("enrols a seed of 160 bits, the length RFC 4226 recommends", async () => {
+      const { secret } = await enroll(h, subject, email);
+
+      expect(decodeBase32(secret)).toHaveLength(20);
+    });
+
+    it.each([-2, -1, 0, 1, 2])(
+      "accepts the code of the step %i away from now",
+      async (steps: number) => {
+        const { secret } = await enroll(h, subject, email);
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date("2026-07-10T00:00:07.000Z"));
+
+        const result = await h.service.verifyMfaToken(
+          subject,
+          totpCode(secret, Date.now() + steps * TOTP_STEP_MS)
+        );
+
+        expect(result).toEqual({ ok: true, value: { verified: true, usedBackupCode: false } });
+      }
+    );
+
+    it.each([
+      [
+        "the code of three steps ago",
+        (seed: string) => totpCode(seed, Date.now() - 3 * TOTP_STEP_MS),
+      ],
+      [
+        "the code of three steps ahead",
+        (seed: string) => totpCode(seed, Date.now() + 3 * TOTP_STEP_MS),
+      ],
+      [
+        "the code plus one",
+        (seed: string) => String((Number(totpCode(seed)) + 1) % 1_000_000).padStart(6, "0"),
+      ],
+      ["the code with a digit more", (seed: string) => `${totpCode(seed)}0`],
+      ["the code with a digit less", (seed: string) => totpCode(seed).slice(1)],
+      ["the code after a space", (seed: string) => ` ${totpCode(seed)}`],
+      ["letters", () => "abcdef"],
+      ["nothing", () => ""],
+    ])(
+      "refuses %s as a wrong code, never as a fault",
+      async (_what: string, codeFor: (seed: string) => string) => {
+        const { secret } = await enroll(h, subject, email);
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(new Date("2026-07-10T00:00:07.000Z"));
+
+        const result = await h.service.verifyMfaToken(subject, codeFor(secret));
+
+        expect(result).toEqual({ ok: false, error: "INVALID_TOKEN" });
+      }
+    );
+
+    it("still opens with a backup code, which is not six digits", async () => {
+      const { backupCodes } = await enroll(h, subject, email);
+
+      const result = await h.service.verifyMfaToken(subject, backupCodes[0] ?? "");
+
+      expect(result).toEqual({ ok: true, value: { verified: true, usedBackupCode: true } });
+    });
+
     it("surfaces a genuine TOTP computation fault as DATABASE_ERROR, never a silent INVALID_TOKEN (fail-closed on corrupt secret)", async () => {
       // A corrupted mfaSecret — a byte value outside the base32-decodable ASCII
-      // range (char code 200), simulating on-disk corruption — makes otplib's
-      // checkDelta throw synchronously rather than return null. A genuine fault
+      // range (char code 200), simulating on-disk corruption — makes the
+      // verification throw rather than refuse the code. A genuine fault
       // must surface as a real error: falling through to the backup-code path
       // and returning INVALID_TOKEN would be indistinguishable from "the user
       // typed a wrong code", locking the user out with no operator-visible signal.
@@ -213,12 +271,10 @@ describe("MfaService TOTP single-use", () => {
       vi.useFakeTimers();
       vi.setSystemTime(base);
 
-      // otplib encodes the token relative to `authenticator.options.epoch`
-      // (defaults to the real Date.now()), so a "future clock" token is
-      // simulated by generating with an explicit future epoch while the
-      // service's own clock (faked via vi.setSystemTime) stays at `base`.
+      // A "future clock" token is the code of a later instant, while the service's own clock
+      // (faked via vi.setSystemTime) stays at `base`.
       const futureEpoch = base.getTime() + 2 * TOTP_STEP_MS;
-      const skewedToken = authenticator.clone({ epoch: futureEpoch }).generate(secret);
+      const skewedToken = totpCode(secret, futureEpoch);
 
       const claimed = await h.service.verifyMfaToken(subject, skewedToken);
       expect(claimed.ok && claimed.value.verified).toBe(true);
@@ -226,7 +282,7 @@ describe("MfaService TOTP single-use", () => {
       // The TRUE current-step token (the device's real clock, i.e. `base`) is
       // now a lower step than the claimed future one — rejected as a replay,
       // not accepted, even though the user never actually used it before.
-      const currentToken = authenticator.generate(secret);
+      const currentToken = totpCode(secret);
       const lowerStepAttempt = await h.service.verifyMfaToken(subject, currentToken);
       expect(lowerStepAttempt.ok).toBe(false);
       expect(!lowerStepAttempt.ok && lowerStepAttempt.error).toBe("INVALID_TOKEN");
@@ -234,7 +290,7 @@ describe("MfaService TOTP single-use", () => {
       // Once the wall clock advances strictly past the claimed (skewed) step,
       // recovery is automatic — bounded delay, never a permanent lockout.
       vi.setSystemTime(new Date(futureEpoch + TOTP_STEP_MS));
-      const recoveryToken = authenticator.generate(secret);
+      const recoveryToken = totpCode(secret);
       const recovered = await h.service.verifyMfaToken(subject, recoveryToken);
       expect(recovered.ok && recovered.value.verified).toBe(true);
     });

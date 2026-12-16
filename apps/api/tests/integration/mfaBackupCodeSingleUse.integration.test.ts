@@ -29,7 +29,7 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { authenticator } from "otplib";
+import { totpCode } from "../unit/helpers/totp.js";
 import { createDeferred } from "@packages/vitest-shared/determinism";
 import type { PrismaClient } from "@infra/prisma";
 import type { Result } from "@shared/types";
@@ -223,7 +223,7 @@ async function createEnrolledCustomer(
   const setup = await service.setupMfa(subject);
   assert.strictEqual(setup.ok, true, "setup must succeed");
   if (!setup.ok) throw new Error("unreachable: setup failed after the assertion");
-  const enabled = await service.verifyMfaSetup(subject, authenticator.generate(setup.value.secret));
+  const enabled = await service.verifyMfaSetup(subject, totpCode(setup.value.secret));
   assert.strictEqual(enabled.ok, true, "verify-setup must succeed");
   return {
     accountId: account.id,
@@ -348,10 +348,7 @@ describe("Backup-code single-use (integration)", () => {
     const setup = await service.setupMfa(subject);
     assert.strictEqual(setup.ok, true);
     if (!setup.ok) return;
-    const enabled = await service.verifyMfaSetup(
-      subject,
-      authenticator.generate(setup.value.secret)
-    );
+    const enabled = await service.verifyMfaSetup(subject, totpCode(setup.value.secret));
     assert.strictEqual(enabled.ok, true);
 
     const backupCode = setup.value.backupCodes[0]!;

@@ -32,7 +32,7 @@ vi.mock("../../src/lib/logger.js", () => {
   return { logger: silent, authLogger: silent };
 });
 
-import { authenticator } from "otplib";
+import { totpCode } from "./helpers/totp.js";
 import { ok, err, type Result } from "@shared/types";
 import { MFA_SUBJECT_TYPE, type MfaSubject, type MfaUserRecord } from "@ports/core";
 import { MfaService } from "../../src/admin/auth/MfaService.js";
@@ -139,7 +139,7 @@ async function enroll(
   repoFor(h, subject).seed({ id: subject.id, email });
   const setup = await h.service.setupMfa(subject);
   if (!setup.ok) throw new Error(`setup failed: ${setup.error}`);
-  const token = authenticator.generate(setup.value.secret);
+  const token = totpCode(setup.value.secret);
   const verify = await h.service.verifyMfaSetup(subject, token);
   if (!verify.ok) throw new Error(`verify-setup failed: ${verify.error}`);
   return { secret: setup.value.secret, backupCodes: setup.value.backupCodes };
@@ -167,7 +167,7 @@ describe("Unified MfaService", () => {
       expect(status.ok && status.value.enabled).toBe(true);
       expect(status.ok && status.value.backupCodesCount).toBe(backupCodes.length);
 
-      const regen = await h.service.regenerateBackupCodes(subject, authenticator.generate(secret));
+      const regen = await h.service.regenerateBackupCodes(subject, totpCode(secret));
       expect(regen.ok).toBe(true);
       if (!regen.ok) return;
 
@@ -233,7 +233,7 @@ describe("Unified MfaService", () => {
       const { secret, backupCodes } = await enroll(h, subject, email);
       const oldCode = backupCodes[0] as string;
 
-      const regen = await h.service.regenerateBackupCodes(subject, authenticator.generate(secret));
+      const regen = await h.service.regenerateBackupCodes(subject, totpCode(secret));
       expect(regen.ok).toBe(true);
       if (!regen.ok) return;
 
@@ -288,7 +288,7 @@ describe("Unified MfaService", () => {
 
   it("verifies a current TOTP and rejects an invalid one", async () => {
     const { secret } = await enroll(h, ADMIN, "admin@example.com");
-    const good = await h.service.verifyMfaToken(ADMIN, authenticator.generate(secret));
+    const good = await h.service.verifyMfaToken(ADMIN, totpCode(secret));
     expect(good.ok && good.value.verified).toBe(true);
     expect(good.ok && good.value.usedBackupCode).toBe(false);
 
@@ -411,7 +411,7 @@ describe("Unified MfaService", () => {
   it("never logs the TOTP secret or a backup code across the lifecycle", async () => {
     const { secret, backupCodes } = await enroll(h, ADMIN, "admin@example.com");
     await h.service.verifyMfaToken(ADMIN, backupCodes[0] as string);
-    await h.service.regenerateBackupCodes(ADMIN, authenticator.generate(secret));
+    await h.service.regenerateBackupCodes(ADMIN, totpCode(secret));
     await h.service.adminForceDisable(ADMIN, { id: "actor-admin" });
 
     const logged = JSON.stringify(loggerCalls);
@@ -424,7 +424,7 @@ describe("Unified MfaService", () => {
   it("a self-service customer operation still audits as the customer actor (not the admin)", async () => {
     const { secret } = await enroll(h, CUSTOMER, "customer@example.com");
 
-    const result = await h.service.disableMfa(CUSTOMER, authenticator.generate(secret));
+    const result = await h.service.disableMfa(CUSTOMER, totpCode(secret));
     expect(result.ok).toBe(true);
 
     const disableRow = h.audit.rows.find((r) => r.action === "MFA_DISABLED");
@@ -443,7 +443,7 @@ describe("Unified MfaService", () => {
       .spyOn(h.adminRepo, "clearMfa")
       .mockRejectedValueOnce(new Error("DB write failed"));
 
-    const result = await h.service.disableMfa(ADMIN, authenticator.generate(secret));
+    const result = await h.service.disableMfa(ADMIN, totpCode(secret));
 
     expect(result.ok).toBe(false);
     expect(!result.ok && result.error).toBe("DATABASE_ERROR");

@@ -36,7 +36,7 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
-import { authenticator } from "otplib";
+import { totpCode } from "../unit/helpers/totp.js";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
@@ -181,7 +181,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     // which the service built from `MfaUserRecord.email` (never the id — the
     // mfaRoutes.ts:99 bug this fixes). Decode the manual entry key by
     // generating a valid current TOTP and completing verify-setup.
-    const token = authenticator.generate(setupData.manualEntryKey);
+    const token = totpCode(setupData.manualEntryKey);
     const verifyResponse = await postJson("/auth/mfa/verify-setup", fixture.authHeader, { token });
     assert.strictEqual(verifyResponse.status, 200);
 
@@ -247,11 +247,11 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     const setupResponse = await postJson("/auth/mfa/setup", fixture.authHeaderB);
     assert.strictEqual(setupResponse.status, 200);
     const setupData = (setupResponse.body as SetupResponseBody).data.setup;
-    const token = authenticator.generate(setupData.manualEntryKey);
+    const token = totpCode(setupData.manualEntryKey);
     const verifyResponse = await postJson("/auth/mfa/verify-setup", fixture.authHeaderB, { token });
     assert.strictEqual(verifyResponse.status, 200);
     const disableResponse = await postJson("/auth/mfa/disable", fixture.authHeaderB, {
-      token: authenticator.generate(setupData.manualEntryKey),
+      token: totpCode(setupData.manualEntryKey),
     });
     assert.strictEqual(disableResponse.status, 200);
 

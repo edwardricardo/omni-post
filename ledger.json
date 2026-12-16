@@ -2,7 +2,7 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1196,
+      "total": 1197,
       "byShape": {
         "test": 962,
         "integration-test": 89,
@@ -10,24 +10,24 @@
         "spec": 10,
         "k6": 6,
         "runner": 0,
-        "helper": 112,
+        "helper": 113,
         "disabled": 0
       },
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1051,
+        "KEEP": 1052,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1187,
+      "machine": 1188,
       "confirmed": 9,
-      "total": 1196
+      "total": 1197
     },
     "blocks": {
-      "total": 14265,
+      "total": 14269,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14024
+        "BEHAVIOURAL": 14028
       }
     },
     "deleted": {
@@ -6148,7 +6148,7 @@
           "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "85553408fb5ff345d49c8ce370a75b2e3316f831ce222e9b58ecb69b90e541c8"
+          "bodyHash": "0f037fc9af4c353bc3184f73adfffefb9a943dab4540f0e1efe65d8f2520a634"
         },
         {
           "id": "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts::rejects a malformed challenge token with a generic 401",
@@ -7262,18 +7262,18 @@
           "line": 331,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4d6224cea02b784453a2bb521afaddd4e82f4a842fe051ed2df60a856a4c64f5"
+          "bodyHash": "19a2eb999f3d6c26fe6a4ec5dd8fe4009850d455aee826ad57feeef436263ae5"
         },
         {
           "id": "apps/api/tests/integration/mfaBackupCodeSingleUse.integration.test.ts::service, staggered: a deciding read taken before the winner's commit still mints only one session",
-          "line": 375,
+          "line": 372,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d525279431ecfc4b9b99674f79bd751c1c36895b8a2ad7ac1f866611d09a9696"
         },
         {
           "id": "apps/api/tests/integration/mfaBackupCodeSingleUse.integration.test.ts::sibling residual: a claim refused by a DIFFERENT index's commit consumes nothing and the retry succeeds",
-          "line": 464,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d822454e34dc13b50c79e2c1f4301d1c9de885242357e7f30a3082f848665801"
@@ -7300,7 +7300,7 @@
           "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "53ff5cd1cf483c4e85b9e2141aee27320ac0c6c290696bf5b521a94cc14d2047"
+          "bodyHash": "4010556caa3e9200f48b90a75dcd5c72ad4558f5061026467c4c657894c2f35f"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::persists an AuditLog row attributed to the customer actor (actorType=CUSTOMER, customerUserId set, userId null)",
@@ -7335,7 +7335,7 @@
           "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c82189cb8aa7ee30947ec5f4501fce1af9e1a18a14ad1b480cf9ceff46ea7996"
+          "bodyHash": "0884b9eccc133110060ed7bbde7fc41cf130ef33d25d3891f325b6759cef69ff"
         },
         {
           "id": "apps/api/tests/integration/mfaCustomer.live.test.ts::the real adapter round-trips mfaBackupUsedAt through Postgres JSONB",
@@ -11419,14 +11419,14 @@
           "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4c4ec58eea82e8502c8cb632a98597ce20a1a2f80294c34476fad92bb14c7443"
+          "bodyHash": "09f34021274bac17ac8a62520087ac2bb82f1a1375ced210f993213dfd3517a0"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should verify MFA setup with valid TOTP token",
           "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3b93d0dfd44bb6c276202de219ccebdae2be8f8d957ca565e487c712db7f691a"
+          "bodyHash": "56661233e26febc36d31f1690a9cb2c0ee7a61656389625f11c516099be820a7"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should reject MFA setup with invalid token",
@@ -11440,7 +11440,7 @@
           "line": 254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "49f9fd7132975d25b3e64a367978dc31dae572247325198eaa2d24a729d80b49"
+          "bodyHash": "070c2d7914d326d89673696ddea731e9f71794f8325cfc62ab99a456197f3ebc"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should reject invalid TOTP token",
@@ -11461,21 +11461,21 @@
           "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b8423af92d8050433ab4deb50a8835a967ed9c7d89f397c454d292f69231f403"
+          "bodyHash": "370bbb438cf494622fc004addf34353f3a2718ddfc9d84c25341ea8d186209a2"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should verify backup code successfully",
           "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ef98e61dcb76b09a3028bb284ab6de6b053b857ca12495d085b13f428408fe00"
+          "bodyHash": "a34032f89612dc751af1abed0f12896c5467d7594c10146f0821507f757c1c72"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should prevent backup code reuse",
           "line": 358,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0281fb255e72f8b6762c1f0d965891787d6b93a865b6bb9a8ea28320368bf2b0"
+          "bodyHash": "052dfb246bf4398828cd65f3213c0fb57f0e2aefa4e20a0f784f5e4d13f292ad"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should require MFA for login when enabled",
@@ -11496,21 +11496,21 @@
           "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "70c86befd2b7191f45cb47980205d64eed18f854d8d31804fb64484bc7ec7d9f"
+          "bodyHash": "bf9ed8718147f516dabb7faa97a3786d5fa07db23f80faae242b2a10a9c60bb1"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should disable MFA successfully",
           "line": 486,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4c05be58c3f9e92cb09b46485b14dede6714137ddb8ed798cbeac5a6ded54603"
+          "bodyHash": "87d271ba46dc7a773c998646af231d10ec7475d268c6b890c8a1f9648618bee4"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should allow normal login after MFA disabled",
           "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "015fc82750b01f641914c2150b42fe2a86ff44cde35460ab819d8a066e2a9a1b"
+          "bodyHash": "b3f5d64264af510f073537d16c8fa69cbd2eb4c45b38e34ae89c32f8e62bde37"
         },
         {
           "id": "apps/api/tests/mfa.integration.test.ts::should reject MFA disable with invalid token",
@@ -32449,283 +32449,283 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/authService.test.ts::should register new admin successfully",
-          "line": 134,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8b09d133be50412f2dcfcff0dfb0026694590e02f342715dfcbb31352100b8c"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject duplicate email",
-          "line": 147,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3390d7221a60fd52ffe28dbb088999e4b335595290e6bd07f4018abd2c5379b4"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject weak password",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2d5b4976356988404fee46a0aba8ddcfe2994e6a9f838a81204da6f4550cda0"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject empty email",
-          "line": 171,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e55201a2a2bafa7ff5e0d7692725c29780cda02592a980a4f704d94c57cabc3d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject empty name",
-          "line": 180,
+          "line": 181,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "156812e486cb513d87c53c0d02f3007ec0d71ed4d3cc43b779d6783ba42e3938"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should login with valid credentials",
-          "line": 201,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32fb4767c548cbabf5a003984ba30558e1f496663749c735a3b9ad2a3a78e673"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid password",
-          "line": 219,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc75680414f6d90569d436c017cd5c1bae28c58f4a16a961a22daf9f1d4218f3"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject non-existent user",
-          "line": 232,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "067e264cc520455f2a75894802e4ca5819d1ac75a10fc406ed4841e0771a5aa3"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject inactive user",
-          "line": 245,
+          "line": 246,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c02250e127420d96999fe04ed3d43ac300a71e21146b2a8821f473669c1773d0"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses an administrator who must change the password with PASSWORD_CHANGE_REQUIRED, opening no session and recording only the refusal",
-          "line": 269,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23520f4fe398348f7e2b064f493af2104f5401f46af327a157effce8343ce320"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::answers a wrong password with INVALID_CREDENTIALS for an administrator who must change the password",
-          "line": 308,
+          "line": 309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9e28e4879fdafc167cacbcef74078d54da8a0dc074515708ab9bb9a8c5e3db3"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::asks a marked administrator with a second factor for the code, without saying the password must be changed",
-          "line": 321,
+          "line": 322,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b1f0460b5d1b0ca82a20de24fc58a58d8feab5c3b22d563964858f9eaacf345"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::answers USER_INACTIVE, not PASSWORD_CHANGE_REQUIRED, for a deactivated administrator who must change the password",
-          "line": 334,
+          "line": 335,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3ddbac952af06448519153808310da6ac721328a236b26b990be42bb8699f33"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::answers $name with its refusal and its audit row when every Redis command rejects",
-          "line": 375,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c003cff3c06f315a9825cfcddf8dd19128d3bc1eb0d5ec97b2d2ae0b238d8f03"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::answers DATABASE_ERROR with no audit row and $sessionRows session row when $command rejects in a sign-in that passed its checks",
-          "line": 426,
+          "line": 427,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d26bf5d774b77ce7f7a7b591ec109956bdb77fb1db09adfe02fe00d4072a13af"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should verify valid access token",
-          "line": 467,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c93f4dd11fe8469a6bdfcdf16c309fdf07610b261241f899a85d9e0cb4d5650"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid token",
-          "line": 476,
+          "line": 477,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "27cb37dac3259e2064ff35c28fdf4efbdc011fc9a43c2afb39833009b198bfc8"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject token from revoked session",
-          "line": 485,
+          "line": 486,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef3c93046e902ce302f32f2cbdb43dd04b3d60d48e11bbbf0107b49b2a2065d4"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should refresh tokens successfully",
-          "line": 519,
+          "line": 520,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39b68954606a9b5b8dc4f262c909103a173d72b14b1d6c453ea34233641ca146"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid refresh token",
-          "line": 534,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac9fe47e06e30699b7f8f90fb6faf9ea55bb3bdcc5b2e31e49b957097914c96d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::stores the hash of the newly issued refresh token",
-          "line": 618,
+          "line": 619,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49b3db5c3c1cf1d00478e4da668233a3c69e29baae928907238e6777c6e76dab"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token already rotated by a concurrent caller, and leaves that hash alone",
-          "line": 631,
+          "line": 632,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "350d42b9350c39ba457ee661357af9b6b77bfc9216fd75e5764c22a501b812af"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses a token whose session was deactivated between the read and the claim",
-          "line": 651,
+          "line": 652,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "669d01331eb43929573fe38761c112fa087efb8f44a6bdea689d7996ac68b99b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::audits a revocation landing mid-flight as a revocation, and raises no replay alarm",
-          "line": 664,
+          "line": 665,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98500f8116c2a0f4ccf825d1c7633c555c209f142675fdc73e857a98f1346316"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::surfaces a blacklist failure after the claim committed, and leaves the rotation persisted",
-          "line": 689,
+          "line": 690,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "001a00bf8e325db38dc2a630e17cd1433e07797c8a425f0e7090bef74df94367"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::refuses the same token on a second presentation",
-          "line": 724,
+          "line": 725,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba56bff549f3f6b5e27359a88a53271b59cd1ff2ea35f4590c45a62f0396d4ee"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists nothing when the claim refuses",
-          "line": 736,
+          "line": 737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c74c5253e83c5d21e4d88a1d29eedbcbee7b858342c5149c900cd077253ecfc"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::blacklists the presented token exactly once, and only after the claim commits",
-          "line": 750,
+          "line": 751,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "af1e9839ab547c432ace63c85581f49b4fa4d162d7ebc5598d2fa875bc59540d"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::mints two distinct refresh tokens when one payload is signed twice in the same tick",
-          "line": 815,
+          "line": 816,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5bf1d50270f577f2e0bcdeb2b00211169c6bfd18ac85cd9746f7712983bb205"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::carries an identical payload across those two mints apart from the per-mint id",
-          "line": 825,
+          "line": 826,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1a775169155f186d728197e917df7fec8fbbdad0f88a123138090ef1b883682"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should get user sessions",
-          "line": 857,
+          "line": 858,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ff3fec032015bc1aa4b9c64fbfddcd465777c0cfee3bf86cfd84e2c698768ba"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should logout successfully",
-          "line": 867,
+          "line": 868,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0cd82bd9d51b13ba8e6dd5b45e38a912ebdba0fcb8a23a653ff537990d365a2b"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should return error for non-existent session on logout",
-          "line": 879,
+          "line": 880,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd58eeb8b667428cb04c957dcdd565577b0b059a71ee8d3ae4562125847a0a7a"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should revoke all sessions",
-          "line": 888,
+          "line": 889,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3646d4fdf2480b3c08484f6339d47830200317970cd79db2714e011d45b5af8"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should setup MFA",
-          "line": 929,
+          "line": 930,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef155e1c41b7726257222555fa00f1b1f8658e83b810e19737d1fd42cc96365"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should verify and enable MFA",
-          "line": 941,
+          "line": 942,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c2ca1d2a3a24f0196305b3569089650b3f4ee87a00ebeab543dce3802e67284c"
+          "bodyHash": "b8c2f36e8025f061fc714c80226edcc012d23646426afac6a740b58641ad5972"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should require MFA token on login",
           "line": 960,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6eef7b47715f2ca3622676fd6c4f11cf40d1203e93a222fc32878d680cd22bfa"
+          "bodyHash": "df6415a43247ec764bef050dd6dd0010df29efded0b597a47d4b9569cac6e866"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should reject invalid MFA token",
-          "line": 987,
+          "line": 986,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "286a757094497a24d4f56adf9ebbaa51001208cb77be887ba90b26e82d71beac"
+          "bodyHash": "9dca576a5f3c917d54cb36aaff0370682edc031e374465d2ce5a601ee18ad173"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should login successfully with valid MFA token",
-          "line": 1014,
+          "line": 1012,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d9e3b1c3b790069b021128ad160dc23cf06512e8e29bd81820edb3ea4bc4783b"
+          "bodyHash": "6404672231d84fe4ed9db63d57ddf23874932ddd5c5245de93fda34e4214b24f"
         },
         {
           "id": "apps/api/tests/unit/authService.test.ts::should disable MFA",
-          "line": 1044,
+          "line": 1040,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9810afc1bfeb91247a28a58380272865ead649bc79ef5ff18f5d4c58cf4ecd4f"
+          "bodyHash": "c799ce8e9719dc225c1f14ca64dd449dab4dbcc539ea21d0dcab4edafc07abbe"
         }
       ],
       "verdict": "KEEP",
@@ -47446,6 +47446,22 @@
       "importers": 26
     },
     {
+      "path": "apps/api/tests/unit/helpers/totp.ts",
+      "shape": "helper",
+      "framework": null,
+      "collectors": null,
+      "quarantined": null,
+      "blockCount": 0,
+      "blocks": [],
+      "verdict": "KEEP",
+      "basis": "imported",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": 8
+    },
+    {
       "path": "apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -57935,203 +57951,203 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should get MFA status for authenticated customer",
-          "line": 211,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54ce260ab4b506a61c011128203e423e24deac7932201bbb9b60126e65d00e7c"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication",
-          "line": 226,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "878f63ffeb47d579c887aa24c1f23be3d4ab9bfcbe553d3973b783709122dd7c"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should setup MFA for authenticated customer",
-          "line": 237,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2741e0a1d2ea566fa9d100b3848aab32cdf019d35abc0a87afd70f782d877195"
+          "bodyHash": "c13e41deb528bf920f7d925774884b0b8b1d4f6de78e2f7714a2dd9918a01794"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject duplicate setup",
-          "line": 267,
+          "line": 271,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "46e0a111bff0a728245dbbd05705c9ea3792d419a7b529466353ecd41625b565"
+          "bodyHash": "9067c50a2307df280394349d5b8dbf68bc13290664ee1077865b87d40f5ad6a9"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #2",
-          "line": 293,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e296e849e2dafb15a1381c032fed9ce60bee73f4ec3b6dac99c19d065d3309e"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format",
-          "line": 304,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dedf31c0693997ab679759e78d4452e4832fd64c9f9b0e6015206880b43a97eb"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without token",
-          "line": 317,
+          "line": 321,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dc0547654284f4cfeef2db6141aa4909f60809674afed1f25eabf665b7c3c2a"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #3",
-          "line": 328,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bdffa1b7ea52256244f6bb422b2145d73caabdaf0167acb135a2dbdcafd49b3"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::returns 404 — the orphan login-flow route was removed",
-          "line": 342,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb8684283859ab2c1aeb1efb5be57b0fef8bb93b71dc1d545e4dc80a76bdd888"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject when MFA not enabled",
-          "line": 357,
+          "line": 361,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "51480a6bdbfc234b1b9c86f71c71ed1fc6dfec857431b655148a7e5ca210d816"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format #2",
-          "line": 373,
+          "line": 377,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0edaeaa2459bcc0367406b00442be6afc2ff4553c2fc5a3c37f90e7a1cbfc61"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #4",
-          "line": 386,
+          "line": 390,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7951d6ce435e8a4a7a84dd22aeee28b789456875ceb9c6cdf243678d042166bf"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject when MFA not enabled #2",
-          "line": 400,
+          "line": 404,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e18cfcf7f2f415e99714a25960b3303c20b880ee0d96f3ac88cf8f006360697f"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid token format #3",
-          "line": 416,
+          "line": 420,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a38d47590fb97655f4e1df2aa21f9afafc863f25f06badff9df36c09815352f2"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #5",
-          "line": 429,
+          "line": 433,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9957bf5e83e7593bb1d118c60ce6c1cdb6a402343f03b05be83a23dcdee6c780"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should get MFA status for any user as admin",
-          "line": 443,
+          "line": 447,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1bdd80e35193875c2a5e99b25bd2a8bc4b0d2baac3510f75d8f1eb00e22e519"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid userId format",
-          "line": 458,
+          "line": 462,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "420646c6ff45f48cde121786da4955316fe9b38557828f2a50ace18096f8dca0"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject non-existent user",
-          "line": 468,
+          "line": 472,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25e577469ed001e74ec5d3be6da80d92bee446279788d5ede94cc8ceeb566da0"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #6",
-          "line": 479,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8f0c318421bf71470f2aa698c829c298063ba7a1a7ec23bd8af701c7388acd7"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without reason",
-          "line": 490,
+          "line": 494,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "270b401ecd2044358e8d843675d54612f004785ce1ce2d3426499b8d8bd457f4"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject reason too short",
-          "line": 501,
+          "line": 505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9148abe369657d6216a2f709f508ce1377760d8dfc13c311728fa16159b9b2f6"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should force disable MFA with valid reason",
-          "line": 514,
+          "line": 518,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1af7cbf62c4c71f04b077d554485bd59bb94d1076f5e1b017ebca95a5394ca89"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid userId format #2",
-          "line": 531,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1779d806939fbddb9de7ca855e0b39fcef0577f2bab40fb96daadf0dcb93ea6a"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #7",
-          "line": 544,
+          "line": 548,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5174ca498290f690df7b41f86f7a7fa234b795c8b51226340f8ebb81b5524d0"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without reason #2",
-          "line": 558,
+          "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cb558001a293352a69ce5d33091d1e445910f9dd7ad5e149395fe5a6cfb9c89"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject reason too short #2",
-          "line": 569,
+          "line": 573,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4f77a4bd77abc15bb1daedb1187cb1db8503f9d484519daadbfb0911b8c99dbd"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should force disable MFA for the customer and never touch AdminUser",
-          "line": 582,
+          "line": 586,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "120ddf518bb46ef04097505f958d6051eb0c6911a35a27fc2d688d96605759e1"
+          "bodyHash": "9393daf3dcdef46ce3e1b0cd0247f535f1586def9583153074c8570f711b0eee"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject invalid userId format #3",
-          "line": 629,
+          "line": 633,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46ec2af257f0fa99f7d37984530c63120948cc9cf174f45f9df7625edf048388"
         },
         {
           "id": "apps/api/tests/unit/mfaRoutes.test.ts::should reject without authentication #8",
-          "line": 642,
+          "line": 646,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "761918e2e390d4249cee8ff5b7d2b1daf92540b0d36b58e3f167e8c2afbde666"
@@ -58155,56 +58171,84 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::accepts a TOTP once and rejects the same TOTP on replay",
-          "line": 103,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1d76a3b1a70cd68f5f6d5c80bb213471e8a8b356a12b526b1b921296cb6654ca"
+          "bodyHash": "0d92ff947b5b2991b70f4819f621a067a674bcb8f8981c8273e4228fab4fcbd5"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::audits a HIGH MFA_TOTP_REPLAY_REJECTED event on replay",
-          "line": 116,
+          "line": 113,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "cb820e591754d52a8769fec5ed4fb933b31cdcc79dcf1e704a31997cab0572d6"
+          "bodyHash": "e29f2a1579d0ab55e45d5e69316ab7f458acf20c4c34ee0114aa4021c342e943"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::still accepts the NEXT 30-second step after a claim (no lockout)",
-          "line": 128,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "92153043431f3851784035855ba7254ef45fec7c12419d30c26c042c017e1927"
+          "bodyHash": "943533d6437450c7ff8777799c8a35166aa64841307a2d85cce707c80985bc19"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::rejects reusing a consumed TOTP for a follow-up regenerate within the window",
-          "line": 150,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "902c4b2f0f0cc5d45b7ba005a06887776bfcb42397984c9c31e71d30758a4b51"
+          "bodyHash": "11c399bc2cc5082508325eaefa77e199d3e7fdd2c60f1840c24df66c3a7e70b0"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::rejects reusing a consumed TOTP for a follow-up disable within the window",
-          "line": 162,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3464f88e48f66352fd45500ffdbc4e7cbdb67f578a2a0a64b72c027c9bcd4a86"
+          "bodyHash": "14863b832c239b9ab146a0faa56cf414840f2b61b6ee116b0b2b02fa00b8aed5"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::enrols a seed of 160 bits, the length RFC 4226 recommends",
+          "line": 171,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e3d748d8008ab4f7afeb189d887e328eb0326ca627a6eef4044774636e95591c"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::accepts the code of the step %i away from now",
+          "line": 177,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b70b89e20594bdf4ac4b2ba53dbccce3681b7996c1bff94789b0e3cb1e190886"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::refuses %s as a wrong code, never as a fault",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6ea700e9772019d613c1e6c6331c4ae14708813b07b368dd22a1cff9f942e520"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::still opens with a backup code, which is not six digits",
+          "line": 224,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "87df0c512c53664117549e3675a32de1276ef3b6a0f1d42d8e3cd64563aaf0b7"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::surfaces a genuine TOTP computation fault as DATABASE_ERROR, never a silent INVALID_TOKEN (fail-closed on corrupt secret)",
-          "line": 174,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ffb03f35e488e461d4597c9f6c1c702c8da6f5ca2bc9362ef22eef0f0d7da2d"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::still accepts a step STRICTLY GREATER than a future-clock-skewed claim (bounded recovery, never a bypass)",
-          "line": 197,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "686ccbb21ccdb7cec143ceed6ef0202c6de27adfdf7c8ee62bb2a43a2dab3255"
+          "bodyHash": "e79d3ad0cbe304a363a7ea7db63bad6b2fa40e82a5b478c2c8456f37a64f3c7b"
         }
       ],
       "verdict": "KEEP",
@@ -91261,7 +91305,7 @@
           "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5cab57688d49e82a3d1b45a8d281893bd29cd1b86da8a0e0aa4129deeb616f27"
+          "bodyHash": "6089f8058b31f0a2737b8462b0cb56a1d02add995d8d8d4a23a57de328f6e90c"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::setup issues a TOTP secret and hashed backup codes returned once",
@@ -91289,7 +91333,7 @@
           "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bec5ed75d4ee66b54758390489111632fb5d6f1f544480603aa3dd095e8d6b28"
+          "bodyHash": "e1b197944b4a7db5d27f17296c20638a6a6080126ccfbc4522901b69cf3d00a6"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::adminForceDisable clears MFA and audits the ACTING ADMIN as actor (subject is the resource), no secret",
@@ -91310,7 +91354,7 @@
           "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c36498fb60b92380330fcda05138cc003b91d67da943fb92782b23136cee636c"
+          "bodyHash": "05d99b8f35e74bae5325ec8db93346c63fcd0883651c5995ed79d38792cab8b4"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::rejects a backup code as INVALID_TOKEN (never success) when the claim is refused by a lost write",
@@ -91359,21 +91403,21 @@
           "line": 411,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fce98b51048f320bec855b0cf88a99c3cb037a60ffd0e90cee1d4492e2e878c6"
+          "bodyHash": "bbebfb99ecf1c63d4e9ae27402dc4e6aa8a3d67f6446948a5c7088bee8263cfe"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::a self-service customer operation still audits as the customer actor (not the admin)",
           "line": 424,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "279c9172e8454092550980946bcfac6627d2f441cd407f3c298e4c62aa2d5a5f"
+          "bodyHash": "1c5a2fe72a4d90b6f8721530afbb4df05eb06534ef26f9b9a358b2abe704f535"
         },
         {
           "id": "apps/api/tests/unit/unifiedMfaService.test.ts::logs no secret material on the error path when the repository write throws mid-operation",
           "line": 437,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "eadc2756fb03575c371a9bc54e5902906ce9cc6a04198bd833ffa895b7ff876d"
+          "bodyHash": "689400a389973e370cb9a94449bfe72ea8a3905b3fde950dc5515c9ca1fa6d00"
         }
       ],
       "verdict": "KEEP",
