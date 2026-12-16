@@ -1,8 +1,8 @@
 /**
  * @file authService.test.ts
  * @description Unit tests for AuthService. Uses in-memory mocked Prisma stores
- *              so no real database connection is required. Real argon2, JWT, and
- *              otplib are used for correct crypto behavior.
+ *              so no real database connection is required. Argon2, JWT and the
+ *              second factor run as in production.
  * @layer infrastructure
  */
 

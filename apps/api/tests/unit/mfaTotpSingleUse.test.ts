@@ -174,31 +174,64 @@ describe("MfaService TOTP single-use", () => {
       expect(decodeBase32(secret)).toHaveLength(20);
     });
 
-    it.each([-2, -1, 0, 1, 2])(
-      "accepts the code of the step %i away from now",
-      async (steps: number) => {
-        const { secret } = await enroll(h, subject, email);
-        vi.useFakeTimers();
-        vi.setSystemTime(new Date("2026-07-10T00:00:07.000Z"));
+    describe.each(["00.000", "29.999"])("at second %s of a step", (second) => {
+      const instant = new Date(`2026-07-10T00:00:${second}Z`);
+      const step = Math.floor(instant.getTime() / TOTP_STEP_MS);
 
+      /** Verifies the code of the step `steps` away, and reads the step the subject has left stored. */
+      async function verifyStep(steps: number): Promise<{ result: unknown; stored: unknown }> {
+        const { secret } = await enroll(h, subject, email);
+        vi.useFakeTimers({ toFake: ["Date"] });
+        vi.setSystemTime(instant);
+        repoFor(h, subject).seed({
+          id: subject.id,
+          email,
+          mfaEnabled: true,
+          mfaSecret: secret,
+          ...(subject.type === MFA_SUBJECT_TYPE.CUSTOMER && { accountId: "acct-1" }),
+        });
         const result = await h.service.verifyMfaToken(
           subject,
           totpCode(secret, Date.now() + steps * TOTP_STEP_MS)
         );
-
-        expect(result).toEqual({ ok: true, value: { verified: true, usedBackupCode: false } });
+        const record = await repoFor(h, subject).findById(subject.id);
+        return { result, stored: record.ok ? record.value.mfaLastUsedTotpStep : record.error };
       }
-    );
+
+      it.each([-2, -1, 0, 1, 2])(
+        "accepts the code of the step %i away and stores that step",
+        async (steps: number) => {
+          expect(await verifyStep(steps)).toEqual({
+            result: { ok: true, value: { verified: true, usedBackupCode: false } },
+            stored: step + steps,
+          });
+        }
+      );
+
+      it.each([-3, 3])("refuses the code of the step %i away", async (steps: number) => {
+        expect((await verifyStep(steps)).result).toEqual({ ok: false, error: "INVALID_TOKEN" });
+      });
+    });
+
+    it("refuses the right code of a seed of 80 bits as a fault, and still opens with a backup code", async () => {
+      const { backupCodes } = await enroll(h, subject, email);
+      const stored = await repoFor(h, subject).findById(subject.id);
+      if (!stored.ok) throw new Error(stored.error);
+      const shortSeed = "JBSWY3DPEHPK3PXP";
+      repoFor(h, subject).seed({ ...stored.value, mfaSecret: shortSeed });
+
+      const withCode = await h.service.verifyMfaToken(subject, totpCode(shortSeed));
+      const withBackup = await h.service.verifyMfaToken(subject, backupCodes[0] ?? "");
+
+      expect(decodeBase32(shortSeed)).toHaveLength(10);
+      expect(withCode).toEqual({ ok: false, error: "DATABASE_ERROR" });
+      expect(loggerCalls.flat()).toContainEqual({
+        err: expect.objectContaining({ name: "SecretTooShortError" }),
+      });
+      expect(withBackup).toEqual({ ok: true, value: { verified: true, usedBackupCode: true } });
+    });
 
     it.each([
-      [
-        "the code of three steps ago",
-        (seed: string) => totpCode(seed, Date.now() - 3 * TOTP_STEP_MS),
-      ],
-      [
-        "the code of three steps ahead",
-        (seed: string) => totpCode(seed, Date.now() + 3 * TOTP_STEP_MS),
-      ],
       [
         "the code plus one",
         (seed: string) => String((Number(totpCode(seed)) + 1) % 1_000_000).padStart(6, "0"),

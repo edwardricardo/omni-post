@@ -538,7 +538,7 @@
     "otplib": {
       "status": "kept",
       "grounds": "in-use",
-      "utility": "TOTP secret, keyuri and verify in the unified MfaService.",
+      "utility": "TOTP seed, key URI and verification in the unified MfaService.",
       "replacement": "None weighed: TOTP per RFC 6238; a hand-written HMAC-OTP would re-implement it.",
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/api (dependencies)."

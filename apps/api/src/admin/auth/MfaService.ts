@@ -37,8 +37,15 @@ import { adminAuthConfig } from "./adminAuthConfig.js";
  */
 const TOTP_PARAMETERS = { algorithm: "sha1", digits: 6, period: 30 } as const;
 
-/** How many steps before and after the current one a code is accepted in. */
+/**
+ * How many steps before and after the current one a code is accepted in, by the Maintainer's
+ * decision: a clock up to a minute off still signs in. RFC 6238 §5.2 recommends one step back; what
+ * the second one opens is bounded by each code being accepted once.
+ */
 const TOTP_WINDOW = 2;
+
+/** The length of a new seed, in bytes: the 160 bits RFC 4226 §4 R6 recommends. */
+const TOTP_SEED_BYTES = 20;
 
 /** What a TOTP looks like; anything else is a backup code or a mistake, never a TOTP. */
 const TOTP_FORMAT = /^\d{6}$/;
@@ -122,7 +129,7 @@ export class MfaService extends AuditableService implements MfaVerificationPort 
       if (isErr(found)) return err("USER_NOT_FOUND");
       if (found.value.mfaEnabled) return err("MFA_ALREADY_ENABLED");
 
-      const secret = generateSecret();
+      const secret = generateSecret({ length: TOTP_SEED_BYTES });
       const backupCodes = this.generateBackupCodes();
       const hashedBackupCodes = await Promise.all(backupCodes.map((code) => hashPassword(code)));
 

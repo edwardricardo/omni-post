@@ -44,7 +44,7 @@ Complete TOTP-based MFA system with fallback mechanisms:
 
 - **TOTP Implementation**: Time-based One-Time Passwords using `otplib` library
 - **QR Code Generation**: Secure QR code generation for authenticator app setup
-- **Backup Codes**: 8 cryptographically secure recovery codes (SHA-256 hashed)
+- **Backup Codes**: 8 cryptographically secure recovery codes (hashed with Argon2id)
 - **Setup Verification**: Two-step MFA activation requiring token verification
 - **Backup Code Usage**: Single-use codes with automatic removal after use
 - **MFA Disable**: Secure MFA deactivation requiring valid token proof

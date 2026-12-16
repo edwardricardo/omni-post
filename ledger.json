@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1197,
+      "total": 1198,
       "byShape": {
-        "test": 962,
+        "test": 963,
         "integration-test": 89,
         "live-test": 17,
         "spec": 10,
@@ -17,17 +17,17 @@
         "DELETE": 19,
         "REWRITE": 41,
         "KEEP": 1052,
-        "ADJUDICATE": 85,
+        "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1188,
+      "machine": 1189,
       "confirmed": 9,
-      "total": 1197
+      "total": 1198
     },
     "blocks": {
-      "total": 14269,
+      "total": 14273,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14028
+        "BEHAVIOURAL": 14032
       }
     },
     "deleted": {
@@ -47446,6 +47446,37 @@
       "importers": 26
     },
     {
+      "path": "apps/api/tests/unit/helpers/totp.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/helpers/totp.test.ts::decodes the seed of the RFCs",
+          "line": 14,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a13ec66dbe665377e78ac65d3fc5d45fab283cb41769905e40c9c9032a6ff50e"
+        },
+        {
+          "id": "apps/api/tests/unit/helpers/totp.test.ts::gives the code RFC 6238 publishes for second %i",
+          "line": 18,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "06334d03658a3c9883c67d91e8bf8a22230ec139a018563e3eaa8805fb41e993"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/helpers/totp.ts",
       "shape": "helper",
       "framework": null,
@@ -47459,7 +47490,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 8
+      "importers": 9
     },
     {
       "path": "apps/api/tests/unit/inbox/handlers/triageDispatchEventHandler.test.ts",
@@ -58171,7 +58202,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 13,
       "blocks": [
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::accepts a TOTP once and rejects the same TOTP on replay",
@@ -58216,43 +58247,57 @@
           "bodyHash": "e3d748d8008ab4f7afeb189d887e328eb0326ca627a6eef4044774636e95591c"
         },
         {
-          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::accepts the code of the step %i away from now",
-          "line": 177,
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::accepts the code of the step %i away and stores that step",
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b70b89e20594bdf4ac4b2ba53dbccce3681b7996c1bff94789b0e3cb1e190886"
+          "bodyHash": "26ade96e63ecc9e8c2ad9abd4a1377583192ba0a9879c5453bfd4566a23bbb74"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::refuses the code of the step %i away",
+          "line": 211,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "45b43006c153cc37062dd1a96219cae87fe41ca3937c26af4ba939a76ab6e8c6"
+        },
+        {
+          "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::refuses the right code of a seed of 80 bits as a fault, and still opens with a backup code",
+          "line": 216,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3b5f87007d02c3de03eb8a3d19f407ecf386c05057559007911eb07311909ced"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::refuses %s as a wrong code, never as a fault",
-          "line": 193,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ea700e9772019d613c1e6c6331c4ae14708813b07b368dd22a1cff9f942e520"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::still opens with a backup code, which is not six digits",
-          "line": 224,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87df0c512c53664117549e3675a32de1276ef3b6a0f1d42d8e3cd64563aaf0b7"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::surfaces a genuine TOTP computation fault as DATABASE_ERROR, never a silent INVALID_TOKEN (fail-closed on corrupt secret)",
-          "line": 232,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0ffb03f35e488e461d4597c9f6c1c702c8da6f5ca2bc9362ef22eef0f0d7da2d"
         },
         {
           "id": "apps/api/tests/unit/mfaTotpSingleUse.test.ts::still accepts a step STRICTLY GREATER than a future-clock-skewed claim (bounded recovery, never a bypass)",
-          "line": 255,
+          "line": 288,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e79d3ad0cbe304a363a7ea7db63bad6b2fa40e82a5b478c2c8456f37a64f3c7b"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": null,
