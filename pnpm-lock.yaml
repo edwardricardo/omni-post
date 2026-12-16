@@ -677,8 +677,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/adapters/storage-s3
       '@anthropic-ai/sdk':
-        specifier: 0.104.2
-        version: 0.104.2(zod@4.6.7)
+        specifier: 1.19.0
+        version: 1.19.0(zod@4.6.7)
       '@core/accounts':
         specifier: workspace:*
         version: link:../../packages/core/accounts
@@ -3690,8 +3690,8 @@ packages:
     resolution: {integrity: sha512-UrcABB+4bUrFABwbluTIBErXwvbsU/V7TZWfmbgJfbkwiBuziS9gxdODUyuiecfdGQ85jglMW6juS3+z5TsKLw==}
     engines: {node: '>=10'}
 
-  '@anthropic-ai/sdk@0.104.2':
-    resolution: {integrity: sha512-s1wEVDAtEwkS7Ajgep6PZKJLFqybRkmD3Byz+iVVsSpbDY0gjROXE9aOft6V3PMqynn3NTcycV5whga9tCzmKA==}
+  '@anthropic-ai/sdk@1.19.0':
+    resolution: {integrity: sha512-k+5pHVjumxh3IXSOjs9CK50q5S2CESgFyKkB+XtHegXMtdjh8Z3CsgYjZ3kOz6U93e5albZyRk4e7pgUqtoibw==}
     hasBin: true
     peerDependencies:
       zod: 4.6.7
@@ -12182,8 +12182,9 @@ snapshots:
 
   '@alloc/quick-lru@5.2.0': {}
 
-  '@anthropic-ai/sdk@0.104.2(zod@4.6.7)':
+  '@anthropic-ai/sdk@1.19.0(zod@4.6.7)':
     dependencies:
+      '@opentelemetry/api': 1.9.1
       json-schema-to-ts: 3.1.1
       standardwebhooks: 1.0.0
     optionalDependencies:

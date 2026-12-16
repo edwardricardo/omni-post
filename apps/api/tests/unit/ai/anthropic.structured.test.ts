@@ -216,3 +216,59 @@ describe("AnthropicProvider - Performance Prediction and Variations", () => {
     );
   });
 });
+
+describe("AnthropicProvider - the request on the wire", () => {
+  interface Sent {
+    body: Record<string, unknown>;
+    headers: Headers;
+  }
+
+  /** Answers one call and returns what it sent. */
+  async function sentBy(call: (provider: AnthropicProvider) => Promise<unknown>): Promise<Sent> {
+    const sent: Sent[] = [];
+    aiWireServer.use(
+      http.post(AI_ENDPOINTS.anthropic, async ({ request }) => {
+        sent.push({
+          body: (await request.json()) as Record<string, unknown>,
+          headers: request.headers,
+        });
+        return anthropicToolResponse("content_tone", {
+          tone: { detected: "casual", confidence: 0.6, suggestions: [] },
+        });
+      })
+    );
+    await call(new AnthropicProvider(mockConfig));
+    const [only] = sent;
+    if (only === undefined || sent.length !== 1)
+      throw new Error(`${sent.length} requests were sent`);
+    return only;
+  }
+
+  it.each([
+    [
+      "text",
+      (provider: AnthropicProvider) =>
+        provider.generateText([{ role: "user", content: "hi" }], { temperature: 0.2 }),
+    ],
+    ["structured", (provider: AnthropicProvider) => provider.analyzeContent("hi", "tone")],
+  ])(
+    "sends no sampling setting in a %s request, which the API refuses even at its default",
+    async (_kind: string, call: (provider: AnthropicProvider) => Promise<unknown>) => {
+      const { body } = await sentBy(call);
+
+      expect(Object.keys(body)).toEqual(
+        expect.arrayContaining(["model", "max_tokens", "messages"])
+      );
+      expect(body).not.toHaveProperty("temperature");
+      expect(body).not.toHaveProperty("top_p");
+      expect(body).not.toHaveProperty("top_k");
+    }
+  );
+
+  it("sends the key of the configuration to the API and no trace of the request", async () => {
+    const { headers } = await sentBy((provider) => provider.analyzeContent("hi", "tone"));
+
+    expect(headers.get("authorization")).toBe(`Bearer ${mockConfig.apiKey}`);
+    expect(headers.get("traceparent")).toBeNull();
+  });
+});

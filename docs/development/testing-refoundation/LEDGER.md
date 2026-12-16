@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1187  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14261 |
+| Blocks                  | 14263 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -506,7 +506,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/ai/agent/LangGraphAgentOrchestrationAdapter.test.ts`                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/agent/repurposeGraph.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/aiLocalizedRoutes.test.ts`                                                 | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/anthropic.structured.test.ts`                                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/anthropic.structured.test.ts`                                              | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/repurposeDetectHandler.test.ts`                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/repurposeGenerateHandler.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/trendRadarHandler.test.ts`                                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

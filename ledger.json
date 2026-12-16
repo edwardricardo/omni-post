@@ -27,7 +27,7 @@
       "total": 1196
     },
     "blocks": {
-      "total": 14261,
+      "total": 14263,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14020
+        "BEHAVIOURAL": 14022
       }
     },
     "deleted": {
@@ -18054,7 +18054,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated sentiment slice from the tool_use input",
@@ -18118,6 +18118,20 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f1211e788b7bf840877cb1bd5184d775b9ca98f4e8bb1b4239b4b9500a8b69e"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends no sampling setting in a %s request, which the API refuses even at its default",
+          "line": 247,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "98df11f920769dc281675996ce59512324e47f67595e129c30d4a1e921806838"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends the key of the configuration to the API and no trace of the request",
+          "line": 268,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "121642db66fe694daf8e41ac840d9e7c2502721cb0409a8c5e3dfd84f0af54a9"
         }
       ],
       "verdict": "KEEP",

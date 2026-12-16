@@ -2,7 +2,8 @@
  * @file anthropic.ts
  * @description Anthropic provider adapter implementing the AIProvider interface.
  *   Supports Claude models for content generation, analysis, optimization,
- *   performance prediction, and content variations.
+ *   performance prediction, and content variations. The Messages API refuses a request that
+ *   carries a sampling setting, so `GenerationOptions.temperature` is not read here.
  * @layer infrastructure
  */
 import Anthropic from "@anthropic-ai/sdk";
@@ -42,12 +43,15 @@ export class AnthropicProvider implements AIProvider {
     this.client = new Anthropic({
       apiKey: config.apiKey,
       timeout: config.timeout,
+      // Off, so the SDK adds no trace headers to what is sent to Anthropic.
+      openTelemetry: false,
     });
   }
 
   /**
    * @method isAvailable
    * @description Checks if the Anthropic API is reachable.
+   * @returns `true` when a minimal request succeeds, `false` when it fails for any reason
    */
   async isAvailable(): Promise<boolean> {
     try {
@@ -67,7 +71,7 @@ export class AnthropicProvider implements AIProvider {
    * @method generateText
    * @description Generates text using Claude messages API.
    * @param messages - Conversation messages
-   * @param options - Generation options (model, temperature, maxTokens)
+   * @param options - Generation options (model, maxTokens)
    * @returns Generated text string
    */
   async generateText(messages: AIMessage[], options: GenerationOptions = {}): Promise<string> {
@@ -82,7 +86,6 @@ export class AnthropicProvider implements AIProvider {
         max_tokens: options.maxTokens || 1000,
         ...(systemMessage && { system: systemMessage.content }),
         messages: userMessages,
-        temperature: options.temperature ?? 0.7,
       });
 
       const textBlock = response.content.find((b) => b.type === "text");
@@ -101,7 +104,7 @@ export class AnthropicProvider implements AIProvider {
    *   through `spec.parse` so callers get a validated `T`, never raw text.
    * @param messages - Conversation messages.
    * @param spec - Technology-free structured-output spec (name/schema/parse).
-   * @param options - Generation options (model, tokens, temperature).
+   * @param options - Generation options (model, tokens).
    * @returns The validated structured value `T`.
    */
   async generateStructured<T>(
@@ -120,7 +123,6 @@ export class AnthropicProvider implements AIProvider {
         max_tokens: options.maxTokens || 1000,
         ...(systemMessage && { system: systemMessage.content }),
         messages: userMessages,
-        temperature: options.temperature ?? 0.7,
         tools: [
           {
             name: spec.name,
@@ -150,6 +152,10 @@ export class AnthropicProvider implements AIProvider {
   /**
    * @method analyzeContent
    * @description Analyzes content using Claude for sentiment, tone, readability, or engagement.
+   * @param content - The text to analyze
+   * @param analysisType - The one analysis asked for
+   * @returns The slice of the analysis that was asked for;
+   *   it throws an `AIProviderError` when the request fails or the answer has another shape
    */
   async analyzeContent(
     content: string,
@@ -174,6 +180,11 @@ export class AnthropicProvider implements AIProvider {
   /**
    * @method optimizeContent
    * @description Optimizes content for a specific platform using Claude.
+   * @param content - The text to optimize
+   * @param platform - The platform it is written for
+   * @param brandVoice - The voice to keep, when one is given
+   * @returns The optimized text and its changes;
+   *   it throws an `AIProviderError` when the request fails or the answer has another shape
    */
   async optimizeContent(
     content: string,
@@ -205,6 +216,11 @@ Content to optimize:
   /**
    * @method predictPerformance
    * @description Predicts content performance on a given platform using Claude.
+   * @param content - The text to judge
+   * @param platform - The platform it would be published on
+   * @param historicalData - Earlier results to compare with, when there are any
+   * @returns The prediction;
+   *   it throws an `AIProviderError` when the request fails or the answer has another shape
    */
   async predictPerformance(
     content: string,
@@ -235,6 +251,11 @@ Content:
   /**
    * @method generateVariations
    * @description Generates content variations by tone, length, or audience using Claude.
+   * @param content - The text to vary
+   * @param variationType - What changes between the variations
+   * @param count - How many variations to ask for
+   * @returns The variations;
+   *   it throws an `AIProviderError` when the request fails or the answer has another shape
    */
   async generateVariations(
     content: string,
