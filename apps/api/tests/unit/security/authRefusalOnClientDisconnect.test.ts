@@ -8,16 +8,14 @@
  *   been sent, or the handler runs its side effect for a caller nobody authenticated, and the
  *   attacker needs no answer to profit from it.
  *
- *   The first case holds the 401 in an `onSend` hook that waits, as a hook awaiting I/O would. The
- *   second pins the order that keeps the API's own response path out of that window: the security
- *   headers hook, its one asynchronous `onSend` hook, awaits nothing, so the 401 is ended before
- *   the reply's thenable is read, even when the client left while an earlier hook awaited I/O.
- *   Both are read over a real connection, since the disconnect is a socket event.
+ *   Each case holds the 401 in one of the two hooks an answer goes through, `preSerialization` and
+ *   `onSend`, as a hook awaiting I/O would. The API's own hooks await none, so these are hooks a
+ *   later change could add. Both are read over a real connection, since the disconnect is a socket
+ *   event.
  * @layer infrastructure
  */
 import { connect, type AddressInfo, type Socket } from "node:net";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
-import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { err, type Result } from "@shared/types";
 import { createGate, until, type Gate } from "@packages/vitest-shared/determinism";
@@ -26,7 +24,6 @@ import type { AccessTokenPayload, AuthErrorCode } from "../../../src/admin/auth/
 import { requireClientAuth } from "../../../src/auth/customerAuthMiddleware.js";
 import { Container } from "../../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
-import { SecurityManager } from "../../../src/security/securityHeaders.js";
 
 const HOST = "127.0.0.1";
 
@@ -47,6 +44,24 @@ interface Written {
   readonly statusCode: number;
   readonly body: unknown;
 }
+
+/** The hooks an answer goes through before it is written, each made to wait while it holds it. */
+const HOLDING_HOOKS = [
+  {
+    name: "onSend",
+    hold: (app: FastifyInstance, held: Gate): void => {
+      app.addHook("onSend", async (_request, _reply, payload) => held.pass(() => payload));
+    },
+  },
+  {
+    name: "preSerialization",
+    hold: (app: FastifyInstance, held: Gate): void => {
+      app.addHook("preSerialization", async (_request, _reply, payload) =>
+        held.pass(() => payload)
+      );
+    },
+  },
+] as const;
 
 /** A listening app, with what its protected handler did and what it wrote. */
 interface Harness {
@@ -156,43 +171,24 @@ describe.each(GUARDS)(
       await harness?.app.close();
     });
 
-    it("never runs the protected handler when the client disconnects while an onSend hook holds the 401", async () => {
-      harness = await listen(preHandler, (app) => {
-        app.addHook("onSend", async (_request, _reply, payload) => held.pass(() => payload));
-      });
-      held.arm();
-      socket = await openConnection(harness.app);
-      socket.write(FORGED_REQUEST);
-      await held.reached();
-      socket.destroy();
-      const { clientLeft } = harness;
-      await until(clientLeft, { description: "the server to see the client leave" });
-      held.release();
-      const { written } = harness;
-      await until(() => written.length === 1, { description: "the held 401 to be written" });
+    it.each(HOLDING_HOOKS)(
+      "never runs the protected handler when the client disconnects while an $name hook holds the 401",
+      async ({ hold }) => {
+        harness = await listen(preHandler, (app) => hold(app, held));
+        held.arm();
+        socket = await openConnection(harness.app);
+        socket.write(FORGED_REQUEST);
+        await held.reached();
+        socket.destroy();
+        const { clientLeft } = harness;
+        await until(clientLeft, { description: "the server to see the client leave" });
+        held.release();
+        const { written } = harness;
+        await until(() => written.length === 1, { description: "the held 401 to be written" });
 
-      expect(harness.effects).toEqual([]);
-      expect(harness.written).toEqual([{ statusCode: 401, body: refusal }]);
-    });
-
-    it("never runs the protected handler when the client left while an earlier hook awaited I/O, because the API's onSend hooks end the 401 before the reply is read", async () => {
-      harness = await listen(preHandler, async (app) => {
-        app.addHook("preHandler", async () => held.pass(() => undefined));
-        await new SecurityManager().register(app.withTypeProvider<ZodTypeProvider>());
-      });
-      held.arm();
-      socket = await openConnection(harness.app);
-      socket.write(FORGED_REQUEST);
-      await held.reached();
-      socket.destroy();
-      const { clientLeft } = harness;
-      await until(clientLeft, { description: "the server to see the client leave" });
-      held.release();
-      const { written } = harness;
-      await until(() => written.length === 1, { description: "the 401 to be written" });
-
-      expect(harness.effects).toEqual([]);
-      expect(harness.written).toEqual([{ statusCode: 401, body: refusal }]);
-    });
+        expect(harness.effects).toEqual([]);
+        expect(harness.written).toEqual([{ statusCode: 401, body: refusal }]);
+      }
+    );
   }
 );

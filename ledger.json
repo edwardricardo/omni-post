@@ -27,7 +27,7 @@
       "total": 1189
     },
     "blocks": {
-      "total": 14179,
+      "total": 14178,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13938
+        "BEHAVIOURAL": 13937
       }
     },
     "deleted": {
@@ -82071,21 +82071,14 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 1,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client disconnects while an onSend hook holds the 401",
-          "line": 159,
+          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client disconnects while an $name hook holds the 401",
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "583a5235d88d6f58409823d1c1d89ef810fca1079a442c55ae1ef07ade8f1456"
-        },
-        {
-          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client left while an earlier hook awaited I/O, because the API's onSend hooks end the 401 before the reply is read",
-          "line": 178,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "760f15828ea23f23a418cce28f116cf7878191e030acb2fe7ea6115b7bc99fd2"
+          "bodyHash": "a458e9a6c5b880d2b880f6f8f7fffbf3b86ac46a1e5feaa0c2abe13d64b79f78"
         }
       ],
       "verdict": "KEEP",
