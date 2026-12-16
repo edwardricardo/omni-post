@@ -55,7 +55,7 @@ function isPgDriverSpan(span: SentSpan): boolean {
   return (
     typeof span.description === "string" &&
     /^pg[.-]/.test(span.description) &&
-    span.data?.["db.system"] === "postgresql"
+    span.data?.["db.system.name"] === "postgresql"
   );
 }
 

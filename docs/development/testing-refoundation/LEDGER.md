@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1202  |
+| Files                   | 1203  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1056  |
+| KEEP                    | 1057  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1193  |
+| Machine rows            | 1194  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14286 |
+| Blocks                  | 14289 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -451,6 +451,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/seedRoleWrites.integration.test.ts`                                    | integration-test | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/integration/sendReplyGuardrail.live.test.ts`                                       | live-test        | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/sentryPayload.integration.test.ts`                                     | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/sentryRequestPayload.integration.test.ts`                              | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/shareOfVoice.integration.test.ts`                                      | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/teamInviteDuplicateEmail.integration.test.ts`                          | integration-test | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/tenant-composite-fk.integration.test.ts`                               | integration-test | 18     | 0          | KEEP       | machine                         | behavioural          |
@@ -872,7 +873,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/mfaTotpSingleUse.test.ts`                                                     | test             | 13     | 0          | ADJUDICATE | machine                         | opaque               |
 | `apps/api/tests/unit/notifications/NotificationEventHandlers.test.ts`                              | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/notifications/notificationRoutes.test.ts`                                     | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/observability/sentryInit.test.ts`                                             | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/observability/sentryInit.test.ts`                                             | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/offeredProviderNames.test.ts`                                                 | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/onboarding/onboarding.test.ts`                                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/outbox/OutboxBackoff.test.ts`                                                 | test             | 8      | 0          | KEEP       | machine                         | behavioural          |

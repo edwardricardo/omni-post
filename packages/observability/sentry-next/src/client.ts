@@ -8,6 +8,7 @@
  *              config file of Sentry's older convention never reaches the browser bundle.
  * @layer infrastructure
  */
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import * as Sentry from "@sentry/nextjs";
 
 /** What a portal's `instrumentation-client.ts` passes to `initBrowserSentry`. */
@@ -28,6 +29,8 @@ export function initBrowserSentry({ dsn, nodeEnv }: BrowserSentryOptions): void 
     dsn,
     environment: nodeEnv ?? "development",
     tracesSampleRate: 0.1,
+    traceLifecycle: "static",
+    dataCollection: SENTRY_DATA_COLLECTION,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 1.0,
     enabled: Boolean(dsn) && nodeEnv !== "test",

@@ -17,7 +17,8 @@
     "clean": "rm -rf .tsbuildinfo"
   },
   "dependencies": {
-    "@observability/browser-logger": "workspace:*"
+    "@observability/browser-logger": "workspace:*",
+    "@observability/opentelemetry": "workspace:*"
   },
   "peerDependencies": {
     "@sentry/nextjs": "catalog:",

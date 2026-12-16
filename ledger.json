@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1202,
+      "total": 1203,
       "byShape": {
         "test": 965,
-        "integration-test": 89,
+        "integration-test": 90,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1056,
+        "KEEP": 1057,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1193,
+      "machine": 1194,
       "confirmed": 9,
-      "total": 1202
+      "total": 1203
     },
     "blocks": {
-      "total": 14286,
+      "total": 14289,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14045
+        "BEHAVIOURAL": 14048
       }
     },
     "deleted": {
@@ -10871,6 +10871,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "638375b158abda4b78997b6bb1621e7729015a67ddea4dcff0ac30a6e621c365"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends the ${type} of the request with its method, path and listed headers",
+          "line": 97,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff0071fbb2993aabd34155490587326f92ae3c33b514ed6ab4a07d393ff386b3"
+        },
+        {
+          "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends nothing of ${place}",
+          "line": 113,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "353ef91fdad9e8e695faf66785b71173bdde2eac8a07527fd40d9bee5e7f9b62"
         }
       ],
       "verdict": "KEEP",
@@ -58719,116 +58750,123 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 17,
       "blocks": [
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the span without db.user and with every other attribute when db.user is present",
-          "line": 47,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ac58a29472c3e228d502b96f19fbb4797431d165251371035acf92502f3bdc5"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::leaves the caller's span untouched when it strips db.user",
-          "line": 70,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13ba146d23446eb3e0dc66a2c170cd42503299229edfff7c1cd1ed71e330a9a3"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the very span it was given when the span carries no db.user",
-          "line": 78,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "345c311d2183a4ce60a38cdb4be89e0d3288cc99248cb16ca33353a49d0065b0"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::removes an own db.user key that holds undefined instead of keeping it",
-          "line": 87,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bea2ddfc8020787b0175092fc8348651fd94630b7027e18fb55f6813d114b243"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::never drops a span, whatever its attributes",
-          "line": 97,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd5ec583bbda835598c9a5868a46ccf60053c2ac65637344f3b2fa75a1c8cb83"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts code and state in every URL attribute of an inbound span and keeps every other field",
-          "line": 138,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f32a2d945ec327d5a5bf393f02651f20ee46ba120e73c0dbb99cc172bf8868c0"
+          "bodyHash": "b1501fa92d32c2ac63a7d7ee4ba9bed49eea8f02d24dc96dd18a87bd9a222904"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts the url.query of an outbound fetch span, which keeps its leading question mark",
-          "line": 159,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f8a27177c23f68cb4052205dd505a911ce9da1aa01ffe3628d195cd23d05b82"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts a sensitive query value the span's description carries",
-          "line": 173,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "febc71e158e4ef46c681650ee1183b8a6fca867b2287645d927e6f0e95f5411f"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::removes db.user as stripDatabaseUser does, together with the query redaction",
-          "line": 185,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a52d526eca7d6e52d978bf89ebc3a2f4b3dc1a0752f8f2f459123ca6bd9ce86"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::leaves the caller's span untouched when it redacts",
-          "line": 200,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "916825d14737f156a7a92d6ec061c2966fa91728bd9b9688127d128bbcdc4748"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the very span it was given when it carries neither db.user nor a sensitive query value",
-          "line": 209,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f9448ea4e9375a181d5cf1953dd2c249082bd650b359eda9f2748ac0161ec53"
         },
         {
-          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured",
-          "line": 232,
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::hands Sentry.init the one list of what may leave, and the lifecycle its hook is wrapped for",
+          "line": 231,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1a3f2de449bda505999215c69c411955cb15deb1999737d57baf6897ed3c97f7"
+          "bodyHash": "d48e8914b7dabe48ed1202d1c8797dac1f93c3ad86cdcadf43d5f02733db878e"
         },
         {
-          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::hands Sentry.init a beforeSendSpan that removes db.user and redacts sensitive query values",
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured",
           "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "de064deb25f4cec9a33dbab796c87be3dd0c4320e201e93acf8a37936f400db4"
+          "bodyHash": "9550e3e307d9b57d26b2350b2501eb4b5727097156308fbe0e499f33a043dd8a"
+        },
+        {
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::hands Sentry.init a beforeSendSpan that removes db.user and redacts sensitive query values",
+          "line": 252,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "47380298a782bb74c0936a913c882225c2f2d470d23628a09b4b78b3f271736b"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init again when it is called a second time after initializing",
-          "line": 256,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25452db3f042b7e6777432ebf67a68533ee05f6691a7f402de8c1cde94c0d55c"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init when no DSN is configured, null or empty",
-          "line": 265,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "967d25b5b1aca6e24b9576199ba7ed3a1b59d8152aa72898e5b0479ca784fdc8"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init in the test environment, named or taken from NODE_ENV",
-          "line": 274,
+          "line": 284,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c09d188d593d18c39e193f89a0bca39cbd8864de5ce6242289dab4940c98ac39"
@@ -113623,42 +113661,42 @@
       "blocks": [
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::initializes Sentry once with the DSN, the environment, the trace rate and both replay rates",
-          "line": 27,
+          "line": 28,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5c71fa2447db53984153799d5f51249f39e3456b2eeebf8964e28b8927916e01"
+          "bodyHash": "377ae984c37904cb942ba353b221fc18cd183a9dd96452971173b7eae105b6d5"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::reports the development environment when the build inlined no NODE_ENV",
-          "line": 41,
+          "line": 44,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61c31d52479e8bbba343a484188482326d6a3f11342e0fc76f5bf9daf9bdfbff"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 49,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "969da36f4df10204299e1a03e39ba9e1c5ce2f0970853bb2effcc77f0095eeeb"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 57,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52b6cb4c6598415498434443242c30610fc5b2e2c14b82cf3c292e4fef0e8eb1"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled, reporting development, with neither a DSN nor an inlined NODE_ENV",
-          "line": 65,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d1289e8a27db8a5ef1dda3265cc2ce675d630e85a55aff67181e0934b7bef5e"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 75,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "740c085539328b063bce54df55ba77c895f3b0cfa7fc4e3a30a11816386ad8b5"
@@ -113686,49 +113724,49 @@
       "blocks": [
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::initializes Sentry once on the Node.js runtime, with the server DSN",
-          "line": 42,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b06093826085ec69c8f6cfdd5e11d294cf36e497e20761b3ca36fdd34278d237"
+          "bodyHash": "2ee3d9dd6eff354503256dd9c8c2930fd7b97518f630567f72a7c38844a2c571"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 63,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7275db039554ad0a2fd6a74e6aea6779853855308813b5eaa375a3cdcafdbb"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 76,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05193937665bc5c2e3eeef677db09ab83fa4a597858dcdfd93cbc0c8cacb3372"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c787ea2dc345422174f78674f79d57404ca6573c7c37598672c2f355165d2b56"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::neither loads the env module nor initializes Sentry on Next's Edge runtime",
-          "line": 102,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0988e7863ede187a5bb9b4806596cb214967f51e767e6d1aebde43c7929dbe94"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset",
-          "line": 113,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd718a3c4db28c323ec6db5727d1cc6fd9c389e71b5dd956c343a9529411d052"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 125,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e1cab0d430fb4e7d4529b8c70f3441562bfff1c649a8d8fb28821fc8d584f8e"
