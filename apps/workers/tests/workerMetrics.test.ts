@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import client from "prom-client";
 import { WorkerMetrics } from "../src/metrics/workerMetrics.js";
 
-describe("WorkerMetrics", { sequential: true }, () => {
+describe("WorkerMetrics", () => {
   let registry: client.Registry;
   let metrics: WorkerMetrics;
 
@@ -17,7 +17,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     metrics = new WorkerMetrics(registry);
   });
 
-  describe("constructor", { sequential: true }, () => {
+  describe("constructor", () => {
     it("should register metrics on the provided registry", async () => {
       const registeredMetrics = await registry.getMetricsAsJSON();
       const metricNames = registeredMetrics.map((m) => m.name);
@@ -28,7 +28,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("generateCorrelationId", { sequential: true }, () => {
+  describe("generateCorrelationId", () => {
     it("should return a UUID string", () => {
       const id = metrics.generateCorrelationId("test-key");
       // UUID v4 format: xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx
@@ -58,7 +58,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("removeCorrelationId", { sequential: true }, () => {
+  describe("removeCorrelationId", () => {
     it("should remove the tracked correlation ID", () => {
       metrics.generateCorrelationId("key-remove");
       assert.ok(metrics.getCorrelationId("key-remove"));
@@ -86,7 +86,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("recordJobStart", { sequential: true }, () => {
+  describe("recordJobStart", () => {
     it("should increment jobsActive gauge", async () => {
       metrics.recordJobStart();
 
@@ -127,7 +127,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("recordThreadStart", { sequential: true }, () => {
+  describe("recordThreadStart", () => {
     it("should increment threadsInProgress gauge for provider", async () => {
       metrics.recordThreadStart("x");
 
@@ -149,7 +149,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("recordError", { sequential: true }, () => {
+  describe("recordError", () => {
     it("should increment errorsByType counter with correct labels", async () => {
       metrics.recordError("publisher", "provider_error", true);
 
@@ -176,7 +176,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("getTweetCountRange", { sequential: true }, () => {
+  describe("getTweetCountRange", () => {
     it("should return '1-2' for counts 1 and 2", () => {
       assert.strictEqual(metrics.getTweetCountRange(1), "1-2");
       assert.strictEqual(metrics.getTweetCountRange(2), "1-2");
@@ -204,7 +204,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("recordRetry", { sequential: true }, () => {
+  describe("recordRetry", () => {
     it("should increment retry attempts counter", async () => {
       metrics.recordRetry("publisher", "rate_limit");
 
@@ -217,7 +217,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("recordCircuitBreakerTrip", { sequential: true }, () => {
+  describe("recordCircuitBreakerTrip", () => {
     it("should increment circuit breaker trips counter", async () => {
       metrics.recordCircuitBreakerTrip("database", "write_breaker");
 
@@ -230,7 +230,7 @@ describe("WorkerMetrics", { sequential: true }, () => {
     });
   });
 
-  describe("getRegistry", { sequential: true }, () => {
+  describe("getRegistry", () => {
     it("should return the registry passed in constructor", () => {
       const returned = metrics.getRegistry();
       assert.strictEqual(returned, registry);
