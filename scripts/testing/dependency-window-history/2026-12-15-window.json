@@ -1,0 +1,274 @@
+{
+  "version": 1,
+  "instant": "2026-12-15T04:06:17.237Z",
+  "updates": [
+    {
+      "name": "@eslint/js",
+      "installed": "9.39.5",
+      "target": "10.0.1",
+      "maturedAt": "2024-08-02T20:05:34.825Z",
+      "days": 864,
+      "left": {
+        "reason": "held",
+        "hold": "`@eslint/js`"
+      }
+    },
+    {
+      "name": "@storybook/addon-a11y",
+      "installed": "11.0.0",
+      "target": "11.0.3",
+      "maturedAt": "2026-12-09T11:59:05.626Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@storybook/addon-vitest",
+      "installed": "11.0.0",
+      "target": "11.0.3",
+      "maturedAt": "2026-12-09T12:00:40.387Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@storybook/nextjs-vite",
+      "installed": "11.0.0",
+      "target": "11.0.3",
+      "maturedAt": "2026-12-09T12:00:13.629Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@storybook/react",
+      "installed": "11.0.0",
+      "target": "11.0.3",
+      "maturedAt": "2026-12-09T11:59:58.807Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@testing-library/jest-dom",
+      "installed": "7.0.1",
+      "target": "8.0.0",
+      "maturedAt": "2026-11-26T03:09:34.583Z",
+      "days": 19,
+      "left": {
+        "reason": "peer range: 8.0.0 peers vitest >=5 <6, and vitest is held at 4.1.12 by its hold row; moves with the vitest 5 unit, whose pull request opens before 2026-12-21"
+      }
+    },
+    {
+      "name": "@testing-library/user-event",
+      "installed": "14.6.13",
+      "target": "14.6.14",
+      "maturedAt": "2026-12-09T03:04:57.204Z",
+      "days": 6,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "installed": "8.74.0",
+      "target": "8.75.0",
+      "maturedAt": "2026-12-14T17:06:37.801Z",
+      "days": 0,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "installed": "8.74.0",
+      "target": "8.75.0",
+      "maturedAt": "2026-12-14T17:06:15.850Z",
+      "days": 0,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@vitejs/plugin-react",
+      "installed": "6.3.0",
+      "target": "6.3.1",
+      "maturedAt": "2026-12-09T07:43:16.887Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "@vitest/browser",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:24:37.187Z",
+      "days": 95,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "@vitest/browser-playwright",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:22:01.962Z",
+      "days": 95,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "@vitest/coverage-v8",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:21:54.737Z",
+      "days": 95,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    },
+    {
+      "name": "eslint",
+      "installed": "9.39.5",
+      "target": "10.16.0",
+      "maturedAt": "2026-02-13T22:30:47.920Z",
+      "days": 304,
+      "left": {
+        "reason": "held",
+        "hold": "`eslint`"
+      }
+    },
+    {
+      "name": "eslint-plugin-jsdoc",
+      "installed": "65.4.5",
+      "target": "65.7.4",
+      "maturedAt": "2026-11-20T14:11:33.270Z",
+      "days": 24,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "isomorphic-dompurify",
+      "installed": "4.9.0",
+      "target": "4.10.0",
+      "maturedAt": "2026-12-11T12:09:37.158Z",
+      "days": 3,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "knip",
+      "installed": "6.50.0",
+      "target": "6.53.0",
+      "maturedAt": "2026-12-10T18:20:27.842Z",
+      "days": 4,
+      "left": {
+        "reason": "6.53.0 to 6.56.0 pin oxc-resolver 11.25.0, whose wasm binding pins the pre-release @emnapi/core 2.0.0-beta.3; #1139 takes 6.52.0, the newest mature release that brings no pre-release into the lockfile"
+      }
+    },
+    {
+      "name": "lint-staged",
+      "installed": "17.6.3",
+      "target": "17.7.0",
+      "maturedAt": "2026-12-13T13:25:00.182Z",
+      "days": 1,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "msw",
+      "installed": "2.15.0",
+      "target": "3.0.10",
+      "maturedAt": "2026-10-05T15:45:58.091Z",
+      "days": 70,
+      "left": {
+        "reason": "held",
+        "hold": "`msw`"
+      }
+    },
+    {
+      "name": "prettier",
+      "installed": "3.10.1",
+      "target": "3.10.2",
+      "maturedAt": "2026-12-10T08:35:33.572Z",
+      "days": 4,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "storybook",
+      "installed": "11.0.0",
+      "target": "11.0.3",
+      "maturedAt": "2026-12-09T12:05:30.904Z",
+      "days": 5,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "syncpack",
+      "installed": "15.3.5",
+      "target": "15.5.0",
+      "maturedAt": "2026-12-10T18:20:39.256Z",
+      "days": 4,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "turbo",
+      "installed": "2.11.13",
+      "target": "2.11.14",
+      "maturedAt": "2026-12-13T08:17:32.498Z",
+      "days": 1,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "typescript",
+      "installed": "6.0.3",
+      "target": "7.0.2",
+      "maturedAt": "2026-07-15T15:55:18.431Z",
+      "days": 152,
+      "left": {
+        "reason": "held",
+        "hold": "`typescript`"
+      }
+    },
+    {
+      "name": "vite",
+      "installed": "8.4.0",
+      "target": "8.4.1",
+      "maturedAt": "2026-12-09T03:26:07.850Z",
+      "days": 6,
+      "taken": {
+        "pull": 1139
+      }
+    },
+    {
+      "name": "vitest",
+      "installed": "4.1.12",
+      "target": "5.1.2",
+      "maturedAt": "2026-09-10T12:24:30.312Z",
+      "days": 95,
+      "left": {
+        "reason": "held",
+        "hold": "`vitest` / `@vitest/browser` / `@vitest/browser-playwright` / `@vitest/coverage-v8`"
+      }
+    }
+  ]
+}

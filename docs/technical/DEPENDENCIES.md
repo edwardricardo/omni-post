@@ -13,7 +13,7 @@
 | Tool       | Version | Purpose                                   |
 | ---------- | ------- | ----------------------------------------- |
 | pnpm       | 12.6.0  | Package manager with workspace support    |
-| Turbo      | 2.11.13 | Monorepo build orchestration with caching |
+| Turbo      | 2.11.14 | Monorepo build orchestration with caching |
 | Node.js    | 26      | Runtime (LTS from 2026-10-28; ADR-0038)   |
 | TypeScript | 6.0.3   | Language — strict mode throughout         |
 
@@ -159,7 +159,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package              | Version | Purpose                                           |
 | -------------------- | ------- | ------------------------------------------------- |
 | zod                  | 4.6.5   | Schema validation — TypeScript-native, composable |
-| isomorphic-dompurify | 4.9.0   | HTML sanitization                                 |
+| isomorphic-dompurify | 4.10.0  | HTML sanitization                                 |
 
 ### Observability
 
@@ -317,7 +317,7 @@ Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |
 
-Component stories run on the Storybook 11.0.0 family (since 2026-12-09), unpatched since 2026-10-21: 10.6.3 and later carry Storybook's fix for next 16.4, which `@storybook/nextjs-vite` 10.6.1 needed as a patch ([ADR-0037](ADR-0037-storybook-nextjs-vite-patch-for-next-16-4.md)). No dependency is patched today. Every patched dependency has a record in `scripts/testing/patched-dependencies.json`, which `scripts/testing/patched-dependencies-gate.mjs` holds consistent with `pnpm-workspace.yaml` (fitness #48) and checks against the registry every 6 hours.
+Component stories run on the Storybook 11.0.3 family (since 2026-12-15; the 11 line since 2026-12-09), unpatched since 2026-10-21: 10.6.3 and later carry Storybook's fix for next 16.4, which `@storybook/nextjs-vite` 10.6.1 needed as a patch ([ADR-0037](ADR-0037-storybook-nextjs-vite-patch-for-next-16-4.md)). No dependency is patched today. Every patched dependency has a record in `scripts/testing/patched-dependencies.json`, which `scripts/testing/patched-dependencies-gate.mjs` holds consistent with `pnpm-workspace.yaml` (fitness #48) and checks against the registry every 6 hours.
 
 ### Update cadence
 
@@ -362,16 +362,16 @@ Before a pending pull request is started or resumed, `pnpm check:red` (`scripts/
 | Tool                             | Version | Purpose                                                     |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | eslint                           | 9.39.5  | Static analysis (flat config, v9)                           |
-| eslint-plugin-jsdoc              | 65.4.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
-| @typescript-eslint/parser        | 8.74.0  | TypeScript parser for ESLint                                |
-| @typescript-eslint/eslint-plugin | 8.74.0  | TypeScript lint rules; moves with the parser as one pair    |
-| prettier                         | 3.10.1  | Code formatting                                             |
+| eslint-plugin-jsdoc              | 65.7.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
+| @typescript-eslint/parser        | 8.75.0  | TypeScript parser for ESLint                                |
+| @typescript-eslint/eslint-plugin | 8.75.0  | TypeScript lint rules; moves with the parser as one pair    |
+| prettier                         | 3.10.2  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
-| lint-staged                      | 17.6.3  | Pre-commit staged file linting                              |
-| knip                             | 6.50.0  | Dead code detection                                         |
-| dependency-cruiser               | 18.9.0  | Architecture rules and circular dependency detection        |
+| lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
+| knip                             | 6.52.0  | Dead code detection                                         |
+| dependency-cruiser               | 18.9.1  | Architecture rules and circular dependency detection        |
 | jscpd                            | 5.4.3   | Copy-paste detection                                        |
-| syncpack                         | 15.3.5  | Single-version and literal-range gate (`syncpack lint`)     |
+| syncpack                         | 15.5.0  | Single-version and literal-range gate (`syncpack lint`)     |
 
 ### Standards
 

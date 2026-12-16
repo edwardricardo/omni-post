@@ -405,7 +405,7 @@ This package is not `zlib1g`: every program of the image loads it. Measured on
   as it did on the base to a script that reads the runtime glibc (2.41),
   compresses and expands with zlib, hashes on a worker thread, resolves
   `localhost`, formats a date and writes and reads a file.
-- Trivy 0.76.2, the version the jobs pin, with this repository's `.trivyignore`:
+- Trivy 0.76.2, the version the jobs pinned then, with this repository's `.trivyignore`:
   the base exited 1 with one finding, CVE-2026-136270, and the patched image
   exited 0 with none.
 - The stage stopped with its line when its floor was raised to `deb13u7`, and when
@@ -496,7 +496,7 @@ moves from `>=26.13.1 <27` to `>=26.15.0 <27` in the same pull request, in a
 commit of its own, by the Maintainer's decision of 2026-12-14; `.nvmrc` stays
 `26`.
 
-Trivy 0.76.2, the version the gate names, with the gate's flags (`CRITICAL,HIGH`,
+Trivy 0.76.2, the version the gate named then, with the gate's flags (`CRITICAL,HIGH`,
 exit code 1, table format), its database of 2026-12-14T01:16:37Z and an ignore file
 that holds no entry, produced the last row, over the `linux/amd64` image of each
 digest saved from podman storage with `podman save --format docker-archive`: exit

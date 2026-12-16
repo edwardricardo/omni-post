@@ -538,7 +538,7 @@ jobs:
           # The action hands Trivy the ignore files this input lists, and no other, through
           # TRIVY_IGNOREFILE.
           trivyignores: .trivyignore
-          version: v0.76.2
+          version: v0.77.0
           cache: "false"
           cache-dir: ${{ env.SCANNER_DB_DIR }}
 
@@ -549,7 +549,7 @@ jobs:
       # downloads the Trivy binary from Trivy's release and may update the database), and a
       # required check must not turn red because a print could not run. Same condition as the
       # SARIF step below, for the reasons given there. Trivy reads `.trivyignore` from the working
-      # directory unless told otherwise (`--ignorefile`, default ".trivyignore", in Trivy v0.76.2's
+      # directory unless told otherwise (`--ignorefile`, default ".trivyignore", in Trivy v0.77.0's
       # `trivy image` reference), so the input names it as the other two steps do; the log says
       # when a finding was suppressed, and the audit record holds each such decision.
       - name: Trivy findings of every severity, fixed or not (log only, never gates)
@@ -559,12 +559,12 @@ jobs:
         with:
           image-ref: local/${{ matrix.service }}:scan
           format: "table"
-          # Every severity Trivy reports (`--severity`, Trivy v0.76.2's `trivy image` reference).
+          # Every severity Trivy reports (`--severity`, Trivy v0.77.0's `trivy image` reference).
           severity: "UNKNOWN,LOW,MEDIUM,HIGH,CRITICAL"
           ignore-unfixed: "false"
           exit-code: "0"
           trivyignores: .trivyignore
-          version: v0.76.2
+          version: v0.77.0
           cache: "false"
           cache-dir: ${{ env.SCANNER_DB_DIR }}
 
@@ -573,7 +573,7 @@ jobs:
       # fix is work for no one: `ignore-unfixed` ("Ignore unpatched/unfixed
       # vulnerabilities", the action's README at this commit) sets Trivy's
       # `--ignore-unfixed`, which "displays 'fixed' vulnerabilities only"
-      # (https://trivy.dev/docs/v0.76/guide/configuration/filtering/). The action's
+      # (https://trivy.dev/docs/v0.77/guide/configuration/filtering/). The action's
       # SARIF branch drops only the severity filter, so this one still applies.
       # The findings it leaves out are printed by the step above. `exit-code: 0`
       # because the gate above already decided.
@@ -602,7 +602,7 @@ jobs:
           ignore-unfixed: "true"
           exit-code: "0"
           trivyignores: .trivyignore
-          version: v0.76.2
+          version: v0.77.0
           cache: "false"
           cache-dir: ${{ env.SCANNER_DB_DIR }}
 

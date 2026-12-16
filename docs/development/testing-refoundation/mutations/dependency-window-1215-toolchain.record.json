@@ -1,0 +1,31 @@
+{
+  "base": "c60e3ce3236569308ddeaa2b32bd69edd7e65878",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "fe69a14d3375385ba6a6401e67187a6ea29a27c503e00c49913e235c3c3b9b0a",
+            "head": "590fa58d381a5714c1c4f9d8965c9b7fd2fd38ab24ead98211bb713b658cd82a"
+          },
+          "id": "apps/api/tests/unit/scripts/jsdocRules.test.ts::a React component in the portals or the UI package needs a description only; elsewhere the full form"
+        }
+      ],
+      "id": "require-param-names-the-destructured-parameter",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/jsdocRules.test.ts::the canon rules > a React component in the portals or the UI package needs a description only; elsewhere the full form"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/jsdocRules.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/jsdocRules.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
