@@ -211,7 +211,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
-| fuse.js                  | 7.0.0   | Client-side fuzzy search                  |
+| fuse.js                  | 7.5.0   | Client-side fuzzy search                  |
 
 ### Rich Text Editor
 
