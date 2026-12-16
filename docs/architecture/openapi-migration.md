@@ -103,4 +103,6 @@ fastify.get(
 );
 ```
 
+A response schema describes what leaves, so it is written over the values the body carries. `fastify-type-provider-zod` 7 encodes the answer with the schema (`safeEncode` of Zod) where version 6 parsed it, and the difference shows in two kinds of schema: one with a one-way `transform` or a `z.preprocess` raises on every answer, and one with a `default` or a `.catch()` does not fill in for a missing or invalid value, so that answer is a 500. Shape the value in the handler, or use a `z.codec`, which has both directions. A key the schema does not name is still dropped from the answer.
+
 API-TYPES-1 holds the routes that declare no response schema yet. No portal consumes the document and no code generator reads it; API-TYPES-2 holds the typed clients.
