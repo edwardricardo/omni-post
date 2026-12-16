@@ -207,7 +207,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | ------------------------ | ------- | ----------------------------------------- |
 | tailwindcss              | 4.3.5   | Utility CSS framework                     |
 | lucide-react             | 1.89.0  | Icon library                              |
-| radix-ui                 | 1.8.1   | Accessible component primitives           |
+| radix-ui                 | 1.8.4   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
 | @emoji-mart/react        | 1.1.1   | Emoji picker                              |
@@ -296,7 +296,7 @@ Contains: Result types (`ok()`, `err()`), domain event definitions, CQRS primiti
 
 Shared React components: Button, Dialog, Input, Label, Textarea, Tabs, Badge, Alert, Toast, Tooltip, Progress, Select, Switch, Slider, Checkbox, ScrollArea, Separator, Card, DropdownMenu, Avatar. Also includes the content editor `ContentEditorCore`, a plain-text editor with a character count against the limits of the selected networks, which the client's post editor wraps, and the emoji picker; the rich-text TipTap editor is the client's own (`apps/client/components/templates/TipTapEditor.tsx`).
 
-Built with: radix-ui 1.8.1, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
+Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind-merge 2.6.0.
 
 ---
 
