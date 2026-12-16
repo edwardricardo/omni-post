@@ -27,7 +27,7 @@
       "total": 1205
     },
     "blocks": {
-      "total": 14294,
+      "total": 14295,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14053
+        "BEHAVIOURAL": 14054
       }
     },
     "deleted": {
@@ -10860,14 +10860,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sentryAiPayload.integration.test.ts::sends the span of the call, with its model",
-          "line": 71,
+          "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6325ca6a65db1a47e9a2e1e74a015ae9eda6ba128ede1b363345439f5667ae7b"
         },
         {
           "id": "apps/api/tests/integration/sentryAiPayload.integration.test.ts::sends nothing of the ${what}",
-          "line": 83,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e03d1c143b3cdcbbc9fd73e011b14a5ec247dd6be4d7356ccc9a5a097e246f83"
@@ -10891,14 +10891,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sentryPayload.integration.test.ts::delivers the pg driver's spans to the transport, so the gate reads the instrumented path",
-          "line": 127,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "341118adfc08e15009e80fe39112efd9bae9e09a7d2df49f45e029497d9c6246"
         },
         {
           "id": "apps/api/tests/integration/sentryPayload.integration.test.ts::delivers no span, root or child, that carries db.user",
-          "line": 141,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "638375b158abda4b78997b6bb1621e7729015a67ddea4dcff0ac30a6e621c365"
@@ -10922,14 +10922,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends the ${type} of the request with its method, path and listed headers",
-          "line": 97,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff0071fbb2993aabd34155490587326f92ae3c33b514ed6ab4a07d393ff386b3"
         },
         {
           "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends nothing of ${place}",
-          "line": 113,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "353ef91fdad9e8e695faf66785b71173bdde2eac8a07527fd40d9bee5e7f9b62"
@@ -113605,18 +113605,25 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 3,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::collects no content and nothing of a person",
-          "line": 13,
+          "line": 14,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b13d2a5980ce112e7faede480f4b71f960f7d791a711b6268e456363dca3583"
         },
         {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::sends no value of a parameter the telemetry redacts",
+          "line": 28,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6d4ee33ae8c22489ebae09536baa2b5250effad8965d959631f4c6c76634239"
+        },
+        {
           "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::names the %s headers that may leave, and none that identifies or authorizes",
-          "line": 27,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d62f2f3b09a96a5e41f4c5a3aba9552360bfc9ae2583aaaaae87e00d333f43d"

@@ -136,7 +136,14 @@ export function initSentry(
   });
 
   initialized = true;
-  sentryLogger.info({ environment, tracesSampleRate }, "Sentry initialized");
+  sentryLogger.info(
+    env.TRACING_ENABLED
+      ? { environment, traces: "OpenTelemetry" }
+      : { environment, tracesSampleRate },
+    env.TRACING_ENABLED
+      ? "Sentry initialized for errors alone: TRACING_ENABLED leaves the traces to OpenTelemetry"
+      : "Sentry initialized"
+  );
 }
 
 /**

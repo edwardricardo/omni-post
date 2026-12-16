@@ -15,6 +15,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { connect, type AddressInfo } from "node:net";
 import Fastify from "fastify";
+import { env } from "../../src/config/env.js";
 import { captureError, initSentry, Sentry } from "../../src/observability/sentryInit.js";
 
 const DSN = "https://public@sentry-request-payload.invalid/1";
@@ -41,6 +42,11 @@ describe("what a request leaves in Sentry", () => {
   const app = Fastify({ logger: false });
 
   before(async () => {
+    assert.equal(
+      env.TRACING_ENABLED,
+      false,
+      "the gate reads Sentry's own traces: run it with tracing off"
+    );
     initSentry(DSN, "integration", 1);
     const transport = Sentry.getClient()?.getTransport();
     assert.ok(transport, "initSentry did not create a Sentry client with a transport");

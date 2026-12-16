@@ -14,6 +14,7 @@ import { after, before, describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { env } from "../../src/config/env.js";
 import { initSentry, Sentry } from "../../src/observability/sentryInit.js";
 
 const DSN = "https://public@sentry-ai-payload.invalid/1";
@@ -26,6 +27,11 @@ describe("what a call to an AI provider leaves in Sentry", () => {
   let server: Server;
 
   before(async () => {
+    assert.equal(
+      env.TRACING_ENABLED,
+      false,
+      "the gate reads Sentry's own traces: run it with tracing off"
+    );
     initSentry(DSN, "integration", 1);
     const transport = Sentry.getClient()?.getTransport();
     assert.ok(transport, "initSentry did not create a Sentry client with a transport");

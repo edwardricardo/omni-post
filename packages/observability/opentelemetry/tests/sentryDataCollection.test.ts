@@ -7,6 +7,7 @@
  * @layer infrastructure
  */
 import { describe, expect, it } from "vitest";
+import { SENSITIVE_QUERY_PARAMETERS } from "../src/queryRedaction.js";
 import { SENTRY_DATA_COLLECTION } from "../src/sentryDataCollection.js";
 
 describe("SENTRY_DATA_COLLECTION", () => {
@@ -21,6 +22,12 @@ describe("SENTRY_DATA_COLLECTION", () => {
       databaseQueryData: false,
       queues: false,
       stackFrameVariables: false,
+    });
+  });
+
+  it("sends no value of a parameter the telemetry redacts", () => {
+    expect(SENTRY_DATA_COLLECTION.urlQueryParams).toEqual({
+      deny: [...SENSITIVE_QUERY_PARAMETERS],
     });
   });
 

@@ -28,6 +28,7 @@
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
+import { env } from "../../src/config/env.js";
 import { initSentry, Sentry } from "../../src/observability/sentryInit.js";
 
 /** A DSN on the reserved `.invalid` domain; the in-memory transport sends nothing anyway. */
@@ -96,6 +97,11 @@ describe("the API's Sentry payload", () => {
   let disconnect: (() => Promise<void>) | undefined;
 
   before(async () => {
+    assert.equal(
+      env.TRACING_ENABLED,
+      false,
+      "the gate reads Sentry's own traces: run it with tracing off"
+    );
     initSentry(DSN, "integration", 1);
     const client = Sentry.getClient();
     const transport = client?.getTransport();
