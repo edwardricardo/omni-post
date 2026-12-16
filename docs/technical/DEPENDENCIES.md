@@ -150,9 +150,9 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                       | Version  | Purpose                  |
 | ----------------------------- | -------- | ------------------------ |
-| @aws-sdk/client-s3            | 3.1091.0 | S3-compatible storage    |
-| @aws-sdk/s3-presigned-post    | 3.1091.0 | Direct upload presigning |
-| @aws-sdk/s3-request-presigner | 3.1091.0 | Download URL presigning  |
+| @aws-sdk/client-s3            | 3.1187.0 | S3-compatible storage    |
+| @aws-sdk/s3-presigned-post    | 3.1187.0 | Direct upload presigning |
+| @aws-sdk/s3-request-presigner | 3.1187.0 | Download URL presigning  |
 
 ### Validation
 
