@@ -206,7 +206,7 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | Package                  | Version | Purpose                                   |
 | ------------------------ | ------- | ----------------------------------------- |
 | tailwindcss              | 4.3.5   | Utility CSS framework                     |
-| lucide-react             | 1.80.0  | Icon library                              |
+| lucide-react             | 1.89.0  | Icon library                              |
 | radix-ui                 | 1.8.1   | Accessible component primitives           |
 | class-variance-authority | 0.7.1   | Component variant management              |
 | recharts                 | 3.11.3  | Data visualization (analytics dashboards) |
