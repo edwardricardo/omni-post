@@ -9,8 +9,7 @@
  */
 
 import type { AdminUser, PrismaClient } from "@infra/prisma";
-import { withGucBoundTransaction } from "@infra/prisma/extensions/tenantGuc.js";
-import { getAmbientGucScope } from "../../security/tenantContext.js";
+import { withTenantTransaction } from "../../infrastructure/unitofwork/tenantTransaction.js";
 import { ok, err, type Result } from "@shared/types";
 import {
   MFA_SUBJECT_TYPE,
@@ -426,7 +425,7 @@ export class AdminAuthService {
     const { sub: userId, sessionId } = token.value;
     // One transaction: a session ended without its record could never be recorded afterwards,
     // since a repeated sign-out finds nothing left to end.
-    await withGucBoundTransaction(this.prisma, getAmbientGucScope(), async (tx) => {
+    await withTenantTransaction(this.prisma, async (tx) => {
       const ended = await tx.adminSession.updateMany({
         where: { id: sessionId, userId, isActive: true },
         data: {
