@@ -80,6 +80,7 @@ import {
   closeSync,
   constants,
   copyFileSync,
+  fstatSync,
   lstatSync,
   mkdirSync,
   openSync,
@@ -908,6 +909,29 @@ function buildEnvironment() {
 }
 
 /**
+ * @description Reads a regular file through one descriptor, so what is checked is what is read: a
+ *   link is not followed, and a pipe does not hold the process.
+ * @param {string} file
+ * @returns {string} Its text, or the empty string when no regular file is there or it cannot be read.
+ */
+function textOfFile(file) {
+  /** @type {number} */
+  let descriptor;
+  try {
+    descriptor = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+  } catch {
+    return "";
+  }
+  try {
+    return fstatSync(descriptor).isFile() ? readFileSync(descriptor, "utf8") : "";
+  } catch {
+    return "";
+  } finally {
+    closeSync(descriptor);
+  }
+}
+
+/**
  * @description Checks what the build of one portal left: a `static` directory reached through no
  *   link that holds files alone, at least one, and a `BUILD_ID` that holds a build id.
  * @param {string} root The checkout's real path.
@@ -927,13 +951,7 @@ function emittedBy(root, portal) {
   if ("problem" in listed) return listed;
   if (listed.files.length === 0) return { problem: `${label} holds no file` };
   const idFile = path.join(next, "BUILD_ID");
-  /** @type {string} */
-  let buildId = "";
-  try {
-    if (lstatSync(idFile).isFile()) buildId = readFileSync(idFile, "utf8").trim();
-  } catch {
-    buildId = "";
-  }
+  const buildId = textOfFile(idFile).trim();
   if (!BUILD_ID.test(buildId))
     return { problem: `apps/${portal}/.next/BUILD_ID does not hold a build id` };
   return { files: listed.files, buildId };

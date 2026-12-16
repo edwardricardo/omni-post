@@ -1121,6 +1121,8 @@ interface Emitted {
   readonly links?: Readonly<Record<string, string>>;
   /** What `.next/static` is instead of a directory: gone, or a link to the files it held. */
   readonly staticIs?: "missing" | "linked";
+  /** The file `BUILD_ID` is a link to, instead of a file that holds the id. */
+  readonly buildIdLinksTo?: string;
 }
 
 interface BuildDouble {
@@ -1245,6 +1247,7 @@ const pnpmDouble = (build: BuildDouble, size: SizeDouble): string =>
     "      mkdirSync(path.dirname(target), { recursive: true });",
     "      symlinkSync(pointee, target);",
     "    }",
+    '    if (emitted.buildIdLinksTo !== undefined) symlinkSync(emitted.buildIdLinksTo, path.join(next, "BUILD_ID"));',
     '    const emittedStatic = path.join(next, "static");',
     '    if (emitted.staticIs === "missing") rmSync(emittedStatic, { recursive: true });',
     '    if (emitted.staticIs === "linked") {',
@@ -1676,6 +1679,25 @@ describe("--record", () => {
             client: { buildId: null, files: { "chunks/3h8w9xmvzmdsx.js": chunk(CLIENT_BODY) } },
           },
         }),
+      makeSize(),
+      () => "apps/client/.next/BUILD_ID does not hold a build id",
+    ],
+    [
+      "a build whose build id is a link to a file that holds one",
+      () => {
+        const elsewhere = path.join(scratch, "elsewhere-id");
+        writeFileSync(elsewhere, "ClientBuild1");
+        return makeBuild({
+          portals: {
+            ...makeBuild().portals,
+            client: {
+              buildId: null,
+              buildIdLinksTo: elsewhere,
+              files: { "chunks/3h8w9xmvzmdsx.js": chunk(CLIENT_BODY) },
+            },
+          },
+        });
+      },
       makeSize(),
       () => "apps/client/.next/BUILD_ID does not hold a build id",
     ],
