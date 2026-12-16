@@ -21,10 +21,14 @@ const eslint = new ESLint({ cwd: REPO_ROOT });
  * @param file - The path, from the repository root, the source is linted under
  * @param source - The text of the file
  * @returns The line of each report, in order
+ * @throws {Error} When ESLint cannot parse the source, so an empty answer always means no report
  */
 async function reportedLines(file: string, source: string): Promise<number[]> {
   const [result] = await eslint.lintText(source, { filePath: path.join(REPO_ROOT, file) });
-  return (result?.messages ?? [])
+  if (result === undefined || result.fatalErrorCount > 0) {
+    throw new Error(`ESLint did not read ${file}: ${JSON.stringify(result?.messages)}`);
+  }
+  return result.messages
     .filter((message) => message.message.startsWith("Tailwind 4 removed"))
     .map((message) => message.line);
 }

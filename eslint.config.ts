@@ -408,7 +408,8 @@ export default defineConfig([
         ].map((selector) => ({
           selector: selector.replace(
             "PATTERN",
-            String.raw`/(^|[\s:!])((bg|text|border|divide|ring|placeholder)-opacity-|flex-(shrink|grow)(-|!|\s|$)|overflow-ellipsis|decoration-(slice|clone))/`
+            () =>
+              String.raw`/(^|[\s:!])((bg|text|border|divide|ring|placeholder)-opacity-|flex-(shrink|grow)(-|!|\s|$)|overflow-ellipsis|decoration-(slice|clone))/`
           ),
           message:
             "Tailwind 4 removed this utility: write the opacity after the colour (bg-black/50), shrink-* and grow-*, text-ellipsis, or box-decoration-*.",
