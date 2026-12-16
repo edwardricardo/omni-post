@@ -123,7 +123,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 
 | Package               | Version | Purpose           | Why Chosen                                     |
 | --------------------- | ------- | ----------------- | ---------------------------------------------- |
-| openai                | 6.33.0  | OpenAI API client | GPT-4 for content generation, primary provider |
+| openai                | 6.49.0  | OpenAI API client | GPT-4 for content generation, primary provider |
 | @google/genai         | 1.20.0  | Google Gemini API | Fast fallback, cost-efficient for simple tasks |
 | (Perplexity via REST) | —       | Perplexity Sonar  | Web-aware predictions, no SDK needed           |
 
