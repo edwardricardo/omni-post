@@ -451,6 +451,30 @@ describe("--compare: the classes of a file and the exit code", () => {
       )
     );
   });
+
+  it("exits 1 and prints absent for a check only one record holds, on whichever side it is missing", () => {
+    const added = { name: "admin · a check the tip adds", size: 12_345 };
+    const base = writeRecord("base", makeRecordSpec());
+    const tip = writeRecord(
+      "tip",
+      makeRecordSpec({ commit: TIP_COMMIT, sizeLimit: [...makeFigures().slice(0, 1), added] })
+    );
+
+    const result = compare("--compare", base, tip);
+
+    expect(result.status).toBe(1);
+    expect(result.stdout).toBe(
+      lines(
+        ...header(base, tip),
+        summary("admin", { identical: 4 }),
+        summary("client", { identical: 2 }),
+        figureLine(ADMIN_CHECK, 855_154, 855_154),
+        `size-limit\t${CLIENT_CHECK}\t1398068 -> absent`,
+        `size-limit\t${added.name}\tabsent -> 12345`,
+        different({}, 2)
+      )
+    );
+  });
 });
 
 describe("--compare: the mask of identifiers", () => {
@@ -1095,6 +1119,8 @@ interface Emitted {
   readonly buildId: string | null;
   readonly files: Readonly<Record<string, string>>;
   readonly links?: Readonly<Record<string, string>>;
+  /** What `.next/static` is instead of a directory: gone, or a link to the files it held. */
+  readonly staticIs?: "missing" | "linked";
 }
 
 interface BuildDouble {
@@ -1192,7 +1218,7 @@ const logCall = (program: string): string =>
 const pnpmDouble = (build: BuildDouble, size: SizeDouble): string =>
   [
     `#!${process.execPath}`,
-    'const { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } = require("node:fs");',
+    'const { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } = require("node:fs");',
     'const path = require("node:path");',
     logCall("pnpm"),
     "const args = process.argv.slice(2);",
@@ -1218,6 +1244,12 @@ const pnpmDouble = (build: BuildDouble, size: SizeDouble): string =>
     '      const target = path.join(next, "static", file);',
     "      mkdirSync(path.dirname(target), { recursive: true });",
     "      symlinkSync(pointee, target);",
+    "    }",
+    '    const emittedStatic = path.join(next, "static");',
+    '    if (emitted.staticIs === "missing") rmSync(emittedStatic, { recursive: true });',
+    '    if (emitted.staticIs === "linked") {',
+    '      renameSync(emittedStatic, path.join(next, "elsewhere"));',
+    '      symlinkSync(path.join(next, "elsewhere"), emittedStatic);',
     "    }",
     "  }",
     "  for (const [file, text] of Object.entries(build.rewrites ?? {})) writeFileSync(path.join(process.cwd(), file), text);",
@@ -1515,6 +1547,22 @@ describe("--record", () => {
       () => `the record directory is not empty: ${path.join(scratch, "out", "tip-a")}`,
     ],
     [
+      "a directory that is a file",
+      () => {
+        put(path.join(scratch, "out"), "a file");
+        return path.join(scratch, "out");
+      },
+      () => `the record directory is not a directory: ${path.join(scratch, "out")}`,
+    ],
+    [
+      "a directory it cannot read, since a file stands where its parent would be",
+      () => {
+        put(path.join(scratch, "out"), "a file");
+        return path.join(scratch, "out", "tip-a");
+      },
+      () => `the record directory cannot be read: ${path.join(scratch, "out", "tip-a")}`,
+    ],
+    [
       "a tree with a change to a tracked file",
       () => {
         appendFileSync(path.join(tree, TRACKED), "// edited\n");
@@ -1586,6 +1634,28 @@ describe("--record", () => {
       makeSize(),
       () => "apps/client/.next/static holds no file",
     ],
+    ...[
+      ["leaves no .next/static", "missing", "is missing"],
+      ["leaves a .next/static that is a link", "linked", "is reached through a link"],
+    ].map(
+      ([what = "", staticIs = "", problem = ""]) =>
+        [
+          `a build that ${what}`,
+          () =>
+            makeBuild({
+              portals: {
+                ...makeBuild().portals,
+                client: {
+                  buildId: "ClientBuild#",
+                  files: { "chunks/3h8w9xmvzmdsx.js": chunk(CLIENT_BODY) },
+                  staticIs: staticIs === "linked" ? "linked" : "missing",
+                },
+              },
+            }),
+          makeSize(),
+          () => `apps/client/.next/static ${problem}`,
+        ] as const
+    ),
     [
       "a build that writes no build id",
       () =>
