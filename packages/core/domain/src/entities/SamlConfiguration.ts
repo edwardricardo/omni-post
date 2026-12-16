@@ -80,7 +80,7 @@ export class SamlConfiguration {
       );
     }
 
-    const idpEntityId = input.idpEntityId.trim();
+    const idpEntityId = input.idpEntityId?.trim();
     for (const [field, value, name] of [
       ["idpEntityId", idpEntityId, "IdP entity ID"],
       ["idpCertificate", input.idpCertificate?.trim(), "IdP certificate"],

@@ -41,7 +41,8 @@ describe("an OpenID Connect provider that does not answer", () => {
   });
 
   afterEach(async () => {
-    vi.restoreAllMocks();
+    // This spy alone: restoring every mock would put back the hoisted one that keeps env files out.
+    vi.mocked(AbortSignal.timeout).mockRestore();
     vi.unstubAllGlobals();
     await closeSsoApp();
   });
