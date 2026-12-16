@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1188,
+      "total": 1189,
       "byShape": {
-        "test": 955,
+        "test": 956,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1043,
+        "KEEP": 1044,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1179,
+      "machine": 1180,
       "confirmed": 9,
-      "total": 1188
+      "total": 1189
     },
     "blocks": {
-      "total": 14177,
+      "total": 14179,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13936
+        "BEHAVIOURAL": 13938
       }
     },
     "deleted": {
@@ -82055,6 +82055,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f654c8bd6619f0dbf7849275fd15f45259eb82b6863c60ab488965f41e1b4840"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client disconnects while an onSend hook holds the 401",
+          "line": 159,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "583a5235d88d6f58409823d1c1d89ef810fca1079a442c55ae1ef07ade8f1456"
+        },
+        {
+          "id": "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts::never runs the protected handler when the client left while an earlier hook awaited I/O, because the API's onSend hooks end the 401 before the reply is read",
+          "line": 178,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "760f15828ea23f23a418cce28f116cf7878191e030acb2fe7ea6115b7bc99fd2"
         }
       ],
       "verdict": "KEEP",

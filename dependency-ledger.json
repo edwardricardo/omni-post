@@ -2763,6 +2763,7 @@
             "apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts",
             "apps/api/tests/unit/metricsPlugin.composed.test.ts",
             "apps/api/tests/unit/postRoutes.test.ts",
+            "apps/api/tests/unit/security/authRefusalOnClientDisconnect.test.ts",
             "apps/api/tests/unit/securityHeaders.test.ts",
             "apps/api/tests/unit/usage/usageRoutesOwnership.test.ts"
           ]
