@@ -71132,441 +71132,441 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::throws from the body of every exported function and method, and keeps the constructor, the other functions and the top level",
-          "line": 310,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3610c529abf9342c96638d1378b01e0b0f691764d66acfefdeb096027c01233"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the exported components of a .tsx module and keeps the JSX of the others as written",
-          "line": 346,
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39d9ebddad6abbc8cbea8cf44b617d17b260969f29ca6ad39eaf4ad14f9f0b69"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::returns a module that exports no function byte for byte, with nothing gutted",
-          "line": 369,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1509a6541abe4848d279c164e37d172b696dc0eea08f24cb9e02d8946d13acc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts only the public members of an exported class, so a constructor that calls the others still constructs",
-          "line": 376,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7972d23240ea70cc053b5c9e90a2f7a308872cb01836bf294026ad8c760f3494"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts through as and satisfies, an exported object's functions and an exported call's function arguments, and names the exports it leaves",
-          "line": 420,
+          "line": 427,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d197ea2919567299f4c5e15d803bf11f11cae12e8830651867155ed26d896e2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names an exported namespace as left ungutted, and returns its module as written",
-          "line": 499,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ccdf15fcbea9041a2b1e1da93e4044b50da5059efe124ae6b68d2cd9c02dbe2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::anchors the describe titles and the block title joined by spaces, every regular expression character escaped",
-          "line": 512,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b6fda90e4134430442032a6a28724eca2a8d974540b14a17af806b9ca2d32b4"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves a slash as written, which both runners' patterns read literally",
-          "line": 521,
+          "line": 528,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "086e133d90b12b01cbaece082dccceefddca4d81caa84b74f35f85e06b80eb4f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::matches any value where an each title formats one or a template literal interpolates one",
-          "line": 528,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bbb0dfa713c7df316c8eda364eb502d2ea07b7f45abda731b8b7af8ac9899e3"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a vitest block from its config's directory with the JSON reporter",
-          "line": 537,
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a vitest block from its config's directory, its JSON report written beside the probe worktree",
+          "line": 544,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a6197d53c9ba4b2314654903e84e9a24dabc259cab44c72245cca0400c31ec68"
+          "bodyHash": "d78ec5fab96b4d2e860a5987ee7d42c4ad662d12add3c20a2162032bd5f2010c"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a node:test block as run-tests.sh runs one file, with its summary reporter and the name pattern",
-          "line": 560,
+          "line": 572,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "411e3e662b6af326d658da901c2e09c92228f747dcf11c8653f7db981b962d5b"
+          "bodyHash": "1a3a129ba23cc8f1c22e894a12544a5025dc1cb051782ff417a2d74eccdea738"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s",
-          "line": 602,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "735a8e3ad2129c5b31777a350b1bc13b0c15654487f237f9da528b6729a70c7c"
+          "bodyHash": "17f7cbbabd4c18b5dc24d307358bf9cc7016d3f0c45417579c23eaf8bbf825ff"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads the report among a suite's own JSON log lines, printed before it and after it",
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads no report from %s",
           "line": 669,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8faa1ba61c96b222c6cc240c6de7317d62a9e74d22bbbf2d74a319b8cc5c778a"
+          "bodyHash": "714b226088bc932ac14984fde01116cb60bb225180b27a4449e8b461614ad533"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads no report when vitest printed no JSON",
-          "line": 679,
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s, the only one of its file that runs",
+          "line": 719,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b48fdd222bb0415a270a9fa030f22848e6ac8643b654bdc8d956c099a3111317"
+          "bodyHash": "9e599c4372b313d88eacf79e7fc3eea629c2271ca3d5d53a34615d669a5e5864"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s #2",
-          "line": 695,
+          "line": 738,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23ef43427c24f554c809fd826027e9696bd4af64a86fc5ba8d4d126addc81032"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps the first-party production modules the closure reached, sorted, and no test, helper, runner, test configuration, declaration or data file",
-          "line": 788,
+          "line": 831,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c58b0296e04b6f8fa10e84e080ce20debed56fd2899be21df28579807047b11"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves out the listed test infrastructure, by exact path and by glob, and keeps a production module only its own test imports",
-          "line": 823,
+          "line": 866,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0c6a1fc44ab93fa5f635bee1b54f96a6d3b24ebb873751bf99469bcdae3b2ee"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::hashes the test's text and every subject module's path and text, whatever their order",
-          "line": 841,
+          "line": 884,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca976ae75890430d8e617ce067f47cd982c8cf5ffeb9274d656f8e7064e69521"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes every EXISTENCE-ONLY, CONDITIONAL-ONLY and TITLE-CONTRADICTION block of an ADJUDICATE file and 5 % of the runnable BEHAVIOURAL blocks, sorted by id",
-          "line": 901,
+          "line": 944,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c20f8d1bbf1dea6cfecf55e7e5d77b9c818a3b3a0b44d4fd0272046651c631c3"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::draws the same sample from the same seed, and other samples from other seeds",
-          "line": 948,
+          "line": 991,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "919b2aa43325f9d3eafcd99d57e3dcf9bf314dd26be2a36f6f606f0b946f0447"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::samples %i runnable BEHAVIOURAL blocks down to %i",
-          "line": 960,
+          "line": 1003,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea3d87c0bab3a77e03f36f00f05a85435e085eabc1ed70b2d4f0881a0688ee40"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::caps the plan at --limit, from the start of its order",
-          "line": 979,
+          "line": 1022,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae4b585804edff2ac8145599d0005de9c63e63039974c6adab5aa706ddab3704"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes the one block --only names, whatever its class, and names an id the ledger lacks",
-          "line": 983,
+          "line": 1026,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0a4902ede9d73a43571ee625cb23778a504e35830f05a2022a239ce6884be51"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::renders the same bytes whatever order the probes arrive in, every key sorted and no timestamp",
-          "line": 1032,
+          "line": 1075,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6440d005026482071c7c4aa986eb0fb896b8ca31e97081d13521f6ec646f08f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::rates each class's GREEN over its conclusive probes, and marks one a lint-rule candidate at 90 %, whatever its LOAD-ERROR count",
-          "line": 1067,
+          "line": 1110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2ac8c990eb16dcaeefa10909c7eef2d4975892d41208833666f0dc2038c5ff3"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::rates and marks no class without a conclusive probe",
-          "line": 1102,
+          "line": 1145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9f4170d5202a578455ff216b2d822804b59e62e8c7445fa7b3219e5e1ae1317"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::marks no class that falls short of 90 %",
-          "line": 1122,
+          "line": 1165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d06a5492eee816009f777cb77c082a7752b7b25c1e357c59efed026cf2814944"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::accepts what renderProbes writes, and no other JSON",
-          "line": 1144,
+          "line": 1187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99d4ca8c903e942c77c838be72bd8f9b1d5a26dec7c5e0c71275f0afe62bb048"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses %j as a usage error",
-          "line": 1270,
+          "line": 1325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d78296dfbc441483b8efea116bf78d9f93b0d050ba61570d48ca7ceaca3c71e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a source tree with uncommitted changes, naming them, before any worktree exists",
-          "line": 1286,
+          "line": 1341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1439690b8bf3920f2f77012d673d3a78db1dd2ce53d294339b056a41615d1bf2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::puts its worktree in a private directory of its own under --worktree-root, never in a path planted there, and removes both",
-          "line": 1312,
+          "line": 1367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42a6c5abc2fad693ea1e8f5e6bd490b44161a75d6d1913fcdfb5524492632544"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::removes its private directory when git cannot add the worktree, and calls no runner",
-          "line": 1342,
+          "line": 1397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d984f6583005326356cf1a12f22e4e5ba5146db46f78d1583369bf368fd59dc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps its private directory, with the worktree in it, when git cannot remove the worktree, names the failure and writes no probes.json",
-          "line": 1361,
+          "line": 1416,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3a5f19df06243620fbaaea08e497678e1a26b3c9e91d3e17afa8212f13866667"
+          "bodyHash": "33d3d63deace665133753d6018f5ea99531b2530bbdae55eca366ce7b6f8fa61"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::exits 3 when probes.json cannot be written, after removing the worktree, and claims no write",
-          "line": 1402,
+          "line": 1457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1090e9c5ff4684557dab12546c68e8ffd96ac532ee61a615bf7565a9313c44ad"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves an earlier probes.json byte-identical, and no temp file, when the write fails after its file is open",
-          "line": 1424,
+          "line": 1479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50fe091a68debe5e59d09bf445c59e5f948c8b064d1ff40a93265f0804fa95f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::removes its temp file and leaves --out as it was when the rename onto --out fails",
-          "line": 1450,
+          "line": 1505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcef624a96a291fa1d7fe7fdc4f260fff592d79b934d85d0190037b19961faf1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a run beside a temp file an earlier run left behind, naming it, under this repository's ignore rules",
-          "line": 1471,
+          "line": 1526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fdccd55d9be938bccd230e88ab500e8ad745e778c74198f9db49ca92e5907af"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows a symlinked --out: the link stays a link, and the file it names gets the record",
-          "line": 1490,
+          "line": 1545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a5256561799fa5bec0f3cb6fb8386e8667e59f78592c465aacfccd1f5cdd510"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a tracked symlinked --out whose file is a tracked file that is no probes.json, naming that file",
-          "line": 1513,
+          "line": 1568,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d0532534f954438d30ead76e5991cf46e8d5154510f22df5f7399ad9626cd46"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps the mode of an earlier probes.json it replaces",
-          "line": 1549,
+          "line": 1604,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed27a1fc7fe1b94cff00f5e1c8e1b4cb8c958317b3ceda943d115f77cfebcf3d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::never gives two runs the same path",
-          "line": 1569,
+          "line": 1624,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8f3e3057a6f193c5222c5b7c2cd4f93293ba60f1c9c619776fe084468e37907"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a --worktree-root it cannot create a private directory in, before any worktree exists",
-          "line": 1594,
+          "line": 1649,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e6fb95d1e3bc194a221c7d583616fe63b9db075bb9e2bb025f3e6aea4d0b89c"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes in one detached worktree, guts the subject for the run, restores it, writes probes.json and removes the worktree",
-          "line": 1617,
+          "line": 1672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9ef2ebeced3ba9d2a6febe95696298b7b6edb82627c4f6717d368f39ad0f9fb7"
+          "bodyHash": "7aa2093fb54d589ec539cc971e0cfb1f2c63df249e1c0cc7ca313c134c52724d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::aborts with 3, naming the files, when a probe leaves the probe worktree dirty, and still removes it",
-          "line": 1737,
+          "line": 1794,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb7aeaa9de1a82de800d0c0944000f06a00300fabfeda7f90b27c60afcd62e9f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::returns 1 for an --only id the ledger lacks, writes nothing and removes the worktree",
-          "line": 1762,
+          "line": 1819,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0131ebf90ebda4c0196d2b7cb1741b9a20eaaadc2cf1c182348e52533090cf6"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::resolves a test's import of a workspace package by its name to the module it guts",
-          "line": 1784,
+          "line": 1841,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f817f3e3192771a2763e35dede40e40dafe77544c906343f998cdc0011db408"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::ignores its own uncommitted --out inside the source tree, the default one, and probes",
-          "line": 1818,
+          "line": 1875,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fbbfcc747c17ccd833f14a2fafbf818c772d220a452d88638e102e77e117dc9"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::still refuses every other change beside its own committed and modified --out",
-          "line": 1848,
+          "line": 1905,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dc799d31232b9f627891ea8bbb41b5938134b6246b317e83a7119035b264011"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses an uncommitted probes.json in the source tree when --out names another file",
-          "line": 1877,
+          "line": 1934,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59cbac3c6aa1bb669107c569a880e956565b84f0b88f9307b77bfd6854979f4b"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses an --out that names a tracked file which is no probes.json of this tool, and leaves it as it was",
-          "line": 1896,
+          "line": 1953,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccdb322ecd8e9ec91ce3d74bcec27047e733bea6a00f9873008ceabae9dfbd69"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a --worktree-root inside the source tree before any worktree exists",
-          "line": 1916,
+          "line": 1973,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ff569502bac159c26bd78a4f261b919690b2d9148be87f515aacbf4c81db5b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the production modules a re-export reaches, whichever module re-exports them",
-          "line": 1943,
+          "line": 2000,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2525b8417a071bc441ff957c7699fde337ac15282c8c97bccc18ab8bfe05f62c"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the client a package's index re-exports beside the test client, keeps the test client, and guts a module only its test imports",
-          "line": 1989,
+          "line": 2046,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7323f2af20c30bf91badb4d6946ff2e749687c1439faf81885a6ea5b177e84d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts every base class up a chain across modules, through a package's index, from a subclass the test imports",
-          "line": 2097,
+          "line": 2154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32594940bf20df437540a56dc900381b3e3405d259f6d5ac555503cad289aa10"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows no base class a third-party package defines",
-          "line": 2126,
+          "line": 2183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a401dd34944b1171f4a6a56f0eaec78765fefdd21daaacf4ec081ff6209ca70d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows a base class into a listed test-infrastructure module and leaves it as written",
-          "line": 2142,
+          "line": 2199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "836a377dfde4ca31336a4eb6a32d775d7403c00635c07acc9802a52d7f7559f2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::records the exports of its subject it leaves ungutted, so a GREEN there reads as partial",
-          "line": 2162,
+          "line": 2219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49768796df1de6d1372c74f544c43a489f273d6cb12e99a1af28452fd0ca908b"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names a temp file beside %s that no ignore rule of this repository matches, so a leftover shows in git status",
-          "line": 2188,
+          "line": 2245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a86c667084769d6d1125dba6df7fa5352af352a119169aa560676e3ff96cb72f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::kills the runner's whole process group when it times out, its workers included",
-          "line": 2236,
+          "line": 2293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da88f9d2613d4735e6d83c16a66dda45a5a5cf60e3c01ec8acc34c55c12deb06"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::kills a worker its runner leaves behind when the runner ends on its own",
-          "line": 2252,
+          "line": 2309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c8d3cf26616159790140a54423e2be773e513e7d2231163792e0c7361d16dc9"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names a command that cannot start",
-          "line": 2268,
+          "line": 2325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "536f35e31239860830bfc31a828e6237a63a34dab06c407cddc3392c9416c0e6"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::%s kills the runner's process group, restores and removes the worktree whatever a second signal does, and exits %i",
-          "line": 2305,
+          "line": 2362,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7796f589edcce1f7b97b71bcdfdec3fd37d0e9f0febc312a3b1c7854f51e3a04"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::writes no probes.json, and leaves an earlier one as it was, when a signal arrives after the last probe",
-          "line": 2386,
+          "line": 2443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "285cd90eae8001106e3bd4dc6630918ba0289eab90f9a286c4cbb5b08357421b"

@@ -64,6 +64,12 @@ export const RUNNABLE = /^(vitest|node):/;
 /** The node:test reporter `apps/api/scripts/run-tests.sh` reads its verdict from. */
 const SUMMARY_REPORTER = "scripts/testing/node-summary-reporter.mjs";
 
+/** What joins the titles of a block in the name vitest's `-t` matches. */
+const VITEST_FILTER_SEPARATOR = " ";
+
+/** Where a vitest run writes its report, from the root of the probe worktree: beside it. */
+const VITEST_REPORT = "../vitest-report.json";
+
 /** The per-test budget `run-tests.sh` gives node:test, in milliseconds. */
 export const NODE_TEST_TIMEOUT = 30_000;
 
@@ -154,7 +160,9 @@ const PROBES_FILE = fileURLToPath(new URL("../../../probes.json", import.meta.ur
  * @property {string} cwd Repository-relative, `.` for the root.
  * @property {string[]} argv
  * @property {string} file The test, relative to `cwd`.
- * @property {string} pattern The name pattern it passes.
+ * @property {string} pattern Matches the full name the runner's report gives the block.
+ * @property {string | null} report Where the run writes its report, relative to `cwd`, or `null` when
+ *   it prints it.
  *
  * @typedef {object} Verdict
  * @property {Outcome} outcome
@@ -299,36 +307,43 @@ function segmentPattern(segment) {
 }
 
 /**
- * @description The pattern that selects one block by its full name, the titles of the blocks
- *   around it and its own joined by spaces, which is what vitest's `-t` and node:test's
- *   `--test-name-pattern` both match.
+ * @description The pattern that matches one block's full name, the titles of the blocks around it
+ *   and its own, joined. A space joins them in the `fullName` of vitest's JSON report and in what
+ *   node:test's `--test-name-pattern` matches; {@link VITEST_FILTER_SEPARATOR} joins them in what
+ *   vitest's `-t` matches.
  * @param {readonly string[]} describe The titles around the block, outermost first.
  * @param {string} title
+ * @param {string} [separator]
  * @returns {string}
  */
-export function testNamePattern(describe, title) {
-  return `^${[...describe, title].map(segmentPattern).join(" ")}$`;
+export function testNamePattern(describe, title, separator = " ") {
+  return `^${[...describe, title].map(segmentPattern).join(separator)}$`;
 }
 
 /**
  * @description Builds the command that runs one block alone: vitest from its config's directory
  *   with the JSON reporter, or node:test the way `run-tests.sh` runs one file, from the package
- *   directory above the runner's `scripts/`.
+ *   directory above the runner's `scripts/`. vitest writes its report to a file, since a suite
+ *   prints to the same stdout; the file sits beside the probe worktree, which a run must leave clean.
  * @param {string} file The test, repository-relative.
  * @param {string} runner A `vitest:<config>` or `node:<runner>#<tier>` label.
- * @param {string} pattern
+ * @param {{ readonly describe: readonly string[], readonly title: string }} [block] The titles that
+ *   name the block; a caller that reads only where the runner works leaves it out.
  * @returns {Command}
  */
-export function probeCommand(file, runner, pattern) {
+export function probeCommand(file, runner, { describe, title } = { describe: [], title: "" }) {
+  const pattern = testNamePattern(describe, title);
   if (runner.startsWith("vitest:")) {
     const config = runner.slice("vitest:".length);
     const cwd = path.posix.dirname(config);
     const relative = path.posix.relative(cwd, file);
+    const report = path.posix.relative(cwd, VITEST_REPORT);
     return {
       runner: "vitest",
       cwd,
       file: relative,
       pattern,
+      report,
       argv: [
         "pnpm",
         "exec",
@@ -338,8 +353,9 @@ export function probeCommand(file, runner, pattern) {
         "--config",
         path.posix.basename(config),
         "-t",
-        pattern,
+        testNamePattern(describe, title, VITEST_FILTER_SEPARATOR),
         "--reporter=json",
+        `--outputFile.json=${report}`,
       ],
     };
   }
@@ -352,6 +368,7 @@ export function probeCommand(file, runner, pattern) {
     cwd,
     file: relative,
     pattern,
+    report: null,
     argv: [
       "node",
       "--conditions",
@@ -385,28 +402,20 @@ function namesFile(name, file) {
 }
 
 /**
- * @description Finds vitest's JSON report in what a run printed: the last line that parses as an
- *   object holding a `testResults` list. A suite's own JSON log lines share stdout with it, before
- *   and after it, so a line that merely parses is not the report.
- * @param {string} stdout
- * @returns {unknown[] | null} Its `testResults`, or `null` when no line is the report.
+ * @param {string | null} text The report file's text, or `null` when the run wrote none.
+ * @returns {unknown[] | null} Its `testResults`, or `null` when the text is no vitest report.
  */
-function reportedResults(stdout) {
-  /** @type {unknown[] | null} */
-  let results = null;
-  for (const line of stdout.split("\n")) {
-    if (!line.startsWith("{")) continue;
-    /** @type {unknown} */
-    let parsed;
-    try {
-      parsed = JSON.parse(line);
-    } catch {
-      continue;
-    }
-    const listed = isObject(parsed) ? parsed["testResults"] : undefined;
-    if (Array.isArray(listed)) results = listed;
+function reportedResults(text) {
+  if (text === null) return null;
+  /** @type {unknown} */
+  let parsed;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    return null;
   }
-  return results;
+  const listed = isObject(parsed) ? parsed["testResults"] : undefined;
+  return Array.isArray(listed) ? listed : null;
 }
 
 /**
@@ -416,11 +425,11 @@ function reportedResults(stdout) {
  *   of the file, a hook failure; a failed file that collected no test did not load. Else a passed
  *   block is GREEN.
  * @param {Command} command
- * @param {string} stdout
+ * @param {string | null} text The report file's text, or `null` when the run wrote none.
  * @returns {Verdict}
  */
-function vitestOutcome(command, stdout) {
-  const files = (reportedResults(stdout) ?? [])
+function vitestOutcome(command, text) {
+  const files = (reportedResults(text) ?? [])
     .filter(isObject)
     .filter((result) => namesFile(result["name"], command.file));
   if (files.length === 0) return inconclusive("no-report");
@@ -468,15 +477,16 @@ function nodeOutcome(command, stdout) {
 }
 
 /**
- * @description Reads the outcome of one block's run from what its runner printed.
+ * @description Reads the outcome of one block's run from its runner's report.
  * @param {Command} command
- * @param {string} stdout
+ * @param {string | null} output The text of the file `command.report` names, `null` when the run
+ *   wrote none; what the run printed when the command names no file.
  * @returns {Verdict}
  */
-export function outcomeOf(command, stdout) {
+export function outcomeOf(command, output) {
   return command.runner === "vitest"
-    ? vitestOutcome(command, stdout)
-    : nodeOutcome(command, stdout);
+    ? vitestOutcome(command, output)
+    : nodeOutcome(command, output ?? "");
 }
 
 /**

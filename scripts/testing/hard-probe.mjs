@@ -48,6 +48,7 @@ import {
   fchmodSync,
   mkdtempSync,
   openSync,
+  readFileSync,
   realpathSync,
   renameSync,
   rmSync,
@@ -73,7 +74,6 @@ import {
   renderProbes,
   subjectModules,
   summaryLines,
-  testNamePattern,
 } from "./lib/hard-probe-core.mjs";
 import { blockRows, shapeOf } from "./lib/ledger-core.mjs";
 import { importClosure, moduleReferences } from "./lib/ledger-imports.mjs";
@@ -541,6 +541,18 @@ function withBaseClasses(closure, { target, context }) {
 }
 
 /**
+ * @description Reads the report a run wrote and removes it, so no probe reads an earlier one's.
+ * @param {string} file
+ * @returns {string | null} Its text, or `null` when the run wrote none.
+ */
+function takeReport(file) {
+  if (!existsSync(file)) return null;
+  const text = readFileSync(file, "utf8");
+  rmSync(file);
+  return text;
+}
+
+/**
  * @description Probes one block in the worktree and restores it.
  * @param {PlannedProbe} probe
  * @param {Probing} probing
@@ -582,7 +594,7 @@ async function probeOne(probe, probing) {
   if (probe.runner === null) return unrun("no-collector", []);
   if (subject.length === 0) return unrun("no-subject", []);
   const { describe, title } = titlesOf(probe.path, testText, probe.id);
-  const command = probeCommand(probe.path, probe.runner, testNamePattern(describe, title));
+  const command = probeCommand(probe.path, probe.runner, { describe, title });
   let gutted = 0;
   /** @type {string[]} */
   const partial = [];
@@ -601,13 +613,16 @@ async function probeOne(probe, probing) {
       entry = unrun("nothing-gutted", partial);
     } else {
       const [tool = "", ...args] = command.argv;
-      const ran = await exec(tool, args, path.join(target, command.cwd), PROBE_TIMEOUT);
+      const cwd = path.join(target, command.cwd);
+      const report = command.report === null ? null : path.join(cwd, command.report);
+      const ran = await exec(tool, args, cwd, PROBE_TIMEOUT);
+      const output = report === null ? ran.stdout : takeReport(report);
       if (ran.spawnError !== null) {
         throw new Stop(EXIT.UNREAD, `hard-probe: unread: ${tool} could not run: ${ran.spawnError}`);
       }
       const verdict = ran.timedOut
         ? { outcome: OUTCOME.LOAD_ERROR, reason: "timeout" }
-        : outcomeOf(command, ran.stdout);
+        : outcomeOf(command, output);
       entry = {
         ...base,
         command: { argv: command.argv, cwd: command.cwd },

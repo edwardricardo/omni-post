@@ -95,6 +95,13 @@ interface Command {
   readonly argv: readonly string[];
   readonly file: string;
   readonly pattern: string;
+  readonly report: string | null;
+}
+
+/** The titles that name one block. */
+interface BlockTitles {
+  readonly describe: readonly string[];
+  readonly title: string;
 }
 
 /** A command as `probes.json` records it. */
@@ -153,8 +160,8 @@ interface ProbesRecord {
 type HardProbeCore = {
   planProbes: (ledger: ProbeLedger, options: PlanOptions) => Result<Plan>;
   testNamePattern: (describe: readonly string[], title: string) => string;
-  probeCommand: (file: string, runner: string, pattern: string) => Command;
-  outcomeOf: (command: Command, stdout: string) => Verdict;
+  probeCommand: (file: string, runner: string, block?: BlockTitles) => Command;
+  outcomeOf: (command: Command, output: string | null) => Verdict;
   subjectModules: (closure: readonly string[]) => string[];
   isProbesRecord: (text: string) => boolean;
   pendingTempPath: (target: string, suffix: string) => string;
@@ -534,14 +541,18 @@ describe("testNamePattern", () => {
 });
 
 describe("probeCommand", () => {
-  it("runs a vitest block from its config's directory with the JSON reporter", () => {
+  it("runs a vitest block from its config's directory, its JSON report written beside the probe worktree", () => {
     expect(
-      core.probeCommand("pkg/tests/math.test.ts", "vitest:pkg/vitest.config.ts", "^a$")
+      core.probeCommand("pkg/tests/math.test.ts", "vitest:pkg/vitest.config.ts", {
+        describe: ["math"],
+        title: "adds",
+      })
     ).toEqual({
       runner: "vitest",
       cwd: "pkg",
       file: "tests/math.test.ts",
-      pattern: "^a$",
+      pattern: "^math adds$",
+      report: "../../vitest-report.json",
       argv: [
         "pnpm",
         "exec",
@@ -551,8 +562,9 @@ describe("probeCommand", () => {
         "--config",
         "vitest.config.ts",
         "-t",
-        "^a$",
+        "^math adds$",
         "--reporter=json",
+        "--outputFile.json=../../vitest-report.json",
       ],
     });
   });
@@ -562,13 +574,14 @@ describe("probeCommand", () => {
       core.probeCommand(
         "apps/api/tests/integration/demo.integration.test.ts",
         "node:apps/api/scripts/run-tests.sh#integration",
-        "^a$"
+        { describe: ["math"], title: "adds" }
       )
     ).toEqual({
       runner: "node",
       cwd: "apps/api",
       file: "tests/integration/demo.integration.test.ts",
-      pattern: "^a$",
+      pattern: "^math adds$",
+      report: null,
       argv: [
         "node",
         "--conditions",
@@ -581,105 +594,135 @@ describe("probeCommand", () => {
         "--test-force-exit",
         "--test-concurrency=1",
         "--test-timeout=30000",
-        "--test-name-pattern=^a$",
+        "--test-name-pattern=^math adds$",
         "tests/integration/demo.integration.test.ts",
       ],
     });
   });
 });
 
-/** A captured vitest report on one line, after a line of other output, as `pnpm exec` prints it. */
-const vitestStdout = (fixture: string): string => {
-  const report = JSON.parse(readFileSync(path.join(FIXTURES, fixture), "utf8")) as unknown;
-  return `stdout | a line a suite printed\n${JSON.stringify(report)}\n`;
-};
+/** The text of a captured vitest report. */
+const vitestReport = (fixture: string): string =>
+  readFileSync(path.join(FIXTURES, fixture), "utf8");
 
 describe("outcomeOf a vitest report", () => {
   const VITEST = "vitest:pkg/vitest.config.ts";
-  const math = (pattern: string): Command =>
-    core.probeCommand("pkg/tests/math.test.ts", VITEST, pattern);
+  const probe = (file: string, describe: readonly string[], title: string): Command =>
+    core.probeCommand(`pkg/tests/${file}`, VITEST, { describe, title });
+  const ADDS = probe("math.test.ts", ["math (add)"], "adds two numbers");
 
   it.each([
+    ["a passing block", "vitest-pass.json", ADDS, "GREEN", null],
     [
-      "a passing block",
-      "vitest-pass.json",
-      math("^math \\(add\\) adds two numbers$"),
-      "GREEN",
+      "a failing block",
+      "vitest-fail.json",
+      probe("math.test.ts", ["math (add)"], "subtracts"),
+      "RED",
       null,
     ],
-    ["a failing block", "vitest-fail.json", math("^math \\(add\\) subtracts$"), "RED", null],
     [
       "a file that does not load",
       "vitest-load-error.json",
-      core.probeCommand("pkg/tests/broken.test.ts", VITEST, "^math \\(add\\) adds two numbers$"),
+      probe("broken.test.ts", ["math (add)"], "adds two numbers"),
       "LOAD-ERROR",
       "load-error",
     ],
     [
       "a pattern no test matched",
       "vitest-no-match.json",
-      math("^nothing$"),
+      probe("math.test.ts", [], "nothing"),
       "LOAD-ERROR",
       "no-test-ran",
     ],
     [
       "a report that names another file",
       "vitest-pass.json",
-      core.probeCommand("pkg/tests/other.test.ts", VITEST, "^math \\(add\\) adds two numbers$"),
+      probe("other.test.ts", ["math (add)"], "adds two numbers"),
       "LOAD-ERROR",
       "no-report",
     ],
     [
       "a block skipped because its describe's beforeAll failed",
       "vitest-hook-failure.json",
-      core.probeCommand(
-        "pkg/tests/hooks.test.ts",
-        VITEST,
-        "^broken setup runs after a failed beforeAll$"
-      ),
+      probe("hooks.test.ts", ["broken setup"], "runs after a failed beforeAll"),
       "LOAD-ERROR",
       "hook-failure",
     ],
     [
       "a block skipped because a top-level beforeAll failed",
       "vitest-top-hook-failure.json",
-      core.probeCommand(
-        "pkg/tests/top.test.ts",
-        VITEST,
-        "^runs after a failed top-level beforeAll$"
-      ),
+      probe("top.test.ts", [], "runs after a failed top-level beforeAll"),
       "LOAD-ERROR",
       "hook-failure",
     ],
     [
       "a block that passed before its describe's afterAll failed",
       "vitest-after-hook-failure.json",
-      core.probeCommand(
-        "pkg/tests/after.test.ts",
-        VITEST,
-        "^broken teardown runs before a failed afterAll$"
-      ),
+      probe("after.test.ts", ["broken teardown"], "runs before a failed afterAll"),
       "LOAD-ERROR",
       "hook-failure",
     ],
   ] as const)("reads %s", (_case, fixture, command, outcome, reason) => {
-    expect(core.outcomeOf(command, vitestStdout(fixture))).toEqual({ outcome, reason });
+    expect(core.outcomeOf(command, vitestReport(fixture))).toEqual({ outcome, reason });
   });
 
-  it("reads the report among a suite's own JSON log lines, printed before it and after it", () => {
-    const log = JSON.stringify({ level: 30, msg: "audit event recorded" });
-    const stdout = `${log}\n${vitestStdout("vitest-pass.json")}${log}\n`;
+  it.each([
+    ["a run that wrote none", null],
+    ["a file that is not JSON", "No test files found, exiting with code 1\n"],
+    ["JSON that is no vitest report", '{ "level": 30, "msg": "audit event recorded" }\n'],
+  ])("reads no report from %s", (_case, text) => {
+    expect(core.outcomeOf(ADDS, text)).toEqual({ outcome: "LOAD-ERROR", reason: "no-report" });
+  });
+});
 
-    expect(core.outcomeOf(math("^math \\(add\\) adds two numbers$"), stdout)).toEqual({
-      outcome: "GREEN",
-      reason: null,
+describe("one block through the installed vitest", () => {
+  const FILE = "pkg/tests/math.test.ts";
+
+  /** Runs one block's own command, the launcher aside, and returns what its report says. */
+  const runBlock = (block: BlockTitles): { verdict: Verdict; ran: string[] } => {
+    const parent = scratchDir("hard-probe-real-");
+    const tree = path.join(parent, "tree");
+    writeFiles(tree, {
+      "pkg/package.json": '{ "type": "module" }\n',
+      "pkg/vitest.config.mjs":
+        'export default { test: { globals: true, include: ["tests/*.test.ts"] } };\n',
+      [FILE]:
+        'describe("math (add)", () => {\n  describe("of two", () => {\n' +
+        '    it("holds", () => {\n      console.log(JSON.stringify({ testResults: [] }));\n      expect(1).toBe(1);\n    });\n' +
+        '    it("breaks", () => {\n      expect(1).toBe(2);\n    });\n  });\n});\n',
     });
-  });
+    const command = core.probeCommand(FILE, "vitest:pkg/vitest.config.mjs", block);
+    const cwd = path.join(tree, command.cwd);
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !name.startsWith("VITEST"))
+    );
 
-  it("reads no report when vitest printed no JSON", () => {
-    expect(core.outcomeOf(math("^a$"), "No test files found, exiting with code 1\n")).toEqual({
-      outcome: "LOAD-ERROR",
-      reason: "no-report",
+    spawnSync(
+      process.execPath,
+      [path.join(REPO_ROOT, "node_modules/vitest/vitest.mjs"), ...command.argv.slice(3)],
+      { cwd, env, encoding: "utf8" }
+    );
+
+    const text = readFileSync(path.join(cwd, command.report ?? ""), "utf8");
+    const report = JSON.parse(text) as {
+      testResults: { assertionResults: { title: string; status: string }[] }[];
+    };
+    return {
+      verdict: core.outcomeOf(command, text),
+      ran: report.testResults
+        .flatMap((file) => file.assertionResults)
+        .filter(({ status }) => status === "passed" || status === "failed")
+        .map(({ title }) => title),
+    };
+  };
+
+  it.each([
+    ["GREEN from a block that passes", "holds", "GREEN"],
+    ["RED from a block that fails", "breaks", "RED"],
+  ])("reads %s, the only one of its file that runs", (_case, title, outcome) => {
+    expect(runBlock({ describe: ["math (add)", "of two"], title })).toEqual({
+      verdict: { outcome, reason: null },
+      ran: [title],
     });
   });
 });
@@ -688,7 +731,7 @@ describe("outcomeOf node:test's summary", () => {
   const command = core.probeCommand(
     "apps/api/tests/integration/demo.integration.test.ts",
     "node:apps/api/scripts/run-tests.sh#integration",
-    "^Outer inner does a thing$"
+    { describe: ["Outer", "inner"], title: "does a thing" }
   );
   const summary = (counts: string): string => `# tests 1\n@@SUMMARY ${counts}\n`;
 
@@ -1253,6 +1296,18 @@ interface Call {
   readonly cwd: string;
 }
 
+/**
+ * What a runner's double leaves of `report`: the file a vitest command names, beside a line on
+ * stdout that is no report, or node:test's own output on stdout.
+ */
+const delivered = (report: string, args: readonly string[], cwd: string): string => {
+  const OUTPUT_FILE = "--outputFile.json=";
+  const file = args.find((argument) => argument.startsWith(OUTPUT_FILE));
+  if (file === undefined) return report;
+  writeFileSync(path.join(cwd, file.slice(OUTPUT_FILE.length)), report);
+  return "a line a suite printed\n";
+};
+
 /** A replaced process that records its calls, installs nothing and runs `probe` for a block. */
 const recorder = (
   probe: (cwd: string) => string
@@ -1260,7 +1315,7 @@ const recorder = (
   const calls: Call[] = [];
   const exec = (command: string, args: readonly string[], cwd: string): Ran => {
     calls.push({ command, args: [...args], cwd });
-    const stdout = args[0] === "install" ? "" : probe(cwd);
+    const stdout = args[0] === "install" ? "" : delivered(probe(cwd), args, cwd);
     return { status: 0, stdout, stderr: "", timedOut: false, spawnError: null };
   };
   return { calls, exec };
@@ -1369,7 +1424,7 @@ describe("main", () => {
     const exec = (command: string, args: readonly string[], cwd: string): Ran => {
       calls.push({ command, args: [...args], cwd });
       if (args[0] === "install") git(root, "worktree", "lock", cwd);
-      const stdout = args[0] === "install" ? "" : PASSING_REPORT;
+      const stdout = args[0] === "install" ? "" : delivered(PASSING_REPORT, args, cwd);
       return { status: 0, stdout, stderr: "", timedOut: false, spawnError: null };
     };
 
@@ -1623,7 +1678,7 @@ describe("main", () => {
     const { calls, exec } = recorder((cwd) => {
       seen.push(readFileSync(path.join(cwd, "src/math.ts"), "utf8"));
       seen.push(git(path.dirname(cwd), "rev-parse", "HEAD").trim());
-      return `noise\n${PASSING_REPORT}\n`;
+      return PASSING_REPORT;
     });
     const progress: string[] = [];
 
@@ -1654,6 +1709,7 @@ describe("main", () => {
           "-t",
           "^math adds two numbers$",
           "--reporter=json",
+          "--outputFile.json=../../vitest-report.json",
         ],
         cwd: path.join(target, "pkg"),
       },
@@ -1698,6 +1754,7 @@ describe("main", () => {
               "-t",
               "^math adds two numbers$",
               "--reporter=json",
+              "--outputFile.json=../../vitest-report.json",
             ],
             cwd: "pkg",
           },
