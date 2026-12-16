@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1189  |
+| Files                   | 1192  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1044  |
+| KEEP                    | 1047  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1180  |
+| Machine rows            | 1183  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14172 |
+| Blocks                  | 14226 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -486,6 +486,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/accounts/accountReadUpdateAuthorization.test.ts`                              | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/AdminUserAdminService.test.ts`                                          | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/CustomerAccountBillingService.test.ts`                                  | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts`                               | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts`                        | test             | 41     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminAuthService.test.ts`                                               | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/admin/adminTestHelper.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
@@ -496,6 +497,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/admin/oidcAdminRoutes.test.ts`                                                | test             | 7      | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/admin/secretsRotationRoutes.test.ts`                                          | test             | 4      | 0          | ADJUDICATE | machine                         | title-contradiction  |
 | `apps/api/tests/unit/adminAuthMiddleware.rateLimit.test.ts`                                        | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts`                                      | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminAuthRoutes.changeRequired.test.ts`                                       | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts`                                         | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/adminSystemRoles.test.ts`                                                     | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
@@ -634,6 +636,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts`                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/providerOAuthCredentials.test.ts`                                        | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/providerOAuthX.pilot.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auth/rbacRoleWrites.test.ts`                                                  | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/refreshTokenHash.test.ts`                                                | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/requireCallerOwnsAccountParam.test.ts`                                   | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/ssoCallbackAddress.test.ts`                                              | test             | 4      | 0          | KEEP       | machine                         | behavioural          |

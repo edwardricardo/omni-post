@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1189,
+      "total": 1192,
       "byShape": {
-        "test": 956,
+        "test": 959,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1044,
+        "KEEP": 1047,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1180,
+      "machine": 1183,
       "confirmed": 9,
-      "total": 1189
+      "total": 1192
     },
     "blocks": {
-      "total": 14172,
+      "total": 14226,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13931
+        "BEHAVIOURAL": 13985
       }
     },
     "deleted": {
@@ -16191,6 +16191,163 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 20,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores the new password, revokes the administrator's sessions and records the change when the current password verifies",
+          "line": 191,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e8b4892019e5dcbbb67d1181506e34907c3d2929550b0f743abe34cf65179b12"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::leaves a second administrator's password and session untouched",
+          "line": 212,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1311d9f6f729a21cdd4fc9a43f46c30012a930b9be39b9b8e7f8024a2693348"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a guessed current password with INVALID_CREDENTIALS, keeps the password and the sessions, and records the refused attempt",
+          "line": 221,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6e7e2777053e82f59069a355f345aff891d4d3753dfac9ccffc14b35f7c8e2ff"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores a token valid for one hour on the administrator the typed e-mail names, records the request and returns that token",
+          "line": 253,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "24421d7ed40a5fa6ab643f905100ed11e32787a599cfb507a95c992649613887"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value to an address probed for existence that no administrator holds, and writes nothing",
+          "line": 274,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "644be778ac79b7a760d67500f6e4a759dae7a1a741ceaa10656e8e67ad69a862"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value for a deactivated administrator, whose row gets no token",
+          "line": 284,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba09d5158449f2f69576b9f031fce1ecb5a1d9b89af5c825d2afe9e12664418a"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::consumes a live token: the new password verifies, the token is cleared, the sessions are revoked and the completion is recorded",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "972523f6c44de94d2f04f380fdaf66208989328f2408cca845e6c61e52ffb1a0"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a forged token no administrator was issued with INVALID_TOKEN and changes no password",
+          "line": 334,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fa498ed5650ad8311906a3a9b85220db9f4ea9789b584b33585e91bf1876e223"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::returns the secret, the QR code and the backup codes, also as recovery codes, enrolled for the administrator subject",
+          "line": 351,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e0fa1bbaec9b1b34cbd05c301eb3eb9ed2964b9298a8d3f881df740c55cc55ce"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds and never reaches the MFA service",
+          "line": 367,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f5f89b912ebd509462c9858059c0d43cb3f1ff25ec56a56d944bc51aca842bda"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the enrolment with $refusal",
+          "line": 376,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b0f61b2c0f6aa96adecec0636b32748140ad44ad4881af64a307b9c52aac0f3"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::enables the second factor once the code verifies, naming the administrator subject and the code",
+          "line": 397,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "edfd49e48402b76253595ecd2af3c2c1706094b23c7e73f5ec1bb429834a1042"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal",
+          "line": 406,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "afa64e8483870a8eb927c5c8361d0572468fa6a299fc1b334e6c1e7c4401c0fa"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::disables the second factor when the password and the code verify, naming the administrator subject and the code",
+          "line": 428,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e574f323770b882169652c1a53d4fe9b8b68326da11ff7250e46993533436e11"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a holder of the session who presents a guessed password with INVALID_CREDENTIALS, and the second factor stays",
+          "line": 437,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dceebfcacbe40b13ff6a2b68d9c94d8a81f0a3f779c3bfdc070e67372d1d5226"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers INVALID_REQUEST when no second factor is enabled, and the MFA service is not reached",
+          "line": 446,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bfdeabf41b2f8d3ff890eb0c8f8ec96646895645d1872dec472ffefcd7583fcc"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds",
+          "line": 455,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "350fd3e67886cd1978afcd5f35f09d1aa678efc87f96007fdab9c6611812b435"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal #2",
+          "line": 464,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "332cfc8a50a3c4024daf9096c4ee8461127218c1c39d870c10b21147d7ba0a60"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers whether the second factor is enabled and how many backup codes remain, for the administrator subject",
+          "line": 489,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c1c695177ff2acc48261c08132cce98c8375294073c80db7ccade7a0dc1a065c"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the read with $refusal",
+          "line": 500,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff253fcf7bc0902bb9d0e77687ab04790e58e9f52bbbc0ea071e4cfa3abb0b87"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -17089,6 +17246,174 @@
       "subject": {
         "stem": "adminAuthMiddleware",
         "module": "apps/api/src/admin/auth/adminAuthMiddleware.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 21,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a forged access token on $method $url with 401 INVALID_TOKEN and reaches no service method",
+          "line": 183,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "68f948036beee2b06a2cc05913a9fc1056a3d573e337166251a6ce26882fb6ba"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the profile of the administrator the access token names",
+          "line": 218,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6ba0c87f3585d7091f26d94c4af3b6efcf4a20e2cc26869ade14f789c8f9df3e"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and both passwords, never the id a body names",
+          "line": 231,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1776fc8317a3e69980732f07ef785fb63d570bf3b0b08ecee0e604907c992763"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a new password the policy rejects with 400 and never reaches the service",
+          "line": 251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aefaa5ef0b54cbd9fb8a5cb53d8a24719bca25c6e8bdc72a5873143db54af6d2"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the change with $code",
+          "line": 264,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7f76bd9d7de7ecb4318afe33b7a1223534214c3dba5db4e27bb78b152ab7880a"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::e-mails the reset link, carrying the issued token, to the stored address of the administrator",
+          "line": 286,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5d169ef7035fb3be66b2b24877c0d7ed0b21a56c9455a0f790fbac753bb5b043"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 to an address probed for existence, and sends no e-mail",
+          "line": 309,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6829616800df038ae99250b31d90fb85b08d0c043218dd5001fcd2616739121f"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 when the service cannot start the reset, and sends no e-mail",
+          "line": 324,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "806c3c5424bfef102dfb5142971b4d4617cad9fbe798d30ec2da1c41de7d85ec"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the tokens the service issues for the refresh token and the CSRF token",
+          "line": 341,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5996d730b85ed97c317f30202ed460df62351eef864ba22a226e0bbe2a91573f"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a CSRF token that is not a UUID with 400 and never reaches the service",
+          "line": 359,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "da256d8b5107acf2c66105ef5fab01649039470653000464a66158b04671a439"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the refresh with $code",
+          "line": 375,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7a4cc240d7b6970f8b461faeab9d29e3f04f61b0561b903322381d173cbe70f9"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the enrolment the service starts for the token's administrator",
+          "line": 400,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f4d9137fa5e3a2fb027f37cdff5c42947eac807609b1afc6650cc99d32b25658"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the enrolment is refused",
+          "line": 409,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8bbb35cc1f77ce42b4cf38755b263663738986dc4f043a87416cb7ce9aa48981"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and the code, and answers that the factor is enabled",
+          "line": 419,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "28411801a816ce0997ebb7a70f2e8e9d2522416d28fb8d7ebd71cb10828a233c"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a code that is not six digits with 400 and never reaches the service",
+          "line": 431,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "248094addf096c52e3712ed00e8a8e6d360abf5348900ffb0859ec82e01f54fb"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the code does not verify",
+          "line": 441,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13d0c9ce7bc32ce08de447bb0bb666150619a6b9636dc720eb489571e18f0f41"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator, the password and the code, never the id a body names",
+          "line": 451,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d7188aaaac80f309ca6db0a640119aa37f8c240526d461a9d41e7e397222fb9c"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a holder of the session who sends a code without the password with 400, and the service is not reached",
+          "line": 467,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6c127b3c6302a708d25c78b7115b1df335d4b367d4ab1652bec38983c1cffaea"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the removal with $code",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3714c7276302c88acb25de0b51df9e0e7cfb4c7499de1fb8a3c91d35eea66788"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the status the service reads for the token's administrator",
+          "line": 499,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "37e68102b5b45ab0a1710edce114c4dd8170e3fa04d6d6dc7fab3424a40aaa27"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 500 with the service's code when the status cannot be read",
+          "line": 508,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c11aa74cfa115a4cc59d92f5950c236d11c7c8e1fbcc43beed50a78c5a9a43c4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "adminAuthRoutes",
+        "module": "apps/api/src/admin/auth/adminAuthRoutes.ts",
         "imported": true
       },
       "duplicate": null,
@@ -31340,6 +31665,114 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c87bab82bf1ebffead2a28b38b0d9c49ddc9554b063cb5b3aceca7b8db8a8d3"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 13,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses $method $route to an administrator whose role lacks user:manage_roles, and no role changes",
+          "line": 268,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ea0a09197b98657fd4ad90b0f35014eaaf84217bb46d1b0c2fcc70d85b5db3b8"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::creates the role a super administrator names and answers 201 with it",
+          "line": 312,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3fd5f66796ec98ed5cac674b8c59405d065018c2cc2d53ea2655552301121a2"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses a permission the catalogue does not hold with 400, and creates no role",
+          "line": 335,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b1a5ff327192d82b0af5ae280bc4f850d15f76452b662dc5d6b0996ceaf4b185"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::answers 409 when another role already holds the name",
+          "line": 352,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd2b0642edf6d3ca95cda20cf10a9f9259ffe1e1a2332348b45649a6c0f3248c"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::updates the description and the level of a custom role and answers the role",
+          "line": 370,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f992c1389caa320b4b99d54fc16f8a066bf8609236fe4997acf6e995580ac1f6"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to change the level of SUPER_ADMIN with 403, and the level stays",
+          "line": 396,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3bedf8dff18e713c1596fe35ebd69a05b867882f5caaf65460fe3777dd1dd123"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::replaces the permissions of a custom role and answers the role with them",
+          "line": 416,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "010d345e62c44ffe866e8b01e21b50fc4cc072925063c7db20be0ae9607184ee"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses a permission taken away from a role on the next request, although an earlier request cached the grant",
+          "line": 438,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1f948f07f931cea626b35ccaace99d4915494bcb660da28fd20e93c88a30677"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::keeps another role's cached grant when one role's permissions change",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "78130a7aa8de0cbcc5d980ad6f3639eb598909bab9e10ab4f783c8cf5ea0d772"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to change the permissions of SUPER_ADMIN with 403",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "128aebe507f67d8d1941dd949fa50af1f2f840d827030e165e445d02a1e41e76"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::deletes a custom role no administrator holds",
+          "line": 496,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5a958f4e98875512c7b1da548e3f3e5a7cce4a97377215cb44df1aa07e05cab5"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to delete a system role with 403, and the role stays",
+          "line": 513,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d7feee2670ae768ea3c693e98d58db347f9380937df6a003cb47557967d166ca"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to delete a role administrators hold with 409, and the role stays",
+          "line": 527,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "374a6759f3509d3975e5b26a0ba370c2d26aaba4868932d8adfd12d9d50575af"
         }
       ],
       "verdict": "KEEP",
@@ -46287,7 +46720,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 23
+      "importers": 24
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts",
@@ -46485,7 +46918,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/helpers/mockAuthMiddleware.ts",
@@ -46710,7 +47143,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 4
     },
     {
       "path": "apps/api/tests/unit/helpers/statefulCustomerUserPrismaFake.ts",
