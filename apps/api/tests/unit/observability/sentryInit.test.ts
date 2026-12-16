@@ -5,7 +5,7 @@
  *   other field intact, an own `db.user` key holding `undefined` is removed rather than kept, a
  *   span without it leaves untouched, and no span is ever dropped. The hook also replaces the value
  *   of every sensitive query parameter in the span's attributes and description with `REDACTED`:
- *   Sentry 10.76.2 filters `access_token` itself but sends `code` and `state` as written, in
+ *   Sentry 10.78.0 filters `access_token` itself but sends `code` and `state` as written, in
  *   `url.full`, `http.url`, `http.target` and `http.query` of an inbound request's span (measured
  *   on loopback with fake values). `initSentry` calls `Sentry.init` once, with the hook, when a DSN
  *   is configured, and not at all without a DSN, in the test environment or on a second call. That
@@ -115,7 +115,7 @@ describe("scrubSpanForSentry", () => {
   const RAW_QUERY = "code=FAKE_CODE_S1&state=FAKE_STATE_S1&access_token=[Filtered]&page=2";
   const REDACTED_QUERY = "code=REDACTED&state=REDACTED&access_token=REDACTED&page=2";
 
-  /** An inbound request's span in the shape Sentry 10.76.2 hands `beforeSendSpan`. */
+  /** An inbound request's span in the shape Sentry 10.78.0 hands `beforeSendSpan`. */
   const makeInboundSpan = (): SpanJson =>
     makeSpan(
       {
