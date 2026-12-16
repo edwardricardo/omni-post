@@ -185,7 +185,7 @@ The story row adds no fourth framework: it is `vitest` in browser mode, with Pla
 - Import order: React → External libs → Internal packages → Relative imports
 - No circular dependencies
 
-Before client code that calls the backend, or its tests, is written, read [frontend-standards.md](../standards/frontend-standards.md) §2.6 (the frontend follows the backend), §9.4 (client tests mock HTTP with MSW v2) and §9.5 (the proxy smoke test before a commit).
+Before client code that calls the backend, or its tests, is written, read [frontend-standards.md](../standards/frontend-standards.md) §2.6 (the frontend follows the backend), §9.4 (client tests mock HTTP with MSW 3) and §9.5 (the proxy smoke test before a commit).
 
 ---
 

@@ -31,7 +31,7 @@ import {
 const WORKFLOW = new URL("../../../../../.github/workflows/ci.yml", import.meta.url);
 
 /** The directory vitest writes a sharded blob to, relative to `apps/api`, and the upload reads. */
-const BLOB_DIRECTORY = "apps/api/.vitest-reports/";
+const BLOB_DIRECTORY = "apps/api/.vitest/blob/";
 
 interface ReporterConfig {
   test?: { reporters?: unknown };

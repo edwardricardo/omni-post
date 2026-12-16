@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1189,
+      "total": 1192,
       "byShape": {
-        "test": 956,
+        "test": 959,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1044,
+        "KEEP": 1047,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1180,
+      "machine": 1183,
       "confirmed": 9,
-      "total": 1189
+      "total": 1192
     },
     "blocks": {
-      "total": 14178,
+      "total": 14226,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13937
+        "BEHAVIOURAL": 13985
       }
     },
     "deleted": {
@@ -8152,14 +8152,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts::returns err(…) — not ok({ providerPostId: 'queued', … })",
-          "line": 112,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16224e027f29ef55bfeb6de1e8cc49c9a8d7f9035f53edeb5f3940144355c811"
         },
         {
           "id": "apps/api/tests/integration/publishing/failedWrite.smoke.integration.test.ts::returns err(…) — not ok({ providerPostId: 'queued', … }) #2",
-          "line": 151,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0061bb059886695c1d768a26d33532e7191ceb5036a96a35db7b099beadcb2cb"
@@ -16191,6 +16191,163 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 20,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores the new password, revokes the administrator's sessions and records the change when the current password verifies",
+          "line": 191,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e8b4892019e5dcbbb67d1181506e34907c3d2929550b0f743abe34cf65179b12"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::leaves a second administrator's password and session untouched",
+          "line": 212,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1311d9f6f729a21cdd4fc9a43f46c30012a930b9be39b9b8e7f8024a2693348"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a guessed current password with INVALID_CREDENTIALS, keeps the password and the sessions, and records the refused attempt",
+          "line": 221,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6e7e2777053e82f59069a355f345aff891d4d3753dfac9ccffc14b35f7c8e2ff"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::stores a token valid for one hour on the administrator the typed e-mail names, records the request and returns that token",
+          "line": 253,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "24421d7ed40a5fa6ab643f905100ed11e32787a599cfb507a95c992649613887"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value to an address probed for existence that no administrator holds, and writes nothing",
+          "line": 274,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "644be778ac79b7a760d67500f6e4a759dae7a1a741ceaa10656e8e67ad69a862"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers the stand-in value for a deactivated administrator, whose row gets no token",
+          "line": 284,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba09d5158449f2f69576b9f031fce1ecb5a1d9b89af5c825d2afe9e12664418a"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::consumes a live token: the new password verifies, the token is cleared, the sessions are revoked and the completion is recorded",
+          "line": 310,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "972523f6c44de94d2f04f380fdaf66208989328f2408cca845e6c61e52ffb1a0"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a forged token no administrator was issued with INVALID_TOKEN and changes no password",
+          "line": 334,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "fa498ed5650ad8311906a3a9b85220db9f4ea9789b584b33585e91bf1876e223"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::returns the secret, the QR code and the backup codes, also as recovery codes, enrolled for the administrator subject",
+          "line": 351,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e0fa1bbaec9b1b34cbd05c301eb3eb9ed2964b9298a8d3f881df740c55cc55ce"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds and never reaches the MFA service",
+          "line": 367,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f5f89b912ebd509462c9858059c0d43cb3f1ff25ec56a56d944bc51aca842bda"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the enrolment with $refusal",
+          "line": 376,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5b0f61b2c0f6aa96adecec0636b32748140ad44ad4881af64a307b9c52aac0f3"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::enables the second factor once the code verifies, naming the administrator subject and the code",
+          "line": 397,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "edfd49e48402b76253595ecd2af3c2c1706094b23c7e73f5ec1bb429834a1042"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal",
+          "line": 406,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "afa64e8483870a8eb927c5c8361d0572468fa6a299fc1b334e6c1e7c4401c0fa"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::disables the second factor when the password and the code verify, naming the administrator subject and the code",
+          "line": 428,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e574f323770b882169652c1a53d4fe9b8b68326da11ff7250e46993533436e11"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::refuses a holder of the session who presents a guessed password with INVALID_CREDENTIALS, and the second factor stays",
+          "line": 437,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "dceebfcacbe40b13ff6a2b68d9c94d8a81f0a3f779c3bfdc070e67372d1d5226"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers INVALID_REQUEST when no second factor is enabled, and the MFA service is not reached",
+          "line": 446,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "bfdeabf41b2f8d3ff890eb0c8f8ec96646895645d1872dec472ffefcd7583fcc"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers USER_NOT_FOUND for an id no administrator holds",
+          "line": 455,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "350fd3e67886cd1978afcd5f35f09d1aa678efc87f96007fdab9c6611812b435"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the code with $refusal #2",
+          "line": 464,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "332cfc8a50a3c4024daf9096c4ee8461127218c1c39d870c10b21147d7ba0a60"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers whether the second factor is enabled and how many backup codes remain, for the administrator subject",
+          "line": 489,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c1c695177ff2acc48261c08132cce98c8375294073c80db7ccade7a0dc1a065c"
+        },
+        {
+          "id": "apps/api/tests/unit/admin/adminAuthService.accountSecurity.test.ts::answers $answer when the MFA service refuses the read with $refusal",
+          "line": 500,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff253fcf7bc0902bb9d0e77687ab04790e58e9f52bbbc0ea071e4cfa3abb0b87"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/admin/adminAuthService.requiredPasswordChange.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -17089,6 +17246,174 @@
       "subject": {
         "stem": "adminAuthMiddleware",
         "module": "apps/api/src/admin/auth/adminAuthMiddleware.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 21,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a forged access token on $method $url with 401 INVALID_TOKEN and reaches no service method",
+          "line": 183,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "68f948036beee2b06a2cc05913a9fc1056a3d573e337166251a6ce26882fb6ba"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the profile of the administrator the access token names",
+          "line": 218,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6ba0c87f3585d7091f26d94c4af3b6efcf4a20e2cc26869ade14f789c8f9df3e"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and both passwords, never the id a body names",
+          "line": 231,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1776fc8317a3e69980732f07ef785fb63d570bf3b0b08ecee0e604907c992763"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a new password the policy rejects with 400 and never reaches the service",
+          "line": 251,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "aefaa5ef0b54cbd9fb8a5cb53d8a24719bca25c6e8bdc72a5873143db54af6d2"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the change with $code",
+          "line": 264,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7f76bd9d7de7ecb4318afe33b7a1223534214c3dba5db4e27bb78b152ab7880a"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::e-mails the reset link, carrying the issued token, to the stored address of the administrator",
+          "line": 286,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5d169ef7035fb3be66b2b24877c0d7ed0b21a56c9455a0f790fbac753bb5b043"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 to an address probed for existence, and sends no e-mail",
+          "line": 309,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6829616800df038ae99250b31d90fb85b08d0c043218dd5001fcd2616739121f"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the same 200 when the service cannot start the reset, and sends no e-mail",
+          "line": 324,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "806c3c5424bfef102dfb5142971b4d4617cad9fbe798d30ec2da1c41de7d85ec"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the tokens the service issues for the refresh token and the CSRF token",
+          "line": 341,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5996d730b85ed97c317f30202ed460df62351eef864ba22a226e0bbe2a91573f"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a CSRF token that is not a UUID with 400 and never reaches the service",
+          "line": 359,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "da256d8b5107acf2c66105ef5fab01649039470653000464a66158b04671a439"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the refresh with $code",
+          "line": 375,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7a4cc240d7b6970f8b461faeab9d29e3f04f61b0561b903322381d173cbe70f9"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the enrolment the service starts for the token's administrator",
+          "line": 400,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f4d9137fa5e3a2fb027f37cdff5c42947eac807609b1afc6650cc99d32b25658"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the enrolment is refused",
+          "line": 409,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "8bbb35cc1f77ce42b4cf38755b263663738986dc4f043a87416cb7ce9aa48981"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator and the code, and answers that the factor is enabled",
+          "line": 419,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "28411801a816ce0997ebb7a70f2e8e9d2522416d28fb8d7ebd71cb10828a233c"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a code that is not six digits with 400 and never reaches the service",
+          "line": 431,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "248094addf096c52e3712ed00e8a8e6d360abf5348900ffb0859ec82e01f54fb"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 400 with the service's code when the code does not verify",
+          "line": 441,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "13d0c9ce7bc32ce08de447bb0bb666150619a6b9636dc720eb489571e18f0f41"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::hands the service the token's administrator, the password and the code, never the id a body names",
+          "line": 451,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d7188aaaac80f309ca6db0a640119aa37f8c240526d461a9d41e7e397222fb9c"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::refuses a holder of the session who sends a code without the password with 400, and the service is not reached",
+          "line": 467,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6c127b3c6302a708d25c78b7115b1df335d4b367d4ab1652bec38983c1cffaea"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers $status with the code when the service refuses the removal with $code",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3714c7276302c88acb25de0b51df9e0e7cfb4c7499de1fb8a3c91d35eea66788"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers the status the service reads for the token's administrator",
+          "line": 499,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "37e68102b5b45ab0a1710edce114c4dd8170e3fa04d6d6dc7fab3424a40aaa27"
+        },
+        {
+          "id": "apps/api/tests/unit/adminAuthRoutes.accountSecurity.test.ts::answers 500 with the service's code when the status cannot be read",
+          "line": 508,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c11aa74cfa115a4cc59d92f5950c236d11c7c8e1fbcc43beed50a78c5a9a43c4"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "adminAuthRoutes",
+        "module": "apps/api/src/admin/auth/adminAuthRoutes.ts",
         "imported": true
       },
       "duplicate": null,
@@ -31340,6 +31665,114 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9c87bab82bf1ebffead2a28b38b0d9c49ddc9554b063cb5b3aceca7b8db8a8d3"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 13,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses $method $route to an administrator whose role lacks user:manage_roles, and no role changes",
+          "line": 268,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ea0a09197b98657fd4ad90b0f35014eaaf84217bb46d1b0c2fcc70d85b5db3b8"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::creates the role a super administrator names and answers 201 with it",
+          "line": 312,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c3fd5f66796ec98ed5cac674b8c59405d065018c2cc2d53ea2655552301121a2"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses a permission the catalogue does not hold with 400, and creates no role",
+          "line": 335,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b1a5ff327192d82b0af5ae280bc4f850d15f76452b662dc5d6b0996ceaf4b185"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::answers 409 when another role already holds the name",
+          "line": 352,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "cd2b0642edf6d3ca95cda20cf10a9f9259ffe1e1a2332348b45649a6c0f3248c"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::updates the description and the level of a custom role and answers the role",
+          "line": 370,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f992c1389caa320b4b99d54fc16f8a066bf8609236fe4997acf6e995580ac1f6"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to change the level of SUPER_ADMIN with 403, and the level stays",
+          "line": 396,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3bedf8dff18e713c1596fe35ebd69a05b867882f5caaf65460fe3777dd1dd123"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::replaces the permissions of a custom role and answers the role with them",
+          "line": 416,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "010d345e62c44ffe866e8b01e21b50fc4cc072925063c7db20be0ae9607184ee"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses a permission taken away from a role on the next request, although an earlier request cached the grant",
+          "line": 438,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f1f948f07f931cea626b35ccaace99d4915494bcb660da28fd20e93c88a30677"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::keeps another role's cached grant when one role's permissions change",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "78130a7aa8de0cbcc5d980ad6f3639eb598909bab9e10ab4f783c8cf5ea0d772"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to change the permissions of SUPER_ADMIN with 403",
+          "line": 477,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "128aebe507f67d8d1941dd949fa50af1f2f840d827030e165e445d02a1e41e76"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::deletes a custom role no administrator holds",
+          "line": 496,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5a958f4e98875512c7b1da548e3f3e5a7cce4a97377215cb44df1aa07e05cab5"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to delete a system role with 403, and the role stays",
+          "line": 513,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d7feee2670ae768ea3c693e98d58db347f9380937df6a003cb47557967d166ca"
+        },
+        {
+          "id": "apps/api/tests/unit/auth/rbacRoleWrites.test.ts::refuses to delete a role administrators hold with 409, and the role stays",
+          "line": 527,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "374a6759f3509d3975e5b26a0ba370c2d26aaba4868932d8adfd12d9d50575af"
         }
       ],
       "verdict": "KEEP",
@@ -46287,7 +46720,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 23
+      "importers": 24
     },
     {
       "path": "apps/api/tests/unit/helpers/InMemoryMfaUserRepository.ts",
@@ -46485,7 +46918,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 4
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/helpers/mockAuthMiddleware.ts",
@@ -46710,7 +47143,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 4
     },
     {
       "path": "apps/api/tests/unit/helpers/statefulCustomerUserPrismaFake.ts",
@@ -71132,441 +71565,441 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::throws from the body of every exported function and method, and keeps the constructor, the other functions and the top level",
-          "line": 310,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c3610c529abf9342c96638d1378b01e0b0f691764d66acfefdeb096027c01233"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the exported components of a .tsx module and keeps the JSX of the others as written",
-          "line": 346,
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "39d9ebddad6abbc8cbea8cf44b617d17b260969f29ca6ad39eaf4ad14f9f0b69"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::returns a module that exports no function byte for byte, with nothing gutted",
-          "line": 369,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1509a6541abe4848d279c164e37d172b696dc0eea08f24cb9e02d8946d13acc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts only the public members of an exported class, so a constructor that calls the others still constructs",
-          "line": 376,
+          "line": 383,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7972d23240ea70cc053b5c9e90a2f7a308872cb01836bf294026ad8c760f3494"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts through as and satisfies, an exported object's functions and an exported call's function arguments, and names the exports it leaves",
-          "line": 420,
+          "line": 427,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d197ea2919567299f4c5e15d803bf11f11cae12e8830651867155ed26d896e2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names an exported namespace as left ungutted, and returns its module as written",
-          "line": 499,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ccdf15fcbea9041a2b1e1da93e4044b50da5059efe124ae6b68d2cd9c02dbe2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::anchors the describe titles and the block title joined by spaces, every regular expression character escaped",
-          "line": 512,
+          "line": 519,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b6fda90e4134430442032a6a28724eca2a8d974540b14a17af806b9ca2d32b4"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves a slash as written, which both runners' patterns read literally",
-          "line": 521,
+          "line": 528,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "086e133d90b12b01cbaece082dccceefddca4d81caa84b74f35f85e06b80eb4f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::matches any value where an each title formats one or a template literal interpolates one",
-          "line": 528,
+          "line": 535,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bbb0dfa713c7df316c8eda364eb502d2ea07b7f45abda731b8b7af8ac9899e3"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a vitest block from its config's directory with the JSON reporter",
-          "line": 537,
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a vitest block from its config's directory, its JSON report written beside the probe worktree",
+          "line": 544,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a6197d53c9ba4b2314654903e84e9a24dabc259cab44c72245cca0400c31ec68"
+          "bodyHash": "a11717ecc95c7e31d7f3a64180a32b576d8c3d335c0bfda969c75a628494310a"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::runs a node:test block as run-tests.sh runs one file, with its summary reporter and the name pattern",
-          "line": 560,
+          "line": 572,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "411e3e662b6af326d658da901c2e09c92228f747dcf11c8653f7db981b962d5b"
+          "bodyHash": "1a3a129ba23cc8f1c22e894a12544a5025dc1cb051782ff417a2d74eccdea738"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s",
-          "line": 602,
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "735a8e3ad2129c5b31777a350b1bc13b0c15654487f237f9da528b6729a70c7c"
+          "bodyHash": "17f7cbbabd4c18b5dc24d307358bf9cc7016d3f0c45417579c23eaf8bbf825ff"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads the report among a suite's own JSON log lines, printed before it and after it",
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads no report from %s",
           "line": 669,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8faa1ba61c96b222c6cc240c6de7317d62a9e74d22bbbf2d74a319b8cc5c778a"
+          "bodyHash": "714b226088bc932ac14984fde01116cb60bb225180b27a4449e8b461614ad533"
         },
         {
-          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads no report when vitest printed no JSON",
-          "line": 679,
+          "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s, the only one of its file that runs",
+          "line": 719,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b48fdd222bb0415a270a9fa030f22848e6ac8643b654bdc8d956c099a3111317"
+          "bodyHash": "9e599c4372b313d88eacf79e7fc3eea629c2271ca3d5d53a34615d669a5e5864"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::reads %s #2",
-          "line": 695,
+          "line": 738,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23ef43427c24f554c809fd826027e9696bd4af64a86fc5ba8d4d126addc81032"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps the first-party production modules the closure reached, sorted, and no test, helper, runner, test configuration, declaration or data file",
-          "line": 788,
+          "line": 831,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c58b0296e04b6f8fa10e84e080ce20debed56fd2899be21df28579807047b11"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves out the listed test infrastructure, by exact path and by glob, and keeps a production module only its own test imports",
-          "line": 823,
+          "line": 866,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e0c6a1fc44ab93fa5f635bee1b54f96a6d3b24ebb873751bf99469bcdae3b2ee"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::hashes the test's text and every subject module's path and text, whatever their order",
-          "line": 841,
+          "line": 884,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca976ae75890430d8e617ce067f47cd982c8cf5ffeb9274d656f8e7064e69521"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes every EXISTENCE-ONLY, CONDITIONAL-ONLY and TITLE-CONTRADICTION block of an ADJUDICATE file and 5 % of the runnable BEHAVIOURAL blocks, sorted by id",
-          "line": 901,
+          "line": 944,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c20f8d1bbf1dea6cfecf55e7e5d77b9c818a3b3a0b44d4fd0272046651c631c3"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::draws the same sample from the same seed, and other samples from other seeds",
-          "line": 948,
+          "line": 991,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "919b2aa43325f9d3eafcd99d57e3dcf9bf314dd26be2a36f6f606f0b946f0447"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::samples %i runnable BEHAVIOURAL blocks down to %i",
-          "line": 960,
+          "line": 1003,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea3d87c0bab3a77e03f36f00f05a85435e085eabc1ed70b2d4f0881a0688ee40"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::caps the plan at --limit, from the start of its order",
-          "line": 979,
+          "line": 1022,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae4b585804edff2ac8145599d0005de9c63e63039974c6adab5aa706ddab3704"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes the one block --only names, whatever its class, and names an id the ledger lacks",
-          "line": 983,
+          "line": 1026,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0a4902ede9d73a43571ee625cb23778a504e35830f05a2022a239ce6884be51"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::renders the same bytes whatever order the probes arrive in, every key sorted and no timestamp",
-          "line": 1032,
+          "line": 1075,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6440d005026482071c7c4aa986eb0fb896b8ca31e97081d13521f6ec646f08f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::rates each class's GREEN over its conclusive probes, and marks one a lint-rule candidate at 90 %, whatever its LOAD-ERROR count",
-          "line": 1067,
+          "line": 1110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2ac8c990eb16dcaeefa10909c7eef2d4975892d41208833666f0dc2038c5ff3"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::rates and marks no class without a conclusive probe",
-          "line": 1102,
+          "line": 1145,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b9f4170d5202a578455ff216b2d822804b59e62e8c7445fa7b3219e5e1ae1317"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::marks no class that falls short of 90 %",
-          "line": 1122,
+          "line": 1165,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d06a5492eee816009f777cb77c082a7752b7b25c1e357c59efed026cf2814944"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::accepts what renderProbes writes, and no other JSON",
-          "line": 1144,
+          "line": 1187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "99d4ca8c903e942c77c838be72bd8f9b1d5a26dec7c5e0c71275f0afe62bb048"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses %j as a usage error",
-          "line": 1270,
+          "line": 1325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d78296dfbc441483b8efea116bf78d9f93b0d050ba61570d48ca7ceaca3c71e1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a source tree with uncommitted changes, naming them, before any worktree exists",
-          "line": 1286,
+          "line": 1341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1439690b8bf3920f2f77012d673d3a78db1dd2ce53d294339b056a41615d1bf2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::puts its worktree in a private directory of its own under --worktree-root, never in a path planted there, and removes both",
-          "line": 1312,
+          "line": 1367,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "42a6c5abc2fad693ea1e8f5e6bd490b44161a75d6d1913fcdfb5524492632544"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::removes its private directory when git cannot add the worktree, and calls no runner",
-          "line": 1342,
+          "line": 1397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d984f6583005326356cf1a12f22e4e5ba5146db46f78d1583369bf368fd59dc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps its private directory, with the worktree in it, when git cannot remove the worktree, names the failure and writes no probes.json",
-          "line": 1361,
+          "line": 1416,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3a5f19df06243620fbaaea08e497678e1a26b3c9e91d3e17afa8212f13866667"
+          "bodyHash": "33d3d63deace665133753d6018f5ea99531b2530bbdae55eca366ce7b6f8fa61"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::exits 3 when probes.json cannot be written, after removing the worktree, and claims no write",
-          "line": 1402,
+          "line": 1457,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1090e9c5ff4684557dab12546c68e8ffd96ac532ee61a615bf7565a9313c44ad"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::leaves an earlier probes.json byte-identical, and no temp file, when the write fails after its file is open",
-          "line": 1424,
+          "line": 1479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50fe091a68debe5e59d09bf445c59e5f948c8b064d1ff40a93265f0804fa95f5"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::removes its temp file and leaves --out as it was when the rename onto --out fails",
-          "line": 1450,
+          "line": 1505,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fcef624a96a291fa1d7fe7fdc4f260fff592d79b934d85d0190037b19961faf1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a run beside a temp file an earlier run left behind, naming it, under this repository's ignore rules",
-          "line": 1471,
+          "line": 1526,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fdccd55d9be938bccd230e88ab500e8ad745e778c74198f9db49ca92e5907af"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows a symlinked --out: the link stays a link, and the file it names gets the record",
-          "line": 1490,
+          "line": 1545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a5256561799fa5bec0f3cb6fb8386e8667e59f78592c465aacfccd1f5cdd510"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a tracked symlinked --out whose file is a tracked file that is no probes.json, naming that file",
-          "line": 1513,
+          "line": 1568,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8d0532534f954438d30ead76e5991cf46e8d5154510f22df5f7399ad9626cd46"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::keeps the mode of an earlier probes.json it replaces",
-          "line": 1549,
+          "line": 1604,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed27a1fc7fe1b94cff00f5e1c8e1b4cb8c958317b3ceda943d115f77cfebcf3d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::never gives two runs the same path",
-          "line": 1569,
+          "line": 1624,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8f3e3057a6f193c5222c5b7c2cd4f93293ba60f1c9c619776fe084468e37907"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a --worktree-root it cannot create a private directory in, before any worktree exists",
-          "line": 1594,
+          "line": 1649,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0e6fb95d1e3bc194a221c7d583616fe63b9db075bb9e2bb025f3e6aea4d0b89c"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::probes in one detached worktree, guts the subject for the run, restores it, writes probes.json and removes the worktree",
-          "line": 1617,
+          "line": 1672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9ef2ebeced3ba9d2a6febe95696298b7b6edb82627c4f6717d368f39ad0f9fb7"
+          "bodyHash": "d13aa6606ffa4c126378ff3cf61c41a54b138456beeda01e172c3623e11e8afc"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::aborts with 3, naming the files, when a probe leaves the probe worktree dirty, and still removes it",
-          "line": 1737,
+          "line": 1794,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb7aeaa9de1a82de800d0c0944000f06a00300fabfeda7f90b27c60afcd62e9f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::returns 1 for an --only id the ledger lacks, writes nothing and removes the worktree",
-          "line": 1762,
+          "line": 1819,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0131ebf90ebda4c0196d2b7cb1741b9a20eaaadc2cf1c182348e52533090cf6"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::resolves a test's import of a workspace package by its name to the module it guts",
-          "line": 1784,
+          "line": 1841,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f817f3e3192771a2763e35dede40e40dafe77544c906343f998cdc0011db408"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::ignores its own uncommitted --out inside the source tree, the default one, and probes",
-          "line": 1818,
+          "line": 1875,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9fbbfcc747c17ccd833f14a2fafbf818c772d220a452d88638e102e77e117dc9"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::still refuses every other change beside its own committed and modified --out",
-          "line": 1848,
+          "line": 1905,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dc799d31232b9f627891ea8bbb41b5938134b6246b317e83a7119035b264011"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses an uncommitted probes.json in the source tree when --out names another file",
-          "line": 1877,
+          "line": 1934,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59cbac3c6aa1bb669107c569a880e956565b84f0b88f9307b77bfd6854979f4b"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses an --out that names a tracked file which is no probes.json of this tool, and leaves it as it was",
-          "line": 1896,
+          "line": 1953,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccdb322ecd8e9ec91ce3d74bcec27047e733bea6a00f9873008ceabae9dfbd69"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::refuses a --worktree-root inside the source tree before any worktree exists",
-          "line": 1916,
+          "line": 1973,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ff569502bac159c26bd78a4f261b919690b2d9148be87f515aacbf4c81db5b1"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the production modules a re-export reaches, whichever module re-exports them",
-          "line": 1943,
+          "line": 2000,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2525b8417a071bc441ff957c7699fde337ac15282c8c97bccc18ab8bfe05f62c"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts the client a package's index re-exports beside the test client, keeps the test client, and guts a module only its test imports",
-          "line": 1989,
+          "line": 2046,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7323f2af20c30bf91badb4d6946ff2e749687c1439faf81885a6ea5b177e84d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::guts every base class up a chain across modules, through a package's index, from a subclass the test imports",
-          "line": 2097,
+          "line": 2154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "32594940bf20df437540a56dc900381b3e3405d259f6d5ac555503cad289aa10"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows no base class a third-party package defines",
-          "line": 2126,
+          "line": 2183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a401dd34944b1171f4a6a56f0eaec78765fefdd21daaacf4ec081ff6209ca70d"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::follows a base class into a listed test-infrastructure module and leaves it as written",
-          "line": 2142,
+          "line": 2199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "836a377dfde4ca31336a4eb6a32d775d7403c00635c07acc9802a52d7f7559f2"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::records the exports of its subject it leaves ungutted, so a GREEN there reads as partial",
-          "line": 2162,
+          "line": 2219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49768796df1de6d1372c74f544c43a489f273d6cb12e99a1af28452fd0ca908b"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names a temp file beside %s that no ignore rule of this repository matches, so a leftover shows in git status",
-          "line": 2188,
+          "line": 2245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a86c667084769d6d1125dba6df7fa5352af352a119169aa560676e3ff96cb72f"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::kills the runner's whole process group when it times out, its workers included",
-          "line": 2236,
+          "line": 2293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da88f9d2613d4735e6d83c16a66dda45a5a5cf60e3c01ec8acc34c55c12deb06"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::kills a worker its runner leaves behind when the runner ends on its own",
-          "line": 2252,
+          "line": 2309,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c8d3cf26616159790140a54423e2be773e513e7d2231163792e0c7361d16dc9"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::names a command that cannot start",
-          "line": 2268,
+          "line": 2325,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "536f35e31239860830bfc31a828e6237a63a34dab06c407cddc3392c9416c0e6"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::%s kills the runner's process group, restores and removes the worktree whatever a second signal does, and exits %i",
-          "line": 2305,
+          "line": 2362,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7796f589edcce1f7b97b71bcdfdec3fd37d0e9f0febc312a3b1c7854f51e3a04"
         },
         {
           "id": "apps/api/tests/unit/scripts/hardProbe.test.ts::writes no probes.json, and leaves an earlier one as it was, when a signal arrives after the last probe",
-          "line": 2386,
+          "line": 2443,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "285cd90eae8001106e3bd4dc6630918ba0289eab90f9a286c4cbb5b08357421b"
@@ -119233,25 +119666,25 @@
           "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a1c8c04451d8342bf552a0b08ff70c03b4923c4f09c21e4eeb13c575cdaa8c63"
+          "bodyHash": "49584811a26fbc32513c29d5a81faefc0078b54ab351d5d1c945ea0110c15637"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::returns an error for a config only the CLI fallback could list",
-          "line": 261,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae1b7969628ca1896248b8158d36e72bc3345cb1606112b9a5a958dc4a476592"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::keeps only what the last collect resolved",
-          "line": 285,
+          "line": 286,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b6aaa238c4e98f28a8f7c637cb6eaa858592f89982e932e8822049c87e1e0f01"
         },
         {
           "id": "packages/test-contracts/tests/exclude-contract.test.ts::returns true for the vitest collector and false for any other",
-          "line": 304,
+          "line": 305,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b52e4f4cf958b6b98339c95f582c23cd64a5f56dde68ca313af24ba7adb6ba02"
@@ -120660,112 +121093,70 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/vitest-shared/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 15,
+      "blockCount": 9,
       "blocks": [
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names exactly the suffixes another collector owns",
-          "line": 39,
+          "line": 34,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d125ec8ceeb8a6dff2e6777c264887d322aa124973df0339afc05b9cc4647967"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names development before node, so an unaliased package resolves to its src/",
-          "line": 50,
+          "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ecbee3a9106aa5f11159021e7be3abd335a4cce9b71257ea080d54d9781ad6f0"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::sets the source conditions on the ssr environment, which node tests resolve through",
-          "line": 54,
+          "line": 49,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9946fe2d9326981ca59a58b003f7e6003dec79ac19e4866fc20aae96d8247cae"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::sets the source conditions on the client environment, which DOM tests resolve through",
-          "line": 60,
+          "line": 55,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4ffa45d2e28e718471f911380d35316cef328cd7bbe7ea0ce43af02cbff23704"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields vitest's default exclusions and every reserved suffix when the caller names none",
-          "line": 68,
+          "line": 63,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d0d9e132f354fe35c034d0e7efc42cec9ac9cabbe0111957ac3585fd0e3690e"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::adds the caller's exclusions to the reserved suffixes instead of replacing them",
-          "line": 76,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9539c8a78258cab0024c0913d52a1c7baba054818f3c06bdc4e1c36b7110a33b"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields exactly the caller's reporters, never concatenated onto the factory's",
-          "line": 90,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03515a6117295e61dadd211b7a200ea98675269f85cb6010771e46e40d722ccc"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields every derived reporter when the caller names none and both signals are set",
-          "line": 101,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b3a48ac625c1cfc5dec9778a6751142e625062fb7a96ab0e5141a992bd22e7b"
         },
         {
           "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::yields only the default reporter when the caller names none and neither signal is set",
-          "line": 115,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "789ab08a4710e4504fb6f87493ab51914bc9b38ccfaae7782c7920145308e8cd"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::names exactly the argument that turns Node's Web Storage off",
-          "line": 128,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a8d68c00b8ac03966063a7ff61cda149caf85d0091cd81bd91f3c4133abafcc"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::starts a node-environment worker with the shared arguments when the caller names none",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "557d4d02380119b504e5dffa23b8ce97ec0f900af9808bb46e01f5d59d0b1e6e"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::starts the worker with the shared arguments when the caller names the node environment",
-          "line": 140,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "551c405baa54f57ba2367a85c3333ed141864b3727ecf1a4d3a5f3859027d6cb"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::keeps the shared arguments ahead of the caller's own instead of replacing them",
-          "line": 148,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d39b4a89fedb1a6e9193313d536b947c9adbeb36bdce794314397bb9ded042ab"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::writes no argument for a DOM environment, whose localStorage is the DOM's",
-          "line": 156,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b0c8694166eb6d2bd2da61a0e5a3c05a003e135ef975755f299791091bf0db60"
-        },
-        {
-          "id": "packages/vitest-shared/tests/defineWorkspaceVitestConfig.test.ts::runs this suite in a worker with no Node localStorage global, because the factory built its config",
-          "line": 164,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9c89e89a4cafe5519cc14bced161e71faf093e3d830f231b6776a3d267380769"
         }
       ],
       "verdict": "KEEP",

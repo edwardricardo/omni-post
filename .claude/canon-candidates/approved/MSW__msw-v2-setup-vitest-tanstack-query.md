@@ -8,6 +8,9 @@
 - **Synthesized by**: claude-opus-4-7
 - **Status**: approved (2026-05-07) — **corrected post-implementation**: the original draft proposed a global `vitest.config.ts setupFiles` entry for MSW lifecycle. Implementation revealed this rejects 65 legacy tests using `vi.stubGlobal('fetch')` because MSW intercepts at the http/undici layer below the fetch global. The corrected pattern (reflected in canon-index.json) is per-test-file lifecycle: each MSW-aware file imports the server and wires `beforeAll/afterEach/afterAll` inside its own scope. Strict `'error'` is preserved within each opted-in file; legacy tests untouched.
 
+> **msw 3, since 2026-12-16:** the option that says what an unmocked request does is named `onUnhandledFrame`. msw 3 ignores
+> `onUnhandledRequest` without a word and only warns. The prescriptions below use the new name; the citations of version 2 keep the old one.
+
 ## Why this gap exists
 
 **Existing canon adjacent**:
@@ -81,7 +84,7 @@ For all new HTTP-based test work in `apps/admin/tests/` and `apps/client/tests/`
 2. **`tests/mocks/handlers/index.ts`** barrel: `export const handlers = [...schedulingHandlers, ...accountsHandlers, ...]`.
 3. **`tests/mocks/server.ts`**: `import { setupServer } from 'msw/node'; import { handlers } from './handlers'; export const server = setupServer(...handlers)`.
 4. **`tests/setup.ts`** (NEW or extend existing) wired via `vitest.config.ts` `setupFiles`. Calls:
-   - `beforeAll(() => server.listen({ onUnhandledRequest: 'error' }))`
+   - `beforeAll(() => server.listen({ onUnhandledFrame: 'error' }))`
    - `afterEach(() => server.resetHandlers())`
    - `afterAll(() => server.close())`
 5. **Per-test overrides** via `server.use(http.X(path, resolver))` inside the failing-case `it()` block. Reset by `afterEach` automatically.
@@ -94,7 +97,7 @@ PR-51.A's test `useSchedulingDashboardSidebar.test.tsx` currently uses `vi.stubG
 
 ### Recommendation: AVOID
 
-- **`onUnhandledRequest: 'warn'` (the default)** — silent passes through unhandled requests to the real network. In jsdom this fails differently per environment; in CI it's flakier. `'error'` makes the test sandbox actually a sandbox.
+- **`onUnhandledFrame: 'warn'` (the default)** — silent passes through unhandled requests to the real network. In jsdom this fails differently per environment; in CI it's flakier. `'error'` makes the test sandbox actually a sandbox.
 - **Inline `vi.fn()` mockResponseOnce chains for >3 calls** — that's the brittle pattern MSW solves. Break the test or write handlers.
 - **`vi.mock('@/lib/api/clients/...')` for HTTP behavior** — mocks the layer above the boundary. Lose coverage of the transport (`request<T>()`'s envelope unwrapping, `ApiError.fromResponse` parsing). MSW intercepts at the network boundary, exercising the full transport.
 - **Sharing one `server` instance across `apps/admin` and `apps/client`** — they have different proxies, types, and handlers. Each app gets its own `tests/mocks/server.ts`.
@@ -111,7 +114,7 @@ PR-51.A's test `useSchedulingDashboardSidebar.test.tsx` currently uses `vi.stubG
 ### Pinned values / flags
 
 - **MSW version**: `2.14.3` (already installed as transitive dep via Next.js — confirm in package.json before adding direct dep).
-- **`onUnhandledRequest`**: `'error'` for the test setup file. Strict by default.
+- **`onUnhandledFrame`**: `'error'` for the test setup file. Strict by default.
 - **Handler file location**: `apps/<app>/tests/mocks/handlers/<domain>.ts` per-domain.
 - **Server location**: `apps/<app>/tests/mocks/server.ts` per-app.
 - **Setup file**: `apps/<app>/tests/setup.ts` (NEW or extend), wired via `vitest.config.ts` `test.setupFiles: ['./tests/setup.ts']`.
@@ -126,9 +129,9 @@ PR-51.A's test `useSchedulingDashboardSidebar.test.tsx` currently uses `vi.stubG
   "key": "msw-v2-setup-for-vitest-tests-with-tanstack-query",
   "topic": "MSW v2 setup for Vitest tests with TanStack Query",
   "area": "Testing · MSW + Vitest",
-  "summary": "Canonical MSW v2 wiring for unit/integration tests in apps/admin and apps/client. Per-domain handler files at tests/mocks/handlers/<domain>.ts (each exports HttpHandler[]); barrel at handlers/index.ts; setupServer instance at tests/mocks/server.ts per app. Vitest setup file (tests/setup.ts wired via vitest.config.ts setupFiles) calls beforeAll(server.listen({ onUnhandledRequest: 'error' })) / afterEach(server.resetHandlers()) / afterAll(server.close()). Strict 'error' onUnhandledRequest forces every endpoint touched in tests to be declared. Per-test overrides via server.use(http.X(...)) inside individual it() blocks; reset automatically by afterEach. Handler responses match the canon envelope { ok, data } shape from BaseRouteHandler.sendSuccess. Migration target: replace vi.stubGlobal('fetch', mockFetch) when test file has ≥3 endpoints or is naturally touched (no bulk rewrite).",
-  "keyTakeaway": "MSW v2 = source of truth for mocked HTTP across unit/integration/E2E. setupServer in Node mode (msw/node) + onUnhandledRequest: 'error' + per-domain handler files + vitest setup file with beforeAll/afterEach/afterAll lifecycle. Handler envelope matches { ok, data } from BaseRouteHandler. Per-test overrides via server.use() inside it(). Migrate from vi.stubGlobal('fetch') incrementally — when file is touched or has ≥3 endpoints. Each app (admin, client) has its own server.ts + handlers/* — independent.",
-  "patternAdopted": "For new test work in apps/<app>/tests/: (1) tests/mocks/handlers/<domain>.ts per-domain handler files exporting HttpHandler[] arrays. (2) tests/mocks/handlers/index.ts barrel re-exporting all domain handlers as a flat `handlers` array. (3) tests/mocks/server.ts: `import { setupServer } from 'msw/node'; import { handlers } from './handlers'; export const server = setupServer(...handlers)`. (4) tests/setup.ts: `import { beforeAll, afterEach, afterAll } from 'vitest'; import { server } from './mocks/server'; beforeAll(() => server.listen({ onUnhandledRequest: 'error' })); afterEach(() => server.resetHandlers()); afterAll(() => server.close());`. (5) vitest.config.ts: `test: { setupFiles: ['./tests/setup.ts'] }`. (6) Default handlers return canon envelope { ok: true, data: T }; error handlers return { ok: false, error, message }, { status: 4xx|5xx }. (7) Per-test scenarios via server.use(http.X(...)) inside specific it() blocks. (8) PR-51.A test (useSchedulingDashboardSidebar.test.tsx) is the migration POC — replaces vi.stubGlobal('fetch') with MSW handlers in apps/client/tests/mocks/handlers/scheduling.ts.",
+  "summary": "Canonical MSW v2 wiring for unit/integration tests in apps/admin and apps/client. Per-domain handler files at tests/mocks/handlers/<domain>.ts (each exports HttpHandler[]); barrel at handlers/index.ts; setupServer instance at tests/mocks/server.ts per app. Vitest setup file (tests/setup.ts wired via vitest.config.ts setupFiles) calls beforeAll(server.listen({ onUnhandledFrame: 'error' })) / afterEach(server.resetHandlers()) / afterAll(server.close()). Strict 'error' onUnhandledFrame forces every endpoint touched in tests to be declared. Per-test overrides via server.use(http.X(...)) inside individual it() blocks; reset automatically by afterEach. Handler responses match the canon envelope { ok, data } shape from BaseRouteHandler.sendSuccess. Migration target: replace vi.stubGlobal('fetch', mockFetch) when test file has ≥3 endpoints or is naturally touched (no bulk rewrite).",
+  "keyTakeaway": "MSW v2 = source of truth for mocked HTTP across unit/integration/E2E. setupServer in Node mode (msw/node) + onUnhandledFrame: 'error' + per-domain handler files + vitest setup file with beforeAll/afterEach/afterAll lifecycle. Handler envelope matches { ok, data } from BaseRouteHandler. Per-test overrides via server.use() inside it(). Migrate from vi.stubGlobal('fetch') incrementally — when file is touched or has ≥3 endpoints. Each app (admin, client) has its own server.ts + handlers/* — independent.",
+  "patternAdopted": "For new test work in apps/<app>/tests/: (1) tests/mocks/handlers/<domain>.ts per-domain handler files exporting HttpHandler[] arrays. (2) tests/mocks/handlers/index.ts barrel re-exporting all domain handlers as a flat `handlers` array. (3) tests/mocks/server.ts: `import { setupServer } from 'msw/node'; import { handlers } from './handlers'; export const server = setupServer(...handlers)`. (4) tests/setup.ts: `import { beforeAll, afterEach, afterAll } from 'vitest'; import { server } from './mocks/server'; beforeAll(() => server.listen({ onUnhandledFrame: 'error' })); afterEach(() => server.resetHandlers()); afterAll(() => server.close());`. (5) vitest.config.ts: `test: { setupFiles: ['./tests/setup.ts'] }`. (6) Default handlers return canon envelope { ok: true, data: T }; error handlers return { ok: false, error, message }, { status: 4xx|5xx }. (7) Per-test scenarios via server.use(http.X(...)) inside specific it() blocks. (8) PR-51.A test (useSchedulingDashboardSidebar.test.tsx) is the migration POC — replaces vi.stubGlobal('fetch') with MSW handlers in apps/client/tests/mocks/handlers/scheduling.ts.",
   "usedIn": "Phase 2 audit-toolkit activation (2026-05-07) — MSW wiring + canon. PR-51.A test migration as POC of the pattern.",
   "date": "2026-05-07",
   "sources": [
@@ -192,8 +195,8 @@ PR-51.A's test `useSchedulingDashboardSidebar.test.tsx` currently uses `vi.stubG
 ## Maintainer's review
 
 - [x] Sources are sufficient (4: MSW docs ×3 + tkdodo)
-- [x] Recommendations match project values (incremental migration, no bulk rewrite, strict onUnhandledRequest)
-- [x] Pinned values reasonable (per-domain handlers, per-app server, error onUnhandledRequest, retry:false QueryClient)
+- [x] Recommendations match project values (incremental migration, no bulk rewrite, strict onUnhandledFrame)
+- [x] Pinned values reasonable (per-domain handlers, per-app server, error onUnhandledFrame, retry:false QueryClient)
 - [x] Approve append to `canon_research_index.md`
 - [x] Trigger MSW wiring for `apps/client` + PR-51.A test migration as POC
 - Notes: approved 2026-05-07.

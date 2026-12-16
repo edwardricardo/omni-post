@@ -2,7 +2,7 @@
  * @file page.test.tsx
  * @description Component tests of the integrations settings page: it shows its heading, and it
  *              requests the webhook configurations of the active project that `ProjectProvider`
- *              holds. The backend is served by MSW v2.
+ *              holds. The backend is served by MSW 3.
  * @layer infrastructure
  */
 import { describe, it, expect, beforeAll, beforeEach, afterEach, afterAll } from "vitest";
@@ -99,7 +99,7 @@ function renderPageOnColdLoad() {
   );
 }
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

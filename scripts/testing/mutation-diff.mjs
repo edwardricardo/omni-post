@@ -722,7 +722,7 @@ function mergedRun(runs, marker) {
  * @returns {{ files: string[], texts: Map<string, string>, unreadable: boolean }}
  */
 function sideOf(context, ref, spec, runner) {
-  const dir = probeCommand(spec.test, runner, "").cwd;
+  const dir = probeCommand(spec.test, runner).cwd;
   const held = ref === null ? null : listedAt(context, ref, dir);
   const candidates = rowsAt(context, ref).flatMap((row) => {
     const file = row["path"];
@@ -886,7 +886,7 @@ async function scopeRun(
       include: Object.keys(aliases),
     })
   );
-  const probe = probeCommand(files[0] ?? "", runner, "");
+  const probe = probeCommand(files[0] ?? "", runner);
   const cwd = path.join(root, probe.cwd);
   const targets = files.map((file) =>
     paths[file] === path.join(root, file)

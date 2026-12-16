@@ -11,7 +11,7 @@ import { createTestDeps, createTestPublishReceipt, createMockProvider } from "./
 import { PublishHandler } from "../src/publishHandler.js";
 import type { PublishHandlerDeps, PublishJobInput } from "../src/publishHandler.js";
 
-describe("PublishHandler.handleJob edge cases", { sequential: true }, () => {
+describe("PublishHandler.handleJob edge cases", () => {
   const ACCOUNT_ID = "account-edge-001";
   let deps: PublishHandlerDeps;
   let handler: PublishHandler;

@@ -4,7 +4,7 @@
  *              `ApiError`: the API's problem body gives its code and its `detail`, never the
  *              endpoint's own fallback text, and a legacy body that carries both `error` and
  *              `message` keeps giving its `error`; a JSON body that is not an object gives the
- *              endpoint's fallback text. Exercised through MSW v2; the other legacy bodies are
+ *              endpoint's fallback text. Exercised through MSW 3; the other legacy bodies are
  *              held by `lib/auth/__tests__/authApi.test.ts`.
  * @layer infrastructure
  */
@@ -17,7 +17,7 @@ import { server } from "../mocks/server";
 
 const AUTH_BASE = "/api/backend/auth/customer";
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

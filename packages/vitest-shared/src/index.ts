@@ -40,7 +40,7 @@
 import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { configDefaults, defineConfig, mergeConfig, type ViteUserConfig } from "vitest/config";
-import type { BuiltinReporters } from "vitest/reporters";
+import type { BuiltinReporters } from "vitest/node";
 
 /**
  * @description Walks up from a directory until it finds the monorepo root (the directory containing
@@ -170,20 +170,6 @@ export const RESERVED_TIER_EXCLUDES = [
 export const SOURCE_CONDITIONS = ["development", "node"] as const;
 
 /**
- * The Node arguments every worker of a node-environment test run starts with. Node 26 defines an
- * experimental `localStorage` global that prints an `ExperimentalWarning` when it is read without
- * `--localstorage-file`, and msw 2.15.0 reads it when its cookie-store module loads, so every test
- * file that imports msw printed the warning. Nothing on the server side of this repository uses
- * Web Storage, so the argument turns the feature off rather than giving it a file. It applies to
- * the node environment only: a DOM environment installs its own `localStorage`, which the DOM tests
- * use. {@link defineWorkspaceVitestConfig} writes it for every package that goes through it, and
- * `apps/api` and `apps/workers`, whose node configs do not, spread it into their own `execArgv`.
- * msw 3 no longer reads `localStorage` under Node (`cookieStore` is `null` there); the argument
- * can go once msw 3 is installed and a node run measures no warning without it.
- */
-export const NODE_TEST_EXEC_ARGV = ["--no-experimental-webstorage"] as const;
-
-/**
  * The reporters this workspace installs, by name: the one typed source for them. vitest's own
  * `reporters` option accepts any string, so a misspelled name there type-checks and then loads
  * nothing. Every value here must instead be one of the names vitest exports as `BuiltinReporters`,
@@ -245,8 +231,7 @@ export function workspaceReporters(env: ReporterSignals = process.env): Workspac
  * It also sets `test.exclude` to vitest's own defaults plus {@link RESERVED_TIER_EXCLUDES}.
  * `mergeConfig` concatenates arrays, so an override that names its own `exclude` ADDS to that
  * list rather than replacing it: no package can hand another tier's file back to vitest by
- * declaring exclusions of its own. `test.execArgv` merges the same way: a node-environment config
- * starts its workers with {@link NODE_TEST_EXEC_ARGV}, followed by any arguments it names itself.
+ * declaring exclusions of its own.
  *
  * @param packageDir - The calling package directory (used to locate the monorepo root).
  * @param overrides - Package-specific config merged on top of the shared defaults.
@@ -259,10 +244,6 @@ export function defineWorkspaceVitestConfig(packageDir: string, overrides: ViteU
   // arrays. Deciding here rather than post-processing the merged result keeps `mergeConfig` the
   // single merge step, with nothing downstream to undo.
   const callerReporters = overrides.test?.reporters;
-  // The worker arguments belong to the node environment, the base's default, so they are written
-  // only when the caller keeps it; a DOM environment's `localStorage` is the DOM's.
-  const callerEnvironment = overrides.test?.environment;
-  const nodeEnvironment = callerEnvironment === undefined || callerEnvironment === "node";
 
   const base = defineConfig({
     resolve: {
@@ -283,7 +264,6 @@ export function defineWorkspaceVitestConfig(packageDir: string, overrides: ViteU
       // for `["junit"]` gets exactly that instead of `["default", "junit"]`. Replacement, not
       // concatenation, is the whole semantics of this key.
       ...(callerReporters === undefined ? { reporters: workspaceReporters() } : {}),
-      ...(nodeEnvironment ? { execArgv: [...NODE_TEST_EXEC_ARGV] } : {}),
       // `.only` is deliberately NOT configured here. vitest already refuses a
       // committed `.only` in CI through `allowOnly`, whose default is
       // `!process.env.CI`, and the static half of the rule is fitness #32.

@@ -60,7 +60,7 @@ const tabLabels = TEST_CATALOGS.es.scheduling.tabs;
 // A name every object inherits, so a tab lookup by object key would wrongly accept it.
 const UNKNOWN_TAB = "constructor";
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

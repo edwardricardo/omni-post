@@ -18,14 +18,16 @@
  *     http.post("https://api.twitter.com/2/tweets", () => HttpResponse.json({...})),
  *   ]);
  *
- *   beforeAll(() => server.listen());
+ *   beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
  *   afterEach(() => server.resetHandlers());
  *   afterAll(() => server.close());
  *   ```
  *
+ *   `onUnhandledFrame: "error"` fails a test on any request no handler names;
+ *   msw reads no other spelling of the option and warns by default.
+ *
  *   It re-exports `http` and `HttpResponse` so tests do not have to import
- *   from `msw` directly — the wrapper allows refactoring the pattern in a
- *   single place should MSW v3 change its API.
+ *   from `msw` directly — the wrapper keeps the pattern in a single place.
  *
  * @layer infrastructure
  */
@@ -33,9 +35,9 @@ import { setupServer, type SetupServer } from "msw/node";
 import { http, HttpResponse, type RequestHandler } from "msw";
 
 /**
- * Creates an MSW server with the provided handlers. The handlers are lazy —
- * they resolve only when a test activates them via `server.use(...)` or
- * directly when requests arrive.
+ * @description Creates an MSW server with the provided handlers. The handlers
+ *   are lazy — they resolve only when a test activates them via
+ *   `server.use(...)` or directly when requests arrive.
  *
  * @param handlers - List of `http.get/post/...` handlers to register.
  * @returns The SetupServer, ready for `.listen()` / `.resetHandlers()` /

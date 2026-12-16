@@ -37,7 +37,7 @@ vi.mock("../../app/[locale]/dashboard/listening/components/SentimentBreakdownCha
   SentimentBreakdownChart: () => <div data-testid="sentiment-chart" />,
 }));
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

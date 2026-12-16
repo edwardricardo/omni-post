@@ -1,0 +1,31 @@
+{
+  "base": "67ff3c0535fcfb6b28befa1a63df0029c9263eac",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a1c8c04451d8342bf552a0b08ff70c03b4923c4f09c21e4eeb13c575cdaa8c63",
+            "head": "49584811a26fbc32513c29d5a81faefc0078b54ab351d5d1c945ea0110c15637"
+          },
+          "id": "packages/test-contracts/tests/exclude-contract.test.ts::holds an inline project that does not extend its root, which loses the root's list"
+        }
+      ],
+      "id": "a-list-that-lacks-a-reserved-pattern-is-a-violation",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "packages/test-contracts/tests/exclude-contract.test.ts::exclude contract (C2) > over what the vitest collector resolved > holds an inline project that does not extend its root, which loses the root's list"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["packages/test-contracts/tests/exclude-contract.test.ts"],
+        "head": ["packages/test-contracts/tests/exclude-contract.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

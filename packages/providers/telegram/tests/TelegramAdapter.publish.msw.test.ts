@@ -41,7 +41,7 @@ function input(rOverrides: Partial<RenderedPost> = {}): PublishInput {
 
 // ─── MSW server lifecycle ──────────────────────────────────────────────────
 //
-// MSW node intercepts ALL fetch() calls in the process. `onUnhandledRequest:
+// MSW node intercepts ALL fetch() calls in the process. `onUnhandledFrame:
 // 'error'` makes the test FAIL if the adapter makes any HTTP call that we
 // didn't declare a handler for — exactly what we want for a contract test.
 
@@ -59,7 +59,7 @@ const server = createProviderMockServer([
   }),
 ]);
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 
@@ -82,7 +82,7 @@ describe("TelegramAdapter.publish — MSW contract", () => {
     // Verifies the adapter is hitting the correct endpoint (bot{token}/sendMessage)
     // — if Telegram changes the path schema, this breaks first. The success test
     // above ALREADY proves this implicitly (were the URL wrong, the MSW handler
-    // would not match and `onUnhandledRequest: 'error'` would fail it), but here
+    // would not match and `onUnhandledFrame: 'error'` would fail it), but here
     // we make it explicit by recording the requests.
 
     let capturedUrl = "";

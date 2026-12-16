@@ -2,7 +2,7 @@
  * @file useTemplates.test.ts
  * @description Integration tests for the useTemplates hook — project-scoped
  *              template list query + create / update / delete / duplicate
- *              mutations, exercised through the proxy with MSW v2.
+ *              mutations, exercised through the proxy with MSW 3.
  *
  *              Canon: `msw-v2-setup-for-vitest-tests-with-tanstack-query`.
  * @layer infrastructure
@@ -20,7 +20,7 @@ const PROXY = "/api/backend";
 const PROJECT = "proj-1";
 const BASE = `${PROXY}/projects/${PROJECT}/templates`;
 
-beforeAll(() => server.listen({ onUnhandledRequest: "error" }));
+beforeAll(() => server.listen({ onUnhandledFrame: "error" }));
 afterEach(() => server.resetHandlers());
 afterAll(() => server.close());
 

@@ -37,8 +37,8 @@ test-results
 **/test-results
 
 # Vitest / coverage report trees (23M measured in apps/api alone)
-.vitest-reports
-**/.vitest-reports
+.vitest
+**/.vitest
 
 # The mutation/coverage output, named by its EXACT path and not by a `reports`
 # glob. `**/reports` was tried and it excluded four directories of which only

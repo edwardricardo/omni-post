@@ -19,6 +19,9 @@
   Node 26, and both `test:stories` scripts drop `--disable-warning=DEP0205`)
 - **Amended**: 2026-12-14, §"Amendment of 2026-12-14: Node 26.15.0" (both image stages move to
   26.15.0, the security release of 2026-12-09, and the `libc6-patched` stage leaves)
+- **Amended**: 2026-12-16 (msw 3.0.10 builds no cookie store under Node, and a node run that imports
+  it prints no `localStorage` warning without `--no-experimental-webstorage`, so the node test
+  workers no longer carry the argument and `NODE_TEST_EXEC_ARGV` left `packages/vitest-shared`)
 - **Amends**: slice `0.16` of `openspec/changes/testing-refoundation/tasks.md` ("the runtime follows
   LTS, never Current") and its dating to 2026-10-28 by tracker decisions D46 and D51 (entries of the tracker's Decisions log, removed from the tree on 2026-11-11)
 - **Related**: [ADR-0017](ADR-0017-production-build-bundler.md) (the image build model);

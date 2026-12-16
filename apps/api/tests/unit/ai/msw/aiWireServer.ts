@@ -35,7 +35,7 @@ export const aiWireServer = setupServer();
  *   handlers between tests, and closes after all tests.
  */
 export function useAiWireServer(): void {
-  beforeAll(() => aiWireServer.listen({ onUnhandledRequest: "error" }));
+  beforeAll(() => aiWireServer.listen({ onUnhandledFrame: "error" }));
   afterEach(() => aiWireServer.resetHandlers());
   afterAll(() => aiWireServer.close());
 }

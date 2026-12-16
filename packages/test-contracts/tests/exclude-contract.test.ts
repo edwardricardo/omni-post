@@ -237,9 +237,10 @@ describe("exclude contract (C2)", () => {
       async () => {
         const reserved = JSON.stringify(RESERVED_TIER_EXCLUDES);
         const tree = plant({
+          // vitest extends an inline project's root by default, so the one that does not says so.
           "pkg/vitest.config.mjs":
             `export default { test: { exclude: ${reserved}, projects: [` +
-            '{ test: { name: "alone", include: ["*.test.ts"] } }, ' +
+            '{ extends: false, test: { name: "alone", include: ["*.test.ts"] } }, ' +
             '{ extends: true, test: { name: "extended", include: ["*.test.ts"] } }] } };\n',
           "pkg/x.test.ts": TEST_BODY,
         });

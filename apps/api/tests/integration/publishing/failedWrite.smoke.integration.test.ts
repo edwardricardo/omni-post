@@ -94,9 +94,8 @@ function makeLinkedInInput(): PublishInput {
 
 describe("circuit-breaker write fail-fast — E2E smoke (PR3)", () => {
   before(() => {
-    // onUnhandledRequest: "warn" so we don't fail if opossum / prom-client
-    // makes internal calls we haven't intercepted.
-    server.listen({ onUnhandledRequest: "warn" });
+    // A request no handler names fails the suite, so no case can reach a real provider.
+    server.listen({ onUnhandledFrame: "error" });
   });
 
   after(() => {

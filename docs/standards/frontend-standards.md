@@ -799,9 +799,9 @@ See `CODE_STANDARDS.md` §6 for transversal minimums. Frontend-specific:
 - Playwright for critical user flows (login, publish, billing)
 - Not required for every feature — focus on money paths and irreversible actions
 
-### 9.4 Client tests mock HTTP with MSW v2
+### 9.4 Client tests mock HTTP with MSW 3
 
-A test of a hook or a page under `apps/client/` that calls `/api/backend/*` intercepts the network with MSW v2, never `vi.stubGlobal("fetch", ...)`: one handler file per domain under `tests/mocks/handlers/`, registered in its `index.ts`; the test starts the server of `tests/mocks/server.ts` with `onUnhandledRequest: "error"`, resets the handlers after each test and closes it at the end; a per-test response is a `server.use(...)` override. Code that makes no network call needs no MSW: Vitest with mocked dependencies. A backend test never uses it (`app.inject()` or injected doubles), and a real browser against a real backend is Playwright. A test that still stubs `fetch` is not migrated on the way: it is a row of the plan.
+A test of a hook or a page under `apps/client/` that calls `/api/backend/*` intercepts the network with MSW 3, never `vi.stubGlobal("fetch", ...)`: one handler file per domain under `tests/mocks/handlers/`, registered in its `index.ts`; the test starts the server of `tests/mocks/server.ts` with `onUnhandledFrame: "error"`, resets the handlers after each test and closes it at the end; a per-test response is a `server.use(...)` override. Code that makes no network call needs no MSW: Vitest with mocked dependencies. A backend test never uses it (`app.inject()` or injected doubles), and a real browser against a real backend is Playwright. A test that still stubs `fetch` is not migrated on the way: it is a row of the plan.
 
 ### 9.5 Smoke-test the proxy before committing client work
 

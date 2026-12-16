@@ -22,8 +22,8 @@ coverage/
 **/coverage/
 .nyc_output/
 **/__snapshots__/
-# Vitest sharded-run blob reports (merged in CI, never committed)
-**/.vitest-reports/
+# Vitest artifacts: blob reports (merged in CI), attachments, JSON reports
+**/.vitest/
 # Playwright
 playwright-report/
 **/playwright-report/
