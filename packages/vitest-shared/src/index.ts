@@ -40,7 +40,7 @@
 import path from "node:path";
 import { existsSync, readFileSync } from "node:fs";
 import { configDefaults, defineConfig, mergeConfig, type ViteUserConfig } from "vitest/config";
-import type { BuiltinReporters } from "vitest/reporters";
+import type { BuiltinReporters } from "vitest/node";
 
 /**
  * @description Walks up from a directory until it finds the monorepo root (the directory containing
