@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1201  |
+| Files                   | 1202  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1055  |
+| KEEP                    | 1056  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1192  |
+| Machine rows            | 1193  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14283 |
+| Blocks                  | 14284 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -633,6 +633,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/auth/integrationAuthMiddleware.test.ts`                                       | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/oauthFlow.test.ts`                                                       | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/oauthFlowStore.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auth/oidcProviderTimeout.test.ts`                                             | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/passwordHashing.test.ts`                                                 | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/pkce.test.ts`                                                            | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/providerOAuthCallbackAddress.test.ts`                                    | test             | 4      | 0          | KEEP       | machine                         | behavioural          |

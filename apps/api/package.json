@@ -115,7 +115,7 @@
     "isomorphic-dompurify": "4.10.0",
     "jsonwebtoken": "9.0.3",
     "openai": "7.71.0",
-    "openid-client": "6.8.2",
+    "openid-client": "6.9.1",
     "otplib": "13.6.0",
     "pgvector": "0.3.1",
     "pino": "catalog:",

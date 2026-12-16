@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1201,
+      "total": 1202,
       "byShape": {
-        "test": 964,
+        "test": 965,
         "integration-test": 89,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1055,
+        "KEEP": 1056,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1192,
+      "machine": 1193,
       "confirmed": 9,
-      "total": 1201
+      "total": 1202
     },
     "blocks": {
-      "total": 14283,
+      "total": 14284,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14042
+        "BEHAVIOURAL": 14043
       }
     },
     "deleted": {
@@ -31568,6 +31568,30 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/unit/auth/oidcProviderTimeout.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/api/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 1,
+      "blocks": [
+        {
+          "id": "apps/api/tests/unit/auth/oidcProviderTimeout.test.ts::ends the sign-in with the timeout when the code is never exchanged",
+          "line": 49,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f43a893acbf6b9b6d9b55b921a10ea841b718e6be0d24150593222946e76d769"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/unit/auth/passwordHashing.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -47455,7 +47479,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 2
+      "importers": 3
     },
     {
       "path": "apps/api/tests/unit/helpers/statefulAdminUserPrismaFake.ts",

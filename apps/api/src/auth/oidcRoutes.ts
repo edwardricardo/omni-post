@@ -28,7 +28,10 @@ import type { ConfigureOidcUseCase } from "@core/auth/ConfigureOidcUseCase.js";
 import type { EnableOidcSsoUseCase } from "@core/auth/EnableOidcSsoUseCase.js";
 import type { DisableOidcSsoUseCase } from "@core/auth/DisableOidcSsoUseCase.js";
 import type { GetOidcConfigurationQuery } from "@core/auth/GetOidcConfigurationQuery.js";
-import type { OidcConfigurationRepository } from "@core/domain/repositories/OidcConfigurationRepository.js";
+import type {
+  OidcConfigurationData,
+  OidcConfigurationRepository,
+} from "@core/domain/repositories/OidcConfigurationRepository.js";
 import type { AuthService } from "./authService.js";
 import { env } from "../config/env.js";
 
@@ -70,6 +73,27 @@ const pkceStore = new Map<
 >();
 
 const PKCE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+
+/**
+ * How long each request to an identity provider may take, in seconds. Thirty is the library's own
+ * default (https://github.com/panva/openid-client/blob/v6.9.1/docs/interfaces/DiscoveryRequestOptions.md),
+ * written here because a provider that never answers holds a request of the API for that long.
+ */
+const PROVIDER_TIMEOUT_SECONDS = 30;
+
+/**
+ * The provider's endpoints and keys, read from its issuer, with the limit every request made with
+ * them carries.
+ */
+function discoverProvider(config: OidcConfigurationData): Promise<openidClient.Configuration> {
+  return openidClient.discovery(
+    new URL(config.issuerUrl),
+    config.clientId,
+    config.clientSecret,
+    undefined,
+    { timeout: PROVIDER_TIMEOUT_SECONDS }
+  );
+}
 
 function cleanExpiredPkce(): void {
   const now = Date.now();
@@ -312,11 +336,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
 
       try {
         // Discover OIDC provider configuration
-        const oidcConfig = await openidClient.discovery(
-          new URL(config.issuerUrl),
-          config.clientId,
-          config.clientSecret
-        );
+        const oidcConfig = await discoverProvider(config);
 
         // Generate PKCE code verifier and challenge
         const codeVerifier = openidClient.randomPKCECodeVerifier();
@@ -394,11 +414,7 @@ export const oidcRoutes: FastifyPluginAsync = async (app) => {
         pkceStore.delete(state);
 
         // Discover OIDC provider configuration
-        const oidcConfig = await openidClient.discovery(
-          new URL(config.issuerUrl),
-          config.clientId,
-          config.clientSecret
-        );
+        const oidcConfig = await discoverProvider(config);
 
         const redirectUri = `${env.API_BASE_URL}/auth/oidc/${params.data.accountId}/callback`;
 

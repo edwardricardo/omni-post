@@ -1,0 +1,77 @@
+/**
+ * @file oidcProviderTimeout.test.ts
+ * @description An OpenID Connect provider that does not answer holds a sign-in for thirty seconds
+ *   at most, in the exchange of the code as in the requests before and after it. The library is the
+ *   real one over a provider of doubles; the case ends the limit itself instead of waiting for it.
+ * @layer infrastructure
+ */
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { closeSsoApp, makeOidcConfiguration, makeSsoApp, ACCOUNT_ID } from "../helpers/ssoApp.js";
+
+// `env.ts` calls `process.loadEnvFile()` on import, which would add an env file's variables to the
+// fixture; vi.hoisted installs the spy before any import of this file can load env.ts.
+vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undefined));
+
+const LIMIT_MS = 30_000;
+const ISSUER = makeOidcConfiguration().issuerUrl;
+
+/** What the provider answers to a discovery; every other request of it stays unanswered. */
+const METADATA = {
+  issuer: ISSUER,
+  authorization_endpoint: `${ISSUER}/authorize`,
+  token_endpoint: `${ISSUER}/token`,
+  userinfo_endpoint: `${ISSUER}/userinfo`,
+  jwks_uri: `${ISSUER}/jwks`,
+  response_types_supported: ["code"],
+  code_challenge_methods_supported: ["S256"],
+};
+
+describe("an OpenID Connect provider that does not answer", () => {
+  const limits: { milliseconds: number; end: () => void }[] = [];
+
+  beforeEach(() => {
+    limits.length = 0;
+    vi.spyOn(AbortSignal, "timeout").mockImplementation((milliseconds) => {
+      const controller = new AbortController();
+      const end = (): void =>
+        controller.abort(new DOMException("The operation timed out", "TimeoutError"));
+      limits.push({ milliseconds, end });
+      return controller.signal;
+    });
+  });
+
+  afterEach(async () => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    await closeSsoApp();
+  });
+
+  it("ends the sign-in with the timeout when the code is never exchanged", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: string | URL, init?: RequestInit) => {
+        if (String(input).includes("/.well-known/")) return Response.json(METADATA);
+        return new Promise<Response>((_resolve, reject) => {
+          const { signal } = init ?? {};
+          signal?.addEventListener("abort", () => reject(signal.reason));
+          if (!signal) reject(new Error("the request carries no limit"));
+          limits.at(-1)?.end();
+        });
+      })
+    );
+    const { app } = await makeSsoApp();
+    const login = await app.inject({ method: "GET", url: `/auth/oidc/${ACCOUNT_ID}/login` });
+    const state = new URL(login.headers.location ?? "").searchParams.get("state") ?? "";
+
+    const response = await app.inject({
+      method: "GET",
+      url: `/auth/oidc/${ACCOUNT_ID}/callback?code=code-1&state=${state}`,
+    });
+
+    expect({ status: response.statusCode, body: response.json() }).toEqual({
+      status: 401,
+      body: { error: "operation timed out" },
+    });
+    expect(limits.map((limit) => limit.milliseconds)).toEqual([LIMIT_MS, LIMIT_MS, LIMIT_MS]);
+  });
+});
