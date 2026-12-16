@@ -3243,7 +3243,7 @@
           "specifier": "literal"
         }
       ],
-      "bins": ["openai"],
+      "bins": [],
       "verdict": "under-floor",
       "real": 1,
       "decision": "kept",

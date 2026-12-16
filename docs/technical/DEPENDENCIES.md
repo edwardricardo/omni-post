@@ -45,11 +45,11 @@
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
 | fastify                   | 5.12.8  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
-| fastify-plugin            | 5.0.1   | Plugin system           |                                                               |
+| fastify-plugin            | 5.1.0   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 6.1.0   | Zod schema integration  | Type-safe request/response validation                         |
-| @fastify/cookie           | 11.0.2  | Cookie handling         | httpOnly cookies for auth sessions                            |
-| @fastify/helmet           | 13.0.1  | Security headers        |                                                               |
-| @fastify/swagger          | 9.7.0   | OpenAPI spec generation |                                                               |
+| @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |
+| @fastify/helmet           | 13.2.1  | Security headers        |                                                               |
+| @fastify/swagger          | 9.9.6   | OpenAPI spec generation |                                                               |
 
 ### Architecture
 
@@ -78,7 +78,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 
 | Package              | Version | Purpose                          |
 | -------------------- | ------- | -------------------------------- |
-| jsonwebtoken         | 9.0.2   | JWT signing/verification         |
+| jsonwebtoken         | 9.0.3   | JWT signing/verification         |
 | argon2               | 0.45.2  | Password hashing (argon2id)      |
 | @node-saml/node-saml | 5.1.0   | SAML 2.0 SSO                     |
 | openid-client        | 6.8.2   | OpenID Connect (PKCE)            |
@@ -123,7 +123,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 
 | Package               | Version | Purpose           | Why Chosen                                     |
 | --------------------- | ------- | ----------------- | ---------------------------------------------- |
-| openai                | 6.33.0  | OpenAI API client | GPT-4 for content generation, primary provider |
+| openai                | 6.49.0  | OpenAI API client | GPT-4 for content generation, primary provider |
 | @google/genai         | 1.20.0  | Google Gemini API | Fast fallback, cost-efficient for simple tasks |
 | (Perplexity via REST) | —       | Perplexity Sonar  | Web-aware predictions, no SDK needed           |
 
@@ -142,7 +142,7 @@ Transactional email bodies are Handlebars templates rendered by `EmailTemplateEn
 | Package                 | Version | Purpose                             |
 | ----------------------- | ------- | ----------------------------------- |
 | stripe                  | 21.0.1  | Stripe payment adapter              |
-| @paddle/paddle-node-sdk | 3.6.1   | Paddle adapter (Merchant of Record) |
+| @paddle/paddle-node-sdk | 3.13.0  | Paddle adapter (Merchant of Record) |
 
 Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). The gateway registry (`apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`) builds each gateway whose key and webhook secret are both set, and an account is billed by the gateway stored on it (`Account.gatewayProvider`, Stripe by default), which a checkout on the other gateway or the customer's gateway switch changes.
 
@@ -150,9 +150,9 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                       | Version  | Purpose                  |
 | ----------------------------- | -------- | ------------------------ |
-| @aws-sdk/client-s3            | 3.1091.0 | S3-compatible storage    |
-| @aws-sdk/s3-presigned-post    | 3.1091.0 | Direct upload presigning |
-| @aws-sdk/s3-request-presigner | 3.1091.0 | Download URL presigning  |
+| @aws-sdk/client-s3            | 3.1187.0 | S3-compatible storage    |
+| @aws-sdk/s3-presigned-post    | 3.1187.0 | Direct upload presigning |
+| @aws-sdk/s3-request-presigner | 3.1187.0 | Download URL presigning  |
 
 ### Validation
 
@@ -269,7 +269,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 | X (Twitter) | twitter-api-v2 1.31.0                                                                       | Publish, analytics, inbox, threads           |
 | Instagram   | Direct API (fetch)                                                                          | Publish, stories, analytics, inbox, carousel |
 | Facebook    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
-| YouTube     | @googleapis/youtube 40.1.0, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.3.4 | Publish, analytics                           |
+| YouTube     | @googleapis/youtube 40.1.1, @googleapis/youtubeanalytics 11.0.1, google-auth-library 11.4.0 | Publish, analytics                           |
 | LinkedIn    | Direct API (fetch)                                                                          | Publish, analytics, inbox                    |
 | Pinterest   | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Snapchat    | Direct API (fetch)                                                                          | Publish, analytics                           |
