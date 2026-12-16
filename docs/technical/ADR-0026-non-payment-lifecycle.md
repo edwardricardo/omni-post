@@ -28,7 +28,7 @@ const provider: "STRIPE" | "PADDLE" = String(data.subscription_id ?? "").startsW
   : "PADDLE";
 ```
 
-The installed `stripe@21.0.1` speaks API version `2026-03-25.dahlia`, whose `Invoice` has no
+The `stripe@21.0.1` installed when this was decided spoke API version `2026-03-25.dahlia`, whose `Invoice` has no
 top-level `subscription` or `subscription_id`; the only subscription field is
 `parent.subscription_details.subscription` (`stripe/types/Invoices.d.ts:1068`). Every Stripe invoice
 is therefore classed `PADDLE`, and `findByGatewayCustomerId`, which filters on the gateway
@@ -160,7 +160,7 @@ customer may still do, or what happens to the posts they scheduled.
 **Negative / costs**
 
 - **The `PaymentAdapter` port and both adapters change**, and the dunning suite's invented fixture
-  is replaced by a real dahlia-shaped Stripe payload and a real Paddle payload.
+  is replaced by a real Stripe payload and a real Paddle payload.
 - **A new account-level state, a guard on every mutating route, and a publish-worker check** all
   land; the guard's error code becomes part of the portals' contract.
 - **Posts gain an explicit missed state** and the client gains a list to reschedule them.
@@ -205,6 +205,7 @@ customer may still do, or what happens to the posts they scheduled.
   `apps/api/src/infrastructure/repositories/PrismaAccountBillingRepository.ts:80`;
   `apps/api/tests/unit/billing/dunning.test.ts:232`; `packages/ports/src/PaymentAdapter.ts`;
   `apps/api/src/billing/GatewaySwitchJobService.ts` (the reminder job generalised by point 7).
-- Stripe types: `stripe@21.0.1`, `types/Invoices.d.ts:1068`, API version `2026-03-25.dahlia`.
+- Stripe types: `stripe@21.0.1`, `types/Invoices.d.ts:1068`, API version `2026-03-25.dahlia`. Since 2026-12-16 the
+  installed version is `stripe@23.3.0`, which speaks `2026-11-18.endive`; the field is the same (`esm/resources/Invoices.d.ts`).
 - Canon: `docs/architecture/ARCHITECTURE_CANON.md` §Hexagonal (ports and adapters) and §Unit of Work;
   `docs/observability/LOGGING_CANON.md` §Background Tasks (the reminder and lock-end jobs).

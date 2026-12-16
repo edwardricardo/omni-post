@@ -27,7 +27,7 @@
       "total": 1196
     },
     "blocks": {
-      "total": 14261,
+      "total": 14264,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14020
+        "BEHAVIOURAL": 14023
       }
     },
     "deleted": {
@@ -18054,70 +18054,91 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 12,
       "blocks": [
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated sentiment slice from the tool_use input",
-          "line": 65,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c6450b57fc5114eb2ffdd540a98cb50f68d541cb5ce7551a64364eed0eabb51"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated engagement slice",
-          "line": 80,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6c565bbcd271e99944dca825dffdcb718e3acf52c9f5706814d564a86c013fd"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::forces single-tool use named for the analysis type on the wire",
-          "line": 98,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a82bb1b482b3f4b1cf0d83d63120e756495e9d5693e8dfffd2ce18c75ffda1ed"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 119,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc3aa8a3f316931f80fb8b2f1c4bc7bf324fafa68ee6bd6e3d3fbc81cc1bbd22"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated optimization",
-          "line": 139,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46602f6f3ab5cd5c7db7a6bada495d42b14d48bb7276efc019588a74ba4882ba"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::carries the brand voice into the user prompt on the wire",
-          "line": 152,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "152af8b105a274a33f56779c75f3f068a42e80a0f2e195956f29615e16f0d32c"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated prediction",
-          "line": 174,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82cae99be129eaff879d3c4c89a5099307f544ff3f158f32dd415c6c12bd3947"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::unwraps the schema-validated variations object into a string array",
-          "line": 187,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f2c3b7e48f34d540aebc5a657de80d67acae4d83d36dbf215b7b24b9e488ecb"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::throws a structured-generation error when no tool_use block is returned",
-          "line": 199,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f1211e788b7bf840877cb1bd5184d775b9ca98f4e8bb1b4239b4b9500a8b69e"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends no sampling setting in a %s request, which the API refuses even at its default",
+          "line": 248,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "98df11f920769dc281675996ce59512324e47f67595e129c30d4a1e921806838"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends the key of the configuration to the API",
+          "line": 277,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "4f86ac93fb6404a769762a18013f1e4747f1ce2001edf24630c3a3c415d51ade"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::hands Claude no trace context and records no span of the request",
+          "line": 309,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "d430747cf64f9e3facdb7e5e32040025799a579de578a0a00fc2733352a07d76"
         }
       ],
       "verdict": "KEEP",

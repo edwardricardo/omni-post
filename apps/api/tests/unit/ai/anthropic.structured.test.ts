@@ -7,7 +7,8 @@
  *              returned tool input.
  * @layer infrastructure
  */
-import { describe, it, beforeEach, expect } from "vitest";
+import { context, propagation, trace, type Tracer } from "@opentelemetry/api";
+import { afterEach, describe, it, beforeEach, expect, vi } from "vitest";
 import { AnthropicProvider } from "../../../src/ai/providers/anthropic.js";
 import type { AIProviderConfig } from "../../../src/ai/types.js";
 import {
@@ -214,5 +215,102 @@ describe("AnthropicProvider - Performance Prediction and Variations", () => {
     await expect(provider.generateVariations("Test", "tone", 3)).rejects.toThrow(
       /no tool_use block/
     );
+  });
+});
+
+describe("AnthropicProvider - the request on the wire", () => {
+  interface Sent {
+    body: Record<string, unknown>;
+    headers: Headers;
+  }
+
+  /** Answers one call and returns what it sent. */
+  async function sentBy(call: (provider: AnthropicProvider) => Promise<unknown>): Promise<Sent> {
+    const sent: Sent[] = [];
+    aiWireServer.use(
+      http.post(AI_ENDPOINTS.anthropic, async ({ request }) => {
+        sent.push({
+          body: (await request.json()) as Record<string, unknown>,
+          headers: request.headers,
+        });
+        return anthropicToolResponse("content_tone", {
+          tone: { detected: "casual", confidence: 0.6, suggestions: [] },
+        });
+      })
+    );
+    await call(new AnthropicProvider(mockConfig));
+    const [only] = sent;
+    if (only === undefined || sent.length !== 1)
+      throw new Error(`${sent.length} requests were sent`);
+    return only;
+  }
+
+  it.each([
+    [
+      "text",
+      (provider: AnthropicProvider) =>
+        provider.generateText([{ role: "user", content: "hi" }], { temperature: 0.2 }),
+    ],
+    [
+      "structured",
+      (provider: AnthropicProvider) =>
+        provider.generateStructured(
+          [{ role: "user", content: "hi" }],
+          { name: "content_tone", jsonSchema: { type: "object" }, parse: (raw) => raw },
+          { temperature: 0.3 }
+        ),
+    ],
+  ])(
+    "sends no sampling setting in a %s request, which the API refuses even at its default",
+    async (_kind: string, call: (provider: AnthropicProvider) => Promise<unknown>) => {
+      const { body } = await sentBy(call);
+
+      expect(Object.keys(body)).toEqual(
+        expect.arrayContaining(["model", "max_tokens", "messages"])
+      );
+      expect(body).not.toHaveProperty("temperature");
+      expect(body).not.toHaveProperty("top_p");
+      expect(body).not.toHaveProperty("top_k");
+    }
+  );
+
+  it("sends the key of the configuration to the API", async () => {
+    const { headers } = await sentBy((provider) => provider.analyzeContent("hi", "tone"));
+
+    expect(headers.get("authorization")).toBe(`Bearer ${mockConfig.apiKey}`);
+  });
+
+  describe("in a process that traces", () => {
+    const startSpan = vi.fn<Tracer["startSpan"]>(() =>
+      trace.wrapSpanContext({ traceId: "a".repeat(32), spanId: "b".repeat(16), traceFlags: 1 })
+    );
+
+    beforeEach(() => {
+      vi.clearAllMocks();
+      trace.setGlobalTracerProvider({
+        getTracer: () => ({ startSpan, startActiveSpan: vi.fn() }),
+      });
+      propagation.setGlobalPropagator({
+        inject: (current, carrier, setter) => {
+          const span = trace.getSpanContext(current);
+          if (span) setter.set(carrier, "traceparent", `00-${span.traceId}-${span.spanId}-01`);
+        },
+        extract: (current) => current,
+        fields: () => ["traceparent"],
+      });
+    });
+
+    afterEach(() => {
+      trace.disable();
+      propagation.disable();
+      context.disable();
+    });
+
+    it("hands Claude no trace context and records no span of the request", async () => {
+      const { headers } = await sentBy((provider) => provider.analyzeContent("hi", "tone"));
+
+      expect(headers.get("traceparent")).toBeNull();
+      expect(startSpan).toHaveBeenCalledTimes(0);
+    });
   });
 });

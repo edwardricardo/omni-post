@@ -45,7 +45,7 @@
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
 | fastify                   | 5.12.9  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
-| fastify-plugin            | 5.1.0   | Plugin system           |                                                               |
+| fastify-plugin            | 6.0.1   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 7.0.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |
 | @fastify/helmet           | 13.2.1  | Security headers        |                                                               |
@@ -141,7 +141,7 @@ Transactional email bodies are Handlebars templates rendered by `EmailTemplateEn
 
 | Package                 | Version | Purpose                             |
 | ----------------------- | ------- | ----------------------------------- |
-| stripe                  | 21.0.1  | Stripe payment adapter              |
+| stripe                  | 23.3.0  | Stripe payment adapter              |
 | @paddle/paddle-node-sdk | 3.13.0  | Paddle adapter (Merchant of Record) |
 
 Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). The gateway registry (`apps/api/src/infrastructure/billing/GatewayAdapterRegistry.ts`) builds each gateway whose key and webhook secret are both set, and an account is billed by the gateway stored on it (`Account.gatewayProvider`, Stripe by default), which a checkout on the other gateway or the customer's gateway switch changes.
@@ -274,7 +274,7 @@ Each platform is a separate workspace package implementing `IProviderAdapter` fr
 | Pinterest   | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Snapchat    | Direct API (fetch)                                                                          | Publish, analytics                           |
 | Telegram    | Direct API (fetch)                                                                          | Publish, inbox                               |
-| Bluesky     | @atproto/api 0.30.3                                                                         | Publish, mention search                      |
+| Bluesky     | @atproto/api 0.33.3                                                                         | Publish, mention search                      |
 
 ---
 
