@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1193,
+      "total": 1194,
       "byShape": {
-        "test": 960,
+        "test": 961,
         "integration-test": 88,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1048,
+        "KEEP": 1049,
         "ADJUDICATE": 85,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1184,
+      "machine": 1185,
       "confirmed": 9,
-      "total": 1193
+      "total": 1194
     },
     "blocks": {
-      "total": 14232,
+      "total": 14238,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13991
+        "BEHAVIOURAL": 13997
       }
     },
     "deleted": {
@@ -98314,6 +98314,65 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1853161673e384c8a5404b037770c236fda4ecac66cf34adb8154d0e09eee102"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/client/tests/unit/styles/cn.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:apps/client/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 6,
+      "blocks": [
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the background colour of a component beside the gradient of its caller",
+          "line": 14,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6343b94013424c4d5c29cb0c6cbfea6e57e90edc7fdff784461773b92e4e40b1"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two gradients",
+          "line": 20,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a84312200c5625b856d7956b47d39b6bcc80f1b909336fb0e03d7326ea20c872"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two outline styles, the hidden one of Tailwind 4 included",
+          "line": 24,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "710bd2a9afddd39d8ffe57ced2d48a9e20acd6640cfc78c12e72cd6c39701b72"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::keeps the last of two important utilities written with the mark at the end",
+          "line": 28,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a13e7c63472a21e3001075e3c62240a137216ab6862c6d6ee874d944a52f4b37"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::resolves %s",
+          "line": 32,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "a2477cc2138a88e247ea86b0907070c274bcdb4972395325e9568c3b9f8a1b2c"
+        },
+        {
+          "id": "apps/client/tests/unit/styles/cn.test.ts::leaves out what is false, null or undefined",
+          "line": 46,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "0f827160bd786f1fd7770a7150e7d78e1b763233b9e8106832ec1b1f9b64636f"
         }
       ],
       "verdict": "KEEP",

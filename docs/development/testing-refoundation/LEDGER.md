@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1193  |
+| Files                   | 1194  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1048  |
+| KEEP                    | 1049  |
 | ADJUDICATE              | 85    |
 | unmeasured              | 0     |
-| Machine rows            | 1184  |
+| Machine rows            | 1185  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14232 |
+| Blocks                  | 14238 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -1136,6 +1136,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/unit/shared/LanguageSwitcher.test.tsx`                                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/cronDescription.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/shared/scheduledReportsCronLocale.test.tsx`                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/unit/styles/cn.test.ts`                                                         | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/unit/styles/tailwindSources.test.ts`                                            | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.tenantScope.test.ts`                                | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/ChannelAuthFailureRecorder.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
