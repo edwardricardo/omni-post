@@ -10,7 +10,12 @@
  * @layer infrastructure
  */
 import Fastify, { type FastifyInstance } from "fastify";
-import { NodeSDK, tracing } from "@opentelemetry/sdk-node";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import {
+  InMemorySpanExporter,
+  type ReadableSpan,
+  SimpleSpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { SpanKind } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryInstrumentations } from "../src/index.js";
@@ -23,8 +28,8 @@ interface PostParams {
   postId: string;
 }
 
-const exporter = new tracing.InMemorySpanExporter();
-const processor = new tracing.SimpleSpanProcessor(exporter);
+const exporter = new InMemorySpanExporter();
+const processor = new SimpleSpanProcessor({ exporter: exporter });
 let sdk: NodeSDK;
 let app: FastifyInstance;
 
@@ -35,12 +40,12 @@ const send = async (url: string): Promise<number> => {
   return response.statusCode;
 };
 
-const finishedSpans = (): tracing.ReadableSpan[] => exporter.getFinishedSpans();
+const finishedSpans = (): ReadableSpan[] => exporter.getFinishedSpans();
 
-const requestSpans = (): tracing.ReadableSpan[] =>
+const requestSpans = (): ReadableSpan[] =>
   finishedSpans().filter((span) => span.attributes["fastify.root"] === FASTIFY_OTEL_SCOPE);
 
-const handlerSpans = (): tracing.ReadableSpan[] =>
+const handlerSpans = (): ReadableSpan[] =>
   finishedSpans().filter((span) => span.attributes["fastify.type"] === "request-handler");
 
 beforeAll(async () => {

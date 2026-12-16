@@ -10,12 +10,18 @@
  *              settings, with no span data in it) and through the OpenTelemetry diagnostics logger. In normal operation every span still reaches every exporter, and
  *              shutting the tracer provider down still shuts every exporter down; the guard passes
  *              `forceFlush` and `shutdown` through to the exporter it wraps. The spans come
- *              from a `BasicTracerProvider`, which registers no global API, and the exporter is a
+ *              from a `TracerProvider`, which registers no global API, and the exporter is a
  *              recorder of what it receives. Every value is fake.
  * @layer infrastructure
  */
 import { diag, DiagLogLevel, type DiagLogger } from "@opentelemetry/api";
-import { core, tracing } from "@opentelemetry/sdk-node";
+import { type ExportResult, ExportResultCode } from "@opentelemetry/core";
+import {
+  TracerProvider,
+  type ReadableSpan,
+  type SpanExporter,
+  type SpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetrySpanProcessors } from "../src/index.js";
 import {
@@ -27,14 +33,14 @@ const FAKE_TOKEN = "FAKE_TOKEN_93bb";
 const SENSITIVE_URL = `https://graph.provider.test/v23.0/me?access_token=${FAKE_TOKEN}`;
 
 /** An exporter that records every span it receives and every flush and shutdown it is asked for. */
-class RecordingExporter implements tracing.SpanExporter {
-  readonly exported: tracing.ReadableSpan[] = [];
+class RecordingExporter implements SpanExporter {
+  readonly exported: ReadableSpan[] = [];
   flushes = 0;
   shutdowns = 0;
 
-  export(spans: tracing.ReadableSpan[], resultCallback: (result: core.ExportResult) => void): void {
+  export(spans: ReadableSpan[], resultCallback: (result: ExportResult) => void): void {
     this.exported.push(...spans);
-    resultCallback({ code: core.ExportResultCode.SUCCESS });
+    resultCallback({ code: ExportResultCode.SUCCESS });
   }
 
   forceFlush(): Promise<void> {
@@ -57,7 +63,7 @@ const diagLogger: DiagLogger = {
 };
 
 /** Ends one span per name, each carrying a sensitive query value, on the provider's tracer. */
-const endSpans = (provider: tracing.BasicTracerProvider, names: readonly string[]): void => {
+const endSpans = (provider: TracerProvider, names: readonly string[]): void => {
   const tracer = provider.getTracer("redaction-guard-test");
   for (const name of names) {
     tracer.startSpan(name, { attributes: { "url.full": SENSITIVE_URL } }).end();
@@ -82,7 +88,7 @@ describe("the export guard of the telemetry set-up", () => {
     );
     expect(redaction).toBeInstanceOf(QueryParameterRedactionSpanProcessor);
     // An SDK that never calls the experimental hook: every processor method but `onEnding`.
-    const withoutHook = processors.map((processor): tracing.SpanProcessor =>
+    const withoutHook = processors.map((processor): SpanProcessor =>
       processor === redaction
         ? {
             onStart: (span, parentContext) => processor.onStart(span, parentContext),
@@ -92,7 +98,7 @@ describe("the export guard of the telemetry set-up", () => {
           }
         : processor
     );
-    const provider = new tracing.BasicTracerProvider({ spanProcessors: withoutHook });
+    const provider = new TracerProvider({ spanProcessors: withoutHook });
 
     endSpans(provider, ["first", "second"]);
     await provider.forceFlush();
@@ -114,7 +120,7 @@ describe("the export guard of the telemetry set-up", () => {
     const redaction = processors.find(
       (processor) => processor instanceof QueryParameterRedactionSpanProcessor
     );
-    const withoutHook = processors.map((processor): tracing.SpanProcessor =>
+    const withoutHook = processors.map((processor): SpanProcessor =>
       processor === redaction
         ? {
             onStart: (span, parentContext) => processor.onStart(span, parentContext),
@@ -124,7 +130,7 @@ describe("the export guard of the telemetry set-up", () => {
           }
         : processor
     );
-    const provider = new tracing.BasicTracerProvider({ spanProcessors: withoutHook });
+    const provider = new TracerProvider({ spanProcessors: withoutHook });
 
     endSpans(provider, ["span-alpha-name", "span-beta-name"]);
     await provider.forceFlush();
@@ -143,7 +149,7 @@ describe("the export guard of the telemetry set-up", () => {
 
   it("never calls the reporter when the SDK calls the hook", async () => {
     const reporter = vi.fn<(message: string) => void>();
-    const provider = new tracing.BasicTracerProvider({
+    const provider = new TracerProvider({
       spanProcessors: createTelemetrySpanProcessors([new RecordingExporter()], reporter),
     });
 
@@ -156,7 +162,7 @@ describe("the export guard of the telemetry set-up", () => {
 
   it("ends and exports a span whose event has no string name, and still redacts its other events", async () => {
     const recorder = new RecordingExporter();
-    const provider = new tracing.BasicTracerProvider({
+    const provider = new TracerProvider({
       spanProcessors: createTelemetrySpanProcessors([recorder], vi.fn()),
     });
     const span = provider.getTracer("redaction-guard-test").startSpan("untyped-event-span");
@@ -176,7 +182,7 @@ describe("the export guard of the telemetry set-up", () => {
 
   it("forwards every span to every exporter, redacted, when the SDK calls the hook", async () => {
     const recorders = [new RecordingExporter(), new RecordingExporter()];
-    const provider = new tracing.BasicTracerProvider({
+    const provider = new TracerProvider({
       spanProcessors: createTelemetrySpanProcessors(recorders),
     });
 
@@ -197,7 +203,7 @@ describe("the export guard of the telemetry set-up", () => {
 
   it("shuts every exporter down when the tracer provider shuts down", async () => {
     const recorders = [new RecordingExporter(), new RecordingExporter()];
-    const provider = new tracing.BasicTracerProvider({
+    const provider = new TracerProvider({
       spanProcessors: createTelemetrySpanProcessors(recorders),
     });
 

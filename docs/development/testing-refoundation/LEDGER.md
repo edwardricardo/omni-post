@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1205  |
+| Files                   | 1207  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1059  |
+| KEEP                    | 1061  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1196  |
+| Machine rows            | 1198  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14302 |
+| Blocks                  | 14304 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -1286,6 +1286,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/fsSpans.test.ts`                                       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/httpProviderSpans.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/prometheusHost.test.ts`                                | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts`                        | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/queryRedaction.test.ts`                                | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/queryRedactionPure.test.ts`                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
@@ -1293,6 +1294,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/opentelemetry/tests/querySecretSpans.test.ts`                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/redactionGuard.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/sentryDataCollection.test.ts`                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/singleApi.test.ts`                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/telemetryResource.test.ts`                             | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/telemetryWithoutEndpoint.test.ts`                      | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/sentry-next/tests/GlobalErrorDocument.test.tsx`                            | test             | 3      | 0          | KEEP       | machine                         | behavioural          |

@@ -5,7 +5,12 @@
  *              and the file system.
  * @layer infrastructure
  */
-import { NodeSDK, tracing, type NodeSDKConfiguration } from "@opentelemetry/sdk-node";
+import { NodeSDK, type NodeSDKConfiguration } from "@opentelemetry/sdk-node";
+import {
+  BatchSpanProcessor,
+  type SpanExporter,
+  type SpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
 import { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
@@ -89,7 +94,7 @@ export class SocialMediaTelemetry {
         exporters.trace ? [exporters.trace] : [],
         (message) => this.logger.error(message)
       ),
-      ...(exporters.metrics && { metricReader: exporters.metrics }),
+      ...(exporters.metrics && { metricReaders: [exporters.metrics] }),
     });
 
     this.logger.info(
@@ -117,6 +122,9 @@ export class SocialMediaTelemetry {
     // Configure Prometheus exporter for metrics
     if (this.config.enablePrometheusExporter) {
       metricsReader = new PrometheusExporter({
+        // Every interface: Prometheus scrapes from another container, and the exporter's own default is
+        // the loopback address.
+        host: "0.0.0.0",
         port: parseInt(process.env.PROMETHEUS_PORT || "9464"),
         endpoint: "/metrics",
       });
@@ -246,18 +254,18 @@ export function createTelemetryInstrumentations(): NodeSDKConfiguration["instrum
  * @returns The span processors, in the shape `NodeSDKConfiguration.spanProcessors` takes
  */
 export function createTelemetrySpanProcessors(
-  exporters: readonly tracing.SpanExporter[],
+  exporters: readonly SpanExporter[],
   reportDropped: (message: string) => void = defaultDropLogger()
-): tracing.SpanProcessor[] {
+): SpanProcessor[] {
   const redaction = new QueryParameterRedactionSpanProcessor();
   const report = createDroppedSpanReporter(reportDropped);
   return [
     redaction,
     ...exporters.map(
       (exporter) =>
-        new tracing.BatchSpanProcessor(
-          new RedactionGuardedSpanExporter(exporter, redaction, report)
-        )
+        new BatchSpanProcessor({
+          exporter: new RedactionGuardedSpanExporter(exporter, redaction, report),
+        })
     ),
   ];
 }

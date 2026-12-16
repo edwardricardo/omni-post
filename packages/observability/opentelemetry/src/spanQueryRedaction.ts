@@ -9,7 +9,13 @@
  * @layer infrastructure
  */
 import { diag, type Attributes, type Context } from "@opentelemetry/api";
-import { core, type tracing } from "@opentelemetry/sdk-node";
+import { type ExportResult, ExportResultCode } from "@opentelemetry/core";
+import {
+  type ReadableSpan,
+  type Span,
+  type SpanExporter,
+  type SpanProcessor,
+} from "@opentelemetry/sdk-trace";
 import { redactSensitiveQueryAttribute, redactSensitiveQueryParameters } from "./queryRedaction.js";
 
 /** Redacts, in place, every string and string-array value of one attribute set. */
@@ -31,8 +37,8 @@ const redactAttributesInPlace = (attributes: Attributes): void => {
  * instrumentation of the set-up that sets a link attribute, `@opentelemetry/instrumentation-aws-lambda`,
  * does so only inside a Lambda runtime, and the value is a message id, not a URL.
  */
-export class QueryParameterRedactionSpanProcessor implements tracing.SpanProcessor {
-  private readonly redactedSpans = new WeakSet<tracing.ReadableSpan>();
+export class QueryParameterRedactionSpanProcessor implements SpanProcessor {
+  private readonly redactedSpans = new WeakSet<ReadableSpan>();
 
   /**
    * @method onStart
@@ -40,7 +46,7 @@ export class QueryParameterRedactionSpanProcessor implements tracing.SpanProcess
    * @param _span - The span that started
    * @param _parentContext - The context it started in
    */
-  onStart(_span: tracing.Span, _parentContext: Context): void {
+  onStart(_span: Span, _parentContext: Context): void {
     // The redaction runs once, when the span ends, over the values it ends with.
   }
 
@@ -57,7 +63,7 @@ export class QueryParameterRedactionSpanProcessor implements tracing.SpanProcess
    *              declares writable; no span method changes an event once it was added.
    * @param span - The span that is ending
    */
-  onEnding(span: tracing.Span): void {
+  onEnding(span: Span): void {
     for (const [key, value] of Object.entries(span.attributes)) {
       if (value === undefined) continue;
       const redacted = redactSensitiveQueryAttribute(key, value);
@@ -85,7 +91,7 @@ export class QueryParameterRedactionSpanProcessor implements tracing.SpanProcess
    * @param span - A span on its way to an exporter
    * @returns `true` when the span went through `onEnding`
    */
-  hasRedacted(span: tracing.ReadableSpan): boolean {
+  hasRedacted(span: ReadableSpan): boolean {
     return this.redactedSpans.has(span);
   }
 
@@ -94,7 +100,7 @@ export class QueryParameterRedactionSpanProcessor implements tracing.SpanProcess
    * @description Does nothing: the span is read-only by now.
    * @param _span - The span that ended
    */
-  onEnd(_span: tracing.ReadableSpan): void {
+  onEnd(_span: ReadableSpan): void {
     // Every change happened in `onEnding`, while the span still accepted it.
   }
 
@@ -159,7 +165,7 @@ export function createDroppedSpanReporter(write: (message: string) => void): Dro
  * shared `DroppedSpanReporter` it was given, instead of a silent leak. It reports success for a
  * batch it dropped entirely, so the span processor does not report each batch again.
  */
-export class RedactionGuardedSpanExporter implements tracing.SpanExporter {
+export class RedactionGuardedSpanExporter implements SpanExporter {
   /**
    * @param exporter - The exporter that receives the redacted spans
    * @param redaction - The processor whose `onEnding` marks each span it redacted
@@ -167,7 +173,7 @@ export class RedactionGuardedSpanExporter implements tracing.SpanExporter {
    *                        of spans each time this guard drops some
    */
   constructor(
-    private readonly exporter: tracing.SpanExporter,
+    private readonly exporter: SpanExporter,
     private readonly redaction: QueryParameterRedactionSpanProcessor,
     private readonly reportDropped: DroppedSpanReporter
   ) {}
@@ -178,11 +184,11 @@ export class RedactionGuardedSpanExporter implements tracing.SpanExporter {
    * @param spans - The spans the span processor hands over
    * @param resultCallback - Receives the result of the export
    */
-  export(spans: tracing.ReadableSpan[], resultCallback: (result: core.ExportResult) => void): void {
+  export(spans: ReadableSpan[], resultCallback: (result: ExportResult) => void): void {
     const redacted = spans.filter((span) => this.redaction.hasRedacted(span));
     if (redacted.length < spans.length) this.reportDropped(spans.length - redacted.length);
     if (redacted.length === 0) {
-      resultCallback({ code: core.ExportResultCode.SUCCESS });
+      resultCallback({ code: ExportResultCode.SUCCESS });
       return;
     }
     this.exporter.export(redacted, resultCallback);

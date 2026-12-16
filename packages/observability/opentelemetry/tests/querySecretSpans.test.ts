@@ -22,7 +22,8 @@
 import { createServer, type Server } from "node:http";
 import { createRequire } from "node:module";
 import Fastify, { type FastifyInstance } from "fastify";
-import { NodeSDK, tracing } from "@opentelemetry/sdk-node";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { InMemorySpanExporter, type ReadableSpan } from "@opentelemetry/sdk-trace";
 import { SpanKind, SpanStatusCode, trace, type AttributeValue } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryInstrumentations, createTelemetrySpanProcessors } from "../src/index.js";
@@ -48,7 +49,7 @@ const REDACTED_PROVIDER_PATH = "/v23.0/me?fields=id,name&access_token=REDACTED";
 /** The same path as the HTTP instrumentation writes it: it re-serializes every query it reads. */
 const REDACTED_PROVIDER_PATH_REENCODED = "/v23.0/me?fields=id%2Cname&access_token=REDACTED";
 
-const exporter = new tracing.InMemorySpanExporter();
+const exporter = new InMemorySpanExporter();
 const processors = createTelemetrySpanProcessors([exporter]);
 let sdk: NodeSDK;
 let server: Server;
@@ -77,7 +78,7 @@ const httpGet = async (targetPort: number, path: string): Promise<void> => {
   });
 };
 
-const spansOf = (scope: string, kind: SpanKind): tracing.ReadableSpan[] =>
+const spansOf = (scope: string, kind: SpanKind): ReadableSpan[] =>
   exporter
     .getFinishedSpans()
     .filter((span) => span.instrumentationScope.name === scope && span.kind === kind);
@@ -188,7 +189,7 @@ describe("query secrets on inbound spans", () => {
     expect(leakedStrings()).toEqual([]);
   });
 
-  it("exports the exception event of a Fastify handler error with access_token redacted in its message and stack trace", async () => {
+  it("exports the error of a Fastify handler, on its span and on the request's, with access_token redacted", async () => {
     const response = await app.inject({ method: "GET", url: "/provider/sync" });
     await flush();
 
@@ -197,12 +198,18 @@ describe("query secrets on inbound spans", () => {
       (span) => span.attributes["fastify.root"] === FASTIFY_SCOPE
     );
     expect(spans).toHaveLength(1);
-    const [span] = spans;
-    expect(span?.status).toEqual({
+    const [request] = spans;
+    const handlers = spansOf(FASTIFY_SCOPE, SpanKind.INTERNAL).filter(
+      (span) => span.parentSpanContext?.spanId === request?.spanContext().spanId
+    );
+    expect(handlers).toHaveLength(1);
+    const [handler] = handlers;
+    const failed = {
       code: SpanStatusCode.ERROR,
       message: "upstream GET https://graph.provider.test/v23.0/me?access_token=REDACTED failed",
-    });
-    const exceptions = span?.events.filter((event) => event.name === "exception") ?? [];
+    };
+    expect([request?.status, handler?.status]).toEqual([failed, failed]);
+    const exceptions = handler?.events.filter((event) => event.name === "exception") ?? [];
     expect(exceptions).toHaveLength(1);
     const [exception] = exceptions;
     expect(exception?.attributes?.["exception.type"]).toBe("Error");
@@ -244,7 +251,7 @@ describe("query secrets on outbound spans", () => {
     expect(span?.attributes["url.full"]).toBe(
       `http://${LOOPBACK}:${port}${REDACTED_PROVIDER_PATH}`
     );
-    expect(span?.attributes["url.query"]).toBe("?fields=id,name&access_token=REDACTED");
+    expect(span?.attributes["url.query"]).toBe("fields=id,name&access_token=REDACTED");
     expect(span?.attributes["url.path"]).toBe("/v23.0/me");
     expect(span?.attributes["http.response.status_code"]).toBe(200);
     expect(leakedStrings()).toEqual([]);
@@ -259,7 +266,7 @@ describe("query secrets on outbound spans", () => {
     expect(spans).toHaveLength(1);
     const [span] = spans;
     expect(span?.attributes["url.full"]).toBe(`http://${LOOPBACK}:${port}/v1/models?key=REDACTED`);
-    expect(span?.attributes["url.query"]).toBe("?key=REDACTED");
+    expect(span?.attributes["url.query"]).toBe("key=REDACTED");
     expect(span?.attributes["url.path"]).toBe("/v1/models");
     expect(leakedStrings()).toEqual([]);
   });
