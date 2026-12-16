@@ -312,7 +312,7 @@ overrides:
   # and `state` raw. Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row
   # `instrumentation-http` (OTel).
   "@opentelemetry/instrumentation-http@<0.222.0": 0.222.0
-  js-yaml: 4.3.2
+  js-yaml: 4.3.3
   # CVE floor for GHSA-qxr8-q827-836c (moderate, CVE-2026-137196): `ignore` patterns are parsed
   # without the braceExpandMax limit that `pattern` gets, at optimizationLevel 2. OSV `introduced
   # 13.0.5, fixed 14.0.6`, GitHub's first_patched_version and upstream (isaacs/node-glob) agree on
