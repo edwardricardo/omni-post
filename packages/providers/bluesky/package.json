@@ -27,7 +27,7 @@
     "@ports/core": "workspace:*",
     "@providers/shared": "workspace:*",
     "@shared/types": "workspace:*",
-    "image-size": "2.0.4",
+    "image-size": "2.3.0",
     "pino": "catalog:"
   },
   "scripts": {

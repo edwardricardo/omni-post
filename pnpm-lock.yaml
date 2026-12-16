@@ -3100,8 +3100,8 @@ importers:
         specifier: workspace:*
         version: link:../../shared
       image-size:
-        specifier: 2.0.4
-        version: 2.0.4
+        specifier: 2.3.0
+        version: 2.3.0
       pino:
         specifier: 'catalog:'
         version: 10.4.0
@@ -9643,9 +9643,9 @@ packages:
     resolution: {integrity: sha512-0c3zcBRlWmcKhcIQWckzkYncJRv5HHB8O32wO/FcWL8DDXWDJgiEF6SX9ThbTv5h/eZ+xJK+VvDjjQ+cQJhp3Q==}
     engines: {node: '>= 4'}
 
-  image-size@2.0.4:
-    resolution: {integrity: sha512-QRUkFFsRV/6fuESxb9Vkq+a0LkSrgKXuc2NEqfikiXxxN/G3tjWt5EVUlMaImRBZRZK/jRBEbYvpPYZL8t08Zw==}
-    engines: {node: '>=18'}
+  image-size@2.3.0:
+    resolution: {integrity: sha512-OirTT5/ya5cES3zMK1MHMIZMI+ibRSbLLoggn6dKJxdGI257GjXjmTz2+a5DzCSXrItGJuJb9H4pWYVMtUQ5JQ==}
+    engines: {node: '>=22'}
     hasBin: true
 
   immer@11.1.8:
@@ -18419,7 +18419,7 @@ snapshots:
 
   ignore@7.0.17: {}
 
-  image-size@2.0.4: {}
+  image-size@2.3.0: {}
 
   immer@11.1.8: {}
 
