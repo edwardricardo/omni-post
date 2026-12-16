@@ -312,6 +312,8 @@ overrides:
   # and `state` raw. Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row
   # `instrumentation-http` (OTel).
   "@opentelemetry/instrumentation-http@<0.222.0": 0.222.0
+  # CVE floor, raised 2026-12-16 for GHSA-2xrw-5p2q-h55j (high), a repository advisory of nodeca/js-yaml
+  # covering 4.0.0 to 4.3.2. Development only. See DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `js-yaml`.
   js-yaml: 4.3.3
   # CVE floor for GHSA-qxr8-q827-836c (moderate, CVE-2026-137196): `ignore` patterns are parsed
   # without the braceExpandMax limit that `pattern` gets, at optimizationLevel 2. OSV `introduced
