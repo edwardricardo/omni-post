@@ -113,8 +113,12 @@ const redactValue = (key: string, value: unknown, depth = 0): unknown => {
  *              caller can tell a change by identity.
  * @param key - The attribute's key
  * @param value - The attribute's value
- * @returns The value with every sensitive query value replaced
+ * @returns The value with every sensitive query value replaced, or the text that stands for a value
+ *          replaced whole
  */
-export function redactSensitiveQueryAttribute<T extends AttributeValue>(key: string, value: T): T {
-  return redactValue(key, value) as T;
+export function redactSensitiveQueryAttribute<T extends AttributeValue>(
+  key: string,
+  value: T
+): T | string {
+  return redactValue(key, value) as T | string;
 }

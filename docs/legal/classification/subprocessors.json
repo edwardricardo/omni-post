@@ -175,7 +175,7 @@
     },
     "@opentelemetry/sdk-trace": {
       "status": "library",
-      "note": "In-process OpenTelemetry instrumentation of the API and the workers; it exports through `@opentelemetry/exporter-trace-otlp-http` and reaches no endpoint of its own."
+      "note": "In-process span processors and exporters of the API and the workers, which the redaction of the spans is built on; it reaches no endpoint of its own."
     },
     "@paddle/paddle-node-sdk": {
       "status": "service",
