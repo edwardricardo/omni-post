@@ -5,14 +5,14 @@
  *              `MfaSubject.type` to the matching MfaUserRepositoryPort adapter and
  *              covers setup, TOTP + single-use backup-code verification, backup-code
  *              regeneration, self- and admin-force-disable, and status. Backup codes
- *              are hashed only through the canonical argon2id helper; the TOTP window
- *              is pinned per call without mutating global otplib state; MFA state and
+ *              are hashed only through the canonical argon2id helper; the parameters of a
+ *              TOTP are written here and passed on each call; MFA state and
  *              its audit trail are written together under the Unit of Work.
  * @layer infrastructure
  */
 
 import crypto from "crypto";
-import { authenticator } from "otplib";
+import { generateSecret, generateURI, verifySync } from "otplib";
 import QRCode from "qrcode";
 import { ok, err, isErr, type Result } from "@shared/types";
 import {
@@ -32,11 +32,23 @@ import { hashPassword, verifyPassword } from "../../auth/passwordHashing.js";
 import { adminAuthConfig } from "./adminAuthConfig.js";
 
 /**
- * TOTP window (± time steps) tolerated on verification. Pinned per call — never
- * assigned to the shared `authenticator.options` — so the service holds no
- * mutable global state. Value preserves the legacy service's effective behavior.
+ * The parameters of a TOTP: the ones RFC 6238 gives as defaults (SHA-1, steps of 30 seconds) with
+ * six digits, which an authenticator app assumes when the key URI names none.
+ */
+const TOTP_PARAMETERS = { algorithm: "sha1", digits: 6, period: 30 } as const;
+
+/**
+ * How many steps before and after the current one a code is accepted in, by the Maintainer's
+ * decision: a clock up to a minute off still signs in. RFC 6238 §5.2 recommends one step back; what
+ * the second one opens is bounded by each code being accepted once.
  */
 const TOTP_WINDOW = 2;
+
+/** The length of a new seed, in bytes: the 160 bits RFC 4226 §4 R6 recommends. */
+const TOTP_SEED_BYTES = 20;
+
+/** What a TOTP looks like; anything else is a backup code or a mistake, never a TOTP. */
+const TOTP_FORMAT = /^\d{6}$/;
 
 /**
  * Backup code encoding: 8 characters of uppercase hex (`crypto.randomBytes(4)`).
@@ -117,7 +129,7 @@ export class MfaService extends AuditableService implements MfaVerificationPort 
       if (isErr(found)) return err("USER_NOT_FOUND");
       if (found.value.mfaEnabled) return err("MFA_ALREADY_ENABLED");
 
-      const secret = authenticator.generateSecret();
+      const secret = generateSecret({ length: TOTP_SEED_BYTES });
       const backupCodes = this.generateBackupCodes();
       const hashedBackupCodes = await Promise.all(backupCodes.map((code) => hashPassword(code)));
 
@@ -127,7 +139,11 @@ export class MfaService extends AuditableService implements MfaVerificationPort 
       });
       if (isErr(saved)) return err("USER_NOT_FOUND");
 
-      const otpauthUrl = authenticator.keyuri(found.value.email, this.issuer, secret);
+      const otpauthUrl = generateURI({
+        issuer: this.issuer,
+        label: found.value.email,
+        secret,
+      });
       const qrCodeUrl = await QRCode.toDataURL(otpauthUrl);
 
       await this.audit(subject, "MFA_SETUP_INITIATED", "MEDIUM", undefined, found.value.accountId);
@@ -480,46 +496,38 @@ export class MfaService extends AuditableService implements MfaVerificationPort 
     return codes;
   }
 
-  /**
-   * Verify a TOTP with the window pinned per call. Delegates to
-   * `computeTotpStep` so the clone/window logic lives in one place; a token is
-   * valid exactly when it maps to an accepted time step.
-   */
+  /** Whether a token is a TOTP of the secret in an accepted step. */
   private verifyTotp(token: string, secret: string): boolean {
     return this.computeTotpStep(token, secret) !== null;
   }
 
   /**
-   * Resolve the TOTP time step a token belongs to, or `null` when it does not
-   * verify within the window. `clone` yields a fresh instance with merged
-   * options (window pinned, epoch pinned to a single instant so `checkDelta`
-   * and the current-counter derivation share the same reference time — no
-   * 30-second-boundary race), leaving the shared `authenticator.options`
-   * untouched.
+   * Resolve the TOTP time step a token belongs to, or `null` when it is not six digits or
+   * matches no step of the window.
    *
-   * Deliberately does NOT catch: a well-formed-but-wrong token resolves to
-   * `null` via `checkDelta` returning `null` — that is the only legitimate
-   * rejection this method reports. A genuine fault (e.g. a corrupted,
-   * non-base32 `mfaSecret` making otplib's decoder throw) is NOT swallowed
-   * here — it propagates to the caller's own try/catch (`verifyMfaToken`,
-   * `verifyMfaSetup`), which already logs it and returns the honest
-   * `DATABASE_ERROR`. Swallowing it into `null` would make an infrastructure
-   * fault indistinguishable from "the user typed a wrong code": the caller
-   * would fall through to the backup-code path and lock the user out with no
-   * operator-visible signal — the fail-closed answer is a real error, not a
-   * silent rejection.
+   * The format is read here because the library raises on another one, and a backup code, which
+   * is not six digits, must reach its own check.
+   *
+   * Deliberately does NOT catch: what the library raises is a fault of the stored secret (not
+   * base32, or shorter than the 128 bits RFC 4226 requires), never a wrong code. It propagates
+   * to the caller's own try/catch (`verifyMfaToken`, `verifyMfaSetup`), which logs it and returns
+   * the honest `DATABASE_ERROR`. Swallowing it into `null` would make the fault
+   * indistinguishable from "the user typed a wrong code", with no operator-visible signal.
    *
    * @param token - The candidate TOTP.
    * @param secret - The subject's TOTP secret.
-   * @returns The accepted step (`currentCounter + delta`) or `null`.
+   * @returns The accepted step, counted from the epoch, or `null`.
    */
   private computeTotpStep(token: string, secret: string): number | null {
-    const auth = authenticator.clone({ window: TOTP_WINDOW, epoch: Date.now() });
-    const delta = auth.checkDelta(token, secret);
-    if (delta === null) return null;
-    const { epoch, step } = auth.allOptions();
-    const currentCounter = Math.floor(epoch / 1000 / step);
-    return currentCounter + delta;
+    if (!TOTP_FORMAT.test(token)) return null;
+    const result = verifySync({
+      ...TOTP_PARAMETERS,
+      secret,
+      token,
+      epoch: Math.floor(Date.now() / 1000),
+      epochTolerance: TOTP_WINDOW * TOTP_PARAMETERS.period,
+    });
+    return result.valid && "timeStep" in result ? result.timeStep : null;
   }
 
   /** Run a mutation inside the Unit of Work when one is injected. */

@@ -33,7 +33,7 @@ in-process store.
 What is not right is the inconsistency around that core, and it is measured, not argued:
 
 1. **Retrievable tenant secrets stored in plaintext**: both TOTP seeds (`AdminUser.mfaSecret`, `schema.prisma:186`;
-   `CustomerUser.mfaSecret`, `:357`, written by `apps/api/src/admin/auth/MfaService.ts:120-126`), the CRM OAuth tokens
+   `CustomerUser.mfaSecret`, `:357`, written by `apps/api/src/admin/auth/MfaService.ts:132-139`), the CRM OAuth tokens
    (`CrmConnection.accessToken`/`refreshToken`, `:2853-2854`, posted by the client at `crm/crmRoutes.ts:35-36`), the
    per-subscription webhook secrets (`WebhookSubscription.secretKey`/`previousSecretKey`, `:1584-1591`) and the
    Zapier/Make hook URLs (`IntegrationSubscription.targetUrl`, `:2699`).

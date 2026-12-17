@@ -2048,11 +2048,12 @@
       ],
       "bins": [],
       "verdict": "under-floor",
-      "real": 1,
+      "real": 2,
       "decision": "kept",
       "sites": {
         "type-only": {
-          "production": ["apps/api/src/admin/auth/MfaService.ts"]
+          "production": ["apps/api/src/admin/auth/MfaService.ts"],
+          "test": ["apps/api/tests/unit/mfaRoutes.test.ts"]
         }
       }
     },
@@ -3372,17 +3373,7 @@
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": ["apps/api/src/admin/auth/MfaService.ts"],
-          "test": [
-            "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts",
-            "apps/api/tests/integration/mfaBackupCodeSingleUse.integration.test.ts",
-            "apps/api/tests/integration/mfaCustomer.live.test.ts",
-            "apps/api/tests/mfa.integration.test.ts",
-            "apps/api/tests/unit/authService.test.ts",
-            "apps/api/tests/unit/mfaRoutes.test.ts",
-            "apps/api/tests/unit/mfaTotpSingleUse.test.ts",
-            "apps/api/tests/unit/unifiedMfaService.test.ts"
-          ]
+          "production": ["apps/api/src/admin/auth/MfaService.ts"]
         }
       }
     },
@@ -3670,7 +3661,8 @@
       "decision": "kept",
       "sites": {
         "runtime-import": {
-          "production": ["apps/api/src/admin/auth/MfaService.ts"]
+          "production": ["apps/api/src/admin/auth/MfaService.ts"],
+          "test": ["apps/api/tests/unit/mfaRoutes.test.ts"]
         }
       }
     },

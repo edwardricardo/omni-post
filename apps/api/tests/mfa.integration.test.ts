@@ -48,7 +48,7 @@ const authService = new AuthService(
   sessionRepo,
   new PrismaAuditLogRepository(prisma)
 );
-import { authenticator } from "otplib";
+import { totpCode } from "./unit/helpers/totp.js";
 
 /** Build the ADMIN subject the unified MfaService expects for a given user id. */
 function adminSubject(id: string): MfaSubject {
@@ -150,7 +150,7 @@ describe("MFA System", () => {
       const result1 = await mfaService.setupMfa(adminSubject(testUserId));
       assert.ok(result1.ok, "First setup should succeed");
 
-      const token = authenticator.generate(result1.value.secret);
+      const token = totpCode(result1.value.secret);
 
       // Verify setup
       const verifyResult = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
@@ -200,7 +200,7 @@ describe("MFA System", () => {
       // at verify-setup — the setup step already returned 8 above.
       assert.equal(testSetupBackupCodesCount, 8, "setup should have issued 8 backup codes");
 
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const result = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
 
@@ -240,7 +240,7 @@ describe("MFA System", () => {
       testSecret = setupResult.value.secret;
 
       // Verify setup to enable MFA
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
       const verifyResult = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
       assert.ok(verifyResult.ok);
     });
@@ -252,7 +252,7 @@ describe("MFA System", () => {
     });
 
     it("should verify valid TOTP token", async () => {
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const result = await mfaService.verifyMfaToken(adminSubject(testUserId), token);
 
@@ -312,7 +312,7 @@ describe("MFA System", () => {
       testSecret = setupResult.value.secret;
 
       // Verify setup to enable MFA
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
       const verifyResult = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
       assert.ok(verifyResult.ok);
     });
@@ -324,7 +324,7 @@ describe("MFA System", () => {
     });
 
     it("should regenerate backup codes", async () => {
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const result = await mfaService.regenerateBackupCodes(adminSubject(testUserId), token);
 
@@ -338,7 +338,7 @@ describe("MFA System", () => {
 
     it("should verify backup code successfully", async () => {
       // Get fresh backup codes
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const backupResult = await mfaService.regenerateBackupCodes(adminSubject(testUserId), token);
       assert.ok(backupResult.ok);
@@ -357,7 +357,7 @@ describe("MFA System", () => {
 
     it("should prevent backup code reuse", async () => {
       // Get fresh backup codes
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const backupResult = await mfaService.regenerateBackupCodes(adminSubject(testUserId), token);
       assert.ok(backupResult.ok);
@@ -398,7 +398,7 @@ describe("MFA System", () => {
       assert.ok(setupResult.ok);
       testSecret = setupResult.value.secret;
 
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
       const verifyResult = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
       assert.ok(verifyResult.ok);
     });
@@ -432,7 +432,7 @@ describe("MFA System", () => {
 
     it("should complete login with backup code", async () => {
       // Get fresh backup codes
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const backupResult = await mfaService.regenerateBackupCodes(adminSubject(testUserId), token);
       assert.ok(backupResult.ok);
@@ -472,7 +472,7 @@ describe("MFA System", () => {
       assert.ok(setupResult.ok);
       testSecret = setupResult.value.secret;
 
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
       const verifyResult = await mfaService.verifyMfaSetup(adminSubject(testUserId), token);
       assert.ok(verifyResult.ok);
     });
@@ -484,7 +484,7 @@ describe("MFA System", () => {
     });
 
     it("should disable MFA successfully", async () => {
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       const result = await mfaService.disableMfa(adminSubject(testUserId), token);
 
@@ -498,7 +498,7 @@ describe("MFA System", () => {
     });
 
     it("should allow normal login after MFA disabled", async () => {
-      const token = authenticator.generate(testSecret);
+      const token = totpCode(testSecret);
 
       // Disable MFA
       const disableResult = await mfaService.disableMfa(adminSubject(testUserId), token);

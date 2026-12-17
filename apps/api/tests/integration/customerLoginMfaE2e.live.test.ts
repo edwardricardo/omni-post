@@ -35,7 +35,7 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import jwt from "jsonwebtoken";
-import { authenticator } from "otplib";
+import { totpCode } from "../unit/helpers/totp.js";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
@@ -121,7 +121,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     const setupData = (setup.body as unknown as SetupResponseBody).data.setup;
     const verifySetup = await post(
       "/auth/mfa/verify-setup",
-      { token: authenticator.generate(setupData.manualEntryKey) },
+      { token: totpCode(setupData.manualEntryKey) },
       { Authorization: authHeader }
     );
     assert.strictEqual(verifySetup.status, 200, "MFA verify-setup must enable MFA");
@@ -163,7 +163,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     // claim always wins (verify-setup does not consume a step), so no window race.
     const step2 = await post("/auth/customer/login/mfa", {
       challengeToken,
-      code: authenticator.generate(fixture.secret),
+      code: totpCode(fixture.secret),
     });
     assert.strictEqual(step2.status, 200, "valid challenge + TOTP mints a session");
     const step2Data = step2.body.data as Record<string, unknown>;
