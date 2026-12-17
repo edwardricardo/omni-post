@@ -188,7 +188,7 @@ needs a media file, and takes video, so attaching a media file to a post comes b
 | A-BILLING An Organization's billing                          | 25       | 8                | 26             | 0                  |
 | A-CONTENT Content tools                                      | 29       | 0                | 62             | 0                  |
 | A-SCHEDULING Scheduling beyond one post                      | 16       | 2                | 23             | 0                  |
-| A-AI AI assistance                                           | 21       | 4                | 33             | 1                  |
+| A-AI AI assistance                                           | 21       | 4                | 55             | 1                  |
 | A-ANALYTICS Analytics and reports beyond the basic dashboard | 18       | 0                | 25             | 0                  |
 | A-ENGAGE Inbox and outside integrations                      | 32       | 0                | 52             | 0                  |
 | A-PLATFORMS The ten Platforms other than Bluesky             | 36       | 0                | 41             | 1                  |
