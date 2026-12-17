@@ -3319,7 +3319,10 @@
             "apps/api/src/auth/oidcRoutes.ts",
             "apps/api/src/infrastructure/auth/OpenidClientHandshakeProbe.ts"
           ],
-          "test": ["apps/api/tests/unit/auth/ssoCallbackAddress.test.ts"]
+          "test": ["apps/api/tests/unit/helpers/ssoApp.ts"]
+        },
+        "type-only": {
+          "test": ["apps/api/tests/unit/helpers/ssoApp.ts"]
         },
         "test-mock": {
           "test": [
