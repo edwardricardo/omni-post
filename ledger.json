@@ -5098,14 +5098,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::refuses to renew the session that signed out, and still renews the one on another device",
-          "line": 139,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3dd6193987d13ac27fc2fc0eb03e6864f482163c4a398588b2c71dacefb2083f"
         },
         {
           "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::leaves the session open when the audit row cannot be written, and the next sign-out ends and records it, with ${bound} bound",
-          "line": 173,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96be50774c5ff5cb4376b9ecebbdfc658ea63eab193d0375223c07a3e34bab5d"

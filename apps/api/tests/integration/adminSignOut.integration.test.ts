@@ -12,7 +12,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, before, after } from "node:test";
+import { describe, it, before, beforeEach, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
@@ -69,8 +69,11 @@ interface Tokens {
 describe("Admin sign-out (integration)", () => {
   let prisma: PrismaClient;
   let app: FastifyInstance;
+  let roleId: string;
+  let passwordHash: string;
   let adminId: string;
-  const email = `admin-sign-out-${randomUUID()}@test.invalid`;
+  let email: string;
+  const adminIds: string[] = [];
 
   before(async () => {
     prisma = createSeedPrismaClient();
@@ -81,16 +84,8 @@ describe("Admin sign-out (integration)", () => {
       update: {},
       create: { name: "ADMIN" },
     });
-    const admin = await prisma.adminUser.create({
-      data: {
-        email,
-        name: "Sign Out",
-        roleId: role.id,
-        passwordHash: await hashPassword(PASSWORD),
-        emailVerified: true,
-      },
-    });
-    adminId = admin.id;
+    roleId = role.id;
+    passwordHash = await hashPassword(PASSWORD);
 
     app = Fastify({ logger: false });
     app.setValidatorCompiler(validatorCompiler);
@@ -113,13 +108,22 @@ describe("Admin sign-out (integration)", () => {
     await app.ready();
   });
 
+  // An administrator per case: a case reads every session and every sign-out of its administrator,
+  // so the rows of another case would change its answer.
+  beforeEach(async () => {
+    email = `admin-sign-out-${randomUUID()}@test.invalid`;
+    const admin = await prisma.adminUser.create({
+      data: { email, name: "Sign Out", roleId, passwordHash, emailVerified: true },
+    });
+    adminId = admin.id;
+    adminIds.push(admin.id);
+  });
+
   after(async () => {
     await app?.close();
-    if (adminId) {
-      await prisma.auditLog.deleteMany({ where: { userId: adminId } });
-      await prisma.adminSession.deleteMany({ where: { userId: adminId } });
-      await prisma.adminUser.deleteMany({ where: { id: adminId } });
-    }
+    await prisma.auditLog.deleteMany({ where: { userId: { in: adminIds } } });
+    await prisma.adminSession.deleteMany({ where: { userId: { in: adminIds } } });
+    await prisma.adminUser.deleteMany({ where: { id: { in: adminIds } } });
     await prisma.$disconnect();
   });
 
