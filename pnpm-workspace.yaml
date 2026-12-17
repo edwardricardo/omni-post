@@ -142,7 +142,7 @@ catalog:
   "@t3-oss/env-core": 0.13.11
   "@t3-oss/env-nextjs": 0.13.11
   argon2: 0.45.2 # latest stable AND latest mature, measured 2026-12-03T04:10Z: published 2026-11-03T00:10Z, mature since 2026-11-10T00:10Z; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 0.45.0 drops Node 18 and 20 (the runtime is 26), 0.45.1 fixes the hash function's generated types and 0.45.2 the PHC parameter order (ranisalt/node-argon2#562); a hash 0.44.0 wrote verifies on 0.45.2. Its install script stays skipped (`allowBuilds`): it loads the prebuilt N-API binary it ships. Declared by apps/api and infra/prisma. Was 0.44.0
-  bullmq: 5.58.9
+  bullmq: 6.7.13 # latest mature, measured 2026-12-16: published 2026-12-06T20:14Z, mature since 2026-12-13; OSV and its repository list nothing. NOT latest stable: 6.7.14 and 6.7.15, published 2026-12-12 and 2026-12-16, are younger than 7 days. Read and written side by side with 5.58.9 on one Redis: each version runs what the other stored. The one loss measured is a queue that is paused while both run and resumed under 5, so the API and the workers change version together with no queue paused (DEPLOYMENT_CHECKLIST.md, Infrastructure). It pins tslib 2.9.1, so the portals' libraries resolve that copy too, where they held 2.8.1. Declared by apps/api, apps/workers and packages/adapters/{queue-bullmq,dead-letter-queue}. Was 5.58.9
   ioredis: 5.11.1
   date-fns: 4.4.0 # latest stable AND latest mature, measured 2026-12-03T04:16Z: published 2026-05-29T23:23Z, mature since 2026-06-05; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 4.2.0 to 4.4.0 add documentation, restore the modularized-import fallback, fix the `pt` week start and the Chinese month parsing (no locale of either is imported here) and deprecate the CDN scripts; no breaking change. Declared by apps/client and packages/shared. Was 4.1.0
   lucide-react: 1.89.0 # latest mature, measured 2026-12-16T03:38Z: published 2026-12-08T06:14Z, mature since 2026-12-15T06:14Z, with provenance; OSV lists nothing. NOT latest stable: 1.90.0 to 1.92.0, published 2026-12-11, 2026-12-12 and 2026-12-15, are younger than 7 days. Taken in the weekly dependency window (ADR-0036); every icon apps/admin, apps/client and packages/ui import still resolves, measured by their typecheck. 1.81.0 to 1.89.0 add icons, redraw some (send, navigation, mouse-pointer, smartphone, party-popper, app-window) and, from 1.86.0, keep `aria-hidden` on an icon that renders children unless an `aria-*` prop, `role` or `title` is set; no icon here renders children. It peers `@types/react` `*` and has no dependencies. Was 1.80.0 (2026-12-03), and 1.7.0 before it
@@ -260,8 +260,7 @@ catalogs:
 overrides:
   # Transitive CVE floor for GHSA-w5hq-g745-h8pq (moderate, vulnerable <11.1.1), at the minimal patched
   # version (ADR-0018). `gaxios@6.7.1` declares `^9.0.1`, a line with no fixed release: without the band
-  # its range resolves 9.0.1 and `pnpm audit` reports the advisory. `bullmq` declares `^11.1.0` and
-  # resolves 11.1.1 unaided. No manifest declares `uuid`, so it has no catalog entry.
+  # its range resolves 9.0.1 and `pnpm audit` reports the advisory. No manifest declares `uuid`, so it has no catalog entry.
   # Remove-when in DEPENDENCY_AUDIT_RECORD §CVE-floor pins, row `uuid`.
   "uuid@<11.1.1": 11.1.1
   # Dual-role CVE floor (a catalog entry and a `catalog:` override) added 2026-10-23 for GHSA-mrhx-c7xc-m3w5: the catalog value

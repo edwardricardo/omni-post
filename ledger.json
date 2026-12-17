@@ -27,7 +27,7 @@
       "total": 1196
     },
     "blocks": {
-      "total": 14264,
+      "total": 14265,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14023
+        "BEHAVIOURAL": 14024
       }
     },
     "deleted": {
@@ -9965,147 +9965,147 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::resumes the saga interrupted before its pivot and drives it to a terminal state",
-          "line": 1049,
+          "line": 1042,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90fbbc5ddc7d40df79cae02c894fa5770a6b3df94a5294e20d9bbf64886d697d"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::reports one resume and one parked row in the boot summary",
-          "line": 1074,
+          "line": 1067,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "228ff797f6d06c470cbf6ad33c925a1d5cce3ee24eb9875d6491db1e64991f64"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::parks the saga interrupted at the pivot instead of replaying it",
-          "line": 1088,
+          "line": 1081,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5b725c18dd2730816c7084f833ba5c106363ff5df359596fa958fce379d322"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::counts the parked saga and names it in the logs",
-          "line": 1116,
+          "line": 1109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb26cc97c98592769be467bee70a77b0a4cbc162faca73e02b0448c8f602c053"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::dispatches nothing at all for the parked saga",
-          "line": 1148,
+          "line": 1141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9923611edd995f1ef486824644afbfdffcdea6062eed06008d8156c862fc8268"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the parked saga's post in a single consistent state",
-          "line": 1176,
+          "line": 1169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a53903ce8c0603602e2bdd966d218a464521b7c24bc031db423d79634dd499ba"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::records what a replay actually does: the queue absorbs the pivot, the step after it is rejected",
-          "line": 1234,
+          "line": 1227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0002a395028f10396c4dd5c28e5245c05ccdd166a306a7536099b73412810029"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::does not terminalize a parked row whose ordinary timeout has already passed",
-          "line": 1324,
+          "line": 1317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf946f42365e79ac1af3807ddd1ed0c763077bb0cdf22e3d2dcc128bbd87058b"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::terminalizes the parked row once its operator window expires, exactly once and as parked-expired",
-          "line": 1356,
+          "line": 1349,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad8d9ef990aaedb910ac2275855a0365678daee719a15d7c3d116f5894da9853"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::aborts the pivot re-entry through its reread countermeasure instead of re-enqueueing",
-          "line": 1478,
+          "line": 1471,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6a01def91a227971fecf03bfc90a1e4cc5acac9b7dbec197f053f0db1b2a3d8f"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::produces no second job and no second publish for the same post and channel",
-          "line": 1501,
+          "line": 1494,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb395d2dfc55cb9149b02c155e7843fa8fdd0ab5f34f493054caa5cb08dab90e"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::really re-enters the pivot: the reread countermeasure does NOT refuse a DRAFT post",
-          "line": 1591,
+          "line": 1584,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98b2ac5889e4e84a216e19d3d956cd4c42899da771ea96862198b8d29a19cde7"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::re-enters the pivot, and the retained job id is what absorbs it",
-          "line": 1619,
+          "line": 1612,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1d232e52a713e81a7c3498dbecbd10315cd9d4ac1dfc88476c5894935da59c0"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::lets the second engine finish the saga (the premise)",
-          "line": 1731,
+          "line": 1724,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23c678b3857d68ddc3515a1a5c3602704173a0cb24884c5b67cf343ab0ecfea5"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::keeps the saga COMPLETED: the stale engine's late failure never overwrites a terminal row",
-          "line": 1744,
+          "line": 1737,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd15a4c80ee3f52d6c4d4f5f3294e4e13d931675551c5b26cbf511503bb66505"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the queue's jobs and the post as the winning engine left them",
-          "line": 1772,
+          "line": 1765,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4fdfbf7e1e948ef15e4125788a65aa1470facbbd606e65fbe8d548cb88016506"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::stops the stale engine with one warning naming the status it lost to",
-          "line": 1786,
+          "line": 1779,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "736f27ba48d8721523574a230ea3482cdcc8520a2396d1abafc74460118253b4"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves a saga that was already terminal untouched when a manager boots",
-          "line": 1802,
+          "line": 1795,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e607977166506d1d211ebd258655768f6f37b366c650170868f0416eabd9aad5"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::compensates no pivot or post-pivot step when a post-pivot failure ends the saga",
-          "line": 1885,
+          "line": 1878,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1f786da54e6ec3d9461e23a0ab523c84a08cba82d7b5621418a76b6218033ba"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::leaves the saga PENDING with its pending retry intact",
-          "line": 1945,
+          "line": 1938,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03cff0a2885591d92055dc8b4c646d92f141e4b01888b90da0a0694f612ccd64"
         },
         {
           "id": "apps/api/tests/integration/sagaCrashRecovery.integration.test.ts::is claimed by the retry checker and reaches a terminal state",
-          "line": 1981,
+          "line": 1974,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "03ea1073f2e1e906a2567f7279569ca37dcd2c79d03c4b29f5074748eec4848c"
@@ -60833,67 +60833,74 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 401 without auth",
-          "line": 158,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e3d6779e51c2ace6cd4a854ccaa37aa9c31d4768bc9c4dc88bed745c7ce1041b"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns the publish queue's counts with the success rate over finished jobs",
-          "line": 163,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "42a9d2f93941a82e77d2ded7d3c2e2aaa6ff83e90ac308fea07bd931e28f5b77"
+          "bodyHash": "c9c4c34a005d403c055902753517fb5190302f4ea4bf9cd014f3cbf3c4ee0e74"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::lists the first page of jobs in the default states",
-          "line": 186,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fbd3a13a94f61b0ef0fc74dd056b3389ca1ed1f9c807fe43ad12eb75f42646cb"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the valid requested states only",
-          "line": 204,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ef2c19b983b2121c1a111fcd11d89b446ef872f2e11bfd8c267b7a690b50d73"
         },
         {
+          "id": "apps/api/tests/unit/queueRoutes.test.ts::answers 400 and lists nothing when no requested state is valid: %o",
+          "line": 220,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "c471ae3a1b7bc622f2438eee91c68c0b514bbff684d32216685bce59e2cf81e6"
+        },
+        {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::asks the queue for the requested page bounds",
-          "line": 215,
+          "line": 234,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8b751a2bea2e54f7986c401b0654bd258ab9d2ba7f0c433c444701c0bfc98dc5"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::should return 400 for invalid start parameter",
-          "line": 226,
+          "line": 245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f68c3c3c37d7cac9ba7a8594088e1d83ca1661b08bd5c008af924f96c5997145"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::returns 404 and retries nothing for a job the queue does not hold",
-          "line": 242,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b660bc97034aff937225ef8a62f756f86b816d791d74f23b8117daed2da9b34"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::retries the job the queue holds",
-          "line": 254,
+          "line": 273,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7c17c216eb5604b6ec5bf3b1e42cdf74f9b09c435a9d351a94cefc0c4e1eb7d4"
         },
         {
           "id": "apps/api/tests/unit/queueRoutes.test.ts::answers 404 to POST /admin/queue/jobs/job-1/remove and removes nothing",
-          "line": 270,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7fec334d65f2ee636cd4722d69532f20c04bd006045662f08f7e8c1e19fc878"

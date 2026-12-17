@@ -29,29 +29,25 @@ interface QueueRoutesOptions {
 // Validation schemas
 // ---------------------------------------------------------------------------
 
+/** The job states these routes count and list. A job of a queue paused under bullmq 6 waits. */
+const JOB_STATES = ["waiting", "active", "completed", "failed", "delayed"] as const;
+
+function isJobState(state: string): state is (typeof JOB_STATES)[number] {
+  return JOB_STATES.some((known) => known === state);
+}
+
 const JobIdSchema = z.object({ id: z.string().min(1) });
 
 const ListJobsQuerySchema = z.object({
-  types: z.string().optional(), // comma-separated: "waiting,active,completed,failed,delayed"
+  // Comma-separated. A list with no state of ours is refused: the queue reads an empty one as all.
+  types: z
+    .string()
+    .transform((list) => list.split(",").filter(isJobState))
+    .refine((states) => states.length > 0)
+    .optional(),
   start: z.coerce.number().int().min(0).optional(),
   end: z.coerce.number().int().min(0).optional(),
 });
-
-// BullMQ job states accepted by getJobs()
-type BullMQJobState = "waiting" | "active" | "completed" | "failed" | "delayed" | "paused";
-
-const VALID_STATES = new Set<string>([
-  "waiting",
-  "active",
-  "completed",
-  "failed",
-  "delayed",
-  "paused",
-]);
-
-function filterValidStates(input: string[]): BullMQJobState[] {
-  return input.filter((s) => VALID_STATES.has(s)) as BullMQJobState[];
-}
 
 // ---------------------------------------------------------------------------
 // Route handler
@@ -76,14 +72,7 @@ class QueueRouteHandler extends BaseRouteHandler {
     this.logInfo(ctx, "Getting queue stats");
 
     try {
-      const counts = await this.queue.getJobCounts(
-        "waiting",
-        "active",
-        "completed",
-        "failed",
-        "delayed",
-        "paused"
-      );
+      const counts = await this.queue.getJobCounts(...JOB_STATES);
 
       const completedCount = counts.completed ?? 0;
       const failedCount = counts.failed ?? 0;
@@ -99,7 +88,6 @@ class QueueRouteHandler extends BaseRouteHandler {
         processing: counts.active ?? 0,
         published: completedCount,
         failed: failedCount,
-        paused: counts.paused ?? 0,
         successRate: Math.round(successRate * 100) / 100,
       });
     } catch (error) {
@@ -114,7 +102,8 @@ class QueueRouteHandler extends BaseRouteHandler {
    * @method listJobs
    * @description GET /admin/queue/jobs. Answers the jobs in the requested states, the valid ones
    *   among them, within the requested range, 0 to 49 by default; with no state requested, the
-   *   jobs that wait, run, failed, are delayed or completed.
+   *   jobs that wait, run, failed, are delayed or completed. A list of states with no valid one
+   *   answers 400.
    * @param request - The request, whose query carries the comma-separated states and the range
    * @param reply - The reply the jobs are sent on
    */
@@ -128,19 +117,12 @@ class QueueRouteHandler extends BaseRouteHandler {
     }
 
     const { types, start, end } = queryResult.value;
-    const rawTypes = types?.split(",").filter(Boolean) ?? [
-      "waiting",
-      "active",
-      "failed",
-      "delayed",
-      "completed",
-    ];
-    const validStates = filterValidStates(rawTypes);
+    const states = types ?? ["waiting", "active", "failed", "delayed", "completed"];
     const rangeStart = start ?? 0;
     const rangeEnd = end ?? 49;
 
     try {
-      const jobs = await this.queue.getJobs(validStates, rangeStart, rangeEnd);
+      const jobs = await this.queue.getJobs(states, rangeStart, rangeEnd);
       const items = jobs.map((job) => this.formatJob(job));
 
       this.sendSuccess(ctx, {
