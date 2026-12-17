@@ -7,6 +7,7 @@
  *              request-error hook itself.
  * @layer infrastructure
  */
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createServerInstrumentation, type SentryServerEnv } from "../src/server";
@@ -56,6 +57,8 @@ describe("createServerInstrumentation", () => {
       dsn: SERVER_DSN,
       environment: "production",
       tracesSampleRate: 0.1,
+      traceLifecycle: "static",
+      dataCollection: SENTRY_DATA_COLLECTION,
       enabled: true,
     });
   });

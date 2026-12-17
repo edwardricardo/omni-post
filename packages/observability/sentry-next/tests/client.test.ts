@@ -6,6 +6,7 @@
  *              `onRouterTransitionStart` is Sentry's router-transition hook itself.
  * @layer infrastructure
  */
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { initBrowserSentry, onRouterTransitionStart } from "../src/client";
@@ -32,6 +33,8 @@ describe("initBrowserSentry", () => {
       dsn: PUBLIC_DSN,
       environment: "production",
       tracesSampleRate: 0.1,
+      traceLifecycle: "static",
+      dataCollection: SENTRY_DATA_COLLECTION,
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 1.0,
       enabled: true,

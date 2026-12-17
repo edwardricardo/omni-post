@@ -2,10 +2,10 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1202,
+      "total": 1205,
       "byShape": {
-        "test": 965,
-        "integration-test": 89,
+        "test": 966,
+        "integration-test": 91,
         "live-test": 17,
         "spec": 10,
         "k6": 6,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1056,
+        "KEEP": 1059,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1193,
+      "machine": 1196,
       "confirmed": 9,
-      "total": 1202
+      "total": 1205
     },
     "blocks": {
-      "total": 14286,
+      "total": 14302,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14045
+        "BEHAVIOURAL": 14061
       }
     },
     "deleted": {
@@ -2628,81 +2628,81 @@
           "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "83718e1aa6f2468f51f9f7de61ec909fc2141adb6de477034160442e47af4240"
+          "bodyHash": "3d171c1accffc01b0f72c5e89999a844921c02cf2961894dc3cdea86a0f08025"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 119,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c11a5fbf5894234c35eeb2e508a12d7e75b647c458a22a11212f10ada3f62e9e"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 131,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5849c5ff56fbd6ad43549ac1757a7f2eff7d438e94e55017c1d734a0e110a4"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 141,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05dfc4d7c072233876ba87f00e10fd0453de42e2b686fccda3c39b1cb76914a2"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s",
-          "line": 153,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 166,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad43ba28e791a484aafda804e44858e652a0a5d5bab6e61d735a9f85c1ebf20"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one",
-          "line": 183,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "da3f34f9dd5059d1cb6ecd47c904d91dc7f5e6ce2a2a49edb07406ffca2e1a07"
+          "bodyHash": "46f12657a4b5566531605ab77ebc83ade78e3d7cae2676ea74dd1063a064aaa4"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled, never borrowing the server DSN, when no public DSN is set",
-          "line": 200,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cc59736a959914341ce8d6f6cf5a2c2eddbba71ab85a62b1f0075b275955831"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN #2",
-          "line": 210,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1a37a64cf837ee45b6b64378f3e821c61754239bfc2226028a8986a002bbea3"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 219,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "686b9bf6602edf0330c317c31fea37abcf2326ce94fa63255840f4e0583c188b"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports the root-layout crash to Sentry and on the admin console channel once and offers a retry",
-          "line": 232,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63e922b684d22bd0f26e3bcc9e289a8f2a4e1a0cbb870cc0a6507541c1fc6ca7"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::retries through Next's retry prop when the user presses Try again",
-          "line": 256,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "634def6aee43fa742a58ccd160cf55479365a3737f6bdaaa38bce87d1e552789"
@@ -5098,14 +5098,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::refuses to renew the session that signed out, and still renews the one on another device",
-          "line": 139,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3dd6193987d13ac27fc2fc0eb03e6864f482163c4a398588b2c71dacefb2083f"
         },
         {
           "id": "apps/api/tests/integration/adminSignOut.integration.test.ts::leaves the session open when the audit row cannot be written, and the next sign-out ends and records it, with ${bound} bound",
-          "line": 173,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96be50774c5ff5cb4376b9ecebbdfc658ea63eab193d0375223c07a3e34bab5d"
@@ -10851,6 +10851,37 @@
       "importers": null
     },
     {
+      "path": "apps/api/tests/integration/sentryAiPayload.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/sentryAiPayload.integration.test.ts::sends the span of the call, with its model",
+          "line": 77,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "6325ca6a65db1a47e9a2e1e74a015ae9eda6ba128ede1b363345439f5667ae7b"
+        },
+        {
+          "id": "apps/api/tests/integration/sentryAiPayload.integration.test.ts::sends nothing of the ${what}",
+          "line": 89,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "e03d1c143b3cdcbbc9fd73e011b14a5ec247dd6be4d7356ccc9a5a097e246f83"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "apps/api/tests/integration/sentryPayload.integration.test.ts",
       "shape": "integration-test",
       "framework": "node",
@@ -10860,17 +10891,48 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/sentryPayload.integration.test.ts::delivers the pg driver's spans to the transport, so the gate reads the instrumented path",
-          "line": 127,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "341118adfc08e15009e80fe39112efd9bae9e09a7d2df49f45e029497d9c6246"
         },
         {
           "id": "apps/api/tests/integration/sentryPayload.integration.test.ts::delivers no span, root or child, that carries db.user",
-          "line": 141,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "638375b158abda4b78997b6bb1621e7729015a67ddea4dcff0ac30a6e621c365"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts",
+      "shape": "integration-test",
+      "framework": "node",
+      "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends the ${type} of the request with its method, path and listed headers",
+          "line": 103,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ff0071fbb2993aabd34155490587326f92ae3c33b514ed6ab4a07d393ff386b3"
+        },
+        {
+          "id": "apps/api/tests/integration/sentryRequestPayload.integration.test.ts::sends nothing of ${place}",
+          "line": 119,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "353ef91fdad9e8e695faf66785b71173bdde2eac8a07527fd40d9bee5e7f9b62"
         }
       ],
       "verdict": "KEEP",
@@ -58719,116 +58781,130 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 18,
       "blocks": [
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the span without db.user and with every other attribute when db.user is present",
-          "line": 47,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2ac58a29472c3e228d502b96f19fbb4797431d165251371035acf92502f3bdc5"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::leaves the caller's span untouched when it strips db.user",
-          "line": 70,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13ba146d23446eb3e0dc66a2c170cd42503299229edfff7c1cd1ed71e330a9a3"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the very span it was given when the span carries no db.user",
-          "line": 78,
+          "line": 83,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "345c311d2183a4ce60a38cdb4be89e0d3288cc99248cb16ca33353a49d0065b0"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::removes an own db.user key that holds undefined instead of keeping it",
-          "line": 87,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bea2ddfc8020787b0175092fc8348651fd94630b7027e18fb55f6813d114b243"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::never drops a span, whatever its attributes",
-          "line": 97,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd5ec583bbda835598c9a5868a46ccf60053c2ac65637344f3b2fa75a1c8cb83"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts code and state in every URL attribute of an inbound span and keeps every other field",
-          "line": 138,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f32a2d945ec327d5a5bf393f02651f20ee46ba120e73c0dbb99cc172bf8868c0"
+          "bodyHash": "b1501fa92d32c2ac63a7d7ee4ba9bed49eea8f02d24dc96dd18a87bd9a222904"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts the url.query of an outbound fetch span, which keeps its leading question mark",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1f8a27177c23f68cb4052205dd505a911ce9da1aa01ffe3628d195cd23d05b82"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::redacts a sensitive query value the span's description carries",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "febc71e158e4ef46c681650ee1183b8a6fca867b2287645d927e6f0e95f5411f"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::removes db.user as stripDatabaseUser does, together with the query redaction",
-          "line": 185,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5a52d526eca7d6e52d978bf89ebc3a2f4b3dc1a0752f8f2f459123ca6bd9ce86"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::leaves the caller's span untouched when it redacts",
-          "line": 200,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "916825d14737f156a7a92d6ec061c2966fa91728bd9b9688127d128bbcdc4748"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::returns the very span it was given when it carries neither db.user nor a sensitive query value",
-          "line": 209,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9f9448ea4e9375a181d5cf1953dd2c249082bd650b359eda9f2748ac0161ec53"
         },
         {
-          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured",
-          "line": 232,
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::hands Sentry.init the one list of what may leave, and the lifecycle its hook is wrapped for",
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1a3f2de449bda505999215c69c411955cb15deb1999737d57baf6897ed3c97f7"
+          "bodyHash": "d48e8914b7dabe48ed1202d1c8797dac1f93c3ad86cdcadf43d5f02733db878e"
+        },
+        {
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::%s",
+          "line": 244,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7e251dafd94414ad4c54900b997a96d4632a887cbbf67480aa9e8f161ca16cdc"
+        },
+        {
+          "id": "apps/api/tests/unit/observability/sentryInit.test.ts::calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured",
+          "line": 270,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9550e3e307d9b57d26b2350b2501eb4b5727097156308fbe0e499f33a043dd8a"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::hands Sentry.init a beforeSendSpan that removes db.user and redacts sensitive query values",
-          "line": 242,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "de064deb25f4cec9a33dbab796c87be3dd0c4320e201e93acf8a37936f400db4"
+          "bodyHash": "47380298a782bb74c0936a913c882225c2f2d470d23628a09b4b78b3f271736b"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init again when it is called a second time after initializing",
-          "line": 256,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25452db3f042b7e6777432ebf67a68533ee05f6691a7f402de8c1cde94c0d55c"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init when no DSN is configured, null or empty",
-          "line": 265,
+          "line": 303,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "967d25b5b1aca6e24b9576199ba7ed3a1b59d8152aa72898e5b0479ca784fdc8"
         },
         {
           "id": "apps/api/tests/unit/observability/sentryInit.test.ts::does not call Sentry.init in the test environment, named or taken from NODE_ENV",
-          "line": 274,
+          "line": 312,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c09d188d593d18c39e193f89a0bca39cbd8864de5ce6242289dab4940c98ac39"
@@ -77070,235 +77146,277 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 33,
+      "blockCount": 39,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the manifest beside its own scripts directory, needing neither git nor the working directory",
-          "line": 192,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "469c98bf7fef351df31ab50c4a4f0b005dda062c5c6e325397fcd1ba18a34629"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts a band whose exclusive upper bound is the target, in both written forms",
-          "line": 205,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cec42c1fab1fe080ea554d4c4a88739e97be04359e598b267a3de65e25249639"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::parses a scoped package name, whose own leading @ is not the band separator",
-          "line": 219,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e54bf8154c7a1189b263c03486eded245a792197ab89a100000473b484ab8ae6"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::counts only the range-scoped keys, and prints that count on a clean run",
-          "line": 229,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "486b702535f609d5e6d14783118a7628bbb4adddc20466fa94a5fdaa31e6e86b"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts an exclusive lower bound alongside the canonical upper one",
-          "line": 236,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f9f8878bdeef795427d52e72d8fc95b9a52b640aad5d17b9bee0958915dec10"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::still reads the entries that follow it, so a violation after it is not silently skipped",
-          "line": 249,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35f1eb87342f738e3789a854946675f7c03714e51317d65dc8765535c4d683a6"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::does not count the comment itself as an unreadable entry",
-          "line": 260,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6bf50a171c9ed04ccf3efd752326675b58c96786649497b3de1a5552d5458a9c"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 naming the key, the band's upper bound and the target",
-          "line": 270,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4092acba63721011f82fa5d20bff748ce48c1701b03e05f720581ba26a9e51a2"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::names the remedy with the band's lower bound kept, so applying it cannot widen the floor",
-          "line": 282,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f72d4d0f4768448159e13cef2e5708ea4190ee8b1a4419a263237a9bda70e12"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the upper bound is below the target and no allowlist reason records why",
-          "line": 289,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b03b7e50f84c4a0346a36bf574762ca3ebf8a1bdc2b8921f286068705dd25003"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1, because such an override cannot lift anything above the band",
-          "line": 298,
+          "line": 306,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68cd15f6325ee3d8405e673a1a7252ba2104e8b9d5647a90fd121430e2fbabb5"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a major-scoped band that is not allowlisted",
-          "line": 306,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ddab78b290378de953613b7cd5c764bdaa8b18938edab2f24bfdddfaeab28430"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the next major as outside a major band, and names the canonical rewrite",
-          "line": 319,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dedb1401f9dd420c78bd88a46a4188801cbe7bbaa12e198544287733e7651da"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the last release of the line as inside a major band",
-          "line": 329,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5cd513c0bf7550a0f97c57d065c00f0ff01651f656643ab884d8defef0e1f9a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the next minor as outside a major.minor band",
-          "line": 338,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5d05c4c2188fbff7ac5fa0c5d9b88e8453a44fe2ea3434c61059fb640ccfdc8"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads a later patch as inside a major.minor band",
-          "line": 347,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49de9813a13600f8ce7489582ca9e453b10410a6b8e6b88fb9c0b92b87bd0929"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts a band through its entry, and prints its recorded reason",
-          "line": 362,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de1a2952bc7ce274f0d8d9f671f8f11e752a34a6a3feeac0fdd7acf8a0b2821e"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when an allowlist entry matches no override key, so the list can only shrink",
-          "line": 377,
+          "line": 385,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1419a6e63898da77b99e2391c108c6eda041d53380ca18d6b259121754a4f9d0"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::refuses the band its last entry excused, now that the list is empty",
-          "line": 386,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48cf3d9eb6539423fbdcd9b6898694d34ee9b9487fc724c5a0dfa243791c1bdc"
         },
         {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts the one removal the list names, and prints its recorded reason",
+          "line": 405,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7c315fb452838310fec0e9accc7c492d65706a6ba686381a823f8b0c1d937d4a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::counts a removal apart from the range-scoped overrides",
+          "line": 415,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "99deeea4103939416074b8b8bcc52b2637e85d79bf657706de819c114c988d7c"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a manifest that holds a named removal and no band",
+          "line": 423,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "daea88f14d7617d724bf5bad5ce132c4d07381b817f1c589816dfa9e21d2f5a4"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on the entry %s: %s, which YAML reads as another text",
+          "line": 432,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "41b982e07500a7281b5c7135e5b66c835d152398f6463c4adeed9fe28a90bf85"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on the removal %s, which the list does not name",
+          "line": 445,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "69433477c6f007b2ebdc5ea15ca70f488d115922d75e60b2f4459a81f53d9b46"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the manifest no longer holds a removal the list names",
+          "line": 457,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "defbf7af912485513c9b2f9bcc6010a84b655bed3376507a778e6941a8942fb1"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1, because <=X cannot be the target and leaves the two free to drift",
-          "line": 401,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80dffda0e21f8401ab104259ed0dac8206082ee83f68eb61f11be912765afaf2"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads a single-quoted key and value, the quoting pnpm writes in its own lockfile",
-          "line": 414,
+          "line": 483,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ede6c8ea4ea3634ebb57f1e2f785175d0cef348fa12e30b202ce8dbd6c909cf7"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::still judges a single-quoted key, so quoting cannot hide a band left behind",
-          "line": 422,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7ea611fc2f20e24353c3505d48e8ef0cfda16b44bd7934f85f6bdb195897f7f"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::refuses a flow-style overrides mapping rather than reading it as an empty block",
-          "line": 431,
+          "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0f185e99999d88622fbd5247d8f26218417619975ab835e2d3245bc9c2c097c"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an overrides block that holds nothing but comments",
-          "line": 442,
+          "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b328d18566b143d6d7df9d4dc4918f219c9c45af80bd625d6fdb9fb3a6a94d7b"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a manifest with no top-level overrides block at all",
-          "line": 452,
+          "line": 521,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "327f3ae111ee79b768138cbd3e86123e21e8d7a7ead0da502ecdd9f092a8fa1a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the manifest cannot be read",
-          "line": 461,
+          "line": 530,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33d0385f07a46943cc2eb123457c220a089ba0c4e982a63c43a4d6f5ba3eebda"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a range-scoped key whose value is not a version",
-          "line": 468,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13c97665f19e76e7a47c9e63a045f737f95d37950bd347a708e7223a9d872673"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a prerelease target, naming the suffix as what disqualifies it",
-          "line": 476,
+          "line": 545,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "64bc750f37dd2eac6ba5e70d24aa9f065353311e7a09843fcf72f99d24a34898"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a key whose band is empty, which selects nothing",
-          "line": 484,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "897461029da4e109c8708f12ba1c5ba27739869ae99afed36c43585a530d7c91"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a comparator the minimal parser does not recognise",
-          "line": 491,
+          "line": 560,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59f535a7d20678cef44762729ca05fdaf57447c0031b391ebf0b8120ec6f333a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a band declaring two exclusive upper bounds, which target should equal which",
-          "line": 498,
+          "line": 567,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "687b4f9a3e42239d872267d9df6ca16b758fc9e20c3fd02526797f6524e9163d"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an entry line inside the block that the parser cannot read",
-          "line": 505,
+          "line": 574,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dea95150fc50f6a351565e56082d786b1d801d56044a250517838191e8fe1e0"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an unrecognised flag rather than silently reading the live manifest",
-          "line": 514,
+          "line": 583,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9080600a8b50bcb5525678b84aeb09e743fbeef053075c057ee38f4343df8e5d"
@@ -98210,81 +98328,81 @@
           "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "83718e1aa6f2468f51f9f7de61ec909fc2141adb6de477034160442e47af4240"
+          "bodyHash": "3d171c1accffc01b0f72c5e89999a844921c02cf2961894dc3cdea86a0f08025"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 118,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c11a5fbf5894234c35eeb2e508a12d7e75b647c458a22a11212f10ada3f62e9e"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 130,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5849c5ff56fbd6ad43549ac1757a7f2eff7d438e94e55017c1d734a0e110a4"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 140,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05dfc4d7c072233876ba87f00e10fd0453de42e2b686fccda3c39b1cb76914a2"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s",
-          "line": 152,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 165,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad43ba28e791a484aafda804e44858e652a0a5d5bab6e61d735a9f85c1ebf20"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one",
-          "line": 182,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "da3f34f9dd5059d1cb6ecd47c904d91dc7f5e6ce2a2a49edb07406ffca2e1a07"
+          "bodyHash": "46f12657a4b5566531605ab77ebc83ade78e3d7cae2676ea74dd1063a064aaa4"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled, never borrowing the server DSN, when no public DSN is set",
-          "line": 199,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cc59736a959914341ce8d6f6cf5a2c2eddbba71ab85a62b1f0075b275955831"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN #2",
-          "line": 209,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1a37a64cf837ee45b6b64378f3e821c61754239bfc2226028a8986a002bbea3"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 218,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "686b9bf6602edf0330c317c31fea37abcf2326ce94fa63255840f4e0583c188b"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports the root-layout crash to Sentry and on the client console channel once and offers a retry that re-fetches",
-          "line": 231,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cae80345b24da12c4a4d24732f24ad26a275bca8ea7cf7f6eac52e4ec3a7978b"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::retries through Next's retry prop when the user presses Try again",
-          "line": 255,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f06aad2e9c1c8932fdd53af2e590b40bdb42cbe887a68e58f53b18d0bc814ec"
@@ -113524,6 +113642,55 @@
       "importers": null
     },
     {
+      "path": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 4,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::names in development a source file that exists and imports nothing",
+          "line": 16,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f568f5ab2741eb6757739d07e2edb1a973a2ca39c557969efff2c32628fb9ce2"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::collects no content and nothing of a person",
+          "line": 27,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "1b13d2a5980ce112e7faede480f4b71f960f7d791a711b6268e456363dca3583"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::sends no value of a parameter the telemetry redacts",
+          "line": 41,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f6d4ee33ae8c22489ebae09536baa2b5250effad8965d959631f4c6c76634239"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::names the %s headers that may leave, and none that identifies or authorizes",
+          "line": 47,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9d62f2f3b09a96a5e41f4c5a3aba9552360bfc9ae2583aaaaae87e00d333f43d"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "sentryDataCollection",
+        "module": "packages/observability/opentelemetry/src/sentryDataCollection.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/observability/opentelemetry/tests/telemetryResource.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -113623,42 +113790,42 @@
       "blocks": [
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::initializes Sentry once with the DSN, the environment, the trace rate and both replay rates",
-          "line": 27,
+          "line": 28,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5c71fa2447db53984153799d5f51249f39e3456b2eeebf8964e28b8927916e01"
+          "bodyHash": "377ae984c37904cb942ba353b221fc18cd183a9dd96452971173b7eae105b6d5"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::reports the development environment when the build inlined no NODE_ENV",
-          "line": 41,
+          "line": 44,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61c31d52479e8bbba343a484188482326d6a3f11342e0fc76f5bf9daf9bdfbff"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 49,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "969da36f4df10204299e1a03e39ba9e1c5ce2f0970853bb2effcc77f0095eeeb"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 57,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "52b6cb4c6598415498434443242c30610fc5b2e2c14b82cf3c292e4fef0e8eb1"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::keeps Sentry disabled, reporting development, with neither a DSN nor an inlined NODE_ENV",
-          "line": 65,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d1289e8a27db8a5ef1dda3265cc2ce675d630e85a55aff67181e0934b7bef5e"
         },
         {
           "id": "packages/observability/sentry-next/tests/client.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 75,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "740c085539328b063bce54df55ba77c895f3b0cfa7fc4e3a30a11816386ad8b5"
@@ -113686,49 +113853,49 @@
       "blocks": [
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::initializes Sentry once on the Node.js runtime, with the server DSN",
-          "line": 42,
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b06093826085ec69c8f6cfdd5e11d294cf36e497e20761b3ca36fdd34278d237"
+          "bodyHash": "2ee3d9dd6eff354503256dd9c8c2930fd7b97518f630567f72a7c38844a2c571"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 63,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c7275db039554ad0a2fd6a74e6aea6779853855308813b5eaa375a3cdcafdbb"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 76,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05193937665bc5c2e3eeef677db09ab83fa4a597858dcdfd93cbc0c8cacb3372"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 89,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c787ea2dc345422174f78674f79d57404ca6573c7c37598672c2f355165d2b56"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::neither loads the env module nor initializes Sentry on Next's Edge runtime",
-          "line": 102,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0988e7863ede187a5bb9b4806596cb214967f51e767e6d1aebde43c7929dbe94"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::neither loads the env module nor initializes Sentry when NEXT_RUNTIME is unset",
-          "line": 113,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd718a3c4db28c323ec6db5727d1cc6fd9c389e71b5dd956c343a9529411d052"
         },
         {
           "id": "packages/observability/sentry-next/tests/server.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 125,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e1cab0d430fb4e7d4529b8c70f3441562bfff1c649a8d8fb28821fc8d584f8e"

@@ -61,6 +61,9 @@ const BLOCK_READER = path.join(REPO_ROOT, "scripts", "testing", "workspace-block
  */
 const EMPTY_ALLOWLIST = "const ALLOWED = new Map([]);";
 
+/** The whole literal the gate declares its removal list with, whatever entries it holds. */
+const REMOVAL_LIST = /const REMOVED = new Map\(\[(?:\]|[\s\S]*?\n\])\);/;
+
 /**
  * One canonical entry every fixture renders before its own, so the column-0 separator comment sits
  * BETWEEN entries and every count below includes it.
@@ -162,11 +165,13 @@ const runGate = (fixture: Fixture): GateResult => {
  * on git or on the working directory fails here instead of quietly reading another tree. The block
  * reader the gate imports is copied beside it, exactly as it sits in the repository. With
  * `allowlist`, the copy's empty allowlist literal is rewritten to hold those entries first, which is
- * how the allowlist cases run while the gate in the tree holds none.
+ * how the allowlist cases run while the gate in the tree holds none. The copy's removal list is
+ * rewritten the same way, to `removed`, because the scratch manifest is the copy's own.
  */
 const runCopiedGate = (
   manifest: string,
-  allowlist: readonly (readonly [string, string])[] = []
+  allowlist: readonly (readonly [string, string])[] = [],
+  removed: readonly (readonly [string, string])[] = []
 ): GateResult => {
   const dir = mkdtempSync(path.join(tmpdir(), "override-bands-gate-copy-"));
   scratchDirs.push(dir);
@@ -176,9 +181,12 @@ const runCopiedGate = (
   const script = path.join(scriptDir, "override-bands-gate.mjs");
   const source = readFileSync(GATE_SCRIPT, "utf8");
   expect(source.split(EMPTY_ALLOWLIST)).toHaveLength(2);
+  expect(source.split(REMOVAL_LIST)).toHaveLength(2);
   writeFileSync(
     script,
-    source.replace(EMPTY_ALLOWLIST, `const ALLOWED = new Map(${JSON.stringify(allowlist)});`)
+    source
+      .replace(EMPTY_ALLOWLIST, `const ALLOWED = new Map(${JSON.stringify(allowlist)});`)
+      .replace(REMOVAL_LIST, `const REMOVED = new Map(${JSON.stringify(removed)});`)
   );
   copyFileSync(BLOCK_READER, path.join(scriptDir, "workspace-block-reader.mjs"));
   writeFileSync(path.join(dir, "pnpm-workspace.yaml"), manifest);
@@ -390,6 +398,67 @@ describe("override bands gate", () => {
       expect(result.stdout).toContain(
         "find-my-way@<9.6.1\t9.7.0\tviolation: the band was left behind by its target"
       );
+    });
+  });
+
+  describe("an override that takes a package out of the tree", () => {
+    it("accepts the one removal the list names, and prints its recorded reason", () => {
+      const result = runGate({ overrides: [['"@sentry/node>@sentry/bundler-plugins"', '"-"']] });
+
+      expect(result.stderr).toBe("");
+      expect(result.status).toBe(0);
+      expect(result.stdout).toContain(
+        "@sentry/node>@sentry/bundler-plugins\t-\tremoved: the API loads none of these build tools"
+      );
+    });
+
+    it("counts a removal apart from the range-scoped overrides", () => {
+      const result = runGate({ overrides: [['"@sentry/node>@sentry/bundler-plugins"', '"-"']] });
+
+      expect(result.stdout).toContain(
+        "\n1 range-scoped overrides measured, 1 removals read, 0 violating\n"
+      );
+    });
+
+    it("exits 1 on a manifest that holds a named removal and no band", () => {
+      const result = runGate({
+        raw: ["overrides:", '  "@sentry/node>@sentry/bundler-plugins": "-"', ""].join("\n"),
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("zero range-scoped overrides");
+    });
+
+    it.each([
+      ['"widget>gadget"', '"\\x2D"'],
+      ['"widget\\x3Egadget"', '"-"'],
+      ['"widget>gadget"', "*removal"],
+      ['"widget>gadget"', '&removal "-"'],
+      ['"widget>gadget"', '!!str "-"'],
+    ])("exits 1 on the entry %s: %s, which YAML reads as another text", (key, value) => {
+      const result = runGate({ overrides: [[key, value]] });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(`could not be read as an entry: \`${key}: ${value}\``);
+    });
+
+    it.each(['"@sentry/nextjs>@sentry/bundler-plugins"', '"widget>gadget"', "widget"])(
+      "exits 1 on the removal %s, which the list does not name",
+      (key) => {
+        const result = runGate({ overrides: [[key, '"-"']] });
+
+        expect(result.status).toBe(1);
+        expect(result.stderr).toContain(
+          `${key.replaceAll('"', "")} → -: this override takes a package out of the tree`
+        );
+      }
+    );
+
+    it("exits 1 when the manifest no longer holds a removal the list names", () => {
+      const result = runCopiedGate(renderWorkspace({}), [], [["widget>gadget", "never loaded"]]);
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("the removal list names `widget>gadget`");
     });
   });
 

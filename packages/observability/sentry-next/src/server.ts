@@ -8,6 +8,7 @@
  *              its own env module as `loadEnv`, so this package reads no deployment configuration.
  * @layer infrastructure
  */
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import * as Sentry from "@sentry/nextjs";
 
 /** The part of a portal's validated `env` the server init reads. */
@@ -61,6 +62,8 @@ export function createServerInstrumentation({
         dsn,
         environment: env.NODE_ENV,
         tracesSampleRate: 0.1,
+        traceLifecycle: "static",
+        dataCollection: SENTRY_DATA_COLLECTION,
         enabled: Boolean(dsn) && env.NODE_ENV !== "test",
       });
     },

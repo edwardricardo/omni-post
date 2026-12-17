@@ -1,0 +1,50 @@
+[
+  {
+    "id": "admin-server-init-lets-cookies-out",
+    "kind": "rewrite",
+    "test": "apps/admin/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/admin/tests/unit/instrumentation.test.ts::initializes Sentry once on the Node.js runtime, with the server DSN"
+    ],
+    "subject": "packages/observability/sentry-next/src/server.ts",
+    "search": "dataCollection: SENTRY_DATA_COLLECTION,",
+    "replace": "dataCollection: { ...SENTRY_DATA_COLLECTION, cookies: true },",
+    "note": "The portals' init now names how a trace is sent and what Sentry may collect, so the base form, which held the whole call, fails on the new code. The mutation lets a request's cookies out: the block's head form goes red on it."
+  },
+  {
+    "id": "admin-browser-init-lets-cookies-out",
+    "kind": "rewrite",
+    "test": "apps/admin/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/admin/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one"
+    ],
+    "subject": "packages/observability/sentry-next/src/client.ts",
+    "search": "dataCollection: SENTRY_DATA_COLLECTION,",
+    "replace": "dataCollection: { ...SENTRY_DATA_COLLECTION, cookies: true },",
+    "note": "The portals' init now names how a trace is sent and what Sentry may collect, so the base form, which held the whole call, fails on the new code. The mutation lets a request's cookies out: the block's head form goes red on it."
+  },
+  {
+    "id": "client-server-init-lets-cookies-out",
+    "kind": "rewrite",
+    "test": "apps/client/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/client/tests/unit/instrumentation.test.ts::initializes Sentry once on the Node.js runtime, with the server DSN"
+    ],
+    "subject": "packages/observability/sentry-next/src/server.ts",
+    "search": "dataCollection: SENTRY_DATA_COLLECTION,",
+    "replace": "dataCollection: { ...SENTRY_DATA_COLLECTION, cookies: true },",
+    "note": "The portals' init now names how a trace is sent and what Sentry may collect, so the base form, which held the whole call, fails on the new code. The mutation lets a request's cookies out: the block's head form goes red on it."
+  },
+  {
+    "id": "client-browser-init-lets-cookies-out",
+    "kind": "rewrite",
+    "test": "apps/client/tests/unit/instrumentation.test.ts",
+    "blocks": [
+      "apps/client/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one"
+    ],
+    "subject": "packages/observability/sentry-next/src/client.ts",
+    "search": "dataCollection: SENTRY_DATA_COLLECTION,",
+    "replace": "dataCollection: { ...SENTRY_DATA_COLLECTION, cookies: true },",
+    "note": "The portals' init now names how a trace is sent and what Sentry may collect, so the base form, which held the whole call, fails on the new code. The mutation lets a request's cookies out: the block's head form goes red on it."
+  }
+]

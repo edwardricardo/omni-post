@@ -27,7 +27,14 @@
  *   behind, which is the whole defect this gate closes. The canonical rewrite is `"pkg@<X": X`, the
  *   same set of lifted versions expressed so the two can only move together.
  *
- *   SCOPE. Only keys carrying a band (`name@<range>`) are read. A blanket key (`name: 1.2.3`, illustrative)
+ *   REMOVALS. The value `-` takes a package out of the tree instead of moving it, so there is no band
+ *   to compare with it. Each one is named in `REMOVED` with its measured reason, and any other `-` is
+ *   refused, whatever its key looks like. An entry the repository's own manifest no longer holds is
+ *   refused too; a manifest given with `--workspace` is not held to that list. Removals are counted
+ *   apart from the bands, so one never stands in for a band the parser stopped reading.
+ *
+ *   SCOPE. Beside the removals, only keys carrying a band (`name@<range>`) are read. A blanket key
+ *   (`name: 1.2.3`, illustrative)
  *   has no band to disagree with its target, and `patchedDependencies:` is a different mechanism with
  *   no version selector at all. The block is located by its top-level `overrides:` key, never by a
  *   first-hit-anywhere scan, because the same package name legitimately appears in `catalog:` and in
@@ -46,8 +53,9 @@
  *   narrow comparator cannot quietly pass something it never understood.
  *
  *   FAIL-CLOSED in every direction a silent pass could hide an inert band: an unreadable manifest, a
- *   manifest with no top-level `overrides:` block, a line inside the block the parser cannot read,
- *   zero range-scoped entries parsed, a target that is not a three-number version, a band with two
+ *   manifest with no top-level `overrides:` block, a line inside the block the parser cannot read, a
+ *   key or a value written with a backslash and a value that is a YAML alias, anchor or tag (each may
+ *   stand for another text, a removal among them), zero range-scoped entries parsed, a target that is not a three-number version, a band with two
  *   exclusive upper bounds, and an allowlist entry matching no override key each exit 1. A gate that
  *   reports a clean zero over inputs it never read asserts an invariant nobody measured.
  *
@@ -98,6 +106,23 @@ const MANIFEST = fileURLToPath(new URL("../../pnpm-workspace.yaml", import.meta.
  * @type {Map<string, string>}
  */
 const ALLOWED = new Map([]);
+
+/** The override value that takes a package out of the tree. */
+const REMOVAL = "-";
+
+/**
+ * The packages an override takes out of the tree, each with the measured reason nothing that runs
+ * needs it there. Keyed by the full override key.
+ *
+ * @type {Map<string, string>}
+ */
+const REMOVED = new Map([
+  [
+    "@sentry/node>@sentry/bundler-plugins",
+    "the API loads none of these build tools, and Sentry sends an error without them " +
+      '(DEPENDENCY_AUDIT_RECORD.md §"Dependencies removed by an override")',
+  ],
+]);
 
 /**
  * @typedef {object} Options
@@ -180,7 +205,8 @@ function readOverrides(file) {
     const hit = ENTRY.exec(line);
     const key = hit === null ? undefined : (hit[1] ?? hit[2] ?? hit[3]);
     const value = hit === null ? undefined : (hit[4] ?? hit[5] ?? hit[6]);
-    if (key === undefined || value === undefined) {
+    const decoded = `${key}${value}`.includes("\\") || /^[*&!]/.test(hit?.[6] ?? "");
+    if (key === undefined || value === undefined || decoded) {
       unreadable.push(trimmed);
       continue;
     }
@@ -343,6 +369,20 @@ function canonicalKey(name, band, target) {
  * @returns {Verdict}
  */
 function judge(entry) {
+  if (entry.value === REMOVAL) {
+    const why = REMOVED.get(entry.key);
+    if (why !== undefined) {
+      return { line: `${entry.key}\t${entry.value}\tremoved: ${why}`, violation: null };
+    }
+    return {
+      line: `${entry.key}\t${entry.value}\tREFUSED: a removal with no recorded reason`,
+      violation:
+        `${entry.key} → ${entry.value}: this override takes a package out of the tree, and the ` +
+        `gate's removal list does not name it. Name it there with the measured reason that nothing ` +
+        `running needs the package, or delete the override.`,
+    };
+  }
+
   const at = entry.key.lastIndexOf("@");
   const name = entry.key.slice(0, at);
   const range = entry.key.slice(at + 1);
@@ -419,7 +459,9 @@ function judge(entry) {
 
 /**
  * @typedef {object} Result
- * @property {string[]} lines One report line per range-scoped override measured.
+ * @property {string[]} lines One report line per override measured, the removals last.
+ * @property {number} bands How many range-scoped overrides were measured.
+ * @property {number} removals How many overrides take a package out of the tree.
  * @property {string[]} violations Every refusal, each one a reason to exit 1.
  * @property {number} violating How many measured overrides drew a violating verdict, counted from
  *   the verdicts themselves rather than re-read from the report lines.
@@ -432,7 +474,9 @@ function judge(entry) {
 function evaluate(options) {
   const file = options.workspace ?? MANIFEST;
   const block = readOverrides(file);
-  if ("error" in block) return { lines: [], violations: [block.error], violating: 0 };
+  if ("error" in block) {
+    return { lines: [], bands: 0, removals: 0, violations: [block.error], violating: 0 };
+  }
 
   /** @type {string[]} */
   const lines = [];
@@ -447,18 +491,21 @@ function evaluate(options) {
     );
   }
 
-  const scoped = block.entries.filter((entry) => entry.key.lastIndexOf("@") > 0);
+  const removals = block.entries.filter((entry) => entry.value === REMOVAL);
+  const scoped = block.entries.filter(
+    (entry) => entry.key.lastIndexOf("@") > 0 && entry.value !== REMOVAL
+  );
   if (scoped.length === 0) {
     violations.push(
       `zero range-scoped overrides were parsed from ${file}, so nothing was measured. Refusing ` +
         `rather than reporting a clean zero: an entry shape this parser stopped matching would ` +
         `otherwise make the whole gate silently inert.`
     );
-    return { lines, violations, violating: 0 };
+    return { lines, bands: 0, removals: 0, violations, violating: 0 };
   }
 
   let violating = 0;
-  for (const entry of scoped) {
+  for (const entry of [...scoped, ...removals]) {
     const verdict = judge(entry);
     lines.push(verdict.line);
     if (verdict.violation !== null) {
@@ -477,7 +524,18 @@ function evaluate(options) {
     );
   }
 
-  return { lines, violations, violating };
+  if (options.workspace === null) {
+    const removed = new Set(removals.map((entry) => entry.key));
+    for (const key of REMOVED.keys()) {
+      if (removed.has(key)) continue;
+      violations.push(
+        `the removal list names \`${key}\`, which no override in ${file} takes out of the tree any ` +
+          `more. Delete the entry, or restore the override it records.`
+      );
+    }
+  }
+
+  return { lines, bands: scoped.length, removals: removals.length, violations, violating };
 }
 
 /**
@@ -497,7 +555,8 @@ function main(argv) {
   for (const line of result.lines) process.stdout.write(`${line}\n`);
   if (result.lines.length > 0) {
     process.stdout.write(
-      `\n${String(result.lines.length)} range-scoped overrides measured, ` +
+      `\n${String(result.bands)} range-scoped overrides measured, ` +
+        (result.removals > 0 ? `${String(result.removals)} removals read, ` : "") +
         `${String(result.violating)} violating\n`
     );
   }

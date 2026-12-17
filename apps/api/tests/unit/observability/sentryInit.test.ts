@@ -5,9 +5,7 @@
  *   other field intact, an own `db.user` key holding `undefined` is removed rather than kept, a
  *   span without it leaves untouched, and no span is ever dropped. The hook also replaces the value
  *   of every sensitive query parameter in the span's attributes and description with `REDACTED`:
- *   Sentry 10.78.0 filters `access_token` itself but sends `code` and `state` as written, in
- *   `url.full`, `http.url`, `http.target` and `http.query` of an inbound request's span (measured
- *   on loopback with fake values). `initSentry` calls `Sentry.init` once, with the hook, when a DSN
+ *   an inbound request's span carries the whole query. `initSentry` calls `Sentry.init` once, with the hook, when a DSN
  *   is configured, and not at all without a DSN, in the test environment or on a second call. That
  *   the hook keeps `db.user` out of what Sentry actually sends is the payload gate
  *   `tests/integration/sentryPayload.integration.test.ts`; this suite pins the hook's own contract
@@ -18,10 +16,16 @@
 import { describe, it, vi, beforeEach } from "vitest";
 import assert from "node:assert/strict";
 
-const sentry = vi.hoisted(() => ({ init: vi.fn(), captureException: vi.fn() }));
+const sentry = vi.hoisted(() => ({
+  init: vi.fn(),
+  captureException: vi.fn(),
+  withStaticSpan: vi.fn((hook: unknown) => ({ wrapped: hook })),
+  openTelemetryIntegration: vi.fn(() => "linked to OpenTelemetry"),
+}));
 vi.mock("@sentry/node", () => sentry);
 
 import { scrubSpanForSentry, stripDatabaseUser } from "../../../src/observability/sentryInit.js";
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import { env } from "../../../src/config/env.js";
 
 type SpanJson = Parameters<typeof stripDatabaseUser>[0];
@@ -35,6 +39,7 @@ const makeSpan = (data: SpanJson["data"], overrides?: Partial<SpanJson>): SpanJs
   op: "db",
   description: "pg.connect",
   origin: "auto.db.otel.postgres",
+  status: "ok",
   data,
   ...overrides,
 });
@@ -115,20 +120,18 @@ describe("scrubSpanForSentry", () => {
   const RAW_QUERY = "code=FAKE_CODE_S1&state=FAKE_STATE_S1&access_token=[Filtered]&page=2";
   const REDACTED_QUERY = "code=REDACTED&state=REDACTED&access_token=REDACTED&page=2";
 
-  /** An inbound request's span in the shape Sentry 10.78.0 hands `beforeSendSpan`. */
+  /** An inbound request's span in the shape Sentry hands `beforeSendSpan`. */
   const makeInboundSpan = (): SpanJson =>
     makeSpan(
       {
         "url.full": `http://127.0.0.1:3000${CALLBACK}?${RAW_QUERY}`,
-        "http.url": `http://127.0.0.1:3000${CALLBACK}?${RAW_QUERY}`,
-        "http.target": `${CALLBACK}?${RAW_QUERY}`,
-        "http.query": RAW_QUERY,
+        "url.query": RAW_QUERY,
         "url.path": CALLBACK,
         url: `http://127.0.0.1:3000${CALLBACK}`,
         "http.method": "GET",
         "http.response.status_code": 200,
       },
-      { op: "http.server", description: `GET ${CALLBACK}`, origin: "auto.http.otel.http" }
+      { op: "http.server", description: `GET ${CALLBACK}`, origin: "auto.http.http_server" }
     );
 
   beforeEach(() => {
@@ -142,9 +145,7 @@ describe("scrubSpanForSentry", () => {
 
     assert.deepEqual(sent.data, {
       "url.full": `http://127.0.0.1:3000${CALLBACK}?${REDACTED_QUERY}`,
-      "http.url": `http://127.0.0.1:3000${CALLBACK}?${REDACTED_QUERY}`,
-      "http.target": `${CALLBACK}?${REDACTED_QUERY}`,
-      "http.query": REDACTED_QUERY,
+      "url.query": REDACTED_QUERY,
       "url.path": CALLBACK,
       url: `http://127.0.0.1:3000${CALLBACK}`,
       "http.method": "GET",
@@ -229,14 +230,51 @@ describe("initSentry", () => {
     vi.clearAllMocks();
   });
 
+  it("hands Sentry.init the one list of what may leave, and the lifecycle its hook is wrapped for", async () => {
+    const api = await freshSentryInit();
+
+    api.initSentry(DSN, "production", 0.1);
+
+    const [options] = sentry.init.mock.calls[0] as [Record<string, unknown>];
+    assert.deepEqual(options["dataCollection"], SENTRY_DATA_COLLECTION);
+    assert.equal(options["traceLifecycle"], "static");
+    assert.deepEqual(options["beforeSendSpan"], { wrapped: api.scrubSpanForSentry });
+  });
+
+  it.each([
+    [
+      "samples traces at the rate it is given when the platform traces nothing",
+      false,
+      { rate: 0.1, integrations: undefined },
+    ],
+    [
+      "links its errors to OpenTelemetry and samples nothing when the platform traces",
+      true,
+      { rate: undefined, integrations: ["linked to OpenTelemetry"] },
+    ],
+  ])("%s", async (_case, tracing, expected) => {
+    vi.resetModules();
+    vi.doMock("../../../src/config/env.js", () => ({ env: { ...env, TRACING_ENABLED: tracing } }));
+    const api = await import("../../../src/observability/sentryInit.js");
+    vi.doUnmock("../../../src/config/env.js");
+
+    api.initSentry(DSN, "production", 0.1);
+
+    const [options] = sentry.init.mock.calls[0] as [Record<string, unknown>];
+    assert.deepEqual(
+      { rate: options["tracesSampleRate"], integrations: options["integrations"] },
+      expected
+    );
+  });
+
   it("calls Sentry.init exactly once, with scrubSpanForSentry as beforeSendSpan, when a DSN is configured", async () => {
     const api = await freshSentryInit();
 
     api.initSentry(DSN, "production", 0.1);
 
     assert.equal(sentry.init.mock.calls.length, 1);
-    const [options] = sentry.init.mock.calls[0] as [{ beforeSendSpan?: unknown }];
-    assert.equal(options.beforeSendSpan, api.scrubSpanForSentry);
+    const [options] = sentry.init.mock.calls[0] as [{ beforeSendSpan?: { wrapped: unknown } }];
+    assert.equal(options.beforeSendSpan?.wrapped, api.scrubSpanForSentry);
   });
 
   it("hands Sentry.init a beforeSendSpan that removes db.user and redacts sensitive query values", async () => {
@@ -245,9 +283,9 @@ describe("initSentry", () => {
     api.initSentry(DSN, "production", 0.1);
 
     const [options] = sentry.init.mock.calls[0] as [
-      { beforeSendSpan: (span: SpanJson) => SpanJson },
+      { beforeSendSpan: { wrapped: (span: SpanJson) => SpanJson } },
     ];
-    const sent = options.beforeSendSpan(
+    const sent = options.beforeSendSpan.wrapped(
       makeSpan({ "db.user": "omnipost_app", "http.query": "code=FAKE_CODE_S5&page=1" })
     );
     assert.deepEqual(sent.data, { "http.query": "code=REDACTED&page=1" });

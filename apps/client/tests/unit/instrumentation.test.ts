@@ -111,6 +111,8 @@ describe("client instrumentation.ts", () => {
       dsn: SERVER_DSN,
       environment: "production",
       tracesSampleRate: 0.1,
+      traceLifecycle: "static",
+      dataCollection: expect.objectContaining({ cookies: false, httpBodies: [], userInfo: false }),
       enabled: true,
     });
   });
@@ -190,6 +192,8 @@ describe("client instrumentation-client.ts", () => {
       dsn: PUBLIC_DSN,
       environment: "production",
       tracesSampleRate: 0.1,
+      traceLifecycle: "static",
+      dataCollection: expect.objectContaining({ cookies: false, httpBodies: [], userInfo: false }),
       replaysSessionSampleRate: 0,
       replaysOnErrorSampleRate: 1.0,
       enabled: true,

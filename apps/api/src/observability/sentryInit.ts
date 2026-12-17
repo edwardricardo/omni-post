@@ -12,6 +12,7 @@ import {
   redactSensitiveQueryAttribute,
   redactSensitiveQueryParameters,
 } from "@observability/opentelemetry/queryRedaction.js";
+import { SENTRY_DATA_COLLECTION } from "@observability/opentelemetry/sentryDataCollection.js";
 import { createLogger } from "../lib/logger.js";
 import { env } from "../config/env.js";
 
@@ -19,31 +20,25 @@ const sentryLogger = createLogger("sentry");
 
 let initialized = false;
 
+/** Every category the installed Sentry knows: one it adds fails the typecheck until it is decided. */
+type EveryCategory = Required<NonNullable<Sentry.NodeOptions["dataCollection"]>>;
+
 /** The span attribute Sentry's database instrumentations write the connection's user name to. */
 const DB_USER_ATTRIBUTE = "db.user";
 
 /** A span as Sentry serializes it for `beforeSendSpan`; `@sentry/node` exports no name for it. */
-type SentrySpanJson = Parameters<NonNullable<Sentry.NodeOptions["beforeSendSpan"]>>[0];
+type SentrySpanJson = Parameters<Parameters<typeof Sentry.withStaticSpan>[0]>[0];
 
 /**
  * @function stripDatabaseUser
  * @description The first step of the `beforeSendSpan` hook, `scrubSpanForSentry`: removes the
  *   `db.user` attribute from a span before Sentry sends it, and changes nothing else. Sentry's own
- *   database instrumentations write the connection's user name there on every pg connect and
- *   query span: `@sentry/node` 10.78.0
- *   vendors the pg instrumentation that sets it (`build/esm/integrations/tracing/postgres/
- *   vendored/utils.js`, lines 50 and 71), and its channel-based pg integration in
- *   `@sentry/server-utils` 10.78.0 does too. The overrides that hold
- *   `@opentelemetry/instrumentation-pg` and its siblings at releases without the attribute cover
- *   only the OpenTelemetry SDK this API starts when tracing is enabled, never the copies Sentry
- *   vendors. The boot order is not a control either. `pg` loads with `@infra/prisma` before
- *   `initSentry` runs, so Sentry's pg instrumentation, the one that writes `db.user`, never
- *   attaches today; Prisma's own spans (`prisma:client:*`, and the query span with op `db`) reach
- *   Sentry in either order and never carry the attribute. Nothing holds that order, and an init
- *   moved earlier, where Sentry's setup guide places it, puts the name on every pg span. The
- *   payload gate `apps/api/tests/integration/sentryPayload.integration.test.ts` runs that order
- *   and fails when `db.user` reaches the transport, so the hook holds whatever the boot order.
- *   The hook never drops a span: Sentry no longer honours `null` here.
+ *   pg instrumentation writes the connection's user name there on every connect and query span,
+ *   beyond the reach of the overrides that hold the OpenTelemetry instrumentations at releases
+ *   without it. The boot order is not a control: nothing holds whether `pg` loads before
+ *   `initSentry`. The payload gate `apps/api/tests/integration/sentryPayload.integration.test.ts`
+ *   runs the order that instruments `pg` and fails when the name reaches the transport. The hook
+ *   never drops a span: Sentry honours no `null` here.
  * @param span - A root or child span, as Sentry serializes it immediately before sending.
  * @returns The span itself when it carries no `db.user`; otherwise a copy whose `data` lacks
  *   only that key.
@@ -82,10 +77,8 @@ const redactSpanQueryParameters = (span: SentrySpanJson): SentrySpanJson => {
  * @function scrubSpanForSentry
  * @description The `beforeSendSpan` hook: removes `db.user` through `stripDatabaseUser`, then
  *   replaces the value of every sensitive query parameter in the span's attributes and description
- *   with `REDACTED`, keeping its name. Sentry filters some names itself (`access_token` became
- *   `[Filtered]`) but sends `code` and `state` as written: an inbound request's span carries the
- *   whole query in `url.full`, `http.url`, `http.target` and `http.query` (measured with
- *   `@sentry/node` 10.78.0 on loopback with fake values). The names are
+ *   with `REDACTED`, keeping its name: an inbound request's span carries the whole query in
+ *   `url.full` and `url.query`. The names are
  *   `SENSITIVE_QUERY_PARAMETERS` of `@observability/opentelemetry`, the list the OpenTelemetry
  *   export uses, so the two channels redact the same parameters. The hook never drops a span.
  * @param span - A root or child span, as Sentry serializes it immediately before sending.
@@ -100,7 +93,8 @@ export function scrubSpanForSentry(span: SentrySpanJson): SentrySpanJson {
  * @description Initializes Sentry error tracking. Skips in test environment.
  * @param dsn - Sentry DSN from MONITORING credentials (null to skip)
  * @param environment - Runtime environment name
- * @param tracesSampleRate - Sampling rate for performance traces (0-1)
+ * @param tracesSampleRate - Sampling rate for performance traces (0-1), not read when
+ *   `TRACING_ENABLED` is on: Sentry then sends errors and no trace
  */
 export function initSentry(
   dsn: string | null,
@@ -118,7 +112,12 @@ export function initSentry(
   Sentry.init({
     dsn,
     environment,
-    tracesSampleRate: Math.min(Math.max(tracesSampleRate, 0), 1),
+    // With the platform's own tracing on, OpenTelemetry owns the spans and Sentry links its errors to
+    // them. Two tracers at once would trace every operation twice and send two unrelated trace ids
+    // on each outgoing request.
+    ...(env.TRACING_ENABLED
+      ? { integrations: [Sentry.openTelemetryIntegration()] }
+      : { tracesSampleRate: Math.min(Math.max(tracesSampleRate, 0), 1) }),
     beforeSend(event) {
       if (event.exception?.values) {
         for (const ex of event.exception.values) {
@@ -129,11 +128,22 @@ export function initSentry(
       }
       return event;
     },
-    beforeSendSpan: scrubSpanForSentry,
+    // One envelope per request, whose spans the hook reads before it leaves. Sentry calls a hook only
+    // when it is wrapped for the lifecycle the client runs, and drops the mismatch without a word.
+    traceLifecycle: "static",
+    beforeSendSpan: Sentry.withStaticSpan(scrubSpanForSentry),
+    dataCollection: SENTRY_DATA_COLLECTION satisfies EveryCategory,
   });
 
   initialized = true;
-  sentryLogger.info({ environment, tracesSampleRate }, "Sentry initialized");
+  sentryLogger.info(
+    env.TRACING_ENABLED
+      ? { environment, traces: "OpenTelemetry" }
+      : { environment, tracesSampleRate },
+    env.TRACING_ENABLED
+      ? "Sentry initialized for errors alone: TRACING_ENABLED leaves the traces to OpenTelemetry"
+      : "Sentry initialized"
+  );
 }
 
 /**

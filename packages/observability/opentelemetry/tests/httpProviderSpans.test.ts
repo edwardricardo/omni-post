@@ -23,7 +23,7 @@ import { NodeSDK, tracing } from "@opentelemetry/sdk-node";
 import { SpanKind } from "@opentelemetry/api";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTelemetryInstrumentations } from "../src/index.js";
-import { SENSITIVE_QUERY_PARAMETERS } from "../src/queryRedaction.js";
+import { SENSITIVE_QUERY_PARAMETERS } from "../src/sentryDataCollection.js";
 
 const LOOPBACK = "127.0.0.1";
 const PROVIDER_PATH = "/2/tweets";
