@@ -703,6 +703,7 @@
         "runtime-import": {
           "production": ["packages/observability/opentelemetry/src/index.ts"],
           "test": [
+            "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
             "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
             "packages/observability/opentelemetry/tests/fsSpans.test.ts",
             "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",
@@ -733,6 +734,7 @@
         "runtime-import": {
           "production": ["packages/observability/opentelemetry/src/index.ts"],
           "test": [
+            "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
             "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
             "packages/observability/opentelemetry/tests/fsSpans.test.ts",
             "packages/observability/opentelemetry/tests/httpProviderSpans.test.ts",

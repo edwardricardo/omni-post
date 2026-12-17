@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1206,
+      "total": 1208,
       "byShape": {
-        "test": 967,
+        "test": 969,
         "integration-test": 91,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1060,
+        "KEEP": 1062,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1197,
+      "machine": 1199,
       "confirmed": 9,
-      "total": 1206
+      "total": 1208
     },
     "blocks": {
-      "total": 14308,
+      "total": 14312,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14067
+        "BEHAVIOURAL": 14071
       }
     },
     "deleted": {
@@ -113040,6 +113040,41 @@
       "importers": null
     },
     {
+      "path": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::returns the answer of $title and records its success",
+          "line": 110,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "41049ed1840e9a577c86def4f4542d1f68d5911b745becb88e0156ae27e4d375"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::rethrows the error of $title and records its failure",
+          "line": 135,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7d3875d878c047e3e4b8f9d7ddc69547672ca52206dd3efe28f16f787fef0dac"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": {
+        "stem": "customInstrumentation",
+        "module": "packages/observability/opentelemetry/src/customInstrumentation.ts",
+        "imported": true
+      },
+      "duplicate": null,
+      "importers": null
+    },
+    {
       "path": "packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts",
       "shape": "test",
       "framework": "vitest",
@@ -113763,6 +113798,37 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "417403bee3d0bc90ae8edf4c7a683dd6fe7b79ab385b182a52c18e9d47cb442a"
+        }
+      ],
+      "verdict": "KEEP",
+      "basis": "behavioural",
+      "status": "machine",
+      "sliceId": null,
+      "subject": null,
+      "duplicate": null,
+      "importers": null
+    },
+    {
+      "path": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts",
+      "shape": "test",
+      "framework": "vitest",
+      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
+      "quarantined": null,
+      "blockCount": 2,
+      "blocks": [
+        {
+          "id": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts::sends no metric and no log record to the OTLP endpoint the environment names",
+          "line": 52,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "3174cd722a4ed79bc2573c2f27845fcecfd983dbd6cc73cabfc6e2c71846ee2f"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts::opens no port when the environment names the Prometheus exporter",
+          "line": 67,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "82a7a172592e4c0b2e01b4c1aaea60b539414da497514637d17f545ac2700821"
         }
       ],
       "verdict": "KEEP",

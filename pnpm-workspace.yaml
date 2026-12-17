@@ -237,8 +237,9 @@ catalogs:
   # `core` CVE-floor override left (the overrides header below).
   otel:
     # The OpenTelemetry 3 set, which moves as one: every package of it peers `api` 1.10, and two
-    # copies of the API lose spans without an error. Each is the latest stable release of 2026-12-16, the line that closes
-    # GHSA-773w-m6cf-ww8g; the whole set is seven days old on 2026-12-23T19:37Z.
+    # copies of the API lose spans without an error. Each is the latest stable release of 2026-12-16,
+    # the line that closes GHSA-773w-m6cf-ww8g; every package it resolves is seven days old on
+    # 2026-12-23T19:40Z.
     "@opentelemetry/api": 1.10.0 # was 1.9.1
     "@opentelemetry/auto-instrumentations-node": 0.85.0 # was 0.77.0
     "@opentelemetry/core": 3.2.0 # was 2.8.0

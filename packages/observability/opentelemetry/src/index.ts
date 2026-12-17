@@ -1,8 +1,8 @@
 /**
  * @file index.ts
- * @description OpenTelemetry NodeSDK bootstrap for the platform — configures trace and metric
- *              exporters, resource attributes, and the instrumentations for HTTP, Fastify, Redis
- *              and the file system.
+ * @description OpenTelemetry NodeSDK bootstrap for the platform — configures the trace exporter,
+ *              resource attributes, and the instrumentations for HTTP, Fastify, Redis and the file
+ *              system.
  * @layer infrastructure
  */
 import { NodeSDK, type NodeSDKConfiguration } from "@opentelemetry/sdk-node";
@@ -57,12 +57,6 @@ export class SocialMediaTelemetry {
   }
 
   private initializeSDK() {
-    // Prevent NodeSDK auto-configuration from creating OTLP exporters for
-    // metrics and logs. Each deployable serves its own metrics with prom-client and logs with
-    // Pino: only traces go to OTLP (Jaeger).
-    process.env.OTEL_METRICS_EXPORTER ??= "none";
-    process.env.OTEL_LOGS_EXPORTER ??= "none";
-
     // `service.name` and `service.version` are the semantic-convention service attributes.
     const resource = resourceFromAttributes({
       "service.name": this.config.serviceName,
@@ -83,6 +77,8 @@ export class SocialMediaTelemetry {
     // The span processors are passed even when no trace exporter is configured: given none, the
     // NodeSDK builds its own exporters from `OTEL_TRACES_EXPORTER` when it starts, and those would
     // sit behind no query redaction. Without an `otlpEndpoint` the set-up therefore exports no span.
+    // The two empty lists do the same for `OTEL_METRICS_EXPORTER` and `OTEL_LOGS_EXPORTER`: each
+    // deployable serves its own metrics with prom-client and logs with Pino, so only traces leave.
     this.sdk = new NodeSDK({
       resource,
       instrumentations,
@@ -90,6 +86,8 @@ export class SocialMediaTelemetry {
         exporters.trace ? [exporters.trace] : [],
         (message) => this.logger.error(message)
       ),
+      metricReaders: [],
+      logRecordProcessors: [],
     });
 
     this.logger.info(
@@ -118,7 +116,7 @@ export class SocialMediaTelemetry {
 
   /**
    * @method start
-   * @description Starts the NodeSDK: registers the tracer and meter providers and enables every
+   * @description Starts the NodeSDK: registers the tracer provider and enables every
    *              instrumentation of `createTelemetryInstrumentations()`.
    */
   async start(): Promise<void> {
@@ -133,7 +131,7 @@ export class SocialMediaTelemetry {
 
   /**
    * @method shutdown
-   * @description Flushes pending spans and metrics and shuts the NodeSDK down.
+   * @description Flushes pending spans and shuts the NodeSDK down.
    */
   async shutdown(): Promise<void> {
     try {
