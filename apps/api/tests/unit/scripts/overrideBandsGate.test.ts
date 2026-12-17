@@ -62,7 +62,7 @@ const BLOCK_READER = path.join(REPO_ROOT, "scripts", "testing", "workspace-block
 const EMPTY_ALLOWLIST = "const ALLOWED = new Map([]);";
 
 /** The whole literal the gate declares its removal list with, whatever entries it holds. */
-const REMOVAL_LIST = /const REMOVED = new Map\(\[[\s\S]*?\n\]\);/;
+const REMOVAL_LIST = /const REMOVED = new Map\(\[(?:\]|[\s\S]*?\n\])\);/;
 
 /**
  * One canonical entry every fixture renders before its own, so the column-0 separator comment sits
