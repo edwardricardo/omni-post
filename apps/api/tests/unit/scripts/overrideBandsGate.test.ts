@@ -412,6 +412,33 @@ describe("override bands gate", () => {
       );
     });
 
+    it("counts a removal apart from the range-scoped overrides", () => {
+      const result = runGate({ overrides: [['"@sentry/node>@sentry/bundler-plugins"', '"-"']] });
+
+      expect(result.stdout).toContain(
+        "\n1 range-scoped overrides measured, 1 removals read, 0 violating\n"
+      );
+    });
+
+    it("exits 1 on a manifest that holds a named removal and no band", () => {
+      const result = runGate({
+        raw: ["overrides:", '  "@sentry/node>@sentry/bundler-plugins": "-"', ""].join("\n"),
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain("zero range-scoped overrides");
+    });
+
+    it.each([
+      ['"widget>gadget"', '"\\x2D"'],
+      ['"widget\\x3Egadget"', '"-"'],
+    ])("exits 1 on the entry %s: %s, whose backslash YAML decodes", (key, value) => {
+      const result = runGate({ overrides: [[key, value]] });
+
+      expect(result.status).toBe(1);
+      expect(result.stderr).toContain(`could not be read as an entry: \`${key}: ${value}\``);
+    });
+
     it.each(['"@sentry/nextjs>@sentry/bundler-plugins"', '"widget>gadget"', "widget"])(
       "exits 1 on the removal %s, which the list does not name",
       (key) => {

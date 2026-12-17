@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1196  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14299 |
+| Blocks                  | 14302 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -969,7 +969,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/nodeSummaryReporter.test.ts`                                          | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/oauthScopesInventory.test.ts`                                         | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/openPulls.test.ts`                                                    | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/overrideBandsGate.test.ts`                                            | test             | 36     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/overrideBandsGate.test.ts`                                            | test             | 39     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/patchedDependenciesGate.test.ts`                                      | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/performanceRunnerDependencies.test.ts`                                | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/personalDataInventory.test.ts`                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |

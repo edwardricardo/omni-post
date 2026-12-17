@@ -258,8 +258,8 @@ catalogs:
 # `validator`, which pinned nothing, left on 2026-12-03 with `secureSchemas.ts`, its one importer.
 overrides:
   # Removes one dependency instead of moving it: `@sentry/node` 11 depends on the tools that build a
-  # portal (webpack, rollup, sharp, the `sentry` command line), which the API never loads, and they
-  # travelled in its image. `@sentry/nextjs` depends on them itself, so the portals keep them.
+  # portal (webpack, rollup, sharp, the `sentry` command line), which the API never loads and
+  # would otherwise carry in its image. `@sentry/nextjs` depends on them itself, so the portals keep them.
   # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"Dependencies removed by an override".
   "@sentry/node>@sentry/bundler-plugins": "-"
   # Transitive CVE floor for GHSA-w5hq-g745-h8pq (moderate, vulnerable <11.1.1), at the minimal patched

@@ -30,9 +30,11 @@
  *   REMOVALS. The value `-` takes a package out of the tree instead of moving it, so there is no band
  *   to compare with it. Each one is named in `REMOVED` with its measured reason, and any other `-` is
  *   refused, whatever its key looks like. An entry the repository's own manifest no longer holds is
- *   refused too; a manifest given with `--workspace` is not held to that list.
+ *   refused too; a manifest given with `--workspace` is not held to that list. Removals are counted
+ *   apart from the bands, so one never stands in for a band the parser stopped reading.
  *
- *   SCOPE. Beside the removals, only keys carrying a band (`name@<range>`) are read. A blanket key (`name: 1.2.3`, illustrative)
+ *   SCOPE. Beside the removals, only keys carrying a band (`name@<range>`) are read. A blanket key
+ *   (`name: 1.2.3`, illustrative)
  *   has no band to disagree with its target, and `patchedDependencies:` is a different mechanism with
  *   no version selector at all. The block is located by its top-level `overrides:` key, never by a
  *   first-hit-anywhere scan, because the same package name legitimately appears in `catalog:` and in
@@ -51,8 +53,9 @@
  *   narrow comparator cannot quietly pass something it never understood.
  *
  *   FAIL-CLOSED in every direction a silent pass could hide an inert band: an unreadable manifest, a
- *   manifest with no top-level `overrides:` block, a line inside the block the parser cannot read,
- *   zero range-scoped entries parsed, a target that is not a three-number version, a band with two
+ *   manifest with no top-level `overrides:` block, a line inside the block the parser cannot read, a
+ *   key or a value written with a backslash (YAML may decode it into another text, a removal among
+ *   them), zero range-scoped entries parsed, a target that is not a three-number version, a band with two
  *   exclusive upper bounds, and an allowlist entry matching no override key each exit 1. A gate that
  *   reports a clean zero over inputs it never read asserts an invariant nobody measured.
  *
@@ -202,7 +205,7 @@ function readOverrides(file) {
     const hit = ENTRY.exec(line);
     const key = hit === null ? undefined : (hit[1] ?? hit[2] ?? hit[3]);
     const value = hit === null ? undefined : (hit[4] ?? hit[5] ?? hit[6]);
-    if (key === undefined || value === undefined) {
+    if (key === undefined || value === undefined || `${key}${value}`.includes("\\")) {
       unreadable.push(trimmed);
       continue;
     }
@@ -455,7 +458,9 @@ function judge(entry) {
 
 /**
  * @typedef {object} Result
- * @property {string[]} lines One report line per range-scoped override measured.
+ * @property {string[]} lines One report line per override measured, the removals last.
+ * @property {number} bands How many range-scoped overrides were measured.
+ * @property {number} removals How many overrides take a package out of the tree.
  * @property {string[]} violations Every refusal, each one a reason to exit 1.
  * @property {number} violating How many measured overrides drew a violating verdict, counted from
  *   the verdicts themselves rather than re-read from the report lines.
@@ -468,7 +473,9 @@ function judge(entry) {
 function evaluate(options) {
   const file = options.workspace ?? MANIFEST;
   const block = readOverrides(file);
-  if ("error" in block) return { lines: [], violations: [block.error], violating: 0 };
+  if ("error" in block) {
+    return { lines: [], bands: 0, removals: 0, violations: [block.error], violating: 0 };
+  }
 
   /** @type {string[]} */
   const lines = [];
@@ -483,8 +490,9 @@ function evaluate(options) {
     );
   }
 
+  const removals = block.entries.filter((entry) => entry.value === REMOVAL);
   const scoped = block.entries.filter(
-    (entry) => entry.key.lastIndexOf("@") > 0 || entry.value === REMOVAL
+    (entry) => entry.key.lastIndexOf("@") > 0 && entry.value !== REMOVAL
   );
   if (scoped.length === 0) {
     violations.push(
@@ -492,11 +500,11 @@ function evaluate(options) {
         `rather than reporting a clean zero: an entry shape this parser stopped matching would ` +
         `otherwise make the whole gate silently inert.`
     );
-    return { lines, violations, violating: 0 };
+    return { lines, bands: 0, removals: 0, violations, violating: 0 };
   }
 
   let violating = 0;
-  for (const entry of scoped) {
+  for (const entry of [...scoped, ...removals]) {
     const verdict = judge(entry);
     lines.push(verdict.line);
     if (verdict.violation !== null) {
@@ -516,11 +524,9 @@ function evaluate(options) {
   }
 
   if (options.workspace === null) {
-    const removals = new Set(
-      scoped.filter((entry) => entry.value === REMOVAL).map((entry) => entry.key)
-    );
+    const removed = new Set(removals.map((entry) => entry.key));
     for (const key of REMOVED.keys()) {
-      if (removals.has(key)) continue;
+      if (removed.has(key)) continue;
       violations.push(
         `the removal list names \`${key}\`, which no override in ${file} takes out of the tree any ` +
           `more. Delete the entry, or restore the override it records.`
@@ -528,7 +534,7 @@ function evaluate(options) {
     }
   }
 
-  return { lines, violations, violating };
+  return { lines, bands: scoped.length, removals: removals.length, violations, violating };
 }
 
 /**
@@ -548,7 +554,8 @@ function main(argv) {
   for (const line of result.lines) process.stdout.write(`${line}\n`);
   if (result.lines.length > 0) {
     process.stdout.write(
-      `\n${String(result.lines.length)} range-scoped overrides measured, ` +
+      `\n${String(result.bands)} range-scoped overrides measured, ` +
+        (result.removals > 0 ? `${String(result.removals)} removals read, ` : "") +
         `${String(result.violating)} violating\n`
     );
   }
