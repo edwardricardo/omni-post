@@ -89,7 +89,7 @@
     "@langchain/core": "catalog:",
     "@langchain/langgraph": "catalog:",
     "@monitoring/health-checks": "workspace:*",
-    "@node-saml/node-saml": "5.1.0",
+    "@node-saml/node-saml": "5.2.0",
     "@observability/background-scheduler": "workspace:*",
     "@observability/logger": "workspace:*",
     "@observability/opentelemetry": "workspace:*",
