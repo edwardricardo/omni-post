@@ -19,7 +19,7 @@ describe("the module of the list, as a portal loads it", () => {
     const source = readFileSync(new URL(`../${target}`, import.meta.url), "utf8");
 
     expect(source).toContain("export const SENTRY_DATA_COLLECTION");
-    expect(source.match(/^(import|export) .*from /gm)).toBeNull();
+    expect(source).not.toMatch(/^\s*import\b|\bimport\(|\bfrom\s*["']/m);
   });
 });
 
