@@ -27,7 +27,7 @@
       "total": 1205
     },
     "blocks": {
-      "total": 14296,
+      "total": 14299,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14055
+        "BEHAVIOURAL": 14058
       }
     },
     "deleted": {
@@ -77146,235 +77146,256 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 33,
+      "blockCount": 36,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the manifest beside its own scripts directory, needing neither git nor the working directory",
-          "line": 192,
+          "line": 200,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "469c98bf7fef351df31ab50c4a4f0b005dda062c5c6e325397fcd1ba18a34629"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts a band whose exclusive upper bound is the target, in both written forms",
-          "line": 205,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cec42c1fab1fe080ea554d4c4a88739e97be04359e598b267a3de65e25249639"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::parses a scoped package name, whose own leading @ is not the band separator",
-          "line": 219,
+          "line": 227,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e54bf8154c7a1189b263c03486eded245a792197ab89a100000473b484ab8ae6"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::counts only the range-scoped keys, and prints that count on a clean run",
-          "line": 229,
+          "line": 237,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "486b702535f609d5e6d14783118a7628bbb4adddc20466fa94a5fdaa31e6e86b"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts an exclusive lower bound alongside the canonical upper one",
-          "line": 236,
+          "line": 244,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f9f8878bdeef795427d52e72d8fc95b9a52b640aad5d17b9bee0958915dec10"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::still reads the entries that follow it, so a violation after it is not silently skipped",
-          "line": 249,
+          "line": 257,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35f1eb87342f738e3789a854946675f7c03714e51317d65dc8765535c4d683a6"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::does not count the comment itself as an unreadable entry",
-          "line": 260,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6bf50a171c9ed04ccf3efd752326675b58c96786649497b3de1a5552d5458a9c"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 naming the key, the band's upper bound and the target",
-          "line": 270,
+          "line": 278,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4092acba63721011f82fa5d20bff748ce48c1701b03e05f720581ba26a9e51a2"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::names the remedy with the band's lower bound kept, so applying it cannot widen the floor",
-          "line": 282,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8f72d4d0f4768448159e13cef2e5708ea4190ee8b1a4419a263237a9bda70e12"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the upper bound is below the target and no allowlist reason records why",
-          "line": 289,
+          "line": 297,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b03b7e50f84c4a0346a36bf574762ca3ebf8a1bdc2b8921f286068705dd25003"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1, because such an override cannot lift anything above the band",
-          "line": 298,
+          "line": 306,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "68cd15f6325ee3d8405e673a1a7252ba2104e8b9d5647a90fd121430e2fbabb5"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a major-scoped band that is not allowlisted",
-          "line": 306,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ddab78b290378de953613b7cd5c764bdaa8b18938edab2f24bfdddfaeab28430"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the next major as outside a major band, and names the canonical rewrite",
-          "line": 319,
+          "line": 327,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dedb1401f9dd420c78bd88a46a4188801cbe7bbaa12e198544287733e7651da"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the last release of the line as inside a major band",
-          "line": 329,
+          "line": 337,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5cd513c0bf7550a0f97c57d065c00f0ff01651f656643ab884d8defef0e1f9a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads the next minor as outside a major.minor band",
-          "line": 338,
+          "line": 346,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f5d05c4c2188fbff7ac5fa0c5d9b88e8453a44fe2ea3434c61059fb640ccfdc8"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads a later patch as inside a major.minor band",
-          "line": 347,
+          "line": 355,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49de9813a13600f8ce7489582ca9e453b10410a6b8e6b88fb9c0b92b87bd0929"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts a band through its entry, and prints its recorded reason",
-          "line": 362,
+          "line": 370,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de1a2952bc7ce274f0d8d9f671f8f11e752a34a6a3feeac0fdd7acf8a0b2821e"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when an allowlist entry matches no override key, so the list can only shrink",
-          "line": 377,
+          "line": 385,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1419a6e63898da77b99e2391c108c6eda041d53380ca18d6b259121754a4f9d0"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::refuses the band its last entry excused, now that the list is empty",
-          "line": 386,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "48cf3d9eb6539423fbdcd9b6898694d34ee9b9487fc724c5a0dfa243791c1bdc"
         },
         {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::accepts the one removal the list names, and prints its recorded reason",
+          "line": 405,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "7c315fb452838310fec0e9accc7c492d65706a6ba686381a823f8b0c1d937d4a"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on the removal %s, which the list does not name",
+          "line": 415,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "69433477c6f007b2ebdc5ea15ca70f488d115922d75e60b2f4459a81f53d9b46"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the manifest no longer holds a removal the list names",
+          "line": 427,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "defbf7af912485513c9b2f9bcc6010a84b655bed3376507a778e6941a8942fb1"
+        },
+        {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1, because <=X cannot be the target and leaves the two free to drift",
-          "line": 401,
+          "line": 440,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80dffda0e21f8401ab104259ed0dac8206082ee83f68eb61f11be912765afaf2"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::reads a single-quoted key and value, the quoting pnpm writes in its own lockfile",
-          "line": 414,
+          "line": 453,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ede6c8ea4ea3634ebb57f1e2f785175d0cef348fa12e30b202ce8dbd6c909cf7"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::still judges a single-quoted key, so quoting cannot hide a band left behind",
-          "line": 422,
+          "line": 461,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e7ea611fc2f20e24353c3505d48e8ef0cfda16b44bd7934f85f6bdb195897f7f"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::refuses a flow-style overrides mapping rather than reading it as an empty block",
-          "line": 431,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f0f185e99999d88622fbd5247d8f26218417619975ab835e2d3245bc9c2c097c"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an overrides block that holds nothing but comments",
-          "line": 442,
+          "line": 481,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b328d18566b143d6d7df9d4dc4918f219c9c45af80bd625d6fdb9fb3a6a94d7b"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a manifest with no top-level overrides block at all",
-          "line": 452,
+          "line": 491,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "327f3ae111ee79b768138cbd3e86123e21e8d7a7ead0da502ecdd9f092a8fa1a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 when the manifest cannot be read",
-          "line": 461,
+          "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33d0385f07a46943cc2eb123457c220a089ba0c4e982a63c43a4d6f5ba3eebda"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a range-scoped key whose value is not a version",
-          "line": 468,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "13c97665f19e76e7a47c9e63a045f737f95d37950bd347a708e7223a9d872673"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a prerelease target, naming the suffix as what disqualifies it",
-          "line": 476,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "64bc750f37dd2eac6ba5e70d24aa9f065353311e7a09843fcf72f99d24a34898"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a key whose band is empty, which selects nothing",
-          "line": 484,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "897461029da4e109c8708f12ba1c5ba27739869ae99afed36c43585a530d7c91"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a comparator the minimal parser does not recognise",
-          "line": 491,
+          "line": 530,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "59f535a7d20678cef44762729ca05fdaf57447c0031b391ebf0b8120ec6f333a"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a band declaring two exclusive upper bounds, which target should equal which",
-          "line": 498,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "687b4f9a3e42239d872267d9df6ca16b758fc9e20c3fd02526797f6524e9163d"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an entry line inside the block that the parser cannot read",
-          "line": 505,
+          "line": 544,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5dea95150fc50f6a351565e56082d786b1d801d56044a250517838191e8fe1e0"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an unrecognised flag rather than silently reading the live manifest",
-          "line": 514,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9080600a8b50bcb5525678b84aeb09e743fbeef053075c057ee38f4343df8e5d"

@@ -257,6 +257,11 @@ catalogs:
 # consumer below the 2.8.0 floor (DEPENDENCY_AUDIT_RECORD.md, row `@opentelemetry/core`).
 # `validator`, which pinned nothing, left on 2026-12-03 with `secureSchemas.ts`, its one importer.
 overrides:
+  # Removes one dependency instead of moving it: `@sentry/node` 11 depends on the tools that build a
+  # portal (webpack, rollup, sharp, the `sentry` command line), which the API never loads, and they
+  # travelled in its image. `@sentry/nextjs` depends on them itself, so the portals keep them.
+  # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"Dependencies removed by an override".
+  "@sentry/node>@sentry/bundler-plugins": "-"
   # Transitive CVE floor for GHSA-w5hq-g745-h8pq (moderate, vulnerable <11.1.1), at the minimal patched
   # version (ADR-0018). `gaxios@6.7.1` declares `^9.0.1`, a line with no fixed release: without the band
   # its range resolves 9.0.1 and `pnpm audit` reports the advisory. No manifest declares `uuid`, so it has no catalog entry.

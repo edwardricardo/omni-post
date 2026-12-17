@@ -27,7 +27,12 @@
  *   behind, which is the whole defect this gate closes. The canonical rewrite is `"pkg@<X": X`, the
  *   same set of lifted versions expressed so the two can only move together.
  *
- *   SCOPE. Only keys carrying a band (`name@<range>`) are read. A blanket key (`name: 1.2.3`, illustrative)
+ *   REMOVALS. The value `-` takes a package out of the tree instead of moving it, so there is no band
+ *   to compare with it. Each one is named in `REMOVED` with its measured reason, and any other `-` is
+ *   refused, whatever its key looks like. An entry the repository's own manifest no longer holds is
+ *   refused too; a manifest given with `--workspace` is not held to that list.
+ *
+ *   SCOPE. Beside the removals, only keys carrying a band (`name@<range>`) are read. A blanket key (`name: 1.2.3`, illustrative)
  *   has no band to disagree with its target, and `patchedDependencies:` is a different mechanism with
  *   no version selector at all. The block is located by its top-level `overrides:` key, never by a
  *   first-hit-anywhere scan, because the same package name legitimately appears in `catalog:` and in
@@ -98,6 +103,23 @@ const MANIFEST = fileURLToPath(new URL("../../pnpm-workspace.yaml", import.meta.
  * @type {Map<string, string>}
  */
 const ALLOWED = new Map([]);
+
+/** The override value that takes a package out of the tree. */
+const REMOVAL = "-";
+
+/**
+ * The packages an override takes out of the tree, each with the measured reason nothing that runs
+ * needs it there. Keyed by the full override key.
+ *
+ * @type {Map<string, string>}
+ */
+const REMOVED = new Map([
+  [
+    "@sentry/node>@sentry/bundler-plugins",
+    "the API loads none of these build tools, and Sentry sends an error without them " +
+      '(DEPENDENCY_AUDIT_RECORD.md §"Dependencies removed by an override")',
+  ],
+]);
 
 /**
  * @typedef {object} Options
@@ -343,6 +365,20 @@ function canonicalKey(name, band, target) {
  * @returns {Verdict}
  */
 function judge(entry) {
+  if (entry.value === REMOVAL) {
+    const why = REMOVED.get(entry.key);
+    if (why !== undefined) {
+      return { line: `${entry.key}\t${entry.value}\tremoved: ${why}`, violation: null };
+    }
+    return {
+      line: `${entry.key}\t${entry.value}\tREFUSED: a removal with no recorded reason`,
+      violation:
+        `${entry.key} → ${entry.value}: this override takes a package out of the tree, and the ` +
+        `gate's removal list does not name it. Name it there with the measured reason that nothing ` +
+        `running needs the package, or delete the override.`,
+    };
+  }
+
   const at = entry.key.lastIndexOf("@");
   const name = entry.key.slice(0, at);
   const range = entry.key.slice(at + 1);
@@ -447,7 +483,9 @@ function evaluate(options) {
     );
   }
 
-  const scoped = block.entries.filter((entry) => entry.key.lastIndexOf("@") > 0);
+  const scoped = block.entries.filter(
+    (entry) => entry.key.lastIndexOf("@") > 0 || entry.value === REMOVAL
+  );
   if (scoped.length === 0) {
     violations.push(
       `zero range-scoped overrides were parsed from ${file}, so nothing was measured. Refusing ` +
@@ -475,6 +513,19 @@ function evaluate(options) {
         `recorded reason ("${reason}") now excuses nothing. Delete the entry: the allowlist may ` +
         `only shrink, and an orphan row is how an exception outlives the measurement that earned it.`
     );
+  }
+
+  if (options.workspace === null) {
+    const removals = new Set(
+      scoped.filter((entry) => entry.value === REMOVAL).map((entry) => entry.key)
+    );
+    for (const key of REMOVED.keys()) {
+      if (removals.has(key)) continue;
+      violations.push(
+        `the removal list names \`${key}\`, which no override in ${file} takes out of the tree any ` +
+          `more. Delete the entry, or restore the override it records.`
+      );
+    }
   }
 
   return { lines, violations, violating };
