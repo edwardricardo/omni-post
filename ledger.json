@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1207,
+      "total": 1206,
       "byShape": {
-        "test": 968,
+        "test": 967,
         "integration-test": 91,
         "live-test": 17,
         "spec": 10,
@@ -16,18 +16,18 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1061,
+        "KEEP": 1060,
         "ADJUDICATE": 86,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1198,
+      "machine": 1197,
       "confirmed": 9,
-      "total": 1207
+      "total": 1206
     },
     "blocks": {
-      "total": 14309,
+      "total": 14308,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14068
+        "BEHAVIOURAL": 14067
       }
     },
     "deleted": {
@@ -113171,30 +113171,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c862576e757f9f905b7e34794dc012a1cae82e24d1f60213605beb8a8436cd8c"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "packages/observability/opentelemetry/tests/prometheusHost.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 1,
-      "blocks": [
-        {
-          "id": "packages/observability/opentelemetry/tests/prometheusHost.test.ts::serves a counter of the SDK at /metrics, on an address other than the loopback one",
-          "line": 48,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7bc403dbb852568c0c8beb0588baaf837667a4c6ebd225014cb93f30c0344267"
         }
       ],
       "verdict": "KEEP",

@@ -13,7 +13,6 @@ import {
 } from "@opentelemetry/sdk-trace";
 import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-http";
-import { PrometheusExporter } from "@opentelemetry/exporter-prometheus";
 import { resourceFromAttributes } from "@opentelemetry/resources";
 import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
 import { FastifyOtelInstrumentation } from "@fastify/otel";
@@ -32,9 +31,6 @@ export interface TelemetryConfig {
   environment: string;
   /** The OTLP/HTTP base URL traces are sent to. Without it the set-up exports no span. */
   otlpEndpoint?: string;
-  enableConsoleExporter?: boolean;
-  enableFileExporter?: boolean;
-  enablePrometheusExporter?: boolean;
   enableDetailedLogging?: boolean;
   samplingRatio?: number;
   customAttributes?: Record<string, string>;
@@ -62,8 +58,8 @@ export class SocialMediaTelemetry {
 
   private initializeSDK() {
     // Prevent NodeSDK auto-configuration from creating OTLP exporters for
-    // metrics and logs. We use Prometheus for metrics and Pino for structured
-    // logging — only traces go to OTLP (Jaeger).
+    // metrics and logs. Each deployable serves its own metrics with prom-client and logs with
+    // Pino: only traces go to OTLP (Jaeger).
     process.env.OTEL_METRICS_EXPORTER ??= "none";
     process.env.OTEL_LOGS_EXPORTER ??= "none";
 
@@ -94,7 +90,6 @@ export class SocialMediaTelemetry {
         exporters.trace ? [exporters.trace] : [],
         (message) => this.logger.error(message)
       ),
-      ...(exporters.metrics && { metricReaders: [exporters.metrics] }),
     });
 
     this.logger.info(
@@ -109,7 +104,6 @@ export class SocialMediaTelemetry {
 
   private configureExporters() {
     let traceExporter: OTLPTraceExporter | undefined;
-    let metricsReader: PrometheusExporter | undefined;
 
     // Configure OTLP HTTP exporter for distributed tracing (Jaeger 2.x native)
     if (this.config.otlpEndpoint) {
@@ -119,19 +113,7 @@ export class SocialMediaTelemetry {
       this.logger.info({ endpoint: this.config.otlpEndpoint }, "OTLP trace exporter configured");
     }
 
-    // Configure Prometheus exporter for metrics
-    if (this.config.enablePrometheusExporter) {
-      metricsReader = new PrometheusExporter({
-        // Every interface, so that a scraper in another container reaches it: the exporter's own default
-        // is the loopback address. Nothing in this repository scrapes it yet.
-        host: "0.0.0.0",
-        port: parseInt(process.env.PROMETHEUS_PORT || "9464"),
-        endpoint: "/metrics",
-      });
-      this.logger.info("Prometheus metrics exporter configured");
-    }
-
-    return { trace: traceExporter, metrics: metricsReader };
+    return { trace: traceExporter };
   }
 
   /**
@@ -312,8 +294,8 @@ export function initializeTelemetry(config: TelemetryConfig): SocialMediaTelemet
 }
 
 /**
- * @description Builds the API server's telemetry: OTLP traces, the Prometheus exporter, and
- *              detailed diagnostics in development.
+ * @description Builds the API server's telemetry: OTLP traces, and detailed diagnostics in
+ *              development.
  * @param environment - The runtime environment name
  * @returns The telemetry instance, to be started with `start()`
  */
@@ -323,7 +305,6 @@ export const createApiTelemetry = (environment: string = "development") => {
     serviceVersion: process.env.npm_package_version || "1.0.0",
     environment,
     otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4318",
-    enablePrometheusExporter: true,
     enableDetailedLogging: environment === "development",
     samplingRatio: environment === "production" ? 0.1 : 1.0,
     customAttributes: {
@@ -334,8 +315,8 @@ export const createApiTelemetry = (environment: string = "development") => {
 };
 
 /**
- * @description Builds the workers' telemetry: OTLP traces, the Prometheus exporter, and detailed
- *              diagnostics in development.
+ * @description Builds the workers' telemetry: OTLP traces, and detailed diagnostics in
+ *              development.
  * @param environment - The runtime environment name
  * @returns The telemetry instance, to be started with `start()`
  */
@@ -345,7 +326,6 @@ export const createWorkerTelemetry = (environment: string = "development") => {
     serviceVersion: process.env.npm_package_version || "1.0.0",
     environment,
     otlpEndpoint: process.env.OTEL_EXPORTER_OTLP_ENDPOINT || "http://localhost:4318",
-    enablePrometheusExporter: true,
     enableDetailedLogging: environment === "development",
     samplingRatio: environment === "production" ? 0.1 : 1.0,
     customAttributes: {

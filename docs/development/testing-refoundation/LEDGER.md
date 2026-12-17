@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1207  |
+| Files                   | 1206  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1061  |
+| KEEP                    | 1060  |
 | ADJUDICATE              | 86    |
 | unmeasured              | 0     |
-| Machine rows            | 1198  |
+| Machine rows            | 1197  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14309 |
+| Blocks                  | 14308 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -1286,7 +1286,6 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/fsSpans.test.ts`                                       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/httpProviderSpans.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/observability/opentelemetry/tests/prometheusHost.test.ts`                                | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts`                        | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/queryRedaction.test.ts`                                | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/queryRedactionPure.test.ts`                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |

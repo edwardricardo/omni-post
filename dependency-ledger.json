@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 146,
-    "production": 88,
+    "names": 145,
+    "production": 87,
     "devOnly": 58,
     "types": 6,
     "aboveFloor": 46,
-    "underFloor": 100,
+    "underFloor": 99,
     "atZero": 11,
-    "underFloorWithSites": 89,
-    "kept": 99,
+    "underFloorWithSites": 88,
+    "kept": 98,
     "remove": 0,
     "pending": 1
   },
@@ -639,27 +639,6 @@
         },
         "test-mock": {
           "test": ["packages/observability/opentelemetry/tests/queryRedactionPure.test.ts"]
-        }
-      }
-    },
-    {
-      "name": "@opentelemetry/exporter-prometheus",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "packages/observability/opentelemetry/package.json",
-          "block": "dependencies",
-          "specifier": "catalog:otel"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["packages/observability/opentelemetry/src/index.ts"]
         }
       }
     },

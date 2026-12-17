@@ -279,14 +279,6 @@
       "decidedOn": "2026-11-13",
       "note": "OTEL-IN-EVERY-APPLICATION of docs/product/plan/cross-cutting.md and DEF-148, DEF-149 and DEF-150, on which it depends, describe its feature. Kept as planned by the Maintainer's decision of 2026-11-13: it runs only behind an operator switch that is off by default. Declared in packages/observability/opentelemetry (dependencies)."
     },
-    "@opentelemetry/exporter-prometheus": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "The NodeSDK's metric reader: an HTTP server on port 9464 (PROMETHEUS_PORT) that serves the OpenTelemetry instruments. It runs only when TRACING_ENABLED is on, which defaults to false, and prometheus/prometheus.yml does not scrape that port.",
-      "replacement": "prom-client already serves the API's /metrics; whether the OpenTelemetry series are fed or deleted is DEF-35's decision.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan row DEF-35 (docs/product/plan/cross-cutting.md) touches its lines as a feed-or-delete decision; no open row connects a reader. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in packages/observability/opentelemetry (dependencies)."
-    },
     "@opentelemetry/exporter-trace-otlp-http": {
       "status": "kept",
       "grounds": "planned",

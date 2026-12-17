@@ -1,53 +1,16 @@
 /**
  * @file customInstrumentation.ts
  * @description Custom OpenTelemetry instrumentation for business logic — wraps publishing,
- *              provider API, and database spans with semantic attributes and counters.
+ *              provider API, and database spans with semantic attributes.
  * @layer infrastructure
  */
-import {
-  trace,
-  SpanKind,
-  SpanStatusCode,
-  Span,
-  Tracer,
-  metrics,
-  type Attributes,
-} from "@opentelemetry/api";
+import { trace, SpanKind, SpanStatusCode, Span, Tracer, type Attributes } from "@opentelemetry/api";
 import pino from "pino";
 
 const logger = pino({ name: "custom-instrumentation" });
 
 // Get tracer instance
 const getTracer = () => trace.getTracer("social-cms-custom", "1.0.0");
-
-// Get meter for custom metrics
-const meter = metrics.getMeter("social-cms-business", "1.0.0");
-
-// Business metrics
-const publishingCounter = meter.createCounter("social_publishing_total", {
-  description: "Total number of social media posts published",
-  unit: "1",
-});
-
-const publishingDuration = meter.createHistogram("social_publishing_duration_ms", {
-  description: "Duration of social media publishing operations",
-  unit: "ms",
-});
-
-const providerApiCounter = meter.createCounter("social_provider_api_calls_total", {
-  description: "Total API calls to social media providers",
-  unit: "1",
-});
-
-const providerApiDuration = meter.createHistogram("social_provider_api_duration_ms", {
-  description: "Duration of social media provider API calls",
-  unit: "ms",
-});
-
-const queueProcessingDuration = meter.createHistogram("queue_processing_duration_ms", {
-  description: "Duration of queue job processing",
-  unit: "ms",
-});
 
 /**
  * Instrumentation wrapper for social media publishing operations
@@ -62,8 +25,7 @@ export class PublishingInstrumentation {
   /**
    * @method instrumentPublishing
    * @description Runs a publishing operation inside a span that names its provider, channel and
-   *              content type, and counts it as started, then completed or failed, with its
-   *              duration.
+   *              content type, and records its outcome and duration on the span.
    * @param operation - The publishing operation's name
    * @param provider - The social network published to
    * @param channelId - The channel published to
@@ -97,31 +59,9 @@ export class PublishingInstrumentation {
       },
       async (span: Span) => {
         try {
-          // Record operation start
-          publishingCounter.add(1, {
-            provider,
-            content_type: contentType,
-            operation,
-            status: "started",
-          });
-
           const result = await fn(span);
 
-          // Record successful completion
           const duration = Date.now() - startTime;
-          publishingDuration.record(duration, {
-            provider,
-            content_type: contentType,
-            operation,
-          });
-
-          publishingCounter.add(1, {
-            provider,
-            content_type: contentType,
-            operation,
-            status: "completed",
-          });
-
           span.setStatus({ code: SpanStatusCode.OK });
           span.setAttributes({
             "social.success": true,
@@ -143,13 +83,6 @@ export class PublishingInstrumentation {
           return result;
         } catch (error) {
           const duration = Date.now() - startTime;
-
-          publishingCounter.add(1, {
-            provider,
-            content_type: contentType,
-            operation,
-            status: "failed",
-          });
 
           span.setStatus({
             code: SpanStatusCode.ERROR,
@@ -185,8 +118,8 @@ export class PublishingInstrumentation {
 
   /**
    * @method instrumentProviderAPI
-   * @description Runs a call to a social provider's API inside a client span, and counts it as
-   *              started, then succeeded or failed, with its duration.
+   * @description Runs a call to a social provider's API inside a client span, and records its
+   *              outcome and duration on the span.
    * @param provider - The provider called
    * @param endpoint - The endpoint called
    * @param method - The HTTP method of the call
@@ -217,28 +150,8 @@ export class PublishingInstrumentation {
       },
       async (span: Span) => {
         try {
-          providerApiCounter.add(1, {
-            provider,
-            endpoint,
-            method,
-            status: "started",
-          });
-
           const result = await fn(span);
           const duration = Date.now() - startTime;
-
-          providerApiDuration.record(duration, {
-            provider,
-            endpoint,
-            method,
-          });
-
-          providerApiCounter.add(1, {
-            provider,
-            endpoint,
-            method,
-            status: "success",
-          });
 
           span.setStatus({ code: SpanStatusCode.OK });
           span.setAttributes({
@@ -249,13 +162,6 @@ export class PublishingInstrumentation {
           return result;
         } catch (error) {
           const duration = Date.now() - startTime;
-
-          providerApiCounter.add(1, {
-            provider,
-            endpoint,
-            method,
-            status: "error",
-          });
 
           span.setStatus({
             code: SpanStatusCode.ERROR,
@@ -278,7 +184,7 @@ export class PublishingInstrumentation {
 
   /**
    * @method instrumentQueueProcessing
-   * @description Runs a queue job inside a consumer span and records its duration when it ends.
+   * @description Runs a queue job inside a consumer span and records its outcome and duration on it.
    * @param queueName - The queue the job came from
    * @param jobType - The job's type
    * @param jobId - The job's id
@@ -311,11 +217,6 @@ export class PublishingInstrumentation {
         try {
           const result = await fn(span);
           const duration = Date.now() - startTime;
-
-          queueProcessingDuration.record(duration, {
-            queue: queueName,
-            job_type: jobType,
-          });
 
           span.setStatus({ code: SpanStatusCode.OK });
           span.setAttributes({

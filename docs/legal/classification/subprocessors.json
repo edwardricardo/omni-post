@@ -156,10 +156,6 @@
       "status": "library",
       "note": "In-process OpenTelemetry instrumentation of the API and the workers; it exports through `@opentelemetry/exporter-trace-otlp-http` and reaches no endpoint of its own."
     },
-    "@opentelemetry/exporter-prometheus": {
-      "status": "library",
-      "note": "Exposes a metrics endpoint that the operator's Prometheus scrapes; it sends nothing itself."
-    },
     "@opentelemetry/exporter-trace-otlp-http": {
       "status": "service",
       "vendor": "The OTLP collector `OTEL_EXPORTER_OTLP_ENDPOINT` names (`http://localhost:4318` when unset)",

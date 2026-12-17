@@ -170,7 +170,6 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 | @opentelemetry/api                        | 1.10.0  | Tracing API                                       |
 | @fastify/otel                             | 1.0.3   | Fastify route and hook spans                      |
 | @opentelemetry/auto-instrumentations-node | 0.85.0  | HTTP, fs, ioredis and other auto-instrumentations |
-| @opentelemetry/exporter-prometheus        | 0.303.0 | Prometheus metrics export                         |
 | @opentelemetry/exporter-trace-otlp-http   | 0.303.0 | OTLP trace export                                 |
 | pino                                      | 10.4.0  | High-performance structured logging               |
 | prom-client                               | 15.1.3  | Prometheus metrics client                         |
