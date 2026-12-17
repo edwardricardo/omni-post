@@ -432,7 +432,10 @@ describe("override bands gate", () => {
     it.each([
       ['"widget>gadget"', '"\\x2D"'],
       ['"widget\\x3Egadget"', '"-"'],
-    ])("exits 1 on the entry %s: %s, whose backslash YAML decodes", (key, value) => {
+      ['"widget>gadget"', "*removal"],
+      ['"widget>gadget"', '&removal "-"'],
+      ['"widget>gadget"', '!!str "-"'],
+    ])("exits 1 on the entry %s: %s, which YAML reads as another text", (key, value) => {
       const result = runGate({ overrides: [[key, value]] });
 
       expect(result.status).toBe(1);

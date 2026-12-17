@@ -54,8 +54,8 @@
  *
  *   FAIL-CLOSED in every direction a silent pass could hide an inert band: an unreadable manifest, a
  *   manifest with no top-level `overrides:` block, a line inside the block the parser cannot read, a
- *   key or a value written with a backslash (YAML may decode it into another text, a removal among
- *   them), zero range-scoped entries parsed, a target that is not a three-number version, a band with two
+ *   key or a value written with a backslash and a value that is a YAML alias, anchor or tag (each may
+ *   stand for another text, a removal among them), zero range-scoped entries parsed, a target that is not a three-number version, a band with two
  *   exclusive upper bounds, and an allowlist entry matching no override key each exit 1. A gate that
  *   reports a clean zero over inputs it never read asserts an invariant nobody measured.
  *
@@ -205,7 +205,8 @@ function readOverrides(file) {
     const hit = ENTRY.exec(line);
     const key = hit === null ? undefined : (hit[1] ?? hit[2] ?? hit[3]);
     const value = hit === null ? undefined : (hit[4] ?? hit[5] ?? hit[6]);
-    if (key === undefined || value === undefined || `${key}${value}`.includes("\\")) {
+    const decoded = `${key}${value}`.includes("\\") || /^[*&!]/.test(hit?.[6] ?? "");
+    if (key === undefined || value === undefined || decoded) {
       unreadable.push(trimmed);
       continue;
     }
