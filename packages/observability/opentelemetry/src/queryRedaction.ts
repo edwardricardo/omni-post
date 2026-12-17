@@ -1,14 +1,14 @@
 /**
  * @file queryRedaction.ts
- * @description The pure half of the telemetry query redaction: the function that replaces the values
- *              of the sensitive query parameters in any string, and its variant for one attribute
- *              value. The names are the list of `sentryDataCollection.ts`. It imports no
+ * @description The pure half of the telemetry query redaction: the function that replaces the
+ *              values of the sensitive query parameters in any string, and its variant for one
+ *              attribute value. The names are the list of `sentryDataCollection.ts`. It imports no
  *              OpenTelemetry package at run time, so the API's Sentry initializer can use it at
  *              boot with tracing off; the span processor, the exporter guard and the reporter that
- *              apply it to spans live in `spanQueryRedaction.ts`. A span carries a query in `url.full`, `url.query`,
- *              `url.path` or `http.target`, and an OAuth callback's query carries the authorization
- *              code and the state that redeem it; an exported span is read by whoever reads the
- *              tracing backend, so these values must never reach it.
+ *              apply it to spans live in `spanQueryRedaction.ts`. A span carries a query in
+ *              `url.full`, `url.query`, `url.path` or `http.target`, and an OAuth callback's query
+ *              carries the authorization code and the state that redeem it; an exported span is
+ *              read by whoever reads the tracing backend, so these values must never reach it.
  * @layer infrastructure
  */
 import type { AttributeValue } from "@opentelemetry/api";
