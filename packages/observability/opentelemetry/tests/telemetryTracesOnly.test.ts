@@ -66,7 +66,6 @@ describe("SocialMediaTelemetry under an environment that names other exporters",
 
   it("opens no port when the environment names the Prometheus exporter", async () => {
     vi.stubEnv("OTEL_METRICS_EXPORTER", "prometheus");
-    vi.stubEnv("OTEL_EXPORTER_PROMETHEUS_PORT", "0");
     const listen = vi.spyOn(NetServer.prototype, "listen");
 
     const telemetry = new SocialMediaTelemetry(CONFIG);

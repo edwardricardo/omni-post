@@ -16,8 +16,8 @@
       "byVerdict": {
         "DELETE": 19,
         "REWRITE": 41,
-        "KEEP": 1062,
-        "ADJUDICATE": 86,
+        "KEEP": 1061,
+        "ADJUDICATE": 87,
         "unmeasured": 0
       }
     },
@@ -27,7 +27,7 @@
       "total": 1208
     },
     "blocks": {
-      "total": 14312,
+      "total": 14314,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14071
+        "BEHAVIOURAL": 14073
       }
     },
     "deleted": {
@@ -113045,25 +113045,39 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 2,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::returns the answer of $title and records its success",
-          "line": 110,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41049ed1840e9a577c86def4f4542d1f68d5911b745becb88e0156ae27e4d375"
         },
         {
           "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::rethrows the error of $title and records its failure",
-          "line": 135,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7d3875d878c047e3e4b8f9d7ddc69547672ca52206dd3efe28f16f787fef0dac"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::writes one information line when the publication succeeds",
+          "line": 184,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "656e4a59830b17a70409c8d230972db53bd3ab5861c5f7e1e528146522b48350"
+        },
+        {
+          "id": "packages/observability/opentelemetry/tests/customInstrumentation.test.ts::writes one error line that holds the error when the publication fails",
+          "line": 193,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "80c8c0afe73d0cb8b4e7d39df7d78d25c8784e23552ff942e0753821761faa82"
         }
       ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
+      "verdict": "ADJUDICATE",
+      "basis": "opaque",
       "status": "machine",
       "sliceId": null,
       "subject": {
@@ -113828,7 +113842,7 @@
           "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "82a7a172592e4c0b2e01b4c1aaea60b539414da497514637d17f545ac2700821"
+          "bodyHash": "e6b24bfcb673c7047dba5f1d31d25c74397f71639ac72947c8a2387fd2a8e95d"
         }
       ],
       "verdict": "KEEP",

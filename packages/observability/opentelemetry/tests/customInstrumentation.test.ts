@@ -3,14 +3,20 @@
  * @description Holds what the package's own instrumentation records: the name, the kind and every
  *              attribute of the span of a publication, of a call to a Platform and of a database
  *              operation, when the operation succeeds and when it fails, and that the operation's
- *              answer and its error reach the caller unchanged. The spans are read from memory.
+ *              answer and its error reach the caller unchanged. Also the one log line of a
+ *              publication, which carries the trace id that ties it to its span. The spans are read
+ *              from memory and the log lines from a double of the logger.
  * @layer infrastructure
  */
 import { SpanKind, SpanStatusCode, type Span } from "@opentelemetry/api";
 import { NodeSDK } from "@opentelemetry/sdk-node";
 import { InMemorySpanExporter, SimpleSpanProcessor } from "@opentelemetry/sdk-trace";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { databaseInstrumentation, publishingInstrumentation } from "../src/index.js";
+
+const log = vi.hoisted(() => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn(), debug: vi.fn() }));
+
+vi.mock("pino", () => ({ default: () => log }));
 
 const exporter = new InMemorySpanExporter();
 const processor = new SimpleSpanProcessor({ exporter });
@@ -104,6 +110,7 @@ afterAll(async () => {
 
 beforeEach(() => {
   exporter.reset();
+  vi.clearAllMocks();
 });
 
 describe("the spans of the package's own instrumentation", () => {
@@ -154,4 +161,43 @@ describe("the spans of the package's own instrumentation", () => {
       ]);
     }
   );
+});
+
+describe("the log line of a publication", () => {
+  const publish = (fn: Operation) =>
+    publishingInstrumentation.instrumentPublishing("publish", "x", "channel-1", "thread", fn);
+
+  /** The fields of the line, with the trace id of the one span the publication recorded. */
+  const expectedFields = async () => {
+    await processor.forceFlush();
+    const [span] = exporter.getFinishedSpans();
+    return {
+      operation: "publish",
+      provider: "x",
+      channelId: "channel-1",
+      contentType: "thread",
+      duration: expect.any(Number),
+      traceId: span?.spanContext().traceId,
+    };
+  };
+
+  it("writes one information line when the publication succeeds", async () => {
+    await publish(async () => "done");
+
+    expect(log.info.mock.calls).toEqual([
+      [await expectedFields(), "Publishing operation completed successfully"],
+    ]);
+    expect(log.error.mock.calls).toEqual([]);
+  });
+
+  it("writes one error line that holds the error when the publication fails", async () => {
+    const failure = new Error("the platform refused");
+
+    await expect(publish(async () => Promise.reject(failure))).rejects.toBe(failure);
+
+    expect(log.error.mock.calls).toEqual([
+      [{ error: failure, ...(await expectedFields()) }, "Publishing operation failed"],
+    ]);
+    expect(log.info.mock.calls).toEqual([]);
+  });
 });

@@ -9,12 +9,12 @@
 | Files                   | 1208  |
 | DELETE                  | 19    |
 | REWRITE                 | 41    |
-| KEEP                    | 1062  |
-| ADJUDICATE              | 86    |
+| KEEP                    | 1061  |
+| ADJUDICATE              | 87    |
 | unmeasured              | 0     |
 | Machine rows            | 1199  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14312 |
+| Blocks                  | 14314 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -1283,7 +1283,7 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/browser-logger/tests/port.test.ts`                                         | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/logger/tests/redaction.test.ts`                                            | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/logger/tests/throttledErrorListener.test.ts`                               | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/observability/opentelemetry/tests/customInstrumentation.test.ts`                         | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/customInstrumentation.test.ts`                         | test             | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/fsSpans.test.ts`                                       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/httpProviderSpans.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
