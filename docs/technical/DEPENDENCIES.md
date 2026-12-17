@@ -96,7 +96,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | Package | Version | Purpose      | Why Chosen                                              |
 | ------- | ------- | ------------ | ------------------------------------------------------- |
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
-| ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
+| ioredis | 6.1.1   | Redis client | Required by BullMQ                                      |
 
 **16 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 

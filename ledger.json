@@ -27,7 +27,7 @@
       "total": 1208
     },
     "blocks": {
-      "total": 14314,
+      "total": 14315,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14073
+        "BEHAVIOURAL": 14074
       }
     },
     "deleted": {
@@ -56862,7 +56862,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 5,
+      "blockCount": 6,
       "blocks": [
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::returns a connection whose options omit the commandTimeout key entirely",
@@ -56879,22 +56879,29 @@
           "bodyHash": "2d56f0353ce2794628757dbc0cf4f0acb7bcff42bcddda2e2fbde0696b331dea"
         },
         {
-          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves host, port, db, and password from the parent connection",
+          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::speaks the parent's protocol and maps replies as the parent does",
           "line": 65,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ce02e1b4219486e4de595b44120821b671ee27dd22a68807641ff7da77fc2133"
+        },
+        {
+          "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves host, port, db, and password from the parent connection",
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04feb30a102b552569288076d462363004a3e75f0309b712d63b69dd1475d2b5"
         },
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::preserves lazyConnect semantics from the parent (no eager connection)",
-          "line": 85,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "35b68300489eca381fe9a844a759e153dbff235cf218c69f8f3d0d1a31986b1f"
         },
         {
           "id": "apps/api/tests/unit/lib/redisSubscriber.test.ts::returns a distinct connection instance from the parent",
-          "line": 97,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bbc6db0da5f1a70a18eed489ba82f08559889b01ff85a7a0654e482ea851011b"

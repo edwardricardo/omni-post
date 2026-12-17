@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1199  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14314 |
+| Blocks                  | 14315 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -861,7 +861,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/lib/loggerPortContract.test.ts`                                               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/loggerPortContract.type-test.ts`                                          | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/lib/loggerRedaction.test.ts`                                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/lib/redisSubscriber.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/lib/redisSubscriber.test.ts`                                                  | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/retry/backoff.test.ts`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/retry/retryAfter.test.ts`                                                 | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lint/architecturePolicies.test.ts`                                            | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
