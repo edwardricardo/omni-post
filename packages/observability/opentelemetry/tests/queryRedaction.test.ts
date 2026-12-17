@@ -15,10 +15,10 @@
 import { describe, expect, it } from "vitest";
 import {
   REDACTED_QUERY_VALUE,
-  SENSITIVE_QUERY_PARAMETERS,
   redactSensitiveQueryAttribute,
   redactSensitiveQueryParameters,
 } from "../src/queryRedaction.js";
+import { SENSITIVE_QUERY_PARAMETERS } from "../src/sentryDataCollection.js";
 
 describe("redactSensitiveQueryParameters", () => {
   it("replaces the value of every listed name with REDACTED and keeps the name", () => {

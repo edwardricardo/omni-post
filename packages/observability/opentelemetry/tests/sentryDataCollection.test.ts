@@ -3,12 +3,25 @@
  * @description Pins what the list of `sentryDataCollection.ts` turns off. The type of
  *              `Sentry.init` holds that every category is decided; this suite holds that the ones
  *              that carry a person's data, or the content of a request, of a query, of a job or of an
- *              AI conversation, are decided as "no".
+ *              AI conversation, are decided as "no". It also holds that `next dev` can load the list:
+ *              its bundler reads the source, and resolves no `.js` specifier to a `.ts` file.
  * @layer infrastructure
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { SENSITIVE_QUERY_PARAMETERS } from "../src/queryRedaction.js";
-import { SENTRY_DATA_COLLECTION } from "../src/sentryDataCollection.js";
+import manifest from "../package.json" with { type: "json" };
+import { SENSITIVE_QUERY_PARAMETERS, SENTRY_DATA_COLLECTION } from "../src/sentryDataCollection.js";
+
+describe("the module of the list, as a portal loads it", () => {
+  it("names in development a source file that exists and imports nothing", () => {
+    const target = manifest.exports["./sentryDataCollection.js"].development;
+
+    const source = readFileSync(new URL(`../${target}`, import.meta.url), "utf8");
+
+    expect(source).toContain("export const SENTRY_DATA_COLLECTION");
+    expect(source.match(/^(import|export) .*from /gm)).toBeNull();
+  });
+});
 
 describe("SENTRY_DATA_COLLECTION", () => {
   it("collects no content and nothing of a person", () => {

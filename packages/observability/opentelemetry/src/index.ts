@@ -14,7 +14,7 @@ import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
 import { FastifyOtelInstrumentation } from "@fastify/otel";
 import pino from "pino";
 import { tagProviderSpan } from "./providerSpanAttributes.js";
-import { SENSITIVE_QUERY_PARAMETERS } from "./queryRedaction.js";
+import { SENSITIVE_QUERY_PARAMETERS } from "./sentryDataCollection.js";
 import {
   createDroppedSpanReporter,
   QueryParameterRedactionSpanProcessor,

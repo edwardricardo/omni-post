@@ -27,7 +27,7 @@
       "total": 1205
     },
     "blocks": {
-      "total": 14295,
+      "total": 14296,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14054
+        "BEHAVIOURAL": 14055
       }
     },
     "deleted": {
@@ -113605,25 +113605,32 @@
       "framework": "vitest",
       "collectors": ["vitest:packages/observability/opentelemetry/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 3,
+      "blockCount": 4,
       "blocks": [
         {
+          "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::names in development a source file that exists and imports nothing",
+          "line": 16,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "f556d0508ea8b422fa7409eaa952d72765f498e25b10311f1832f89199088e0f"
+        },
+        {
           "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::collects no content and nothing of a person",
-          "line": 14,
+          "line": 27,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b13d2a5980ce112e7faede480f4b71f960f7d791a711b6268e456363dca3583"
         },
         {
           "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::sends no value of a parameter the telemetry redacts",
-          "line": 28,
+          "line": 41,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6d4ee33ae8c22489ebae09536baa2b5250effad8965d959631f4c6c76634239"
         },
         {
           "id": "packages/observability/opentelemetry/tests/sentryDataCollection.test.ts::names the %s headers that may leave, and none that identifies or authorizes",
-          "line": 34,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d62f2f3b09a96a5e41f4c5a3aba9552360bfc9ae2583aaaaae87e00d333f43d"

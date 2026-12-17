@@ -40,6 +40,11 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./sentryDataCollection.js": {
+      "development": "./src/sentryDataCollection.ts",
+      "types": "./dist/sentryDataCollection.d.ts",
+      "default": "./dist/sentryDataCollection.js"
+    },
     "./*": {
       "development": "./src/*",
       "default": "./dist/*"
