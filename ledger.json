@@ -2628,81 +2628,81 @@
           "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "83718e1aa6f2468f51f9f7de61ec909fc2141adb6de477034160442e47af4240"
+          "bodyHash": "3d171c1accffc01b0f72c5e89999a844921c02cf2961894dc3cdea86a0f08025"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 119,
+          "line": 121,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c11a5fbf5894234c35eeb2e508a12d7e75b647c458a22a11212f10ada3f62e9e"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 131,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5849c5ff56fbd6ad43549ac1757a7f2eff7d438e94e55017c1d734a0e110a4"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 141,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05dfc4d7c072233876ba87f00e10fd0453de42e2b686fccda3c39b1cb76914a2"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s",
-          "line": 153,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 166,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad43ba28e791a484aafda804e44858e652a0a5d5bab6e61d735a9f85c1ebf20"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one",
-          "line": 183,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "da3f34f9dd5059d1cb6ecd47c904d91dc7f5e6ce2a2a49edb07406ffca2e1a07"
+          "bodyHash": "46f12657a4b5566531605ab77ebc83ade78e3d7cae2676ea74dd1063a064aaa4"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled, never borrowing the server DSN, when no public DSN is set",
-          "line": 200,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cc59736a959914341ce8d6f6cf5a2c2eddbba71ab85a62b1f0075b275955831"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN #2",
-          "line": 210,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1a37a64cf837ee45b6b64378f3e821c61754239bfc2226028a8986a002bbea3"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 219,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "686b9bf6602edf0330c317c31fea37abcf2326ce94fa63255840f4e0583c188b"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::reports the root-layout crash to Sentry and on the admin console channel once and offers a retry",
-          "line": 232,
+          "line": 236,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "63e922b684d22bd0f26e3bcc9e289a8f2a4e1a0cbb870cc0a6507541c1fc6ca7"
         },
         {
           "id": "apps/admin/tests/unit/instrumentation.test.ts::retries through Next's retry prop when the user presses Try again",
-          "line": 256,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "634def6aee43fa742a58ccd160cf55479365a3737f6bdaaa38bce87d1e552789"
@@ -98286,81 +98286,81 @@
           "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "83718e1aa6f2468f51f9f7de61ec909fc2141adb6de477034160442e47af4240"
+          "bodyHash": "3d171c1accffc01b0f72c5e89999a844921c02cf2961894dc3cdea86a0f08025"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::falls back to the public DSN when no server DSN is set",
-          "line": 118,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c11a5fbf5894234c35eeb2e508a12d7e75b647c458a22a11212f10ada3f62e9e"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled when no DSN is configured",
-          "line": 130,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a5849c5ff56fbd6ad43549ac1757a7f2eff7d438e94e55017c1d734a0e110a4"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN",
-          "line": 140,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05dfc4d7c072233876ba87f00e10fd0453de42e2b686fccda3c39b1cb76914a2"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::initializes nothing when NEXT_RUNTIME is %s",
-          "line": 152,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7cd05c094f5ddc13d6858fc7d53a6fe315135d8d8c55a8103a7149262545c54"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports the errors Next catches on the server through Sentry's request-error hook",
-          "line": 165,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ad43ba28e791a484aafda804e44858e652a0a5d5bab6e61d735a9f85c1ebf20"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::initializes Sentry once on import, with the public DSN and never the server one",
-          "line": 182,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "da3f34f9dd5059d1cb6ecd47c904d91dc7f5e6ce2a2a49edb07406ffca2e1a07"
+          "bodyHash": "46f12657a4b5566531605ab77ebc83ade78e3d7cae2676ea74dd1063a064aaa4"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled, never borrowing the server DSN, when no public DSN is set",
-          "line": 199,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cc59736a959914341ce8d6f6cf5a2c2eddbba71ab85a62b1f0075b275955831"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::keeps Sentry disabled in the test environment even with a DSN #2",
-          "line": 209,
+          "line": 213,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a1a37a64cf837ee45b6b64378f3e821c61754239bfc2226028a8986a002bbea3"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports App Router navigations through Sentry's router-transition hook",
-          "line": 218,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "686b9bf6602edf0330c317c31fea37abcf2326ce94fa63255840f4e0583c188b"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::reports the root-layout crash to Sentry and on the client console channel once and offers a retry that re-fetches",
-          "line": 231,
+          "line": 235,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cae80345b24da12c4a4d24732f24ad26a275bca8ea7cf7f6eac52e4ec3a7978b"
         },
         {
           "id": "apps/client/tests/unit/instrumentation.test.ts::retries through Next's retry prop when the user presses Try again",
-          "line": 255,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3f06aad2e9c1c8932fdd53af2e590b40bdb42cbe887a68e58f53b18d0bc814ec"
