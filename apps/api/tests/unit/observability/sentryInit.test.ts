@@ -39,6 +39,7 @@ const makeSpan = (data: SpanJson["data"], overrides?: Partial<SpanJson>): SpanJs
   op: "db",
   description: "pg.connect",
   origin: "auto.db.otel.postgres",
+  status: "ok",
   data,
   ...overrides,
 });
