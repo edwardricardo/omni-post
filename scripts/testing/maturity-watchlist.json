@@ -137,7 +137,13 @@
         "maturity": "2026-12-18",
         "final": "2026-12-25"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-19",
+          "outcome": "flagged",
+          "note": "Reviewed 2026-12-19, one day after its milestone. OSV, read 2026-12-19T23:12Z: nothing for 5.12.9. GitHub's advisory database, read at the same time: nothing affects 5.12.9. Upstream's repository advisories list one that does: GHSA-7qrp-hgc9-5878 (high, CVE-2026-154395, published 2026-12-16, `<5.12.10`, patched in 5.12.10): a stream payload sent after an HTTP/2 stream reset is never released. Not reachable here: no server is built with `http2` (searched `apps/` and `packages/` on 2026-12-19, no match). Registry: 5.12.10 was published 2026-12-15T17:45Z and is `latest`; its release notes name that fix, one schema fix (`false` as a body content type schema), six performance backports, and documentation and tests. Upstream issues opened since 2026-12-11, 16 read by title and three in full. #7396: since 5.12.9 `reply.send()` no longer resolves when a streamed response is cut short, a consequence of the security fix; the API awaits no `reply.send()` (searched `apps/api/src`, no match) and its two event streams write to `reply.raw`. #7405: a hook that synchronously throws `undefined` or `null` lets the request continue, on 5.12.9 and 5.12.10 alike; no hook of the API throws either value (searched `apps/api/src` and `packages/`, no match), and its synchronous hooks raise nothing. #7349: a custom validator that returns a bare `false` passes the request; the API's validator, `validatorCompiler` of fastify-type-provider-zod 7.0.0, returns `{ error }` or `{ value }`, never a boolean (read in the installed package). Works here: the lockfile holds one copy, 5.12.9, and on `main` at 535f6248a the nightly full test suite, the security testing workflow and the chaos suite passed on it. Flagged because a fixed patch exists: 5.12.10 is mature from 2026-12-22T17:45Z and the dependency window of 2026-12-23 takes it, by the Maintainer's decision of 2026-12-19."
+        }
+      }
     },
     {
       "kind": "date",
