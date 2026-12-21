@@ -1,0 +1,34 @@
+{
+  "base": "e5570944409068df5eea7d47b3493c695e9eb4c7",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "426014ceaae75a7749b6d46152ab153ee2752b3517cf90453417e8b2eecf0a44",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a parking idea that writes no id as an item with a null id"
+        }
+      ],
+      "id": "plan-records-no-parking-idea",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > items > returns a null id and a null written id when a bullet writes no id",
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > items > returns a parking idea that writes no id as an item with a null id"
+        ],
+        "head": [
+          "apps/api/tests/unit/scripts/planRecords.test.ts::plan-records > items > returns a null id and a null written id when a bullet writes no id"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/planRecords.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/planRecords.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
