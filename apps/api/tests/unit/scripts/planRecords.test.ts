@@ -83,6 +83,7 @@ const FILES = {
   areas: "docs/product/plan/areas.md",
   crossCutting: "docs/product/plan/cross-cutting.md",
   offTheMap: "docs/product/plan/off-the-map.md",
+  parking: "docs/product/plan/parking.md",
 } as const;
 type FileKey = keyof typeof FILES;
 
@@ -283,6 +284,16 @@ const OFF_THE_MAP = [
   "",
 ].join("\n");
 
+const PARKING = [
+  "# Parking",
+  "",
+  "Ideas with no slice.",
+  "",
+  "- Creation of an Organization by an administrator.",
+  "- **CACHE-STAMPEDE-PROTECTION**: Single-flight for the cache adapter.",
+  "",
+].join("\n");
+
 const makeSources = (overrides: Partial<Record<FileKey, string>> = {}): PlanSource[] => {
   const texts: Record<FileKey, string> = {
     plan: renderPlan([makeChainRow()]),
@@ -290,6 +301,7 @@ const makeSources = (overrides: Partial<Record<FileKey, string>> = {}): PlanSour
     areas: renderAreas([makeArea()]),
     crossCutting: CROSS_CUTTING,
     offTheMap: OFF_THE_MAP,
+    parking: PARKING,
     ...overrides,
   };
   return (Object.keys(FILES) as FileKey[]).map((key) => ({ file: FILES[key], text: texts[key] }));
@@ -754,6 +766,20 @@ describe("plan-records", () => {
         owner: "Work by subject (1)",
         list: "Architecture / quality",
         tags: ["SMELL-355"],
+      });
+    });
+
+    it("returns a parking idea that writes no id as an item with a null id", () => {
+      const idea = parsed.records.find(
+        (record) => record.file === FILES.parking && record.line === 5
+      );
+
+      expect(idea).toMatchObject({
+        kind: "item",
+        id: null,
+        writtenId: null,
+        owner: "Parking",
+        title: "Creation of an Organization by an administrator.",
       });
     });
 
@@ -1317,7 +1343,9 @@ describe("plan-records", () => {
         files: read.sources.map((source) => source.file),
         failures: read.failures,
       }).toEqual({
-        files: Object.values(FILES).filter((file) => file !== FILES.offTheMap),
+        files: Object.values(FILES).filter(
+          (file) => file !== FILES.offTheMap && file !== FILES.parking
+        ),
         failures: [expect.stringContaining(`${FILES.offTheMap} could not be read: `)],
       });
     });
