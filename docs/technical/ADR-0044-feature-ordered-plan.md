@@ -10,7 +10,8 @@
 - **Superseded by**: —
 - **Amended**: 2026-11-27, §"Amendment of 2026-11-27" (the planning documents the plan replaced
   are absorbed into it, nothing in the tree references them, and their files are kept in an
-  archive folder that nothing names; decisions 5 and 6 and rationale 4 are amended)
+  archive folder that nothing names; decisions 5 and 6 and rationale 4 are amended); 2026-12-21, §"Amendment of 2026-12-21" (the
+  parking part leaves the plan; decisions 1 and 2 are amended)
 - **Related**: [The plan](../product/PLAN.md) (entered in pull request #858, merge commit
   `57551df8`); [ADR-0040](ADR-0040-artifact-language-and-role-attribution.md) (the artifact
   language and the roles rule that the plan and this record follow)
@@ -31,10 +32,13 @@
    `docs/product/plan/`: the chain of features (`chain.md`), the areas outside the chain
    (`areas.md`), cross-cutting work (`cross-cutting.md`), the deletion candidates and the old rows
    the code already shows as done (`off-the-map.md`), and the ideas with no slice (`parking.md`).
+   Amended on 2026-12-21: the parking part leaves the plan, which keeps four parts (§"Amendment of
+   2026-12-21").
    It is ordered by dependency, feature by feature, under the rules of its `## Rules` section.
 2. **Where work goes.** Cross-cutting work and findings outside a task's scope go to the plan:
    to the feature the finding belongs to, to the cross-cutting part when it belongs to no
-   feature, to parking when it is an idea. A finding's viability is decided when its feature opens,
+   feature, to parking when it is an idea (amended on 2026-12-21: an idea goes to its feature or its
+   area as an undecided item, §"Amendment of 2026-12-21"). A finding's viability is decided when its feature opens,
    not when it is found. `CLAUDE.md` says so in its sections "Cross-cutting work" and "Findings
    outside a task's scope", and in step 4 of "Extending the suite".
 3. **What leaves.** The testing refoundation tracker and its fixed plan leave the tree, and the
@@ -161,3 +165,25 @@ an archive that takes no new row and that a citation of one of its closed rows m
 resolve in its rows (rationale 4). The citations decision 6 repoints cite the plan, or say what
 they have to say without the citation; none points at the archive folder. `CLAUDE.md` states the
 decision in its Plan closure rule and in its rule on findings outside a task's scope.
+
+## Amendment of 2026-12-21
+
+The Product Owner decided on 2026-12-21 that the parking part leaves the plan: "I think parking
+should disappear too, and its existing items be added to their respective areas at once; when those
+areas are touched in their phases, what is done with them is decided. It avoids the protocol of an
+extra gate, of another check, more control for only a handful of lines." The decision answers a
+finding of the closing census: an idea parked with a condition for its return waited in a part of
+the plan that no step of the work reads.
+
+1. **No parking part.** `docs/product/plan/parking.md` leaves the tree, and the plan keeps four
+   parts. The readers of the plan (`scripts/plan/`) read five files.
+2. **An idea has an owner.** An idea is attached to the feature or the area it belongs to, as an
+   undecided item. It is decided when that feature or area opens; the closure of a feature already
+   requires every item of its record to be resolved (fitness #56), so no new gate is added.
+3. **What moved.** Four ideas moved to their areas and one to the area of the Platforms; the move of
+   the database names to `snake_case` is closed by the decision of 2026-11-25; stampede protection
+   of the cache leaves the plan and stays described in `docs/architecture/caching.md`, with what it
+   waits for; the typed calls of the portals were already the item API-TYPES-2.
+
+This amendment replaces the last clause of decision 1 and the parking clause of decision 2.
+`CLAUDE.md` states it in its rule on findings outside a task's scope, and the plan in its `## Rules`.

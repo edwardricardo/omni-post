@@ -4,8 +4,7 @@
  *   into records: each chain feature of `chain.md` with the state of the chain table of
  *   `PLAN.md`, each feature row of the area tables of `areas.md` with its id as written and its
  *   canonical `A-<AREA>-<n>` id, and each item (the entries of a chain record's item lists, an
- *   area's attached items and findings, the bullets of `cross-cutting.md`, `off-the-map.md` and
- *   `parking.md`) with its owner, state, done condition, evidence paths and tags. It also pins
+ *   area's attached items and findings, the bullets of `cross-cutting.md` and `off-the-map.md`) with its owner, state, done condition, evidence paths and tags. It also pins
  *   completeness: every line outside fenced code gets a kind, and a line that fits no shape is
  *   returned as unclassified with its file and line, never skipped. Every case builds its own
  *   plan text from factories, so the suite measures the grammar and never this repository's plan.
@@ -84,7 +83,6 @@ const FILES = {
   areas: "docs/product/plan/areas.md",
   crossCutting: "docs/product/plan/cross-cutting.md",
   offTheMap: "docs/product/plan/off-the-map.md",
-  parking: "docs/product/plan/parking.md",
 } as const;
 type FileKey = keyof typeof FILES;
 
@@ -285,16 +283,6 @@ const OFF_THE_MAP = [
   "",
 ].join("\n");
 
-const PARKING = [
-  "# Parking",
-  "",
-  "Ideas with no slice.",
-  "",
-  "- Creation of an Organization by an administrator.",
-  "- **CACHE-STAMPEDE-PROTECTION**: Single-flight for the cache adapter.",
-  "",
-].join("\n");
-
 const makeSources = (overrides: Partial<Record<FileKey, string>> = {}): PlanSource[] => {
   const texts: Record<FileKey, string> = {
     plan: renderPlan([makeChainRow()]),
@@ -302,7 +290,6 @@ const makeSources = (overrides: Partial<Record<FileKey, string>> = {}): PlanSour
     areas: renderAreas([makeArea()]),
     crossCutting: CROSS_CUTTING,
     offTheMap: OFF_THE_MAP,
-    parking: PARKING,
     ...overrides,
   };
   return (Object.keys(FILES) as FileKey[]).map((key) => ({ file: FILES[key], text: texts[key] }));
@@ -757,20 +744,6 @@ describe("plan-records", () => {
       });
     });
 
-    it("returns a parking idea that writes no id as an item with a null id", () => {
-      const idea = parsed.records.find(
-        (record) => record.file === FILES.parking && record.line === 5
-      );
-
-      expect(idea).toMatchObject({
-        kind: "item",
-        id: null,
-        writtenId: null,
-        owner: "Parking",
-        title: "Creation of an Organization by an administrator.",
-      });
-    });
-
     it("joins a continuation line to the text of the item above it", () => {
       const chain = renderChain([
         makeChainFeature({
@@ -949,13 +922,13 @@ describe("plan-records", () => {
       ],
       [
         "an indented line after a paragraph",
-        { parking: "# Parking\n\nIdeas with no slice.\n   an indented line.\n" },
-        `${FILES.parking}:4`,
+        { offTheMap: "# Off the map\n\nIdeas with no slice.\n   an indented line.\n" },
+        `${FILES.offTheMap}:4`,
       ],
       [
         "a fenced code block that nothing closes",
-        { parking: "# Parking\n\n```text\n- an idea inside the fence.\n" },
-        `${FILES.parking}:3`,
+        { offTheMap: "# Off the map\n\n```text\n- an idea inside the fence.\n" },
+        `${FILES.offTheMap}:3`,
       ],
       [
         "an area table whose header is not the feature header",
@@ -967,16 +940,20 @@ describe("plan-records", () => {
         { areas: renderAreas([makeArea()]).replace("## A-TEAM ", "## Team ") },
         `${FILES.areas}:3`,
       ],
-      ["a blockquote line", { parking: "# Parking\n\n> A quoted note.\n" }, `${FILES.parking}:3`],
+      [
+        "a blockquote line",
+        { offTheMap: "# Off the map\n\n> A quoted note.\n" },
+        `${FILES.offTheMap}:3`,
+      ],
       [
         "a raw HTML line",
-        { parking: "# Parking\n\n<li><b>HTML-OPEN</b>: open</li>\n" },
-        `${FILES.parking}:3`,
+        { offTheMap: "# Off the map\n\n<li><b>HTML-OPEN</b>: open</li>\n" },
+        `${FILES.offTheMap}:3`,
       ],
       [
         "an item-shaped text in the middle of a paragraph",
-        { parking: "# Parking\n\nA paragraph that holds **MID-OPEN**: open\n" },
-        `${FILES.parking}:3`,
+        { offTheMap: "# Off the map\n\nA paragraph that holds **MID-OPEN**: open\n" },
+        `${FILES.offTheMap}:3`,
       ],
       [
         "an item-shaped text in the prose of the plan",
@@ -1079,20 +1056,20 @@ describe("plan-records", () => {
       [
         "an item whose text writes its Found by field twice",
         {
-          parking:
-            "# Parking\n\n- **IDEA-1**: An idea. Found by: the review. Found by: the battery.\n",
+          offTheMap:
+            "# Off the map\n\n- **IDEA-1**: An idea. Found by: the review. Found by: the battery.\n",
         },
-        `${FILES.parking}:3`,
+        `${FILES.offTheMap}:3`,
       ],
     ])("reports %s as unclassified with its file and line", (_case, overrides, location) => {
       expect(unclassifiedOf(parse(overrides))).toEqual([location]);
     });
 
     it("classifies an item that names a field inside a code span and writes that field once", () => {
-      const parking =
-        "# Parking\n\n- **IDEA-1**: The rows quote ` Done: ` as their field. Done: one row.\n";
+      const offTheMap =
+        "# Off the map\n\n- **IDEA-1**: The rows quote ` Done: ` as their field. Done: one row.\n";
 
-      expect(unclassifiedOf(parse({ parking }))).toEqual([]);
+      expect(unclassifiedOf(parse({ offTheMap }))).toEqual([]);
     });
 
     it("returns the record of an item as read when its line is unclassified for a field written twice", () => {
@@ -1159,8 +1136,8 @@ describe("plan-records", () => {
     });
 
     it("reads no heading, table or item inside a fenced code block", () => {
-      const parking = [
-        "# Parking",
+      const offTheMap = [
+        "# Off the map",
         "",
         "```markdown",
         "- **FENCED-IDEA**: an idea quoted as an example.",
@@ -1169,11 +1146,11 @@ describe("plan-records", () => {
         "",
       ].join("\n");
 
-      const fenced = parse({ parking });
+      const fenced = parse({ offTheMap });
 
       expect({
         idea: recordOf(fenced, "FENCED-IDEA"),
-        kinds: fenced.lines.filter((l) => l.file === FILES.parking).map((l) => l.kind),
+        kinds: fenced.lines.filter((l) => l.file === FILES.offTheMap).map((l) => l.kind),
       }).toEqual({
         idea: undefined,
         kinds: ["heading", "blank", "fenced", "fenced", "fenced", "fenced", "blank"],
@@ -1246,7 +1223,6 @@ describe("plan-records", () => {
       ["areas", FILES.areas],
       ["cross-cutting", FILES.crossCutting],
       ["off-the-map", FILES.offTheMap],
-      ["parking", FILES.parking],
     ])("returns the record that starts on the line when the key is %s:<line>", (name, file) => {
       const records = Object.values(FILES).flatMap((each) => [
         makeRecord({ file: each, line: 7, title: `${each} at 7` }),
@@ -1320,7 +1296,7 @@ describe("plan-records", () => {
         },
       ],
     ])("returns a failure that names the file when a plan file is %s", (_case, breakFile) => {
-      breakFile(path.join(root, FILES.parking));
+      breakFile(path.join(root, FILES.offTheMap));
 
       const read = readSources(root);
 
@@ -1328,8 +1304,8 @@ describe("plan-records", () => {
         files: read.sources.map((source) => source.file),
         failures: read.failures,
       }).toEqual({
-        files: Object.values(FILES).filter((file) => file !== FILES.parking),
-        failures: [expect.stringContaining(`${FILES.parking} could not be read: `)],
+        files: Object.values(FILES).filter((file) => file !== FILES.offTheMap),
+        failures: [expect.stringContaining(`${FILES.offTheMap} could not be read: `)],
       });
     });
   });
