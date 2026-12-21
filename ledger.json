@@ -27,7 +27,7 @@
       "total": 1205
     },
     "blocks": {
-      "total": 14301,
+      "total": 14302,
       "decorative": 236,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 14060
+        "BEHAVIOURAL": 14061
       }
     },
     "deleted": {
@@ -78511,7 +78511,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 46,
+      "blockCount": 47,
       "blocks": [
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a chain feature with its title, who, today, depends on and proof of done",
@@ -78619,218 +78619,225 @@
           "bodyHash": "e0652e48eddbcfc2461efa8011770458b2d9f6ef01c5069cc57209ce4a4b59fb"
         },
         {
-          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns absent as the done state when the item writes no done condition",
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a null id and a null written id when a bullet writes no id",
           "line": 601,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "b501bc427f1387329004cc240f3f22e7ba90e8b23f74ad6de415ac8c5c582099"
+        },
+        {
+          "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns absent as the done state when the item writes no done condition",
+          "line": 614,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "45ab22223292a2f0fbca8ee2ffef1cd94aacce51f30131ddeabaafad2a80a325"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns its reference and its own id as tags and the ids its text names as mentions",
-          "line": 614,
+          "line": 627,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e01fc6caa94883cbd518ce70a2a74eb6164abb197a25b714ce9c581cfebb9efe"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns no tag and no mention for an MP:<n> an item writes in its reference and its text",
-          "line": 635,
+          "line": 648,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "906e2484f9df0f153828ef28221e82427d449f2ff2382fa9b10c305ab44a2122"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a title that ends before %s the item writes after its description",
-          "line": 654,
+          "line": 667,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dd65facddd03a126ee05ecca591a65d6a924cd498fb33cabca3f64af794f84ba"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns %s the item writes after it, the sentence left out",
-          "line": 678,
+          "line": 691,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e21444504744613e6dc5d2e4840b1a5be04b8c57faa8373a4dacd31f91ac3b23"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns %s inside a code span",
-          "line": 703,
+          "line": 716,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e21444504744613e6dc5d2e4840b1a5be04b8c57faa8373a4dacd31f91ac3b23"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the id as a unit tag when the item is under the testing refoundation units",
-          "line": 720,
+          "line": 733,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ed48ab326cffcb48678a1ce972fd3b50be2cc50761e70c19f5b36c5f7860e100"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the items attached to an area as items owned by that area",
-          "line": 728,
+          "line": 741,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54405a8f20b577bac3fe41ff33499082336898b754f8479f48d5ec79ac008e72"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns an item of cross-cutting owned by its section and listed under its sub-heading",
-          "line": 739,
+          "line": 752,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1d8b61622ffb82b961ca3f8d9689d61a4bc115bcc83fed5098ea325f7c1bc8a"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::joins a continuation line to the text of the item above it",
-          "line": 747,
+          "line": 760,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9040e8a8141cb5d0b43f3759a39e26880a85f2a27921b7896bd36c2cf32d097c"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::joins a continuation written after a blank line to the item above it, as the gate reads it",
-          "line": 763,
+          "line": 776,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7609d000e1afcb9f48fe6bf39a52b6ce20b46010b2ad75e3e112cc198a43a664"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::reads no item inside a fenced code block of a chain item list, and counts the items around it",
-          "line": 784,
+          "line": 797,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c75ab5499c2d681a62bb48eb0e5aebb2791a5a3d7a304a28814c8868bbf6be3"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::classifies every line of the plan when every line fits a shape",
-          "line": 809,
+          "line": 822,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d22f9bc97c80a6004b095b6450032322419af4f08a86439ef5cb7bc9a481d4a"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::gives every line of every file one kind",
-          "line": 813,
+          "line": 826,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f1029bc2dfd8cd84f46138554b85a6e1becfa81d4d97ccf49c68daa55ec43d6f"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a failure that names it when the plan holds %s",
-          "line": 823,
+          "line": 836,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6861631b68526eb4a81edb3e69f33db30dab823a236eabf6daf3793b2d02e515"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::reports %s as unclassified with its file and line",
-          "line": 881,
+          "line": 894,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "693561ec1063c6ba463b1ad37269aea5e0be0889e63288aedcbd67f465448c02"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::classifies an item that names a field inside a code span and writes that field once",
-          "line": 1068,
+          "line": 1081,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "812e87852a571bcb98ef04e0c11e4dfb81be457e54f3ceaa17aed371fa8ad618"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the record of an item as read when its line is unclassified for a field written twice",
-          "line": 1075,
+          "line": 1088,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f2be0844d66305eb2c7f07c2ffdf9df5d9073f39e3d9a860ffbafce59a541ce"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a third-level heading as unclassified when its section holds a feature record and it is no record heading",
-          "line": 1098,
+          "line": 1111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ad98e47611384e83fb0126585ea4ebfe9e2a9386838e00fe269dbaefe53ed09"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a third-level heading as unclassified when it begins like a feature id and is no record heading",
-          "line": 1111,
+          "line": 1124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00f1ad444d83e0f34e04b22b2a401e447018d7ba2a9a3ecd37d0925f186b6a8b"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a prose third-level heading as a heading when its section holds no feature record",
-          "line": 1124,
+          "line": 1137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "66324f4e95c9e646414c161fe8e3431382acefb1e499a0d3d028433392ab0d8d"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::reads no heading, table or item inside a fenced code block",
-          "line": 1138,
+          "line": 1151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "afabe69db7d7d4623a81d771e6c0c03f7b8275a4874bc776cabf4469a0635bcc"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns only the record that holds a value with regular-expression metacharacters as literal text",
-          "line": 1162,
+          "line": 1175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "050b2f8b5552de271da632cead223c092b2d532caa6902cc0e16650c80f4c207"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a record when one element of its where contains the value",
-          "line": 1173,
+          "line": 1186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "688e1f146d65cf49136fb3e6338952b848e85beb5dc07c344df6900a36ce5b57"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a record when one element of its tags equals the value and none when an element only contains it",
-          "line": 1184,
+          "line": 1197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe86018e66d281c6d3a741e5adf85cce950f7bc079a63a42f311a2d8c21c6a9f"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::throws a RangeError that names the field and lists the accepted fields when a filter's field is unknown",
-          "line": 1195,
+          "line": 1208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff5f84195a5d88f2576e38705180cda977425e7865b9ac376a552d4dedc57b5e"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the record whose canonical id or written id is the key",
-          "line": 1209,
+          "line": 1222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82170f9e0418b0a22b91c37e2a158bb09b41874d72e130aee297eaf99ca64564"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns the record that starts on the line when the key is %s:<line>",
-          "line": 1220,
+          "line": 1233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ff2d0c65a1192d56eaed36e166ffebfc55150c99f2c067ace9e908a37e432e5"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns no record when the name before the colon is no plan file",
-          "line": 1235,
+          "line": 1248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f6aa58ff62f38e2ec85c2fe7e4509f18054d8fb0d376909230096fbc5ccc46b"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::freezes the filter fields and each of their rules and offers exactly the fields of the list command",
-          "line": 1241,
+          "line": 1254,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "67a741e094264cf5c21d43f67207733d98f50fb5e7904bb72121ecfbc7c190d0"
         },
         {
           "id": "apps/api/tests/unit/scripts/planRecords.test.ts::returns a failure that names the file when a plan file is %s",
-          "line": 1289,
+          "line": 1302,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb18f3dbd1835fdfe6e569a064d9152d090df9f0113f718ebda28ef988628122"

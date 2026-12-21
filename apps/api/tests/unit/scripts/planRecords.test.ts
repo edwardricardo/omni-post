@@ -598,6 +598,19 @@ describe("plan-records", () => {
       });
     });
 
+    it("returns a null id and a null written id when a bullet writes no id", () => {
+      const bullet = parsed.records.find(
+        (record) =>
+          record.file === FILES.crossCutting && record.title.startsWith("`GET /activity-feed`")
+      );
+
+      expect({ kind: bullet?.kind, id: bullet?.id, writtenId: bullet?.writtenId }).toEqual({
+        kind: "item",
+        id: null,
+        writtenId: null,
+      });
+    });
+
     it("returns absent as the done state when the item writes no done condition", () => {
       const chain = renderChain([
         makeChainFeature({

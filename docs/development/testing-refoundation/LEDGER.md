@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1196  |
 | Confirmed rows          | 9     |
-| Blocks                  | 14301 |
+| Blocks                  | 14302 |
 | Blocks with a criterion | 236   |
 
 ## Slice 2.6a
@@ -976,7 +976,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/scripts/planClosureGate.test.ts`                                              | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/planQueryCommand.test.ts`                                             | test             | 44     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/planReadersAgree.test.ts`                                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/scripts/planRecords.test.ts`                                                  | test             | 46     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/scripts/planRecords.test.ts`                                                  | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/platformStart.test.ts`                                                | test             | 189    | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/portalBuildCompare.test.ts`                                           | test             | 33     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/scripts/pullImage.test.ts`                                                    | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
