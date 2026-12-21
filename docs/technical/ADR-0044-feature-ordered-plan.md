@@ -180,7 +180,12 @@ the plan that no step of the work reads.
 2. **An idea has an owner.** An idea is attached to the feature or the area it belongs to, as an
    undecided item. It is decided when that feature or area opens; the closure of a feature already
    requires every item of its record to be resolved (fitness #56), so no new gate is added.
-3. **What moved.** Four ideas moved to their areas and one to the area of the Platforms; the move of
+3. **What moved.** Five ideas moved to the areas that own them, in
+   `docs/product/plan/areas.md`, each as an item that `pnpm plan:show <id>` resolves:
+   `COHORT-ANALYSIS` to A-ANALYTICS, `BLUESKY-LISTENING-WITHOUT-A-CHANNEL` to A-ENGAGE,
+   `MASTODON-PLATFORM` and `PROVIDER-MOCK-MODE-NOT-BUILT` to A-PLATFORMS, and the creation of an
+   Organization by an administrator to A-ADMIN-OPS, as
+   `ADMINISTRATOR-CREATES-AN-ORGANIZATION-IDEA`. The move of
    the database names to `snake_case` is closed by the decision of 2026-11-25; stampede protection
    of the cache leaves the plan and stays described in `docs/architecture/caching.md`, with what it
    waits for; the typed calls of the portals were already the item API-TYPES-2.
