@@ -5,8 +5,9 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeEach, vi } from "vitest";
+import { describe, it, beforeEach, afterEach, vi } from "vitest";
 import assert from "node:assert/strict";
+import { fixedClock } from "@packages/vitest-shared/determinism";
 import {
   OidcConfiguration,
   type CreateOidcConfigurationInput,
@@ -121,11 +122,17 @@ describe("OidcConfiguration entity", () => {
       assert.ok(!result.ok, "should fail with null mapping");
     });
 
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
     it("sets updatedAt to the creation time", () => {
-      const before = new Date();
+      vi.useFakeTimers({ now: fixedClock(), toFake: ["Date"] });
+
       const result = OidcConfiguration.create(makeValidInput());
+
       assert.ok(result.ok);
-      assert.ok(result.value.updatedAt >= before);
+      assert.deepStrictEqual(result.value.updatedAt, fixedClock());
     });
   });
 
