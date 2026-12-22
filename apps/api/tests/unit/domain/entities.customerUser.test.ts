@@ -284,7 +284,7 @@ describe("CustomerUser Entity", () => {
   });
 
   describe("markEmailVerified", () => {
-    it("sets isEmailVerified to true and clears verify token", () => {
+    it("sets isEmailVerified to true", () => {
       const user = CustomerUser.reconstitute(
         makeReconstituteProps({
           emailVerifyToken: "verify-abc",
@@ -366,7 +366,7 @@ describe("CustomerUser Entity", () => {
     });
   });
 
-  describe("setInviteToken / acceptInvitation", () => {
+  describe("acceptInvitation", () => {
     it("acceptInvitation clears the token + marks email verified", () => {
       const user = CustomerUser.reconstitute(
         makeReconstituteProps({

@@ -12,6 +12,7 @@ import { MarkMessageReadUseCase } from "@core/inbox/MarkMessageReadUseCase.js";
 import { AccountId, ProjectId, ChannelId } from "@core/domain/value-objects/EntityId.js";
 import { SocialMessageAggregate } from "@core/domain/aggregates/SocialMessageAggregate.js";
 import { SocialMessageType } from "@core/domain/value-objects/SocialMessageType.js";
+import { SOCIAL_MESSAGE_STATUSES } from "@core/domain/value-objects/SocialMessageStatus.js";
 
 // ============================================================================
 // Mock factories
@@ -573,6 +574,7 @@ describe("MarkMessageReadUseCase", () => {
     const r = await uc.execute({ messageId: aggregate.id.value });
     assert.ok(r.ok);
     expect(msgRepo.save).toHaveBeenCalledOnce();
+    assert.equal(msgRepo.save.mock.calls[0]?.[0].status.value, SOCIAL_MESSAGE_STATUSES.READ);
   });
 
   it("returns error for invalid messageId format", async () => {

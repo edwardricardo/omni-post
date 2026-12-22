@@ -1,10 +1,11 @@
 /**
  * @file postComment.test.ts
  * @description Unit tests for CommentId value object and PostCommentAggregate.
- * @layer domain
+ * @layer infrastructure
  */
 
-import { describe, it, beforeEach, expect } from "vitest";
+import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
+import { fixedClock } from "@packages/vitest-shared/determinism";
 import { CommentId } from "@core/domain/value-objects/CommentId.js";
 import {
   PostCommentAggregate,
@@ -159,6 +160,10 @@ describe("PostCommentAggregate softDelete", () => {
     comment = createComment();
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("soft deletes when deleter is the author", () => {
     const result = comment.softDelete(AUTHOR_ID, false);
     expect(result.ok).toBeTruthy();
@@ -166,8 +171,11 @@ describe("PostCommentAggregate softDelete", () => {
   });
 
   it("soft deletes when deleter is admin", () => {
+    // A pinned clock makes the deletion stamp an exact instant the block can compare against.
+    vi.useFakeTimers({ now: fixedClock(), toFake: ["Date"] });
     const result = comment.softDelete(OTHER_USER, true);
     expect(result.ok).toBeTruthy();
+    expect(comment.deletedAt).toEqual(fixedClock());
   });
 
   it("rejects delete from non-author non-admin", () => {

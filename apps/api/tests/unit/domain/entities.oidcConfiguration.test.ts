@@ -121,7 +121,7 @@ describe("OidcConfiguration entity", () => {
       assert.ok(!result.ok, "should fail with null mapping");
     });
 
-    it("sets createdAt and updatedAt", () => {
+    it("sets updatedAt to the creation time", () => {
       const before = new Date();
       const result = OidcConfiguration.create(makeValidInput());
       assert.ok(result.ok);

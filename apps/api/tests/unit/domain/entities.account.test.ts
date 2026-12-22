@@ -45,7 +45,11 @@ describe("Account Entity — Tenant Fields", () => {
   describe("default values", () => {
     it("returns UTC timezone and en locale when not provided", () => {
       const account = makeAccount();
+      const json = account.toJSON();
+      assert.strictEqual(json.timezone, "UTC");
+      assert.strictEqual(json.locale, "en");
       assert.strictEqual(account.slug, undefined);
+      assert.strictEqual(json.phone, undefined);
     });
 
     it("uses provided slug from create input", () => {
@@ -62,7 +66,11 @@ describe("Account Entity — Tenant Fields", () => {
         locale: "fr",
         phone: "+33612345678",
       });
+      const json = account.toJSON();
       assert.strictEqual(account.slug, "acme-corp");
+      assert.strictEqual(json.timezone, "Europe/London");
+      assert.strictEqual(json.locale, "fr");
+      assert.strictEqual(json.phone, "+33612345678");
     });
   });
 });
