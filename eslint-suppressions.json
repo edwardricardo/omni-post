@@ -2056,7 +2056,7 @@
   },
   "apps/client/hooks/api/useTasks/api.ts": {
     "errors/no-runtime-error": {
-      "count": 8
+      "count": 6
     }
   },
   "apps/client/hooks/api/useTeam.ts": {
@@ -2080,11 +2080,6 @@
     }
   },
   "apps/client/lib/api/clients/usageClient.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/client/lib/api/context.tsx": {
     "errors/no-runtime-error": {
       "count": 1
     }

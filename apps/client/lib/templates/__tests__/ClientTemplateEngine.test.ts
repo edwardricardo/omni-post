@@ -1,7 +1,7 @@
 /**
  * @file ClientTemplateEngine.test.ts
- * @description Mutation-killing tests for ClientTemplateEngine — covers enrichContext,
- * preview, extractVariables, generateDocumentation, and API methods.
+ * @description Mutation-killing tests for ClientTemplateEngine — covers preview,
+ * extractVariables, generateDocumentation, and API methods.
  * @layer infrastructure
  */
 
@@ -44,62 +44,6 @@ function makeTemplate(content: string, id = "tpl-1") {
     updatedAt: new Date(),
   };
 }
-
-// ============================================================================
-// enrichContext
-// ============================================================================
-
-describe("ClientTemplateEngine.enrichContext", () => {
-  let engine: ClientTemplateEngine;
-
-  beforeEach(() => {
-    vi.clearAllMocks();
-    engine = makeEngine();
-  });
-
-  it("adds currentYear as a number", () => {
-    const ctx = engine.enrichContext({});
-    expect(typeof ctx.currentYear).toBe("number");
-    expect(ctx.currentYear).toBe(new Date().getFullYear());
-  });
-
-  it("adds currentMonth as a string", () => {
-    const ctx = engine.enrichContext({});
-    expect(typeof ctx.currentMonth).toBe("string");
-    expect((ctx.currentMonth as string).length).toBeGreaterThan(0);
-  });
-
-  it("defaults premium to false when not provided", () => {
-    const ctx = engine.enrichContext({});
-    expect(ctx.premium).toBe(false);
-  });
-
-  it("preserves user-provided premium value", () => {
-    const ctx = engine.enrichContext({ premium: true });
-    expect(ctx.premium).toBe(true);
-  });
-
-  it("defaults platforms to twitter, linkedin, facebook", () => {
-    const ctx = engine.enrichContext({});
-    expect(ctx.platforms).toEqual(["twitter", "linkedin", "facebook"]);
-  });
-
-  it("preserves user-provided platforms", () => {
-    const ctx = engine.enrichContext({ platforms: ["x", "instagram"] });
-    expect(ctx.platforms).toEqual(["x", "instagram"]);
-  });
-
-  it("preserves user-provided date", () => {
-    const customDate = new Date("2025-06-15");
-    const ctx = engine.enrichContext({ date: customDate });
-    expect(ctx.date).toBe(customDate);
-  });
-
-  it("user-provided context overrides defaults", () => {
-    const ctx = engine.enrichContext({ customField: "value" });
-    expect(ctx.customField).toBe("value");
-  });
-});
 
 // ============================================================================
 // preview

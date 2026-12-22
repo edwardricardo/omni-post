@@ -25,7 +25,6 @@ import {
 } from "@packages/ui";
 import type { PostSortField, PostStatus } from "@/lib/api/clients/postsClient";
 
-export type PostStatusFilter = "ALL" | PostStatus;
 export type PostViewMode = "grid" | "list" | "virtual";
 
 const STATUS_OPTIONS: PostStatus[] = [
@@ -65,6 +64,10 @@ interface PostsFiltersProps {
   onRefresh: () => void;
 }
 
+/**
+ * Renders the search box, the status multi-select, the tag input, the sort controls, the view
+ * switch and the refresh button above the posts list; every change goes back through a callback.
+ */
 export function PostsFilters({
   searchTerm,
   selectedStatuses,

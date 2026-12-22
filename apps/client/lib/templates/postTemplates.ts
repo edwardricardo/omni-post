@@ -260,10 +260,13 @@ export const postTemplates: PostTemplate[] = [
   },
 ];
 
-export function getTemplatesByCategory(category: PostTemplate["category"]): PostTemplate[] {
-  return postTemplates.filter((template) => template.category === category);
-}
-
+/**
+ * @description Replaces every `{{KEY}}` placeholder of a template whose key the variables carry;
+ *   a placeholder with no value stays as it is.
+ * @param template - The template to fill
+ * @param variables - The value of each placeholder, by key
+ * @returns The filled content
+ */
 export function fillTemplateVariables(
   template: PostTemplate,
   variables: Record<string, string>

@@ -14,6 +14,6 @@ export type {
   UpdateTaskInput,
 } from "./types";
 
-export { useTask, useTasks } from "./queries";
+export { useTasks } from "./queries";
 
 export { useCancelTask, useCompleteTask, useCreateTask, useUpdateTask } from "./mutations";

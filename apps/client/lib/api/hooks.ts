@@ -37,7 +37,6 @@ import { ApiError } from "@packages/api-errors";
 // Query Keys
 const queryKeys = {
   projects: ["projects"] as const,
-  project: (id: string) => ["projects", id] as const,
   posts: (filters?: ListPostsParams) => ["posts", filters] as const,
   post: (id: string) => ["posts", id] as const,
   providers: ["providers"] as const,

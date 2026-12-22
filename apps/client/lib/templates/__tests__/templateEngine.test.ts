@@ -288,33 +288,6 @@ describe("ClientTemplateEngine", () => {
     });
   });
 
-  describe("Context Enrichment", () => {
-    it("should provide default context values", () => {
-      const template: Template = {
-        id: "context-test",
-        name: "Context Test",
-        category: "test",
-        content: "Year: {{currentYear}}, Month: {{currentMonth}}",
-        variables: [],
-        platforms: ["twitter"],
-      };
-
-      const enriched = engine.enrichContext({});
-      const result = engine.render(template.content, enriched);
-
-      expect(result.success).toBe(true);
-      expect(result.content).toMatch(/Year: \d{4}, Month: \w+/);
-    });
-
-    it("should merge user context with defaults", () => {
-      const enriched = engine.enrichContext({ username: "Alice" });
-      const result = engine.render("Welcome {{username}}, it is {{currentYear}}", enriched);
-
-      expect(result.success).toBe(true);
-      expect(result.content).toMatch(/Welcome Alice, it is \d{4}/);
-    });
-  });
-
   describe("Preview Mode", () => {
     let template: Template;
 

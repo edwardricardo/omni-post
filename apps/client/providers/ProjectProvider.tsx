@@ -19,7 +19,7 @@
  *              retry button calls `refetch()` instead of reloading the page.
  *
  *              Downstream consumers call `useProject()` to get
- *              `{ projectId, accountId, setProjectId, setAccountId }`.
+ *              `{ projectId, accountId, setProjectId }`.
  *
  *              Pattern reference: TkDodo (TanStack Query maintainer) on
  *              combining server state queries with React Context. TanStack
@@ -41,7 +41,6 @@ interface ProjectContextValue {
   projectId: string;
   accountId: string;
   setProjectId: (id: string) => void;
-  setAccountId: (id: string) => void;
 }
 
 interface ProjectProviderProps {
@@ -185,14 +184,6 @@ export function ProjectProvider({
     [accountId]
   );
 
-  const setAccountId = useCallback(
-    (id: string) => {
-      setAccountIdRaw(id);
-      if (projectId) writeStoredSelection(id, projectId);
-    },
-    [projectId]
-  );
-
   // --- Derived UI state ---
   // NOTE: when a query has `enabled: false` (e.g. projectsQuery while
   // customer hasn't resolved yet, or after customer errors), TanStack v5
@@ -223,8 +214,8 @@ export function ProjectProvider({
   // --- Context value (stable reference via useMemo) ---
 
   const value = useMemo<ProjectContextValue>(
-    () => ({ projectId, accountId, setProjectId, setAccountId }),
-    [projectId, accountId, setProjectId, setAccountId]
+    () => ({ projectId, accountId, setProjectId }),
+    [projectId, accountId, setProjectId]
   );
 
   // --- Loading state ---
@@ -308,7 +299,7 @@ export function ProjectProvider({
  * @hook useProject
  * @description Reads the active project context. Throws when called outside a
  *              `ProjectProvider`.
- * @returns The active `projectId` and `accountId`, and their setters
+ * @returns The active `projectId` and `accountId`, and the setter of the project
  */
 export function useProject(): ProjectContextValue {
   const context = useContext(ProjectContext);

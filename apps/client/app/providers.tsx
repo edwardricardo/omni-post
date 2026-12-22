@@ -2,8 +2,8 @@
 
 /**
  * @file providers.tsx
- * @description Client-side provider tree wrapping children with TanStack Query, Logger, Auth,
- *              Toast, and Api contexts for the dashboard app. The QueryClient is built via the
+ * @description Client-side provider tree wrapping children with TanStack Query, Logger, Auth
+ *              and Toast contexts for the dashboard app. The QueryClient is built via the
  *              shared `@packages/query-client` factory so admin + client share defaults and
  *              global error handling (toast + logger) consistently.
  * @component Providers
@@ -17,7 +17,6 @@ import { ConsoleLoggerAdapter } from "@observability/browser-logger";
 import { LoggerProvider } from "@observability/browser-logger";
 import { createAppQueryClient } from "@packages/query-client";
 import { AuthProvider } from "@/lib/auth/authContext";
-import { ApiProvider } from "@/lib/api";
 
 const ReactQueryDevtools =
   process.env.NODE_ENV === "production"
@@ -69,13 +68,11 @@ export function Providers({ children }: ProvidersProps) {
   return (
     <LoggerProvider defaultContext={{ app: "client" }}>
       <QueryClientProvider client={queryClient}>
-        <ApiProvider>
-          <AuthProvider>
-            {children}
-            <Toaster />
-            <ReactQueryDevtools initialIsOpen={false} />
-          </AuthProvider>
-        </ApiProvider>
+        <AuthProvider>
+          {children}
+          <Toaster />
+          <ReactQueryDevtools initialIsOpen={false} />
+        </AuthProvider>
       </QueryClientProvider>
     </LoggerProvider>
   );

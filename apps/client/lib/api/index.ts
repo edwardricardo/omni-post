@@ -1,7 +1,7 @@
 /**
  * @file index.ts
  * @description Barrel export for the API layer, re-exporting the API client singleton, the
- *              providers query hook, the API types and the React context provider.
+ *              providers query hook and the API types.
  * @layer infrastructure
  */
 
@@ -13,7 +13,6 @@ export type {
   Project,
   Post,
   PostMedia,
-  PostThread,
   Provider,
   ProviderCapability,
   CreatePostRequest,
@@ -26,6 +25,3 @@ export type {
 
 // React Hooks
 export { useApiProviders } from "./hooks";
-
-// Context
-export { ApiProvider } from "./context";
