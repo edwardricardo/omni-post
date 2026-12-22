@@ -34,7 +34,6 @@ export const PLAN_FILES = Object.freeze({
   areas: "docs/product/plan/areas.md",
   "cross-cutting": "docs/product/plan/cross-cutting.md",
   "off-the-map": "docs/product/plan/off-the-map.md",
-  parking: "docs/product/plan/parking.md",
 });
 
 const CHAIN_SECTION = "The chain";

@@ -49,7 +49,6 @@ const FILES = {
   areas: "docs/product/plan/areas.md",
   crossCutting: "docs/product/plan/cross-cutting.md",
   offTheMap: "docs/product/plan/off-the-map.md",
-  parking: "docs/product/plan/parking.md",
 } as const;
 type FileKey = keyof typeof FILES;
 
@@ -115,7 +114,6 @@ const TEXTS: Record<Exclude<FileKey, "chain">, string> = {
   ].join("\n"),
   crossCutting: "# Cross-cutting work\n\n## Findings\n\n- **X-1**: A finding.\n",
   offTheMap: "# Off the map\n\n## Deletion candidates\n\n- **STOR-1** (SMELL-525): Delete it.\n",
-  parking: "# Parking\n\nIdeas with no slice.\n\n- An idea with no id.\n",
 };
 
 let root = "";

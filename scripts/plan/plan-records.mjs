@@ -1,7 +1,7 @@
 // @ts-check
 /**
  * @file plan-records.mjs
- * @description The plan as records, built on demand from the plan's six files and never stored.
+ * @description The plan as records, built on demand from the plan's five files and never stored.
  *   Every line outside fenced code gets one kind, and a line that fits no shape is returned as
  *   unclassified with its file, line and reason; what the plan's structure lacks is returned as a
  *   failure. Nothing is skipped in silence, and the grammar does not widen to swallow an odd line.
@@ -24,8 +24,8 @@
  *
  *   ITEMS. In a chain record, the items the walker reads in its `Attached (<n>)` and `Findings`
  *   lists, each with its continuations. In `areas.md`, the bullets under a paragraph that starts
- *   with `Items attached` or `Findings` and ends with a colon. In `cross-cutting.md`,
- *   `off-the-map.md` and `parking.md`, every top-level bullet. Outside a chain record a bullet
+ *   with `Items attached` or `Findings` and ends with a colon. In `cross-cutting.md` and
+ *   `off-the-map.md`, every top-level bullet. Outside a chain record a bullet
  *   continues on lines indented two spaces or more. An item's state is `open`,
  *   `closed-by-pull-request` or `closed-by-decision`, by the gate's two closing forms read on the
  *   item's own line; its title is its text before the first of its segments (` Where: `,
@@ -1086,7 +1086,7 @@ export function parsePlan(sources, options = {}) {
 }
 
 /**
- * @description Reads the plan's six files under a root. A file that cannot be read is named in
+ * @description Reads the plan's five files under a root. A file that cannot be read is named in
  *   `failures`, never skipped in silence.
  * @param {string} root The directory that holds `docs/product/`.
  * @returns {{ sources: PlanSource[], failures: string[] }}
@@ -1151,8 +1151,8 @@ export function filterRecords(records, filters) {
 
 /**
  * @description The records an id or a location names. `<name>:<line>` names the record that
- *   starts on that line of a plan file, `<name>` one of the six keys of `PLAN_FILES`, lower case
- *   with hyphens: `plan`, `chain`, `areas`, `cross-cutting`, `off-the-map` and `parking`. Any
+ *   starts on that line of a plan file, `<name>` one of the five keys of `PLAN_FILES`, lower case
+ *   with hyphens: `plan`, `chain`, `areas`, `cross-cutting` and `off-the-map`. Any
  *   other key, an unknown name before a colon included, names the records whose canonical id or
  *   id as written it is.
  * @param {PlanRecord[]} records

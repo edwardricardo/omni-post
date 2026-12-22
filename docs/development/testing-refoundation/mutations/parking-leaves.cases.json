@@ -1,0 +1,33 @@
+[
+  {
+    "id": "plan-query-reads-five-files",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/scripts/planQueryCommand.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 0 and says every line is classified when check reads a plan whose lines all fit",
+      "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names every location when show is given an id two records carry",
+      "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names file:line when check finds an unclassified line",
+      "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 1 and names the file when a plan file cannot be read",
+      "apps/api/tests/unit/scripts/planQueryCommand.test.ts::exits 2 and reads nothing when --file is %s"
+    ],
+    "subject": "scripts/plan/plan-text.mjs",
+    "search": "  \"off-the-map\": \"docs/product/plan/off-the-map.md\",",
+    "replace": "  \"off-the-map\": \"docs/product/plan/off-the-map.md\",\n  parking: \"docs/product/plan/parking.md\",",
+    "note": "The plan has no parking part: `PLAN_FILES` holds five keys and `--file parking` is no key. The mutation gives the list its sixth file back, which is the code these blocks were written against at the base."
+  },
+  {
+    "id": "plan-records-read-five-files",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/scripts/planRecords.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/planRecords.test.ts::classifies an item that names a field inside a code span and writes that field once",
+      "apps/api/tests/unit/scripts/planRecords.test.ts::reads no heading, table or item inside a fenced code block",
+      "apps/api/tests/unit/scripts/planRecords.test.ts::returns a failure that names the file when a plan file is %s",
+      "apps/api/tests/unit/scripts/planRecords.test.ts::returns the record that starts on the line when the key is %s:<line>"
+    ],
+    "subject": "scripts/plan/plan-text.mjs",
+    "search": "  \"off-the-map\": \"docs/product/plan/off-the-map.md\",",
+    "replace": "  \"off-the-map\": \"docs/product/plan/off-the-map.md\",\n  parking: \"docs/product/plan/parking.md\",",
+    "note": "The records are built from five files. The base bodies write a `parking.md` into the plan they read and name it among the files that can fail; the head bodies do neither. The block of the `<key>:<line>` query loses its `parking` row with the key; its body is the same, so the ledger holds one hash for it on both sides."
+  }
+]

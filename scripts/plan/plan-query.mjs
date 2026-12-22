@@ -2,7 +2,7 @@
 /**
  * @file plan-query.mjs
  * @description The plan's query command, behind `pnpm plan:show`, `pnpm plan:list` and
- *   `pnpm plan:check`. It reads the plan's six files on every run, through `plan-records.mjs`, and
+ *   `pnpm plan:check`. It reads the plan's five files on every run, through `plan-records.mjs`, and
  *   writes nothing to disk: no index is stored, so a record is never older than its file.
  *
  *   `show <id | <name>:<line>>` prints the one record that carries the id (a feature's canonical
