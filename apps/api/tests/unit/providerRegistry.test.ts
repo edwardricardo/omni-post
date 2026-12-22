@@ -86,6 +86,26 @@ describe("Provider Registry - Adapter Management", () => {
 
     expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "x"]);
   });
+
+  it("follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can", ({
+    onTestFinished,
+  }) => {
+    const registry = new ProviderRegistryService();
+    const searching = registry.getAdapter("x");
+    const notSearching = registry.getAdapter("linkedin");
+    if (!searching?.searchMentions || !notSearching)
+      throw new Error("the registry holds no searching adapter for X or no adapter for LinkedIn");
+    notSearching.searchMentions = searching.searchMentions;
+    // X's search is a method of its class: an own property set to undefined hides it, and
+    // deleting that property brings the class method back.
+    Object.defineProperty(searching, "searchMentions", { value: undefined, configurable: true });
+    onTestFinished(() => {
+      delete searching.searchMentions;
+      delete notSearching.searchMentions;
+    });
+
+    expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "linkedin"]);
+  });
 });
 
 // ============================================================================

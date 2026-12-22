@@ -179,10 +179,24 @@ describe("XAdapter - render()", { concurrent: false }, () => {
     assert.ok(result.ok, "Render should succeed");
     assert.strictEqual(result.value.type, "single", "Should be single tweet");
   });
+
+  it("carries the planner's estimated reach in the meta of a rendered thread", () => {
+    const { adapter } = makeAdapter();
+    const post = createTestCanonicalPost({ body: LONG_BODY });
+
+    const result = adapter.render(post);
+
+    assert.ok(result.ok, "Render should succeed");
+    const { type, content, meta } = result.value;
+    assert.strictEqual(type, "thread", "Long content should render as a thread");
+    // The thread content is the planner's own plan, so its reach is the value the meta must repeat.
+    assert.strictEqual(typeof content.estimatedReach, "number", "The plan should carry a reach");
+    assert.strictEqual(meta?.estimatedReach, content.estimatedReach);
+  });
 });
 
 // ============================================================================
-// 4. ValidateCredentials Tests
+// 3. ValidateCredentials Tests
 // ============================================================================
 
 describe("XAdapter - validateCredentials()", { concurrent: false }, () => {
