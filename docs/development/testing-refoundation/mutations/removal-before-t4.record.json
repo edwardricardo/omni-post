@@ -841,6 +841,56 @@
         "head": ["apps/api/tests/unit/subscriptionRoutes.plans.test.ts"]
       },
       "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "ae5c433d01a158dc281a121405386b4c0bc2bb87073faa770f0c9a10538cd5e7",
+            "head": null
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics listing with custom limits"
+        }
+      ],
+      "id": "removal-before-t4-16-analytics-listing",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics listing with custom limits"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/analytics.flow.integration.test.ts"],
+        "head": ["apps/api/tests/analytics.flow.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "1ce9c6b34e9f5f48ee2b36b420c1e5dd2004f906522da9ee118931aaaf5f311e",
+            "head": "3d3b8b3bb181f64b46770426e9222cfe99f0e2f01219e21e2cd645dac9b22513"
+          },
+          "id": "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow"
+        }
+      ],
+      "id": "removal-before-t4-17-analytics-workflow",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should complete full analytics workflow",
+          "apps/api/tests/analytics.flow.integration.test.ts::Analytics Flow > should handle analytics listing with custom limits"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/analytics.flow.integration.test.ts"],
+        "head": ["apps/api/tests/analytics.flow.integration.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
     }
   ],
   "head": "worktree",
