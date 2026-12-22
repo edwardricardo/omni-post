@@ -212,7 +212,6 @@ function makeTrackedMockClient() {
   };
 }
 
-const mockReadBreaker = { fire: vi.fn((fn: () => Promise<unknown>) => fn()) };
 const mockWriteBreaker = { fire: vi.fn((fn: () => Promise<unknown>) => fn()) };
 const mockTransactionBreaker = { fire: vi.fn((fn: () => Promise<unknown>) => fn()) };
 
@@ -233,7 +232,7 @@ describe("sub-repo DI contract — injected client threading", () => {
         updatedAt: new Date(),
       });
 
-      const repo = createAccountRepository(mockReadBreaker, mockWriteBreaker, client);
+      const repo = createAccountRepository(mockWriteBreaker, client);
       const result = await repo.createAccount({ email: "a@a.com", name: "Alice" });
 
       assert.ok(result.ok, "createAccount should succeed");

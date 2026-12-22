@@ -121,17 +121,6 @@ export const PostPublishedEventSchema = z.object({
     .optional(),
 });
 
-export const PostPublishFailedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  channelId: z.string(),
-  provider: z.string(),
-  error: z.string(),
-  retryCount: z.number(),
-  maxRetries: z.number(),
-  failedAt: z.date(),
-});
-
 export const PostDeletedEventSchema = z.object({
   postId: z.string(),
   projectId: z.string(),
@@ -214,7 +203,6 @@ export type PostCreatedEvent = EventStoreEvent<z.infer<typeof PostCreatedEventSc
 export type PostUpdatedEvent = EventStoreEvent<z.infer<typeof PostUpdatedEventSchema>>;
 export type PostScheduledEvent = EventStoreEvent<z.infer<typeof PostScheduledEventSchema>>;
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
-export type PostPublishFailedEvent = EventStoreEvent<z.infer<typeof PostPublishFailedEventSchema>>;
 export type PostDeletedEvent = EventStoreEvent<z.infer<typeof PostDeletedEventSchema>>;
 
 export type ChannelConnectedEvent = EventStoreEvent<z.infer<typeof ChannelConnectedEventSchema>>;

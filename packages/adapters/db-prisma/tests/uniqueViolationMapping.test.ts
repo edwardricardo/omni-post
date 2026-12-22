@@ -40,7 +40,7 @@ function accountsRaising(error: Error) {
   const prisma = {
     account: { create: (): Promise<never> => Promise.reject(error) },
   } as unknown as PrismaClient;
-  return createAccountRepository(PASS_THROUGH, PASS_THROUGH, prisma);
+  return createAccountRepository(PASS_THROUGH, prisma);
 }
 
 /**

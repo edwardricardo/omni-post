@@ -81,17 +81,6 @@ export function createPrismaRepoAdapter(options: {
   const connectionMonitorTaskId = "db-prisma-connection-monitor";
 
   // Create circuit breakers for critical database operations
-  const readOperationBreaker = createDatabaseCircuitBreaker(
-    async (operation: () => Promise<unknown>) => {
-      return await withDatabaseRetry(operation);
-    },
-    {
-      timeout: 5000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 45000,
-    }
-  );
-
   const writeOperationBreaker = createDatabaseCircuitBreaker(
     async (operation: () => Promise<unknown>) => {
       return await withDatabaseRetry(operation, { maxRetries: 2, baseDelay: 100 });
@@ -115,7 +104,6 @@ export function createPrismaRepoAdapter(options: {
   );
 
   // Setup metrics collection
-  metricsCollector.setupCircuitBreakerMetrics(readOperationBreaker);
   metricsCollector.setupCircuitBreakerMetrics(writeOperationBreaker);
   metricsCollector.setupCircuitBreakerMetrics(transactionBreaker);
 
@@ -136,11 +124,7 @@ export function createPrismaRepoAdapter(options: {
   }
 
   // Compose repositories from focused modules — each receives the injected client
-  const accountRepo = createAccountRepository(
-    readOperationBreaker,
-    writeOperationBreaker,
-    options.prisma
-  );
+  const accountRepo = createAccountRepository(writeOperationBreaker, options.prisma);
   const projectRepo = createProjectRepository(options.prisma);
   const postRepo = createPostRepository(transactionBreaker, options.prisma);
   const channelRepo = createChannelRepository(

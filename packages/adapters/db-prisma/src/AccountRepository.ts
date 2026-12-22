@@ -17,15 +17,13 @@ const ACCOUNT_EMAIL_UNIQUE = { index: "Account_email_key", fields: ["email"] } a
 
 /**
  * @function createAccountRepository
- * @description Builds the account repository over an injected Prisma client, each read and write
- *   running through its circuit breaker.
- * @param readBreaker - The breaker reads run through.
- * @param writeBreaker - The breaker writes run through.
+ * @description Builds the account repository over an injected Prisma client, the account
+ *   creation running through the write circuit breaker.
+ * @param writeBreaker - The breaker the account creation runs through.
  * @param prisma - The Prisma client.
  * @returns The account repository's operations.
  */
 export function createAccountRepository(
-  readBreaker: { fire: (fn: () => Promise<unknown>) => Promise<unknown> },
   writeBreaker: { fire: (fn: () => Promise<unknown>) => Promise<unknown> },
   prisma: PrismaClient
 ) {
