@@ -1,7 +1,7 @@
 /**
  * @file NotificationType.ts
  * @description Value object representing the type/category of a notification.
- *   Encapsulates validation and categorization predicates for notification types.
+ *   Encapsulates validation and the inbox categorization predicate for notification types.
  * @layer domain
  */
 import { type Result, ok, err } from "@shared/types";
@@ -23,19 +23,6 @@ export type NotificationTypeValue = (typeof NOTIFICATION_TYPES)[keyof typeof NOT
 
 const VALID_VALUES = Object.values(NOTIFICATION_TYPES) as readonly string[];
 
-const APPROVAL_TYPES: readonly NotificationTypeValue[] = [
-  NOTIFICATION_TYPES.APPROVAL_REQUESTED,
-  NOTIFICATION_TYPES.POST_APPROVED,
-  NOTIFICATION_TYPES.POST_REJECTED,
-];
-
-const COMMENT_TYPES: readonly NotificationTypeValue[] = [
-  NOTIFICATION_TYPES.COMMENT_ADDED,
-  NOTIFICATION_TYPES.COMMENT_REPLY,
-];
-
-const TEAM_TYPES: readonly NotificationTypeValue[] = [NOTIFICATION_TYPES.TEAM_INVITE];
-
 const INBOX_TYPES: readonly NotificationTypeValue[] = [
   NOTIFICATION_TYPES.INBOX_MESSAGE_RECEIVED,
   NOTIFICATION_TYPES.INBOX_MENTION_RECEIVED,
@@ -44,7 +31,7 @@ const INBOX_TYPES: readonly NotificationTypeValue[] = [
 /**
  * @class NotificationType
  * @description Immutable value object encapsulating a notification's type,
- *   with validation on construction and categorization predicates.
+ *   with validation on construction and the inbox categorization predicate.
  */
 export class NotificationType {
   private readonly _value: NotificationTypeValue;
@@ -92,32 +79,9 @@ export class NotificationType {
   }
 
   /**
-   * @method isApprovalRelated
-   * @description Returns true if this type is related to approval workflows.
-   */
-  isApprovalRelated(): boolean {
-    return APPROVAL_TYPES.includes(this._value);
-  }
-
-  /**
-   * @method isCommentRelated
-   * @description Returns true if this type is related to comments.
-   */
-  isCommentRelated(): boolean {
-    return COMMENT_TYPES.includes(this._value);
-  }
-
-  /**
-   * @method isTeamRelated
-   * @description Returns true if this type is related to team operations.
-   */
-  isTeamRelated(): boolean {
-    return TEAM_TYPES.includes(this._value);
-  }
-
-  /**
    * @method isInboxRelated
    * @description Returns true if this type is related to social inbox messages.
+   * @returns Whether the type is an inbox notification
    */
   isInboxRelated(): boolean {
     return INBOX_TYPES.includes(this._value);
@@ -133,10 +97,20 @@ export class NotificationType {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Returns the raw notification type value.
+   * @returns The type value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the notification type as its raw value.
+   * @returns The type value
+   */
   toJSON(): string {
     return this._value;
   }

@@ -1,6 +1,6 @@
 /**
  * @file MediaAttachment.ts
- * @description Value object representing a media attachment — immutable, validated on construction with platform-specific size, dimension, and type constraints.
+ * @description Value object representing a media attachment — immutable, validated on construction for its type, URL, dimensions, duration and file size.
  * @layer domain
  */
 
@@ -13,58 +13,6 @@ import { MediaId } from "./EntityId.js";
  */
 export const MEDIA_TYPES = ["image", "video", "gif"] as const;
 export type MediaType = (typeof MEDIA_TYPES)[number];
-
-/**
- * Platform-specific media constraints
- */
-const PLATFORM_MEDIA_CONSTRAINTS = {
-  X: {
-    maxImages: 4,
-    maxVideoDurationMs: 140000, // 140 seconds
-    maxFileSizeBytes: 512 * 1024 * 1024, // 512MB for video
-    supportedTypes: ["image", "video", "gif"] as MediaType[],
-    maxImageSizeBytes: 5 * 1024 * 1024, // 5MB
-    minWidth: 600,
-    maxWidth: 4096,
-    minHeight: 335,
-    maxHeight: 4096,
-  },
-  INSTAGRAM: {
-    maxImages: 10,
-    maxVideoDurationMs: 60000, // 60 seconds for feed
-    maxFileSizeBytes: 100 * 1024 * 1024, // 100MB
-    supportedTypes: ["image", "video"] as MediaType[],
-    maxImageSizeBytes: 8 * 1024 * 1024, // 8MB
-    minWidth: 320,
-    maxWidth: 1440,
-    minHeight: 320,
-    maxHeight: 1440,
-    aspectRatios: { min: 0.8, max: 1.91 },
-  },
-  FACEBOOK: {
-    maxImages: 10,
-    maxVideoDurationMs: 240 * 60 * 1000, // 240 minutes
-    maxFileSizeBytes: 4 * 1024 * 1024 * 1024, // 4GB
-    supportedTypes: ["image", "video", "gif"] as MediaType[],
-    maxImageSizeBytes: 4 * 1024 * 1024, // 4MB
-  },
-  YOUTUBE: {
-    maxImages: 0,
-    maxVideoDurationMs: 12 * 60 * 60 * 1000, // 12 hours
-    maxFileSizeBytes: 128 * 1024 * 1024 * 1024, // 128GB
-    supportedTypes: ["video"] as MediaType[],
-  },
-  TIKTOK: {
-    maxImages: 35,
-    maxVideoDurationMs: 10 * 60 * 1000, // 10 minutes
-    maxFileSizeBytes: 4 * 1024 * 1024 * 1024, // 4GB
-    supportedTypes: ["image", "video"] as MediaType[],
-    maxImageSizeBytes: 50 * 1024 * 1024, // 50MB
-    aspectRatios: { min: 0.5625, max: 1.0 }, // 9:16 to 1:1
-  },
-} as const;
-
-export type MediaPlatform = keyof typeof PLATFORM_MEDIA_CONSTRAINTS;
 
 /**
  * MediaAttachment construction properties
@@ -127,7 +75,12 @@ export class MediaAttachment {
   }
 
   /**
-   * Create a new MediaAttachment with validation
+   * @method create
+   * @description Builds an attachment after checking its type, URL, dimensions, duration and file
+   *   size; the id is generated when none is given.
+   * @param props - The attachment's type, URL and optional id, dimensions, duration, size and alt
+   *   text
+   * @returns The new MediaAttachment, or the error of the first check that fails
    */
   static create(
     props: MediaAttachmentProps
@@ -237,89 +190,37 @@ export class MediaAttachment {
   }
 
   /**
-   * Check if this is a video
+   * @method isVideo
+   * @description Check if this is a video
+   * @returns Whether the type is video
    */
   isVideo(): boolean {
     return this._type === "video";
   }
 
   /**
-   * Check if this is an image
+   * @method isImage
+   * @description Check if this is an image
+   * @returns Whether the type is image
    */
   isImage(): boolean {
     return this._type === "image";
   }
 
   /**
-   * Check if this is a GIF
+   * @method isGif
+   * @description Check if this is a GIF
+   * @returns Whether the type is gif
    */
   isGif(): boolean {
     return this._type === "gif";
   }
 
   /**
-   * Calculate aspect ratio if dimensions are available
-   */
-  get aspectRatio(): number | undefined {
-    if (this._width && this._height) {
-      return this._width / this._height;
-    }
-    return undefined;
-  }
-
-  /**
-   * Check if media is compatible with a platform
-   */
-  isCompatibleWithPlatform(platform: MediaPlatform): Result<boolean, InvalidValueError> {
-    const constraints = PLATFORM_MEDIA_CONSTRAINTS[platform];
-
-    // Check if type is supported
-    if (!constraints.supportedTypes.includes(this._type)) {
-      return err(
-        new InvalidValueError(
-          "type",
-          this._type,
-          `${platform} does not support ${this._type}. Supported types: ${constraints.supportedTypes.join(", ")}`
-        )
-      );
-    }
-
-    // Check file size
-    if (this._fileSizeBytes !== undefined) {
-      const maxSize =
-        this._type === "image" && "maxImageSizeBytes" in constraints
-          ? constraints.maxImageSizeBytes
-          : constraints.maxFileSizeBytes;
-
-      if (this._fileSizeBytes > maxSize) {
-        return err(
-          new InvalidValueError(
-            "fileSizeBytes",
-            this._fileSizeBytes,
-            `File size exceeds ${platform} limit of ${maxSize} bytes`
-          )
-        );
-      }
-    }
-
-    // Check video duration
-    if (this._type === "video" && this._durationMs !== undefined) {
-      if (this._durationMs > constraints.maxVideoDurationMs) {
-        return err(
-          new InvalidValueError(
-            "durationMs",
-            this._durationMs,
-            `Video duration exceeds ${platform} limit of ${constraints.maxVideoDurationMs}ms`
-          )
-        );
-      }
-    }
-
-    return ok(true);
-  }
-
-  /**
-   * Create a new MediaAttachment with updated alt text (immutable update)
+   * @method withAltText
+   * @description Create a new MediaAttachment with updated alt text (immutable update)
+   * @param altText - The new alt text
+   * @returns A copy of the attachment with the alt text replaced
    */
   withAltText(altText: string): MediaAttachment {
     return new MediaAttachment({
@@ -336,12 +237,20 @@ export class MediaAttachment {
   }
 
   /**
-   * Equality check
+   * @method equals
+   * @description Equality by the attachment id.
+   * @param other - The attachment to compare
+   * @returns True when both carry the same id
    */
   equals(other: MediaAttachment): boolean {
     return this._id.equals(other._id);
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the attachment to primitives.
+   * @returns Plain object of the attachment
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

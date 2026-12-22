@@ -60,14 +60,6 @@ export interface AccountQueryRepositoryPort {
   findWithProjects(accountId: string): Promise<Result<AccountWithProjects, "NOT_FOUND">>;
 
   /**
-   * Find multiple accounts with their related projects in a single query.
-   *
-   * @param accountIds - List of account IDs to fetch
-   * @returns Array of matched accounts (silently omits non-existent IDs)
-   */
-  findManyWithProjects(accountIds: string[]): Promise<AccountWithProjects[]>;
-
-  /**
    * Find a single account by ID (without project relation).
    *
    * Lightweight alternative to findWithProjects when projects are not needed
@@ -76,38 +68,6 @@ export interface AccountQueryRepositoryPort {
    * @returns ok(account) if found, err("NOT_FOUND") otherwise
    */
   findById(accountId: string): Promise<Result<AccountDto, "NOT_FOUND">>;
-
-  /**
-   * Find a single account by email address (without project relation).
-   *
-   * Email comparison is case-insensitive (normalized to lowercase internally).
-   *
-   * @returns ok(account) if found, err("NOT_FOUND") otherwise
-   */
-  findByEmail(email: string): Promise<Result<AccountDto, "NOT_FOUND">>;
-
-  /**
-   * Partially update subscription-related fields on an account.
-   *
-   * Only the fields present in `data` are written — undefined fields are
-   * left unchanged in the database.
-   *
-   * @returns ok(updatedAccount) on success, err("NOT_FOUND") if the account does not exist
-   */
-  updateSubscription(
-    accountId: string,
-    data: SubscriptionUpdateData
-  ): Promise<Result<AccountDto, "NOT_FOUND">>;
-
-  /**
-   * Return accounts whose trial period expires within the next `daysThreshold` days.
-   *
-   * Used by scheduled jobs / notification services to warn users before their
-   * trial expires.
-   *
-   * @param daysThreshold - Number of days ahead to look (e.g., 1 = expiring tomorrow)
-   */
-  getExpiringTrials(daysThreshold: number): Promise<AccountDto[]>;
 
   /**
    * Return on-trial accounts whose trial end date falls within `[now, until]`,

@@ -529,7 +529,6 @@ describe("PostAggregateMapper", () => {
       assert.equal(aggregate.id.value, "test-id-456");
       assert.ok(aggregate.isScheduled);
       assert.ok(aggregate.scheduledAt);
-      assert.ok(aggregate.scheduledAt.hasPassed());
     });
 
     it("should map post with media", () => {

@@ -34,45 +34,6 @@ function createMockPostRepository(): PostRepository {
     findById: vi.fn(async () => err(new EntityNotFoundError("Post", "not-found"))),
     save: vi.fn(async () => ok(undefined)),
     delete: vi.fn(async () => ok(undefined)),
-    findByProjectId: vi.fn(async () => ({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    })),
-    findByStatus: vi.fn(async () => ({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    })),
-    findReadyForPublishing: vi.fn(async () => []),
-    findWithFilters: vi.fn(async () => ({
-      items: [],
-      total: 0,
-      page: 1,
-      limit: 20,
-      totalPages: 0,
-      hasNext: false,
-      hasPrevious: false,
-    })),
-    countByProjectId: vi.fn(async () => 0),
-    countByStatus: vi.fn(async () => 0),
-    getProjectStats: vi.fn(async () => ({
-      total: 0,
-      drafts: 0,
-      scheduled: 0,
-      published: 0,
-      failed: 0,
-    })),
-    bulkUpdateStatus: vi.fn(async () => ok(undefined)),
-    hardDelete: vi.fn(async () => ok(undefined)),
     // The create path resolves the target project's tenant before building the
     // aggregate; a double that answers null would 404 every creation.
     findProjectOwnerAccountId: vi.fn(async () => AccountId.fromStringUnsafe("acc-owner-fixture")),
@@ -91,8 +52,6 @@ function createMockQueryRepository(): PostQueryRepository {
       hasNext: false,
       hasPrevious: false,
     })),
-    getUpcoming: vi.fn(async () => []),
-    getRecentlyPublished: vi.fn(async () => []),
   };
 }
 

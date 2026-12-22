@@ -1,7 +1,7 @@
 /**
  * @file Notification.ts
  * @description Domain entity representing an in-app notification sent to a team member.
- *   Encapsulates read/unread lifecycle and expiration logic.
+ *   Encapsulates the unread transition and expiration logic.
  * @layer domain
  */
 import { type Result, ok, err } from "@shared/types";
@@ -175,15 +175,6 @@ export class NotificationEntity {
   }
 
   // --- Behavior ---
-
-  /**
-   * @method markAsRead
-   * @description Marks this notification as read, recording the read timestamp.
-   */
-  markAsRead(): void {
-    this._props.isRead = true;
-    this._props.readAt = new Date();
-  }
 
   /**
    * @method markAsUnread

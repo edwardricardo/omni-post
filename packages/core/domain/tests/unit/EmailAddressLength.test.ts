@@ -1,8 +1,8 @@
 /**
  * @file EmailAddressLength.test.ts
  * @description The longest address the domain accepts, at each entry point that takes one:
- *   `Account.create`, `Account.updateEmail` and `CustomerUser.create` refuse an address longer
- *   than `MAX_EMAIL_ADDRESS_LENGTH` with their InvalidValueError on `email`, accept a well-formed
+ *   `Account.create` and `CustomerUser.create` refuse an address longer than
+ *   `MAX_EMAIL_ADDRESS_LENGTH` with their InvalidValueError on `email`, accept a well-formed
  *   address of exactly that length, and refuse an adversarial address before their format
  *   pattern runs over it.
  * @layer infrastructure
@@ -65,12 +65,6 @@ function makeCustomerInput(
   };
 }
 
-function makeAccount(): Account {
-  const created = Account.create({ email: "owner@example.com", name: "Acme" });
-  assert.ok(created.ok, "the fixture account is valid");
-  return created.value;
-}
-
 /** Holds the refusal every entry point gives an address it does not accept. */
 function expectRefusedEmail(result: Result<unknown, unknown>): void {
   assert.equal(result.ok, false);
@@ -101,24 +95,6 @@ describe("the longest e-mail address the domain accepts", () => {
     });
   });
 
-  describe("Account.updateEmail", () => {
-    it("returns InvalidValueError on email when the address is one character over the bound", () => {
-      const account = makeAccount();
-
-      expectRefusedEmail(account.updateEmail(overBound));
-      assert.equal(account.email, "owner@example.com");
-    });
-
-    it("changes the address when the new one is exactly at the bound", () => {
-      const account = makeAccount();
-
-      const result = account.updateEmail(atBound);
-
-      assert.ok(result.ok);
-      assert.equal(account.email, normalizeEmail(atBound));
-    });
-  });
-
   describe("CustomerUser.create", () => {
     it("returns InvalidValueError on email when the address is one character over the bound", () => {
       expectRefusedEmail(CustomerUser.create(makeCustomerInput({ email: overBound })));
@@ -136,18 +112,15 @@ describe("the longest e-mail address the domain accepts", () => {
     // A synchronous pattern blocks the timer a test timeout relies on, so the time is measured.
     it("is refused by every entry point within the time a bounded check takes", () => {
       const address = makeAdversarialAddress();
-      const account = makeAccount();
 
       const started = performance.now();
       const created = Account.create({ email: address, name: "Acme" });
-      const updated = account.updateEmail(address);
       const customer = CustomerUser.create(makeCustomerInput({ email: address }));
       const elapsed = performance.now() - started;
 
       expectRefusedEmail(created);
-      expectRefusedEmail(updated);
       expectRefusedEmail(customer);
-      assert.ok(elapsed < QUICK_MS, `the three refusals took ${elapsed} ms`);
+      assert.ok(elapsed < QUICK_MS, `the two refusals took ${elapsed} ms`);
     });
   });
 });

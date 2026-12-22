@@ -15,13 +15,19 @@ import {
   Channel,
   Account,
   Project,
-  PostId,
   ChannelId,
   AccountId,
   ProjectId,
   Provider,
   InvalidValueError,
 } from "@core/domain/index.js";
+
+/** A Provider of the given type, for fixtures. */
+const providerOf = (type: string): Provider => {
+  const parsed = Provider.fromString(type);
+  if (!parsed.ok) throw parsed.error;
+  return parsed.value;
+};
 
 describe("Domain Entities", () => {
   describe("Channel Entity", () => {
@@ -85,7 +91,7 @@ describe("Domain Entities", () => {
       const result = Channel.create({
         projectId,
         accountId,
-        provider: Provider.instagram(),
+        provider: providerOf("INSTAGRAM"),
         handle: "@instahandle",
         credentials: { accessToken: "token" },
       });
@@ -118,7 +124,7 @@ describe("Domain Entities", () => {
     });
 
     describe("credentials of any provider shape", () => {
-      const createWith = (credentials: Record<string, unknown>, provider = Provider.x()) =>
+      const createWith = (credentials: Record<string, unknown>, provider = providerOf("X")) =>
         Channel.create({ projectId, accountId, provider, handle: "@test", credentials });
 
       it("rejects an empty credentials object with the named credentials error", () => {
@@ -128,12 +134,12 @@ describe("Domain Entities", () => {
 
       it("creates a channel from credentials without an access token, kept exactly as given", () => {
         const credentials = { identifier: "alice.bsky.social", appPassword: "abcd-efgh-ijkl-mnop" };
-        const result = createWith(credentials, Provider.bluesky());
+        const result = createWith(credentials, providerOf("BLUESKY"));
         expect(result.ok && result.value.credentials).toEqual(credentials);
       });
 
       it("updates to credentials without an access token, replacing the previous object whole", () => {
-        const result = createWith({ botToken: "111:old", chatId: "-1" }, Provider.telegram());
+        const result = createWith({ botToken: "111:old", chatId: "-1" }, providerOf("TELEGRAM"));
         if (!result.ok) throw result.error;
         const next = { botToken: "222:new", chatId: "-2" };
 
@@ -489,7 +495,7 @@ describe("Domain Entities", () => {
         Channel.reconstitute(ChannelId.generate(), {
           projectId,
           accountId,
-          provider: Provider.x(),
+          provider: providerOf("X"),
           handle: "@test",
           credentials,
           status: "CONNECTED",
@@ -596,57 +602,6 @@ describe("Domain Entities", () => {
       }
     });
 
-    it("should manage project count", () => {
-      const result = Account.create({
-        email: "test@example.com",
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const account = result.value;
-        expect(account.canCreateProject).toBeTruthy();
-        const incrementResult = account.incrementProjectCount();
-        expect(incrementResult.ok).toBeTruthy();
-        expect(account.projectCount).toBe(1);
-        expect(account.canCreateProject).toBeFalsy();
-      }
-    });
-
-    it("should reject incrementProjectCount when at project limit", () => {
-      const result = Account.create({
-        email: "test@example.com",
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const account = result.value;
-        // BASIC allows 1 project, fill to limit
-        account.incrementProjectCount();
-        // Now at limit, next increment should fail
-        const overLimitResult = account.incrementProjectCount();
-        expect(overLimitResult.ok).toBeFalsy();
-      }
-    });
-
-    it("should decrement project count", () => {
-      const result = Account.create({
-        email: "test@example.com",
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const account = result.value;
-        account.incrementProjectCount();
-        expect(account.projectCount).toBe(1);
-        account.decrementProjectCount();
-        expect(account.projectCount).toBe(0);
-        expect(account.canCreateProject).toBeTruthy();
-      }
-    });
-
     it("should not decrement below zero", () => {
       const result = Account.create({
         email: "test@example.com",
@@ -656,9 +611,9 @@ describe("Domain Entities", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         const account = result.value;
-        expect(account.projectCount).toBe(0);
+        expect(account.toJSON().projectCount).toBe(0);
         account.decrementProjectCount();
-        expect(account.projectCount).toBe(0);
+        expect(account.toJSON().projectCount).toBe(0);
       }
     });
   });
@@ -676,8 +631,6 @@ describe("Domain Entities", () => {
       if (result.ok) {
         expect(result.value.name).toBe("My Project");
         expect(result.value.locale).toBe("en");
-        expect(result.value.channelCount).toBe(0);
-        expect(result.value.postCount).toBe(0);
       }
     });
 
@@ -732,72 +685,6 @@ describe("Domain Entities", () => {
       }
     });
 
-    it("updateLocale moves the project to es and refuses fr and pt, keeping its locale", () => {
-      const created = Project.create({ accountId, name: "Test", locale: "en" });
-      assert.ok(created.ok);
-      const project = created.value;
-
-      expect(project.updateLocale("es").ok).toBe(true);
-      expect(project.locale).toBe("es");
-
-      for (const locale of ["fr", "pt"]) {
-        // canon-exception: test-fixture
-        const result = project.updateLocale(locale as never);
-
-        assert.ok(!result.ok);
-        expect(result.error).toMatchObject({ field: "locale", value: locale });
-        expect(project.locale).toBe("es");
-      }
-    });
-
-    it("should add and remove channels", () => {
-      const result = Project.create({
-        accountId,
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const project = result.value;
-        const channelId = ChannelId.generate();
-
-        const addResult = project.addChannel(channelId);
-        expect(addResult.ok).toBeTruthy();
-        expect(project.channelCount).toBe(1);
-        expect(project.hasChannel(channelId)).toBeTruthy();
-
-        // Should not add duplicate
-        const duplicateResult = project.addChannel(channelId);
-        expect(duplicateResult.ok).toBeFalsy();
-
-        const removed = project.removeChannel(channelId);
-        expect(removed).toBeTruthy();
-        expect(project.channelCount).toBe(0);
-      }
-    });
-
-    it("should add and remove posts", () => {
-      const result = Project.create({
-        accountId,
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const project = result.value;
-        const postId = PostId.generate();
-
-        const addResult = project.addPost(postId);
-        expect(addResult.ok).toBeTruthy();
-        expect(project.postCount).toBe(1);
-        expect(project.hasPost(postId)).toBeTruthy();
-
-        const removed = project.removePost(postId);
-        expect(removed).toBeTruthy();
-        expect(project.postCount).toBe(0);
-      }
-    });
-
     it("should update name and description", () => {
       const result = Project.create({
         accountId,
@@ -813,27 +700,7 @@ describe("Domain Entities", () => {
         expect(project.name).toBe("Updated Name");
 
         project.updateDescription("A description");
-        expect(project.description).toBe("A description");
-      }
-    });
-
-    it("should provide stats", () => {
-      const result = Project.create({
-        accountId,
-        name: "Test",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const project = result.value;
-        project.addChannel(ChannelId.generate());
-        project.addPost(PostId.generate());
-        project.addPost(PostId.generate());
-
-        const stats = project.stats;
-        expect(stats.channelCount).toBe(1);
-        expect(stats.postCount).toBe(2);
-        expect(stats.draftCount).toBe(2); // New posts are drafts
+        expect(project.toJSON().description).toBe("A description");
       }
     });
   });

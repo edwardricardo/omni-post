@@ -28,8 +28,6 @@ describe("CustomReport Entity", () => {
       expect(report.dateRange).toBe("LAST_30_DAYS");
       expect(report.chartType).toBe("LINE");
       expect(report.isShared).toBe(false);
-      expect(report.accountId).toBe("acc-001");
-      expect(report.createdById).toBe("user-001");
     });
 
     it("rejects empty name", () => {
@@ -181,7 +179,6 @@ describe("CustomReport Entity", () => {
         isShared: true,
       });
       assert.ok(result.ok, "Should succeed with optional fields");
-      expect(result.value.projectId).toBe("proj-001");
       expect(result.value.description).toBe("Weekly report description");
       expect(result.value.filters).toEqual({ platform: "twitter" });
       expect(result.value.isShared).toBe(true);
@@ -214,7 +211,6 @@ describe("CustomReport Entity", () => {
         updatedAt: now,
       });
 
-      expect(report.id).toBe("report-001");
       expect(report.name).toBe("Restored Report");
       expect(report.chartType).toBe("BAR");
     });
@@ -270,14 +266,6 @@ describe("CustomReport Entity", () => {
       expect(report.chartType).toBe("PIE");
       expect(report.metrics).toEqual(["likes", "shares"]);
       expect(report.isShared).toBe(true);
-    });
-
-    it("updates updatedAt timestamp", () => {
-      const before = report.updatedAt;
-      // Small delay to ensure timestamp changes
-      const result = report.update({ name: "Trigger Update" });
-      assert.ok(result.ok);
-      expect(report.updatedAt.getTime()).toBeGreaterThanOrEqual(before.getTime());
     });
   });
 

@@ -102,7 +102,6 @@ describe("Welcome email on registration", () => {
           permissions: new Set(["post:read", "billing:manage"]),
         },
       }),
-      getSnapshotById: vi.fn(),
       listAll: vi.fn().mockResolvedValue([]),
     } as never;
   }

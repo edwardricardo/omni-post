@@ -15,6 +15,13 @@ import { EntityNotFoundError } from "@core/domain/errors/index.js";
 import { SetPrimaryChannelUseCase } from "@core/channels/SetPrimaryChannelUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 
+/** A Provider of the given type, for fixtures. */
+const providerOf = (type: string): Provider => {
+  const parsed = Provider.fromString(type);
+  if (!parsed.ok) throw parsed.error;
+  return parsed.value;
+};
+
 function makeChannel(props?: {
   isPrimary?: boolean;
   projectId?: ProjectId;
@@ -23,7 +30,7 @@ function makeChannel(props?: {
   const result = Channel.create({
     projectId: props?.projectId ?? ProjectId.generate(),
     accountId: AccountId.generate(),
-    provider: props?.provider ?? Provider.x(),
+    provider: props?.provider ?? providerOf("X"),
     handle: `@channel-${Math.random().toString(36).slice(2, 8)}`,
     credentials: { accessToken: "token" },
   });
@@ -42,11 +49,6 @@ function createMockChannelRepository() {
       return ok(channel);
     }),
     findByProjectId: vi.fn(async () => []),
-    findByProjectAndProvider: vi.fn(async (projectId: ProjectId, provider: Provider) =>
-      [...store.values()].filter(
-        (c) => c.projectId.value === projectId.value && c.provider.type === provider.type
-      )
-    ),
     findPrimaryByProjectAndProvider: vi.fn(async (projectId: ProjectId, provider: Provider) => {
       const primary = [...store.values()].find(
         (c) =>
@@ -104,7 +106,7 @@ describe("SetPrimaryChannelUseCase", () => {
 
   it("swaps the primary flag when a previous primary exists", async () => {
     const projectId = ProjectId.generate();
-    const provider = Provider.x();
+    const provider = providerOf("X");
     const previous = makeChannel({ projectId, provider, isPrimary: true });
     const target = makeChannel({ projectId, provider });
     channelRepo.store.set(previous.id.value, previous);
@@ -154,7 +156,7 @@ describe("SetPrimaryChannelUseCase", () => {
 
   it("returns INTERNAL_ERROR when saving the previous primary fails", async () => {
     const projectId = ProjectId.generate();
-    const provider = Provider.x();
+    const provider = providerOf("X");
     const previous = makeChannel({ projectId, provider, isPrimary: true });
     const target = makeChannel({ projectId, provider });
     channelRepo.store.set(previous.id.value, previous);

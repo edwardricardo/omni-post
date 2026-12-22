@@ -22,6 +22,11 @@ export abstract class DomainError extends Error {
     Error.captureStackTrace(this, this.constructor);
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the error's name, code, message and timestamp.
+   * @returns Plain object of the error
+   */
   toJSON(): Record<string, unknown> {
     return {
       name: this.name,
@@ -61,22 +66,6 @@ export class EmptyValueError extends DomainError {
   constructor(field: string) {
     super(`${field} cannot be empty`, "EMPTY_VALUE");
     this.field = field;
-  }
-}
-
-export class ValueTooLongError extends DomainError {
-  public readonly field: string;
-  public readonly maxLength: number;
-  public readonly actualLength: number;
-
-  constructor(field: string, maxLength: number, actualLength: number) {
-    super(
-      `${field} exceeds maximum length of ${maxLength} (was ${actualLength})`,
-      "VALUE_TOO_LONG"
-    );
-    this.field = field;
-    this.maxLength = maxLength;
-    this.actualLength = actualLength;
   }
 }
 
@@ -158,16 +147,3 @@ export class VersionConflictError extends DomainError {
     this.actualVersion = actualVersion;
   }
 }
-
-/**
- * Domain Error type union for Result<T, DomainError>
- */
-export type DomainErrorType =
-  | InvalidValueError
-  | InvalidIdError
-  | EmptyValueError
-  | ValueTooLongError
-  | InvalidStateTransitionError
-  | EntityNotFoundError
-  | InvariantViolationError
-  | VersionConflictError;

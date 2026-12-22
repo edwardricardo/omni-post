@@ -68,14 +68,6 @@ export interface PostCommentRepository {
   save(comment: PostCommentAggregate): Promise<void>;
 
   /**
-   * @method softDelete
-   * @description Marks a comment as soft-deleted by setting deletedAt.
-   * @param id - The comment ID string
-   * @returns Result<void> on success, EntityNotFoundError if not found
-   */
-  softDelete(id: string): Promise<Result<void, EntityNotFoundError>>;
-
-  /**
    * @method countByPost
    * @description Counts non-deleted comments for a given post.
    * @param postId - The post ID

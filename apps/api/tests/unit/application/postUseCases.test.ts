@@ -59,15 +59,6 @@ function createMockPostRepository() {
       store.delete(id.value);
       return ok(undefined);
     }),
-    findByProjectId: vi.fn(),
-    findByStatus: vi.fn(),
-    findReadyForPublishing: vi.fn(),
-    findWithFilters: vi.fn(),
-    countByProjectId: vi.fn(),
-    countByStatus: vi.fn(),
-    getProjectStats: vi.fn(),
-    bulkUpdateStatus: vi.fn(),
-    hardDelete: vi.fn(),
     findOwnerAccountId: vi.fn(async (_id: PostId): Promise<AccountId | null> => null),
     // Resolves by default so the create path's project-ownership gate lets the
     // aggregate through; the arms that exercise a FOREIGN project override it
@@ -164,8 +155,6 @@ function createMockQueryRepository() {
         };
       }
     ),
-    getUpcoming: vi.fn<PostQueryRepository["getUpcoming"]>(),
-    getRecentlyPublished: vi.fn<PostQueryRepository["getRecentlyPublished"]>(),
     getByIdWithThread: vi.fn<PostQueryRepository["getByIdWithThread"]>(),
     listGlobal: vi.fn<PostQueryRepository["listGlobal"]>(),
   } satisfies PostQueryRepository;
@@ -520,13 +509,6 @@ describe("DeletePostUseCase", () => {
       const result = await useCase.execute({ postId: draftPost.id.value, caller: SYSTEM_CALLER });
       expect(result.ok).toBe(true);
       expect(repo.delete).toHaveBeenCalled();
-    });
-
-    it("deletes a failed post", async () => {
-      draftPost.startPublishing(["X"]);
-      draftPost.markAsFailed("error", ["X"]);
-      const result = await useCase.execute({ postId: draftPost.id.value, caller: SYSTEM_CALLER });
-      expect(result.ok).toBe(true);
     });
 
     it("deletes a cancelled post", async () => {

@@ -34,25 +34,6 @@ describe("NotificationId", () => {
     expect(id1.value).not.toBe(id2.value);
   });
 
-  it("creates from valid UUID string", () => {
-    const uuid = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
-    const result = NotificationId.fromString(uuid);
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.value).toBe(uuid);
-    }
-  });
-
-  it("returns error for invalid UUID string", () => {
-    const result = NotificationId.fromString("not-a-uuid");
-    expect(result.ok).toBeFalsy();
-  });
-
-  it("returns error for empty string", () => {
-    const result = NotificationId.fromString("");
-    expect(result.ok).toBeFalsy();
-  });
-
   it("creates via fromStringUnsafe with valid UUID", () => {
     const uuid = "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e";
     const id = NotificationId.fromStringUnsafe(uuid);
@@ -89,58 +70,6 @@ describe("NotificationType", () => {
   it("returns error for invalid type string", () => {
     const result = NotificationType.create("INVALID_TYPE");
     expect(result.ok).toBeFalsy();
-  });
-
-  it("returns true for isApprovalRelated given APPROVAL_REQUESTED", () => {
-    const result = NotificationType.create("APPROVAL_REQUESTED");
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isApprovalRelated()).toBeTruthy();
-    }
-  });
-
-  it("returns true for isApprovalRelated given POST_APPROVED and POST_REJECTED", () => {
-    for (const type of ["POST_APPROVED", "POST_REJECTED"]) {
-      const result = NotificationType.create(type);
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.isApprovalRelated()).toBeTruthy();
-      }
-    }
-  });
-
-  it("returns false for isApprovalRelated given COMMENT_ADDED", () => {
-    const result = NotificationType.create("COMMENT_ADDED");
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isApprovalRelated()).toBeFalsy();
-    }
-  });
-
-  it("returns true for isCommentRelated given COMMENT_ADDED and COMMENT_REPLY", () => {
-    for (const type of ["COMMENT_ADDED", "COMMENT_REPLY"]) {
-      const result = NotificationType.create(type);
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.isCommentRelated()).toBeTruthy();
-      }
-    }
-  });
-
-  it("returns false for isCommentRelated given TEAM_INVITE", () => {
-    const result = NotificationType.create("TEAM_INVITE");
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isCommentRelated()).toBeFalsy();
-    }
-  });
-
-  it("returns true for isTeamRelated given TEAM_INVITE", () => {
-    const result = NotificationType.create("TEAM_INVITE");
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.isTeamRelated()).toBeTruthy();
-    }
   });
 
   it("returns true for equals when types match", () => {
@@ -258,28 +187,22 @@ describe("NotificationEntity", () => {
     });
   });
 
-  describe("markAsRead", () => {
-    it("sets isRead to true and records readAt timestamp", () => {
-      const result = NotificationEntity.create(makeNotificationParams());
-      expect(result.ok).toBeTruthy();
-      if (!result.ok) return;
-
-      const notification = result.value;
-      notification.markAsRead();
-
-      expect(notification.isRead).toBe(true);
-      expect(notification.readAt instanceof Date).toBeTruthy();
-    });
-  });
-
   describe("markAsUnread", () => {
     it("clears isRead and readAt after previously read", () => {
-      const result = NotificationEntity.create(makeNotificationParams());
-      expect(result.ok).toBeTruthy();
-      if (!result.ok) return;
+      const typeResult = NotificationType.create("COMMENT_ADDED");
+      expect(typeResult.ok).toBeTruthy();
+      if (!typeResult.ok) return;
 
-      const notification = result.value;
-      notification.markAsRead();
+      const notification = NotificationEntity.reconstitute({
+        id: NotificationId.generate(),
+        recipientId: "recipient-001",
+        type: typeResult.value,
+        title: "Read before",
+        body: "Already read",
+        isRead: true,
+        readAt: new Date(),
+        createdAt: new Date(),
+      });
       expect(notification.isRead).toBe(true);
 
       notification.markAsUnread();

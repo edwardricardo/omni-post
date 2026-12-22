@@ -223,15 +223,6 @@ export class CustomReport {
 
   // -- Getters --
 
-  get id(): string {
-    return this.props.id;
-  }
-  get accountId(): string {
-    return this.props.accountId;
-  }
-  get projectId(): string | undefined {
-    return this.props.projectId;
-  }
   get name(): string {
     return this._name;
   }
@@ -261,15 +252,6 @@ export class CustomReport {
   }
   get isShared(): boolean {
     return this._isShared;
-  }
-  get createdById(): string {
-    return this.props.createdById;
-  }
-  get createdAt(): Date {
-    return this.props.createdAt;
-  }
-  get updatedAt(): Date {
-    return this._updatedAt;
   }
 
   // -- Commands --
@@ -375,6 +357,7 @@ export class CustomReport {
   /**
    * @method toJSON
    * @description Serializes the entity to a plain object.
+   * @returns Plain object of the report definition
    */
   toJSON(): Record<string, unknown> {
     return {

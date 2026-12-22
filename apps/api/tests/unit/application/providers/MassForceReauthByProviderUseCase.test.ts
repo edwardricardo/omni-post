@@ -15,7 +15,6 @@ function makeChannelRepo(overrides: Partial<ChannelRepository> = {}): ChannelRep
   return {
     findById: vi.fn(),
     findByProjectId: vi.fn(),
-    findByProjectAndProvider: vi.fn(),
     findByProjectProviderAccount: vi.fn(),
     findPrimaryByProjectAndProvider: vi.fn(),
     save: vi.fn(),

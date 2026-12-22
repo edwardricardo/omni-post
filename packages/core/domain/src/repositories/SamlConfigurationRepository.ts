@@ -36,10 +36,4 @@ export interface SamlConfigurationRepository {
    * @description Persists a SamlConfiguration entity (create or replace).
    */
   save(config: SamlConfiguration): Promise<Result<void, Error>>;
-
-  /**
-   * @method delete
-   * @description Removes SAML configuration for the given account.
-   */
-  delete(accountId: string): Promise<Result<void, Error>>;
 }

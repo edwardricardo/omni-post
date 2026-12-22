@@ -125,11 +125,11 @@ describe("CreateTaskUseCase", () => {
     assert.ok(result.ok);
     const savedTask = vi.mocked(mockRepo.save).mock.calls[0]?.[0];
     assert.ok(savedTask);
-    assert.equal(savedTask.projectId, "proj-001");
-    assert.equal(savedTask.description, "Some description");
+    assert.equal(savedTask.toJSON().projectId, "proj-001");
+    assert.equal(savedTask.toJSON().description, "Some description");
     assert.equal(savedTask.assigneeId, "member-002");
     assert.equal(savedTask.priority, TASK_PRIORITY.HIGH);
-    assert.equal(savedTask.postId, "post-001");
+    assert.equal(savedTask.toJSON().postId, "post-001");
   });
 });
 
@@ -158,7 +158,7 @@ describe("CompleteTaskUseCase", () => {
     });
 
     assert.ok(result.ok);
-    assert.equal(task.status, TASK_STATUS.COMPLETED);
+    assert.equal(task.toJSON().status, TASK_STATUS.COMPLETED);
     expect(mockRepo.save).toHaveBeenCalledOnce();
   });
 
@@ -173,7 +173,7 @@ describe("CompleteTaskUseCase", () => {
     });
 
     assert.ok(result.ok);
-    assert.equal(task.status, TASK_STATUS.COMPLETED);
+    assert.equal(task.toJSON().status, TASK_STATUS.COMPLETED);
   });
 
   it("rejects completion by unrelated user", async () => {
@@ -261,7 +261,7 @@ describe("CancelTaskUseCase", () => {
     });
 
     assert.ok(result.ok);
-    assert.equal(task.status, TASK_STATUS.CANCELLED);
+    assert.equal(task.toJSON().status, TASK_STATUS.CANCELLED);
     expect(mockRepo.save).toHaveBeenCalledOnce();
   });
 
@@ -404,7 +404,7 @@ describe("ListTasksQuery", () => {
     const dto = result.value[0];
     assert.ok(dto);
     assert.equal(dto.id, task.id);
-    assert.equal(dto.title, task.title);
-    assert.equal(dto.status, task.status);
+    assert.equal(dto.title, task.toJSON().title);
+    assert.equal(dto.status, task.toJSON().status);
   });
 });

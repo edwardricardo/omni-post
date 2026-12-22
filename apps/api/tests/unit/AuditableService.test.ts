@@ -326,7 +326,6 @@ describe("AuditableService", () => {
         findByResource: async () => [],
         findByAccount: async () => [],
         anonymizeUser: async () => 0,
-        anonymizeCustomerUser: async () => 0,
       };
       const svc = new TestAuditableService(capturingRepo);
 
@@ -446,7 +445,6 @@ describe("AuditableService", () => {
         findByResource: async () => [],
         findByAccount: async () => [],
         anonymizeUser: async () => 0,
-        anonymizeCustomerUser: async () => 0,
       };
       const svc = new TestAuditableService(failing);
 

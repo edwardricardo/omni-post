@@ -2,7 +2,7 @@
  * @file GlossaryRepository.test.ts
  * @description Contract tests for the `GlossaryRepository` port. A
  *              fake in-memory implementation exercises the contract
- *              shape (`upsert`, `findById`, `delete`, `listByAccountLocale`,
+ *              shape (`upsert`, `delete`, `listByAccountLocale`,
  *              `updateEmbedding`) and asserts the canonical
  *              Result<error union> behaviour for each method.
  * @layer infrastructure
@@ -56,6 +56,7 @@ class InMemoryGlossaryRepository implements GlossaryRepository {
     return ok(created);
   }
 
+  // An inspection helper for the cases: it lets updateEmbedding be read back by id.
   async findById(id: string): Promise<Result<GlossaryEntry, GlossaryRepositoryError>> {
     const entry = this.store.get(id);
     return entry ? ok(entry) : err("NOT_FOUND");
@@ -118,13 +119,6 @@ describe("GlossaryRepository contract", () => {
     const list = await repo.listByAccountLocale("acc-1", "es");
     expect(list.ok).toBe(true);
     if (list.ok) expect(list.value).toHaveLength(1);
-  });
-
-  it("findById returns NOT_FOUND for unknown ids", async () => {
-    const repo = new InMemoryGlossaryRepository();
-    const result = await repo.findById("missing");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_FOUND");
   });
 
   it("delete returns NOT_FOUND for unknown ids", async () => {

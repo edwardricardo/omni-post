@@ -81,9 +81,8 @@ export * from "./repositories/WelcomeMailer.js";
 export * from "./repositories/TeamInvitationMailer.js";
 export * from "./repositories/NotificationMailer.js";
 
-// Leaf-context value objects, entities, services, security rules, and ports
+// Leaf-context value objects, services, security rules, and ports
 export * from "./value-objects/UTMParameters.js";
-export * from "./entities/BrandKit.js";
 export * from "./services/MentionParser.js";
 export * from "./security/secretCatalog.js";
 export * from "./security/rotationStatusRules.js";
@@ -187,8 +186,7 @@ export * from "./value-objects/MentionId.js";
 export * from "./aggregates/MentionAggregate.js";
 export * from "./repositories/MentionRepository.js";
 
-// Auth / customer-auth: identifiers, SSO config entities, repository ports
-export * from "./value-objects/CustomerUserId.js";
+// Auth / customer-auth: SSO config entities, repository ports
 export * from "./entities/OidcConfiguration.js";
 export * from "./entities/SamlConfiguration.js";
 export * from "./repositories/OidcConfigurationRepository.js";

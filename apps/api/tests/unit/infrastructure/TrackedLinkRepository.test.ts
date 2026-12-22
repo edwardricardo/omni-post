@@ -10,6 +10,7 @@
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
+import assert from "node:assert/strict";
 import { PrismaTrackedLinkRepository } from "../../../src/infrastructure/repositories/PrismaTrackedLinkRepository.js";
 import { TrackedLink, TrackedLinkId, ProjectId, LinkClick } from "@core/domain/index.js";
 
@@ -164,13 +165,12 @@ describe("PrismaTrackedLinkRepository", () => {
     });
 
     it("updates clicks and isActive on update", async () => {
-      prisma.trackedLink.findUnique.mockImplementation(async () => baseRow());
+      // A non-zero count tells the loaded value apart from the zero a new link starts with.
+      prisma.trackedLink.findUnique.mockImplementation(async () => ({ ...baseRow(), clicks: 2 }));
+      const loaded = await repo.findById(TrackedLinkId.fromStringUnsafe(LINK_ID));
+      assert.ok(loaded.ok);
 
-      const link = buildTestLink();
-      link.recordClick();
-      link.recordClick();
-
-      await repo.save(link);
+      await repo.save(loaded.value);
 
       const callRecord = prisma.trackedLink.update.mock.calls[0];
       const args = callRecord?.[0] as { data: { clicks: number; isActive: boolean } } | undefined;

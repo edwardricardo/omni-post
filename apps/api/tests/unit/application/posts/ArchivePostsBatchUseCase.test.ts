@@ -19,16 +19,7 @@ function makeMockRepository() {
     findById: vi.fn(),
     save: vi.fn(),
     delete: vi.fn(),
-    findByProjectId: vi.fn(),
-    findByStatus: vi.fn(),
-    findReadyForPublishing: vi.fn(),
-    findWithFilters: vi.fn(),
-    countByProjectId: vi.fn(),
-    countByStatus: vi.fn(),
-    getProjectStats: vi.fn(),
-    bulkUpdateStatus: vi.fn(),
     bulkHardDelete: vi.fn(),
-    hardDelete: vi.fn(),
   };
 }
 

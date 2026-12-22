@@ -43,12 +43,4 @@ export interface SocialMessageRepository {
    * @returns Result<void> on success, Error on failure
    */
   save(aggregate: SocialMessageAggregate): Promise<Result<void, Error>>;
-
-  /**
-   * @method softDelete
-   * @description Soft-delete a SocialMessage by archiving it.
-   * @param id - The SocialMessageId to archive
-   * @returns Result<void> on success, EntityNotFoundError if not found
-   */
-  softDelete(id: SocialMessageId): Promise<Result<void, EntityNotFoundError>>;
 }

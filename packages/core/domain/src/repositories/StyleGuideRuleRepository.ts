@@ -45,9 +45,6 @@ export interface StyleGuideRuleRepository {
     input: StyleGuideRuleUpsertInput
   ): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>>;
 
-  /** Load one rule by id. */
-  findById(id: string): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>>;
-
   /** Delete a rule. */
   delete(id: string): Promise<Result<void, StyleGuideRuleRepositoryError>>;
 

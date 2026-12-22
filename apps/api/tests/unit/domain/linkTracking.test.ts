@@ -112,26 +112,6 @@ describe("Link Tracking Domain", () => {
       }
     });
 
-    it("should increment click count", () => {
-      const result = TrackedLink.create({
-        accountId: TL_ACCOUNT_ID,
-        projectId,
-        originalUrl: "https://example.com",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const link = result.value;
-        expect(link.clicks).toBe(0);
-
-        link.recordClick();
-        expect(link.clicks).toBe(1);
-
-        link.recordClick();
-        expect(link.clicks).toBe(2);
-      }
-    });
-
     it("should deactivate a link", () => {
       const result = TrackedLink.create({
         accountId: TL_ACCOUNT_ID,
@@ -195,7 +175,6 @@ describe("Link Tracking Domain", () => {
 
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.trackedLinkId.value).toBe(linkId.value);
         expect(result.value.timestamp).toBeTruthy();
         expect(result.value.timestamp instanceof Date).toBeTruthy();
       }

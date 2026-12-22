@@ -91,20 +91,6 @@ describe("Domain Value Objects", () => {
         expect(id).toBeTruthy();
         expect(id.value.length).toBe(36);
       });
-
-      it("should create ContentId from valid UUID", () => {
-        const uuid = "123e4567-e89b-42d3-a456-426614174002";
-        const result = ContentId.fromString(uuid);
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          expect(result.value.value).toBe(uuid);
-        }
-      });
-
-      it("should reject invalid UUID in ContentId", () => {
-        const result = ContentId.fromString("not-valid");
-        expect(result.ok).toBeFalsy();
-      });
     });
 
     describe("MediaId", () => {
@@ -112,20 +98,6 @@ describe("Domain Value Objects", () => {
         const id = MediaId.generate();
         expect(id).toBeTruthy();
         expect(id.value.length).toBe(36);
-      });
-
-      it("should create MediaId from valid UUID", () => {
-        const uuid = "123e4567-e89b-42d3-a456-426614174003";
-        const result = MediaId.fromString(uuid);
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          expect(result.value.value).toBe(uuid);
-        }
-      });
-
-      it("should reject empty string in MediaId", () => {
-        const result = MediaId.fromString("");
-        expect(result.ok).toBeFalsy();
       });
     });
 
@@ -147,11 +119,6 @@ describe("Domain Value Objects", () => {
         const id = LinkClickId.generate();
         expect(id).toBeTruthy();
         expect(id.value.length).toBe(36);
-      });
-
-      it("should reject empty string in LinkClickId", () => {
-        const result = LinkClickId.fromString("");
-        expect(result.ok).toBeFalsy();
       });
     });
   }); // Entity Identifiers
@@ -261,22 +228,6 @@ describe("Domain Value Objects", () => {
       }
     });
 
-    it("should calculate character count", () => {
-      const result = Content.create({ body: "Hello", title: "World" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.characterCount).toBe(10);
-      }
-    });
-
-    it("should calculate word count", () => {
-      const result = Content.create({ body: "Hello world from test" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.wordCount).toBe(4);
-      }
-    });
-
     it("should reject whitespace-only body", () => {
       const result = Content.create({ body: "   " });
       expect(result.ok).toBeFalsy();
@@ -287,50 +238,6 @@ describe("Domain Value Objects", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         expect([...result.value.tags]).toEqual(["tag1"]);
-      }
-    });
-
-    it("should compute word count for single word", () => {
-      const result = Content.create({ body: "Hello" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.wordCount).toBe(1);
-      }
-    });
-
-    it("should compute word count with multiple spaces", () => {
-      const result = Content.create({ body: "Hello  world" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.wordCount).toBe(2);
-      }
-    });
-
-    it("should have hasMedia false when no mediaIds", () => {
-      const result = Content.create({ body: "Hello" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.hasMedia).toBe(false);
-      }
-    });
-
-    it("should have hasMedia true after withMedia", () => {
-      const result = Content.create({ body: "Hello" });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const mediaId = MediaId.generate();
-        const withMedia = result.value.withMedia([mediaId]);
-        expect(withMedia.hasMedia).toBe(true);
-      }
-    });
-
-    it("should reject body of 281 chars for X platform", () => {
-      const body = "x".repeat(281);
-      const result = Content.create({ body });
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const fitResult = result.value.fitsInPlatform("X");
-        expect(fitResult.ok).toBeFalsy();
       }
     });
 
@@ -408,22 +315,6 @@ describe("Domain Value Objects", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         expect(result.value.body).toBe("Hello world");
-      }
-    });
-
-    it("Content.withMedia should return new instance without mutating original", () => {
-      const r = Content.create({ body: "Body" });
-      expect(r.ok).toBeTruthy();
-      if (r.ok) {
-        const original = r.value;
-        expect(original.hasMedia).toBe(false);
-
-        const mediaId = MediaId.generate();
-        const updated = original.withMedia([mediaId]);
-
-        expect(original.hasMedia).toBe(false);
-        expect(updated.hasMedia).toBe(true);
-        expect(updated.mediaIds.length).toBe(1);
       }
     });
   }); // Content

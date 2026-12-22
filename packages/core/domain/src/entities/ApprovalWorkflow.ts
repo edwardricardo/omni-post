@@ -176,27 +176,6 @@ export class ApprovalWorkflow {
   // --- Behavior ---
 
   /**
-   * @method isComplete
-   * @description Determines whether the given level number exceeds the total levels,
-   *   indicating the workflow is fully approved.
-   * @param currentLevel - The current approval level (1-indexed)
-   * @returns true if currentLevel is beyond the last level
-   */
-  isComplete(currentLevel: number): boolean {
-    return currentLevel > this._levels.length;
-  }
-
-  /**
-   * @method getLevel
-   * @description Returns the workflow level at the given order number.
-   * @param order - The 1-indexed order number
-   * @returns The WorkflowLevel at that order, or undefined if out of range
-   */
-  getLevel(order: number): WorkflowLevel | undefined {
-    return this._levels.find((l) => l.order === order);
-  }
-
-  /**
    * @method getLevelCount
    * @description Returns the total number of levels in this workflow.
    * @returns The number of levels
@@ -208,6 +187,7 @@ export class ApprovalWorkflow {
   /**
    * @method toJSON
    * @description Serializes the workflow to a plain object.
+   * @returns Plain object of the workflow and its levels
    */
   toJSON(): Record<string, unknown> {
     return {

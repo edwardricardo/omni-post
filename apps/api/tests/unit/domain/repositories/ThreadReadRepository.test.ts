@@ -3,7 +3,7 @@
  * @description Contract tests for the thread read port. Exercises an in-memory
  *              reference implementation against the semantics every adapter must
  *              honour: by-id and batch lookup, timeframe scoping by project /
- *              account, full-history scoping, and project thread counts.
+ *              account, and full-history scoping.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -98,10 +98,6 @@ class InMemoryThreadReadRepository implements ThreadReadRepositoryPort {
       .map(({ post: _post, ...rest }) => rest);
   }
 
-  async countByProjectId(projectId: string): Promise<number> {
-    return this.threads.filter((t) => t.post.projectId === projectId).length;
-  }
-
   async listThreadRefsByProject(projectId: string, take: number): Promise<ThreadRefDto[]> {
     // No sort: the port promises storage order, so a reference implementation
     // that ordered would promise more than every adapter can honour.
@@ -185,10 +181,5 @@ describe("ThreadReadRepository contract", () => {
   it("returns account threads with tweets and no post join", async () => {
     const threads = await repo.getByAccountId("acc-1");
     assert.strictEqual(threads.length, 2);
-  });
-
-  it("counts threads belonging to a project", async () => {
-    assert.strictEqual(await repo.countByProjectId("proj-1"), 2);
-    assert.strictEqual(await repo.countByProjectId("proj-other"), 0);
   });
 });

@@ -26,7 +26,6 @@ export {
   Content,
   type ContentProps,
   type ContentLocale,
-  type PlatformType,
   CONTENT_LOCALES,
   isContentLocale,
   contentLocaleFromStorage,
@@ -36,23 +35,13 @@ export {
 export { PublishStatus, type PublishStatusValue, PUBLISH_STATUS } from "./PublishStatus.js";
 
 // Media value objects
-export {
-  MediaAttachment,
-  type MediaAttachmentProps,
-  type MediaType,
-  type MediaPlatform,
-} from "./MediaAttachment.js";
+export { MediaAttachment, type MediaAttachmentProps, type MediaType } from "./MediaAttachment.js";
 
 // Time value objects
 export { ScheduledTime, type ScheduledTimeProps, type Timezone } from "./ScheduledTime.js";
 
 // Provider value objects
 export { Provider, PROVIDERS, type ProviderType, type ProviderCapabilities } from "./Provider.js";
-
-// Customer-side user identity. Role + permissions live on CustomerUser
-// (roleId FK to CustomerRole) plus denormalised snapshot fields
-// (roleName/roleLevel/permissions); no value object for role itself.
-export { CustomerUserId } from "./CustomerUserId.js";
 
 // Notification value objects
 export { NotificationId } from "./NotificationId.js";

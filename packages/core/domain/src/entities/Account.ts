@@ -297,34 +297,6 @@ export class Account extends Entity<AccountId> {
     return this._slug;
   }
 
-  get timezone(): string {
-    return this._timezone;
-  }
-
-  get locale(): string {
-    return this._locale;
-  }
-
-  get phone(): string | undefined {
-    return this._phone;
-  }
-
-  get maxTeamMembers(): number {
-    return this._maxTeamMembers;
-  }
-
-  get maxStorageBytes(): bigint {
-    return this._maxStorageBytes;
-  }
-
-  get maxRecurringPosts(): number {
-    return this._maxRecurringPosts;
-  }
-
-  get projectCount(): number {
-    return this._projectCount;
-  }
-
   // Status predicates
 
   /**
@@ -358,14 +330,6 @@ export class Account extends Entity<AccountId> {
     return Math.max(0, Math.ceil(remaining / (24 * 60 * 60 * 1000)));
   }
 
-  /**
-   * Check if account can create more projects
-   */
-  get canCreateProject(): boolean {
-    if (this._maxProjects === -1) return true; // Unlimited
-    return this._projectCount < this._maxProjects;
-  }
-
   // Domain behavior
 
   /**
@@ -383,37 +347,6 @@ export class Account extends Entity<AccountId> {
     this.markUpdated();
 
     return ok(undefined);
-  }
-
-  /**
-   * @method updateEmail
-   * @description Update email address, stored normalized.
-   * @param newEmail - The new address
-   * @returns Ok, or an InvalidValueError when the address is longer than
-   *   `MAX_EMAIL_ADDRESS_LENGTH` or not shaped as an address
-   */
-  updateEmail(newEmail: string): Result<void, InvalidValueError> {
-    if (!newEmail || !Account.isValidEmail(newEmail)) {
-      return err(new InvalidValueError("email", newEmail, "Invalid email address"));
-    }
-
-    this._email = normalizeEmail(newEmail);
-    this.markUpdated();
-
-    return ok(undefined);
-  }
-
-  /**
-   * @method convertToPaid
-   * @description End trial and convert to paid subscription.
-   * @param stripeCustomerId - The customer's id at Stripe
-   * @param stripeSubscriptionId - The subscription's id at Stripe
-   */
-  convertToPaid(stripeCustomerId: string, stripeSubscriptionId: string): void {
-    this._isOnTrial = false;
-    this._stripeCustomerId = stripeCustomerId;
-    this._stripeSubscriptionId = stripeSubscriptionId;
-    this.markUpdated();
   }
 
   /**
@@ -501,8 +434,7 @@ export class Account extends Entity<AccountId> {
   /**
    * @method convertTrialToPaid
    * @description Convert an active trial into a paid subscription with auto-renewal enabled
-   *   and the first billing dates recorded. Distinct from {@link convertToPaid},
-   *   which records Stripe identifiers.
+   *   and the first billing dates recorded.
    * @param params - The billing cycle and the last and next billing dates
    */
   convertTrialToPaid(params: {
@@ -529,24 +461,6 @@ export class Account extends Entity<AccountId> {
     this._lastBillingDate = params.lastBillingDate;
     this._nextBillingDate = params.nextBillingDate;
     this.markUpdated();
-  }
-
-  /**
-   * @method incrementProjectCount
-   * @description Increment project count (called when project is created).
-   * @returns Ok, or an InvariantViolationError when the account already holds its maximum
-   *   number of projects
-   */
-  incrementProjectCount(): Result<void, InvariantViolationError> {
-    if (!this.canCreateProject) {
-      return err(
-        new InvariantViolationError(
-          `Account has reached maximum projects limit (${this._maxProjects})`
-        )
-      );
-    }
-    this._projectCount += 1;
-    return ok(undefined);
   }
 
   /**

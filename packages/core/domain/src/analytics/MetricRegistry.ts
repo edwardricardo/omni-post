@@ -108,14 +108,6 @@ const BY_KEY: ReadonlyMap<string, MetricDefinition> = new Map(
  * @description Read-only accessors over the governed metric catalog.
  */
 export const metricRegistry = {
-  /** All definitions (stable order). */
-  list(): readonly MetricDefinition[] {
-    return METRIC_DEFINITIONS;
-  },
-  /** True if `key` is a governed metric. */
-  has(key: string): boolean {
-    return BY_KEY.has(key);
-  },
   /** Definition for `key`, or undefined when not governed. */
   get(key: string): MetricDefinition | undefined {
     return BY_KEY.get(key);
