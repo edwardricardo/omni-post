@@ -14,7 +14,6 @@ export {
 
 export type {
   TelegramCredentials,
-  TelegramMessageResponse,
   TelegramInlineKeyboard,
   TelegramPollConfig,
   TelegramAudioConfig,

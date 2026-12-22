@@ -1,6 +1,6 @@
 /**
  * @file index.test.ts
- * @description Tests for InstagramAdapter — metadata, render, planThread,
+ * @description Tests for InstagramAdapter — metadata, render,
  *              validateCredentials, content optimization, error handling.
  *              The adapter takes credentials per-call; tests inject a fake
  *              `InstagramApiClient` factory so they do not hit the network.
@@ -161,36 +161,6 @@ describe("InstagramAdapter", () => {
           optimizedHashtags.length <= 10,
           `Expected <= 10 optimized hashtags but got ${optimizedHashtags.length}`
         );
-      }
-    });
-  });
-
-  // =========================================================================
-  // planThread
-  // =========================================================================
-
-  describe("planThread", () => {
-    it("should plan carousel correctly", () => {
-      // Need >800 chars to trigger multi-slide split in splitContentForCarousel
-      const longPost: CanonicalPost = {
-        ...samplePost,
-        body: "This is content that should be split into multiple carousel slides for Instagram. ".repeat(
-          15
-        ),
-      };
-
-      const result = adapter.planThread(longPost);
-
-      assert.strictEqual(result.ok, true);
-      if (result.ok) {
-        assert.strictEqual(result.value.needsThreading, true);
-        assert.ok(
-          result.value.tweets.length > 1,
-          `Expected > 1 tweets but got ${result.value.tweets.length}`
-        );
-        assert.strictEqual(result.value.strategy, "AUTO");
-        assert.ok("totalChars" in result.value);
-        assert.ok("estimatedReach" in result.value);
       }
     });
   });

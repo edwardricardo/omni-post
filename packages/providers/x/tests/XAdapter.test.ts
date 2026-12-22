@@ -1,12 +1,12 @@
 /**
  * @file XAdapter.test.ts
- * @description Core test suite for XAdapter — metadata, render, planThread, and
+ * @description Core test suite for XAdapter — metadata, render, and
  *   validateCredentials. The adapter takes credentials per-call; tests construct
  *   it via injected fake apiClientFactory (no network, no DB, no Redis).
  * @layer infrastructure
  */
 
-import { describe, it, beforeEach, vi, expect } from "vitest";
+import { describe, it, beforeEach, vi } from "vitest";
 import assert from "node:assert/strict";
 import { XAdapter } from "../src/XAdapter.js";
 import {
@@ -178,77 +178,6 @@ describe("XAdapter - render()", { concurrent: false }, () => {
 
     assert.ok(result.ok, "Render should succeed");
     assert.strictEqual(result.value.type, "single", "Should be single tweet");
-  });
-
-  it("carries the planner's estimated reach in the meta of a rendered thread", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost({ body: LONG_BODY });
-    const plan = adapter.planThread(post);
-    assert.ok(plan.ok, "planThread should succeed");
-
-    const result = adapter.render(post);
-
-    expect(result.ok).toBe(true);
-    expect(result).toMatchObject({
-      value: { type: "thread", meta: { estimatedReach: plan.value.estimatedReach } },
-    });
-  });
-});
-
-// ============================================================================
-// 3. PlanThread Tests
-// ============================================================================
-
-describe("XAdapter - planThread()", { concurrent: false }, () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("should not need threading for short content", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost({ body: SHORT_BODY });
-    const result = adapter.planThread(post);
-
-    assert.ok(result.ok, "planThread should succeed");
-    assert.strictEqual(result.value.needsThreading, false);
-    assert.strictEqual(result.value.tweets.length, 1);
-    assert.strictEqual(result.value.strategy, "SINGLE");
-  });
-
-  it("should plan threading for long content", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost({ body: LONG_BODY });
-    const result = adapter.planThread(post);
-
-    assert.ok(result.ok, "planThread should succeed");
-    assert.strictEqual(result.value.needsThreading, true);
-    assert.ok(result.value.tweets.length > 1);
-    assert.strictEqual(result.value.strategy, "AUTO");
-  });
-
-  it("should respect maxChars limit in each tweet fragment", () => {
-    const { adapter } = makeAdapter();
-    const post = createTestCanonicalPost({ body: LONG_BODY });
-    const result = adapter.planThread(post);
-
-    assert.ok(result.ok, "planThread should succeed");
-
-    for (const tweet of result.value.tweets) {
-      assert.ok(
-        tweet.estimatedChars <= 280,
-        `Tweet ${tweet.sequence} exceeds 280 chars: ${tweet.estimatedChars}`
-      );
-    }
-  });
-
-  it("should return CONTENT_TOO_LONG for extremely long content", () => {
-    const { adapter } = makeAdapter();
-    const extremeBody = "A".repeat(8000);
-    const post = createTestCanonicalPost({ body: extremeBody });
-    const result = adapter.planThread(post);
-
-    assert.strictEqual(result.ok, false);
-    assert.strictEqual((result as { error: string }).error, "CONTENT_TOO_LONG");
   });
 });
 

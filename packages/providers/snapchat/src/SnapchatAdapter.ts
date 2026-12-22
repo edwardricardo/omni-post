@@ -18,13 +18,11 @@ import type {
 import type {
   CanonicalPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 import { ok, err } from "@shared/types";
 import {
@@ -125,6 +123,10 @@ export class SnapchatAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
    *   by Snapchat. Used by ConnectChannel before persisting a channel.
+   * @param credentials - Raw credential payload; it must carry clientId, clientSecret,
+   *   accessToken, refreshToken and organizationId
+   * @returns `ok` when the API accepts the credentials; `AUTH_INVALID` when the structure is
+   *   invalid or the call fails, `AUTH_EXPIRED` when the call fails with status 401.
    */
   async validateCredentials(
     credentials: unknown
@@ -164,7 +166,11 @@ export class SnapchatAdapter implements ProviderAdapter {
    * @method render
    * @description Renders a canonical post into Snapchat story format.
    *   Snapchat stories require media; text-only posts are not supported.
-   *   Content is truncated to 250 characters if needed.
+   *   Content is truncated to 250 characters if needed. Only the first media item is kept.
+   * @param canonical - The canonical post to render
+   * @returns A `single` story content with the caption, the first media item and the story
+   *   metadata; `VALIDATION_ERROR` when the post has no media, `UNSUPPORTED_MEDIA` when the
+   *   first media type is not allowed.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     if (!canonical.media || canonical.media.length === 0) {
@@ -208,16 +214,11 @@ export class SnapchatAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method planThread
-   * @description Snapchat does not support threading. Always returns an error.
-   */
-  planThread(_canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return err("THREAD_PLANNING_FAILED");
-  }
-
-  /**
    * @method publishThread
    * @description Snapchat does not support threading. Always returns an error.
+   * @param _input - Thread publish input, unused
+   * @param _credentials - Raw credential payload, unused
+   * @returns Always `err("VALIDATION")`.
    */
   async publishThread(
     _input: ThreadPublishInput,
@@ -229,7 +230,15 @@ export class SnapchatAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Publishes a story to Snapchat. Uploads media first, then creates
-   *   a creative/story referencing the uploaded media.
+   *   a creative/story referencing the uploaded media. Only the first media item is used,
+   *   uploaded as video/mp4 for a video and as image/jpeg otherwise.
+   * @param input - The post to publish, with its body or text and its media
+   * @param credentials - Raw credential payload; it must carry clientId, clientSecret,
+   *   accessToken, refreshToken and organizationId
+   * @returns The creative id as provider post id, a snapchat.com story URL and the creative's
+   *   creation time; `AUTH` when the credential structure is invalid, `VALIDATION` when the
+   *   post has no media, `NETWORK` when the circuit breaker is open, otherwise the publish
+   *   error mapped from the failure.
    */
   async publish(
     input: PublishInput,
@@ -291,7 +300,14 @@ export class SnapchatAdapter implements ProviderAdapter {
   /**
    * @method fetchAnalytics
    * @description Fetches analytics for a Snapchat story/creative.
-   *   Uses the channelId as the creative ID for analytics lookup.
+   *   Uses the channelId as the creative ID for analytics lookup. The `since` and `until`
+   *   bounds are echoed back and do not filter the data.
+   * @param query - The channel id, used as the creative id, and the optional window bounds
+   * @param credentials - Raw credential payload; it must carry clientId, clientSecret,
+   *   accessToken, refreshToken and organizationId
+   * @returns The channel id, the window and the metrics (views, unique views, shares,
+   *   screenshots, swipe-ups, average view time; likes and comments are 0); `AUTH` when the
+   *   credential structure is invalid, otherwise `NETWORK` on any failure.
    */
   async fetchAnalytics(
     query: { channelId: string; since?: Date; until?: Date },
@@ -347,6 +363,8 @@ export class SnapchatAdapter implements ProviderAdapter {
  * @function createSnapchatAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional apiClient factory for tests).
+ * @param deps - Optional logger and API client factory
+ * @returns A new SnapchatAdapter that uses the given dependencies.
  */
 export function createSnapchatAdapter(deps: SnapchatAdapterDeps = {}): SnapchatAdapter {
   return new SnapchatAdapter(deps);

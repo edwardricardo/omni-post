@@ -706,32 +706,6 @@ export class FacebookApiClient {
   }
 
   /**
-   * @method getCircuitBreakerStatus
-   * @description Reads the state of every circuit of this client's breaker.
-   * @returns The status of each circuit, by its key
-   */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /**
-   * @method getMetricsRegistry
-   * @description Gives the Prometheus registry that holds this client's circuit-breaker metrics.
-   * @returns The metrics registry
-   */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /**
-   * @method clearCache
-   * @description Drops every cached response of this client's circuit breaker.
-   */
-  clearCache(): void {
-    circuitBreaker.clearCache("facebook-api");
-  }
-
-  /**
    * @method forceCircuitBreakerOpen
    * @description Opens every circuit of one Facebook operation, across all its partitions.
    * @param operation - The operation name, such as `post-to-page`

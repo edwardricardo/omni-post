@@ -11,7 +11,6 @@ import type {
   SnapchatOrganizationsResponse,
   SnapchatStoryResponse,
   SnapchatStoryAnalytics,
-  SnapchatTokenRefreshResponse,
 } from "./types.js";
 
 /** Default empty analytics used as fallback when parsing fails. */
@@ -145,27 +144,5 @@ export function parseAnalyticsResponse(data: unknown): SnapchatStoryAnalytics {
     swipe_ups: Number(statsObj.swipe_ups || 0),
     shares: Number(statsObj.shares || 0),
     avg_view_time_seconds: Number(statsObj.avg_view_time_seconds || 0),
-  };
-}
-
-/**
- * @function parseTokenResponse
- * @description Parses the OAuth token refresh response into typed token data.
- * @param data - Raw API response
- * @returns Typed token refresh response
- */
-export function parseTokenResponse(data: unknown): SnapchatTokenRefreshResponse {
-  if (!data || typeof data !== "object") {
-    throw new Error("Invalid token refresh response from Snapchat API");
-  }
-
-  const tokenObj = data as Record<string, unknown>;
-
-  return {
-    access_token: String(tokenObj.access_token || ""),
-    token_type: String(tokenObj.token_type || "bearer"),
-    expires_in: Number(tokenObj.expires_in || 3600),
-    refresh_token: String(tokenObj.refresh_token || ""),
-    scope: String(tokenObj.scope || ""),
   };
 }

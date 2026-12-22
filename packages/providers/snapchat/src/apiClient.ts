@@ -19,7 +19,6 @@ import type {
   SnapchatMediaUploadResponse,
   SnapchatStoryResponse,
   SnapchatStoryAnalytics,
-  SnapchatTokenRefreshResponse,
 } from "./types.js";
 import {
   EMPTY_ANALYTICS,
@@ -27,7 +26,6 @@ import {
   parseOrganizationsResponse,
   parseStoryResponse,
   parseAnalyticsResponse,
-  parseTokenResponse,
 } from "./responseParsers.js";
 
 const logger = createLogger("provider:snapchat:api-client");
@@ -39,7 +37,6 @@ const registry = new client.Registry();
 const circuitBreaker = createExternalApiCircuitBreaker(registry, process.env.REDIS_URL);
 
 const SNAPCHAT_API_BASE = "https://adsapi.snapchat.com/v1";
-const SNAPCHAT_AUTH_URL = "https://accounts.snapchat.com/login/oauth2/access_token";
 
 /**
  * @class SnapchatApiClient
@@ -273,73 +270,21 @@ export class SnapchatApiClient {
   }
 
   /**
-   * @method refreshAccessToken
-   * @description Refreshes the access token using the refresh token.
-   * @returns New token data including access_token and refresh_token
+   * @method forceCircuitBreakerOpen
+   * @description Forces the circuit breaker open for an operation of `snapchat-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
    */
-  async refreshAccessToken(): Promise<SnapchatTokenRefreshResponse> {
-    const apiCall = async (): Promise<SnapchatTokenRefreshResponse> => {
-      const params = new URLSearchParams({
-        grant_type: "refresh_token",
-        refresh_token: this.credentials.refreshToken,
-        client_id: this.credentials.clientId,
-        client_secret: this.credentials.clientSecret,
-      });
-
-      const response = await fetch(SNAPCHAT_AUTH_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/x-www-form-urlencoded" },
-        body: params.toString(),
-      });
-
-      if (!response.ok) {
-        const errorBody = await response.text().catch(() => "Unknown error");
-        const error = new Error(`Token refresh failed: ${response.status} - ${errorBody}`);
-        Object.assign(error, { status: response.status });
-        throw error;
-      }
-
-      const data: unknown = await response.json();
-      return parseTokenResponse(data);
-    };
-
-    return circuitBreaker.call("snapchat-api", "refresh-token", apiCall, [], {
-      timeout: 15000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 60000,
-      maxRetries: 2,
-      baseDelay: 2000,
-      maxDelay: 10000,
-      jitterEnabled: true,
-      cacheEnabled: false,
-      fallbackEnabled: false,
-      // Do-not-regress: refresh-token stays UNCACHED (secret); the discriminant
-      // only partitions STATE per credential (W-1), it does not enable caching.
-      cacheKeyDiscriminant: hashCallScope(this.credentials),
-    });
-  }
-
-  /** Returns the current status of all Snapchat API circuit breakers. */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /** Returns the Prometheus metrics registry for monitoring. */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /** Clears cached responses for Snapchat API operations. */
-  clearCache(): void {
-    circuitBreaker.clearCache("snapchat-api");
-  }
-
-  /** Forces a circuit breaker to OPEN state (testing/emergency). */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("snapchat-api", operation);
   }
 
-  /** Forces a circuit breaker to CLOSED state (testing/emergency). */
+  /**
+   * @method forceCircuitBreakerClose
+   * @description Forces the circuit breaker closed for an operation of `snapchat-api`.
+   * @param operation - Operation name the breaker is registered under
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
+   */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("snapchat-api", operation);
   }

@@ -884,17 +884,6 @@ describe("LinkedInAdapter - Threading", { concurrency: 1 }, () => {
     vi.clearAllMocks();
   });
 
-  it("planThread returns THREAD_PLANNING_FAILED error", () => {
-    const { adapter } = makeAdapter();
-    const post = makeCanonicalPost();
-    const result = adapter.planThread(post);
-
-    assert.strictEqual(result.ok, false);
-    if (!result.ok) {
-      assert.strictEqual(result.error, "THREAD_PLANNING_FAILED");
-    }
-  });
-
   it("publishThread returns VALIDATION error", async () => {
     const { adapter } = makeAdapter();
     const result = await adapter.publishThread(

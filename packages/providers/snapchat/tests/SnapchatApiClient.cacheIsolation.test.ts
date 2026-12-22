@@ -19,6 +19,8 @@
 
 import { describe, it, beforeEach, afterAll, vi } from "vitest";
 import assert from "node:assert/strict";
+import client from "prom-client";
+import { createExternalApiCircuitBreaker } from "@adapters/external-apis";
 import { SnapchatApiClient } from "../src/apiClient.js";
 import type { SnapchatCredentials } from "../src/types.js";
 
@@ -71,8 +73,9 @@ describe(
     beforeEach(() => {
       vi.clearAllMocks();
       installRoutedFetch();
-      // Isolate from any breaker cache state leaked by a prior test in this file.
-      new SnapchatApiClient(CREDS_A).clearCache();
+      // Isolate from any breaker cache state leaked by a prior test in this file. The client
+      // calls the process's one breaker, which this call returns whatever registry it is given.
+      createExternalApiCircuitBreaker(new client.Registry()).clearCache("snapchat-api");
     });
 
     afterAll(() => {
