@@ -110,30 +110,6 @@ export class PrismaGlossaryRepository implements GlossaryRepository {
   }
 
   /**
-   * @method findById
-   * @description Reads one glossary entry with its embedding.
-   * @param id - The row's id
-   * @returns The glossary entry, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
-   */
-  async findById(id: string): Promise<Result<GlossaryEntry, GlossaryRepositoryError>> {
-    try {
-      const rows = await this.prisma.$queryRaw<GlossaryRow[]>(Prisma.sql`
-        SELECT id, "accountId", locale, term, definition, usage,
-               embedding::text AS embedding,
-               "embeddingModel", "createdAt", "updatedAt"
-        FROM "Glossary"
-        WHERE id = ${id}
-        LIMIT 1
-      `);
-      const row = rows[0];
-      if (!row) return err("NOT_FOUND");
-      return ok(rowToEntry(row));
-    } catch {
-      return err("PERSISTENCE_ERROR");
-    }
-  }
-
-  /**
    * @method delete
    * @description Deletes one glossary entry.
    * @param id - The row's id

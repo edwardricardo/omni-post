@@ -70,7 +70,6 @@ import {
 import { PostAggregate, ProjectId, TrackedLink } from "@core/domain/index.js";
 import { PrismaPostRepository, PrismaUnitOfWork } from "@adapters/db-prisma";
 import { PrismaCrisisProjectRepository } from "../../src/infrastructure/repositories/PrismaCrisisProjectRepository.js";
-import { PrismaProjectRepository } from "../../src/infrastructure/repositories/PrismaProjectRepository.js";
 import { PrismaTrackedLinkRepository } from "../../src/infrastructure/repositories/PrismaTrackedLinkRepository.js";
 import {
   ambientTenantContextProvider,
@@ -367,40 +366,6 @@ describe("a repository write inside a unit of work runs on the transaction's con
     await seedClient.account.deleteMany({ where: { id: accountId } });
     await seedClient.$disconnect();
     await appRoleClient.$disconnect();
-  });
-
-  it("persists a project through the unit of work instead of failing the tenant policy", async () => {
-    // The project starts out of crisis mode whichever test of this describe ran before.
-    await seedClient.project.update({
-      where: { id: projectId },
-      data: { isInCrisisMode: false, crisisStartedAt: null, crisisReason: null },
-    });
-
-    const repository = new PrismaProjectRepository(guardedClient);
-
-    await withTenantContext({ accountId }, async () => {
-      const found = await repository.findById(ProjectId.fromStringUnsafe(projectId));
-      assert.ok(found.ok, "the seeded project must be readable under a bound tenant context");
-
-      const project = found.value;
-      assert.ok(project.enterCrisisMode("unit-of-work write channel"), "fixture precondition");
-
-      await unitOfWork.executeInTransaction(async () => {
-        const saved = await repository.save(project);
-        assert.ok(
-          saved.ok,
-          "the save was refused inside the unit of work: it ran on the base client, on a " +
-            "connection the unit of work never bound `app.account_id` on, so the tenant " +
-            `policy rejected the row (${saved.ok ? "" : String(saved.error).slice(0, 200)})`
-        );
-      });
-    });
-
-    const persisted = await seedClient.project.findUnique({
-      where: { id: projectId },
-      select: { isInCrisisMode: true },
-    });
-    assert.equal(persisted?.isInCrisisMode, true, "the committed row does not carry the write");
   });
 
   it("persists a crisis-mode change through the unit of work instead of failing the tenant policy", async () => {

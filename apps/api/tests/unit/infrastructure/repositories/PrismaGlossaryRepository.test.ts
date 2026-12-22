@@ -100,14 +100,7 @@ describe("PrismaGlossaryRepository", () => {
     if (!result.ok) expect(result.error).toBe("PERSISTENCE_ERROR");
   });
 
-  it("findById returns NOT_FOUND when the raw query returns no rows", async () => {
-    prisma.$queryRaw.mockResolvedValue([]);
-    const result = await repo.findById("missing");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_FOUND");
-  });
-
-  it("findById parses the pgvector text representation into number[]", async () => {
+  it("listByAccountLocale parses the pgvector text representation into number[]", async () => {
     prisma.$queryRaw.mockResolvedValue([
       {
         id: "g-1",
@@ -123,10 +116,10 @@ describe("PrismaGlossaryRepository", () => {
       },
     ]);
 
-    const result = await repo.findById("g-1");
+    const result = await repo.listByAccountLocale("acc-1", "es");
     expect(result.ok).toBe(true);
     if (result.ok) {
-      expect(result.value.embedding).toEqual([0.1, 0.2, 0.3]);
+      expect(result.value[0]?.embedding).toEqual([0.1, 0.2, 0.3]);
     }
   });
 

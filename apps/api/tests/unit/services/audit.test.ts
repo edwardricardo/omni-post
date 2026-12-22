@@ -127,9 +127,6 @@ describe("emitAudit — actorType derivation", () => {
       create: async () => {
         throw new Error("db down");
       },
-      findByUser: async () => [],
-      findByResource: async () => [],
-      findByAccount: async () => [],
       anonymizeUser: async () => 0,
     };
     await expect(

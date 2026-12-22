@@ -51,8 +51,6 @@ function makeRepo(): AccountRepositoryPort & RepoSpies {
     restore: vi.fn(async () => ok(undefined)),
     hardDelete: vi.fn(async () => ok(undefined)),
     countHardDeleteImpact: vi.fn(async () => ({ posts: 0, childRows: 0 })),
-    exists: vi.fn(async () => false),
-    findAll: vi.fn(async () => []),
   };
   return repo as unknown as AccountRepositoryPort & RepoSpies;
 }

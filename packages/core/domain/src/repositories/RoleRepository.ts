@@ -50,14 +50,6 @@ export interface RoleRepository {
   findPermissionNamesByName(name: string): Promise<string[]>;
 
   /**
-   * Find a role with its permissions and assigned-user count.
-   *
-   * @param name - Role name
-   * @returns The enriched role, or null when no role matches
-   */
-  findInfoByName(name: string): Promise<RoleWithPermissionsDto | null>;
-
-  /**
    * List every active role with permissions and user counts, highest level first.
    *
    * @returns Active roles enriched with permissions and user counts

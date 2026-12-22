@@ -111,48 +111,12 @@ export class PublishStatus {
   }
 
   /**
-   * @method publishing
-   * @description Factory for the PUBLISHING status.
-   * @returns The PUBLISHING status
-   */
-  static publishing(): PublishStatus {
-    return new PublishStatus(PUBLISH_STATUS.PUBLISHING);
-  }
-
-  /**
-   * @method published
-   * @description Factory for the PUBLISHED status.
-   * @returns The PUBLISHED status
-   */
-  static published(): PublishStatus {
-    return new PublishStatus(PUBLISH_STATUS.PUBLISHED);
-  }
-
-  /**
-   * @method failed
-   * @description Factory for the FAILED status.
-   * @returns The FAILED status
-   */
-  static failed(): PublishStatus {
-    return new PublishStatus(PUBLISH_STATUS.FAILED);
-  }
-
-  /**
    * @method pendingReview
    * @description Factory for the PENDING_REVIEW status.
    * @returns The PENDING_REVIEW status
    */
   static pendingReview(): PublishStatus {
     return new PublishStatus(PUBLISH_STATUS.PENDING_REVIEW);
-  }
-
-  /**
-   * @method cancelled
-   * @description Factory for the CANCELLED status.
-   * @returns The CANCELLED status
-   */
-  static cancelled(): PublishStatus {
-    return new PublishStatus(PUBLISH_STATUS.CANCELLED);
   }
 
   /**

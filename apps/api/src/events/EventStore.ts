@@ -195,28 +195,6 @@ export class PostgreSQLEventStore implements IEventStore {
   }
 
   /**
-   * @method getAllEvents
-   * @description Reads events across every stream in global sequence order, at most 1000 per
-   *   call. A database error is logged and rethrown.
-   * @param fromPosition - The first global sequence to return; the start of the log when absent
-   * @returns Up to 1000 event envelopes, lowest sequence first
-   */
-  async getAllEvents(fromPosition?: number): Promise<EventEnvelope[]> {
-    try {
-      const storedEvents = await this.prisma.storedEvent.findMany({
-        ...(fromPosition !== undefined && { where: { sequence: { gte: BigInt(fromPosition) } } }),
-        orderBy: { sequence: "asc" },
-        take: 1000,
-      });
-
-      return storedEvents.map((evt) => this.mapToEventEnvelope(evt));
-    } catch (error) {
-      logger.error({ err: error }, "Failed to get all events");
-      throw error;
-    }
-  }
-
-  /**
    * @method getEventsByType
    * @description Reads the events of one type across every stream, newest first, at most 1000 per
    *   call. A database error is logged and rethrown.

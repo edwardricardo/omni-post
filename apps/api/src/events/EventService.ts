@@ -12,12 +12,7 @@ import {
   EventHandler,
   createEventStoreEvent,
   EVENT_TYPES,
-  PostCreatedEvent as _PostCreatedEvent,
-  PostUpdatedEvent as _PostUpdatedEvent,
-  PostScheduledEvent as _PostScheduledEvent,
   PostPublishedEvent as _PostPublishedEvent,
-  ChannelConnectedEvent as _ChannelConnectedEvent,
-  AnalyticsCollectedEvent as _AnalyticsCollectedEvent,
   UserActionEvent,
 } from "@shared/types/events.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";

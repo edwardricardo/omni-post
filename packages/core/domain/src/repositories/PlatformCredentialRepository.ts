@@ -62,11 +62,6 @@ export interface PlatformCredentialRepository {
   ): Promise<Result<void, CredentialStoreError>>;
 
   /**
-   * Count active credential rows in `group` (no decryption).
-   */
-  countGroupCredentials(group: CredentialGroup): Promise<Result<number, CredentialStoreError>>;
-
-  /**
    * List distinct groups that have at least one active credential.
    */
   listGroupsWithActiveCredentials(): Promise<Result<CredentialGroup[], CredentialStoreError>>;

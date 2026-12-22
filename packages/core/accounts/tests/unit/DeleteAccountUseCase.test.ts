@@ -32,8 +32,6 @@ function makeRepo(): AccountRepositoryPort & {
     restore: vi.fn(async () => ok(undefined)),
     hardDelete: vi.fn(async () => ok(undefined)),
     countHardDeleteImpact: vi.fn(async () => ({ posts: 0, childRows: 0 })),
-    exists: vi.fn(async () => true),
-    findAll: vi.fn(async () => []),
   };
   return repo as unknown as AccountRepositoryPort & {
     delete: ReturnType<typeof vi.fn>;
@@ -114,7 +112,6 @@ describe("DeleteAccountUseCase", () => {
       expect(repo.hardDelete).not.toHaveBeenCalled();
       // Not even a read: a foreign id must not reach persistence at all.
       expect(repo.findById).not.toHaveBeenCalled();
-      expect(repo.exists).not.toHaveBeenCalled();
     });
 
     it("fails closed on an unknown caller kind instead of falling through to the delete", async () => {

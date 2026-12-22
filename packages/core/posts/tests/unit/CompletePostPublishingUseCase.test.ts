@@ -17,6 +17,8 @@ import {
   PostId,
   ProjectId,
   PublishStatus,
+  PUBLISH_STATUS,
+  type PublishStatusValue,
   Content,
   VersionConflictError,
   EntityNotFoundError,
@@ -44,6 +46,13 @@ const CHANNEL_B = "33333333-3333-4333-8333-333333333333";
  * "overwritten with the same value" (R4).
  */
 const FIXTURE_PUBLISHED_AT = new Date("2024-01-01T00:00:00.000Z");
+
+/** A status built through `fromString`, the factory the production reads use. */
+function statusOf(value: PublishStatusValue): PublishStatus {
+  const result = PublishStatus.fromString(value);
+  assert.ok(result.ok, `fixture status ${value} must build`);
+  return result.value;
+}
 
 function makePost(options?: {
   status?: PublishStatus;
@@ -282,7 +291,7 @@ describe("CompletePostPublishingUseCase", () => {
 
     it("answers an already-PUBLISHED post with applied:false, no save, and the ORIGINAL publishedAt", async () => {
       const post = makePost({
-        status: PublishStatus.published(),
+        status: statusOf(PUBLISH_STATUS.PUBLISHED),
         publishedAt: FIXTURE_PUBLISHED_AT,
       });
       const repo = makePostRepo({ post });
@@ -306,10 +315,10 @@ describe("CompletePostPublishingUseCase", () => {
     });
 
     it("refuses fail-closed when a PUBLISHED row carries no publishedAt, rather than fabricating one", async () => {
-      // Reachable in principle: `bulkUpdateStatus` and the direct status writers
-      // bypass the aggregate, so a PUBLISHED row with a NULL timestamp can exist.
+      // Reachable in principle: the direct status writers bypass the aggregate, so a
+      // PUBLISHED row with a NULL timestamp can exist.
       // Inventing a timestamp would mint a publication record that never happened.
-      const post = makePost({ status: PublishStatus.published() });
+      const post = makePost({ status: statusOf(PUBLISH_STATUS.PUBLISHED) });
       const repo = makePostRepo({ post });
       const useCase = new CompletePostPublishingUseCase(
         repo.port,
@@ -354,7 +363,7 @@ describe("CompletePostPublishingUseCase", () => {
       // SUCCESSFUL promotion presents a token that promotion already outdated.
       const repo = makePostRepo({
         post: makePost({
-          status: PublishStatus.published(),
+          status: statusOf(PUBLISH_STATUS.PUBLISHED),
           version: 9,
           publishedAt: FIXTURE_PUBLISHED_AT,
         }),
@@ -416,7 +425,7 @@ describe("CompletePostPublishingUseCase", () => {
     });
 
     it("refuses a CANCELLED origin — the state machine allows only CANCELLED to DRAFT", async () => {
-      const repo = makePostRepo({ post: makePost({ status: PublishStatus.cancelled() }) });
+      const repo = makePostRepo({ post: makePost({ status: statusOf(PUBLISH_STATUS.CANCELLED) }) });
       const useCase = new CompletePostPublishingUseCase(
         repo.port,
         makeChannelRepo(),
@@ -450,7 +459,7 @@ describe("CompletePostPublishingUseCase", () => {
     });
 
     it("promotes a FAILED origin — FAILED to PUBLISHING is a legal edge, so a post the provider published is truthfully PUBLISHED", async () => {
-      const post = makePost({ status: PublishStatus.failed() });
+      const post = makePost({ status: statusOf(PUBLISH_STATUS.FAILED) });
       const repo = makePostRepo({ post });
       const useCase = new CompletePostPublishingUseCase(
         repo.port,
@@ -527,7 +536,7 @@ describe("CompletePostPublishingUseCase", () => {
     });
 
     it("does not start publishing twice when the persisted state is already PUBLISHING", async () => {
-      const post = makePost({ status: PublishStatus.publishing() });
+      const post = makePost({ status: statusOf(PUBLISH_STATUS.PUBLISHING) });
       const seen: string[] = [];
       const repo = makePostRepo({ post });
       repo.save.mockImplementation(async (aggregate: PostAggregate) => {
@@ -554,7 +563,9 @@ describe("CompletePostPublishingUseCase", () => {
       // This path emits no such event, so every channel read it makes is spent
       // inside the interactive transaction on a value nothing reads — and the
       // cost is N sequential reads, one per channel.
-      const repo = makePostRepo({ post: makePost({ status: PublishStatus.publishing() }) });
+      const repo = makePostRepo({
+        post: makePost({ status: statusOf(PUBLISH_STATUS.PUBLISHING) }),
+      });
       const channelRepo = makeChannelRepo();
       const channelFindById = channelRepo.findById as unknown as ReturnType<typeof vi.fn>;
       const useCase = new CompletePostPublishingUseCase(repo.port, channelRepo, makeRecordingUow());

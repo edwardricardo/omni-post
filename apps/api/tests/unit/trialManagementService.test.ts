@@ -66,7 +66,6 @@ function makeDeps() {
     },
     subscriptionQueryRepo: {
       getDetailByAccountId: vi.fn().mockResolvedValue(null),
-      getTrialStatusByAccountId: vi.fn().mockResolvedValue(null),
     },
     subscriptionPlanService: {
       calculateTrialInfo: vi.fn().mockReturnValue({

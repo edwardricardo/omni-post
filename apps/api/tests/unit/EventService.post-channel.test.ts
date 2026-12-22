@@ -5,7 +5,11 @@
  */
 import { describe, it, expect } from "vitest";
 import { createChannelEvent } from "../../src/events/EventService.js";
-import { EVENT_TYPES, validateEvent } from "@shared/types/events.js";
+
+/** Channel event types the factory is exercised with; it takes any type string. */
+const CHANNEL_CONNECTED = "channel.connected";
+const CHANNEL_DISCONNECTED = "channel.disconnected";
+const CHANNEL_RATE_LIMIT_REACHED = "channel.rate-limit-reached";
 
 // ============================================================================
 // createChannelEvent Tests
@@ -15,7 +19,7 @@ describe("createChannelEvent", () => {
   describe("Event Structure Validation", () => {
     it("should create event with aggregateType 'Channel'", () => {
       const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
+        CHANNEL_CONNECTED,
         "ch-123",
         "project-456",
         { provider: "twitter", externalId: "tw-789" },
@@ -24,19 +28,19 @@ describe("createChannelEvent", () => {
 
       expect(event.aggregateType).toBe("Channel");
       expect(event.aggregateId).toBe("ch-123");
-      expect(event.type).toBe(EVENT_TYPES.CHANNEL_CONNECTED);
+      expect(event.type).toBe(CHANNEL_CONNECTED);
     });
 
     it("should generate unique IDs for different channel events", () => {
       const event1 = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
+        CHANNEL_CONNECTED,
         "ch-123",
         "project-456",
         {},
         { source: "OAuth" }
       );
       const event2 = createChannelEvent(
-        EVENT_TYPES.CHANNEL_DISCONNECTED,
+        CHANNEL_DISCONNECTED,
         "ch-123",
         "project-456",
         {},
@@ -50,7 +54,7 @@ describe("createChannelEvent", () => {
   describe("Data Merging Logic", () => {
     it("should merge channelId and projectId into data", () => {
       const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
+        CHANNEL_CONNECTED,
         "ch-123",
         "project-456",
         { provider: "twitter" },
@@ -65,7 +69,7 @@ describe("createChannelEvent", () => {
     it("should preserve complex channel data", () => {
       const connectedAt = new Date("2025-01-10T12:00:00Z");
       const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
+        CHANNEL_CONNECTED,
         "ch-123",
         "project-456",
         {
@@ -88,61 +92,51 @@ describe("createChannelEvent", () => {
 
   describe("Event Type Variations", () => {
     it("should create CHANNEL_CONNECTED events correctly", () => {
-      const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
-        "ch-123",
-        "project-456",
-        {
-          provider: "instagram",
-          externalId: "ig-789",
-          name: "@testaccount",
-          connectedAt: new Date(),
-          permissions: ["read", "write"],
-        },
-        { source: "OAuth" }
-      );
+      const data = {
+        provider: "instagram",
+        externalId: "ig-789",
+        name: "@testaccount",
+        connectedAt: new Date(),
+        permissions: ["read", "write"],
+      };
+      const event = createChannelEvent(CHANNEL_CONNECTED, "ch-123", "project-456", data, {
+        source: "OAuth",
+      });
 
-      expect(validateEvent(event)).toBeTruthy();
+      expect(event.type).toBe(CHANNEL_CONNECTED);
+      expect(event.data).toStrictEqual({ channelId: "ch-123", projectId: "project-456", ...data });
     });
 
     it("should create CHANNEL_DISCONNECTED events correctly", () => {
-      const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_DISCONNECTED,
-        "ch-123",
-        "project-456",
-        {
-          provider: "facebook",
-          reason: "Token expired",
-          disconnectedAt: new Date(),
-        },
-        { source: "Worker" }
-      );
+      const data = { provider: "facebook", reason: "Token expired", disconnectedAt: new Date() };
+      const event = createChannelEvent(CHANNEL_DISCONNECTED, "ch-123", "project-456", data, {
+        source: "Worker",
+      });
 
-      expect(validateEvent(event)).toBeTruthy();
+      expect(event.type).toBe(CHANNEL_DISCONNECTED);
+      expect(event.data).toStrictEqual({ channelId: "ch-123", projectId: "project-456", ...data });
     });
 
     it("should create CHANNEL_RATE_LIMIT_REACHED events correctly", () => {
-      const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_RATE_LIMIT_REACHED,
-        "ch-123",
-        "project-456",
-        {
-          provider: "twitter",
-          limitType: "posts_per_hour",
-          resetAt: new Date(Date.now() + 3600000),
-          requestCount: 100,
-        },
-        { source: "RateLimiter" }
-      );
+      const data = {
+        provider: "twitter",
+        limitType: "posts_per_hour",
+        resetAt: new Date(Date.now() + 3600000),
+        requestCount: 100,
+      };
+      const event = createChannelEvent(CHANNEL_RATE_LIMIT_REACHED, "ch-123", "project-456", data, {
+        source: "RateLimiter",
+      });
 
-      expect(validateEvent(event)).toBeTruthy();
+      expect(event.type).toBe(CHANNEL_RATE_LIMIT_REACHED);
+      expect(event.data).toStrictEqual({ channelId: "ch-123", projectId: "project-456", ...data });
     });
   });
 
   describe("Metadata Propagation", () => {
     it("should handle OAuth source events", () => {
       const event = createChannelEvent(
-        EVENT_TYPES.CHANNEL_CONNECTED,
+        CHANNEL_CONNECTED,
         "ch-123",
         "project-456",
         {},

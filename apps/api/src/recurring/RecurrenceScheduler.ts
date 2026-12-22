@@ -7,10 +7,7 @@
  *              service invokes CreatePostFromRecurrenceUseCase to clone +
  *              schedule the resulting Post.
  *
- *              Inline post creation (no intermediate queue). The
- *              `RECURRING_POSTS` queue constant remains unused; if tick
- *              latency or fan-out grows, the implementation can be
- *              promoted to BullMQ job schedulers later.
+ *              Posts are created inline, with no intermediate queue.
  * @layer infrastructure
  */
 

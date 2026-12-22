@@ -630,7 +630,7 @@ describe("Domain Entities", () => {
       expect(result.ok).toBeTruthy();
       if (result.ok) {
         expect(result.value.name).toBe("My Project");
-        expect(result.value.locale).toBe("en");
+        expect(result.value.toJSON().locale).toBe("en");
       }
     });
 
@@ -661,7 +661,7 @@ describe("Domain Entities", () => {
 
       expect(result.ok).toBeTruthy();
       if (result.ok) {
-        expect(result.value.locale).toBe("en");
+        expect(result.value.toJSON().locale).toBe("en");
       }
     });
 
@@ -670,7 +670,7 @@ describe("Domain Entities", () => {
         const result = Project.create({ accountId, name: "Test", locale });
 
         assert.ok(result.ok);
-        expect(result.value.locale).toBe(locale);
+        expect(result.value.toJSON().locale).toBe(locale);
       }
     });
 

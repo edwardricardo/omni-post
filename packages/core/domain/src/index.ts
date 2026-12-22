@@ -117,7 +117,6 @@ export * from "./repositories/ConversionRepository.js";
 
 // Analytics: read/query/write/aggregation/thread ports + dimension/metric registries + report schema
 export * from "./repositories/AnalyticsReadRepository.js";
-export * from "./repositories/AnalyticsQueryRepository.js";
 export * from "./repositories/AnalyticsWriteRepository.js";
 export * from "./repositories/AnalyticsAggregationQueryPort.js";
 export * from "./repositories/ThreadReadRepository.js";

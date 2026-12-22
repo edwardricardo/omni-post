@@ -177,56 +177,6 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
   }
 
   /**
-   * @method save
-   * @description Persists a project through an upsert keyed on its ID, serializing the crisis-mode history to ISO strings.
-   * Any thrown error is returned as a failure instead of propagating.
-   * @param project - Project aggregate to create or update
-   * @returns Success, or the error raised by the write
-   */
-  async save(project: Project): Promise<Result<void, Error>> {
-    try {
-      const crisisModeHistory = project.crisisModeHistory.map((entry) => ({
-        reason: entry.reason,
-        startedAt: entry.startedAt.toISOString(),
-        ...(entry.endedAt !== undefined && { endedAt: entry.endedAt.toISOString() }),
-      }));
-
-      // Resolve the client, exactly as `delete()` does: a write issued on the base client while
-      // a unit of work is open runs on a DIFFERENT connection — outside the caller's atomicity
-      // and outside the `app.account_id` the unit of work bound at tx start. Under a superuser
-      // that only broke atomicity, silently; under the application role the `tenant_isolation`
-      // policy refuses the row outright (SQLSTATE 42501).
-      await this.getClient().project.upsert({
-        where: { id: project.id.value },
-        create: {
-          id: project.id.value,
-          accountId: project.accountId.value,
-          name: project.name,
-          locale: project.locale,
-          isInCrisisMode: project.isInCrisisMode,
-          crisisStartedAt: project.crisisStartedAt ?? null,
-          crisisReason: project.crisisReason ?? null,
-          crisisModeHistory,
-          createdAt: project.createdAt,
-          updatedAt: project.updatedAt,
-        },
-        update: {
-          name: project.name,
-          locale: project.locale,
-          isInCrisisMode: project.isInCrisisMode,
-          crisisStartedAt: project.crisisStartedAt ?? null,
-          crisisReason: project.crisisReason ?? null,
-          crisisModeHistory,
-          updatedAt: project.updatedAt,
-        },
-      });
-      return ok(undefined);
-    } catch (error) {
-      return err(error instanceof Error ? error : new Error(String(error)));
-    }
-  }
-
-  /**
    * Resolve the client the CURRENT call must run on: the Unit of Work's
    * transaction client when one is active in this async context, the injected
    * base client otherwise. Without this, a statement issued inside
@@ -458,17 +408,6 @@ export class PrismaProjectRepository implements ProjectRepositoryPort {
     // the population that shows a project approaching them.
     recordHardDeleteImpact("project", impact);
     return impact;
-  }
-
-  /**
-   * @method exists
-   * @description Checks whether an active (non-deleted) project with the given ID exists.
-   * Joins the active Unit of Work transaction when one is open.
-   * @param id - Identifier of the project to look for
-   * @returns True when a live project has that ID
-   */
-  async exists(id: ProjectId): Promise<boolean> {
-    return this.existsOn(id, this.getClient());
   }
 
   /**

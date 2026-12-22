@@ -70,27 +70,6 @@ class ProviderRegistryService {
   }
 
   /**
-   * @method getActiveProviders
-   * @description The providers whose status is "active", the ones the product offers.
-   * @returns The metadata of each active provider
-   */
-  getActiveProviders(): ProviderMetadata[] {
-    return this.getAllProviders().filter((p) => p.status === "active");
-  }
-
-  /**
-   * @method getProvidersByCapability
-   * @description The active Platforms that have a capability enabled. A Platform the catalog holds
-   *   with another status is offered for nothing, so it is never listed as able to publish, read
-   *   analytics or anything else.
-   * @param capability - The capability the Platforms must have
-   * @returns The metadata of each active Platform with that capability
-   */
-  getProvidersByCapability(capability: keyof ProviderCapabilities): ProviderMetadata[] {
-    return this.getActiveProviders().filter((p) => p.capabilities[capability]);
-  }
-
-  /**
    * @method getProvidersWithAdapters
    * @description The providers of the catalog that have an adapter registered.
    * @returns The metadata of each provider with an adapter

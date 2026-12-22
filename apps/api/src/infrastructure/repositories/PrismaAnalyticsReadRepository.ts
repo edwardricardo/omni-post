@@ -9,13 +9,10 @@ import type { PrismaClient } from "@infra/prisma";
 import type {
   AnalyticsReadRepositoryPort,
   AnalyticsQueryOptions,
-  AnalyticsWithPost,
   AnalyticsWithRelations,
   EngagementMetrics,
-  PostWithAnalyticsAndContent,
   DailySummaryDto,
   MonthlySummaryDto,
-  HistoricalTrendDto,
   ProjectEntriesOptions,
 } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { AnalyticsDto } from "@core/domain/repositories/ReadModelDtos.js";
@@ -154,39 +151,6 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * @method getByChannelId
-   * @description Reads a channel's analytics entries, each with its post joined.
-   * @param channelId - The channel whose entries are read
-   * @param options - Capture range, provider, paging and ordering; newest capture first by
-   *   default
-   * @returns The channel's entries with their post
-   */
-  async getByChannelId(
-    channelId: string,
-    options: AnalyticsQueryOptions = {}
-  ): Promise<AnalyticsWithPost[]> {
-    const rows = await this.prisma.analytics.findMany({
-      where: {
-        channelId,
-        ...((options.startDate || options.endDate) && {
-          capturedAt: {
-            ...(options.startDate && { gte: options.startDate }),
-            ...(options.endDate && { lte: options.endDate }),
-          },
-        }),
-        ...(options.provider && { provider: options.provider as never }),
-      },
-      include: {
-        post: true,
-      },
-      ...(options.take !== undefined && { take: options.take }),
-      ...(options.skip !== undefined && { skip: options.skip }),
-      orderBy: options.orderBy ?? { capturedAt: "desc" },
-    });
-    return rows as unknown as AnalyticsWithPost[];
-  }
-
-  /**
    * @method getLatestForPosts
    * @description Reads the most recent analytics entry of each post in the set: it reads
    *   every entry newest first and keeps the first one of each post.
@@ -237,44 +201,6 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
   }
 
   /**
-   * @method getPostsWithAnalytics
-   * @description Reads a project's live posts with their analytics entries, contents and
-   *   media nested, in one query rather than one per post.
-   * @param projectId - The project whose posts are read
-   * @param options - The capture range and provider filter the nested entries, newest
-   *   capture first; paging and ordering apply to the posts, newest first by default
-   * @returns The posts with their entries, contents and media
-   */
-  async getPostsWithAnalytics(
-    projectId: string,
-    options: AnalyticsQueryOptions = {}
-  ): Promise<PostWithAnalyticsAndContent[]> {
-    const rows = await this.prisma.post.findMany({
-      where: { projectId, deletedAt: null },
-      include: {
-        analytics: {
-          where: {
-            ...((options.startDate || options.endDate) && {
-              capturedAt: {
-                ...(options.startDate && { gte: options.startDate }),
-                ...(options.endDate && { lte: options.endDate }),
-              },
-            }),
-            ...(options.provider && { provider: options.provider as never }),
-          },
-          orderBy: { capturedAt: "desc" },
-        },
-        contents: true,
-        media: true,
-      },
-      ...(options.take !== undefined && { take: options.take }),
-      ...(options.skip !== undefined && { skip: options.skip }),
-      orderBy: options.orderBy ?? { createdAt: "desc" },
-    });
-    return rows as unknown as PostWithAnalyticsAndContent[];
-  }
-
-  /**
    * @method getDailySummary
    * @description Reads a channel's daily summaries from the pre-aggregated
    *   `AnalyticsDailySummary` table, oldest day first.
@@ -320,68 +246,5 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
       orderBy: { month: "asc" },
     });
     return rows as unknown as MonthlySummaryDto[];
-  }
-
-  /**
-   * @method getHistoricalTrends
-   * @description Sums the monthly summaries of every live channel of a project into one row
-   *   per month, oldest first, from the first day of the month `months` months back.
-   * @param projectId - The project whose channels are summed
-   * @param months - How many months back the series starts
-   * @returns One row for each month that has a summary, and none when the project has no
-   *   channel
-   */
-  async getHistoricalTrends(projectId: string, months: number): Promise<HistoricalTrendDto[]> {
-    // Resolve all channel IDs belonging to this project
-    const channels = await this.prisma.channel.findMany({
-      where: { projectId, deletedAt: null },
-      select: { id: true },
-    });
-    const channelIds = channels.map((c) => c.id);
-
-    if (channelIds.length === 0) {
-      return [];
-    }
-
-    // Calculate the start date N months ago (first day of that month)
-    const startDate = new Date();
-    startDate.setMonth(startDate.getMonth() - months);
-    startDate.setDate(1);
-    startDate.setHours(0, 0, 0, 0);
-
-    const rows = await this.prisma.analyticsMonthlySummary.findMany({
-      where: {
-        channelId: { in: channelIds },
-        month: { gte: startDate },
-      },
-      orderBy: { month: "asc" },
-    });
-
-    // Group by month period and aggregate
-    const grouped = new Map<string, HistoricalTrendDto>();
-
-    for (const row of rows) {
-      const period = new Date(row.month).toISOString().slice(0, 7); // YYYY-MM
-      const existing = grouped.get(period);
-
-      if (existing) {
-        existing.totalViews += row.views;
-        existing.totalLikes += row.likes;
-        existing.totalComments += row.comments;
-        existing.totalShares += row.shares;
-        existing.totalEngagement += row.likes + row.comments + row.shares;
-      } else {
-        grouped.set(period, {
-          period,
-          totalViews: row.views,
-          totalLikes: row.likes,
-          totalComments: row.comments,
-          totalShares: row.shares,
-          totalEngagement: row.likes + row.comments + row.shares,
-        });
-      }
-    }
-
-    return Array.from(grouped.values());
   }
 }

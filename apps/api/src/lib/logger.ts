@@ -74,7 +74,6 @@ export function createLogger(name: string): Logger {
 // Pre-configured loggers for common use cases
 export const logger = createLogger("api");
 export const authLogger = createLogger("auth");
-export const providerLogger = createLogger("provider");
 
 /**
  * @description Creates a child logger that attaches the given bindings to every entry.

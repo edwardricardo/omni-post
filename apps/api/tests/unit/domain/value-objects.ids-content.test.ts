@@ -14,6 +14,14 @@ import {
   PublishStatus,
   PUBLISH_STATUS,
 } from "./value-objects.fixtures.js";
+import type { PublishStatusValue } from "@core/domain/index.js";
+
+/** A status built through `fromString`, the factory the production reads use. */
+function statusOf(value: PublishStatusValue): PublishStatus {
+  const result = PublishStatus.fromString(value);
+  if (!result.ok) throw new Error(`fixture status ${value} must build`);
+  return result.value;
+}
 
 describe("Domain Value Objects", () => {
   describe("Entity Identifiers", () => {
@@ -150,7 +158,7 @@ describe("Domain Value Objects", () => {
     });
 
     it("should reject invalid state transitions", () => {
-      const published = PublishStatus.published();
+      const published = statusOf(PUBLISH_STATUS.PUBLISHED);
       expect(published.canTransitionTo(PUBLISH_STATUS.DRAFT)).toBeFalsy();
       expect(published.isTerminal()).toBeTruthy();
     });
@@ -166,9 +174,9 @@ describe("Domain Value Objects", () => {
 
     it("should identify editable statuses", () => {
       expect(PublishStatus.draft().isEditable()).toBeTruthy();
-      expect(PublishStatus.failed().isEditable()).toBeTruthy();
-      expect(PublishStatus.published().isEditable()).toBeFalsy();
-      expect(PublishStatus.publishing().isEditable()).toBeFalsy();
+      expect(statusOf(PUBLISH_STATUS.FAILED).isEditable()).toBeTruthy();
+      expect(statusOf(PUBLISH_STATUS.PUBLISHED).isEditable()).toBeFalsy();
+      expect(statusOf(PUBLISH_STATUS.PUBLISHING).isEditable()).toBeFalsy();
     });
   }); // PublishStatus
 

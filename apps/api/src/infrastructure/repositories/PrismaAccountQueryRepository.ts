@@ -11,11 +11,9 @@ import { type Result, ok, err } from "@shared/types";
 import type {
   AccountQueryRepositoryPort,
   AccountWithProjects,
-  SubscriptionUpdateData,
   TrialStatsCounts,
 } from "@core/domain/repositories/AccountQueryRepository.js";
 import type { AccountDto } from "@core/domain/repositories/ReadModelDtos.js";
-import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 
 /**
  * PrismaAccountQueryRepository — implements AccountQueryRepositoryPort.
@@ -30,12 +28,15 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Find an account with its projects relation.
+   * @method findWithProjects
+   * @description Find an account with its projects relation.
    *
-   * Excludes soft-deleted accounts (`deletedAt: null`): a soft-deleted account is
-   * deleted, not suspended — suspension is a subscription-status flag, deletion is
-   * `deletedAt`. Uses findFirst (not findUnique) because `deletedAt` is not a unique
-   * column and cannot be added to a findUnique where.
+   *   Excludes soft-deleted accounts (`deletedAt: null`): a soft-deleted account is
+   *   deleted, not suspended — suspension is a subscription-status flag, deletion is
+   *   `deletedAt`. Uses findFirst (not findUnique) because `deletedAt` is not a unique
+   *   column and cannot be added to a findUnique where.
+   * @param accountId - The account's id
+   * @returns The account with its projects, or NOT_FOUND
    */
   async findWithProjects(accountId: string): Promise<Result<AccountWithProjects, "NOT_FOUND">> {
     const account = await this.prisma.account.findFirst({
@@ -49,23 +50,13 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   }
 
   /**
-   * Find multiple accounts with their projects in a single query.
+   * @method findById
+   * @description Find a single account by ID without loading the projects relation.
    *
-   * Returns only accounts that actually exist (missing IDs are silently skipped).
-   */
-  async findManyWithProjects(accountIds: string[]): Promise<AccountWithProjects[]> {
-    const rows = await this.prisma.account.findMany({
-      where: { id: { in: accountIds }, deletedAt: null },
-      include: { projects: true },
-    });
-    return rows as unknown as AccountWithProjects[];
-  }
-
-  /**
-   * Find a single account by ID without loading the projects relation.
-   *
-   * Lighter than findWithProjects — use when only the base Account row is needed
-   * (e.g., audit logging in suspendSubscription).
+   *   Lighter than findWithProjects — use when only the base Account row is needed
+   *   (e.g., audit logging in suspendSubscription).
+   * @param accountId - The account's id
+   * @returns The account, or NOT_FOUND
    */
   async findById(accountId: string): Promise<Result<AccountDto, "NOT_FOUND">> {
     const account = await this.prisma.account.findFirst({
@@ -77,79 +68,12 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   }
 
   /**
-   * Find a single account by email address without loading the projects relation.
-   *
-   * Email is reduced to its canonical identity form before the query, through
-   * the same helper the write paths use. This site previously lowercased
-   * WITHOUT trimming while the command-side repository did both, so the two
-   * disagreed on any padded address.
-   */
-  async findByEmail(email: string): Promise<Result<AccountDto, "NOT_FOUND">> {
-    const account = await this.prisma.account.findFirst({
-      where: { email: normalizeEmail(email), deletedAt: null },
-    });
-
-    if (!account) return err("NOT_FOUND");
-    return ok(account as unknown as AccountDto);
-  }
-
-  /**
-   * Partially update subscription fields.
-   *
-   * Only fields present in `data` are applied — undefined fields are NOT
-   * written to the DB (Prisma ignores undefined values in update payloads).
-   *
-   * Maps Prisma P2025 (record not found) to err("NOT_FOUND").
-   */
-  async updateSubscription(
-    accountId: string,
-    data: SubscriptionUpdateData
-  ): Promise<Result<AccountDto, "NOT_FOUND">> {
-    try {
-      const account = await this.prisma.account.update({
-        where: { id: accountId },
-        data,
-      });
-      return ok(account as unknown as AccountDto);
-    } catch (error: unknown) {
-      if (
-        typeof error === "object" &&
-        error !== null &&
-        "code" in error &&
-        (error as { code: string }).code === "P2025"
-      ) {
-        return err("NOT_FOUND");
-      }
-      throw error;
-    }
-  }
-
-  /**
-   * Return accounts whose trial expires within the next `daysThreshold` days.
-   *
-   * Orders by trialEndDate ascending so the soonest-expiring accounts appear first.
-   */
-  async getExpiringTrials(daysThreshold: number): Promise<AccountDto[]> {
-    const thresholdDate = new Date();
-    thresholdDate.setDate(thresholdDate.getDate() + daysThreshold);
-
-    const rows = await this.prisma.account.findMany({
-      where: {
-        deletedAt: null,
-        isOnTrial: true,
-        trialEndDate: {
-          lte: thresholdDate,
-          gte: new Date(),
-        },
-      },
-      orderBy: { trialEndDate: "asc" },
-    });
-    return rows as unknown as AccountDto[];
-  }
-
-  /**
-   * Return on-trial accounts whose trial end date is in [now, until], with
-   * projects loaded, ordered by trial end date ascending.
+   * @method findExpiringTrials
+   * @description Return on-trial accounts whose trial end date is in [now, until], with
+   *   projects loaded, ordered by trial end date ascending.
+   * @param now - The start of the window, inclusive
+   * @param until - The end of the window, inclusive
+   * @returns The accounts, soonest trial end first
    */
   async findExpiringTrials(now: Date, until: Date): Promise<AccountWithProjects[]> {
     const rows = await this.prisma.account.findMany({
@@ -165,8 +89,11 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   }
 
   /**
-   * Return on-trial, auto-renewing accounts whose trial has expired
-   * (trialEndDate <= now), with projects loaded.
+   * @method findAutoRenewableExpired
+   * @description Return on-trial, auto-renewing accounts whose trial has expired
+   *   (trialEndDate <= now), with projects loaded.
+   * @param now - The instant the check is made at
+   * @returns The accounts whose trial ended and renew automatically
    */
   async findAutoRenewableExpired(now: Date): Promise<AccountWithProjects[]> {
     const rows = await this.prisma.account.findMany({
@@ -182,7 +109,9 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   }
 
   /**
-   * Return aggregate trial counts for the admin trial-statistics view.
+   * @method getTrialStatsCounts
+   * @description Return aggregate trial counts for the admin trial-statistics view.
+   * @returns The total, active, expired, converted and started-this-month counts
    */
   async getTrialStatsCounts(): Promise<TrialStatsCounts> {
     const now = new Date();
@@ -209,9 +138,14 @@ export class PrismaAccountQueryRepository implements AccountQueryRepositoryPort 
   }
 
   /**
-   * Toggle SSO enabled flag and provider on an account.
+   * @method setSsoEnabled
+   * @description Toggle SSO enabled flag and provider on an account.
    *
-   * Maps Prisma P2025 (record not found) to err("NOT_FOUND").
+   *   Maps Prisma P2025 (record not found) to err("NOT_FOUND").
+   * @param accountId - The account's id
+   * @param enabled - Whether SSO is on
+   * @param ssoProvider - The SSO provider, left unchanged when absent
+   * @returns Ok, or NOT_FOUND when no account has that id
    */
   async setSsoEnabled(
     accountId: string,

@@ -44,8 +44,8 @@ export interface AdminActor {
 
 /**
  * A customer actor attributed via `customerUserId` → `CustomerUser`. Carries the
- * account id (non-nullable on `CustomerUser`) so a customer row is always visible
- * to its own account trail via `findByAccount`.
+ * account id (non-nullable on `CustomerUser`) so a customer row always names its
+ * account.
  */
 export interface CustomerActor {
   readonly type: typeof AUDIT_ACTOR_TYPE.CUSTOMER;

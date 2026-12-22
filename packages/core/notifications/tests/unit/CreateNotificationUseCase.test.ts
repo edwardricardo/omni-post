@@ -23,7 +23,6 @@ const RECIPIENT_ID = "r1000000-0000-4000-8000-000000000001";
 function makeNotificationRepo(): NotificationRepository {
   return {
     save: vi.fn(async () => undefined),
-    findById: vi.fn(async () => null),
     findByRecipientId: vi.fn(async () => []),
     markAsRead: vi.fn(async () => undefined),
     markAllAsRead: vi.fn(async () => undefined),

@@ -53,32 +53,14 @@ export interface RouteCacheOptions extends CacheOptions {
  * never its value.
  */
 export const CACHE_CONFIG: Record<string, RouteCacheOptions> = {
-  // Provider endpoints (rarely change, cache aggressively). `/providers` is the
-  // one public route here; the others sit behind `requireClientAuth`.
+  // Provider endpoints (rarely change, cache aggressively). `/providers` is a
+  // public route.
   "GET:/providers": {
     enabled: true,
     ttl: CacheTTL.LONG, // 1 hour
     tags: ["providers", "static"],
     varyBy: [],
     public: true,
-  },
-  "GET:/providers/active": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM],
-  },
-  "GET:/providers/by-capability/:capability": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM, "capability"],
-  },
-  "GET:/providers/:id": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM, "id"],
   },
 
   // Template endpoints (moderate change frequency)

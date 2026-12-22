@@ -11,12 +11,6 @@ import type { AnalyticsDto, PostDto, ChannelDto, ProviderKind } from "./ReadMode
 // ---------------------------------------------------------------------------
 
 /**
- * Analytics record joined with its parent post (nullable because the FK is
- * optional in the schema).
- */
-export type AnalyticsWithPost = AnalyticsDto & { post: PostDto | null };
-
-/**
  * Analytics record joined with both its parent post and channel.
  */
 export type AnalyticsWithRelations = AnalyticsDto & {
@@ -73,16 +67,6 @@ export interface EngagementMetrics {
   avgEngagementRate: number;
 }
 
-/**
- * Post DTO with nested analytics and content/media arrays.
- * Used by getPostsWithAnalytics.
- */
-export type PostWithAnalyticsAndContent = PostDto & {
-  analytics: AnalyticsDto[];
-  contents: unknown[];
-  media: unknown[];
-};
-
 // ---------------------------------------------------------------------------
 // Summary DTOs
 // ---------------------------------------------------------------------------
@@ -115,18 +99,6 @@ export interface MonthlySummaryDto {
   comments: number;
   shares: number;
   records: number;
-}
-
-/**
- * Historical trend data point for a given time period.
- */
-export interface HistoricalTrendDto {
-  period: string;
-  totalViews: number;
-  totalLikes: number;
-  totalComments: number;
-  totalShares: number;
-  totalEngagement: number;
 }
 
 // ---------------------------------------------------------------------------

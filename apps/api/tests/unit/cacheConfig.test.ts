@@ -215,7 +215,7 @@ describe("Cache Configuration - generateApiCacheKey", () => {
   });
 
   it("should include path parameters in key", () => {
-    const key = generateApiCacheKey("GET", "/providers/:id", { id: "twitter" }, {}, {});
+    const key = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
     expect(key.includes("id=twitter")).toBeTruthy();
   });
 
@@ -271,14 +271,14 @@ describe("Cache Configuration - generateApiCacheKey", () => {
   });
 
   it("should generate consistent keys for same inputs", () => {
-    const key1 = generateApiCacheKey("GET", "/providers/:id", { id: "twitter" }, {}, {});
-    const key2 = generateApiCacheKey("GET", "/providers/:id", { id: "twitter" }, {}, {});
+    const key1 = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
+    const key2 = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
     expect(key1).toBe(key2);
   });
 
   it("should generate different keys for different inputs", () => {
-    const key1 = generateApiCacheKey("GET", "/providers/:id", { id: "twitter" }, {}, {});
-    const key2 = generateApiCacheKey("GET", "/providers/:id", { id: "facebook" }, {}, {});
+    const key1 = generateApiCacheKey("GET", "/posts/:id", { id: "twitter" }, {}, {});
+    const key2 = generateApiCacheKey("GET", "/posts/:id", { id: "facebook" }, {}, {});
     expect(key1).not.toBe(key2);
   });
 

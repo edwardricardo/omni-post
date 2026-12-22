@@ -5,7 +5,7 @@
  */
 
 import type { Result } from "@shared/types";
-import type { AccountDto, ProjectDto, SubscriptionTierKind } from "./ReadModelDtos.js";
+import type { AccountDto, ProjectDto } from "./ReadModelDtos.js";
 
 /**
  * An AccountDto hydrated with its ProjectDto[] relation.
@@ -14,19 +14,6 @@ import type { AccountDto, ProjectDto, SubscriptionTierKind } from "./ReadModelDt
  * (e.g., to validate downgrade limits, map subscription info).
  */
 export type AccountWithProjects = AccountDto & { projects: ProjectDto[] };
-
-/**
- * Shape of the partial update payload accepted by updateSubscription.
- *
- * All fields are optional — only those provided will be written to the DB.
- * Using exactOptionalPropertyTypes-safe optional fields.
- */
-export interface SubscriptionUpdateData {
-  subscription?: SubscriptionTierKind;
-  maxProjects?: number;
-  isOnTrial?: boolean;
-  trialEndDate?: Date | null;
-}
 
 /**
  * Aggregate trial counts for the admin trial-statistics view.

@@ -89,16 +89,6 @@ export interface AccountSubscriptionListResult {
 }
 
 /**
- * Trial status derived from the AccountSubscription model.
- */
-export interface SubscriptionTrialStatusDto {
-  isTrialing: boolean;
-  trialEndsAt: Date | null;
-  daysRemaining: number;
-  status: string;
-}
-
-/**
  * AccountSubscriptionQueryRepository — read-only port for AccountSubscription
  * data. Implemented by PrismaAccountSubscriptionQueryRepository.
  */
@@ -128,10 +118,4 @@ export interface AccountSubscriptionQueryRepository {
    * Return all active provider bundles ordered by sort position.
    */
   listBundles(): Promise<SubscriptionBundleSummaryDto[]>;
-
-  /**
-   * Return the trial status derived from the AccountSubscription model, or null
-   * when the account has no subscription.
-   */
-  getTrialStatusByAccountId(accountId: string): Promise<SubscriptionTrialStatusDto | null>;
 }

@@ -25,9 +25,6 @@ function makeChannelRepo(flagCount = 2, flagIds = [CH1, CH2]): ChannelRepository
     findIdsByProjectId: vi.fn(async () => []),
     findByProjectId: vi.fn(async () => []),
     findById: vi.fn(async () => ({ ok: false, error: new Error("not found") })),
-    findConnectionViewsByProjectScopedToAccount: vi.fn(async () => []),
-    findOwnerAccountIdByChannelId: vi.fn(async () => ({ ok: true, value: "acc-1" })),
-    findByProjectAndProvider: vi.fn(async () => []),
     findPrimaryByProjectAndProvider: vi.fn(async () => ({
       ok: false,
       error: new Error("not found"),

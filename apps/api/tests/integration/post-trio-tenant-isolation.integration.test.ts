@@ -712,39 +712,6 @@ describe("Post trio — data-layer tenant isolation", () => {
       }
     });
 
-    it("bulkUpdateStatus inside a unit of work moves the caller's OWN post", async () => {
-      // Driven through the container's OWN repository and unit of work rather
-      // than a locally built pair: `bulkUpdateStatus` has no route, so the only
-      // faithful reproduction of its production shape is the wiring the
-      // composition root hands the batch use cases — an injected UnitOfWork and
-      // a repository resolved from the same container.
-      const own = await seedDisposablePost(tenantA, "a-status-own");
-      try {
-        const postRepository = app.container!.resolve<PostRepository>(TOKENS.PostRepository);
-        const unitOfWork = app.container!.resolve<UnitOfWork>(TOKENS.UnitOfWork);
-
-        const result = await withTenantContext({ accountId: tenantA.accountId }, async () =>
-          unitOfWork.executeInTransaction(async () =>
-            postRepository.bulkUpdateStatus([PostId.fromStringUnsafe(own.postId)], "SCHEDULED")
-          )
-        );
-
-        assert.ok(result.ok, "the caller's own bulk status update must not fail");
-        const rows = await base.$queryRawUnsafe<Array<{ status: string }>>(
-          `SELECT status FROM "Post" WHERE id = $1`,
-          own.postId
-        );
-        assert.strictEqual(
-          rows[0]?.status,
-          "SCHEDULED",
-          "the status must ACTUALLY have moved. `bulkUpdateStatus` returns ok on an updateMany " +
-            "that matched nothing, so an ok result read alone reports success over a no-op"
-        );
-      } finally {
-        await removeDisposablePost(own.postId);
-      }
-    });
-
     it("filterIdsByAccount inside a unit of work still returns the caller's OWN ids", async () => {
       // The ownership gate both batch use cases run BEFORE they open their
       // transaction. That ordering is what keeps it working, and it is the only

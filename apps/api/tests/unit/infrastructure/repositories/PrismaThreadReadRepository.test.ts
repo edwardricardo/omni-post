@@ -129,13 +129,4 @@ describe("PrismaThreadReadRepository", () => {
     await repo.listThreadRefsByProject("proj-2", 10);
     expect(prisma.thread.findMany.mock.calls[0]?.[0].take).toBe(10);
   });
-
-  it("countByProjectId counts threads filtered by post.projectId", async () => {
-    prisma.thread.count.mockResolvedValue(7);
-    const count = await repo.countByProjectId("proj-1");
-    expect(count).toBe(7);
-    expect(prisma.thread.count).toHaveBeenCalledWith({
-      where: { post: { projectId: "proj-1", deletedAt: null } },
-    });
-  });
 });

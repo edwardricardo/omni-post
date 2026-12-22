@@ -1028,14 +1028,11 @@
       "dead-letter-queue": "Cola de Errores",
       "failed-operations-dlq": "Operaciones Fallidas",
       "analytics-aggregation": "Agregación de Analíticas",
-      "report-generation": "Generación de Reportes",
-      "recurring-posts": "Publicaciones Recurrentes",
       "inbox-sync": "Sincronización de Bandeja",
       "detect-repurpose": "Detectar Reutilización",
       "generate-repurpose": "Generar Reutilización",
       "triage-inbox": "Triaje de Bandeja",
-      "trend-radar": "Radar de Tendencias",
-      "auto-renewal": "Renovación Automática"
+      "trend-radar": "Radar de Tendencias"
     },
     "failedJobsTable": {
       "noFailed": "Sin trabajos fallidos",

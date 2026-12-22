@@ -3,8 +3,7 @@
  * @description In-memory implementation of AuditLogRepository for unit tests.
  *              Lets tests exercise AuditableService subclasses (and the audit
  *              port contract) without a real database. Stores rows in insert
- *              order and honours newest-first reads, action filtering, and
- *              pagination, mirroring the Prisma adapter's observable semantics.
+ *              order in `rows`, which the cases read directly.
  *              `create` also enforces the exclusive-arc invariant the real
  *              database CHECK (`num_nonnulls(userId, customerUserId) <= 1`)
  *              guarantees, throwing on a dual-FK row so a normalization escape
@@ -14,14 +13,31 @@
  */
 
 import type {
+  AuditActorType,
   AuditLogRepository,
   AuditLogCreateInput,
-  AuditLogQueryOptions,
-  AuditLogRecordDto,
 } from "@core/domain/repositories/AuditLogRepository.js";
 
+/** One stored audit row, the shape of the `AuditLog` table's columns. */
+export interface InMemoryAuditRow {
+  id: string;
+  userId: string | null;
+  customerUserId: string | null;
+  actorType: AuditActorType;
+  accountId: string | null;
+  action: string;
+  resource: string | null;
+  resourceId: string | null;
+  details: unknown;
+  ipAddress: string | null;
+  userAgent: string | null;
+  success: boolean;
+  error: string | null;
+  createdAt: Date;
+}
+
 export class InMemoryAuditLogRepository implements AuditLogRepository {
-  readonly rows: AuditLogRecordDto[] = [];
+  readonly rows: InMemoryAuditRow[] = [];
   private seq = 0;
 
   /**
@@ -52,67 +68,6 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
       error: input.error ?? null,
       createdAt: new Date(this.seq), // monotonic insert order
     });
-  }
-
-  private paginate(rows: AuditLogRecordDto[], options?: AuditLogQueryOptions): AuditLogRecordDto[] {
-    let filtered = rows;
-    if (options?.action !== undefined) {
-      filtered = filtered.filter((r) => r.action === options.action);
-    }
-    const newestFirst = filtered.slice().reverse();
-    const skip = options?.offset ?? 0;
-    const take = options?.limit ?? 50;
-    return newestFirst.slice(skip, skip + take);
-  }
-
-  /**
-   * @method findByUser
-   * @description Lists the rows written for one user, paginated.
-   * @param userId - The user whose rows are listed
-   * @param options - Pagination options
-   * @returns The matching rows
-   */
-  async findByUser(userId: string, options?: AuditLogQueryOptions): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.userId === userId),
-      options
-    );
-  }
-
-  /**
-   * @method findByResource
-   * @description Lists the rows written about one resource, paginated.
-   * @param resource - The resource's kind
-   * @param resourceId - The resource's id
-   * @param options - Pagination options
-   * @returns The matching rows
-   */
-  async findByResource(
-    resource: string,
-    resourceId: string,
-    options?: AuditLogQueryOptions
-  ): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.resource === resource && r.resourceId === resourceId),
-      options
-    );
-  }
-
-  /**
-   * @method findByAccount
-   * @description Lists the rows of one account, paginated.
-   * @param accountId - The account whose rows are listed
-   * @param options - Pagination options
-   * @returns The matching rows
-   */
-  async findByAccount(
-    accountId: string,
-    options?: AuditLogQueryOptions
-  ): Promise<AuditLogRecordDto[]> {
-    return this.paginate(
-      this.rows.filter((r) => r.accountId === accountId),
-      options
-    );
   }
 
   /**

@@ -162,7 +162,11 @@ describe("AuthProvider + useAuthContext", () => {
 
       await waitFor(() => expect(result.current.isLoading).toBe(false));
 
-      expect(typeof result.current.logout).toBe("function");
+      const functionNames = Object.entries(result.current)
+        .filter(([, value]) => typeof value === "function")
+        .map(([name]) => name)
+        .sort();
+      expect(functionNames).toEqual(["completeMfaLogin", "logout"]);
     });
   });
 });

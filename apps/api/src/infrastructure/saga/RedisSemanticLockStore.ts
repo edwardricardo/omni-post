@@ -32,6 +32,14 @@ end
 export class RedisSemanticLockStore implements SemanticLockPort {
   constructor(private readonly redis: Redis) {}
 
+  /**
+   * @method acquire
+   * @description Takes the semantic lock on a key for a saga when the key is free, for a time to live, and records the key among the saga's locks.
+   * @param key - The lock's key
+   * @param sagaId - The saga's id
+   * @param ttlMs - How long the lock lives, in milliseconds
+   * @returns True when the saga took the lock, false when the key is held, or CONNECTION_ERROR
+   */
   async acquire(
     key: string,
     sagaId: string,
@@ -57,18 +65,12 @@ export class RedisSemanticLockStore implements SemanticLockPort {
     }
   }
 
-  async release(key: string, sagaId: string): Promise<Result<void, SemanticLockError>> {
-    try {
-      const fullKey = this.lockKey(key);
-      await this.redis.eval(RELEASE_SCRIPT, 1, fullKey, sagaId);
-      await this.redis.srem(this.holderSetKey(sagaId), fullKey);
-      return ok(undefined);
-    } catch (error) {
-      logger.warn({ err: error, key, sagaId }, "Semantic lock release failed");
-      return err("CONNECTION_ERROR");
-    }
-  }
-
+  /**
+   * @method releaseAllForSaga
+   * @description Releases every semantic lock recorded for a saga, each only while the saga still holds it.
+   * @param sagaId - The saga's id
+   * @returns Ok, or CONNECTION_ERROR
+   */
   async releaseAllForSaga(sagaId: string): Promise<Result<void, SemanticLockError>> {
     try {
       const setKey = this.holderSetKey(sagaId);

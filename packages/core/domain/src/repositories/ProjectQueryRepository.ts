@@ -9,7 +9,6 @@ import type {
   PostContentDto,
   PostMediaDto,
   ProjectDto,
-  AnalyticsDto,
   ChannelDto,
   ProviderKind,
 } from "./ReadModelDtos.js";
@@ -55,19 +54,6 @@ export type PostWithContent = PostDto & {
   contents: PostContentDto[];
   media: PostMediaDto[];
 };
-
-/**
- * Post with its analytics records (nested, ordered by capturedAt desc).
- */
-export type PostWithAnalytics = PostDto & {
-  analytics: AnalyticsDto[];
-};
-
-/**
- * Published post — same shape as PostWithContent but filtered to posts
- * that have a non-null publishedAt.
- */
-export type PublishedPost = PostWithContent;
 
 /**
  * ProjectQueryRepositoryPort — read-only flat-DTO access to project data.

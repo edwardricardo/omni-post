@@ -74,36 +74,6 @@ export interface EventPublisher {
 // === POST DOMAIN EVENTS ===
 
 // Post lifecycle events
-export const PostCreatedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  title: z.string().optional(),
-  status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "FAILED"]),
-  scheduledAt: z.date().optional(),
-  channelIds: z.array(z.string()),
-  content: z.object({
-    body: z.string().optional(),
-    mediaUrls: z.array(z.string()).optional(),
-    tags: z.array(z.string()).optional(),
-  }),
-});
-
-export const PostUpdatedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  changes: z.record(z.string(), z.any()),
-  previousVersion: z.number(),
-  newVersion: z.number(),
-});
-
-export const PostScheduledEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  scheduledAt: z.date(),
-  channelIds: z.array(z.string()),
-  retryCount: z.number().default(0),
-});
-
 export const PostPublishedEventSchema = z.object({
   postId: z.string(),
   projectId: z.string(),
@@ -130,16 +100,6 @@ export const PostDeletedEventSchema = z.object({
 });
 
 // Channel events
-export const ChannelConnectedEventSchema = z.object({
-  channelId: z.string(),
-  projectId: z.string(),
-  provider: z.string(),
-  externalId: z.string(),
-  name: z.string(),
-  connectedAt: z.date(),
-  permissions: z.array(z.string()),
-});
-
 export const ChannelDisconnectedEventSchema = z.object({
   channelId: z.string(),
   projectId: z.string(),
@@ -155,27 +115,6 @@ export const ChannelRateLimitReachedEventSchema = z.object({
   limitType: z.string(),
   resetAt: z.date(),
   requestCount: z.number(),
-});
-
-// Analytics events
-export const AnalyticsCollectedEventSchema = z.object({
-  postId: z.string(),
-  channelId: z.string(),
-  provider: z.string(),
-  metrics: z.object({
-    views: z.number(),
-    likes: z.number(),
-    comments: z.number(),
-    shares: z.number(),
-    reach: z.number().optional(),
-    impressions: z.number().optional(),
-    engagementRate: z.number().optional(),
-  }),
-  collectedAt: z.date(),
-  period: z.object({
-    start: z.date(),
-    end: z.date(),
-  }),
 });
 
 // User activity events
@@ -199,13 +138,9 @@ export const SystemHealthEventSchema = z.object({
 });
 
 // Event type definitions
-export type PostCreatedEvent = EventStoreEvent<z.infer<typeof PostCreatedEventSchema>>;
-export type PostUpdatedEvent = EventStoreEvent<z.infer<typeof PostUpdatedEventSchema>>;
-export type PostScheduledEvent = EventStoreEvent<z.infer<typeof PostScheduledEventSchema>>;
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
 export type PostDeletedEvent = EventStoreEvent<z.infer<typeof PostDeletedEventSchema>>;
 
-export type ChannelConnectedEvent = EventStoreEvent<z.infer<typeof ChannelConnectedEventSchema>>;
 export type ChannelDisconnectedEvent = EventStoreEvent<
   z.infer<typeof ChannelDisconnectedEventSchema>
 >;
@@ -213,9 +148,6 @@ export type ChannelRateLimitReachedEvent = EventStoreEvent<
   z.infer<typeof ChannelRateLimitReachedEventSchema>
 >;
 
-export type AnalyticsCollectedEvent = EventStoreEvent<
-  z.infer<typeof AnalyticsCollectedEventSchema>
->;
 export type UserActionEvent = EventStoreEvent<z.infer<typeof UserActionEventSchema>>;
 export type SystemHealthEvent = EventStoreEvent<z.infer<typeof SystemHealthEventSchema>>;
 
@@ -227,14 +159,6 @@ export const EVENT_TYPES = {
   POST_SCHEDULED: "post.scheduled",
   POST_PUBLISHED: "post.published",
   POST_DELETED: "post.deleted",
-
-  // Channel events
-  CHANNEL_CONNECTED: "channel.connected",
-  CHANNEL_DISCONNECTED: "channel.disconnected",
-  CHANNEL_RATE_LIMIT_REACHED: "channel.rate-limit-reached",
-
-  // Analytics events
-  ANALYTICS_COLLECTED: "analytics.collected",
 
   // User events
   USER_ACTION: "user.action",
@@ -317,40 +241,6 @@ export function deserializeEvent(json: string): EventStoreEvent {
     ...parsed,
     timestamp: new Date(parsed.timestamp),
   };
-}
-
-// Event validation schemas
-export const eventSchemas = {
-  [EVENT_TYPES.POST_CREATED]: PostCreatedEventSchema,
-  [EVENT_TYPES.POST_UPDATED]: PostUpdatedEventSchema,
-  [EVENT_TYPES.POST_SCHEDULED]: PostScheduledEventSchema,
-  [EVENT_TYPES.POST_PUBLISHED]: PostPublishedEventSchema,
-  [EVENT_TYPES.POST_DELETED]: PostDeletedEventSchema,
-  [EVENT_TYPES.CHANNEL_CONNECTED]: ChannelConnectedEventSchema,
-  [EVENT_TYPES.CHANNEL_DISCONNECTED]: ChannelDisconnectedEventSchema,
-  [EVENT_TYPES.CHANNEL_RATE_LIMIT_REACHED]: ChannelRateLimitReachedEventSchema,
-  [EVENT_TYPES.ANALYTICS_COLLECTED]: AnalyticsCollectedEventSchema,
-  [EVENT_TYPES.USER_ACTION]: UserActionEventSchema,
-  [EVENT_TYPES.SYSTEM_HEALTH]: SystemHealthEventSchema,
-};
-
-/**
- * @description Tells whether an event's data matches the schema registered for its type.
- * @param event - The stored event to check
- * @returns True when a schema is registered for the type and the data parses; false otherwise
- */
-export function validateEvent(event: EventStoreEvent): boolean {
-  const schema = eventSchemas[event.type as keyof typeof eventSchemas];
-  if (!schema) {
-    return false;
-  }
-
-  try {
-    schema.parse(event.data);
-    return true;
-  } catch {
-    return false;
-  }
 }
 
 /**

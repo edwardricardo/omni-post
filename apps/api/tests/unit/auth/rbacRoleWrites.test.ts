@@ -174,7 +174,6 @@ function makeRoleStore(seed: StoredRole[]) {
       permissionReads.push(name);
       return [...(byName(name)?.permissions ?? [])];
     },
-    findInfoByName: async () => null,
     findAllActiveInfo: async () => [],
   };
 

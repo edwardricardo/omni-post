@@ -41,9 +41,8 @@ export interface ArchivePostsBatchOutput {
  * Archive Posts Batch Use Case
  *
  * Validates every input id, then issues a single Prisma updateMany inside a
- * transaction. Posts already archived or soft-deleted are silently skipped
- * (matching `bulkUpdateStatus` semantics — bulk operations don't fail on a
- * subset miss).
+ * transaction. Posts already archived or soft-deleted are silently skipped:
+ * a bulk operation does not fail on a subset miss.
  *
  * Caps the input at MAX_BATCH_SIZE to prevent runaway updateManys.
  */
@@ -57,6 +56,12 @@ export class ArchivePostsBatchUseCase implements UseCase<
     private readonly unitOfWork?: UnitOfWork
   ) {}
 
+  /**
+   * @method execute
+   * @description Archives the batch's posts in one transaction; with a caller account, only the posts that account owns. Malformed ids are skipped and reported.
+   * @param input - The post ids, at most the batch limit, and the caller's account
+   * @returns How many posts were archived and the ids refused as malformed, or the error that stopped the batch
+   */
   async execute(
     input: ArchivePostsBatchInput
   ): Promise<Result<ArchivePostsBatchOutput, UseCaseError>> {

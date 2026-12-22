@@ -50,8 +50,7 @@ export interface CreateAuditLogParams {
   userAgent?: string;
   success?: boolean;
   error?: string;
-  /** Tenant account this event belongs to; makes the row visible to
-   *  account-scoped audit queries (`findByAccount`). */
+  /** Tenant account this event belongs to, written to the row's `accountId`. */
   accountId?: string;
 }
 

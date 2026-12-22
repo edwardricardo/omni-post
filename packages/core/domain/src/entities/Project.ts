@@ -190,10 +190,6 @@ export class Project extends AggregateRoot<ProjectId> {
     return this._name;
   }
 
-  get locale(): ContentLocale {
-    return this._locale;
-  }
-
   /**
    * Get project statistics
    */

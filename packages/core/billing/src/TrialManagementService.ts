@@ -125,22 +125,11 @@ export class TrialManagementService {
   }
 
   /**
-   * @method getTrialStatusFromSubscription
-   * @description Reads trial status from the AccountSubscription model.
-   * @param accountId - The account ID to check
-   * @returns Trial status object or null if no subscription exists
-   */
-  async getTrialStatusFromSubscription(accountId: string): Promise<{
-    isTrialing: boolean;
-    trialEndsAt: Date | null;
-    daysRemaining: number;
-    status: string;
-  } | null> {
-    return this.subscriptionQueryRepo.getTrialStatusByAccountId(accountId);
-  }
-
-  /**
-   * Start trial period for an account
+   * @method startTrial
+   * @description Start trial period for an account
+   * @param request - The account and the trial's length
+   * @param startedByUserId - The administrator who started it, for the audit entry
+   * @returns The account's trial state, or the error that stopped it
    */
   async startTrial(
     request: StartTrialRequest,
@@ -236,7 +225,12 @@ export class TrialManagementService {
   }
 
   /**
-   * End trial period for an account
+   * @method endTrial
+   * @description End trial period for an account
+   * @param accountId - The account's id
+   * @param reason - The reason recorded with the change
+   * @param endedByUserId - The administrator who ended it, for the audit entry
+   * @returns The account's trial state, or the error that stopped it
    */
   async endTrial(
     accountId: string,
@@ -298,7 +292,10 @@ export class TrialManagementService {
   }
 
   /**
-   * Get accounts with expiring trials (for notifications)
+   * @method getExpiringTrials
+   * @description Get accounts with expiring trials (for notifications)
+   * @param daysBeforeExpiration - How many days ahead the trial end may fall
+   * @returns The accounts whose trial ends within that many days
    */
   async getExpiringTrials(
     daysBeforeExpiration = 1
@@ -330,7 +327,12 @@ export class TrialManagementService {
   }
 
   /**
-   * Convert trial to paid subscription
+   * @method convertTrialToPaid
+   * @description Convert trial to paid subscription
+   * @param accountId - The account's id
+   * @param billingCycle - The billing cycle of the paid subscription
+   * @param convertedByUserId - The administrator who converted it, for the audit entry
+   * @returns The account's state after the conversion, or the error that stopped it
    */
   async convertTrialToPaid(
     accountId: string,
@@ -411,7 +413,10 @@ export class TrialManagementService {
   }
 
   /**
-   * Process auto-renewals for accounts with expired trials
+   * @method processAutoRenewals
+   * @description Process auto-renewals for accounts with expired trials
+   * @param triggeredByUserId - The administrator who triggered the run, or null for the scheduler
+   * @returns How many accounts were converted and failed, with the detail of each
    */
   async processAutoRenewals(triggeredByUserId?: string | null): Promise<
     Result<
@@ -527,8 +532,10 @@ export class TrialManagementService {
   }
 
   /**
-   * Aggregate trial statistics for the admin dashboard: counts of total, active,
-   * expired, converted, and started-this-month trials, plus the conversion rate.
+   * @method getTrialStats
+   * @description Aggregate trial statistics for the admin dashboard: counts of total, active,
+   *   expired, converted, and started-this-month trials, plus the conversion rate.
+   * @returns The trial counts and the conversion rate
    */
   async getTrialStats(): Promise<{
     totalTrials: number;

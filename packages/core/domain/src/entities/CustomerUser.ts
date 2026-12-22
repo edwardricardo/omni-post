@@ -32,12 +32,8 @@ export interface CustomerUserProps {
   readonly permissions: ReadonlySet<string>; // snapshot of CustomerRolePermission.permission for this roleId
   readonly isActive: boolean;
   readonly isEmailVerified: boolean;
-  readonly emailVerifyToken?: string;
-  readonly emailVerifyExpiry?: Date;
-  readonly resetToken?: string;
   readonly resetTokenExpiry?: Date;
   readonly mfaEnabled: boolean;
-  readonly mfaSecret?: string;
   readonly lastLoginAt?: Date;
   readonly invitedBy?: string;
   readonly inviteToken?: string;
@@ -45,7 +41,6 @@ export interface CustomerUserProps {
   readonly joinedAt: Date;
   readonly createdAt: Date;
   readonly updatedAt: Date;
-  readonly deletedAt?: Date;
 }
 
 /**
@@ -441,8 +436,8 @@ export class CustomerUser {
 
   /**
    * @method toJSON
-   * @description Returns a safe public representation. NEVER includes passwordHash,
-   *   mfaSecret, emailVerifyToken, inviteToken, or resetToken.
+   * @description Returns a safe public representation. NEVER includes passwordHash or
+   *   inviteToken.
    * @returns The user's public view
    */
   toJSON(): CustomerUserPublicDto {

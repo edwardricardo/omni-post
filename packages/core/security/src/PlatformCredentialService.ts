@@ -73,6 +73,11 @@ export class PlatformCredentialService implements PlatformCredentialReader {
    * @method setCredential
    * @description Encrypts a value and upserts it. Emits a `CREDENTIAL_UPDATED`
    *   audit entry (never the plaintext value).
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @param value - The plaintext value, encrypted before it is stored
+   * @param updatedBy - The id of the administrator who wrote the value
+   * @returns Ok once stored, or the encryption or store error
    */
   async setCredential(
     group: CredentialGroup,
@@ -109,6 +114,9 @@ export class PlatformCredentialService implements PlatformCredentialReader {
   /**
    * @method getCredential
    * @description Retrieves and decrypts a single platform credential.
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @returns The plaintext value, null when none is stored, or the decryption or store error
    */
   async getCredential(
     group: CredentialGroup,
@@ -133,6 +141,8 @@ export class PlatformCredentialService implements PlatformCredentialReader {
   /**
    * @method getGroup
    * @description Retrieves and decrypts all active credentials in a group.
+   * @param group - The credential group
+   * @returns The plaintext values by key, or the decryption or store error
    */
   async getGroup(group: CredentialGroup): Promise<Result<Record<string, string>, UseCaseError>> {
     const found = await this.credentialRepo.findGroupCredentials(group);
@@ -159,6 +169,7 @@ export class PlatformCredentialService implements PlatformCredentialReader {
    *   the PLATFORM group with the port's string-union error (NOT the
    *   service-canonical UseCaseError) to preserve the existing port contract
    *   consumed by `@core/customer-auth` and `team` use cases.
+   * @returns The PLATFORM group's plaintext values by key, or the port's error
    */
   async getPlatformCredentials(): Promise<
     Result<Record<string, string>, PlatformCredentialReadError>
@@ -185,6 +196,10 @@ export class PlatformCredentialService implements PlatformCredentialReader {
    * @method deleteCredential
    * @description Deletes a platform credential and emits a `CREDENTIAL_DELETED`
    *   audit entry.
+   * @param group - The credential group
+   * @param key - The credential key within the group
+   * @param deletedBy - The id of the administrator who deleted the value
+   * @returns Ok, or the store error
    */
   async deleteCredential(
     group: CredentialGroup,
@@ -207,18 +222,9 @@ export class PlatformCredentialService implements PlatformCredentialReader {
   }
 
   /**
-   * @method isGroupConfigured
-   * @description Checks if at least one active credential exists for the group.
-   */
-  async isGroupConfigured(group: CredentialGroup): Promise<Result<boolean, UseCaseError>> {
-    const counted = await this.credentialRepo.countGroupCredentials(group);
-    if (!counted.ok) return err(this.wrapStoreError("isGroupConfigured", counted.error));
-    return ok(counted.value > 0);
-  }
-
-  /**
    * @method listConfiguredGroups
    * @description Returns groups with at least one active credential.
+   * @returns The configured groups, or the store error
    */
   async listConfiguredGroups(): Promise<Result<CredentialGroup[], UseCaseError>> {
     const listed = await this.credentialRepo.listGroupsWithActiveCredentials();
@@ -235,6 +241,11 @@ export class PlatformCredentialService implements PlatformCredentialReader {
    * @description Encrypts and upserts a per-account credential. No audit entry
    *   (per-account credential changes are scoped to that account; audit emission
    *   is the caller's responsibility if needed).
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @param value - The plaintext value, encrypted before it is stored
+   * @returns Ok once stored, or the encryption or store error
    */
   async setAccountCredential(
     accountId: string,
@@ -267,6 +278,10 @@ export class PlatformCredentialService implements PlatformCredentialReader {
   /**
    * @method getAccountCredential
    * @description Retrieves and decrypts a per-account credential.
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @returns The plaintext value, null when none is stored, or the decryption or store error
    */
   async getAccountCredential(
     accountId: string,
@@ -292,6 +307,10 @@ export class PlatformCredentialService implements PlatformCredentialReader {
   /**
    * @method deleteAccountCredential
    * @description Deletes a per-account credential.
+   * @param accountId - The account's id
+   * @param group - The account credential group
+   * @param key - The credential key within the group
+   * @returns Ok, or the store error
    */
   async deleteAccountCredential(
     accountId: string,

@@ -385,49 +385,6 @@ export interface AnalyticsRecommendation {
 
 // ML Prediction Interfaces
 
-export interface AudienceAnalyzerResult {
-  segments: AudienceSegmentPrediction[];
-  growthPredictions: AudienceGrowthPrediction[];
-  engagementPatterns: PredictedEngagementPattern[];
-  recommendations: AudienceRecommendation[];
-}
-
-export interface AudienceSegmentPrediction {
-  segment: AudienceSegment;
-  currentSize: number;
-  predictedSize: number;
-  growthRate: number;
-  engagementProbability: number;
-  conversionProbability: number;
-  lifetimeValuePrediction: number;
-  keyCharacteristics: string[];
-}
-
-export interface AudienceGrowthPrediction {
-  timeFrame: "1_week" | "1_month" | "3_months" | "6_months" | "1_year";
-  predictedFollowers: number;
-  predictedEngagement: number;
-  confidenceInterval: { lower: number; upper: number };
-  keyGrowthDrivers: string[];
-}
-
-export interface PredictedEngagementPattern {
-  timeSlot: { dayOfWeek: string; hour: number };
-  predictedEngagementRate: number;
-  predictedAudienceSize: number;
-  contentTypeOptimal: ContentType;
-  confidence: number;
-}
-
-export interface AudienceRecommendation {
-  type: "targeting" | "content_customization" | "engagement_strategy" | "growth_strategy";
-  segment: AudienceSegment;
-  recommendation: string;
-  expectedImpact: string;
-  implementationSteps: string[];
-  priority: "high" | "medium" | "low";
-}
-
 // ROI & Business Intelligence
 export interface ROICalculation {
   totalCost: number;

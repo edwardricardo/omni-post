@@ -12,8 +12,6 @@
  *   Step 2 (Channel Picker + Confirm): User selects target channels. Clicking
  *   Confirm calls `POST /bulk-scheduling/confirm` with the validated rows and
  *   selected channel IDs. The server persists atomically and returns `batchId`.
- *
- *   The legacy `POST /bulk-scheduling/imports` endpoint is NOT called.
  * @layer infrastructure
  */
 
@@ -38,6 +36,9 @@ interface CSVBulkUploadProps {
 
 type Step = "idle" | "parsed" | "channel-pick" | "confirming" | "success" | "error";
 
+/**
+ * @description Renders the two-step bulk scheduling upload: the CSV parse with its row preview, then the channel picker and the confirmation.
+ */
 export function CSVBulkUpload({ projectId }: CSVBulkUploadProps) {
   const t = useTranslations("scheduling.components");
   const fileInputRef = useRef<HTMLInputElement>(null);

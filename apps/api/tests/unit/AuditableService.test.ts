@@ -275,9 +275,6 @@ describe("AuditableService", () => {
         create: async (input) => {
           captured.push(input);
         },
-        findByUser: async () => [],
-        findByResource: async () => [],
-        findByAccount: async () => [],
         anonymizeUser: async () => 0,
       };
       const svc = new TestAuditableService(capturingRepo);
@@ -351,9 +348,6 @@ describe("AuditableService", () => {
       });
       const failing: AuditLogRepository = {
         create,
-        findByUser: async () => [],
-        findByResource: async () => [],
-        findByAccount: async () => [],
         anonymizeUser: async () => 0,
       };
       const svc = new TestAuditableService(failing);

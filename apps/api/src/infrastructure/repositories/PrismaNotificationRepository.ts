@@ -50,33 +50,6 @@ export class PrismaNotificationRepository
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * @method findById
-   * @description Finds a notification by its unique identifier.
-   * @param id - The notification ID string
-   * @returns Result containing entity on success, EntityNotFoundError if missing
-   */
-  async findById(id: string): Promise<Result<NotificationEntity, EntityNotFoundError>> {
-    try {
-      const row = await this.prisma.notification.findUnique({
-        where: { id },
-      });
-
-      if (!row) {
-        return err(new EntityNotFoundError("Notification", id));
-      }
-
-      return ok(this.toDomain(row));
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "Notification",
-          `${id} (query failed: ${error instanceof Error ? error.message : String(error)})`
-        )
-      );
-    }
-  }
-
-  /**
    * @method findByRecipient
    * @description Retrieves notifications for a recipient with cursor-based pagination.
    *   Uses createdAt + id as a composite cursor for stable ordering.

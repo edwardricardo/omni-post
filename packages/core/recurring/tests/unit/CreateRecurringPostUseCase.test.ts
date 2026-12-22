@@ -64,7 +64,6 @@ function makeRecurringPostRepo(
     findById: vi.fn(async () => err(new EntityNotFoundError("RecurringPost", REC_POST_ID))),
     findByProjectId: vi.fn(async () => ok([])),
     findActiveByNextScheduled: vi.fn(async () => ok([])),
-    delete: vi.fn(async () => ok(undefined)),
     ...overrides,
   } as unknown as RecurringPostRepository & { save: ReturnType<typeof vi.fn> };
 }

@@ -368,6 +368,8 @@ class MfaRouteHandler extends BaseRouteHandler {
    *              case). `customerUser` is tenant-scoped and the admin request carries
    *              no TenantContext, so the disable + audit run under the sanctioned
    *              `withSystemContext()` cross-tenant bypass rather than any invented one.
+   * @param request - The request, whose params carry the customer user's id and whose body carries the reason
+   * @param reply - The reply the outcome is sent on
    */
   async adminForceDisableCustomerMfa(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -410,8 +412,8 @@ class MfaRouteHandler extends BaseRouteHandler {
       action: "ADMIN_MFA_FORCE_DISABLED",
       resource: "CustomerUser",
       resourceId: userId,
-      // Scope the row to the customer's tenant account so account-scoped audit
-      // queries (`findByAccount`) surface this admin force-disable.
+      // The row carries the customer's tenant account, the account whose trail
+      // this admin force-disable belongs to.
       accountId: result.value.accountId,
       details: {
         targetUserId: userId,

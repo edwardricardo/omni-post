@@ -3,8 +3,6 @@
  * @description TanStack Query mutation hooks for the 2-phase bulk-scheduling
  *              flow: `useBulkScheduleParse` (POST /bulk-scheduling/parse) and
  *              `useBulkScheduleConfirm` (POST /bulk-scheduling/confirm).
- *              The legacy `/bulk-scheduling/imports` endpoint is NOT called here —
- *              it is retired (410 Gone) and replaced by these two hooks.
  * @layer infrastructure
  */
 

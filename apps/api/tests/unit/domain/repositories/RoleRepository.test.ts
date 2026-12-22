@@ -3,8 +3,8 @@
  * @description Contract tests for the admin RBAC role port. Exercises an in-memory
  *              reference implementation against the semantics every adapter must
  *              honour: name lookup, permission-name listing (empty when absent),
- *              enriched role+permissions+userCount lookup, and active-role listing
- *              ordered by level descending.
+ *              and active-role listing, with permissions and user counts, ordered
+ *              by level descending.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -42,16 +42,6 @@ class InMemoryRoleRepository implements RoleRepository {
 
   async findPermissionNamesByName(name: string): Promise<string[]> {
     return this.find(name)?.permissions ?? [];
-  }
-
-  async findInfoByName(name: string): Promise<RoleWithPermissionsDto | null> {
-    const r = this.find(name);
-    if (!r) return null;
-    return {
-      ...(await this.findByName(name))!,
-      permissions: r.permissions,
-      userCount: r.userCount,
-    };
   }
 
   async findAllActiveInfo(): Promise<RoleWithPermissionsDto[]> {
@@ -128,16 +118,6 @@ describe("RoleRepository contract", () => {
 
   it("findPermissionNamesByName returns [] when the role is absent", async () => {
     assert.deepStrictEqual(await repo.findPermissionNamesByName("NOPE"), []);
-  });
-
-  it("findInfoByName returns permissions and user count", async () => {
-    const info = await repo.findInfoByName("ADMIN");
-    assert.strictEqual(info?.userCount, 3);
-    assert.deepStrictEqual(info?.permissions, ["POSTS_READ", "POSTS_WRITE"]);
-  });
-
-  it("findInfoByName returns null for an unknown role", async () => {
-    assert.strictEqual(await repo.findInfoByName("NOPE"), null);
   });
 
   it("findAllActiveInfo excludes inactive roles and orders by level descending", async () => {

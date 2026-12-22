@@ -285,12 +285,7 @@ describe("CustomerUser Entity", () => {
 
   describe("markEmailVerified", () => {
     it("sets isEmailVerified to true", () => {
-      const user = CustomerUser.reconstitute(
-        makeReconstituteProps({
-          emailVerifyToken: "verify-abc",
-          emailVerifyExpiry: new Date(Date.now() + 100000),
-        })
-      );
+      const user = CustomerUser.reconstitute(makeReconstituteProps());
 
       user.markEmailVerified();
 

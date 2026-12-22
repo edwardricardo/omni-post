@@ -25,7 +25,7 @@ interface AuthContextType {
   user: User | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  /** Complete a login that returned an `MfaChallenge` by submitting the code. */
+  /** Complete a login that answered with an MFA challenge by submitting the code. */
   completeMfaLogin: (params: CompleteMfaLoginParams) => Promise<void>;
   logout: () => Promise<void>;
   error: string | null;

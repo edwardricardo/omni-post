@@ -113,23 +113,12 @@ describe("Provider Registry - Adapter Management", () => {
 // ============================================================================
 
 describe("Provider Registry - Filtering & Queries", () => {
-  it("should get only active providers", () => {
+  it("keeps TikTok in the catalog as coming soon, beside the active X", () => {
     const registry = new ProviderRegistryService();
-    const activeProviders = registry.getActiveProviders();
-    const allActive = activeProviders.every((p) => p.status === "active");
-
-    expect(allActive).toBeTruthy();
-    expect(activeProviders.length > 0).toBeTruthy();
-  });
-
-  it("keeps TikTok in the catalog as coming soon and out of the active Platforms", () => {
-    const registry = new ProviderRegistryService();
-
-    const activeIds = registry.getActiveProviders().map((p) => p.id);
 
     expect(registry.getProvider("tiktok")?.status).toBe("coming_soon");
-    expect(activeIds).not.toContain("tiktok");
-    expect(activeIds).toContain("x");
+    expect(registry.getProvider("x")?.status).toBe("active");
+    expect(registry.getAllProviders().map((p) => p.id)).toContain("tiktok");
   });
 
   it("should check if individual provider supports capability", () => {

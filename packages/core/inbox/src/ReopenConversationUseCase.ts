@@ -1,8 +1,8 @@
 /**
  * @file ReopenConversationUseCase.ts
  * @description Reopens a previously resolved social conversation.
- *   Delegates to the SocialConversation entity's reopen() method which
- *   enforces the "must be resolved" invariant and emits a ConversationReopened event.
+ *   Delegates to the SocialConversation entity's reopen() method, which
+ *   enforces the "must be resolved" invariant.
  * @layer application
  */
 

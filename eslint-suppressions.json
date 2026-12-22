@@ -748,7 +748,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaAccountQueryRepository.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 3
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaAccountRepository.ts": {
@@ -766,7 +766,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaAdminUserRepository.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 6
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaAiTokenUsageRepository.ts": {
@@ -776,7 +776,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaAnalyticsWriteRepository.ts": {
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaApprovalRequestRepository.ts": {
@@ -816,7 +816,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaCampaignRepository.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     },
     "errors/no-runtime-error": {
       "count": 3
@@ -824,7 +824,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaChannelRepository.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 4
     },
     "errors/no-runtime-error": {
       "count": 2
@@ -853,12 +853,12 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaCustomerRoleRepository.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 12
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaDataBreachReportRepository.ts": {
@@ -898,7 +898,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaGlossaryRepository.ts": {
     "errors/no-inline-error": {
-      "count": 8
+      "count": 6
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaIntegrationApiKeyRepository.ts": {
@@ -923,7 +923,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaNotificationRepository.ts": {
     "errors/no-inline-error": {
-      "count": 4
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaOidcConfigurationRepository.ts": {
@@ -933,7 +933,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaPlatformCredentialRepository.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 8
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaPlatformEncryptionKeyRepository.ts": {
@@ -956,7 +956,7 @@
       "count": 5
     },
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaProviderBundleRepository.ts": {
@@ -1015,7 +1015,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaStyleGuideRuleRepository.ts": {
     "errors/no-inline-error": {
-      "count": 8
+      "count": 6
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaSystemRoleRepository.ts": {
@@ -1038,7 +1038,7 @@
   },
   "apps/api/src/infrastructure/saga/RedisSemanticLockStore.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/storage/createStorageAdapter.ts": {
@@ -1130,11 +1130,6 @@
   "apps/api/src/projects/projectRoutes.ts": {
     "errors/no-inline-error": {
       "count": 38
-    }
-  },
-  "apps/api/src/providers/providerRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "apps/api/src/recurring/recurringPostRoutes.ts": {
@@ -1336,11 +1331,6 @@
   "apps/api/tests/unit/BaseService.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 2
-    }
-  },
-  "apps/api/tests/unit/EventService.post-channel.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 3
     }
   },
   "apps/api/tests/unit/PostCommandHandlers.test-helpers.ts": {
@@ -1685,7 +1675,7 @@
   },
   "apps/api/tests/unit/infrastructure/adapters/FetchHttpClient.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 10
+      "count": 9
     }
   },
   "apps/api/tests/unit/infrastructure/adapters/SlackNotifierAdapter.test.ts": {
@@ -1728,7 +1718,7 @@
   },
   "apps/api/tests/unit/infrastructure/repositories/PrismaAdminUserRepository.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 12
+      "count": 5
     }
   },
   "apps/api/tests/unit/infrastructure/repositories/PrismaConversionRepository.test.ts": {
@@ -1738,12 +1728,12 @@
   },
   "apps/api/tests/unit/infrastructure/repositories/PrismaGlossaryRepository.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 11
+      "count": 10
     }
   },
   "apps/api/tests/unit/infrastructure/repositories/PrismaStyleGuideRuleRepository.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 8
+      "count": 7
     }
   },
   "apps/api/tests/unit/lib/cache/cacheRouteCoverage.test.ts": {
@@ -1821,7 +1811,7 @@
   },
   "apps/api/tests/unit/security/PlatformCredentialService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 16
+      "count": 14
     }
   },
   "apps/api/tests/unit/security/inputValidation.mutations.test.ts": {
@@ -2239,10 +2229,10 @@
   },
   "packages/adapters/db-prisma/src/post/PrismaPostRepository.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 4
     },
     "errors/no-runtime-error": {
-      "count": 4
+      "count": 3
     }
   },
   "packages/adapters/db-prisma/src/resilience.ts": {

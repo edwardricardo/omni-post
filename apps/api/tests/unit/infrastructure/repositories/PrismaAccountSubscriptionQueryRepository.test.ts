@@ -91,19 +91,6 @@ describe("PrismaAccountSubscriptionQueryRepository", () => {
     expect(await repo.getMaxProjects("acc-x")).toBeNull();
   });
 
-  it("getTrialStatusByAccountId derives trialing state and remaining days", async () => {
-    const future = new Date(Date.now() + 5 * 24 * 60 * 60 * 1000);
-    prisma.accountSubscription.findUnique.mockResolvedValue({
-      status: "TRIALING",
-      trialEndsAt: future,
-    });
-    const status = await repo.getTrialStatusByAccountId("acc-1");
-    expect(status?.isTrialing).toBe(true);
-    expect(status?.daysRemaining).toBeGreaterThan(0);
-    prisma.accountSubscription.findUnique.mockResolvedValue(null);
-    expect(await repo.getTrialStatusByAccountId("acc-x")).toBeNull();
-  });
-
   it("list applies the status filter and returns items + total", async () => {
     prisma.accountSubscription.findMany.mockResolvedValue([makeSubRow()]);
     prisma.accountSubscription.count.mockResolvedValue(1);

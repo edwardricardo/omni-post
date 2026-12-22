@@ -48,8 +48,8 @@ export class PrismaRoleRepository implements RoleRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Find a role by its unique name.
-   *
+   * @method findByName
+   * @description Find a role by its unique name.
    * @param name - Role name
    * @returns The role as a RoleDto, or null when absent
    */
@@ -59,8 +59,8 @@ export class PrismaRoleRepository implements RoleRepository {
   }
 
   /**
-   * List the permission names granted to a role.
-   *
+   * @method findPermissionNamesByName
+   * @description List the permission names granted to a role.
    * @param name - Role name
    * @returns Permission name strings; empty array when the role is absent
    */
@@ -74,22 +74,8 @@ export class PrismaRoleRepository implements RoleRepository {
   }
 
   /**
-   * Find a role with its permissions and assigned-user count.
-   *
-   * @param name - Role name
-   * @returns The enriched role, or null when absent
-   */
-  async findInfoByName(name: string): Promise<RoleWithPermissionsDto | null> {
-    const role = await this.prisma.role.findUnique({
-      where: { name },
-      include: { permissions: true, _count: { select: { users: true } } },
-    });
-    return role ? toRoleWithPermissionsDto(role) : null;
-  }
-
-  /**
-   * List every active role with permissions and user counts, highest level first.
-   *
+   * @method findAllActiveInfo
+   * @description List every active role with permissions and user counts, highest level first.
    * @returns Active roles enriched with permissions and user counts
    */
   async findAllActiveInfo(): Promise<RoleWithPermissionsDto[]> {

@@ -558,11 +558,7 @@ export function setupServices(container: Container): void {
     true
   );
 
-  container.register<ProviderService>(
-    TOKENS.ProviderService,
-    () => new ProviderService(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
+  container.register<ProviderService>(TOKENS.ProviderService, () => new ProviderService(), true);
   container.registerInstance(TOKENS.ProviderRegistry, providerRegistry);
 
   // Role-separated Redis connections, owned by the composition root and

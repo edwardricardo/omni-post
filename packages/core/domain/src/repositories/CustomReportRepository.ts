@@ -32,22 +32,6 @@ export interface CustomReportDto {
 }
 
 /**
- * Flat DTO for ReportSchedule read/query methods.
- */
-export interface ReportScheduleDto {
-  id: string;
-  reportId: string;
-  cronExpression: string;
-  timezone: string;
-  format: string;
-  recipients: string[];
-  isActive: boolean;
-  lastRunAt: Date | null;
-  nextRunAt: Date | null;
-  createdAt: Date;
-}
-
-/**
  * @interface CustomReportRepository
  * @description Port for CustomReport persistence and querying.
  */

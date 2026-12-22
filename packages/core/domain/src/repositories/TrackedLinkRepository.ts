@@ -21,15 +21,6 @@ export interface ClickStats {
 }
 
 /**
- * Filter options for finding links
- */
-export interface TrackedLinkFilterOptions {
-  activeOnly?: boolean;
-  limit?: number;
-  offset?: number;
-}
-
-/**
  * TrackedLinkRepository - Port interface for TrackedLink persistence
  *
  * This is a PORT in hexagonal architecture - it defines the contract

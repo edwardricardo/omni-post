@@ -1,7 +1,8 @@
 /**
  * @file authApi.ts
- * @description Client-side authentication API wrapper — login, logout, refresh, and me operations
- *              routed through the Next.js proxy with httpOnly cookie-based session management.
+ * @description Client-side authentication API wrapper — MFA sign-in completion, logout, refresh,
+ *              me, password reset and email verification, routed through the Next.js proxy
+ *              with httpOnly cookie-based session management.
  *              All failure paths throw `ApiError` so callers can switch on status / code.
  * @layer infrastructure
  */
@@ -53,18 +54,6 @@ export interface User {
   updatedAt: string;
 }
 
-interface LoginCredentials {
-  email: string;
-  password: string;
-  rememberMe?: boolean;
-}
-
-interface RegisterData {
-  email: string;
-  password: string;
-  name: string;
-}
-
 /**
  * Successful auth response from the proxy.
  * Note: accessToken is stripped by the proxy and stored as httpOnly cookie.
@@ -75,28 +64,10 @@ export interface AuthResponse {
   expiresAt: string;
 }
 
-interface MfaChallenge {
-  requiresMfa: true;
-  message: string;
-  methods: string[];
-  /**
-   * Opaque step-2 challenge JWT issued by the backend on `mfaRequired`. Sent
-   * back verbatim to `POST /auth/customer/login/mfa` to complete the login.
-   * Lives in memory/DOM only — never persisted to browser storage.
-   */
-  challengeToken: string;
-  /** Seconds until the challenge token expires (backend-controlled TTL). */
-  expiresInSeconds: number;
-}
-
 export interface CompleteMfaLoginParams {
   challengeToken: string;
   code: string;
   rememberMe?: boolean;
-}
-
-export interface RegisterResponse {
-  user: User;
 }
 
 export interface RefreshResponse {
@@ -124,50 +95,6 @@ class AuthAPI {
     }
 
     return response.json();
-  }
-
-  /**
-   * @method login
-   * @description Login with email/password. The proxy intercepts the response, extracts the
-   *   accessToken, sets it as an httpOnly cookie, and returns user data only.
-   * @param credentials - The email, the password and whether to remember the session.
-   * @returns The user and the session's expiry, or the MFA challenge when a second factor is due.
-   */
-  async login(credentials: LoginCredentials): Promise<AuthResponse | MfaChallenge> {
-    const response = await fetch(`${PROXY_BASE}/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(credentials),
-      credentials: "include",
-    });
-
-    if (!response.ok) {
-      const body = await readErrorBody(response);
-      throw buildApiError(response.status, body, "Login failed");
-    }
-
-    const result = await response.json();
-
-    // The proxy wraps the response in { ok, data }
-    const data = result.data ?? result;
-
-    // Check for MFA challenge
-    if (data.mfaRequired) {
-      return {
-        requiresMfa: true,
-        message: data.message || "MFA token required",
-        methods: data.methods || [],
-        challengeToken: data.challengeToken,
-        expiresInSeconds: data.expiresInSeconds,
-      };
-    }
-
-    return {
-      user: data.user,
-      expiresAt: data.expiresAt,
-    };
   }
 
   /**
@@ -201,20 +128,6 @@ class AuthAPI {
       user: data.user,
       expiresAt: data.expiresAt,
     };
-  }
-
-  /**
-   * @method register
-   * @description Register a new account. The proxy will set session cookies if the backend
-   *   returns tokens.
-   * @param data - The new account's email, password and name.
-   * @returns The registered user.
-   */
-  async register(data: RegisterData): Promise<RegisterResponse> {
-    return this.request<RegisterResponse>("/register", {
-      method: "POST",
-      body: JSON.stringify(data),
-    });
   }
 
   /**
