@@ -53,7 +53,7 @@ jobs:
           #   - CLEAN: exit 0 and an empty `advisories` map. The step passes.
           #   - FOUND: a report whose `advisories` map is not empty. The step fails
           #     and names them. The map holds the advisories at or above
-          #     --audit-level that auditConfig.ignoreGhsas does not ignore;
+          #     --audit-level that audit.ignore does not ignore;
           #     `metadata.vulnerabilities` counts every advisory, the ignored and
           #     below-level ones too, so it is printed but never decides.
           #   - COULD NOT MEASURE: anything else. No JSON on stdout (a request error
