@@ -1323,18 +1323,3 @@ export function createSagaContext(input: CreateSagaContextInput): SagaContext {
     events: [],
   };
 }
-
-/**
- * @function calculateSagaTimeout
- * @description Shares the saga's timeout out over its steps: the time left from a step on is
- *              the timeout scaled by the fraction of steps still to run, rounded down. A
- *              definition with no timeout, or a timeout of 0, counts as 30 minutes.
- * @param definition - The saga definition, with its steps and its optional timeout.
- * @param stepIndex - The index of the step about to run.
- * @returns The milliseconds left for the steps from `stepIndex` to the end.
- */
-export function calculateSagaTimeout(definition: SagaDefinition, stepIndex: number): number {
-  const remainingSteps = definition.steps.length - stepIndex;
-  const baseTimeout = definition.timeout || 30 * 60 * 1000;
-  return Math.floor(baseTimeout * (remainingSteps / definition.steps.length));
-}

@@ -39,8 +39,6 @@ vi.mock("@adapters/fallback-strategies", () => ({
     }
   },
   createFallbackManager: vi.fn(() => mockFallbackManagerInstance),
-  getFallbackManager: vi.fn(() => mockFallbackManagerInstance),
-  resetFallbackManager: vi.fn(),
   CommonFallbackStrategies: {
     ANALYTICS_FALLBACK: {
       strategy: "CACHED_RESPONSE",
@@ -49,9 +47,6 @@ vi.mock("@adapters/fallback-strategies", () => ({
     METADATA_FALLBACK: {
       strategy: "CACHED_RESPONSE",
       cacheTtl: 3_600_000,
-    },
-    UPLOAD_FALLBACK: {
-      strategy: "DEGRADED_SERVICE",
     },
     SOCIAL_POST_FALLBACK: {
       strategy: "STATIC_RESPONSE",

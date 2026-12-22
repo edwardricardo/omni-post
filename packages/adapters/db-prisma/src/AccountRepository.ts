@@ -1,17 +1,10 @@
 /**
  * @file AccountRepository.ts
- * @description Prisma-backed repository for Account entities — create, get, update and delete
+ * @description Prisma-backed repository for Account entities — create, get by email and delete
  *              operations with subscription-tier and status handling.
  * @layer infrastructure
  */
-import {
-  ok,
-  err,
-  type Result,
-  type Account,
-  type CreateAccountInput,
-  type UpdateAccountInput,
-} from "@shared/types";
+import { ok, err, type Result, type Account, type CreateAccountInput } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
 import { isUniqueViolationOf } from "@infra/prisma/extensions/constraintViolation.js";
 
@@ -82,43 +75,6 @@ export function createAccountRepository(
       }
     },
 
-    async getAccountById(id: string): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        const result = await readBreaker.fire(() => {
-          return prisma.account.findUnique({
-            where: { id },
-          });
-        });
-
-        if (!result) {
-          return err("NOT_FOUND");
-        }
-
-        const dbResult = result as {
-          id: string;
-          email: string;
-          name: string;
-          maxProjects: number;
-          createdAt: Date;
-          updatedAt: Date;
-        };
-        const account: Account = {
-          id: dbResult.id,
-          email: dbResult.email,
-          name: dbResult.name,
-
-          maxProjects: dbResult.maxProjects,
-          createdAt: dbResult.createdAt,
-          updatedAt: dbResult.updatedAt,
-        };
-
-        return ok(account);
-      } catch (error) {
-        logger.error({ err: error }, "getAccountById error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
     async getAccountByEmail(
       email: string
     ): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">> {
@@ -144,40 +100,6 @@ export function createAccountRepository(
         return ok(result);
       } catch (error) {
         logger.error({ err: error }, "getAccountByEmail error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async updateAccount(
-      id: string,
-      input: UpdateAccountInput
-    ): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        const updateData: Record<string, unknown> = {};
-        if (input.name !== undefined) updateData.name = input.name;
-        if (input.maxProjects !== undefined) updateData.maxProjects = input.maxProjects;
-
-        const account = await prisma.account.update({
-          where: { id },
-          data: updateData,
-        });
-
-        const result: Account = {
-          id: account.id,
-          email: account.email,
-          name: account.name,
-
-          maxProjects: account.maxProjects,
-          createdAt: account.createdAt,
-          updatedAt: account.updatedAt,
-        };
-
-        return ok(result);
-      } catch (error) {
-        if (error instanceof Error && "code" in error && error.code === "P2025") {
-          return err("NOT_FOUND");
-        }
-        logger.error({ err: error }, "updateAccount error");
         return err("DATABASE_ERROR");
       }
     },

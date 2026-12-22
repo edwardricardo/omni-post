@@ -40,8 +40,6 @@ export interface LogContext extends Record<string, unknown> {
  * - `error` accepts an overloaded signature to match common call patterns:
  *   `logger.error(msg)`, `logger.error(msg, err)`, `logger.error(msg, err, ctx)`,
  *   or `logger.error(msg, ctx)` when no Error instance is involved.
- * - `child` returns a new logger with additional bound context (correlation
- *   propagation pattern, matches Pino semantics).
  */
 export interface BrowserLoggerPort {
   /** Logger name, set at creation, immutable. */
@@ -72,12 +70,6 @@ export interface BrowserLoggerPort {
    * `extractErrorInfo` and attached under the `err` field.
    */
   error(message: string, error?: unknown, context?: LogContext): void;
-
-  /**
-   * Create a child logger with additional bound context. Child logger will
-   * include `bindings` in every entry in addition to any per-call context.
-   */
-  child(bindings: LogContext): BrowserLoggerPort;
 }
 
 /**

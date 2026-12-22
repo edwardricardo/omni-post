@@ -596,7 +596,7 @@ export function createHealthCheckManager(
 export { isUsable } from "./usable.js";
 
 // Export all health checkers
-export { DatabaseHealthChecker, DatabaseConnectionPoolHealthChecker } from "./checkers/database.js";
+export { DatabaseHealthChecker } from "./checkers/database.js";
 export { RedisHealthChecker, CacheHealthChecker } from "./checkers/redis.js";
 export { QueueHealthChecker } from "./checkers/queue.js";
 export { ConsumerPresenceHealthChecker } from "./checkers/consumerPresence.js";

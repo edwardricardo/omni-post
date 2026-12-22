@@ -12,4 +12,4 @@ export { LogLevel, extractErrorInfo } from "./port";
 
 export { ConsoleLoggerAdapter } from "./console-adapter";
 
-export { LoggerProvider, useLogger, useLoggerContext } from "./context";
+export { LoggerProvider, useLogger } from "./context";

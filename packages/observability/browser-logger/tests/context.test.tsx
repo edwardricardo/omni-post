@@ -1,6 +1,6 @@
 /**
  * @file context.test.tsx
- * @description Tests for LoggerProvider + useLogger + useLoggerContext.
+ * @description Tests for LoggerProvider + useLogger.
  *              Covers factory injection, default fallback, and defaultContext
  *              propagation.
  * @layer infrastructure
@@ -9,7 +9,7 @@
 import React from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook } from "@testing-library/react";
-import { LoggerProvider, useLogger, useLoggerContext } from "../src/context.js";
+import { LoggerProvider, useLogger } from "../src/context.js";
 import { ConsoleLoggerAdapter } from "../src/console-adapter.js";
 import type { BrowserLoggerPort, LogContext, LogLevelType } from "../src/port.js";
 import { LogLevel } from "../src/port.js";
@@ -41,12 +41,6 @@ class MockLogger implements BrowserLoggerPort {
     }
     if (context !== undefined) Object.assign(data, context);
     this.entries.push({ level: "error", message, data });
-  }
-  child(bindings: LogContext): BrowserLoggerPort {
-    const c = new MockLogger(this.name);
-    c.entries = this.entries;
-    void bindings;
-    return c;
   }
 }
 
@@ -98,21 +92,5 @@ describe("LoggerProvider + useLogger", () => {
     const { result } = renderHook(() => useLogger("with-default-ctx"), { wrapper });
     result.current.info("hello");
     expect(infoSpy.mock.calls[0]?.[1]).toEqual({ app: "admin" });
-  });
-
-  it("useLoggerContext returns undefined when no provider is present", () => {
-    const { result } = renderHook(() => useLoggerContext());
-    expect(result.current).toBeUndefined();
-  });
-
-  it("useLoggerContext returns the provider's defaultContext", () => {
-    const wrapper = ({ children }: { children: React.ReactNode }): React.ReactElement => (
-      <LoggerProvider defaultContext={{ correlationId: "c-1", userId: "u-1" }}>
-        {children}
-      </LoggerProvider>
-    );
-
-    const { result } = renderHook(() => useLoggerContext(), { wrapper });
-    expect(result.current).toEqual({ correlationId: "c-1", userId: "u-1" });
   });
 });

@@ -1,7 +1,7 @@
 /**
  * @file threadPlanner.ts
  * @description Thread planner that splits long posts into tweet fragments respecting character
- *              and media limits, computes thread reach estimates, and validates plans.
+ *              and media limits, and validates plans.
  * @layer infrastructure
  */
 import {
@@ -113,7 +113,13 @@ function distributeMedia(media: Media[], tweetCount: number, maxMediaPerTweet: n
 }
 
 /**
- * Plan an intelligent thread for the given content
+ * @description Plans a thread for a post: one tweet, truncated to the limit, under the `SINGLE`
+ *   strategy or when the body fits; otherwise the body split into numbered tweets with the
+ *   media spread across them.
+ * @param post - The canonical post to plan.
+ * @param strategy - The thread strategy; `AUTO` by default.
+ * @param config - Overrides of the default threading limits.
+ * @returns The thread plan, or the threading error.
  */
 export function planThread(
   post: CanonicalPost,
@@ -200,19 +206,10 @@ export function planThread(
 }
 
 /**
- * Estimate the reach/engagement multiplier for a thread
- * Threads typically get higher engagement than single tweets
- */
-export function estimateThreadReach(tweetCount: number): number {
-  if (tweetCount === 1) return 1.0;
-  if (tweetCount <= 3) return 1.2;
-  if (tweetCount <= 5) return 1.4;
-  if (tweetCount <= 10) return 1.3; // Diminishing returns
-  return 1.1; // Very long threads may lose audience
-}
-
-/**
- * Validate a thread plan meets platform constraints
+ * @description Validates that a thread plan meets the platform's constraints.
+ * @param plan - The thread plan to validate
+ * @param config - Threading limits that replace the defaults
+ * @returns Result<void> when the plan is valid, ThreadError otherwise
  */
 export function validateThreadPlan(
   plan: ThreadPlan,

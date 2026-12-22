@@ -16,7 +16,6 @@ import {
   createPostRepository,
   createChannelRepository,
   createPublishLogRepository,
-  createAnalyticsRepository,
   createThreadRepository,
 } from "../src/index.js";
 
@@ -106,19 +105,6 @@ function makeTrackedMockClient() {
   const publishLogFindUnique = vi.fn().mockResolvedValue(null);
   const publishLogFindMany = vi.fn().mockResolvedValue([]);
 
-  const analyticsFindMany = vi.fn().mockResolvedValue([]);
-  const analyticsCreate = vi.fn().mockResolvedValue({
-    id: "an-1",
-    postId: null,
-    channelId: "ch-1",
-    provider: "TWITTER",
-    views: null,
-    likes: null,
-    comments: null,
-    shares: null,
-    capturedAt: new Date(),
-  });
-
   const threadFindUnique = vi.fn().mockResolvedValue(null);
   const threadCreate = vi.fn().mockResolvedValue({
     id: "thr-1",
@@ -128,7 +114,6 @@ function makeTrackedMockClient() {
     createdAt: new Date(),
     updatedAt: new Date(),
   });
-  const threadDelete = vi.fn().mockResolvedValue({ id: "thr-1" });
   const tweetFindUnique = vi.fn().mockResolvedValue(null);
   const tweetCreate = vi.fn().mockResolvedValue({
     id: "tw-1",
@@ -185,14 +170,9 @@ function makeTrackedMockClient() {
       findUnique: publishLogFindUnique,
       findMany: publishLogFindMany,
     },
-    analytics: {
-      findMany: analyticsFindMany,
-      create: analyticsCreate,
-    },
     thread: {
       findUnique: threadFindUnique,
       create: threadCreate,
-      delete: threadDelete,
     },
     tweet: {
       findUnique: tweetFindUnique,
@@ -222,11 +202,8 @@ function makeTrackedMockClient() {
       publishLogUpsert,
       publishLogFindUnique,
       publishLogFindMany,
-      analyticsFindMany,
-      analyticsCreate,
       threadFindUnique,
       threadCreate,
-      threadDelete,
       tweetFindUnique,
       tweetCreate,
       tweetUpdate,
@@ -261,24 +238,6 @@ describe("sub-repo DI contract — injected client threading", () => {
 
       assert.ok(result.ok, "createAccount should succeed");
       expect(spies.accountCreate).toHaveBeenCalledTimes(1);
-    });
-
-    it("getAccountById — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      spies.accountFindUnique.mockResolvedValueOnce({
-        id: "acc-1",
-        email: "a@a.com",
-        name: "Alice",
-        maxProjects: 1,
-        createdAt: new Date(),
-        updatedAt: new Date(),
-      });
-
-      const repo = createAccountRepository(mockReadBreaker, mockWriteBreaker, client);
-      const result = await repo.getAccountById("acc-1");
-
-      assert.ok(result.ok, "getAccountById should succeed");
-      expect(spies.accountFindUnique).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -398,22 +357,6 @@ describe("sub-repo DI contract — injected client threading", () => {
       const repo = createPublishLogRepository(client);
       await repo.getLogByDedupeKey("dk-1");
       expect(spies.publishLogFindUnique).toHaveBeenCalledTimes(1);
-    });
-  });
-
-  describe("AnalyticsRepository", () => {
-    it("listAnalytics — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createAnalyticsRepository(client);
-      await repo.listAnalytics({});
-      expect(spies.analyticsFindMany).toHaveBeenCalledTimes(1);
-    });
-
-    it("addAnalytics — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createAnalyticsRepository(client);
-      await repo.addAnalytics({ channelId: "ch-1", provider: "x" });
-      expect(spies.analyticsCreate).toHaveBeenCalledTimes(1);
     });
   });
 

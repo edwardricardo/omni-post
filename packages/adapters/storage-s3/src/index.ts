@@ -7,11 +7,7 @@
 import { randomUUID } from "node:crypto";
 import { ok, err, type Result } from "@shared/types";
 import type { StoragePort, UploadSignature, MediaMetadata } from "@ports/core";
-import {
-  createExternalApiCircuitBreaker,
-  hashCallScope,
-  type CircuitBreakerStatus,
-} from "@adapters/external-apis";
+import { createExternalApiCircuitBreaker, hashCallScope } from "@adapters/external-apis";
 import { createLogger } from "@observability/logger";
 
 const logger = createLogger("adapter:storage-s3");
@@ -49,18 +45,15 @@ export interface S3Config {
 const registry = new client.Registry();
 const circuitBreaker = createExternalApiCircuitBreaker(registry);
 
-export function createS3StorageAdapter(config: S3Config): StoragePort & {
-  getSignedUploadUrl(input: {
-    path: string;
-    contentType: string;
-    sizeBytes?: number;
-  }): Promise<Result<UploadSignature, "INVALID_TYPE" | "SERVICE_ERROR">>;
-  getMetadata(input: {
-    url: string;
-  }): Promise<Result<MediaMetadata, "NOT_FOUND" | "SERVICE_ERROR">>;
-  getCircuitBreakerStatus(): Record<string, CircuitBreakerStatus | null>;
-  getMetricsRegistry(): client.Registry;
-} {
+/**
+ * @description Builds the S3-compatible `StoragePort`: presigned upload signatures, checked
+ *   against the allowed content types and the size limit, and media metadata reads, each
+ *   behind the external-API circuit breaker.
+ * @param config - Region, bucket, optional credentials and an optional endpoint for an
+ *   S3-compatible store.
+ * @returns The storage port.
+ */
+export function createS3StorageAdapter(config: S3Config): StoragePort {
   const s3Client = new S3Client({
     region: config.region,
     ...(config.accessKeyId && config.secretAccessKey
@@ -221,24 +214,6 @@ export function createS3StorageAdapter(config: S3Config): StoragePort & {
 
         return err("SERVICE_ERROR");
       }
-    },
-
-    // API compatibility methods
-    async getSignedUploadUrl(input: { path: string; contentType: string; sizeBytes?: number }) {
-      return await this.generateUploadSignature(input.path, input.contentType);
-    },
-
-    async getMetadata(input: { url: string }) {
-      return await this.getMediaMetadata(input.url);
-    },
-
-    // Circuit breaker management
-    getCircuitBreakerStatus(): Record<string, CircuitBreakerStatus | null> {
-      return circuitBreaker.getAllStatuses();
-    },
-
-    getMetricsRegistry(): client.Registry {
-      return registry;
     },
   };
 }

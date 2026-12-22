@@ -342,29 +342,5 @@ export function createPostRepository(
         return err("DATABASE_ERROR");
       }
     },
-
-    async addMediaToPost(
-      postId: string,
-      media: Media
-    ): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        // Check if post exists
-        const post = await prisma.post.findUnique({ where: { id: postId } });
-        if (!post) {
-          return err("NOT_FOUND");
-        }
-
-        // Add media to post — the tenant comes from the parent row just read, so
-        // the child cannot be filed anywhere its post is not.
-        await prisma.postMedia.create({
-          data: { postId, accountId: post.accountId, ...mediaRowData(media) },
-        });
-
-        return ok(undefined);
-      } catch (error) {
-        logger.error({ err: error }, "addMediaToPost error");
-        return err("DATABASE_ERROR");
-      }
-    },
   };
 }
