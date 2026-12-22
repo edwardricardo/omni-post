@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 166,
+  "pendingBaseline": 162,
   "entries": {
     "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
@@ -95,7 +95,6 @@
     "package:usage": { "status": "pending" },
     "package:utm": { "status": "pending" },
     "queue:analytics-aggregation": { "status": "pending" },
-    "queue:auto-renewal": { "status": "pending" },
     "queue:bulk-schedule": { "status": "pending" },
     "queue:bulk-schedule-dead-letter": { "status": "pending" },
     "queue:dead-letter-queue": { "status": "pending" },
@@ -109,8 +108,6 @@
     "queue:inbox-sync": { "status": "pending" },
     "queue:mention-ingest": { "status": "pending" },
     "queue:publish": { "status": "pending" },
-    "queue:recurring-posts": { "status": "pending" },
-    "queue:report-generation": { "status": "pending" },
     "queue:trend-radar": { "status": "pending" },
     "queue:triage-inbox": { "status": "pending" },
     "route:accounts/accountRoutes.ts": { "status": "pending" },
@@ -135,7 +132,6 @@
     "route:approvals/approvalRoutes.ts": { "status": "pending" },
     "route:approvals/approvalWorkflowRoutes.ts": { "status": "pending" },
     "route:assets/assetRoutes.ts": { "status": "pending" },
-    "route:audit/activityFeedRoutes.ts": { "status": "pending" },
     "route:audit/auditRoutes.ts": { "status": "pending" },
     "route:auth/authRoutes.ts": { "status": "pending" },
     "route:auth/customerAuthRoutes.ts": { "status": "pending" },
