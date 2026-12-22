@@ -5,7 +5,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeAll, afterAll, beforeEach, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 import { InMemoryAuditLogRepository } from "../helpers/InMemoryAuditLogRepository.js";
 import type { ApiMetrics } from "../../../src/metrics/apiMetrics.js";
@@ -200,6 +200,12 @@ describe("notificationRoutes Integration Tests", () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  // Clears call history only: the broadcaster's and the model mocks' implementations,
+  // and the rows seeded in `beforeAll`, are shared by every case of the suite.
+  beforeEach(() => {
+    vi.clearAllMocks();
   });
 
   // --- GET /notifications ---

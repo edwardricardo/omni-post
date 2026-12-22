@@ -241,9 +241,8 @@ class AssetRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid asset ID format");
     }
 
-    // Use the query with a limit of 1 to avoid resolving the repo directly.
-    // However, using findMany for single-item lookup is wasteful. Instead,
-    // resolve the repo inline (same pattern as reportRoutes getReport).
+    // No query reads a single asset, and the list query would page the account's assets
+    // to find one, so the read goes to the repository by id, scoped to the caller's account.
     const mediaAssetRepo = request.server.container.resolve<
       import("@core/domain/repositories/MediaAssetRepository.js").MediaAssetRepository
     >(TOKENS.MediaAssetRepository);
