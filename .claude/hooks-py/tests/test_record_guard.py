@@ -381,6 +381,7 @@ class BashJudgementTests(unittest.TestCase):
             "pnpm i",
             "pnpm install --frozen-lockfile=false",
             "pnpm dedupe",
+            "pnpm dedupe --check",
             "pnpm import",
             "pnpm patch-commit /tmp/patch-dir",
             "pnpm patch-remove lib",
@@ -410,7 +411,6 @@ class BashJudgementTests(unittest.TestCase):
             "sd a b src/app.ts",
             "pnpm install --frozen-lockfile",
             "pnpm i --frozen-lockfile",
-            "pnpm dedupe --check",
             "pnpm ci",
             "pnpm view lib version",
             "pnpm run build",
@@ -490,16 +490,18 @@ WRITE_EXAMPLES = {
     "always": (["{c}", "{c} lib"], []),
     "unless-frozen": (
         ["{c}", "{c} --frozen-lockfile=false", "{c} --no-frozen-lockfile", "{c} --frozen-lockfile --fix-lockfile",
-         "{c} --frozen-lockfile --lockfile-only", "{c} --frozen-lockfile --update-checksums"],
+         "{c} --frozen-lockfile --lockfile-only", "{c} --frozen-lockfile --update-checksums",
+         "{c} --frozen-lockfile --allow-build=lib", "{c} --frozen-lockfile --allow-build lib"],
         ["{c} --frozen-lockfile", "{c} --frozen-lockfile=true", "{c} --offline --frozen-lockfile"],
     ),
     "with-lockfile-flag": (
         ["{c} --no-frozen-lockfile", "{c} --frozen-lockfile=false", "{c} --fix-lockfile", "{c} --lockfile-only",
-         "{c} --prefer-frozen-lockfile", "{c} --merge-git-branch-lockfiles", "{c} --lockfile"],
+         "{c} --prefer-frozen-lockfile", "{c} --merge-git-branch-lockfiles", "{c} --lockfile",
+         "{c} --allow-build=lib", "{c} --frozen-lockfile --allow-build lib"],
         ["{c}", "{c} --frozen-lockfile", "{c} --offline"],
     ),
     "with-fix": (["{c} --fix", "{c} --fix=update", "{c} --fix override", "{c} -i", "{c} --interactive"], ["{c}", "{c} --json"]),
-    "unless-check": (["{c}", "{c} --lockfile-only"], ["{c} --check"]),
+    "with-new-version": (["{c} --new-version 9.9.9", "{c} --dry-run --new-version=9.9.9"], ["{c}", "{c} --dry-run"]),
     "with-lockfile": (["{c} --lockfile"], ["{c}"]),
     "project-location": (
         ["{c} {set}k v --location project", "{c} {set}k v --location=project", "{c} {delete}k --location project"],
@@ -511,8 +513,8 @@ WRITE_EXAMPLES = {
 
 def pinned_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
     """The version of pnpm this checkout pins and every command and alias its
-    `pnpm help` lists, read from the `Commands:` section (pnpm 12.29.0 refuses
-    `pnpm help -a`; `pnpm help` lists every command with its aliases). The
+    `pnpm help` lists, read from the `Commands:` section, which lists every
+    command with its aliases. The
     version is the one the `packageManager` field of the root package.json
     names, the pnpm every command of this project runs as, whatever version
     the machine holds. It is run through `pnpm with <version>`, because the
