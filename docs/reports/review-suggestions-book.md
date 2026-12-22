@@ -3295,6 +3295,30 @@
 - **Why justified:** the copy is ten lines that build three literal headers, the two suites run under different runners, and each asserts on the values it sends, so a change to one copy that the other does not follow leaves no case passing for the wrong reason.
 - **To implement:** when the book is read at the end of the phase before T4.
 
+### SB-1382 — the health cases of the provider registry run the built-in adapters
+
+- **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, reliability lens, slice of the API tests.
+- **Location:** `apps/api/tests/unit/providerRegistry.test.ts:214-240`; `apps/api/src/providers/providerRegistry.ts:103-117`.
+- **Suggestion:** a case that proves `checkProviderHealth` reaches no network with the empty credentials it sends, and an assertion on the health verdict that can fail.
+- **Why justified:** the registry lost `registerAdapter`, so the suite no longer swaps in its in-memory adapter, and `expect(health.healthy === true || health.healthy === false)` is true by construction.
+- **To implement:** when the book is read at the end of the phase before T4.
+
+### SB-1383 — `DeadLetterQueueManager` opens a connection it cannot close
+
+- **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, reliability lens, slice of the adapters.
+- **Location:** `packages/adapters/dead-letter-queue/src/index.ts:237`; `packages/adapters/external-apis/src/circuitBreaker.ts:922`.
+- **Suggestion:** decide whether the manager stays; if it does, it takes its connection by injection and its owner closes it at shutdown.
+- **Why justified:** `close()` had no caller and left, the constructor still opens a Redis connection and a queue, and the circuit breaker reaches the manager on its failure path.
+- **To implement:** when the book is read at the end of the phase before T4.
+
+### SB-1384 — the event catalogue and its schemas name different events
+
+- **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, readability and reliability lenses, slice of the shared kernel.
+- **Location:** `packages/shared/src/events.ts:136-163`.
+- **Suggestion:** one list: every key of `EVENT_TYPES` has its schema and its type, and a schema with no key leaves.
+- **Why justified:** two channel event schemas and their types stay with no key in `EVENT_TYPES`, and three post keys stay with no schema; `SystemHealthEvent` is read by tests alone.
+- **To implement:** when the book is read at the end of the phase before T4.
+
 ## Implemented
 
 | Id                                                                     | Implemented in                                       | How                                                                                                            |
@@ -4364,3 +4388,16 @@
 | SB-1366 | the helper reads one literal, the gate's own; the day it is emptied, the copied-gate cases run the new branch, and the formatter writes a list with an entry on several lines                               |
 | SB-1367 | Effect of the cut: the slice lacked `areas.md`, where the five ideas sit. `pnpm plan:show` resolves each at the tip. The lineage stays at correction required; the slice was cut again.                     |
 | SB-1368 | Escalated: the validator saw one patch and took unchanged `areas.md` rows as absent. `docs/product/plan/areas.md:647`, `:779`, `:912`, `:913`, `:1092` hold them; `f2c8254cb` names each in the ADR.        |
+| SB-1369 | No queue stands behind the three names: nothing enqueues to or consumes report-generation, recurring-posts or auto-renewal at the tip, and `QUEUE_NAMES` drops them in the same tree.                       |
+| SB-1370 | `apps/client/package.json:19` keeps `typecheck` (`tsc --noEmit`), the script turbo runs; `type-check` was a second name nothing called. Typecheck of the tip: 170 tasks, 0 errors.                          |
+| SB-1371 | Effect of the cut: the counterpart (port, class, wiring or test) sits in another slice of the same tree. Build and typecheck of the tip are green, so every arity and port agrees.                          |
+| SB-1372 | Effect of the cut: what these tests exercised left in other slices (`Account.updateEmail`, the `ScheduledTime` and id factories, the dead-letter retry methods); none is at the tip.                        |
+| SB-1373 | Deliberate: the closing census found no caller of these routes and exports in either portal or in the workers; each is a row that leaves, and its requirement stays in its plan row.                        |
+| SB-1374 | The `/engagement/geographic` routes left in the same tree, and `httpRateLimitRuleCoverage.test.ts` fails on a rule that matches no registered route, so the rule left with them.                            |
+| SB-1375 | The events went through `InMemoryEventDispatcher` to no subscriber and never reached the outbox; the post events left with three aggregate methods nothing called.                                          |
+| SB-1376 | No write path read the five fields from the entity: the tokens are written by direct updates (`PrismaCustomerUserRepository.ts:283-287`, `:314`). The columns still selected go to the plan.                |
+| SB-1377 | Behaviour that predates the change, which the new JSDoc states: the account id taken from the request, the thread read by id alone and the bulk-upgrade echo go to the plan.                                |
+| SB-1378 | Deliberate: no portal calls the three template routes, and the client's `loadTemplate` asks a path no route serves and has no caller. The lineage stays at correction required.                             |
+| SB-1379 | `ledger.json`, `LEDGER.md` and the documents exceed the lens budget (`lens_context_budget_exceeded`); `pnpm ledger` generates the first two and #52 holds them. No review ran on that slice.                |
+| SB-1380 | The empty `ML Prediction Interfaces` header of `packages/shared/src/analytics.ts` left in this branch.                                                                                                      |
+| SB-1381 | The scheduler's logger option has no debug member at the tip (`default-scheduler.ts` names none), so the worker wires the two sinks the scheduler calls.                                                    |

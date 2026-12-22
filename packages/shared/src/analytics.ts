@@ -383,8 +383,6 @@ export interface AnalyticsRecommendation {
   status: "pending" | "in_progress" | "completed" | "dismissed";
 }
 
-// ML Prediction Interfaces
-
 // ROI & Business Intelligence
 export interface ROICalculation {
   totalCost: number;
