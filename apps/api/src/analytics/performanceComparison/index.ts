@@ -22,7 +22,6 @@ import type {
   AnalyticsDataPoint,
   PostData,
   MetricComparison,
-  CompetitivePositioning,
 } from "./types.js";
 import { SnapshotGenerator } from "./snapshotGenerator.js";
 import { BenchmarkGenerator } from "./benchmarkGenerator.js";
@@ -44,7 +43,15 @@ export class PerformanceComparator {
   ) {}
 
   /**
-   * Generate comprehensive performance comparison
+   * @method generatePerformanceComparison
+   * @description Returns the performance comparison for the options, read through the cache under a key built
+   *              from the account, project, time range and providers; on a miss it computes the current
+   *              snapshot, the optional industry benchmarks, competitor and historical comparisons, the
+   *              insights and the recommendations, and caches them for 900 seconds under the
+   *              `analytics:performance` tag. The provider and content-type comparisons are always empty.
+   * @param options - Account, optional project and providers, time range and the include flags
+   * @returns The performance comparison
+   * @throws The error of a failed computation, after it is logged
    */
   async generatePerformanceComparison(
     options: PerformanceComparisonOptions
@@ -141,7 +148,16 @@ export class PerformanceComparator {
   }
 
   /**
-   * Compare specific metrics across time periods
+   * @method compareMetricsOverTime
+   * @description Builds a performance snapshot for each period and reads the requested metrics from it; a
+   *              metric without a snapshot field is 0. For each metric the trend lists, per period, the value
+   *              and its change, absolute and in percent, from the previous period (0 for the first period and
+   *              when the previous value is 0). Every period ends at the end date of the options, or now.
+   * @param options - Account, optional project, providers and the dates used as the period end and custom start
+   * @param metrics - Metrics to compare
+   * @param periods - Time ranges to compare, in the order of the trend
+   * @returns The metrics, the periods with their dates and values, the trends and the trend insights
+   * @throws The error of a failed read, after it is logged
    */
   async compareMetricsOverTime(
     options: PerformanceComparisonOptions,
@@ -241,198 +257,6 @@ export class PerformanceComparator {
       };
     } catch (error) {
       analyticsLogger.error({ err: error }, "Error comparing metrics over time");
-      throw error;
-    }
-  }
-
-  /**
-   * Generate competitive positioning analysis
-   */
-  async generateCompetitivePositioning(
-    options: PerformanceComparisonOptions
-  ): Promise<CompetitivePositioning> {
-    try {
-      const { startDate, endDate } = this.calculateDateRange(
-        options.timeRange,
-        options.startDate,
-        options.endDate
-      );
-
-      const [analyticsData, postsData] = await Promise.all([
-        this.getAnalyticsData(options, startDate, endDate),
-        this.getPostsData(options, startDate, endDate),
-      ]);
-
-      const currentPerformance = SnapshotGenerator.generatePerformanceSnapshot(
-        analyticsData,
-        postsData,
-        "Current"
-      );
-
-      // Mock competitive data (in production, this would come from competitive intelligence APIs)
-      const competitorData = [
-        {
-          name: "Competitor A",
-          engagementRate: 4.2,
-          clickThroughRate: 1.8,
-          followerGrowth: 8.5,
-          roi: 65,
-        },
-        {
-          name: "Competitor B",
-          engagementRate: 3.1,
-          clickThroughRate: 2.1,
-          followerGrowth: 6.2,
-          roi: 58,
-        },
-        {
-          name: "Competitor C",
-          engagementRate: 5.8,
-          clickThroughRate: 1.4,
-          followerGrowth: 12.3,
-          roi: 78,
-        },
-        {
-          name: "Competitor D",
-          engagementRate: 2.9,
-          clickThroughRate: 1.9,
-          followerGrowth: 4.1,
-          roi: 42,
-        },
-        {
-          name: "Competitor E",
-          engagementRate: 3.7,
-          clickThroughRate: 2.3,
-          followerGrowth: 7.8,
-          roi: 61,
-        },
-      ];
-
-      // Calculate overall ranking
-      const yourEngagementRate = currentPerformance.avgEngagementRate;
-      const betterCompetitors = competitorData.filter(
-        (c) => c.engagementRate > yourEngagementRate
-      ).length;
-      const yourRank = betterCompetitors + 1;
-      const totalCompetitors = competitorData.length + 1;
-      const percentile = ((totalCompetitors - yourRank) / totalCompetitors) * 100;
-
-      let category: "leader" | "challenger" | "follower" | "niche";
-      if (percentile >= 80) category = "leader";
-      else if (percentile >= 60) category = "challenger";
-      else if (percentile >= 40) category = "follower";
-      else category = "niche";
-
-      // Identify strengths and weaknesses
-      const avgCompetitorEngagement =
-        competitorData.reduce((sum, c) => sum + c.engagementRate, 0) / competitorData.length;
-      const avgCompetitorCTR =
-        competitorData.reduce((sum, c) => sum + c.clickThroughRate, 0) / competitorData.length;
-      const _avgCompetitorGrowth =
-        competitorData.reduce((sum, c) => sum + c.followerGrowth, 0) / competitorData.length;
-      const _avgCompetitorROI =
-        competitorData.reduce((sum, c) => sum + c.roi, 0) / competitorData.length;
-
-      const strengths = [];
-      const weaknesses = [];
-
-      if (yourEngagementRate > avgCompetitorEngagement) {
-        strengths.push({
-          metric: "engagement_rate" as MetricType,
-          advantage:
-            ((yourEngagementRate - avgCompetitorEngagement) / avgCompetitorEngagement) * 100,
-          description: `Your engagement rate is ${(((yourEngagementRate - avgCompetitorEngagement) / avgCompetitorEngagement) * 100).toFixed(1)}% above competitor average`,
-        });
-      } else {
-        weaknesses.push({
-          metric: "engagement_rate" as MetricType,
-          gap: ((avgCompetitorEngagement - yourEngagementRate) / avgCompetitorEngagement) * 100,
-          description: `Your engagement rate is ${(((avgCompetitorEngagement - yourEngagementRate) / avgCompetitorEngagement) * 100).toFixed(1)}% below competitor average`,
-        });
-      }
-
-      if (currentPerformance.clickThroughRate > avgCompetitorCTR) {
-        strengths.push({
-          metric: "click_through_rate" as MetricType,
-          advantage:
-            ((currentPerformance.clickThroughRate - avgCompetitorCTR) / avgCompetitorCTR) * 100,
-          description: `Your click-through rate is ${(((currentPerformance.clickThroughRate - avgCompetitorCTR) / avgCompetitorCTR) * 100).toFixed(1)}% above competitor average`,
-        });
-      } else {
-        weaknesses.push({
-          metric: "click_through_rate" as MetricType,
-          gap: ((avgCompetitorCTR - currentPerformance.clickThroughRate) / avgCompetitorCTR) * 100,
-          description: `Your click-through rate is ${(((avgCompetitorCTR - currentPerformance.clickThroughRate) / avgCompetitorCTR) * 100).toFixed(1)}% below competitor average`,
-        });
-      }
-
-      // Generate competitive gaps
-      const competitiveGaps = competitorData.slice(0, 3).map((competitor) => ({
-        competitor: competitor.name,
-        gaps: [
-          {
-            metric: "engagement_rate" as MetricType,
-            gap: competitor.engagementRate - yourEngagementRate,
-            priority:
-              competitor.engagementRate > yourEngagementRate * 1.2
-                ? ("high" as const)
-                : competitor.engagementRate > yourEngagementRate * 1.1
-                  ? ("medium" as const)
-                  : ("low" as const),
-          },
-          {
-            metric: "roi" as MetricType,
-            gap: competitor.roi - currentPerformance.roi,
-            priority:
-              competitor.roi > currentPerformance.roi * 1.2
-                ? ("high" as const)
-                : competitor.roi > currentPerformance.roi * 1.1
-                  ? ("medium" as const)
-                  : ("low" as const),
-          },
-        ],
-      }));
-
-      // Generate market opportunities
-      const marketOpportunities = [
-        {
-          opportunity: "Video Content Leadership",
-          description:
-            "Video content shows 40% higher engagement across competitors. Opportunity to lead in this space.",
-          requiredImprovement: {
-            engagement_rate: 2.5,
-            reach: 1.8,
-          } as Record<MetricType, number>,
-          potentialImpact: "high" as const,
-        },
-        {
-          opportunity: "LinkedIn Professional Networking",
-          description:
-            "Competitors underutilizing LinkedIn. Opportunity for B2B thought leadership.",
-          requiredImprovement: {
-            engagement_rate: 1.5,
-            follower_growth: 3.2,
-          } as Record<MetricType, number>,
-          potentialImpact: "medium" as const,
-        },
-      ];
-
-      return {
-        overallRanking: {
-          yourRank,
-          totalCompetitors,
-          percentile,
-          category,
-        },
-        strengthsAndWeaknesses: {
-          strengths,
-          weaknesses,
-        },
-        competitiveGaps,
-        marketOpportunities,
-      };
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error generating competitive positioning");
       throw error;
     }
   }
@@ -605,17 +429,38 @@ export class PerformanceComparator {
     return competitorData;
   }
 
-  // Public utility methods for backwards compatibility
+  // Public utility methods
+
+  /**
+   * @method calculatePercentile
+   * @description Delegates to BenchmarkGenerator to place a value against a benchmark value.
+   * @param yourValue - Observed value
+   * @param benchmarkValue - Benchmark value to compare against
+   * @returns The percentile computed by BenchmarkGenerator
+   */
   public calculatePercentile(yourValue: number, benchmarkValue: number): number {
     return BenchmarkGenerator.calculatePercentile(yourValue, benchmarkValue);
   }
 
+  /**
+   * @method getPerformanceCategory
+   * @description Delegates to BenchmarkGenerator to map a percentile to a performance category.
+   * @param percentile - Percentile to classify
+   * @returns One of excellent, above_average, average, below_average or poor
+   */
   public getPerformanceCategory(
     percentile: number
   ): "excellent" | "above_average" | "average" | "below_average" | "poor" {
     return BenchmarkGenerator.getPerformanceCategory(percentile);
   }
 
+  /**
+   * @method calculatePerformanceChange
+   * @description Delegates to SnapshotGenerator to compare two performance snapshots.
+   * @param current - Snapshot of the current period
+   * @param previous - Snapshot of the previous period
+   * @returns The change computed by SnapshotGenerator
+   */
   public calculatePerformanceChange(
     current: Parameters<typeof SnapshotGenerator.calculatePerformanceChange>[0],
     previous: Parameters<typeof SnapshotGenerator.calculatePerformanceChange>[1]

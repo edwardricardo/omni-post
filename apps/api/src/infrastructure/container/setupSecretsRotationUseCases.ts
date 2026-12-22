@@ -1,7 +1,7 @@
 /**
  * @file setupSecretsRotationUseCases.ts
  * @description DI registrations for the secret-rotation status feature. Registers
- *              the read repository and the read-side query as singletons.
+ *              the read-side query, built over its read repository, as a singleton.
  * @layer infrastructure
  */
 
@@ -13,7 +13,8 @@ import { GetSecretRotationStatusQuery } from "@core/security/GetSecretRotationSt
 
 /**
  * @function setupSecretsRotationUseCases
- * @description Registers secret-rotation status repository and read-side query in the container.
+ * @description Registers the secret-rotation status read-side query, built over its read
+ *   repository, in the container.
  * @param container - DI container
  */
 export function setupSecretsRotationUseCases(container: Container): void {
@@ -26,7 +27,6 @@ export function setupSecretsRotationUseCases(container: Container): void {
   // in reach, so a future read of an enrolled model added here fails loudly instead of silently.
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
   const repo = new SecretRotationLogPrismaReadRepository(prisma);
-  container.registerInstance(TOKENS.SecretRotationLogReadRepository, repo);
   container.registerInstance(
     TOKENS.GetSecretRotationStatusQuery,
     new GetSecretRotationStatusQuery(repo)

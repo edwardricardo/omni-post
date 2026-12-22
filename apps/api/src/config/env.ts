@@ -758,10 +758,3 @@ export function parseApiEnv(runtimeEnv: Record<string, string | undefined>) {
  *     by `apps/admin/lib/env.ts` and `apps/client/lib/env.ts`.
  */
 export const env = parseApiEnv(process.env);
-
-/**
- * `Env` is the inferred shape of the `env` constant. Importers can do
- * `import { env, type Env } from "../config/env.js"` if they need the type
- * for parameter signatures.
- */
-export type Env = typeof env;

@@ -5,7 +5,6 @@
  * @layer infrastructure
  */
 import { z, ZodSchema } from "zod";
-import { env } from "../config/env.js";
 
 // Security validation rules
 export class SecurityValidator {
@@ -64,6 +63,20 @@ export class SecurityValidator {
     /(ls\s*-la)/i,
   ];
 
+  /**
+   * @method validateString
+   * @description Tests a string against the SQL injection, XSS, path traversal and command injection pattern lists and
+   *              reports a threat label for each list that matches. It also reports EXCESSIVE_LENGTH when the string is
+   *              longer than the limit of its context (email 320, name 256, title 512, body 10000, url 2048, uuid 36,
+   *              channelId 100, any other context 1000), NULL_BYTE when it contains a null character and
+   *              CONTROL_CHARACTERS when it contains a character of U+0000-U+001F or U+007F-U+009F, a check skipped
+   *              for a context whose name contains "body". The pattern lists are broad: for example any quote,
+   *              semicolon, ampersand, pipe, backtick, angle bracket, dollar sign, bracket, brace or parenthesis
+   *              matches, as do tab and newline characters.
+   * @param value - String to inspect
+   * @param context - Field kind that selects the length limit and the control-character rule
+   * @returns isValid, true when no threat was found, and the threat labels found, in check order
+   */
   static validateString(value: string, context: string): { isValid: boolean; threats: string[] } {
     const threats: string[] = [];
 
@@ -119,6 +132,13 @@ export class SecurityValidator {
     return { isValid: threats.length === 0, threats };
   }
 
+  /**
+   * @method sanitizeString
+   * @description Removes the control characters of U+0000-U+001F and U+007F-U+009F, including null bytes, then trims
+   *              surrounding whitespace. It does not remove SQL, script or path content.
+   * @param value - String to clean
+   * @returns The cleaned string
+   */
   static sanitizeString(value: string): string {
     return (
       value
@@ -131,7 +151,15 @@ export class SecurityValidator {
   }
 }
 
-// Enhanced Zod schemas with security validation
+/**
+ * @description Wraps a Zod schema with a deep check: after the base schema, every string found in the parsed value,
+ *   at any depth of objects and arrays, goes through SecurityValidator.validateString and each threat found becomes
+ *   an issue "Security threat detected: <label>" at the path of the string. The context of a string is the last key
+ *   of its path (an array index for an array element), or "default" at the root, so only fields named like a known
+ *   context get that context's length limit.
+ * @param baseSchema - Schema to wrap
+ * @returns The schema with the added refinement
+ */
 export const createSecureSchema = <T>(baseSchema: ZodSchema<T>) => {
   return baseSchema.superRefine((data: unknown, ctx) => {
     const validateRecursively = (obj: unknown, path: string[] = []) => {
@@ -162,53 +190,6 @@ export const createSecureSchema = <T>(baseSchema: ZodSchema<T>) => {
     validateRecursively(data);
   });
 };
-
-/**
- * @function makeMediaUrlSchema
- * @description Builds a Zod schema that validates a media URL against an
- *   explicit allowlist of host suffixes. Exported so tests can construct a
- *   schema with a known allowlist instead of mutating process.env at runtime.
- * @param allowedHosts - Suffix matches: a hostname matches if it `endsWith` any
- *   entry. Empty array disables host checking entirely.
- */
-export function makeMediaUrlSchema(allowedHosts: readonly string[]): ZodSchema {
-  return z
-    .string()
-    .url()
-    .max(2048)
-    .transform((url, ctx) => {
-      try {
-        const parsed = new URL(url);
-        const allowedProtocols = ["http:", "https:"];
-
-        if (!allowedProtocols.includes(parsed.protocol)) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Invalid media URL protocol",
-          });
-          return z.NEVER;
-        }
-
-        if (
-          allowedHosts.length > 0 &&
-          !allowedHosts.some((host) => parsed.hostname.endsWith(host))
-        ) {
-          ctx.addIssue({
-            code: z.ZodIssueCode.custom,
-            message: "Unauthorized media host",
-          });
-          return z.NEVER;
-        }
-      } catch {
-        ctx.addIssue({
-          code: z.ZodIssueCode.custom,
-          message: "Invalid media URL format",
-        });
-        return z.NEVER;
-      }
-      return url;
-    });
-}
 
 // Enhanced validation schemas
 export const SecureSchemas = {
@@ -280,11 +261,6 @@ export const SecureSchemas = {
       }
       return url;
     }),
-
-  uuid: z.string().uuid(),
-
-  // Media validation with stricter checks
-  mediaUrl: makeMediaUrlSchema(env.ALLOWED_MEDIA_HOSTS?.split(",") ?? []),
 
   // File path validation
   filePath: z

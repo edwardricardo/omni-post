@@ -4,12 +4,11 @@
  * Tests server-specific template functionality including:
  * - Platform-specific compilation and adaptation
  * - Content sanitization
- * - Platform validation
  * - Component compilation
  * - Platform limits
  *
  * @file ServerTemplateEngine.test.ts
- * @description Tests for ServerTemplateEngine - Platform Validation
+ * @description Tests for ServerTemplateEngine
  * @layer infrastructure
  */
 
@@ -67,102 +66,6 @@ const _originalComponentUsageFindMany = prisma.templateComponentUsage.findMany;
 afterAll(() => {
   prisma.templateComponent.findUnique = _originalComponentFindUnique;
   prisma.templateComponentUsage.findMany = _originalComponentUsageFindMany;
-});
-
-describe("ServerTemplateEngine - Platform Validation", () => {
-  let engine: ServerTemplateEngine;
-
-  beforeAll(() => {
-    engine = new ServerTemplateEngine(prisma);
-  });
-
-  it("should validate content within Twitter character limit", () => {
-    const template: Template = {
-      id: "test-1",
-      name: "Twitter Template",
-      category: "social",
-      content: "This is a short tweet",
-      variables: [],
-      platforms: ["TWITTER"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(true);
-    expect(result.errors.length).toBe(0);
-  });
-
-  it("should fail validation for content exceeding Twitter limit", () => {
-    const longContent = "x".repeat(300);
-    const template: Template = {
-      id: "test-2",
-      name: "Long Twitter Template",
-      category: "social",
-      content: longContent,
-      variables: [],
-      platforms: ["TWITTER"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(false);
-    expect(result.errors.some((err) => err.includes("character limit"))).toBeTruthy();
-  });
-
-  it("should validate content for Instagram character limit", () => {
-    const template: Template = {
-      id: "test-3",
-      name: "Instagram Template",
-      category: "social",
-      content: "Check out our latest product! #amazing #newlaunch",
-      variables: [],
-      platforms: ["INSTAGRAM"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(true);
-  });
-
-  it("should validate content for LinkedIn line limit", () => {
-    const template: Template = {
-      id: "test-4",
-      name: "LinkedIn Template",
-      category: "professional",
-      content: "Line 1\nLine 2\nLine 3\nLine 4\nLine 5\nLine 6",
-      variables: [],
-      platforms: ["LINKEDIN"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(true);
-  });
-
-  it("should fail validation for unknown platform", () => {
-    const template: Template = {
-      id: "test-5",
-      name: "Unknown Platform Template",
-      category: "social",
-      content: "Test content",
-      variables: [],
-      platforms: ["UNKNOWN_PLATFORM"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(false);
-    expect(result.errors.some((err) => err.includes("Unknown platform"))).toBeTruthy();
-  });
-
-  it("should validate multiple platforms", () => {
-    const template: Template = {
-      id: "test-6",
-      name: "Multi-Platform Template",
-      category: "social",
-      content: "Short content for all platforms",
-      variables: [],
-      platforms: ["TWITTER", "INSTAGRAM", "LINKEDIN"],
-    };
-
-    const result = engine.validateTemplate(template);
-    expect(result.valid).toBe(true);
-  });
 });
 
 describe("ServerTemplateEngine - Content Adaptation", () => {

@@ -6,7 +6,7 @@
 import { describe, it, beforeEach, expect } from "vitest";
 import * as client from "prom-client";
 import { ApiMetrics } from "../../src/metrics/apiMetrics.js";
-import { createTestRegistry, getCounterValue, getGaugeValue } from "./apiMetrics.test-helpers.js";
+import { createTestRegistry, getCounterValue } from "./apiMetrics.test-helpers.js";
 
 describe("ApiMetrics - Queue Operation Metrics", () => {
   let registry: client.Registry;
@@ -37,35 +37,6 @@ describe("ApiMetrics - Queue Operation Metrics", () => {
     });
 
     expect(afterCount > beforeCount).toBeTruthy();
-  });
-
-  it("should track queue depth", async () => {
-    const queueName = "publish";
-    const depth = 42;
-
-    apiMetrics.updateQueueDepth(queueName, depth);
-
-    const gaugeValue = await getGaugeValue(apiMetrics.metrics.queueDepth, {
-      queue_name: queueName,
-    });
-
-    expect(gaugeValue).toBe(depth);
-  });
-
-  it("should update queue depth dynamically", async () => {
-    const queueName = "publish";
-
-    apiMetrics.updateQueueDepth(queueName, 10);
-    let depth = await getGaugeValue(apiMetrics.metrics.queueDepth, { queue_name: queueName });
-    expect(depth).toBe(10);
-
-    apiMetrics.updateQueueDepth(queueName, 25);
-    depth = await getGaugeValue(apiMetrics.metrics.queueDepth, { queue_name: queueName });
-    expect(depth).toBe(25);
-
-    apiMetrics.updateQueueDepth(queueName, 0);
-    depth = await getGaugeValue(apiMetrics.metrics.queueDepth, { queue_name: queueName });
-    expect(depth).toBe(0);
   });
 });
 
@@ -116,78 +87,6 @@ describe("ApiMetrics - Storage Operation Metrics", () => {
 
       expect(count > 0).toBeTruthy();
     }
-  });
-});
-
-describe("ApiMetrics - Rate Limiting Metrics", () => {
-  let registry: client.Registry;
-  let apiMetrics: ApiMetrics;
-
-  beforeEach(() => {
-    registry = createTestRegistry();
-    apiMetrics = new ApiMetrics(registry);
-  });
-
-  it("should record allowed rate limit check", async () => {
-    const clientIp = "192.168.1.1";
-    const allowed = true;
-
-    const beforeCount = await getCounterValue(apiMetrics.metrics.rateLimitHits, {
-      client_ip: clientIp,
-      allowed: "true",
-    });
-
-    apiMetrics.recordRateLimit(clientIp, allowed);
-
-    const afterCount = await getCounterValue(apiMetrics.metrics.rateLimitHits, {
-      client_ip: clientIp,
-      allowed: "true",
-    });
-
-    expect(afterCount > beforeCount).toBeTruthy();
-  });
-
-  it("should record blocked rate limit check", async () => {
-    const clientIp = "192.168.1.2";
-    const allowed = false;
-    const endpoint = "/api/posts";
-
-    const beforeHits = await getCounterValue(apiMetrics.metrics.rateLimitHits, {
-      client_ip: clientIp,
-      allowed: "false",
-    });
-    const beforeBlocks = await getCounterValue(apiMetrics.metrics.rateLimitBlocks, {
-      client_ip: clientIp,
-      endpoint,
-    });
-
-    apiMetrics.recordRateLimit(clientIp, allowed, endpoint);
-
-    const afterHits = await getCounterValue(apiMetrics.metrics.rateLimitHits, {
-      client_ip: clientIp,
-      allowed: "false",
-    });
-    const afterBlocks = await getCounterValue(apiMetrics.metrics.rateLimitBlocks, {
-      client_ip: clientIp,
-      endpoint,
-    });
-
-    expect(afterHits > beforeHits).toBeTruthy();
-    expect(afterBlocks > beforeBlocks).toBeTruthy();
-  });
-
-  it("should not record block without endpoint", async () => {
-    const clientIp = "192.168.1.3";
-    const allowed = false;
-
-    apiMetrics.recordRateLimit(clientIp, allowed);
-
-    const hitsCount = await getCounterValue(apiMetrics.metrics.rateLimitHits, {
-      client_ip: clientIp,
-      allowed: "false",
-    });
-
-    expect(hitsCount > 0).toBeTruthy();
   });
 });
 

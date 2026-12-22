@@ -121,20 +121,6 @@ export class RbacService {
   }
 
   /**
-   * @method hasAllPermissions
-   * @description Tells whether a role holds every one of the permissions. SUPER_ADMIN holds
-   *              every one.
-   * @param userRole - The role's name
-   * @param permissions - The permissions, all of which are needed
-   * @returns True when the role holds all of them
-   */
-  async hasAllPermissions(userRole: string, permissions: Permission[]): Promise<boolean> {
-    if (userRole === "SUPER_ADMIN") return true;
-    const perms = await this.loadRolePermissions(userRole);
-    return permissions.every((p) => perms.includes(p));
-  }
-
-  /**
    * @method getUserPermissions
    * @description Returns the permissions a user holds through their role, with a check bound
    *              to them.
@@ -156,41 +142,6 @@ export class RbacService {
   // -------------------------------------------------------------------------
   // Role queries (DB-backed)
   // -------------------------------------------------------------------------
-
-  /**
-   * @method getRoleInfo
-   * @description Reads one role with its permissions and the number of users who hold it. A
-   *              stored permission outside the catalog is left out; SUPER_ADMIN lists every one.
-   * @param roleName - The role's name
-   * @returns The role's information, ROLE_NOT_FOUND, or DATABASE_ERROR when the read fails
-   */
-  async getRoleInfo(
-    roleName: string
-  ): Promise<Result<RoleInfo, "ROLE_NOT_FOUND" | "DATABASE_ERROR">> {
-    try {
-      const role = await this.roleRepo.findInfoByName(roleName);
-
-      if (!role) return err("ROLE_NOT_FOUND");
-
-      return ok({
-        id: role.id,
-        role: role.name,
-        description: role.description,
-        level: role.level,
-        isSystem: role.isSystem,
-        permissions:
-          role.name === "SUPER_ADMIN"
-            ? Object.values(Permission)
-            : role.permissions
-                .filter((p) => Object.values(Permission).includes(p as Permission))
-                .map((p) => p as Permission),
-        userCount: role.userCount,
-      });
-    } catch (error: unknown) {
-      authLogger.error({ err: error }, "Get role info error");
-      return err("DATABASE_ERROR");
-    }
-  }
 
   /**
    * @method getAllRoles

@@ -17,7 +17,6 @@ import {
   CreateTemplateBodySchema,
   UpdateTemplateBodySchema,
   DuplicateTemplateBodySchema,
-  CompileTemplateBodySchema,
 } from "./templateSchemas.js";
 
 /**
@@ -31,6 +30,14 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     super();
   }
 
+  /**
+   * @method getTemplates
+   * @description Lists the templates of the project in the path. The category, platform, comma-separated tags and
+   *              search query filters are passed to the service when present, with the page size and offset. Answers
+   *              400 for invalid parameters and 500 when the service returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async getTemplates(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -58,22 +65,14 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
-  async getTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateParams<z.infer<typeof TemplateIdParamsSchema>>(
-      ctx,
-      TemplateIdParamsSchema
-    );
-    if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
-
-    const { projectId, templateId } = validation.value;
-    this.logInfo(ctx, "Fetching template", { projectId, templateId });
-    const result = await this.templateService.getTemplate(projectId, templateId);
-    if (!result.ok) return this.sendError(ctx, 500, result.error);
-    if (!result.value) return this.sendError(ctx, 404, "Template not found");
-    this.sendSuccess(ctx, result.value);
-  }
-
+  /**
+   * @method createTemplate
+   * @description Creates a template in the project in the path from the body. The category defaults to "general",
+   *              platforms to an empty list, and the variables are always an empty list. Answers 201 with the template, 400 for
+   *              invalid parameters and 500 when the service returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async createTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -103,6 +102,14 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value, 201);
   }
 
+  /**
+   * @method updateTemplate
+   * @description Updates the template of the project in the path with the non-empty name, description, category,
+   *              content, platforms and tags of the body. Answers 400 for invalid parameters, 404 when the service
+   *              finds no such template and 500 when the service returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async updateTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -138,6 +145,13 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method deleteTemplate
+   * @description Deletes the template of the project in the path through the service. Answers 400 for invalid
+   *              parameters, 404 when the service reports nothing was deleted and 500 when it returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async deleteTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateParams<z.infer<typeof TemplateIdParamsSchema>>(
@@ -154,6 +168,14 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, { message: "Template deleted successfully" });
   }
 
+  /**
+   * @method duplicateTemplate
+   * @description Duplicates the template of the project in the path, under the name of the body when given. Answers
+   *              201 with the copy, 400 for invalid parameters, 404 when the original is not found and 500 when the
+   *              service returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async duplicateTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateRequest<{
@@ -179,47 +201,13 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value, 201);
   }
 
-  async compileTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateRequest<{
-      params: z.infer<typeof TemplateIdParamsSchema>;
-      body: z.infer<typeof CompileTemplateBodySchema>;
-    }>(ctx, { params: TemplateIdParamsSchema, body: CompileTemplateBodySchema });
-
-    if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
-
-    const { params, body } = validation.value;
-    this.logInfo(ctx, "Compiling template", {
-      projectId: params.projectId,
-      templateId: params.templateId,
-    });
-    const result = await this.templateService.compileTemplate(
-      params.projectId,
-      params.templateId,
-      body.context,
-      body.platforms,
-      body.abTestConfig
-    );
-    if (!result.ok) return this.sendError(ctx, 500, result.error);
-    if (!result.value) return this.sendError(ctx, 404, "Template not found");
-    this.sendSuccess(ctx, result.value);
-  }
-
-  async validateTemplate(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const validation = await this.validateParams<z.infer<typeof TemplateIdParamsSchema>>(
-      ctx,
-      TemplateIdParamsSchema
-    );
-    if (!validation.ok) return this.sendError(ctx, 400, "Invalid request parameters");
-
-    const { projectId, templateId } = validation.value;
-    this.logInfo(ctx, "Validating template", { projectId, templateId });
-    const result = await this.templateService.validateTemplate(projectId, templateId);
-    if (!result.ok) return this.sendError(ctx, 500, result.error);
-    this.sendSuccess(ctx, result.value);
-  }
-
+  /**
+   * @method getPlatformLimits
+   * @description Returns the content limits of the platform in the path. Answers 400 for invalid parameters, 404
+   *              when the platform is not supported and 500 when the service returns an error.
+   * @param request - Fastify request carrying the route parameters
+   * @param reply - Fastify reply the response is written to
+   */
   async getPlatformLimits(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const validation = await this.validateParams<z.infer<typeof PlatformParamsSchema>>(
@@ -236,6 +224,12 @@ export class TemplateCrudHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
+  /**
+   * @method getSupportedPlatforms
+   * @description Returns the names of the supported platforms. Answers 500 when the service returns an error.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async getSupportedPlatforms(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     this.logInfo(ctx, "Fetching supported platforms");

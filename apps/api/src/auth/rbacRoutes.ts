@@ -58,13 +58,6 @@ const UpdateUserRoleSchema = z.object({
   }),
 });
 
-const CheckPermissionsSchema = z.object({
-  body: z.object({
-    permissions: z.array(z.string()).min(1),
-    requireAll: z.boolean().default(false).optional(),
-  }),
-});
-
 const CreateRoleSchema = z.object({
   body: z.object({
     name: z.string().min(3).max(50),
@@ -127,72 +120,6 @@ class RbacRouteHandler extends BaseRouteHandler {
     });
   }
 
-  async checkPermissions(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const userRole = request.auth?.user?.role;
-    if (!userRole) {
-      return this.sendError(ctx, 401, "User not authenticated");
-    }
-
-    const validated = await this.validateRequest<z.infer<typeof CheckPermissionsSchema>>(ctx, {
-      body: CheckPermissionsSchema.shape.body,
-    });
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const { permissions, requireAll = false } = validated.value.body;
-
-    const validPermissions = permissions.filter((p) =>
-      Object.values(Permission).includes(p as Permission)
-    );
-    if (validPermissions.length !== permissions.length) {
-      return this.sendError(ctx, 400, "Invalid permissions", {
-        invalid: permissions.filter((p) => !Object.values(Permission).includes(p as Permission)),
-      });
-    }
-
-    const permissionObjects = validPermissions as Permission[];
-    let hasAccess: boolean;
-
-    if (requireAll) {
-      hasAccess = await this.rbacService.hasAllPermissions(userRole, permissionObjects);
-    } else {
-      hasAccess = await this.rbacService.hasAnyPermission(userRole, permissionObjects);
-    }
-
-    const userPermissions = await this.rbacService.getUserPermissions(
-      request.auth?.user?.id ?? "",
-      userRole
-    );
-    const grantedPermissions = permissionObjects.filter((p) =>
-      userPermissions.permissions.includes(p)
-    );
-    const deniedPermissions = permissionObjects.filter(
-      (p) => !userPermissions.permissions.includes(p)
-    );
-
-    this.logInfo(ctx, "Permissions checked", {
-      hasAccess,
-      requireAll,
-      permissionsCount: permissionObjects.length,
-    });
-    return this.sendSuccess(ctx, {
-      hasAccess,
-      requireAll,
-      permissions: {
-        requested: permissionObjects,
-        granted: grantedPermissions,
-        denied: deniedPermissions,
-      },
-      user: {
-        role: userRole,
-        allPermissions: userPermissions.permissions,
-      },
-    });
-  }
-
   // -----------------------------------------------------------------------
   // Role queries
   // -----------------------------------------------------------------------
@@ -211,34 +138,6 @@ class RbacRouteHandler extends BaseRouteHandler {
       permissionCategories: this.rbacService.getPermissionCategories(),
       allPermissions: Object.values(Permission),
     });
-  }
-
-  async getRoleInfo(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<z.infer<typeof RoleParamSchema>>(ctx, {
-      params: RoleParamSchema.shape.params,
-    });
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid parameters");
-    }
-
-    const { role } = validated.value.params;
-    const result = await this.rbacService.getRoleInfo(role);
-
-    if (!result.ok) {
-      const errorMap: Record<string, { status: number; message: string }> = {
-        ROLE_NOT_FOUND: { status: 404, message: "Role not found" },
-      };
-      const error = errorMap[result.error] || {
-        status: 500,
-        message: "Failed to fetch role information",
-      };
-      return this.sendError(ctx, error.status, error.message);
-    }
-
-    this.logInfo(ctx, "Retrieved role information", { role });
-    return this.sendSuccess(ctx, { role: result.value });
   }
 
   async getUsersByRole(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -546,15 +445,6 @@ const rbacRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => handler.getCurrentUserPermissions(request, reply)
   );
 
-  fastify.post(
-    "/auth/permissions/check",
-    {
-      preHandler: [requireAdminAuth],
-      schema: { tags: ["RBAC"], summary: "Check specific permissions for current user" },
-    },
-    async (request, reply) => handler.checkPermissions(request, reply)
-  );
-
   // Role queries
   fastify.get(
     "/admin/rbac/roles",
@@ -563,15 +453,6 @@ const rbacRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["RBAC"], summary: "Get all available roles and permissions" },
     },
     async (request, reply) => handler.getAllRoles(request, reply)
-  );
-
-  fastify.get(
-    "/admin/rbac/roles/:role",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.USER_READ)],
-      schema: { tags: ["RBAC"], summary: "Get specific role information" },
-    },
-    async (request, reply) => handler.getRoleInfo(request, reply)
   );
 
   fastify.get(

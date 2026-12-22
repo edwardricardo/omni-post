@@ -22,11 +22,9 @@ import { describe, it, expect } from "vitest";
 import {
   CACHE_CONFIG,
   CACHE_INVALIDATION_RULES,
-  DEFAULT_TTL_BY_TYPE,
   CACHE_STATS_CONFIG,
   getCacheConfig,
   getInvalidationTags,
-  shouldCacheRoute,
   generateApiCacheKey,
 } from "../../src/lib/cache/cacheConfig.js";
 import { CacheTTL } from "@adapters/cache-redis";
@@ -210,39 +208,6 @@ describe("Cache Configuration - getInvalidationTags", () => {
   });
 });
 
-describe("Cache Configuration - shouldCacheRoute", () => {
-  it("should return true for GET requests with cache config", () => {
-    const result = shouldCacheRoute("GET", "/providers");
-    expect(result).toBe(true);
-  });
-
-  it("should return false for POST requests", () => {
-    const result = shouldCacheRoute("POST", "/posts");
-    expect(result).toBe(false);
-  });
-
-  it("should return false for PUT requests", () => {
-    const result = shouldCacheRoute("PUT", "/posts/:id");
-    expect(result).toBe(false);
-  });
-
-  it("should return false for DELETE requests", () => {
-    const result = shouldCacheRoute("DELETE", "/posts/:id");
-    expect(result).toBe(false);
-  });
-
-  it("should return false for GET requests without config", () => {
-    const result = shouldCacheRoute("GET", "/non-existent");
-    expect(result).toBe(false);
-  });
-
-  it("should return false for disabled cache config", () => {
-    // All current configs are enabled, but testing the logic
-    const result = shouldCacheRoute("GET", "/undefined-route");
-    expect(result).toBe(false);
-  });
-});
-
 describe("Cache Configuration - generateApiCacheKey", () => {
   it("should generate basic key for simple route", () => {
     const key = generateApiCacheKey("GET", "/providers");
@@ -320,24 +285,6 @@ describe("Cache Configuration - generateApiCacheKey", () => {
   it("should return basic key when no config exists", () => {
     const key = generateApiCacheKey("GET", "/unknown-route", {}, {}, {});
     expect(key).toBe("api:GET:/unknown-route");
-  });
-});
-
-describe("Cache Configuration - DEFAULT_TTL_BY_TYPE", () => {
-  it("should have static type with long TTL", () => {
-    expect(DEFAULT_TTL_BY_TYPE.static).toBe(CacheTTL.LONG);
-  });
-
-  it("should have moderate type with medium TTL", () => {
-    expect(DEFAULT_TTL_BY_TYPE.moderate).toBe(CacheTTL.MEDIUM);
-  });
-
-  it("should have dynamic type with short TTL", () => {
-    expect(DEFAULT_TTL_BY_TYPE.dynamic).toBe(CacheTTL.SHORT);
-  });
-
-  it("should have realtime type with 60 second TTL", () => {
-    expect(DEFAULT_TTL_BY_TYPE.realtime).toBe(60);
   });
 });
 

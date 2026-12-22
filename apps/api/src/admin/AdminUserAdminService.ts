@@ -1,9 +1,8 @@
 /**
  * @file AdminUserAdminService.ts
  * @description Admin-user CRUD orchestration for the admin console: list, create,
- *              detail, update, (de)activate. Composes AdminUserRepository,
- *              RoleRepository and AdminSessionRepository (ports) so the route
- *              handler never touches Prisma. Actor-level authorization (who may
+ *              update, (de)activate. Composes AdminUserRepository and
+ *              RoleRepository (ports) so the route handler never touches Prisma. Actor-level authorization (who may
  *              change roles / deactivate whom) stays in the route handler, which
  *              owns the request context.
  * @layer infrastructure
@@ -17,7 +16,6 @@ import type {
   AdminUserUpdate,
 } from "@core/domain/repositories/AdminUserRepository.js";
 import type { RoleRepository } from "@core/domain/repositories/RoleRepository.js";
-import type { AdminSessionRepository } from "@core/domain/repositories/AdminSessionRepository.js";
 import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
 
 /** Input for creating an admin user. */
@@ -46,8 +44,7 @@ export interface UpdateAdminUserInput {
 export class AdminUserAdminService {
   constructor(
     private readonly adminUserRepo: AdminUserRepositoryPort,
-    private readonly roleRepo: RoleRepository,
-    private readonly sessionRepo: AdminSessionRepository
+    private readonly roleRepo: RoleRepository
   ) {}
 
   /**
@@ -89,23 +86,6 @@ export class AdminUserAdminService {
       mustChangePassword: true,
     });
     return ok({ user, temporaryPassword });
-  }
-
-  /**
-   * @method getDetail
-   * @description Fetch a single admin user plus their active session count.
-   * @param id - AdminUser primary key
-   * @returns Ok({ user, sessionsCount }) or Err("NOT_FOUND")
-   */
-  async getDetail(
-    id: string
-  ): Promise<Result<{ user: AdminUserDto; sessionsCount: number }, "NOT_FOUND">> {
-    const found = await this.adminUserRepo.findById(id);
-    if (!found.ok) {
-      return err("NOT_FOUND");
-    }
-    const sessions = await this.sessionRepo.findByUserId(id);
-    return ok({ user: found.value, sessionsCount: sessions.length });
   }
 
   /**

@@ -174,13 +174,6 @@ function requireRole(roles: string | string[]) {
  */
 export const requireSuperAdmin = requireRole(["SUPER_ADMIN"]);
 
-/**
- * Require SUPER_ADMIN or ADMIN role
- *
- * Convenience wrapper for requireRole(['SUPER_ADMIN', 'ADMIN'])
- */
-export const requireAdmin = requireRole(["SUPER_ADMIN", "ADMIN"]);
-
 // ============================================================================
 // Rate Limiting Helper
 // ============================================================================

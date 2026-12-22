@@ -60,17 +60,12 @@ export class RecurrenceScheduler {
   }
 
   /**
-   * @method stop
-   * @description Unregisters the tick — used on graceful shutdown so the
-   *              scheduler can drain in-flight callbacks.
-   */
-  stop(): void {
-    this.scheduler.unregister(RECURRENCE_SCHEDULER_TASK_ID);
-  }
-
-  /**
-   * Single tick body — exported as a method so tests can fire it directly
-   * via the noop scheduler's `triggerTask` instead of waiting on real time.
+   * @method tick
+   * @description One sweep, run under the system tenant context `recurrence-sweep`: advances the due recurrences
+   *              through ProcessRecurrenceUseCase, then creates and schedules a post for each through
+   *              CreatePostFromRecurrenceUseCase. A failure of the first use case is logged as a warning and ends the
+   *              sweep; a failure for one recurrence is logged and the others continue. It is a public method so tests
+   *              can fire it through the noop scheduler's `triggerTask` instead of waiting on real time.
    */
   async tick(): Promise<void> {
     // The sweep is a system-level, cross-account job: `findActiveByNextScheduled`

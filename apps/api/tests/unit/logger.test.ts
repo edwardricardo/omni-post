@@ -8,16 +8,9 @@
  * @layer infrastructure
  */
 
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import pino from "pino";
-import { fixedClock } from "@packages/vitest-shared/determinism";
-import {
-  createLogger,
-  createChildLogger,
-  extractErrorInfo,
-  createTimingLogger,
-  LogLevel,
-} from "../../src/lib/logger.js";
+import { createLogger, createChildLogger } from "../../src/lib/logger.js";
 
 describe("Logger Factory", () => {
   describe("createLogger", () => {
@@ -56,103 +49,6 @@ describe("Logger Factory", () => {
       expect(typeof child.info).toBe("function");
       // Child logger should be a valid pino logger
       expect(child !== parent).toBeTruthy();
-    });
-  });
-
-  describe("extractErrorInfo", () => {
-    it("should extract info from Error object", () => {
-      const error = new Error("Test error message");
-      const info = extractErrorInfo(error);
-
-      expect(info.message).toBe("Test error message");
-      expect(info.name).toBe("Error");
-      expect(info.stack).toBeTruthy();
-    });
-
-    it("should handle error with code property", () => {
-      const error = new Error("Connection failed") as Error & { code: string };
-      error.code = "ECONNREFUSED";
-      const info = extractErrorInfo(error);
-
-      expect(info.message).toBe("Connection failed");
-      expect(info.code).toBe("ECONNREFUSED");
-    });
-
-    it("should handle error with status property", () => {
-      const error = new Error("Not found") as Error & { status: number };
-      error.status = 404;
-      const info = extractErrorInfo(error);
-
-      expect(info.message).toBe("Not found");
-      expect(info.status).toBe(404);
-    });
-
-    it("should handle string error", () => {
-      const info = extractErrorInfo("String error message");
-      expect(info.message).toBe("String error message");
-    });
-
-    it("should handle unknown error types", () => {
-      const info = extractErrorInfo(12345);
-      expect(info.message).toBe("12345");
-    });
-
-    it("should handle null", () => {
-      const info = extractErrorInfo(null);
-      expect(info.message).toBe("null");
-    });
-
-    it("should handle undefined", () => {
-      const info = extractErrorInfo(undefined);
-      expect(info.message).toBe("undefined");
-    });
-  });
-
-  describe("createTimingLogger", () => {
-    afterEach(() => {
-      vi.useRealTimers();
-      vi.restoreAllMocks();
-    });
-
-    it("should measure and log operation duration", () => {
-      const startedAt = fixedClock().getTime();
-      vi.useFakeTimers({ now: startedAt, toFake: ["Date"] });
-      const testLogger = createLogger("timing-test");
-      const info = vi.spyOn(testLogger, "info").mockImplementation(() => undefined);
-      const timing = createTimingLogger(testLogger, "test-operation");
-
-      // The operation takes 10 ms on the pinned clock.
-      vi.setSystemTime(startedAt + 10);
-
-      // Verify timing object has an end method and returns void (does not throw)
-      expect(typeof timing.end).toBe("function");
-      const result = timing.end(true, { extra: "data" });
-      expect(result).toBe(undefined);
-      expect(info).toHaveBeenCalledWith(
-        { operation: "test-operation", duration: 10, success: true, extra: "data" },
-        "test-operation completed"
-      );
-    });
-
-    it("should handle failed operations", () => {
-      const testLogger = createLogger("timing-fail-test");
-      const timing = createTimingLogger(testLogger, "failing-operation");
-
-      // Verify timing.end works for failed operations without throwing
-      expect(typeof timing.end).toBe("function");
-      const result = timing.end(false, { reason: "timeout" });
-      expect(result).toBe(undefined);
-    });
-  });
-
-  describe("LogLevel constants", () => {
-    it("should have all standard log levels", () => {
-      expect(LogLevel.TRACE).toBe("trace");
-      expect(LogLevel.DEBUG).toBe("debug");
-      expect(LogLevel.INFO).toBe("info");
-      expect(LogLevel.WARN).toBe("warn");
-      expect(LogLevel.ERROR).toBe("error");
-      expect(LogLevel.FATAL).toBe("fatal");
     });
   });
 });

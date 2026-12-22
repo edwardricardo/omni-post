@@ -45,10 +45,6 @@ export const SubscriptionFiltersSchema = z.object({
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
 });
 
-export const BulkOperationSchema = z.object({
-  accountIds: z.array(IdSchema).min(1).max(50),
-});
-
 export const ExportQuerySchema = z.object({
   format: z.enum(["json", "csv"]).default("json"),
   status: StatusSchema.optional(),
@@ -68,15 +64,7 @@ export const ParamsWithTierSchema = z.object({
   tier: TierSchema,
 });
 
-/** @deprecated Use ChangeSubscriptionSchema */
-export const LegacySubscriptionChangeSchema = z.object({
-  newTier: TierSchema,
-  billingCycle: BillingCycleSchema,
-  effectiveDate: z.string().pipe(z.coerce.date()).optional(),
-  reason: z.string().optional(),
-});
-
-/** @deprecated Use BulkOperationSchema */
+/** The body of a bulk tier upgrade: one to fifty accounts, the new tier and its billing cycle. */
 export const BulkUpgradeSchema = z.object({
   accountIds: z.array(IdSchema).min(1).max(50),
   newTier: TierSchema,
@@ -108,6 +96,3 @@ export const ConvertTrialSchema = z.object({
 export const ExpiringTrialsQuerySchema = z.object({
   days: z.coerce.number().int().min(1).max(30).optional().default(1),
 });
-
-// Re-export SubscriptionChangeSchema as the old name for callers that haven't migrated
-export { LegacySubscriptionChangeSchema as SubscriptionChangeSchema };

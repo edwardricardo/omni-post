@@ -50,18 +50,19 @@ describe("setupLocalizedGenerationUseCases", () => {
 
   it("registers all 11 localized-generation tokens", () => {
     setupLocalizedGenerationUseCases(container);
+    const registered = container.getRegisteredTokens();
 
-    expect(container.has(TOKENS.GlossaryRepository)).toBe(true);
-    expect(container.has(TOKENS.StyleGuideRuleRepository)).toBe(true);
-    expect(container.has(TOKENS.SemanticRetrievalPort)).toBe(true);
-    expect(container.has(TOKENS.EmbeddingService)).toBe(true);
-    expect(container.has(TOKENS.UpsertGlossaryTermUseCase)).toBe(true);
-    expect(container.has(TOKENS.DeleteGlossaryTermUseCase)).toBe(true);
-    expect(container.has(TOKENS.ListGlossaryByLocaleQuery)).toBe(true);
-    expect(container.has(TOKENS.UpsertStyleGuideRuleUseCase)).toBe(true);
-    expect(container.has(TOKENS.DeleteStyleGuideRuleUseCase)).toBe(true);
-    expect(container.has(TOKENS.ListStyleGuideRulesByLocaleQuery)).toBe(true);
-    expect(container.has(TOKENS.GenerateLocalizedContentUseCase)).toBe(true);
+    expect(registered).toContain(TOKENS.GlossaryRepository);
+    expect(registered).toContain(TOKENS.StyleGuideRuleRepository);
+    expect(registered).toContain(TOKENS.SemanticRetrievalPort);
+    expect(registered).toContain(TOKENS.EmbeddingService);
+    expect(registered).toContain(TOKENS.UpsertGlossaryTermUseCase);
+    expect(registered).toContain(TOKENS.DeleteGlossaryTermUseCase);
+    expect(registered).toContain(TOKENS.ListGlossaryByLocaleQuery);
+    expect(registered).toContain(TOKENS.UpsertStyleGuideRuleUseCase);
+    expect(registered).toContain(TOKENS.DeleteStyleGuideRuleUseCase);
+    expect(registered).toContain(TOKENS.ListStyleGuideRulesByLocaleQuery);
+    expect(registered).toContain(TOKENS.GenerateLocalizedContentUseCase);
   });
 
   it("resolves the repositories to their Prisma adapters", () => {

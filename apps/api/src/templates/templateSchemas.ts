@@ -104,13 +104,6 @@ export const DuplicateTemplateBodySchema = z.object({
   name: SecureSchemas.userName,
 });
 
-/** Request body for compiling a template with context data */
-export const CompileTemplateBodySchema = z.object({
-  context: z.record(z.string(), z.any()),
-  platforms: z.array(z.string()).optional(),
-  abTestConfig: z.any().optional(),
-});
-
 /** Request body for creating a new template version */
 export const CreateVersionBodySchema = z
   .object({

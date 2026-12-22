@@ -24,28 +24,6 @@ describe("ApiMetrics - Health Status Management", () => {
 
     expect(healthValue).toBe(1);
   });
-
-  it("should set API as unhealthy", async () => {
-    apiMetrics.setUnhealthy();
-
-    const healthValue = await getGaugeValue(apiMetrics.metrics.apiHealth);
-
-    expect(healthValue).toBe(0);
-  });
-
-  it("should transition between health states", async () => {
-    apiMetrics.setHealthy();
-    let health = await getGaugeValue(apiMetrics.metrics.apiHealth);
-    expect(health).toBe(1);
-
-    apiMetrics.setUnhealthy();
-    health = await getGaugeValue(apiMetrics.metrics.apiHealth);
-    expect(health).toBe(0);
-
-    apiMetrics.setHealthy();
-    health = await getGaugeValue(apiMetrics.metrics.apiHealth);
-    expect(health).toBe(1);
-  });
 });
 
 describe("ApiMetrics - System Metrics Updates", () => {

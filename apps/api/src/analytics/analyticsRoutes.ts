@@ -53,37 +53,12 @@ const ThreadCompareQuerySchema = z.object({
   }),
 });
 
-const EngagementTrendsQuerySchema = z.object({
-  query: z.object({
-    projectId: IdSchema,
-    provider: z.string().optional(),
-    timeRange: z.enum(["7d", "30d", "90d"]).default("30d"),
-    granularity: z.enum(["hour", "day", "week"]).default("day"),
-  }),
-});
-
 const BestTimesQuerySchema = z.object({
   query: z.object({
     projectId: IdSchema,
     provider: z.string().optional(),
     timezone: z.string().default("UTC"),
     lookbackDays: z.coerce.number().min(7).max(365).default(30),
-  }),
-});
-
-const GeographicAnalyticsQuerySchema = z.object({
-  query: z.object({
-    projectId: IdSchema,
-    provider: z.string().optional(),
-    timeRange: z.enum(["7d", "30d", "90d"]).default("30d"),
-  }),
-});
-
-const MediaPerformanceQuerySchema = z.object({
-  query: z.object({
-    projectId: IdSchema,
-    provider: z.string().optional(),
-    timeRange: z.enum(["7d", "30d", "90d"]).default("30d"),
   }),
 });
 
@@ -410,47 +385,6 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     }
   }
 
-  async getEngagementTrends(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const validated = await this.validateRequest<z.infer<typeof EngagementTrendsQuerySchema>>(ctx, {
-      query: EngagementTrendsQuerySchema.shape.query,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const {
-      projectId,
-      provider: _provider2,
-      timeRange: _timeRange2,
-      granularity: _granularity,
-    } = validated.value.query;
-
-    const hasAccess = await this.projectRepository.getProjectAccess(user.accountId, projectId);
-    if (!hasAccess) {
-      return this.sendError(ctx, 403, "Access denied to project");
-    }
-
-    try {
-      // getEngagementTrends takes threadId, not projectId — needs project-level aggregation
-      return this.sendError(ctx, 501, "Project-level engagement trends not yet implemented", {
-        projectId,
-        note: "Use /threads/:threadId/performance for thread-specific trends",
-      });
-    } catch (error) {
-      return this.sendError(ctx, 500, "Failed to get engagement trends", {
-        projectId,
-        error: error instanceof Error ? error.message : "Unknown error",
-      });
-    }
-  }
-
   async getBestPostingTimes(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
     const user = request.customerUser;
@@ -479,70 +413,6 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
       provider,
       timezone,
       lookbackDays,
-    });
-  }
-
-  async getGeographicAnalytics(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const validated = await this.validateRequest<z.infer<typeof GeographicAnalyticsQuerySchema>>(
-      ctx,
-      {
-        query: GeographicAnalyticsQuerySchema.shape.query,
-      }
-    );
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const { projectId, provider, timeRange } = validated.value.query;
-
-    const hasAccess = await this.projectRepository.getProjectAccess(user.accountId, projectId);
-    if (!hasAccess) {
-      return this.sendError(ctx, 403, "Access denied to project");
-    }
-
-    // Future: Geographic analytics requires real provider API location data
-    return this.sendError(ctx, 501, "Geographic analytics not yet implemented", {
-      feature: "geographic-analytics",
-      projectId,
-      provider,
-      timeRange,
-    });
-  }
-
-  async getMediaPerformance(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const user = request.customerUser;
-    if (!user) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const validated = await this.validateRequest<z.infer<typeof MediaPerformanceQuerySchema>>(ctx, {
-      query: MediaPerformanceQuerySchema.shape.query,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid query parameters");
-    }
-
-    const { projectId, provider, timeRange } = validated.value.query;
-
-    const hasAccess = await this.projectRepository.getProjectAccess(user.accountId, projectId);
-    if (!hasAccess) {
-      return this.sendError(ctx, 403, "Access denied to project");
-    }
-
-    return this.sendError(ctx, 501, "Analytics service not yet implemented", {
-      feature: "media-performance",
-      projectId,
-      provider,
-      timeRange,
     });
   }
 
@@ -816,7 +686,6 @@ class AnalyticsRouteHandler extends BaseRouteHandler {
     }>,
     channels: ReadonlyArray<{
       id: string;
-      provider: { toString(): string };
       handle: string;
     }>
   ): Array<{
@@ -949,16 +818,6 @@ const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => handler.compareThreads(request, reply)
   );
 
-  // Get engagement trends over time
-  fastify.get(
-    "/engagement/trends",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Analytics"], summary: "Get engagement trends" },
-    },
-    async (request, reply) => handler.getEngagementTrends(request, reply)
-  );
-
   // Get optimal posting times based on historical data
   fastify.get(
     "/posts/best-times",
@@ -967,26 +826,6 @@ const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Analytics"], summary: "Get best posting times" },
     },
     async (request, reply) => handler.getBestPostingTimes(request, reply)
-  );
-
-  // Get geographic distribution of engagement
-  fastify.get(
-    "/engagement/geographic",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Analytics"], summary: "Get geographic analytics" },
-    },
-    async (request, reply) => handler.getGeographicAnalytics(request, reply)
-  );
-
-  // Compare performance of media vs text-only content
-  fastify.get(
-    "/content/media-performance",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Analytics"], summary: "Get media performance analytics" },
-    },
-    async (request, reply) => handler.getMediaPerformance(request, reply)
   );
 
   // Get comprehensive analytics dashboard data

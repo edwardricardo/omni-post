@@ -475,22 +475,6 @@ describe("Secure Zod Schemas - Post Body", () => {
 // Test Group 12: Secure Zod Schemas - UUID
 // ============================================================================
 
-describe("Secure Zod Schemas - UUID", () => {
-  it("should validate correct UUID format", () => {
-    const validUuid = "123e4567-e89b-12d3-a456-426614174000";
-    const result = SecureSchemas.uuid.safeParse(validUuid);
-
-    expect(result.success).toBe(true);
-    expect(result.data).toBe(validUuid);
-  });
-
-  it("should reject invalid UUID", () => {
-    const result = SecureSchemas.uuid.safeParse("not-a-uuid");
-
-    expect(result.success).toBeFalsy();
-  });
-});
-
 // ============================================================================
 // Test Group 13: createSecureSchema - Recursive Validation
 // ============================================================================
@@ -595,34 +579,6 @@ describe("Input Validation - Multiple Threat Detection", () => {
 // ============================================================================
 // Test Group 15: Secure Zod Schemas - Media URL
 // ============================================================================
-
-describe("Secure Zod Schemas - Media URL", () => {
-  it("should validate HTTPS media URLs", () => {
-    const result = SecureSchemas.mediaUrl.safeParse("https://cdn.example.com/media/video.mp4");
-
-    expect(result.success).toBe(true);
-    expect(result.data).toBe("https://cdn.example.com/media/video.mp4");
-  });
-
-  it("should allow HTTP protocol for media URLs", () => {
-    const result = SecureSchemas.mediaUrl.safeParse("http://example.com/image.jpg");
-
-    expect(result.success).toBe(true);
-    expect(result.data).toBe("http://example.com/image.jpg");
-  });
-
-  it("should reject invalid media URL format", () => {
-    const result = SecureSchemas.mediaUrl.safeParse("not-a-url");
-
-    expect(result.success).toBeFalsy();
-  });
-
-  it("should reject javascript protocol in media URLs", () => {
-    const result = SecureSchemas.mediaUrl.safeParse("javascript:alert(1)");
-
-    expect(result.success).toBeFalsy();
-  });
-});
 
 // ============================================================================
 // Test Group 16: Secure Zod Schemas - User Name

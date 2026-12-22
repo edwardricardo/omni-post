@@ -12,7 +12,6 @@ import {
   Template,
   TemplateContext,
   TemplateCompilationResult,
-  ValidationResult,
 } from "@shared/types";
 
 interface PlatformLimits {
@@ -184,14 +183,25 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🔒 Server-only: Sanitize HTML content
+   * @method sanitize
+   * @description Strips unsafe markup from content through DOMPurify with its default configuration.
+   * @param content - Raw content that may contain HTML
+   * @returns The sanitized content
    */
   sanitize(content: string): string {
     return DOMPurify.sanitize(content);
   }
 
   /**
-   * 🔒 Server-only: Compile for specific platform with adaptation
+   * @method compileForPlatform
+   * @description Renders the template content with the context, then, when the render succeeded and
+   *              produced content, adapts it to the platform (truncation to the platform length limit
+   *              when one is configured), sanitizes it and records which adaptations changed it. A
+   *              render that failed or produced no content is returned as it is, tagged with the platform.
+   * @param template - Template whose content is rendered
+   * @param context - Variables available to the template
+   * @param platform - Platform name; matched case-insensitively against the configured platforms
+   * @returns The render result with the platform and, when the content changed, the adaptations applied
    */
   async compileForPlatform(
     template: Template,
@@ -253,7 +263,12 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🔒 Server-only: Compile template component
+   * @method compileComponent
+   * @description Loads a template component by id and compiles its content against the context.
+   * @param componentId - Id of the stored template component
+   * @param context - Variables available to the component
+   * @returns The compiled component output
+   * @throws Error when no component has the given id
    */
   async compileComponent(componentId: string, context: TemplateContext): Promise<string> {
     const component = await this.prisma.templateComponent.findUnique({
@@ -269,7 +284,13 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🔒 Server-only: Compile template with components
+   * @method compileTemplateWithComponents
+   * @description Compiles every component the template uses, exposes each output in the context under
+   *              `component_<name>`, then compiles the template for each of its platforms.
+   * @param template - Template to compile
+   * @param context - Base variables; copied, not mutated
+   * @returns One compilation result per platform of the template, in platform order
+   * @throws Error when a used component is missing
    */
   async compileTemplateWithComponents(
     template: Template,
@@ -297,45 +318,30 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🔒 Server-only: Validate template with platform checks
-   */
-  validateTemplate(template: Template): ValidationResult {
-    const baseValidation = this.validate(template.content);
-    const errors = [...baseValidation.errors];
-
-    template.platforms.forEach((platform: string) => {
-      const adapter = this.platformAdapters.get(platform.toUpperCase());
-      if (adapter) {
-        const validation = adapter.validate(template.content);
-        errors.push(...validation.errors.map((error) => `${platform}: ${error}`));
-      } else {
-        errors.push(`Unknown platform: ${platform}`);
-      }
-    });
-
-    return {
-      valid: errors.length === 0,
-      errors,
-      warnings: baseValidation.warnings || [],
-    };
-  }
-
-  /**
-   * 🔒 Server-only: Get platform limits
+   * @method getPlatformLimits
+   * @description Looks up the configured limits of a platform, case-insensitively.
+   * @param platform - Platform name
+   * @returns The platform limits, or null when the platform is not configured
    */
   getPlatformLimits(platform: string): PlatformLimits | null {
     return PLATFORM_CONFIGS[platform.toUpperCase()] || null;
   }
 
   /**
-   * 🔒 Server-only: Get all supported platforms
+   * @method getSupportedPlatforms
+   * @description Lists the platforms that have configured limits.
+   * @returns The configured platform names
    */
   getSupportedPlatforms(): string[] {
     return Object.keys(PLATFORM_CONFIGS);
   }
 
   /**
-   * 🔒 Server-only: Compile template for all platforms
+   * @method compileTemplate
+   * @description Compiles the template for each platform it targets, one after the other.
+   * @param template - Template to compile
+   * @param context - Variables available to the template
+   * @returns One compilation result per platform of the template, in platform order
    */
   async compileTemplate(
     template: Template,
@@ -350,7 +356,13 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🔒 Server-only: Compile with A/B test variant selection
+   * @method compileWithABTest
+   * @description Picks a variant of the template through the base engine's variant selection, replaces
+   *              the template content with the variant content and compiles it for all platforms.
+   * @param template - Template to compile
+   * @param context - Variables available to the template
+   * @param _abTestConfig - Accepted for the call shape; its values are not read
+   * @returns One compilation result per platform of the template
    */
   async compileWithABTest(
     template: Template,
@@ -366,25 +378,45 @@ export class ServerTemplateEngine extends BaseTemplateEngine {
   }
 
   // ===== Abstract Method Implementations =====
-  // Stubs returning defaults — will use Prisma persistence once Template model is added to schema
+  // This engine keeps no template storage: these four methods return fixed values.
 
+  /**
+   * @method loadTemplates
+   * @description Template loading of the base engine; this engine has no template storage and reads nothing.
+   * @param _filter - Accepted for the call shape; not read
+   * @returns An empty list
+   */
   async loadTemplates(_filter?: { category?: string; tags?: string[] }): Promise<Template[]> {
-    // Placeholder: Return empty array until Prisma models are created
     return [];
   }
 
+  /**
+   * @method loadTemplate
+   * @description Single template loading of the base engine; this engine has no template storage and reads nothing.
+   * @param _id - Accepted for the call shape; not read
+   * @returns Always null
+   */
   async loadTemplate(_id: string): Promise<Template | null> {
-    // Placeholder: Return null until Prisma models are created
     return null;
   }
 
+  /**
+   * @method saveTemplate
+   * @description Template saving of the base engine; this engine persists nothing.
+   * @param template - Template handed in
+   * @returns The same template, unchanged
+   */
   async saveTemplate(template: Template): Promise<Template> {
-    // Placeholder: Return the template unchanged until Prisma models are created
     return template;
   }
 
+  /**
+   * @method deleteTemplate
+   * @description Template deletion of the base engine; this engine deletes nothing.
+   * @param _id - Accepted for the call shape; not read
+   * @returns Always true
+   */
   async deleteTemplate(_id: string): Promise<boolean> {
-    // Placeholder: Return true until Prisma models are created
     return true;
   }
 }

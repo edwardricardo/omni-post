@@ -2,7 +2,7 @@
  * @file EventStore.ts
  * @description PostgreSQL event store that publishes each appended event to
  *              Redis for real-time subscribers. Implements event sourcing with
- *              optimistic concurrency control and one snapshot per stream.
+ *              optimistic concurrency control.
  *              Uses the typed Prisma Client wherever the query maps cleanly;
  *              falls back to `Prisma.sql` inside the append transaction (which
  *              needs `MAX(version)` / `MAX(sequence)` aggregations + a batched
@@ -274,63 +274,6 @@ export class PostgreSQLEventStore implements IEventStore {
       };
     } catch (error) {
       logger.error({ err: error, streamId }, "Failed to get stream stats");
-      throw error;
-    }
-  }
-
-  /**
-   * @method createSnapshot
-   * @description Stores the stream's one snapshot, replacing any earlier one whatever its version,
-   *   so rehydration can skip the events up to `version`. When to snapshot is the aggregate's
-   *   decision, not this store's. A database error is logged and rethrown.
-   * @param streamId - The stream, without the store's prefix
-   * @param version - The stream version the snapshot reflects
-   * @param data - The aggregate state, stored as JSON
-   */
-  async createSnapshot(streamId: string, version: number, data: unknown): Promise<void> {
-    const fullStreamId = `${this.streamPrefix}${streamId}`;
-    const jsonData = JSON.stringify(data);
-
-    try {
-      await this.prisma.eventSnapshot.upsert({
-        where: { streamId: fullStreamId },
-        create: { streamId: fullStreamId, version, data: jsonData },
-        update: { version, data: jsonData, createdAt: new Date() },
-      });
-    } catch (error) {
-      logger.error({ err: error, streamId }, "Failed to create snapshot for stream");
-      throw error;
-    }
-  }
-
-  /**
-   * @method getSnapshot
-   * @description Reads the stream's snapshot and parses its JSON. A database error or stored data
-   *   that is not valid JSON is logged and rethrown.
-   * @param streamId - The stream, without the store's prefix
-   * @returns The snapshot's version, parsed data and creation time, or null when the stream has
-   *   none
-   */
-  async getSnapshot(streamId: string): Promise<{
-    version: number;
-    data: unknown;
-    createdAt: Date;
-  } | null> {
-    const fullStreamId = `${this.streamPrefix}${streamId}`;
-
-    try {
-      const snapshot = await this.prisma.eventSnapshot.findUnique({
-        where: { streamId: fullStreamId },
-      });
-      if (!snapshot) return null;
-
-      return {
-        version: snapshot.version,
-        data: JSON.parse(snapshot.data),
-        createdAt: snapshot.createdAt,
-      };
-    } catch (error) {
-      logger.error({ err: error, streamId }, "Failed to get snapshot for stream");
       throw error;
     }
   }

@@ -27,7 +27,6 @@ export function setupBrandKitUseCases(container: Container): void {
   const prisma = container.resolve<PrismaClient>(TOKENS.PrismaClient);
   const repo = new PrismaBrandKitRepository(prisma);
   const uow = () => container.resolve<UnitOfWork>(TOKENS.UnitOfWork);
-  container.registerInstance(TOKENS.BrandKitRepository, repo);
   container.registerInstance(TOKENS.GetBrandKitQuery, new GetBrandKitQuery(repo));
   container.register(
     TOKENS.UpsertBrandKitUseCase,

@@ -139,7 +139,7 @@
   },
   "apps/api/src/admin/AdminUserAdminService.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 9
     }
   },
   "apps/api/src/admin/AnalyticsAccountHandlers.ts": {
@@ -194,7 +194,7 @@
   },
   "apps/api/src/admin/adminUserRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 32
+      "count": 29
     }
   },
   "apps/api/src/admin/analyticsRoutes.ts": {
@@ -355,7 +355,7 @@
   },
   "apps/api/src/analytics/analyticsRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 42
+      "count": 29
     }
   },
   "apps/api/src/announcements/announcementRoutes.ts": {
@@ -375,12 +375,7 @@
   },
   "apps/api/src/assets/assetRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 35
-    }
-  },
-  "apps/api/src/audit/activityFeedRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 2
+      "count": 32
     }
   },
   "apps/api/src/audit/auditRoutes.ts": {
@@ -458,7 +453,7 @@
   },
   "apps/api/src/auth/providerOAuthFlow.ts": {
     "errors/no-inline-error": {
-      "count": 25
+      "count": 14
     }
   },
   "apps/api/src/auth/rbacMiddleware.ts": {
@@ -468,12 +463,12 @@
   },
   "apps/api/src/auth/rbacRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 22
+      "count": 17
     }
   },
   "apps/api/src/auth/rbacService.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 9
     }
   },
   "apps/api/src/auth/requireCallerOwnsAccountParam.ts": {
@@ -512,7 +507,7 @@
   },
   "apps/api/src/billing/handlers/SubscriptionAccountHandler.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 11
     }
   },
   "apps/api/src/billing/handlers/SubscriptionAnalyticsHandler.ts": {
@@ -547,7 +542,7 @@
   },
   "apps/api/src/bulk-scheduling/bulkScheduleRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 9
     }
   },
   "apps/api/src/bulk-scheduling/bulkScheduleWorker.ts": {
@@ -572,7 +567,7 @@
   },
   "apps/api/src/compliance/complianceRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 15
     },
     "errors/no-runtime-error": {
       "count": 1
@@ -595,7 +590,7 @@
   },
   "apps/api/src/events/EventService.ts": {
     "errors/no-runtime-error": {
-      "count": 6
+      "count": 4
     }
   },
   "apps/api/src/events/EventStore.ts": {
@@ -639,11 +634,6 @@
   "apps/api/src/inbox/inboxSyncConsumer.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "apps/api/src/index.ts": {
-    "errors/no-inline-error": {
-      "count": 2
     }
   },
   "apps/api/src/infrastructure/adapters/AiServiceImageGenerationAdapter.ts": {
@@ -782,11 +772,6 @@
   "apps/api/src/infrastructure/repositories/PrismaAiTokenUsageRepository.ts": {
     "errors/no-inline-error": {
       "count": 2
-    }
-  },
-  "apps/api/src/infrastructure/repositories/PrismaAnalyticsQueryRepository.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaAnalyticsWriteRepository.ts": {
@@ -1116,7 +1101,7 @@
   },
   "apps/api/src/notifications/notificationRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 14
     }
   },
   "apps/api/src/onboarding/onboardingRoutes.ts": {
@@ -1144,7 +1129,7 @@
   },
   "apps/api/src/projects/projectRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 42
+      "count": 38
     }
   },
   "apps/api/src/providers/providerRegistry.ts": {
@@ -1169,7 +1154,7 @@
   },
   "apps/api/src/reports/reportRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 20
+      "count": 16
     }
   },
   "apps/api/src/repurpose/repurposeRoutes.ts": {
@@ -1257,7 +1242,7 @@
   },
   "apps/api/src/services/audit.ts": {
     "errors/no-runtime-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/settings/settingsRoutes.ts": {
@@ -1290,7 +1275,7 @@
   },
   "apps/api/src/templates/TemplateCrudHandlers.ts": {
     "errors/no-inline-error": {
-      "count": 25
+      "count": 17
     }
   },
   "apps/api/src/templates/TemplateVersionHandlers.ts": {
@@ -1310,7 +1295,7 @@
   },
   "apps/api/src/templates/templateService.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 6
     }
   },
   "apps/api/src/trends/trendRadarRoutes.ts": {
@@ -1368,11 +1353,6 @@
       "count": 3
     }
   },
-  "apps/api/tests/unit/EventService.user-analytics.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 3
-    }
-  },
   "apps/api/tests/unit/PostCommandHandlers.test-helpers.ts": {
     "no-console": {
       "count": 1
@@ -1390,7 +1370,7 @@
   },
   "apps/api/tests/unit/admin/AdminUserAdminService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/tests/unit/admin/CustomerAccountBillingService.test.ts": {
@@ -1580,7 +1560,7 @@
   },
   "apps/api/tests/unit/authService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 30
+      "count": 28
     }
   },
   "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts": {
@@ -1871,7 +1851,7 @@
   },
   "apps/api/tests/unit/security/inputValidation.mutations.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/tests/unit/security/tenantContext.test.ts": {

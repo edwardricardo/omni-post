@@ -23,17 +23,9 @@ interface MockStoredEventRow {
   causationId: string | null;
 }
 
-interface MockSnapshotRow {
-  streamId: string;
-  version: number;
-  data: string;
-  createdAt: Date;
-}
-
 // Mock Prisma Client
 class MockPrismaClient {
   private events: MockStoredEventRow[] = [];
-  private snapshots = new Map<string, MockSnapshotRow>();
   private shouldFailTransaction = false;
   private shouldFailQuery = false;
   private currentVersion = 0;
@@ -125,36 +117,6 @@ class MockPrismaClient {
               : null,
         },
       };
-    },
-  };
-
-  eventSnapshot = {
-    upsert: async (args: {
-      where: { streamId: string };
-      create: { streamId: string; version: number; data: string };
-      update: { version: number; data: string; createdAt?: Date };
-    }): Promise<MockSnapshotRow> => {
-      if (this.shouldFailQuery) throw new Error("Query failed");
-      const existing = this.snapshots.get(args.where.streamId);
-      const row: MockSnapshotRow = existing
-        ? {
-            streamId: existing.streamId,
-            version: args.update.version,
-            data: args.update.data,
-            createdAt: args.update.createdAt ?? new Date(),
-          }
-        : {
-            streamId: args.create.streamId,
-            version: args.create.version,
-            data: args.create.data,
-            createdAt: new Date(),
-          };
-      this.snapshots.set(args.where.streamId, row);
-      return row;
-    },
-    findUnique: async (args: { where: { streamId: string } }): Promise<MockSnapshotRow | null> => {
-      if (this.shouldFailQuery) throw new Error("Query failed");
-      return this.snapshots.get(args.where.streamId) ?? null;
     },
   };
 
@@ -470,52 +432,6 @@ describe("EventStore - Stream Statistics", () => {
 
     expect(stats.eventCount).toBe(0);
     expect(stats.currentVersion).toBe(0);
-  });
-});
-
-describe("EventStore - Snapshots", () => {
-  let eventStore: any;
-  let mockPrisma: MockPrismaClient;
-  let mockRedis: MockRedis;
-
-  beforeEach(() => {
-    mockPrisma = new MockPrismaClient();
-    mockRedis = new MockRedis();
-    eventStore = new PostgreSQLEventStore({
-      prisma: mockPrisma as any,
-      redis: mockRedis as any,
-    });
-  });
-
-  it("should create snapshot for stream without throwing", async () => {
-    const snapshotData = {
-      postId: "post-123",
-      title: "Test Post",
-      status: "PUBLISHED",
-      version: 5,
-    };
-
-    // createSnapshot should complete without throwing
-    await expect(eventStore.createSnapshot("post-123", 5, snapshotData)).resolves.not.toThrow();
-  });
-
-  it("should get latest snapshot", async () => {
-    const snapshot = await eventStore.getSnapshot("post-123");
-
-    // Snapshot may be null if not created
-    expect(snapshot === null || typeof snapshot === "object").toBeTruthy();
-  });
-
-  it("should handle missing snapshot", async () => {
-    const snapshot = await eventStore.getSnapshot("nonexistent-stream");
-
-    expect(snapshot).toBe(null);
-  });
-
-  it("should handle snapshot query failures", async () => {
-    mockPrisma.setFailQuery(true);
-
-    await expect(eventStore.getSnapshot("post-123")).rejects.toThrow(/Query failed/);
   });
 });
 

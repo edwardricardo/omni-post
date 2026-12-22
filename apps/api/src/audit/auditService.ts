@@ -442,8 +442,4 @@ export const AuditResources = {
   USER: "AdminUser",
   ACCOUNT: "Account",
   PROJECT: "Project",
-  POST: "Post",
-  SESSION: "AdminSession",
-  SYSTEM: "System",
-  API: "API",
 } as const;
