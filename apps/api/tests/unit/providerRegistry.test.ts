@@ -1,10 +1,7 @@
 #!/usr/bin/env tsx
 /**
  * Unit Tests for Provider Registry Service
- * Tests provider metadata management, adapter registration, and health checking
- *
- * Environment Variables:
- * - USE_REAL_ADAPTERS=true - Use real provider adapters instead of mocks (makes network calls)
+ * Tests provider metadata management, the built-in adapters, and health checking
  *
  * @file providerRegistry.test.ts
  * @description Tests for Provider Registry - Initialization & Built-in Providers
@@ -13,45 +10,11 @@
 
 import { describe, it, beforeAll, afterAll, expect } from "vitest";
 import { ProviderRegistryService } from "../../src/providers/providerRegistry.js";
-import type { ProviderAdapter } from "@ports/core";
 import { getOfferedProviderNames } from "@shared/types";
-import type { Result } from "@packages/shared/src/types";
-
-// Configuration flag
-const USE_REAL_ADAPTERS = process.env.USE_REAL_ADAPTERS === "true";
-
-// ============================================================================
-// Mock Provider Adapter (used when USE_REAL_ADAPTERS=false)
-// ============================================================================
-
-class MockProviderAdapter implements ProviderAdapter {
-  async validateCredentials(
-    _credentials: Record<string, unknown>
-  ): Promise<Result<{ valid: true }>> {
-    // Simulate fast response with expected AUTH_INVALID error
-    return { ok: false, error: "AUTH_INVALID" };
-  }
-
-  async publish(_content: any, _credentials: any): Promise<Result<{ id: string; url: string }>> {
-    return { ok: true, value: { id: "mock-123", url: "https://mock.com/post/123" } };
-  }
-
-  async getMetrics(_postId: string, _credentials: any): Promise<Result<any>> {
-    return { ok: true, value: { views: 100, likes: 10, shares: 5 } };
-  }
-
-  async delete(_postId: string, _credentials: any): Promise<Result<void>> {
-    return { ok: true, value: undefined };
-  }
-}
 
 // ============================================================================
 // Test Setup and Teardown
 // ============================================================================
-
-beforeAll(async () => {
-  // Configuration: USE_REAL_ADAPTERS controls mock vs real adapter usage
-});
 
 afterAll(async () => {
   // No persistent state to clean up — adapters are in-memory.
@@ -69,14 +32,6 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
     expect(providers.length >= 5).toBeTruthy();
   });
 
-  it("should have adapters registered for all built-in providers", () => {
-    const registry = new ProviderRegistryService();
-    const builtInProviders = ["x", "instagram", "facebook", "youtube"];
-    const allHaveAdapters = builtInProviders.every((id) => registry.hasAdapter(id));
-
-    expect(allHaveAdapters).toBeTruthy();
-  });
-
   it("holds an adapter for every Platform the catalog offers and for no other", () => {
     const registry = new ProviderRegistryService();
     const withAdapter = registry.getProvidersWithAdapters().map((p) => p.id.toUpperCase());
@@ -88,7 +43,6 @@ describe("Provider Registry - Initialization & Built-in Providers", () => {
     const registry = new ProviderRegistryService();
 
     expect(registry.getAdapter("tiktok")).toBeUndefined();
-    expect(registry.hasAdapter("tiktok")).toBe(false);
     expect(registry.getProvider("tiktok")?.id).toBe("tiktok");
   });
 
@@ -120,38 +74,6 @@ describe("Provider Registry - Adapter Management", () => {
     expect(unknown).toBe(undefined);
   });
 
-  it("should return true for hasAdapter on registered providers", () => {
-    const registry = new ProviderRegistryService();
-
-    expect(registry.hasAdapter("x")).toBeTruthy();
-  });
-
-  it("should return false for hasAdapter on unknown providers", () => {
-    const registry = new ProviderRegistryService();
-
-    expect(registry.hasAdapter("unknown-provider-xyz")).toBe(false);
-  });
-
-  it("should register new adapter for existing provider", () => {
-    const registry = new ProviderRegistryService();
-    const mockAdapter = new MockProviderAdapter();
-
-    // Register mock adapter for X (overwrite existing)
-    registry.registerAdapter("x", mockAdapter);
-    const adapter = registry.getAdapter("x");
-
-    expect(adapter).toBe(mockAdapter);
-  });
-
-  it("should throw error when registering adapter for unknown provider", () => {
-    const registry = new ProviderRegistryService();
-    const mockAdapter = new MockProviderAdapter();
-
-    expect(() => {
-      registry.registerAdapter("unknown-provider-xyz", mockAdapter);
-    }).toThrow(/unknown provider/i);
-  });
-
   it("should return providers with adapters", () => {
     const registry = new ProviderRegistryService();
     const providersWithAdapters = registry.getProvidersWithAdapters();
@@ -165,15 +87,22 @@ describe("Provider Registry - Adapter Management", () => {
     expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "x"]);
   });
 
-  it("follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can", () => {
+  it("follows the registered adapter: a Platform leaves the mention search with an adapter that cannot search, and enters with one that can", ({
+    onTestFinished,
+  }) => {
     const registry = new ProviderRegistryService();
     const searching = registry.getAdapter("x");
     const notSearching = registry.getAdapter("linkedin");
-    if (!searching || !notSearching)
-      throw new Error("the registry holds no adapter for X or LinkedIn");
-
-    registry.registerAdapter("x", notSearching);
-    registry.registerAdapter("linkedin", searching);
+    if (!searching?.searchMentions || !notSearching)
+      throw new Error("the registry holds no searching adapter for X or no adapter for LinkedIn");
+    notSearching.searchMentions = searching.searchMentions;
+    // X's search is a method of its class: an own property set to undefined hides it, and
+    // deleting that property brings the class method back.
+    Object.defineProperty(searching, "searchMentions", { value: undefined, configurable: true });
+    onTestFinished(() => {
+      delete searching.searchMentions;
+      delete notSearching.searchMentions;
+    });
 
     expect(registry.getMentionSearchProviders().sort()).toEqual(["bluesky", "linkedin"]);
   });
@@ -236,38 +165,6 @@ describe("Provider Registry - Limits & Validation", () => {
 
     expect(charLimit).toBe(280);
   });
-
-  it("should return undefined media limits for unknown provider", () => {
-    const registry = new ProviderRegistryService();
-    const mediaLimits = registry.getMediaLimits("unknown-provider-xyz");
-
-    expect(mediaLimits).toBe(undefined);
-  });
-
-  it("should validate content within limits", () => {
-    const registry = new ProviderRegistryService();
-    const result = registry.validateContent("x", "This is a short tweet", 0);
-
-    expect(result.valid).toBe(true);
-    expect(result.errors.length).toBe(0);
-  });
-
-  it("should detect content exceeding character limit", () => {
-    const registry = new ProviderRegistryService();
-    const longContent = "a".repeat(300); // Exceeds X's 280 char limit
-    const result = registry.validateContent("x", longContent, 0);
-
-    expect(
-      result.valid === false || result.errors.length > 0 || result.warnings.length > 0
-    ).toBeTruthy();
-  });
-
-  it("should detect excessive media count", () => {
-    const registry = new ProviderRegistryService();
-    const result = registry.validateContent("x", "Tweet with many images", 10); // X supports max 4 images
-
-    expect(result.valid === false || result.errors.length > 0).toBeTruthy();
-  });
 });
 
 // ============================================================================
@@ -322,7 +219,7 @@ describe("Provider Registry - Threading Logic", () => {
 });
 
 // ============================================================================
-// Test Group 6: Health Checking (Hybrid: Mock or Real)
+// Test Group 6: Health Checking
 // ============================================================================
 
 describe("Provider Registry - Health Checking", () => {
@@ -330,13 +227,6 @@ describe("Provider Registry - Health Checking", () => {
 
   beforeAll(() => {
     testRegistry = new ProviderRegistryService();
-    if (!USE_REAL_ADAPTERS) {
-      // Replace with mock adapters for fast testing
-      const mockAdapter = new MockProviderAdapter();
-      testRegistry.registerAdapter("x", mockAdapter);
-      testRegistry.registerAdapter("instagram", mockAdapter);
-      testRegistry.registerAdapter("facebook", mockAdapter);
-    }
   });
 
   it("should return health status for registered provider", async () => {

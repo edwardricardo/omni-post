@@ -21,7 +21,6 @@ import type {
 import type {
   CanonicalPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
@@ -117,6 +116,11 @@ export class XAdapter implements ProviderAdapter {
    * @method render
    * @description Renders canonical post for X/Twitter. Detects poll tags
    *   (poll:DURATION:question|option1|option2|...) and quote tweet references.
+   * @param canonical - The canonical post to render
+   * @returns A `thread` content when the thread plan needs more than one tweet, otherwise a
+   *   `single` content with the body, media and poll or quote tweet metadata; the thread
+   *   planning error when planning fails, or `THREAD_PLANNING_FAILED` when the plan holds no
+   *   tweet.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const pollConfig = this.parsePollTag(canonical.tags);
@@ -175,24 +179,12 @@ export class XAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method planThread
-   * @description Plans a thread structure for the canonical post given the
-   *   provider's char/post limits.
-   */
-  planThread(canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return planThread(canonical, "AUTO", {
-      ...(this.limits.maxChars && { maxCharsPerTweet: this.limits.maxChars }),
-      ...(this.limits.maxPostsPerThread && {
-        maxTweetsPerThread: this.limits.maxPostsPerThread,
-      }),
-      ...(this.limits.maxMediaPerPost && { maxMediaPerTweet: this.limits.maxMediaPerPost }),
-    });
-  }
-
-  /**
    * @method validateCredentials
    * @description Verifies credential structure and that the API accepts them
    *   via the v2/users/me endpoint.
+   * @param credentials - Raw credential payload; it must carry apiKey, apiSecret and bearerToken
+   * @returns `ok` when the API accepts the credentials; `AUTH_INVALID` when the structure is
+   *   invalid or the call fails, `AUTH_EXPIRED` when the call fails with status 401.
    */
   async validateCredentials(
     credentials: unknown
@@ -233,7 +225,12 @@ export class XAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Publishes a single tweet. Supports media, polls, and quote
-   *   tweets via the meta payload.
+   *   tweets via the meta payload. Each media item is uploaded first and attached by id.
+   * @param input - The post to publish, with its body, media and meta
+   * @param credentials - Raw credential payload; it must carry apiKey, apiSecret and bearerToken
+   * @returns The provider post id, its x.com URL and publication time; `AUTH` when the
+   *   credential structure is invalid, `NETWORK` when the circuit breaker is open, otherwise
+   *   the publish error mapped from the failure.
    */
   async publish(
     input: PublishInput,
@@ -296,7 +293,14 @@ export class XAdapter implements ProviderAdapter {
   /**
    * @method publishThread
    * @description Publishes a multi-tweet thread by chaining each tweet as a
-   *   reply to the previous one.
+   *   reply to the previous one. Media is uploaded per tweet, and the adapter waits one
+   *   second between tweets.
+   * @param input - The thread plan, the channel id and the dedupe key
+   * @param credentials - Raw credential payload; it must carry apiKey, apiSecret and bearerToken
+   * @returns The thread receipt with one entry per published tweet, keyed by the dedupe key;
+   *   `AUTH` when the credential structure is invalid, `THREAD_INTERRUPTED` when a 4xx failure
+   *   comes after at least one tweet was published, `NETWORK` when the circuit breaker is open,
+   *   otherwise the publish error mapped from the failure.
    */
   async publishThread(
     input: ThreadPublishInput,
@@ -381,7 +385,15 @@ export class XAdapter implements ProviderAdapter {
   /**
    * @method fetchAnalytics
    * @description Fetches analytics from X API v2 using public_metrics and maps
-   *   them to canonical engagement counters.
+   *   them to canonical engagement counters. It looks up the authenticated user and passes
+   *   that user id to the tweets lookup; the `since` and `until` bounds are echoed back and do
+   *   not filter the data.
+   * @param q - The channel id and the optional window bounds
+   * @param credentials - Raw credential payload; it must carry apiKey, apiSecret and bearerToken
+   * @returns The channel id, the window, the summed metrics (likes, shares as retweets plus
+   *   quotes, comments as replies, and views as the sum of every counter) and the tweet count;
+   *   `AUTH` when the structure is invalid or the failure mentions 401 or 403, otherwise
+   *   `NETWORK`.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -460,6 +472,10 @@ export class XAdapter implements ProviderAdapter {
    * @method getComments
    * @description Fetches replies to a tweet via conversation_id search.
    *              Requires X API Basic tier ($100/mo) or higher.
+   * @param params - The channel credentials, the tweet id, and the cursor and page size
+   * @returns The replies as provider comments and the next cursor when the API gives one; an
+   *   empty list when no post id is given; `AUTH` when the failure mentions 401 or 403,
+   *   otherwise `NETWORK`.
    */
   async getComments(params: {
     channelCredentials: unknown;
@@ -585,6 +601,9 @@ export class XAdapter implements ProviderAdapter {
   /**
    * @method postReply
    * @description Posts a reply to a tweet via postTweet with replyToTweetId.
+   * @param params - The channel credentials, the id of the tweet to reply to and the reply body
+   * @returns The id and creation time of the reply; `RATE_LIMIT` when the failure mentions 429,
+   *   `AUTH` when it mentions 401 or 403, otherwise `NETWORK`.
    */
   async postReply(params: {
     channelCredentials: unknown;
@@ -678,6 +697,8 @@ export class XAdapter implements ProviderAdapter {
  * @function createXAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional apiClient factory for tests).
+ * @param deps - Optional logger and API client factory
+ * @returns A new XAdapter that uses the given dependencies.
  */
 export function createXAdapter(deps: XAdapterDeps = {}): XAdapter {
   return new XAdapter(deps);

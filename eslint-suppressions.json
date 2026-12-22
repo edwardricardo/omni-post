@@ -1132,19 +1132,9 @@
       "count": 38
     }
   },
-  "apps/api/src/providers/providerRegistry.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/providers/providerRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 7
-    }
-  },
-  "apps/api/src/providers/providerService.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
+      "count": 3
     }
   },
   "apps/api/src/recurring/recurringPostRoutes.ts": {
@@ -1774,21 +1764,6 @@
   "apps/api/tests/unit/metrics/guardrailMetrics.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/providerAdapterInterface.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 3
-    }
-  },
-  "apps/api/tests/unit/providerRegistry.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
-  "apps/api/tests/unit/providerService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 22
     }
   },
   "apps/api/tests/unit/rbacService.test.ts": {
@@ -3668,9 +3643,6 @@
     }
   },
   "packages/providers/instagram/src/apiClient.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    },
     "errors/no-runtime-error": {
       "count": 1
     }
@@ -3690,7 +3662,7 @@
   },
   "packages/providers/linkedin/src/LinkedInAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 15
     }
   },
   "packages/providers/linkedin/src/apiClient.ts": {
@@ -3700,7 +3672,7 @@
   },
   "packages/providers/pinterest/src/PinterestAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 12
     }
   },
   "packages/providers/pinterest/src/apiClient.ts": {
@@ -3725,22 +3697,22 @@
   },
   "packages/providers/snapchat/src/SnapchatAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 15
+      "count": 14
     }
   },
   "packages/providers/snapchat/src/apiClient.ts": {
     "errors/no-runtime-error": {
-      "count": 7
+      "count": 6
     }
   },
   "packages/providers/snapchat/src/responseParsers.ts": {
     "errors/no-runtime-error": {
-      "count": 5
+      "count": 4
     }
   },
   "packages/providers/telegram/src/TelegramAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 17
+      "count": 16
     }
   },
   "packages/providers/telegram/src/apiClient.ts": {
@@ -3778,7 +3750,7 @@
   },
   "packages/providers/youtube/src/apiClient.ts": {
     "errors/no-inline-error": {
-      "count": 21
+      "count": 20
     }
   },
   "packages/providers/youtube/src/communityFeatures.ts": {

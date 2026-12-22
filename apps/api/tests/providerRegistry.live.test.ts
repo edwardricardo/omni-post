@@ -6,7 +6,6 @@
  * - Active provider filtering
  * - Provider details retrieval
  * - Capability-based filtering
- * - Provider connections
  * - Error handling
  *
  * @file providerRegistry.live.test.ts
@@ -292,55 +291,6 @@ describe("Provider Registry System", () => {
       const duration = Date.now() - startTime;
 
       assert.ok(duration < 1000, `Request took ${duration}ms, should be under 1000ms`);
-    });
-  });
-
-  describe("Provider Connections", () => {
-    it("should return connections for test project", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/test-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      assert.strictEqual(response.ok, true, `HTTP ${response.status}`);
-
-      const json = await response.json();
-
-      assert.ok(json.ok, "Should have ok: true");
-      assert.ok(json.data.connections, "Should have connections property");
-      assert.ok(Array.isArray(json.data.connections), "Connections should be an array");
-    });
-
-    it("should handle non-existent project gracefully", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/non-existent-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      // Should either return empty array or 404
-      assert.ok(
-        response.ok || response.status === 404,
-        "Should handle non-existent project gracefully"
-      );
-
-      if (response.ok) {
-        const json = await response.json();
-        assert.ok(json.ok, "Should have ok: true");
-        assert.ok(Array.isArray(json.data.connections), "Should return connections array");
-      }
-    });
-
-    it("should return connection count", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers/connections/test-project`, {
-        headers: { Authorization: authHeader },
-      });
-
-      if (response.ok) {
-        const json = await response.json();
-        assert.ok(json.ok, "Should have ok: true");
-        assert.ok(typeof json.data.connections.length === "number", "Should have connection count");
-      }
     });
   });
 

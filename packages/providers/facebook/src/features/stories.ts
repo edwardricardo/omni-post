@@ -1,7 +1,7 @@
 /**
  * @file stories.ts
  * @description Facebook Stories service — creates and manages 24-hour photo/video stories with
- *              links, stickers, and engagement insights via the Graph API.
+ *              links and stickers via the Graph API.
  * @layer infrastructure
  */
 import { FacebookApiClient, FacebookCredentials } from "../apiClient.js";
@@ -86,23 +86,6 @@ export interface FacebookStoryResponse {
   };
 }
 
-export interface FacebookStoryInsights {
-  storyId: string;
-  reach: number;
-  impressions: number;
-  replies: number;
-  shares: number;
-  tapsForward: number;
-  tapsBack: number;
-  exits: number;
-  profileVisits: number;
-  websiteClicks: number;
-  period: {
-    since: string;
-    until: string;
-  };
-}
-
 export class FacebookStoriesApi {
   private apiClient: FacebookApiClient;
 
@@ -111,7 +94,17 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Create and publish a Facebook Story
+   * @method createStory
+   * @description Creates and publishes a Facebook Story with a POST to the page's `/stories`
+   *   edge. A media URL starting with `http` is first uploaded as unpublished media; any other
+   *   value is used as the existing media id. Mentions, hashtags, link, audience restriction
+   *   ("friends" or "custom" with a non-empty audience), location and the reshare and timeline
+   *   flags are sent when set; only the first poll and the first slider are sent.
+   * @param options - The media, and the optional interactive elements, audience, location and
+   *   flags
+   * @returns The story id and permalink from the response, with a creation time taken from
+   *   the local clock and an expiry 24 hours later; the promise rejects when the upload or the
+   *   Graph API request fails.
    */
   async createStory(options: FacebookStoryOptions): Promise<FacebookStoryResponse> {
     // First upload the media if it's a URL
@@ -247,7 +240,12 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Get active stories for the page
+   * @method getActiveStories
+   * @description Lists the page's stories with a GET on the `/stories` edge, requesting the id,
+   *   creation time and permalink. The expiry of each story is computed as 24 hours after its
+   *   creation time.
+   * @returns One entry per story the Graph API returns, an empty list when it returns none;
+   *   the promise rejects when the request fails.
    */
   async getActiveStories(): Promise<FacebookStoryResponse[]> {
     const response = await this.apiClient.makeApiRequest(
@@ -272,95 +270,12 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Get story insights and analytics
-   */
-  async getStoryInsights(
-    storyId: string,
-    period?: { since?: Date; until?: Date }
-  ): Promise<FacebookStoryInsights> {
-    const metrics = [
-      "story_impressions",
-      "story_reach",
-      "story_replies",
-      "story_shares",
-      "story_taps_forward",
-      "story_taps_back",
-      "story_exits",
-      "story_profile_visits",
-      "story_website_clicks",
-    ];
-
-    const params = new URLSearchParams({
-      metric: metrics.join(","),
-      period: "lifetime",
-    });
-
-    if (period?.since) {
-      params.append("since", Math.floor(period.since.getTime() / 1000).toString());
-    }
-    if (period?.until) {
-      params.append("until", Math.floor(period.until.getTime() / 1000).toString());
-    }
-
-    const response = await this.apiClient.makeApiRequest(`/${storyId}/insights?${params}`);
-
-    const data = await response.json();
-
-    // Parse insights data
-    const insights: Partial<FacebookStoryInsights> = {
-      storyId,
-      reach: 0,
-      impressions: 0,
-      replies: 0,
-      shares: 0,
-      tapsForward: 0,
-      tapsBack: 0,
-      exits: 0,
-      profileVisits: 0,
-      websiteClicks: 0,
-    };
-
-    if (data.data && Array.isArray(data.data)) {
-      for (const metric of data.data) {
-        const value = metric.values?.[0]?.value || 0;
-
-        switch (metric.name) {
-          case "story_impressions":
-            insights.impressions = value;
-            break;
-          case "story_reach":
-            insights.reach = value;
-            break;
-          case "story_replies":
-            insights.replies = value;
-            break;
-          case "story_shares":
-            insights.shares = value;
-            break;
-          case "story_taps_forward":
-            insights.tapsForward = value;
-            break;
-          case "story_taps_back":
-            insights.tapsBack = value;
-            break;
-          case "story_exits":
-            insights.exits = value;
-            break;
-          case "story_profile_visits":
-            insights.profileVisits = value;
-            break;
-          case "story_website_clicks":
-            insights.websiteClicks = value;
-            break;
-        }
-      }
-    }
-
-    return insights as FacebookStoryInsights;
-  }
-
-  /**
-   * Delete a story before it expires
+   * @method deleteStory
+   * @description Deletes a story with a DELETE on its Graph API node. A failure is logged and
+   *   reported as `false` instead of being raised.
+   * @param storyId - The Graph API id of the story
+   * @returns `true` when the response reports success, `false` otherwise or when the request
+   *   fails.
    */
   async deleteStory(storyId: string): Promise<boolean> {
     try {
@@ -377,7 +292,12 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Get story viewers (if available)
+   * @method getStoryViewers
+   * @description Reads the viewers of a story with a GET on its `story_viewers` edge, which
+   *   may need extra permissions. A failure is logged as a warning and not raised.
+   * @param storyId - The Graph API id of the story
+   * @returns The id, name and, when present, profile picture URL of each viewer; an empty list
+   *   when the request fails.
    */
   async getStoryViewers(
     storyId: string
@@ -406,7 +326,11 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Check if a story is still active (not expired)
+   * @method isStoryActive
+   * @description Says whether a story is still inside its 24-hour lifetime, by comparing the
+   *   local clock with its creation time plus 24 hours. It makes no API call.
+   * @param storyCreatedTime - The story's creation time, as a date or a date string
+   * @returns `true` while the current time is before the expiry.
    */
   isStoryActive(storyCreatedTime: string | Date): boolean {
     const createdTime =
@@ -419,24 +343,12 @@ export class FacebookStoriesApi {
   }
 
   /**
-   * Schedule a story for later publishing (using scheduling service)
-   */
-  async scheduleStory(
-    options: FacebookStoryOptions,
-    publishAt: Date
-  ): Promise<{ scheduled: true; publishAt: string }> {
-    // This would typically integrate with a job queue or scheduling service
-    // For now, we'll return a placeholder response
-    logger.info({ publishAt: publishAt.toISOString() }, "Story scheduled");
-
-    return {
-      scheduled: true,
-      publishAt: publishAt.toISOString(),
-    };
-  }
-
-  /**
-   * Get story creation limits and restrictions
+   * @method getStoryLimits
+   * @description Returns the story limits this service assumes: 100 stories per day, videos up
+   *   to 120 seconds, files up to 100 MB, and four accepted MIME types. The values are
+   *   constants and no API call is made.
+   * @returns The daily story cap, the maximum video duration in seconds, the maximum file size
+   *   in bytes and the supported MIME types.
    */
   async getStoryLimits(): Promise<{
     maxStoriesPerDay: number;

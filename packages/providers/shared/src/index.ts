@@ -1,8 +1,8 @@
 /**
  * @file index.ts
  * @description Barrel exports for the shared provider package: composition
- *   helpers, structured errors, and shared metadata/credential types used by
- *   concrete provider adapters.
+ *   helpers, structured errors, and the shared metadata and constraint types
+ *   used by concrete provider adapters.
  * @layer infrastructure
  */
 
@@ -12,14 +12,5 @@ export { validateCredentialStructure, mapErrorToPublishError } from "./helpers.j
 // Structured provider errors
 export { ProviderError, ProviderErrorCode } from "./ProviderError.js";
 
-// Shared metadata and credential types
-export type {
-  ProviderCredentials,
-  ProviderMetadata,
-  ProviderConstraints,
-  ProviderAuthType,
-  ConnectionConfig,
-  ProviderCapabilities,
-  HealthCheckResult,
-  AccountInfo,
-} from "./providerTypes.js";
+// Shared metadata and constraint types
+export type { ProviderMetadata, ProviderConstraints, ProviderAuthType } from "./providerTypes.js";

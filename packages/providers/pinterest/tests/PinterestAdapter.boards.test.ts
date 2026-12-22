@@ -56,8 +56,6 @@ function makeMockApiClient() {
     })),
     getPin: vi.fn(async () => ({})),
     getBoards: vi.fn(async () => ({ items: [], bookmark: undefined })),
-    getCircuitBreakerStatus: vi.fn(() => ({})),
-    clearCache: vi.fn(),
     forceCircuitBreakerOpen: vi.fn(() => true),
     forceCircuitBreakerClose: vi.fn(() => true),
   };

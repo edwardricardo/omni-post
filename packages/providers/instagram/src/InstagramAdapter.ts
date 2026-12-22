@@ -22,13 +22,11 @@ import type {
   CanonicalPost,
   RenderedPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 import { ok, err, AppError } from "@shared/types";
 import {
@@ -251,16 +249,6 @@ export class InstagramAdapter implements ProviderAdapter {
         },
       },
     });
-  }
-
-  /**
-   * @method planThread
-   * @description Plans a carousel as Instagram's threading equivalent.
-   * @param canonical - The canonical post to split into carousel slides.
-   * @returns The carousel plan, or the error the planner returns.
-   */
-  planThread(canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return planCarousel(canonical, this.limits);
   }
 
   /**

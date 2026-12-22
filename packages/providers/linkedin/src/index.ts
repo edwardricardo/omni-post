@@ -27,6 +27,4 @@ export type {
   LinkedInPollContent,
   LinkedInPollDuration,
   LinkedInPollOption,
-  LinkedInDocumentContent,
-  LinkedInPollPostContent,
 } from "./types.js";

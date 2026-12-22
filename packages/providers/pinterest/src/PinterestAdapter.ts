@@ -18,13 +18,11 @@ import type {
 import type {
   CanonicalPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 import { ok, err } from "@shared/types";
 import {
@@ -97,7 +95,7 @@ export interface PinterestAdapterDeps {
 /**
  * @class PinterestAdapter
  * @description Adapter for publishing content to Pinterest as image or video pins.
- *   Pinterest does not support threading; planThread and publishThread return errors.
+ *   Pinterest does not support threading; publishThread returns an error.
  */
 export class PinterestAdapter implements ProviderAdapter {
   readonly id: ProviderId = "pinterest";
@@ -119,7 +117,12 @@ export class PinterestAdapter implements ProviderAdapter {
   /**
    * @method validateCredentials
    * @description Verifies that supplied credentials are well-formed and accepted
-   *   by Pinterest. Used by ConnectChannel before persisting a channel.
+   *   by Pinterest. Used by ConnectChannel before persisting a channel. The API check is a
+   *   user account read.
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   boardId
+   * @returns `ok` when the API accepts the credentials; `AUTH_INVALID` when the structure is
+   *   invalid or the call fails, `AUTH_EXPIRED` when the call fails with status 401.
    */
   async validateCredentials(
     credentials: unknown
@@ -159,7 +162,12 @@ export class PinterestAdapter implements ProviderAdapter {
    * @method render
    * @description Renders a canonical post into a Pinterest pin payload.
    *   Extracts title from the first line or truncates the body.
-   *   Only single-pin rendering is supported.
+   *   Only single-pin rendering is supported, from the first media item. The title is capped
+   *   at 100 characters and the description at 500, each cut at a word boundary.
+   * @param canonical - The canonical post to render
+   * @returns A `single` content with the description, the first media item and the title and
+   *   alt text; `VALIDATION_ERROR` when the post has no media, `UNSUPPORTED_MEDIA` when the
+   *   first media type is not allowed.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     // Pinterest requires at least one media item
@@ -203,16 +211,11 @@ export class PinterestAdapter implements ProviderAdapter {
   }
 
   /**
-   * @method planThread
-   * @description Returns an error because Pinterest does not support threading.
-   */
-  planThread(_canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return err("THREAD_PLANNING_FAILED");
-  }
-
-  /**
    * @method publishThread
    * @description Returns an error because Pinterest does not support threading.
+   * @param _input - Thread publish input, unused
+   * @param _credentials - Raw credential payload, unused
+   * @returns Always `err("VALIDATION")`.
    */
   async publishThread(
     _input: ThreadPublishInput,
@@ -224,7 +227,15 @@ export class PinterestAdapter implements ProviderAdapter {
   /**
    * @method publish
    * @description Creates a pin on the board specified in the credentials.
-   *   Supports image pins (via image_url) and video pins (via media_source).
+   *   Supports image pins (via image_url) and video pins (via media_source). The pin
+   *   description is the post text, or the body when there is no text; the title and the alt
+   *   text come from the post meta when they are strings.
+   * @param input - The post to publish, with its media and meta
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   boardId
+   * @returns The pin id, its pinterest.com URL and the pin's creation time; `AUTH` when the
+   *   credential structure is invalid, `VALIDATION` when the post has no media URL, `NETWORK`
+   *   when the circuit breaker is open, otherwise the publish error mapped from the failure.
    */
   async publish(
     input: PublishInput,
@@ -292,7 +303,15 @@ export class PinterestAdapter implements ProviderAdapter {
   /**
    * @method fetchAnalytics
    * @description Fetches pin analytics for a given channel. Uses the past 30 days
-   *   if no date range is provided.
+   *   if no date range is provided. It reads the user account counters, and the lifetime
+   *   metrics of one pin only when a provider post id is given; a failing pin read leaves the
+   *   pin metrics out instead of failing the call.
+   * @param q - The channel id, the optional window bounds and the optional provider post id
+   * @param credentials - Raw credential payload; it must carry accessToken, refreshToken and
+   *   boardId
+   * @returns The channel id, the period, the account counters (pins, boards, account type),
+   *   the pin metrics when available and the date range as `YYYY-MM-DD` strings; `AUTH` when
+   *   the credential structure is invalid, otherwise `NETWORK` on any failure.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date; providerPostId?: string },
@@ -409,6 +428,8 @@ export class PinterestAdapter implements ProviderAdapter {
  * @function createPinterestAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional apiClient factory for tests).
+ * @param deps - Optional logger and API client factory
+ * @returns A new PinterestAdapter that uses the given dependencies.
  */
 export function createPinterestAdapter(deps: PinterestAdapterDeps = {}): PinterestAdapter {
   return new PinterestAdapter(deps);
