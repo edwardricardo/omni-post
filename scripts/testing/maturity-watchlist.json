@@ -3,54 +3,6 @@
   "entries": [
     {
       "kind": "package",
-      "name": "pnpm",
-      "version": "12.6.0",
-      "published": "2026-09-22T17:08:08.061Z",
-      "members": [
-        "@pnpm/exe@12.6.0",
-        "@pnpm/exe.android-arm64@12.6.0",
-        "@pnpm/exe.android-x64@12.6.0",
-        "@pnpm/exe.darwin-arm64@12.6.0",
-        "@pnpm/exe.darwin-x64@12.6.0",
-        "@pnpm/exe.freebsd-x64@12.6.0",
-        "@pnpm/exe.linux-arm64@12.6.0",
-        "@pnpm/exe.linux-arm64-musl@12.6.0",
-        "@pnpm/exe.linux-ppc64@12.6.0",
-        "@pnpm/exe.linux-riscv64@12.6.0",
-        "@pnpm/exe.linux-s390x@12.6.0",
-        "@pnpm/exe.linux-x64@12.6.0",
-        "@pnpm/exe.linux-x64-musl@12.6.0",
-        "@pnpm/exe.win32-arm64@12.6.0",
-        "@pnpm/exe.win32-x64@12.6.0"
-      ],
-      "entered": {
-        "date": "2026-09-25",
-        "commit": "feb371ae",
-        "pr": 305,
-        "via": "the root packageManager field, 2.4 days after publication"
-      },
-      "milestones": {
-        "maturity": "2026-09-29",
-        "final": "2026-10-06"
-      },
-      "reviews": {
-        "maturity": {
-          "date": "2026-10-05",
-          "outcome": "flagged",
-          "note": "Reviewed 2026-10-05, six days late: the reminder workflow started on 2026-10-03 and carried no day over. OSV: nothing for 12.6.0. Upstream: pnpm 12.7.0 (2026-09-25) ships three security fixes that apply to 12.6.0 — a userAgent env placeholder in pnpm-workspace.yaml was expanded and sent to the registry; on Nix a dependency bin named like a system utility could redirect the shims and launchers; manifests inside the store, cache, state or modules directories counted as workspace projects, letting lifecycle scripts run without allowBuilds approval. 12.8.2 fixes a regression introduced in 12.6.0: pnpm run kept waiting after SIGTERM when pnpm is PID 1 in a container. 12.9.0 stops pnpm login forwarding credentials to another origin on redirect. None is reachable here today (no userAgent or storeDir configured, no Nix, the four Dockerfiles run node directly, pnpm login unused), but a package manager three security fixes behind is not kept: bump packageManager to the latest mature release in its own PR (12.8.1 from 2026-10-05T17:38Z, 12.8.2 from 2026-10-07T01:15Z, 12.9.1 from 2026-10-10T20:48Z)."
-        },
-        "final": {
-          "date": "2026-10-05",
-          "early": {
-            "reason": "Recorded on 2026-10-05, one day before the 2026-10-06 milestone, on the Maintainer's instruction of 2026-10-05. The registry and OSV were re-checked at 2026-10-05T14:05Z, as this record was written, and are unchanged since the research: latest still 12.9.1 (modified 2026-10-03T21:10Z), no OSV entry for 12.6.0 or 12.9.1."
-          },
-          "outcome": "flagged",
-          "note": "Researched 2026-10-05, a day before the milestone, and recorded the same day as an early review. Registry after 12.6.0: 12.7.0 (2026-09-25T10:38Z), 12.8.0 (09-28T07:34Z), 12.8.1 (09-28T17:38Z), 12.8.2 (09-30T01:15Z), 12.9.0 (10-02T22:27Z), 12.9.1 (10-03T20:48Z, latest). OSV: nothing for 12.6.0 or 12.9.1; the newest GitHub pnpm advisories (2026-09-02) cover 10.x, 11.x and 12.0.0 alphas only. Release notes: 12.7.0 carries four security fixes for 12.6.0, not three; the fourth stops hard-linking packages that run a build script into the virtual store, where the script could rewrite an injected package's source or its store copy (#15483). 12.9.0 stops pnpm login forwarding credentials on redirect; 12.8.2 fixes 12.6.0's PID-1 SIGTERM regression. None is reachable beyond the store copies of the three packages allowed to build (prisma, @prisma/engines, esbuild): no userAgent or storeDir set, no Nix, no injected workspace package, the four images run node directly, pnpm login unused. A regression in the newer releases is reachable: 12.7.0 to 12.8.2 fail pnpm install --frozen-lockfile when a workspace project the lockfile records has no directory (pnpm/pnpm#16453, fixed in 12.9.0 by #16462), and each Dockerfile runs that install with three of the four apps absent (main's admin image build at 8400ba05, run 37265374768: 96 of the lockfile's 99 importers in scope, pnpm v12.6.0). Reproduced 2026-10-05 with one of two workspace projects removed: exit 1 ERR_PNPM_OUTDATED_LOCKFILE on 12.7.0, 12.8.0, 12.8.1 and 12.8.2; exit 0 on 12.6.0, 12.9.0 and 12.9.1. 12.9.0's package also unpacks to 55 MB (12.9.1: 4.1 MB). Flagged: the packageManager bump is still owed and its target moves to 12.9.1, mature from 2026-10-10T20:48Z, not the 12.8.1 or 12.8.2 the maturity review named; its PR reads the four 'Build container image' steps, green on main while their Container Security jobs fail at Trivy. The entry stays until that bump takes 12.6.0 out of the tree."
-        }
-      }
-    },
-    {
-      "kind": "package",
       "name": "cross-spawn",
       "version": "7.1.1",
       "published": "2026-11-28T23:09:49.985Z",

@@ -521,14 +521,14 @@ read.
 
 Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
 (nodejs/node#61207), and `node:26.15.0-bookworm-slim` carries `node`, `npm` and
-`npx` only. Each build stage therefore installs pnpm 12.6.0 itself:
+`npx` only. Each build stage therefore installs pnpm 12.29.0 itself:
 
-1. **The source** is pnpm's own GitHub release `v12.6.0`, an immutable release,
+1. **The source** is pnpm's own GitHub release `v12.29.0`, an immutable release,
    so its assets cannot be replaced after publication.
 2. **The check** is the sha256 GitHub records for each asset (`digest` in the
    release API), pinned per architecture in the Dockerfile:
    `pnpm-linux-x64.tar.gz` and `pnpm-linux-arm64.tar.gz`. pnpm publishes no
-   separate checksum file. Downloading both assets on 2026-10-15 reproduced both
+   separate checksum file. Downloading both assets on 2026-12-22 reproduced both
    digests.
 3. **The architecture** comes from `dpkg --print-architecture`, the image's own,
    as the official Node image derives it. CI builds `linux/amd64` only (no
@@ -537,7 +537,7 @@ Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
 4. **The download** uses node's built-in `fetch`, because the slim image has no
    `curl` or `wget` and adding them would mean an `apt-get` layer for one file. The fetch runs up to three times, 5 s then 10 s apart, and an attempt counts only once `sha256sum -c` accepts the archive, so one transient GitHub failure does not fail the image.
 5. **The version contract** stays the root `package.json` `packageManager` field,
-   `pnpm@12.6.0+sha512…`, which pnpm switches itself to when it differs from the
+   `pnpm@12.29.0+sha512…`, which pnpm switches itself to when it differs from the
    running version (`managePackageManagerVersions`, on by default). A pnpm bump
    still moves the four Dockerfiles' version and digests in the same change, so
    the image builds with the release it verified.
