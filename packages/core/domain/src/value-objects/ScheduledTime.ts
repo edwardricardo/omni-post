@@ -137,47 +137,6 @@ export class ScheduledTime {
   }
 
   /**
-   * @method fromISOString
-   * @description Creates a ScheduledTime from an ISO 8601 string, validated against the current
-   *   time as `create` validates it.
-   * @param isoString - The date and time to schedule, as an ISO 8601 string
-   * @param timezone - The timezone of the scheduled time; UTC when omitted
-   * @returns Result containing the ScheduledTime on success, InvalidValueError on failure
-   */
-  static fromISOString(
-    isoString: string,
-    timezone: Timezone = "UTC"
-  ): Result<ScheduledTime, InvalidValueError> {
-    const dateTime = new Date(isoString);
-    if (isNaN(dateTime.getTime())) {
-      return err(new InvalidValueError("isoString", isoString, "Invalid ISO date string"));
-    }
-    return ScheduledTime.create({ dateTime, timezone });
-  }
-
-  /**
-   * @method fromNowPlusMinutes
-   * @description Creates a ScheduledTime the given number of minutes after the current time.
-   * @param minutes - How many minutes from now to schedule; at least 5
-   * @param timezone - The timezone of the scheduled time; UTC when omitted
-   * @returns Result containing the ScheduledTime on success, InvalidValueError on failure
-   */
-  static fromNowPlusMinutes(
-    minutes: number,
-    timezone: Timezone = "UTC"
-  ): Result<ScheduledTime, InvalidValueError> {
-    if (minutes < 5) {
-      return err(new InvalidValueError("minutes", minutes, "Minutes must be at least 5"));
-    }
-
-    // One clock read: the date and its lead-time check measure from the same instant, so a
-    // millisecond that passes between two reads cannot leave exactly five minutes one short.
-    const now = new Date();
-    const dateTime = new Date(now.getTime() + minutes * 60 * 1000);
-    return ScheduledTime.create({ dateTime, timezone }, now);
-  }
-
-  /**
    * @method reconstitute
    * @description Rebuilds a ScheduledTime loaded from persistence without validation, because a
    *   stored time may already be in the past.
@@ -202,22 +161,6 @@ export class ScheduledTime {
   }
 
   /**
-   * Get the timestamp in milliseconds
-   */
-  get timestamp(): number {
-    return this._dateTime.getTime();
-  }
-
-  /**
-   * @method toISOString
-   * @description Returns the scheduled time as an ISO 8601 string in UTC.
-   * @returns The ISO 8601 representation of the scheduled time
-   */
-  toISOString(): string {
-    return this._dateTime.toISOString();
-  }
-
-  /**
    * @method toFormattedString
    * @description Formats the scheduled time for the en-US locale in its own timezone.
    * @param options - Intl formatting options that override the default date, time and timezone name
@@ -238,75 +181,6 @@ export class ScheduledTime {
   }
 
   /**
-   * @method hasPassed
-   * @description Tells whether the scheduled time is before the current time.
-   * @returns True when the scheduled time has passed
-   */
-  hasPassed(): boolean {
-    return this._dateTime.getTime() < Date.now();
-  }
-
-  /**
-   * @method isWithinMinutes
-   * @description Tells whether the scheduled time falls within the next given number of minutes.
-   * @param minutes - The window, in minutes from the current time
-   * @returns True when the scheduled time is in the future and at most `minutes` away
-   */
-  isWithinMinutes(minutes: number): boolean {
-    const now = Date.now();
-    const target = this._dateTime.getTime();
-    const diff = target - now;
-    return diff > 0 && diff <= minutes * 60 * 1000;
-  }
-
-  /**
-   * Get milliseconds until scheduled time
-   */
-  get millisecondsUntil(): number {
-    return Math.max(0, this._dateTime.getTime() - Date.now());
-  }
-
-  /**
-   * Get minutes until scheduled time
-   */
-  get minutesUntil(): number {
-    return Math.floor(this.millisecondsUntil / (60 * 1000));
-  }
-
-  /**
-   * Get hours until scheduled time
-   */
-  get hoursUntil(): number {
-    return Math.floor(this.millisecondsUntil / (60 * 60 * 1000));
-  }
-
-  /**
-   * @method reschedule
-   * @description Creates a ScheduledTime at a new date in the same timezone, validated against the
-   *   current time as `create` validates it.
-   * @param newDateTime - The new date and time to schedule
-   * @returns Result containing the new ScheduledTime on success, InvalidValueError on failure
-   */
-  reschedule(newDateTime: Date): Result<ScheduledTime, InvalidValueError> {
-    return ScheduledTime.create({ dateTime: newDateTime, timezone: this._timezone });
-  }
-
-  /**
-   * @method delay
-   * @description Creates a ScheduledTime the given number of minutes later, in the same timezone.
-   * @param minutes - How many minutes to move the scheduled time later; must be positive
-   * @returns Result containing the delayed ScheduledTime on success, InvalidValueError on failure
-   */
-  delay(minutes: number): Result<ScheduledTime, InvalidValueError> {
-    if (minutes <= 0) {
-      return err(new InvalidValueError("minutes", minutes, "Delay minutes must be positive"));
-    }
-
-    const newDateTime = new Date(this._dateTime.getTime() + minutes * 60 * 1000);
-    return ScheduledTime.create({ dateTime: newDateTime, timezone: this._timezone });
-  }
-
-  /**
    * @method equals
    * @description Compares two scheduled times by instant and timezone.
    * @param other - The scheduled time to compare with
@@ -316,19 +190,6 @@ export class ScheduledTime {
     return (
       this._dateTime.getTime() === other._dateTime.getTime() && this._timezone === other._timezone
     );
-  }
-
-  /**
-   * @method compareTo
-   * @description Orders this scheduled time against another by instant, ignoring the timezone.
-   * @param other - The scheduled time to compare with
-   * @returns `-1` when this is before `other`, `0` when they are at the same instant, `1` when this is after it
-   */
-  compareTo(other: ScheduledTime): -1 | 0 | 1 {
-    const diff = this._dateTime.getTime() - other._dateTime.getTime();
-    if (diff < 0) return -1;
-    if (diff > 0) return 1;
-    return 0;
   }
 
   /**

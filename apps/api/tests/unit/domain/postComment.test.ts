@@ -44,19 +44,6 @@ describe("CommentId", () => {
     expect(id1.value).not.toBe(id2.value);
   });
 
-  it("creates from valid UUID string", () => {
-    const result = CommentId.fromString(VALID_UUID);
-    expect(result.ok).toBeTruthy();
-    if (result.ok) {
-      expect(result.value.value).toBe(VALID_UUID);
-    }
-  });
-
-  it("returns error for invalid UUID", () => {
-    const result = CommentId.fromString("not-a-uuid");
-    expect(result.ok).toBeFalsy();
-  });
-
   it("equals returns true for same value and false for different", () => {
     const id1 = CommentId.fromStringUnsafe(VALID_UUID);
     const id2 = CommentId.fromStringUnsafe(VALID_UUID);
@@ -80,7 +67,6 @@ describe("PostCommentAggregate create", () => {
       expect(comment.authorId).toBe(AUTHOR_ID);
       expect(comment.body).toBe("This is a valid comment body");
       expect(comment.isEdited).toBe(false);
-      expect(comment.isDeleted()).toBe(false);
       expect(comment.isReply()).toBe(false);
       expect(comment.id.value.length > 0).toBeTruthy();
     }
@@ -176,14 +162,12 @@ describe("PostCommentAggregate softDelete", () => {
   it("soft deletes when deleter is the author", () => {
     const result = comment.softDelete(AUTHOR_ID, false);
     expect(result.ok).toBeTruthy();
-    expect(comment.isDeleted()).toBeTruthy();
     expect(comment.deletedAt instanceof Date).toBeTruthy();
   });
 
   it("soft deletes when deleter is admin", () => {
     const result = comment.softDelete(OTHER_USER, true);
     expect(result.ok).toBeTruthy();
-    expect(comment.isDeleted()).toBeTruthy();
   });
 
   it("rejects delete from non-author non-admin", () => {
@@ -203,13 +187,6 @@ describe("PostCommentAggregate softDelete", () => {
 // ---------------------------------------------------------------------------
 
 describe("PostCommentAggregate predicates", () => {
-  it("isDeleted returns true after soft delete", () => {
-    const comment = createComment();
-    expect(comment.isDeleted()).toBe(false);
-    comment.softDelete(AUTHOR_ID, false);
-    expect(comment.isDeleted()).toBe(true);
-  });
-
   it("isReply returns true when parentId exists", () => {
     const comment = createComment({ parentId: "parent-uuid-001" });
     expect(comment.isReply()).toBe(true);

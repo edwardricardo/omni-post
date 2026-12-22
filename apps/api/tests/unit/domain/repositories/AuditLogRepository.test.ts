@@ -146,35 +146,6 @@ describe("AuditLogRepository contract", () => {
       assert.strictEqual(row?.customerUserId, null);
     });
 
-    it("anonymizeCustomerUser nulls customerUserId, keeps actorType CUSTOMER, and returns the count", async () => {
-      await repo.create(
-        entry({ actorType: AUDIT_ACTOR_TYPE.CUSTOMER, customerUserId: "cust-1", action: "A" })
-      );
-      await repo.create(
-        entry({ actorType: AUDIT_ACTOR_TYPE.CUSTOMER, customerUserId: "cust-1", action: "B" })
-      );
-      await repo.create(
-        entry({ actorType: AUDIT_ACTOR_TYPE.CUSTOMER, customerUserId: "cust-2", action: "C" })
-      );
-      const count = await repo.anonymizeCustomerUser("cust-1");
-      assert.strictEqual(count, 2);
-      assert.strictEqual(repo.rows.length, 3);
-      const anonymized = repo.rows.filter((r) => r.action === "A" || r.action === "B");
-      for (const row of anonymized) {
-        assert.strictEqual(row.customerUserId, null);
-        assert.strictEqual(row.actorType, "CUSTOMER");
-      }
-      const untouched = repo.rows.find((r) => r.action === "C");
-      assert.strictEqual(untouched?.customerUserId, "cust-2");
-    });
-
-    it("anonymizeCustomerUser does not touch admin (userId) rows", async () => {
-      await repo.create(entry({ actorType: AUDIT_ACTOR_TYPE.ADMIN, userId: "admin-1" }));
-      const count = await repo.anonymizeCustomerUser("admin-1");
-      assert.strictEqual(count, 0);
-      assert.strictEqual(repo.rows[0]?.userId, "admin-1");
-    });
-
     it("anonymizeUser nulls userId but keeps actorType ADMIN (attribution survives DSAR)", async () => {
       await repo.create(entry({ actorType: AUDIT_ACTOR_TYPE.ADMIN, userId: "admin-1" }));
       const count = await repo.anonymizeUser("admin-1");

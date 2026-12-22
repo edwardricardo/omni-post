@@ -32,7 +32,6 @@ describe("ListStyleGuideRulesByLocaleQuery", () => {
   it("forwards (accountId, locale) to the repository and returns the rules", async () => {
     const repo = {
       upsert: vi.fn(),
-      findById: vi.fn(),
       delete: vi.fn(),
       listByAccountLocale: vi
         .fn()
@@ -53,7 +52,6 @@ describe("ListStyleGuideRulesByLocaleQuery", () => {
   it("surfaces a UseCaseError when the repository fails", async () => {
     const repo = {
       upsert: vi.fn(),
-      findById: vi.fn(),
       delete: vi.fn(),
       listByAccountLocale: vi.fn().mockResolvedValue(err("PERSISTENCE_ERROR")),
       updateEmbedding: vi.fn(),

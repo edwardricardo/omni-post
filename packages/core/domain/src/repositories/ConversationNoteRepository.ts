@@ -25,9 +25,4 @@ export interface ConversationNoteRepository {
    * Persist a note (create or update via upsert).
    */
   save(note: ConversationNote): Promise<Result<void, Error>>;
-
-  /**
-   * Soft-delete a note by setting its deletedAt timestamp.
-   */
-  softDelete(id: string): Promise<Result<void, Error>>;
 }

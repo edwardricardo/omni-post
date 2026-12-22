@@ -232,17 +232,4 @@ export interface AuditLogRepository {
    * @returns Count of audit entries updated
    */
   anonymizeUser(userId: string): Promise<number>;
-
-  /**
-   * Detach a customer from their audit entries by nulling the customerUserId,
-   * preserving the entries (and their `actorType = CUSTOMER` attribution) for
-   * compliance after a DSAR erasure. Mirrors `anonymizeUser` for the CUSTOMER
-   * actor dimension — one explicit method per actor FK, matching the port's
-   * one-method-per-dimension style (`findByUser` / `findByResource` /
-   * `findByAccount`).
-   *
-   * @param customerUserId - Acting customer's ID to anonymize
-   * @returns Count of audit entries updated
-   */
-  anonymizeCustomerUser(customerUserId: string): Promise<number>;
 }

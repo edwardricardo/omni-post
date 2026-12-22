@@ -60,11 +60,11 @@ describe("Task entity", () => {
     it("creates with valid data and OPEN status", () => {
       const result = Task.create(makeInput());
       assert.ok(result.ok);
-      assert.equal(result.value.status, TASK_STATUS.OPEN);
-      assert.equal(result.value.title, "Review social media campaign");
+      assert.equal(result.value.toJSON().status, TASK_STATUS.OPEN);
+      assert.equal(result.value.toJSON().title, "Review social media campaign");
       assert.equal(result.value.priority, TASK_PRIORITY.MEDIUM);
       assert.equal(result.value.assigneeId, null);
-      assert.equal(result.value.completedAt, null);
+      assert.equal(result.value.toJSON().completedAt, null);
     });
 
     it("generates a unique ID", () => {
@@ -78,7 +78,7 @@ describe("Task entity", () => {
     it("trims title whitespace", () => {
       const result = Task.create(makeInput({ title: "  Trimmed title  " }));
       assert.ok(result.ok);
-      assert.equal(result.value.title, "Trimmed title");
+      assert.equal(result.value.toJSON().title, "Trimmed title");
     });
 
     it("rejects empty title", () => {
@@ -104,7 +104,7 @@ describe("Task entity", () => {
       const title = "a".repeat(200);
       const result = Task.create(makeInput({ title }));
       assert.ok(result.ok);
-      assert.equal(result.value.title, title);
+      assert.equal(result.value.toJSON().title, title);
     });
 
     it("rejects due date in the past", () => {
@@ -118,7 +118,7 @@ describe("Task entity", () => {
       const futureDate = new Date(Date.now() + 86_400_000);
       const result = Task.create(makeInput({ dueDate: futureDate }));
       assert.ok(result.ok);
-      assert.deepEqual(result.value.dueDate, futureDate);
+      assert.deepEqual(result.value.toJSON().dueDate, futureDate);
     });
 
     it("applies provided priority", () => {
@@ -137,18 +137,18 @@ describe("Task entity", () => {
         })
       );
       assert.ok(result.ok);
-      assert.equal(result.value.projectId, "proj-001");
-      assert.equal(result.value.description, "Detailed description");
+      assert.equal(result.value.toJSON().projectId, "proj-001");
+      assert.equal(result.value.toJSON().description, "Detailed description");
       assert.equal(result.value.assigneeId, "member-002");
-      assert.equal(result.value.postId, "post-001");
+      assert.equal(result.value.toJSON().postId, "post-001");
     });
 
     it("sets null for optional fields when not provided", () => {
       const result = Task.create(makeInput());
       assert.ok(result.ok);
-      assert.equal(result.value.projectId, null);
-      assert.equal(result.value.description, null);
-      assert.equal(result.value.postId, null);
+      assert.equal(result.value.toJSON().projectId, null);
+      assert.equal(result.value.toJSON().description, null);
+      assert.equal(result.value.toJSON().postId, null);
     });
   });
 
@@ -157,30 +157,7 @@ describe("Task entity", () => {
       const task = makeReconstituted();
       assert.equal(task.id, "task-001");
       assert.equal(task.accountId, "account-001");
-      assert.equal(task.status, TASK_STATUS.OPEN);
-    });
-  });
-
-  describe("assign", () => {
-    it("sets assignee and transitions to IN_PROGRESS", () => {
-      const task = makeTask();
-      const result = task.assign("member-002");
-      assert.ok(result.ok);
-      assert.equal(task.assigneeId, "member-002");
-      assert.equal(task.status, TASK_STATUS.IN_PROGRESS);
-    });
-
-    it("rejects empty assignee ID", () => {
-      const task = makeTask();
-      const result = task.assign("");
-      assert.ok(!result.ok);
-      assert.ok(result.error.message.includes("empty"));
-    });
-
-    it("rejects whitespace-only assignee ID", () => {
-      const task = makeTask();
-      const result = task.assign("   ");
-      assert.ok(!result.ok);
+      assert.equal(task.toJSON().status, TASK_STATUS.OPEN);
     });
   });
 
@@ -189,15 +166,15 @@ describe("Task entity", () => {
       const task = makeTask();
       const result = task.complete();
       assert.ok(result.ok);
-      assert.equal(task.status, TASK_STATUS.COMPLETED);
-      assert.ok(task.completedAt instanceof Date);
+      assert.equal(task.toJSON().status, TASK_STATUS.COMPLETED);
+      assert.ok(task.toJSON().completedAt instanceof Date);
     });
 
     it("can complete an IN_PROGRESS task", () => {
       const task = makeReconstituted({ status: TASK_STATUS.IN_PROGRESS });
       const result = task.complete();
       assert.ok(result.ok);
-      assert.equal(task.status, TASK_STATUS.COMPLETED);
+      assert.equal(task.toJSON().status, TASK_STATUS.COMPLETED);
     });
 
     it("fails when task is CANCELLED", () => {
@@ -213,14 +190,14 @@ describe("Task entity", () => {
       const task = makeTask();
       const result = task.cancel();
       assert.ok(result.ok);
-      assert.equal(task.status, TASK_STATUS.CANCELLED);
+      assert.equal(task.toJSON().status, TASK_STATUS.CANCELLED);
     });
 
     it("can cancel an IN_PROGRESS task", () => {
       const task = makeReconstituted({ status: TASK_STATUS.IN_PROGRESS });
       const result = task.cancel();
       assert.ok(result.ok);
-      assert.equal(task.status, TASK_STATUS.CANCELLED);
+      assert.equal(task.toJSON().status, TASK_STATUS.CANCELLED);
     });
 
     it("fails when task is COMPLETED", () => {
@@ -241,9 +218,9 @@ describe("Task entity", () => {
 
     it("updates updatedAt timestamp", () => {
       const task = makeReconstituted();
-      const before = task.updatedAt;
+      const before = task.toJSON().updatedAt;
       task.updatePriority(TASK_PRIORITY.LOW);
-      assert.ok(task.updatedAt.getTime() >= before.getTime());
+      assert.ok(task.toJSON().updatedAt.getTime() >= before.getTime());
     });
   });
 
@@ -252,7 +229,7 @@ describe("Task entity", () => {
       const task = makeTask();
       const result = task.update({ title: "New title" });
       assert.ok(result.ok);
-      assert.equal(task.title, "New title");
+      assert.equal(task.toJSON().title, "New title");
     });
 
     it("rejects empty title in update", () => {
@@ -271,7 +248,7 @@ describe("Task entity", () => {
       const task = makeTask();
       const result = task.update({ description: "New description" });
       assert.ok(result.ok);
-      assert.equal(task.description, "New description");
+      assert.equal(task.toJSON().description, "New description");
     });
 
     it("clears description to null when empty", () => {
@@ -279,7 +256,7 @@ describe("Task entity", () => {
       task.update({ description: "Something" });
       const result = task.update({ description: "" });
       assert.ok(result.ok);
-      assert.equal(task.description, null);
+      assert.equal(task.toJSON().description, null);
     });
 
     it("updates assigneeId", () => {
@@ -302,7 +279,7 @@ describe("Task entity", () => {
       const task = makeTask();
       const result = task.update({ dueDate: futureDate });
       assert.ok(result.ok);
-      assert.deepEqual(task.dueDate, futureDate);
+      assert.deepEqual(task.toJSON().dueDate, futureDate);
     });
 
     it("updates priority", () => {
@@ -319,24 +296,8 @@ describe("Task entity", () => {
         priority: TASK_PRIORITY.HIGH,
       });
       assert.ok(result.ok);
-      assert.equal(task.title, "Updated");
+      assert.equal(task.toJSON().title, "Updated");
       assert.equal(task.priority, TASK_PRIORITY.HIGH);
-    });
-  });
-
-  describe("softDelete", () => {
-    it("sets deletedAt timestamp", () => {
-      const task = makeTask();
-      assert.equal(task.deletedAt, null);
-      task.softDelete();
-      assert.ok(task.deletedAt instanceof Date);
-    });
-
-    it("updates updatedAt", () => {
-      const task = makeReconstituted();
-      const before = task.updatedAt;
-      task.softDelete();
-      assert.ok(task.updatedAt.getTime() >= before.getTime());
     });
   });
 

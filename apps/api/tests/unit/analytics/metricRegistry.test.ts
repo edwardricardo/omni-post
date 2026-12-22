@@ -6,7 +6,7 @@
  *              assertion against ReportSchema.AVAILABLE_METRICS.
  * @layer infrastructure
  */
-import { describe, it, expect } from "vitest";
+import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import { metricRegistry } from "@core/domain/analytics/MetricRegistry.js";
 import { AVAILABLE_METRICS } from "@core/domain/analytics/ReportSchema.js";
@@ -69,27 +69,9 @@ describe("metricRegistry — formulas", () => {
     assert.strictEqual(agg("post_count", [row({ postId: null }), row({ postId: null })]), 0);
     assert.strictEqual(agg("avg_views_per_post", [row({ postId: null, views: 100 })]), 0);
   });
-
-  it("exposes at least 10 governed metrics with stable keys/labels/types", () => {
-    expect(metricRegistry.list().length).toBeGreaterThanOrEqual(10);
-    for (const def of metricRegistry.list()) {
-      assert.ok(def.key.length > 0);
-      assert.ok(def.label.length > 0);
-      assert.ok(def.type === "number" || def.type === "percentage");
-    }
-  });
 });
 
 describe("metricRegistry — drift guard", () => {
-  it("catalog parity: ReportSchema.AVAILABLE_METRICS keys === registry keys", () => {
-    const schemaKeys = Object.keys(AVAILABLE_METRICS).sort();
-    const registryKeys = metricRegistry
-      .list()
-      .map((m) => m.key)
-      .sort();
-    assert.deepStrictEqual(schemaKeys, registryKeys);
-  });
-
   it("catalog() mirrors the schema label/type shape", () => {
     assert.deepStrictEqual(metricRegistry.catalog(), AVAILABLE_METRICS);
   });

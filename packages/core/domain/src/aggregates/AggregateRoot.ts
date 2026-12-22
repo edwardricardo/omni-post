@@ -19,7 +19,7 @@ import { type DomainEvent } from "../events/DomainEvent.js";
  * - Collect domain events for later dispatch
  * - Provide transactional consistency boundary
  *
- * @typeParam TId - The type of entity identifier
+ * @template TId - The type of entity identifier
  */
 export abstract class AggregateRoot<TId extends EntityId> extends Entity<TId> {
   private _domainEvents: DomainEvent[] = [];
@@ -52,40 +52,19 @@ export abstract class AggregateRoot<TId extends EntityId> extends Entity<TId> {
   }
 
   /**
-   * Clear all domain events (called after successful persistence)
+   * @method clearDomainEvents
+   * @description Drops the collected domain events once they have been persisted, so a later save
+   *   does not write them again.
    */
   clearDomainEvents(): void {
     this._domainEvents = [];
   }
 
   /**
-   * Increment version (called after successful persistence)
+   * @method incrementVersion
+   * @description Advances the aggregate version by one after a successful persistence.
    */
   incrementVersion(): void {
     this._version += 1;
   }
-
-  /**
-   * Check if aggregate has uncommitted events
-   */
-  hasUncommittedEvents(): boolean {
-    return this._domainEvents.length > 0;
-  }
-
-  /**
-   * Get count of uncommitted events
-   */
-  get uncommittedEventCount(): number {
-    return this._domainEvents.length;
-  }
-}
-
-/**
- * Interface for aggregate snapshots (for event sourcing)
- */
-export interface AggregateSnapshot<T> {
-  aggregateId: string;
-  version: number;
-  state: T;
-  createdAt: Date;
 }

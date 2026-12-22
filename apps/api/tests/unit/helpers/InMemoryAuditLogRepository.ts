@@ -24,6 +24,11 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
   readonly rows: AuditLogRecordDto[] = [];
   private seq = 0;
 
+  /**
+   * @method create
+   * @description Stores an audit row; throws when both a user id and a customer user id are given.
+   * @param input - The audit entry to store
+   */
   async create(input: AuditLogCreateInput): Promise<void> {
     if (input.userId !== undefined && input.customerUserId !== undefined) {
       // Mirror the DB exclusive-arc CHECK so a dual-FK escape is caught here.
@@ -60,6 +65,13 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
     return newestFirst.slice(skip, skip + take);
   }
 
+  /**
+   * @method findByUser
+   * @description Lists the rows written for one user, paginated.
+   * @param userId - The user whose rows are listed
+   * @param options - Pagination options
+   * @returns The matching rows
+   */
   async findByUser(userId: string, options?: AuditLogQueryOptions): Promise<AuditLogRecordDto[]> {
     return this.paginate(
       this.rows.filter((r) => r.userId === userId),
@@ -67,6 +79,14 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
     );
   }
 
+  /**
+   * @method findByResource
+   * @description Lists the rows written about one resource, paginated.
+   * @param resource - The resource's kind
+   * @param resourceId - The resource's id
+   * @param options - Pagination options
+   * @returns The matching rows
+   */
   async findByResource(
     resource: string,
     resourceId: string,
@@ -78,6 +98,13 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
     );
   }
 
+  /**
+   * @method findByAccount
+   * @description Lists the rows of one account, paginated.
+   * @param accountId - The account whose rows are listed
+   * @param options - Pagination options
+   * @returns The matching rows
+   */
   async findByAccount(
     accountId: string,
     options?: AuditLogQueryOptions
@@ -88,22 +115,17 @@ export class InMemoryAuditLogRepository implements AuditLogRepository {
     );
   }
 
+  /**
+   * @method anonymizeUser
+   * @description Clears the user reference of every row written for one user.
+   * @param userId - The user whose rows are anonymized
+   * @returns How many rows changed
+   */
   async anonymizeUser(userId: string): Promise<number> {
     let count = 0;
     for (const row of this.rows) {
       if (row.userId === userId) {
         row.userId = null;
-        count += 1;
-      }
-    }
-    return count;
-  }
-
-  async anonymizeCustomerUser(customerUserId: string): Promise<number> {
-    let count = 0;
-    for (const row of this.rows) {
-      if (row.customerUserId === customerUserId) {
-        row.customerUserId = null;
         count += 1;
       }
     }

@@ -76,13 +76,6 @@ export interface ChannelRepository {
   findIdsByProjectId(projectId: ProjectId): Promise<ChannelId[]>;
 
   /**
-   * Find all channels belonging to a project for a specific provider.
-   * Used by SetPrimaryChannelUseCase to locate sibling channels that may
-   * already hold the primary flag for the same (project, provider) pair.
-   */
-  findByProjectAndProvider(projectId: ProjectId, provider: Provider): Promise<Channel[]>;
-
-  /**
    * Bulk-set `needsReauth = true` on every active channel for a provider
    * (cross-tenant). Returns count + list of affected channelIds for audit.
    *

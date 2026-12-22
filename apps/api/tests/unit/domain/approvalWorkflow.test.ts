@@ -20,11 +20,7 @@ import {
 import { ApprovalRequestId } from "@core/domain/value-objects/ApprovalRequestId.js";
 import { PostAggregate } from "@core/domain/aggregates/PostAggregate.js";
 import { ProjectId } from "@core/domain/value-objects/EntityId.js";
-import {
-  PostSubmittedForReview,
-  PostApproved,
-  PostRejected,
-} from "@core/domain/events/PostEvents.js";
+import { PostSubmittedForReview } from "@core/domain/events/PostEvents.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -41,14 +37,6 @@ function createDraftPost(): PostAggregate {
   return result.value;
 }
 
-function createPendingReviewPost(): PostAggregate {
-  const post = createDraftPost();
-  post.clearDomainEvents();
-  const submitResult = post.submitForReview();
-  expect(submitResult.ok).toBeTruthy();
-  return post;
-}
-
 function createPendingApprovalRequest(): ApprovalRequestAggregate {
   const result = ApprovalRequestAggregate.create({
     postId: VALID_UUID,
@@ -57,6 +45,13 @@ function createPendingApprovalRequest(): ApprovalRequestAggregate {
   });
   expect(result.ok).toBeTruthy();
   return result.value;
+}
+
+/** The ApprovalStatus of the given value, for fixtures. */
+function statusOf(value: string): ApprovalStatus {
+  const parsed = ApprovalStatus.create(value);
+  if (!parsed.ok) throw parsed.error;
+  return parsed.value;
 }
 
 // ---------------------------------------------------------------------------
@@ -135,7 +130,7 @@ describe("ApprovalStatus", () => {
   });
 
   it("rejects transition from APPROVED (terminal state)", () => {
-    const approved = ApprovalStatus.approved();
+    const approved = statusOf("APPROVED");
     expect(approved.isTerminal()).toBeTruthy();
     const result = approved.transitionTo(APPROVAL_STATUSES.PENDING);
     expect(result.ok).toBeFalsy();
@@ -147,11 +142,11 @@ describe("ApprovalStatus", () => {
     expect(pending.isApproved()).toBeFalsy();
     expect(pending.isRejected()).toBeFalsy();
 
-    const approved = ApprovalStatus.approved();
+    const approved = statusOf("APPROVED");
     expect(approved.isApproved()).toBeTruthy();
     expect(approved.isPending()).toBeFalsy();
 
-    const rejected = ApprovalStatus.rejected();
+    const rejected = statusOf("REJECTED");
     expect(rejected.isRejected()).toBeTruthy();
     expect(rejected.isPending()).toBeFalsy();
   });
@@ -208,7 +203,6 @@ describe("ApprovalRequestAggregate", () => {
     const aggregate = result.value;
     expect(aggregate.postId).toBe(VALID_UUID);
     expect(aggregate.submitterId).toBe(VALID_UUID);
-    expect(aggregate.comment).toBe("Please review this post");
     expect(aggregate.isPending).toBeTruthy();
     expect(aggregate.reviews.length).toBe(0);
 
@@ -304,7 +298,6 @@ describe("ApprovalRequestAggregate", () => {
     const result = aggregate.cancel();
 
     expect(result.ok).toBeTruthy();
-    expect(aggregate.status.isCancelled()).toBeTruthy();
 
     const events = aggregate.domainEvents;
     const cancelEvent = events.find((e) => e instanceof ApprovalRequestCancelled);
@@ -335,7 +328,7 @@ describe("ApprovalRequestAggregate", () => {
       id,
       postId: VALID_UUID,
       submitterId: VALID_UUID,
-      status: ApprovalStatus.approved(),
+      status: statusOf("APPROVED"),
       comment: "Initial comment",
       currentLevel: 1,
       totalLevels: 1,
@@ -349,7 +342,6 @@ describe("ApprovalRequestAggregate", () => {
     expect(aggregate.postId).toBe(VALID_UUID);
     expect(aggregate.submitterId).toBe(VALID_UUID);
     expect(aggregate.isApproved).toBeTruthy();
-    expect(aggregate.comment).toBe("Initial comment");
     expect(aggregate.reviews.length).toBe(1);
     expect(aggregate.version).toBe(3);
     expect(aggregate.domainEvents.length).toBe(0);
@@ -595,61 +587,5 @@ describe("PostAggregate approval methods", () => {
 
     const result = post.submitForReview();
     expect(result.ok).toBeFalsy();
-  });
-
-  it("transitions PENDING_REVIEW to DRAFT on returnToDraft", () => {
-    const post = createPendingReviewPost();
-    post.clearDomainEvents();
-
-    const result = post.returnToDraft("Content needs changes");
-
-    expect(result.ok).toBeTruthy();
-    expect(post.isDraft).toBeTruthy();
-
-    const events = post.domainEvents;
-    const rejectedEvent = events.find((e) => e instanceof PostRejected);
-    expect(rejectedEvent).toBeTruthy();
-  });
-
-  it("transitions PENDING_REVIEW to SCHEDULED on approveForScheduling", () => {
-    const post = createPendingReviewPost();
-    post.clearDomainEvents();
-
-    const futureDate = new Date(Date.now() + 86400000);
-    const result = post.approveForScheduling(futureDate, "UTC");
-
-    expect(result.ok).toBeTruthy();
-    expect(post.isScheduled).toBeTruthy();
-  });
-
-  it("emits PostApproved event on approveForScheduling", () => {
-    const post = createPendingReviewPost();
-    post.clearDomainEvents();
-
-    const futureDate = new Date(Date.now() + 86400000);
-    post.approveForScheduling(futureDate, "UTC");
-
-    const events = post.domainEvents;
-    const approvedEvent = events.find((e) => e instanceof PostApproved);
-    expect(approvedEvent).toBeTruthy();
-  });
-
-  it("rejects approveForScheduling from DRAFT status", () => {
-    const post = createDraftPost();
-
-    const futureDate = new Date(Date.now() + 86400000);
-    const _result = post.approveForScheduling(futureDate, "UTC");
-
-    // DRAFT can transition to SCHEDULED, so this actually succeeds via the
-    // schedule path. The canTransitionTo check allows DRAFT -> SCHEDULED.
-    // This is expected behavior -- approveForScheduling uses the same
-    // transition as schedule. Let's verify from a truly invalid state instead.
-    // Use PUBLISHED which cannot go to SCHEDULED.
-    const publishedPost = createDraftPost();
-    publishedPost.startPublishing(["x" as "x"]);
-    publishedPost.markAsPublished({ x: { success: true } });
-
-    const failResult = publishedPost.approveForScheduling(futureDate, "UTC");
-    expect(failResult.ok).toBeFalsy();
   });
 });

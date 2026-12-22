@@ -32,7 +32,6 @@ function createMockRepository() {
     save: vi.fn(async () => ok(undefined)),
     findById: vi.fn(async () => err(new EntityNotFoundError("TrackedLink", "test"))),
     findByShortCode: vi.fn(async () => err(new EntityNotFoundError("TrackedLink", "test"))),
-    findByProjectId: vi.fn(async () => []),
     delete: vi.fn(async () => ok(undefined)),
     recordClick: vi.fn(async () => ok(undefined)),
     getClickStats: vi.fn(async () => ({

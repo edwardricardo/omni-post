@@ -5,7 +5,7 @@
  */
 
 import { type Result } from "@shared/types";
-import { type HardDeleteContext, type HardDeleteImpact, type Repository } from "./Repository.js";
+import { type HardDeleteContext, type HardDeleteImpact } from "./Repository.js";
 import { type Project } from "../entities/Project.js";
 import { type ProjectId, type AccountId } from "../value-objects/EntityId.js";
 import { type EntityNotFoundError } from "../errors/index.js";
@@ -30,22 +30,6 @@ export interface PublishLogView {
 
 /**
  * Project Repository Interface
- *
- * This is a PORT in the hexagonal architecture - it defines what the domain
- * needs from persistence without specifying how it's implemented.
- *
- * The base Repository interface provides: findById, save, delete, exists.
- * This interface adds Project-specific query methods.
- */
-export interface ProjectRepository extends Repository<Project, ProjectId> {
-  /**
-   * Find all projects belonging to an account
-   */
-  findByAccountId(accountId: AccountId): Promise<Project[]>;
-}
-
-/**
- * Standalone Project Repository Interface (non-extending variant)
  *
  * Use this when injecting into services that only need a subset of operations,
  * or when testing with minimal mocks.
@@ -77,11 +61,6 @@ export interface ProjectRepositoryPort {
    * Find all projects belonging to an account
    */
   findByAccountId(accountId: AccountId): Promise<Project[]>;
-
-  /**
-   * Save a project (create or update)
-   */
-  save(project: Project): Promise<Result<void, Error>>;
 
   /**
    * Soft-delete a project (sets deletedAt = now).
@@ -128,11 +107,6 @@ export interface ProjectRepositoryPort {
    * it must stay cheap: indexed aggregates only, no rows materialized.
    */
   countHardDeleteImpact(id: ProjectId): Promise<HardDeleteImpact>;
-
-  /**
-   * Check if a project exists (excludes soft-deleted projects)
-   */
-  exists(id: ProjectId): Promise<boolean>;
 
   /**
    * Find a project by account + name (for duplicate name validation).

@@ -61,7 +61,10 @@ export class LinkClick extends Entity<LinkClickId> {
   }
 
   /**
-   * Create a new LinkClick
+   * @method create
+   * @description Records a click on a tracked link, stamped now, with the request metadata given.
+   * @param props - The tracked link and the click's referrer, user agent and location data
+   * @returns The new LinkClick; creation cannot fail
    */
   static create(props: LinkClickCreateProps): Result<LinkClick, never> {
     const now = new Date();
@@ -80,18 +83,7 @@ export class LinkClick extends Entity<LinkClickId> {
     );
   }
 
-  /**
-   * Reconstitute from persistence
-   */
-  static fromPersistence(props: LinkClickProps): LinkClick {
-    return new LinkClick(props);
-  }
-
   // Getters
-
-  get trackedLinkId(): TrackedLinkId {
-    return this._trackedLinkId;
-  }
 
   get timestamp(): Date {
     return new Date(this._timestamp.getTime());
@@ -117,12 +109,10 @@ export class LinkClick extends Entity<LinkClickId> {
     return this._city;
   }
 
-  get entityType(): string {
-    return "LinkClick";
-  }
-
   /**
-   * Serialize to JSON
+   * @method toJSON
+   * @description Serializes the click to primitives, its timestamp as ISO-8601.
+   * @returns Plain object of the click
    */
   toJSON(): Record<string, unknown> {
     return {

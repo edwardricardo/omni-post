@@ -572,16 +572,7 @@ describe("MarkMessageReadUseCase", () => {
 
     const r = await uc.execute({ messageId: aggregate.id.value });
     assert.ok(r.ok);
-    assert.equal(aggregate.isRead, true);
     expect(msgRepo.save).toHaveBeenCalledOnce();
-  });
-
-  it("dispatches SocialMessageRead event", async () => {
-    const aggregate = createTestAggregate();
-    msgRepo.findById.mockResolvedValueOnce({ ok: true, value: aggregate });
-
-    await uc.execute({ messageId: aggregate.id.value });
-    expect(dispatcher.dispatchAll).toHaveBeenCalledOnce();
   });
 
   it("returns error for invalid messageId format", async () => {

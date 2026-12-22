@@ -63,28 +63,6 @@ describe("ScheduledTime", () => {
     });
   });
 
-  describe("fromISOString", () => {
-    it("rejects invalid ISO string", () => {
-      const r = ScheduledTime.fromISOString("not-a-date");
-      assert.ok(!r.ok);
-    });
-  });
-
-  describe("fromNowPlusMinutes", () => {
-    it("rejects less than 5 minutes", () => {
-      const r = ScheduledTime.fromNowPlusMinutes(3);
-      assert.ok(!r.ok);
-    });
-  });
-
-  describe("reconstitute", () => {
-    it("allows past dates (from DB)", () => {
-      const past = new Date(Date.now() - ONE_DAY);
-      const st = ScheduledTime.reconstitute(past);
-      assert.equal(st.hasPassed(), true);
-    });
-  });
-
   describe("getters", () => {
     it("dateTime returns a copy", () => {
       const r = ScheduledTime.create({ dateTime: futureDate(TEN_MIN) });
@@ -93,88 +71,6 @@ describe("ScheduledTime", () => {
       const dt2 = r.value.dateTime;
       assert.notStrictEqual(dt1, dt2); // Different objects
       assert.equal(dt1.getTime(), dt2.getTime()); // Same time
-    });
-
-    it("timestamp returns milliseconds", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(TEN_MIN) });
-      assert.ok(r.ok);
-      assert.ok(r.value.timestamp > Date.now());
-    });
-
-    it("toISOString returns valid ISO string", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(TEN_MIN) });
-      assert.ok(r.ok);
-      const iso = r.value.toISOString();
-      assert.ok(new Date(iso).getTime() > 0);
-    });
-  });
-
-  describe("time calculations", () => {
-    it("hasPassed returns false for future time", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.equal(r.value.hasPassed(), false);
-    });
-
-    it("hasPassed returns true for reconstituted past time", () => {
-      const st = ScheduledTime.reconstitute(new Date(Date.now() - ONE_HOUR));
-      assert.equal(st.hasPassed(), true);
-    });
-
-    it("isWithinMinutes returns true when within range", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(TEN_MIN) });
-      assert.ok(r.ok);
-      assert.equal(r.value.isWithinMinutes(15), true);
-    });
-
-    it("isWithinMinutes returns false when beyond range", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.equal(r.value.isWithinMinutes(15), false);
-    });
-
-    it("millisecondsUntil is positive for future time", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.ok(r.value.millisecondsUntil > 0);
-    });
-
-    it("minutesUntil returns correct value", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.ok(r.value.minutesUntil >= 55 && r.value.minutesUntil <= 60);
-    });
-
-    it("hoursUntil returns correct value", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(3 * ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.ok(r.value.hoursUntil >= 2 && r.value.hoursUntil <= 3);
-    });
-  });
-
-  describe("immutable updates", () => {
-    it("reschedule returns new ScheduledTime", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      const newTime = futureDate(2 * ONE_HOUR);
-      const r2 = r.value.reschedule(newTime);
-      assert.ok(r2.ok);
-      assert.ok(r2.value.timestamp > r.value.timestamp);
-    });
-
-    it("delay adds minutes", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      const r2 = r.value.delay(30);
-      assert.ok(r2.ok);
-      assert.ok(r2.value.timestamp > r.value.timestamp);
-    });
-
-    it("delay rejects 0 or negative minutes", () => {
-      const r = ScheduledTime.create({ dateTime: futureDate(ONE_HOUR) });
-      assert.ok(r.ok);
-      assert.ok(!r.value.delay(0).ok);
-      assert.ok(!r.value.delay(-5).ok);
     });
   });
 
@@ -191,25 +87,6 @@ describe("ScheduledTime", () => {
       const a = ScheduledTime.reconstitute(dt, "UTC");
       const b = ScheduledTime.reconstitute(dt, "America/New_York");
       assert.equal(a.equals(b), false);
-    });
-
-    it("compareTo returns -1 when before", () => {
-      const a = ScheduledTime.reconstitute(futureDate(ONE_HOUR));
-      const b = ScheduledTime.reconstitute(futureDate(2 * ONE_HOUR));
-      assert.equal(a.compareTo(b), -1);
-    });
-
-    it("compareTo returns 1 when after", () => {
-      const a = ScheduledTime.reconstitute(futureDate(2 * ONE_HOUR));
-      const b = ScheduledTime.reconstitute(futureDate(ONE_HOUR));
-      assert.equal(a.compareTo(b), 1);
-    });
-
-    it("compareTo returns 0 when equal", () => {
-      const dt = futureDate(ONE_HOUR);
-      const a = ScheduledTime.reconstitute(dt);
-      const b = ScheduledTime.reconstitute(new Date(dt.getTime()));
-      assert.equal(a.compareTo(b), 0);
     });
   });
 

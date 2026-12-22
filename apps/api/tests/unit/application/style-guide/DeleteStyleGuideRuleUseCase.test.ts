@@ -13,7 +13,6 @@ import type { StyleGuideRuleRepository } from "@core/domain/repositories/StyleGu
 function makeRepo() {
   return {
     upsert: vi.fn(),
-    findById: vi.fn(),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     listByAccountLocale: vi.fn(),
     updateEmbedding: vi.fn(),

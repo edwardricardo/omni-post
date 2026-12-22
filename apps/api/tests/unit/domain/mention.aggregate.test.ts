@@ -1,7 +1,7 @@
 /**
  * @file mention.aggregate.test.ts
  * @description Unit tests for the Mention aggregate factory: required-field
- *   validation and ingest defaults (sentiment null, optional tracked-term).
+ *   validation and ingest defaults (optional tracked-term, no media).
  * @layer infrastructure
  */
 
@@ -35,10 +35,7 @@ describe("MentionAggregate.create", () => {
     const m = r.value;
     expect(m.id.value.length).toBeGreaterThan(0);
     expect(m.trackedTermId).toBeNull();
-    expect(m.sentimentScore).toBeNull();
-    expect(m.sentimentLabel).toBeNull();
     expect(m.mediaUrls).toEqual([]);
-    expect(m.entityType).toBe("Mention");
   });
 
   it("rejects an empty externalId", () => {

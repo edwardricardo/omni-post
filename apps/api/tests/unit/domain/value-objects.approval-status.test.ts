@@ -8,6 +8,13 @@ import { describe, it, vi, beforeEach } from "vitest";
 import assert from "node:assert/strict";
 import { ApprovalStatus, APPROVAL_STATUSES } from "@core/domain/value-objects/ApprovalStatus.js";
 
+/** The ApprovalStatus of the given value, for fixtures. */
+function statusOf(value: string): ApprovalStatus {
+  const parsed = ApprovalStatus.create(value);
+  if (!parsed.ok) throw parsed.error;
+  return parsed.value;
+}
+
 describe("ApprovalStatus", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -40,12 +47,6 @@ describe("ApprovalStatus", () => {
     it("pending() creates PENDING", () => {
       assert.equal(ApprovalStatus.pending().value, "PENDING");
     });
-    it("approved() creates APPROVED", () => {
-      assert.equal(ApprovalStatus.approved().value, "APPROVED");
-    });
-    it("rejected() creates REJECTED", () => {
-      assert.equal(ApprovalStatus.rejected().value, "REJECTED");
-    });
     it("cancelled() creates CANCELLED", () => {
       assert.equal(ApprovalStatus.cancelled().value, "CANCELLED");
     });
@@ -62,10 +63,10 @@ describe("ApprovalStatus", () => {
       assert.equal(ApprovalStatus.pending().canTransitionTo("CANCELLED"), true);
     });
     it("APPROVED cannot transition anywhere", () => {
-      assert.equal(ApprovalStatus.approved().canTransitionTo("PENDING"), false);
+      assert.equal(statusOf("APPROVED").canTransitionTo("PENDING"), false);
     });
     it("REJECTED cannot transition anywhere", () => {
-      assert.equal(ApprovalStatus.rejected().canTransitionTo("PENDING"), false);
+      assert.equal(statusOf("REJECTED").canTransitionTo("PENDING"), false);
     });
     it("CANCELLED cannot transition anywhere", () => {
       assert.equal(ApprovalStatus.cancelled().canTransitionTo("PENDING"), false);
@@ -80,7 +81,7 @@ describe("ApprovalStatus", () => {
     });
 
     it("rejects invalid transition from APPROVED", () => {
-      const r = ApprovalStatus.approved().transitionTo("PENDING");
+      const r = statusOf("APPROVED").transitionTo("PENDING");
       assert.ok(!r.ok);
     });
   });
@@ -90,13 +91,13 @@ describe("ApprovalStatus", () => {
       assert.equal(ApprovalStatus.pending().isPending(), true);
     });
     it("isPending returns false for APPROVED", () => {
-      assert.equal(ApprovalStatus.approved().isPending(), false);
+      assert.equal(statusOf("APPROVED").isPending(), false);
     });
     it("isApproved returns true for APPROVED", () => {
-      assert.equal(ApprovalStatus.approved().isApproved(), true);
+      assert.equal(statusOf("APPROVED").isApproved(), true);
     });
     it("isRejected returns true for REJECTED", () => {
-      assert.equal(ApprovalStatus.rejected().isRejected(), true);
+      assert.equal(statusOf("REJECTED").isRejected(), true);
     });
     it("isCancelled returns true for CANCELLED", () => {
       assert.equal(ApprovalStatus.cancelled().isCancelled(), true);
@@ -108,10 +109,10 @@ describe("ApprovalStatus", () => {
       assert.equal(ApprovalStatus.pending().isTerminal(), false);
     });
     it("APPROVED is terminal", () => {
-      assert.equal(ApprovalStatus.approved().isTerminal(), true);
+      assert.equal(statusOf("APPROVED").isTerminal(), true);
     });
     it("REJECTED is terminal", () => {
-      assert.equal(ApprovalStatus.rejected().isTerminal(), true);
+      assert.equal(statusOf("REJECTED").isTerminal(), true);
     });
     it("CANCELLED is terminal", () => {
       assert.equal(ApprovalStatus.cancelled().isTerminal(), true);
@@ -123,7 +124,7 @@ describe("ApprovalStatus", () => {
       assert.equal(ApprovalStatus.pending().equals(ApprovalStatus.pending()), true);
     });
     it("returns false for different status", () => {
-      assert.equal(ApprovalStatus.pending().equals(ApprovalStatus.approved()), false);
+      assert.equal(ApprovalStatus.pending().equals(statusOf("APPROVED")), false);
     });
   });
 

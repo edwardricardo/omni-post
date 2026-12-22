@@ -93,10 +93,4 @@ export interface CustomReportRepository {
     format: string;
     recipients: string[];
   }): Promise<Result<string, Error>>;
-
-  /**
-   * @method findSchedulesByReportId
-   * @description List all schedules for a given report.
-   */
-  findSchedulesByReportId(reportId: string): Promise<ReportScheduleDto[]>;
 }

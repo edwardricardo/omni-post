@@ -1,6 +1,6 @@
 /**
  * @file ProjectQueryRepository.ts
- * @description Repository port for flat DTO-based project reads — provides post, content, and analytics queries for ROI calculation and cross-platform analytics.
+ * @description Repository port for flat DTO-based project reads — provides post, content, channel and count queries.
  * @layer domain
  */
 
@@ -87,19 +87,6 @@ export interface ProjectQueryRepositoryPort {
    * Return posts with their localised content and media for a project.
    */
   getPostsWithContent(projectId: string, options?: ProjectQueryOptions): Promise<PostWithContent[]>;
-
-  /**
-   * Return posts with their analytics records for a project.
-   */
-  getPostsWithAnalytics(
-    projectId: string,
-    options?: ProjectQueryOptions
-  ): Promise<PostWithAnalytics[]>;
-
-  /**
-   * Return published posts (publishedAt IS NOT NULL) for a project.
-   */
-  getPublishedPosts(projectId: string, options?: ProjectQueryOptions): Promise<PublishedPost[]>;
 
   /**
    * Count all posts in a project.

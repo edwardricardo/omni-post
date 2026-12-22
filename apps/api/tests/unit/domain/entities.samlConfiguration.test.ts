@@ -130,36 +130,6 @@ describe("SamlConfiguration entity", () => {
       );
       assert.ok(!result.ok, "should fail with null mapping");
     });
-
-    it("sets createdAt and updatedAt", () => {
-      const before = new Date();
-      const result = SamlConfiguration.create(makeValidInput());
-      assert.ok(result.ok);
-      assert.ok(result.value.createdAt >= before);
-      assert.ok(result.value.updatedAt >= before);
-    });
-  });
-
-  describe("reconstitute", () => {
-    it("recreates entity from persisted props without validation", () => {
-      const now = new Date();
-      const entity = SamlConfiguration.reconstitute({
-        id: "existing-id",
-        accountId: "acct-999",
-        entityId: "https://omnipost.app/saml/acct-999",
-        idpEntityId: "https://idp.corp.com",
-        idpSsoUrl: "https://idp.corp.com/sso",
-        idpCertificate: "CERT_DATA",
-        attributeMapping: { email: "mail" },
-        isActive: false,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      assert.equal(entity.id, "existing-id");
-      assert.equal(entity.accountId, "acct-999");
-      assert.equal(entity.isActive, false);
-    });
   });
 
   describe("toJSON", () => {
@@ -191,15 +161,6 @@ describe("SamlConfiguration entity", () => {
   });
 
   describe("getters return defensive copies", () => {
-    it("createdAt returns a new Date instance", () => {
-      const result = SamlConfiguration.create(makeValidInput());
-      assert.ok(result.ok);
-      const d1 = result.value.createdAt;
-      const d2 = result.value.createdAt;
-      assert.notEqual(d1, d2, "should return different Date instances");
-      assert.equal(d1.getTime(), d2.getTime(), "but same time value");
-    });
-
     it("attributeMapping returns a copy", () => {
       const result = SamlConfiguration.create(makeValidInput());
       assert.ok(result.ok);

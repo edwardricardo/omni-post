@@ -182,10 +182,4 @@ export interface CustomerUserRepository {
    *   none matched, `INTERNAL_ERROR` on any other failure.
    */
   deactivate(userId: string): Promise<Result<void, "USER_NOT_FOUND" | "INTERNAL_ERROR">>;
-
-  /**
-   * @method delete
-   * @description Hard-deletes a customer user record.
-   */
-  delete(userId: string): Promise<Result<void, DomainError>>;
 }

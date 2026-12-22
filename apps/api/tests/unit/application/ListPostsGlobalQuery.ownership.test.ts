@@ -57,8 +57,6 @@ function createMockQueryRepository(): PostQueryRepository {
       }
       return page([]);
     }),
-    getUpcoming: vi.fn(async () => []),
-    getRecentlyPublished: vi.fn(async () => []),
   } as unknown as PostQueryRepository;
 }
 

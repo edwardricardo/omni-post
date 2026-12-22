@@ -13,7 +13,6 @@ import {
   InvalidValueError,
   InvalidIdError,
   EmptyValueError,
-  ValueTooLongError,
   InvalidStateTransitionError,
   EntityNotFoundError,
   InvariantViolationError,
@@ -118,30 +117,6 @@ describe("Domain Errors", () => {
     });
   });
 
-  describe("ValueTooLongError", () => {
-    it("should create error with field, maxLength, and actualLength", () => {
-      const error = new ValueTooLongError("content", 280, 500);
-
-      expect(error.field).toBe("content");
-      expect(error.maxLength).toBe(280);
-      expect(error.actualLength).toBe(500);
-      expect(error.code).toBe("VALUE_TOO_LONG");
-    });
-
-    it("should format message correctly", () => {
-      const error = new ValueTooLongError("tweet", 280, 300);
-
-      expect(error.message).toBe("tweet exceeds maximum length of 280 (was 300)");
-    });
-
-    it("should handle large numbers", () => {
-      const error = new ValueTooLongError("document", 10000, 50000);
-
-      expect(error.maxLength).toBe(10000);
-      expect(error.actualLength).toBe(50000);
-    });
-  });
-
   describe("InvalidStateTransitionError", () => {
     it("should create error with state transition info", () => {
       const error = new InvalidStateTransitionError("draft", "published", "Post");
@@ -219,7 +194,6 @@ describe("Domain Errors", () => {
         new InvalidValueError("f", "v", "m"),
         new InvalidIdError("PostId", "x"),
         new EmptyValueError("f"),
-        new ValueTooLongError("f", 1, 2),
         new InvalidStateTransitionError("a", "b", "E"),
         new EntityNotFoundError("E", "1"),
         new InvariantViolationError("i"),

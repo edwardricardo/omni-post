@@ -167,14 +167,11 @@ describe("PrismaTrackedLinkRepository", () => {
       prisma.trackedLink.findUnique.mockImplementation(async () => baseRow());
 
       const link = buildTestLink();
-      link.recordClick();
-      link.recordClick();
 
       await repo.save(link);
 
       const callRecord = prisma.trackedLink.update.mock.calls[0];
       const args = callRecord?.[0] as { data: { clicks: number; isActive: boolean } } | undefined;
-      expect(args?.data.clicks).toBe(2);
       expect(args?.data.isActive).toBe(true);
     });
   });

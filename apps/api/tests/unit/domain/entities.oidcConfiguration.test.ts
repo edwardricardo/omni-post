@@ -125,7 +125,6 @@ describe("OidcConfiguration entity", () => {
       const before = new Date();
       const result = OidcConfiguration.create(makeValidInput());
       assert.ok(result.ok);
-      assert.ok(result.value.createdAt >= before);
       assert.ok(result.value.updatedAt >= before);
     });
   });
@@ -184,15 +183,6 @@ describe("OidcConfiguration entity", () => {
   });
 
   describe("getters return defensive copies", () => {
-    it("createdAt returns a new Date instance", () => {
-      const result = OidcConfiguration.create(makeValidInput());
-      assert.ok(result.ok);
-      const d1 = result.value.createdAt;
-      const d2 = result.value.createdAt;
-      assert.notEqual(d1, d2, "should return different Date instances");
-      assert.equal(d1.getTime(), d2.getTime(), "but same time value");
-    });
-
     it("updatedAt returns a new Date instance", () => {
       const result = OidcConfiguration.create(makeValidInput());
       assert.ok(result.ok);

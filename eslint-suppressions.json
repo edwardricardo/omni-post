@@ -1615,12 +1615,12 @@
   },
   "apps/api/tests/unit/domain/aggregates.post.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 3
+      "count": 1
     }
   },
   "apps/api/tests/unit/domain/aggregates.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 100
+      "count": 86
     }
   },
   "apps/api/tests/unit/domain/crisisMode.test.ts": {
@@ -1640,22 +1640,22 @@
   },
   "apps/api/tests/unit/domain/entities.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 53
+      "count": 29
     }
   },
   "apps/api/tests/unit/domain/linkTracking.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 34
+      "count": 30
     }
   },
   "apps/api/tests/unit/domain/notification.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 28
+      "count": 21
     }
   },
   "apps/api/tests/unit/domain/postComment.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 13
+      "count": 11
     }
   },
   "apps/api/tests/unit/domain/pricingCalculator.test.ts": {
@@ -1665,7 +1665,7 @@
   },
   "apps/api/tests/unit/domain/repositories/GlossaryRepository.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 8
+      "count": 7
     }
   },
   "apps/api/tests/unit/domain/repositories/GuardrailPort.test.ts": {
@@ -1675,17 +1675,17 @@
   },
   "apps/api/tests/unit/domain/repositories/StyleGuideRuleRepository.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 9
+      "count": 8
     }
   },
   "apps/api/tests/unit/domain/value-objects.ids-content.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 36
+      "count": 23
     }
   },
   "apps/api/tests/unit/domain/value-objects.media-provider.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 41
+      "count": 22
     }
   },
   "apps/api/tests/unit/healthRoutes.test.ts": {
@@ -2930,7 +2930,7 @@
   },
   "packages/core/domain/src/aggregates/PostAggregate.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 12
     }
   },
   "packages/core/domain/src/aggregates/PostCommentAggregate.ts": {
@@ -2950,17 +2950,12 @@
   },
   "packages/core/domain/src/entities/Account.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 7
     }
   },
   "packages/core/domain/src/entities/ApprovalWorkflow.ts": {
     "errors/no-inline-error": {
       "count": 7
-    }
-  },
-  "packages/core/domain/src/entities/BrandKit.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/core/domain/src/entities/Campaign.ts": {
@@ -3015,7 +3010,7 @@
   },
   "packages/core/domain/src/entities/Project.ts": {
     "errors/no-inline-error": {
-      "count": 8
+      "count": 5
     }
   },
   "packages/core/domain/src/entities/RecurringPost.ts": {
@@ -3040,7 +3035,7 @@
   },
   "packages/core/domain/src/entities/Task.ts": {
     "errors/no-runtime-error": {
-      "count": 8
+      "count": 7
     }
   },
   "packages/core/domain/src/entities/TrackedLink.ts": {
@@ -3058,11 +3053,6 @@
       "count": 1
     }
   },
-  "packages/core/domain/src/value-objects/ApprovalRequestId.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "packages/core/domain/src/value-objects/ApprovalStatus.ts": {
     "errors/no-inline-error": {
       "count": 2
@@ -3073,39 +3063,19 @@
       "count": 2
     }
   },
-  "packages/core/domain/src/value-objects/CommentId.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
   "packages/core/domain/src/value-objects/Content.ts": {
     "errors/no-inline-error": {
-      "count": 6
-    }
-  },
-  "packages/core/domain/src/value-objects/CustomerUserId.ts": {
-    "errors/no-inline-error": {
-      "count": 2
+      "count": 4
     }
   },
   "packages/core/domain/src/value-objects/EntityId.ts": {
     "errors/no-inline-error": {
-      "count": 22
+      "count": 14
     }
   },
   "packages/core/domain/src/value-objects/MediaAttachment.ts": {
     "errors/no-inline-error": {
-      "count": 10
-    }
-  },
-  "packages/core/domain/src/value-objects/MentionId.ts": {
-    "errors/no-inline-error": {
-      "count": 2
-    }
-  },
-  "packages/core/domain/src/value-objects/NotificationId.ts": {
-    "errors/no-inline-error": {
-      "count": 2
+      "count": 7
     }
   },
   "packages/core/domain/src/value-objects/NotificationType.ts": {
@@ -3130,7 +3100,7 @@
   },
   "packages/core/domain/src/value-objects/ScheduledTime.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 6
     }
   },
   "packages/core/domain/src/value-objects/ShortCode.ts": {

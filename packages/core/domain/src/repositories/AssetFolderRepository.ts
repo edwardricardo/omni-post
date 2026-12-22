@@ -44,10 +44,4 @@ export interface AssetFolderRepository {
     name: string;
     parentId?: string;
   }): Promise<Result<AssetFolderDTO, Error>>;
-
-  /**
-   * @method delete
-   * @description Delete an asset folder by ID within an account.
-   */
-  delete(id: string, accountId: string): Promise<Result<void, Error>>;
 }

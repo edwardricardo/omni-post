@@ -25,10 +25,6 @@ function makeMockHttpClient(postResult: Result<HttpResponse, HttpError>): {
   const spy = vi.fn(async () => postResult);
   const client: HttpClientPort = {
     post: spy as HttpClientPort["post"],
-    get: vi.fn(),
-    head: vi.fn(),
-    put: vi.fn(),
-    delete: vi.fn(),
   };
   return { client, spy };
 }

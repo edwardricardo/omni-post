@@ -5,7 +5,7 @@
  */
 
 import { type Result } from "@shared/types";
-import { type TrackedLinkId, type ProjectId } from "../value-objects/EntityId.js";
+import { type TrackedLinkId } from "../value-objects/EntityId.js";
 import { type TrackedLink } from "../entities/TrackedLink.js";
 import { type LinkClick } from "../entities/LinkClick.js";
 import { type EntityNotFoundError } from "../errors/index.js";
@@ -50,11 +50,6 @@ export interface TrackedLinkRepository {
    * Find a tracked link by short code (or vanity slug)
    */
   findByShortCode(code: string): Promise<Result<TrackedLink, EntityNotFoundError>>;
-
-  /**
-   * Find all tracked links for a project
-   */
-  findByProjectId(projectId: ProjectId, options?: TrackedLinkFilterOptions): Promise<TrackedLink[]>;
 
   /**
    * Delete a tracked link

@@ -24,8 +24,9 @@ const MENTION_PATTERN = /@\[([^\]]+)\]\(([^)]+)\)/g;
 
 /**
  * @class MentionParser
- * @description Stateless domain service that extracts, validates, and transforms
- *   @mention markup within text content. All methods are static pure functions.
+ * @description Stateless domain service that extracts and validates mention markup
+ *   (`@[DisplayName](customerUserId)`) within text content. All methods are static pure
+ *   functions.
  */
 export class MentionParser {
   /**
@@ -74,20 +75,6 @@ export class MentionParser {
     }
     const validIds = new Set(accountCustomerUserIds);
     return mentions.every((m) => validIds.has(m.customerUserId));
-  }
-
-  /**
-   * @method toPlainText
-   * @description Strips mention markup from text, replacing each @[Name](id)
-   *   with plain @Name for human-readable display.
-   * @param text - The text content containing mention markup
-   * @returns Text with mention markup replaced by plain @Name references
-   */
-  static toPlainText(text: string): string {
-    return text.replace(
-      new RegExp(MENTION_PATTERN.source, MENTION_PATTERN.flags),
-      (_match, displayName: string) => `@${displayName}`
-    );
   }
 
   /**

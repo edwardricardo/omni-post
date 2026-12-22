@@ -37,8 +37,6 @@ export type GlossaryRepositoryError =
 export interface GlossaryRepository {
   upsert(input: GlossaryEntryUpsertInput): Promise<Result<GlossaryEntry, GlossaryRepositoryError>>;
 
-  findById(id: string): Promise<Result<GlossaryEntry, GlossaryRepositoryError>>;
-
   delete(id: string): Promise<Result<void, GlossaryRepositoryError>>;
 
   listByAccountLocale(

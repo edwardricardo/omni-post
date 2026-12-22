@@ -35,7 +35,6 @@ describe("ListGlossaryByLocaleQuery", () => {
   it("forwards (accountId, locale) to the repository and returns the page", async () => {
     const repo = {
       upsert: vi.fn(),
-      findById: vi.fn(),
       delete: vi.fn(),
       listByAccountLocale: vi
         .fn()
@@ -54,7 +53,6 @@ describe("ListGlossaryByLocaleQuery", () => {
   it("surfaces a UseCaseError when the repository fails", async () => {
     const repo = {
       upsert: vi.fn(),
-      findById: vi.fn(),
       delete: vi.fn(),
       listByAccountLocale: vi.fn().mockResolvedValue(err("PERSISTENCE_ERROR")),
       updateEmbedding: vi.fn(),

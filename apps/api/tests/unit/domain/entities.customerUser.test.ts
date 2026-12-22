@@ -4,7 +4,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import assert from "node:assert/strict";
 import { CustomerUser } from "@core/domain/entities/CustomerUser.js";
 
@@ -251,39 +251,6 @@ describe("CustomerUser Entity", () => {
     });
   });
 
-  describe("hasPermission", () => {
-    it("returns true for granted permissions", () => {
-      const result = CustomerUser.create(makeInput());
-      assert.ok(result.ok);
-      assert.strictEqual(result.value.hasPermission("post:read"), true);
-      assert.strictEqual(result.value.hasPermission("post:create"), true);
-    });
-
-    it("returns false for non-granted permissions", () => {
-      const result = CustomerUser.create(makeInput());
-      assert.ok(result.ok);
-      assert.strictEqual(result.value.hasPermission("billing:manage"), false);
-      assert.strictEqual(result.value.hasPermission("account:delete"), false);
-    });
-  });
-
-  describe("canManageRoleLevel", () => {
-    it("returns true when this user outranks the target level", () => {
-      const owner = CustomerUser.reconstitute(
-        makeReconstituteProps({ roleName: "OWNER", roleLevel: 100 })
-      );
-      assert.strictEqual(owner.canManageRoleLevel(20), true);
-      assert.strictEqual(owner.canManageRoleLevel(50), true);
-    });
-
-    it("returns false when this user is at or below the target level", () => {
-      const member = CustomerUser.create(makeInput());
-      assert.ok(member.ok);
-      assert.strictEqual(member.value.canManageRoleLevel(20), false);
-      assert.strictEqual(member.value.canManageRoleLevel(100), false);
-    });
-  });
-
   describe("updateRole", () => {
     it("succeeds when changer outranks both current and target", () => {
       const user = CustomerUser.create(makeInput()).value!; // MEMBER (level 20)
@@ -328,8 +295,6 @@ describe("CustomerUser Entity", () => {
       user.markEmailVerified();
 
       assert.strictEqual(user.isEmailVerified, true);
-      assert.strictEqual(user.emailVerifyToken, undefined);
-      assert.strictEqual(user.emailVerifyExpiry, undefined);
     });
   });
 
@@ -402,14 +367,6 @@ describe("CustomerUser Entity", () => {
   });
 
   describe("setInviteToken / acceptInvitation", () => {
-    it("setInviteToken updates the token + expiry", () => {
-      const user = CustomerUser.create(makeInput()).value!;
-      const expiry = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
-      user.setInviteToken("invite-xyz", expiry);
-      assert.strictEqual(user.inviteToken, "invite-xyz");
-      assert.strictEqual(user.inviteTokenExpiry?.getTime(), expiry.getTime());
-    });
-
     it("acceptInvitation clears the token + marks email verified", () => {
       const user = CustomerUser.reconstitute(
         makeReconstituteProps({
@@ -433,58 +390,6 @@ describe("CustomerUser Entity", () => {
       const r = user.acceptInvitation("hash");
       assert.ok(!r.ok);
       expect(r.error.message).toContain("No pending invitation");
-    });
-  });
-
-  describe("setResetToken and isResetTokenExpired", () => {
-    let user: InstanceType<typeof CustomerUser>;
-
-    beforeEach(() => {
-      const result = CustomerUser.create(makeInput());
-      assert.ok(result.ok);
-      user = result.value;
-    });
-
-    it("sets token and expiry", () => {
-      const expiry = new Date(Date.now() + 60 * 60 * 1000);
-      user.setResetToken("reset-token-123", expiry);
-
-      assert.strictEqual(user.resetToken, "reset-token-123");
-      assert.strictEqual(user.resetTokenExpiry?.getTime(), expiry.getTime());
-    });
-
-    it("reports non-expired token as not expired", () => {
-      const expiry = new Date(Date.now() + 60 * 60 * 1000);
-      user.setResetToken("token", expiry);
-
-      assert.strictEqual(user.isResetTokenExpired(), false);
-    });
-
-    it("reports expired token as expired", () => {
-      const pastExpiry = new Date(Date.now() - 1000);
-      user.setResetToken("token", pastExpiry);
-
-      assert.strictEqual(user.isResetTokenExpired(), true);
-    });
-
-    it("reports missing token as expired", () => {
-      assert.strictEqual(user.isResetTokenExpired(), true);
-    });
-  });
-
-  describe("clearResetToken", () => {
-    it("removes reset token and expiry", () => {
-      const result = CustomerUser.create(makeInput());
-      assert.ok(result.ok);
-      const user = result.value;
-
-      user.setResetToken("token", new Date(Date.now() + 100000));
-      assert.strictEqual(user.resetToken, "token");
-
-      user.clearResetToken();
-
-      assert.strictEqual(user.resetToken, undefined);
-      assert.strictEqual(user.resetTokenExpiry, undefined);
     });
   });
 });

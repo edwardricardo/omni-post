@@ -47,7 +47,6 @@ function readExpiry(value: unknown): Date | undefined {
  */
 export const CONNECTION_STATUS = {
   CONNECTED: "CONNECTED",
-  DISCONNECTED: "DISCONNECTED",
   ERROR: "ERROR",
   EXPIRED: "EXPIRED",
   PENDING: "PENDING",
@@ -201,7 +200,13 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Factory method to create a new Channel
+   * @method create
+   * @description Builds a new CONNECTED channel for a project after checking that the handle is
+   *   not blank and the credentials pass validateCredentials; the provider is accepted as a
+   *   Provider or as its string name, and connectedAt defaults to now.
+   * @param input - Project, tenant account, provider, handle, credentials and the optional display
+   *   and identity fields from the provider grant
+   * @returns The new Channel, or the InvalidValueError of the handle, credentials or provider check
    */
   static create(
     input: CreateChannelInput
@@ -247,7 +252,12 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Reconstruct a Channel from persistence
+   * @method reconstitute
+   * @description Rebuilds a channel from its persisted state, taking status, counters and
+   *   timestamps as stored and running no validation.
+   * @param id - Identifier of the persisted channel
+   * @param props - The stored fields of the channel, timestamps included
+   * @returns The reconstituted Channel
    */
   static reconstitute(
     id: ChannelId,
@@ -376,10 +386,6 @@ export class Channel extends Entity<ChannelId> {
     return this._status === CONNECTION_STATUS.CONNECTED;
   }
 
-  get isDisconnected(): boolean {
-    return this._status === CONNECTION_STATUS.DISCONNECTED;
-  }
-
   get hasError(): boolean {
     return this._status === CONNECTION_STATUS.ERROR;
   }
@@ -400,17 +406,13 @@ export class Channel extends Entity<ChannelId> {
     return expiresAt !== undefined && expiresAt.getTime() < Date.now();
   }
 
-  /**
-   * Check if channel is healthy (connected and no recent errors)
-   */
-  get isHealthy(): boolean {
-    return this.isConnected && this._errorCount === 0 && !this.areCredentialsExpired;
-  }
-
   // Domain behavior
 
   /**
-   * Update handle
+   * @method updateHandle
+   * @description Replaces the handle with its trimmed value.
+   * @param newHandle - The new handle, which must not be blank
+   * @returns Ok once applied, or InvalidValueError when the handle is blank
    */
   updateHandle(newHandle: string): Result<void, InvalidValueError> {
     if (!newHandle || newHandle.trim().length === 0) {
@@ -424,7 +426,11 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Update credentials (e.g., after token refresh)
+   * @method updateCredentials
+   * @description Replaces the credentials after validating them, which marks the channel CONNECTED
+   *   and clears its error count and last error; a token refresh calls it.
+   * @param credentials - The new credentials object
+   * @returns Ok once applied, or the InvalidValueError of validateCredentials
    */
   updateCredentials(credentials: ChannelCredentials): Result<void, InvalidValueError> {
     const credentialsCheck = Channel.validateCredentials(credentials);
@@ -442,7 +448,9 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Mark channel as connected after successful health check
+   * @method markAsConnected
+   * @description Marks the channel CONNECTED after a successful health check, stamps
+   *   lastHealthCheck and clears the error count and last error.
    */
   markAsConnected(): void {
     this._status = CONNECTION_STATUS.CONNECTED;
@@ -453,15 +461,10 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Mark channel as disconnected
-   */
-  markAsDisconnected(): void {
-    this._status = CONNECTION_STATUS.DISCONNECTED;
-    this.markUpdated();
-  }
-
-  /**
-   * Mark channel as having an error
+   * @method markAsError
+   * @description Marks the channel ERROR, increments the error count and keeps the message as the
+   *   last error.
+   * @param errorMessage - Message describing the failure
    */
   markAsError(errorMessage: string): void {
     this._status = CONNECTION_STATUS.ERROR;
@@ -471,10 +474,11 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Mark credentials as expired. Stamps `expiredAt` with the current
-   * timestamp; subsequent re-expiries overwrite it (most-recent-expiry
-   * semantics). The timestamp is NEVER cleared on reconnect — it survives
-   * as audit trail.
+   * @method markAsExpired
+   * @description Mark credentials as expired. Stamps `expiredAt` with the current
+   *   timestamp; subsequent re-expiries overwrite it (most-recent-expiry
+   *   semantics). The timestamp is NEVER cleared on reconnect — it survives
+   *   as audit trail.
    */
   markAsExpired(): void {
     this._status = CONNECTION_STATUS.EXPIRED;
@@ -483,11 +487,12 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Record a successful re-OAuth grant. Transitions status back to
-   * CONNECTED, stamps `connectedAt`, clears the reauth-required flag, and
-   * resets error counters. Does NOT clear `expiredAt` — that's audit
-   * history. Idempotent in the sense that re-connecting an already-connected
-   * channel just refreshes timestamps.
+   * @method recordReconnection
+   * @description Record a successful re-OAuth grant. Transitions status back to
+   *   CONNECTED, stamps `connectedAt`, clears the reauth-required flag, and
+   *   resets error counters. Does NOT clear `expiredAt` — that's audit
+   *   history. Idempotent in the sense that re-connecting an already-connected
+   *   channel just refreshes timestamps.
    */
   recordReconnection(): void {
     this._status = CONNECTION_STATUS.CONNECTED;
@@ -501,10 +506,12 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Update the publish-tracking timestamp. Called by the publishing flow
-   * after a successful provider publish; powers the `lastUsedAt` UX field
-   * and the listing-page denormalisation that avoids per-row MAX subqueries
-   * over PublishLog.
+   * @method recordPublish
+   * @description Update the publish-tracking timestamp. Called by the publishing flow
+   *   after a successful provider publish; powers the `lastUsedAt` UX field
+   *   and the listing-page denormalisation that avoids per-row MAX subqueries
+   *   over PublishLog.
+   * @param at - Time of the publish, now by default
    */
   recordPublish(at: Date = new Date()): void {
     this._lastUsedAt = new Date(at.getTime());
@@ -512,9 +519,11 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Update display fields populated from the provider OAuth callback.
-   * Both fields optional — only the ones supplied are written. No-op if
-   * the input has neither field set.
+   * @method updateProfile
+   * @description Update display fields populated from the provider OAuth callback.
+   *   Both fields optional — only the ones supplied are written. No-op if
+   *   the input has neither field set.
+   * @param input - The account name and profile image to write, each optional
    */
   updateProfile(input: { accountName?: string; profileImage?: string }): void {
     let touched = false;
@@ -532,7 +541,9 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Record a successful health check
+   * @method recordHealthCheck
+   * @description Stamps lastHealthCheck; a channel in ERROR or PENDING returns to CONNECTED with
+   *   its error count and last error cleared.
    */
   recordHealthCheck(): void {
     this._lastHealthCheck = new Date();
@@ -545,7 +556,10 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Record a failed operation (increments error count)
+   * @method recordError
+   * @description Record a failed operation (increments error count); the third error marks the
+   *   channel ERROR.
+   * @param errorMessage - Message describing the failure
    */
   recordError(errorMessage: string): void {
     this._errorCount += 1;
@@ -559,7 +573,9 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Reset error count (e.g., after successful operation)
+   * @method resetErrors
+   * @description Clears the error count and last error after a successful operation, and returns
+   *   a channel in ERROR to CONNECTED.
    */
   resetErrors(): void {
     this._errorCount = 0;
@@ -571,13 +587,14 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Mark this channel as the primary channel for its (project, provider) pair.
-   * Idempotent — calling on an already-primary channel is a no-op (no markUpdated).
+   * @method markAsPrimary
+   * @description Mark this channel as the primary channel for its (project, provider) pair.
+   *   Idempotent — calling on an already-primary channel is a no-op (no markUpdated).
    *
-   * Uniqueness across the (project, provider, isPrimary=true) tuple is enforced
-   * at the persistence layer via a partial unique index, so any caller that
-   * promotes a channel must unmark the previous primary inside the same
-   * transaction or the constraint will fail mid-flight.
+   *   Uniqueness across the (project, provider, isPrimary=true) tuple is enforced
+   *   at the persistence layer via a partial unique index, so any caller that
+   *   promotes a channel must unmark the previous primary inside the same
+   *   transaction or the constraint will fail mid-flight.
    */
   markAsPrimary(): void {
     if (this._isPrimary) {
@@ -588,7 +605,8 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Remove the primary flag from this channel. Idempotent.
+   * @method unmarkAsPrimary
+   * @description Remove the primary flag from this channel. Idempotent.
    */
   unmarkAsPrimary(): void {
     if (!this._isPrimary) {
@@ -599,11 +617,13 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Flag the channel as requiring user re-authorization. Sets the failure
-   * timestamp + reason so the client app can surface a contextual banner.
-   * Workers call this on AUTH errors from the provider; admins call it
-   * proactively when rotating provider OAuth client secrets.
-   * Always re-stamps `authFailedAt` so consecutive triggers are visible.
+   * @method markForReauth
+   * @description Flag the channel as requiring user re-authorization. Sets the failure
+   *   timestamp + reason so the client app can surface a contextual banner.
+   *   Workers call this on AUTH errors from the provider; admins call it
+   *   proactively when rotating provider OAuth client secrets.
+   *   Always re-stamps `authFailedAt` so consecutive triggers are visible.
+   * @param reason - Why the channel needs re-authorization
    */
   markForReauth(reason: string): void {
     this._needsReauth = true;
@@ -613,8 +633,9 @@ export class Channel extends Entity<ChannelId> {
   }
 
   /**
-   * Clear the reauth flag once the user completes the re-grant flow.
-   * Idempotent.
+   * @method clearReauthFlag
+   * @description Clear the reauth flag once the user completes the re-grant flow.
+   *   Idempotent.
    */
   clearReauthFlag(): void {
     if (!this._needsReauth) {
@@ -626,6 +647,11 @@ export class Channel extends Entity<ChannelId> {
     this.markUpdated();
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the channel to primitives; the credentials are left out.
+   * @returns Plain object of the channel's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

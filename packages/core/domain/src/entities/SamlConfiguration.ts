@@ -127,16 +127,6 @@ export class SamlConfiguration {
   // Reconstitute from persistence
   // ---------------------------------------------------------------------------
 
-  /**
-   * @method reconstitute
-   * @description Recreates a SamlConfiguration from persisted data. No validation -- trusts DB.
-   * @param props - The stored row
-   * @returns The configuration as it was stored
-   */
-  static reconstitute(props: SamlConfigurationProps): SamlConfiguration {
-    return new SamlConfiguration(props);
-  }
-
   // ---------------------------------------------------------------------------
   // Getters
   // ---------------------------------------------------------------------------
@@ -164,12 +154,6 @@ export class SamlConfiguration {
   }
   get isActive(): boolean {
     return this.props.isActive;
-  }
-  get createdAt(): Date {
-    return new Date(this.props.createdAt.getTime());
-  }
-  get updatedAt(): Date {
-    return new Date(this.props.updatedAt.getTime());
   }
 
   // ---------------------------------------------------------------------------

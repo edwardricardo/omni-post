@@ -348,62 +348,6 @@ export class PostSubmittedForReview extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a post is approved for scheduling
- */
-export class PostApproved extends BaseDomainEvent {
-  readonly eventType = "PostApproved";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly scheduledAt: Date,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the approved schedule as an ISO-8601 instant.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      scheduledAt: this.scheduledAt.toISOString(),
-    };
-  }
-}
-
-/**
- * Event raised when a post is rejected during review
- */
-export class PostRejected extends BaseDomainEvent {
-  readonly eventType = "PostRejected";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly reason?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the rejection and, when one was given, its reason.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      ...(this.reason !== undefined && { reason: this.reason }),
-    };
-  }
-}
-
-/**
  * Union type of all post events
  */
 export type PostEvent =
@@ -417,6 +361,4 @@ export type PostEvent =
   | PostCancelled
   | PostMediaAdded
   | PostMediaRemoved
-  | PostSubmittedForReview
-  | PostApproved
-  | PostRejected;
+  | PostSubmittedForReview;
