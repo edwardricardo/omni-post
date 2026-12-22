@@ -47,7 +47,7 @@ checkout's `pnpm-lock.yaml` and `pnpm-workspace.yaml`. pnpm is read when it
 runs directly or through one of PNPM_LAUNCHERS (`corepack pnpm`, `npx pnpm`,
 `env … pnpm`).
 
-THE PNPM COMMANDS: every builtin and alias pnpm 12.6.0's `pnpm help` lists (it
+THE PNPM COMMANDS: every builtin and alias pnpm 12.29.0's `pnpm help` lists (it
 refuses `pnpm help -a`), each in one class by what `pnpm help <command>` says
 it writes, and where marked by a measurement in a scratch workspace:
   PNPM_WRITES     judged, each under the condition that decides it;
@@ -56,11 +56,11 @@ it writes, and where marked by a measurement in a scratch workspace:
                   nothing the guard derives: passes unjudged (the residual);
   PNPM_PREFIXES   `recursive`, `multi` and `m`: the command after it decides.
 A word that is no builtin is a script name, so it runs code. The suite reads
-the installed pnpm's list and fails naming a command that is in no class, so a
+the pinned pnpm's list and fails naming a command that is in no class, so a
 pnpm that adds one goes red until it is classified. PNPM_LEAVES holds where
 the lockfile already records pnpm itself (`packageManagerDependencies`), as
-this repository's does: measured, pnpm 12.6.0 writes `pnpm-lock.yaml` on most
-commands (`list`, `why`, `view`, `outdated`, `root`, `pkg get`) when it does not.
+this repository's does: measured, pnpm 12.29.0 writes `pnpm-lock.yaml` on most
+commands (`list`, `outdated`, `root`, `pkg get`) when it does not.
 
 RESIDUAL LIMITS, stated: A write the guard cannot derive passes unjudged: a
 script or a pnpm command that runs code, an interpreter one-liner (`python3 -c`,
@@ -111,14 +111,19 @@ MAIN_AGENT = "main"
 MARKDOWN_TYPES = frozenset({"md", "markdown"})
 
 # The pnpm builtins and aliases that write a manifest, the lockfile or the
-# workspace file, each with the condition under which it does (pnpm 12.6.0):
+# workspace file, each with the condition under which it does (pnpm 12.29.0):
 #   always              the help names one of them, or does not rule them out:
 #                       `lane next` (measured: the workspace file), `prune`
 #                       (measured: the lockfile), `runtime` and `env` (save to
 #                       `devEngines.runtime` by default), `shim` (a project's
 #                       shims), `deploy` (a package.json in its directory),
 #                       `with` (another pnpm, whose commands this list does not
-#                       hold), `self-update`, `approve-builds`, `link`, `unlink`;
+#                       hold), `self-update`, `approve-builds`, `link`, `unlink`,
+#                       `approve` and `permissions` (the decisions they record
+#                       are kept in the workspace file; `permissions list`
+#                       reads only and is judged with the rest), `catalog`
+#                       (`migrate` moves specifiers from every manifest into
+#                       the workspace file);
 #   unless-frozen       the install family, unless `--frozen-lockfile` ("Don't
 #                       generate a lockfile") holds and no LOCKFILE_WRITERS flag;
 #   with-lockfile-flag  `ci` and `pipeline` install frozen, unless a
@@ -136,7 +141,8 @@ PNPM_WRITES = {
     **dict.fromkeys(
         ("add", "update", "up", "upgrade", "remove", "uninstall", "rm", "un", "uni", "import", "patch-commit",
          "patch-remove", "set-script", "ss", "init", "version", "approve-builds", "link", "ln", "unlink", "dislink",
-         "prune", "lane", "runtime", "rt", "env", "shim", "self-update", "deploy", "with"),
+         "prune", "lane", "runtime", "rt", "env", "shim", "self-update", "deploy", "with", "approve", "permissions",
+         "catalog"),
         "always",
     ),
     **dict.fromkeys(("install", "i", "install-test", "it"), "unless-frozen"),
@@ -157,7 +163,7 @@ PNPM_LEAVES = frozenset({
     "ping", "doctor", "search", "s", "se", "find", "outdated", "peers", "patch", "change", "completion", "find-hash",
     "bin", "root", "prefix", "get", "store", "cache", "cat-file", "cat-index", "ignored-builds", "fetch", "docs",
     "home", "repo", "setup", "login", "adduser", "team", "owner", "owners", "logout", "edit", "profile", "token",
-    "xmas", "help", "pack-app",
+    "fund", "help", "pack-app",
 })
 # The builtins that run code the guard cannot read: a script, a package's
 # lifecycle scripts (`rebuild`, `pack`, `publish`, `stage`), or a command.

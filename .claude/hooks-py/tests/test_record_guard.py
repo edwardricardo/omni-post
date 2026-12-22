@@ -509,17 +509,32 @@ WRITE_EXAMPLES = {
 }
 
 
-def installed_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
-    """The version of the pnpm on PATH and every command and alias its `pnpm
-    help` lists, read from the `Commands:` section (pnpm 12.6.0 refuses `pnpm
-    help -a`; `pnpm help` lists every command with its aliases). It runs in an
-    empty directory, so no project's `packageManager` field picks another pnpm."""
+def pinned_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
+    """The version of pnpm this checkout pins and every command and alias its
+    `pnpm help` lists, read from the `Commands:` section (pnpm 12.29.0 refuses
+    `pnpm help -a`; `pnpm help` lists every command with its aliases). The
+    version is the one the `packageManager` field of the root package.json
+    names, the pnpm every command of this project runs as, whatever version
+    the machine holds. It is run through `pnpm with <version>`, because the
+    pnpm on PATH answers `help` itself, without switching: measured, a 12.6.0
+    on PATH prints its own list at the root of a checkout that pins 12.29.0,
+    while `--version` there prints 12.29.0. It runs in an empty directory, so
+    it writes nothing into the checkout. A pnpm that answers with another
+    version fails the test, so the list is never read from a pnpm the checkout
+    does not pin."""
     pnpm = shutil.which("pnpm")
     if pnpm is None:
-        test.fail("pnpm is not on PATH, so the classification of its commands cannot be held to the installed pnpm")
+        test.fail("pnpm is not on PATH, so the classification of its commands cannot be held to the pinned pnpm")
+    manifest = json.loads((HOOKS_DIR.parents[1] / "package.json").read_text())
+    pinned = re.fullmatch(r"pnpm@(\d+\.\d+\.\d+)(?:\+.+)?", manifest.get("packageManager", ""))
+    if pinned is None:
+        test.fail("the root package.json pins no exact pnpm in `packageManager`, so there is no version to hold the classification to")
     with tempfile.TemporaryDirectory() as cwd:
-        version = subprocess.run([pnpm, "--version"], cwd=cwd, capture_output=True, text=True, timeout=60, check=True).stdout.strip()
-        text = subprocess.run([pnpm, "help"], cwd=cwd, capture_output=True, text=True, timeout=60, check=True).stdout
+        run = [pnpm, "with", pinned.group(1)]
+        version = subprocess.run([*run, "--version"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout.strip()
+        if version != pinned.group(1):
+            test.fail(f"`pnpm with {pinned.group(1)}` answers as {version}, so the pinned pnpm's list cannot be read")
+        text = subprocess.run([*run, "help"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout
     lines = text.splitlines()
     if "Commands:" not in lines:
         test.fail(f"pnpm {version} help has no Commands: section, so its commands cannot be read")
@@ -538,7 +553,7 @@ def installed_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
 
 
 class PnpmClassificationTests(unittest.TestCase):
-    """Every builtin of the installed pnpm is classified: it writes a manifest,
+    """Every builtin of the pinned pnpm is classified: it writes a manifest,
     the lockfile or the workspace file (judged), it does not, or it runs code
     the guard cannot read (unjudged, a stated residual)."""
 
@@ -548,8 +563,8 @@ class PnpmClassificationTests(unittest.TestCase):
     def _judge(self, command: str) -> str | None:
         return guard.judge_call(self.checkout.bash(command), self.checkout.root)
 
-    def test_every_builtin_of_the_installed_pnpm_is_in_exactly_one_class(self):
-        version, listed = installed_pnpm_commands(self)
+    def test_every_builtin_of_the_pinned_pnpm_is_in_exactly_one_class(self):
+        version, listed = pinned_pnpm_commands(self)
         classes = {
             "PNPM_WRITES": set(guard.PNPM_WRITES),
             "PNPM_LEAVES": set(guard.PNPM_LEAVES),
