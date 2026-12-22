@@ -503,7 +503,7 @@ WRITE_EXAMPLES = {
          "{c} --allow-build=lib", "{c} --frozen-lockfile --allow-build lib"],
         ["{c}", "{c} --frozen-lockfile", "{c} --offline"],
     ),
-    "with-fix": (["{c} --fix", "{c} --fix=update", "{c} --fix override", "{c} -i", "{c} --interactive"], ["{c}", "{c} --json"]),
+    "with-fix": (["{c} --fix", "{c} --fix=update", "{c} --fix override", "{c} -i", "{c} --interactive", "{c} --ignore GHSA-0000-0000-0000", "{c} --ignore=GHSA-0000-0000-0000", "{c} --ignore-unfixable"], ["{c}", "{c} --json"]),
     "with-new-version": (["{c} --new-version 9.9.9", "{c} --dry-run --new-version=9.9.9"], ["{c}", "{c} --dry-run"]),
     "with-lockfile": (["{c} --lockfile"], ["{c}"]),
     "project-location": (

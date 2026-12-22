@@ -138,7 +138,9 @@ MARKDOWN_TYPES = frozenset({"md", "markdown"})
 #                       without it they run lifecycle scripts and write
 #                       nothing the guard derives;
 #   with-fix            `audit --fix` and `--interactive` write overrides into
-#                       the workspace file or re-resolve the lockfile;
+#                       the workspace file or re-resolve the lockfile, and
+#                       `audit --ignore` adds its advisory to `audit.ignore`
+#                       there (measured; `--ignore-unfixable` is judged with it);
 #   with-lockfile       `clean --lockfile` removes the lockfile (measured);
 #   project-location    `config set` and `config delete` write the workspace file
 #                       with `--location project` and the user's config.yaml
@@ -187,7 +189,7 @@ LOCKFILE_WRITERS = frozenset({
 # The install flags whose help says they write the workspace file:
 # `--allow-build` appends its names to `allowBuilds`, under a frozen lockfile too.
 WORKSPACE_WRITERS = frozenset({"--allow-build"})
-AUDIT_FIXES = frozenset({"--fix", "-i", "--interactive"})
+AUDIT_FIXES = frozenset({"--fix", "-i", "--interactive", "--ignore", "--ignore-unfixable"})
 PNPM_VALUE_FLAGS = frozenset({"-C", "--dir", "-F", "--filter", "--filter-prod", "--reporter", "--loglevel", "--store-dir", "--lockfile-dir", "--modules-dir", "--virtual-store-dir", "--workspace-concurrency", "--location"})
 PNPM_FLAGS = frozenset({
     "-r", "--recursive", "-w", "--workspace-root", "-s", "--silent", "--stream", "--parallel", "--aggregate-output",
