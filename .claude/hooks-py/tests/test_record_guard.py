@@ -382,6 +382,9 @@ class BashJudgementTests(unittest.TestCase):
             "pnpm install --frozen-lockfile=false",
             "pnpm dedupe",
             "pnpm dedupe --check",
+            "pnpm permissions list",
+            "pnpm approve --all",
+            "pnpm catalog migrate",
             "pnpm import",
             "pnpm patch-commit /tmp/patch-dir",
             "pnpm patch-remove lib",
@@ -523,7 +526,9 @@ def pinned_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
     while `--version` there prints 12.29.0. It runs in an empty directory, so
     it writes nothing into the checkout. A pnpm that answers with another
     version fails the test, so the list is never read from a pnpm the checkout
-    does not pin."""
+    does not pin. The first run on a machine downloads the pinned pnpm; a
+    pnpm that cannot run it fails the test naming that, because a list that
+    was not read holds nothing."""
     pnpm = shutil.which("pnpm")
     if pnpm is None:
         test.fail("pnpm is not on PATH, so the classification of its commands cannot be held to the pinned pnpm")
@@ -533,10 +538,16 @@ def pinned_pnpm_commands(test: unittest.TestCase) -> tuple[str, set[str]]:
         test.fail("the root package.json pins no exact pnpm in `packageManager`, so there is no version to hold the classification to")
     with tempfile.TemporaryDirectory() as cwd:
         run = [pnpm, "with", pinned.group(1)]
-        version = subprocess.run([*run, "--version"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout.strip()
+        try:
+            version = subprocess.run([*run, "--version"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout.strip()
+            text = subprocess.run([*run, "help"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout
+        except (subprocess.CalledProcessError, subprocess.TimeoutExpired, OSError) as error:
+            test.fail(
+                f"`pnpm with {pinned.group(1)}` did not run, so the pinned pnpm's list cannot be read "
+                f"(it is downloaded on its first use, which needs the registry): {error}"
+            )
         if version != pinned.group(1):
             test.fail(f"`pnpm with {pinned.group(1)}` answers as {version}, so the pinned pnpm's list cannot be read")
-        text = subprocess.run([*run, "help"], cwd=cwd, capture_output=True, text=True, timeout=300, check=True).stdout
     lines = text.splitlines()
     if "Commands:" not in lines:
         test.fail(f"pnpm {version} help has no Commands: section, so its commands cannot be read")
