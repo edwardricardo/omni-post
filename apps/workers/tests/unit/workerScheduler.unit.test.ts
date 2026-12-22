@@ -1,8 +1,8 @@
 /**
  * @file workerScheduler.unit.test.ts
- * @description Pins the workers' task scheduler factory: the scheduler's `error`, `info` and
- *   `debug` reach the given logger in Pino's `(context, message)` order, with the scheduler's
- *   data under `data`, and the scheduler is built with no option but that logger.
+ * @description Pins the workers' task scheduler factory: the scheduler's `error` and `info`
+ *   reach the given logger in Pino's `(context, message)` order, with the scheduler's data under
+ *   `data`, and the scheduler is built with no option but that logger.
  * @layer infrastructure
  */
 
@@ -13,7 +13,6 @@ const { constructed } = vi.hoisted(() => ({
     logger: {
       error(message: string, data?: unknown): void;
       info?(message: string, data?: unknown): void;
-      debug?(message: string, data?: unknown): void;
     };
   }>,
 }));
@@ -30,7 +29,7 @@ vi.mock("@observability/background-scheduler", () => ({
 const { createWorkerTaskScheduler } = await import("../../src/lib/workerScheduler.js");
 
 function makeLogger() {
-  return { error: vi.fn(), info: vi.fn(), debug: vi.fn() };
+  return { error: vi.fn(), info: vi.fn() };
 }
 
 describe("createWorkerTaskScheduler", () => {
@@ -39,19 +38,17 @@ describe("createWorkerTaskScheduler", () => {
     constructed.length = 0;
   });
 
-  it("passes the scheduler's error, info and debug through to the logger", () => {
+  it("passes the scheduler's error and info through to the logger", () => {
     const logger = makeLogger();
     createWorkerTaskScheduler(logger);
     const schedulerLogger = constructed[0]?.logger;
 
     schedulerLogger?.error("task failed", { taskId: "a" });
     schedulerLogger?.info?.("task registered", { taskId: "b" });
-    schedulerLogger?.debug?.("task ran", { taskId: "c" });
 
-    expect([logger.error.mock.calls, logger.info.mock.calls, logger.debug.mock.calls]).toEqual([
+    expect([logger.error.mock.calls, logger.info.mock.calls]).toEqual([
       [[{ data: { taskId: "a" } }, "task failed"]],
       [[{ data: { taskId: "b" } }, "task registered"]],
-      [[{ data: { taskId: "c" } }, "task ran"]],
     ]);
   });
 

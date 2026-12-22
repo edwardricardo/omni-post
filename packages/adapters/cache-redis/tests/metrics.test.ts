@@ -5,7 +5,7 @@
  * Tier 0: no Redis, no network.
  *
  * @file metrics.test.ts
- * @description Tests for Cache metrics — counter, histogram and gauge behaviour
+ * @description Tests for Cache metrics — counter and histogram behaviour
  * @layer infrastructure
  */
 
@@ -17,7 +17,6 @@ import client from "prom-client";
 let cacheHits: (typeof import("../src/metrics.js"))["cacheHits"];
 let cacheMisses: (typeof import("../src/metrics.js"))["cacheMisses"];
 let cacheOperationDuration: (typeof import("../src/metrics.js"))["cacheOperationDuration"];
-let cacheSize: (typeof import("../src/metrics.js"))["cacheSize"];
 
 beforeAll(async () => {
   // Each test file is a fresh process so the default registry is empty.
@@ -26,7 +25,6 @@ beforeAll(async () => {
   cacheHits = mod.cacheHits;
   cacheMisses = mod.cacheMisses;
   cacheOperationDuration = mod.cacheOperationDuration;
-  cacheSize = mod.cacheSize;
 });
 
 afterAll(() => {
@@ -67,17 +65,6 @@ describe("Cache metrics — Histogram behaviour", { concurrency: 1 }, () => {
   it("cacheOperationDuration appears in registry output", async () => {
     const metricsOutput = await client.register.metrics();
     expect(metricsOutput.includes("cache_operation_duration_seconds")).toBe(true);
-  });
-});
-
-describe("Cache metrics — Gauge behaviour", { concurrency: 1 }, () => {
-  it("cacheSize.set() does not throw", () => {
-    assert.doesNotThrow(() => cacheSize.set({ instance: "test" }, 1024));
-  });
-
-  it("cacheSize appears in registry output", async () => {
-    const metricsOutput = await client.register.metrics();
-    expect(metricsOutput.includes("cache_size_bytes")).toBe(true);
   });
 });
 

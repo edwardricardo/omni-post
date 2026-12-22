@@ -3,18 +3,12 @@
  * @description Unit tests for the canonical ApiError class and parsing helpers
  *              — covers constructor + status getters, fromResponse JSON
  *              parsing, parseApiError type coercion paths, and the shortcut
- *              predicates (isPermissionDenied / isNotFoundError).
+ *              predicate (isPermissionDenied).
  * @layer infrastructure
  */
 
 import { describe, it, expect } from "vitest";
-import {
-  ApiError,
-  parseApiError,
-  getErrorMessage,
-  isPermissionDenied,
-  isNotFoundError,
-} from "../src/index.js";
+import { ApiError, parseApiError, getErrorMessage, isPermissionDenied } from "../src/index.js";
 
 describe("ApiError class", () => {
   it("constructs with status, code, message, and optional details", () => {
@@ -206,10 +200,5 @@ describe("shortcut helpers", () => {
   it("isPermissionDenied is true for 403 errors", () => {
     expect(isPermissionDenied(new ApiError(403, null, "x"))).toBe(true);
     expect(isPermissionDenied(new ApiError(404, null, "x"))).toBe(false);
-  });
-
-  it("isNotFoundError is true for 404 errors", () => {
-    expect(isNotFoundError(new ApiError(404, null, "x"))).toBe(true);
-    expect(isNotFoundError(new ApiError(403, null, "x"))).toBe(false);
   });
 });

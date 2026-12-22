@@ -38,12 +38,7 @@ export type {
 export {
   PROVIDER_CONFIGS,
   getProviderConfig,
-  getActiveProviders,
-  getProviderIds,
   validateContentForProvider,
-  validateContentForProviders,
-  getMostRestrictiveCharLimit,
-  getMostRestrictiveMediaLimit,
 } from "./providers/providerConfig.js";
 
 // Template engine

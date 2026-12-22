@@ -25,9 +25,4 @@ export {
   BullMQDeadLetterQueueAdapter,
   type BullMQDeadLetterQueueAdapterOptions,
 } from "./dead-letter-queue-adapter.js";
-export {
-  QUEUE_NAMES,
-  PUBLISH_PIPELINE_QUEUES,
-  type QueueName,
-  type PublishPipelineQueue,
-} from "./constants.js";
+export { QUEUE_NAMES, PUBLISH_PIPELINE_QUEUES, type QueueName } from "./constants.js";

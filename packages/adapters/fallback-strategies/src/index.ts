@@ -452,32 +452,11 @@ export function createFallbackManager(redisUrl?: string): FallbackManager {
   return globalFallbackManager;
 }
 
-/**
- * @description Returns the process-wide FallbackManager, or `null` until `createFallbackManager`
- *   builds it.
- * @returns The manager, or `null`.
- */
-export function getFallbackManager(): FallbackManager | null {
-  return globalFallbackManager;
-}
-
-/**
- * @description Drops the process-wide FallbackManager, so the next `createFallbackManager` call
- *   builds a new one; the dropped manager's Redis connection is left open.
- */
-export function resetFallbackManager(): void {
-  globalFallbackManager = null;
-}
-
 // Pre-configured fallback strategies for common scenarios
 export const CommonFallbackStrategies = {
   ANALYTICS_FALLBACK: {
     strategy: "CACHED_RESPONSE" as FallbackStrategy,
     cacheTtl: 1800000, // 30 minutes
-  },
-
-  UPLOAD_FALLBACK: {
-    strategy: "DEGRADED_SERVICE" as FallbackStrategy,
   },
 
   METADATA_FALLBACK: {

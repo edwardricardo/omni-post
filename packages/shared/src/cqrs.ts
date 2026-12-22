@@ -72,11 +72,9 @@ export interface ValidationError {
 export const POST_COMMANDS = {
   CREATE_POST: "post.create",
   UPDATE_POST: "post.update",
-  SCHEDULE_POST: "post.schedule",
   PUBLISH_POST: "post.publish",
   COMPLETE_PUBLISHING: "post.complete-publishing",
   DELETE_POST: "post.delete",
-  CANCEL_SCHEDULED_POST: "post.cancel-schedule",
 } as const;
 
 /**
@@ -238,41 +236,6 @@ export const CompletePostPublishingCommandSchema = z.object({
 export type CompletePostPublishingCommand = z.infer<typeof CompletePostPublishingCommandSchema>;
 
 // Utility Functions
-
-/**
- * @function createCommand
- * @description Builds a command with a fresh id, a fresh correlation id and the current time.
- * @param type - The command type.
- * @param aggregateId - The id of the aggregate it targets.
- * @param aggregateType - The type of that aggregate.
- * @param data - The command's payload.
- * @param metadata - Its metadata; the optional fields are copied only when present.
- * @returns The command.
- */
-export function createCommand<T>(
-  type: string,
-  aggregateId: string,
-  aggregateType: string,
-  data: T,
-  metadata: Omit<CommandMetadata, "correlationId">
-): Command<T> {
-  return {
-    id: `cmd-${globalThis.crypto.randomUUID()}`,
-    type,
-    aggregateId,
-    aggregateType,
-    data,
-    metadata: {
-      ...(metadata.userId && { userId: metadata.userId }),
-      ...(metadata.sessionId && { sessionId: metadata.sessionId }),
-      source: metadata.source,
-      ...(metadata.userAgent && { userAgent: metadata.userAgent }),
-      ...(metadata.ipAddress && { ipAddress: metadata.ipAddress }),
-      correlationId: `corr-${globalThis.crypto.randomUUID()}`,
-    },
-    timestamp: new Date(),
-  };
-}
 
 /**
  * @function validateCommand

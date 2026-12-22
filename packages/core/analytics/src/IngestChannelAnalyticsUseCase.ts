@@ -27,7 +27,6 @@ export interface IngestChannelAnalyticsOutput {
 export const INGEST_ERRORS = {
   CHANNEL_NOT_FOUND: "CHANNEL_NOT_FOUND",
   AUTH_ERROR: "AUTH_ERROR",
-  RATE_LIMITED: "RATE_LIMITED",
   PROVIDER_ERROR: "PROVIDER_ERROR",
   ANALYTICS_NOT_SUPPORTED: "ANALYTICS_NOT_SUPPORTED",
   INTERNAL_ERROR: "INTERNAL_ERROR",
@@ -47,6 +46,12 @@ export class IngestChannelAnalyticsError extends Error {
   }
 }
 
+/**
+ * Fetches a channel's analytics from its provider, from `since` (30 days back by default) to
+ * now, and upserts one daily summary per metric row in a unit of work. A channel whose provider
+ * fetches no analytics, an auth failure and a provider failure each return their
+ * `INGEST_ERRORS` code.
+ */
 export class IngestChannelAnalyticsUseCase {
   constructor(
     private readonly channelRepository: ChannelRepository,
@@ -55,6 +60,12 @@ export class IngestChannelAnalyticsUseCase {
     private readonly unitOfWork?: UnitOfWork
   ) {}
 
+  /**
+   * @method execute
+   * @description Ingests the analytics of one channel.
+   * @param input - The channel id and the optional start of the window.
+   * @returns ok with the number of summaries written and the channel id, or the ingest error.
+   */
   async execute(
     input: IngestChannelAnalyticsInput
   ): Promise<Result<IngestChannelAnalyticsOutput, IngestChannelAnalyticsError>> {

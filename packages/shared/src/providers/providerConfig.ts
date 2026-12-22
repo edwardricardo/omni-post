@@ -397,28 +397,12 @@ export function getProviderConfig(providerId: string): ProviderMetadata | undefi
 }
 
 /**
- * @description Lists the catalog entries whose status is `active`.
- * @returns The active entries, in catalog order.
- */
-export function getActiveProviders(): ProviderMetadata[] {
-  return Object.values(PROVIDER_CONFIGS).filter((p) => p.status === "active");
-}
-
-/**
  * @description Lists the Platforms a plan can include: the provider names whose catalog entry is
  *   `active`. A Platform in another status is not sold.
  * @returns The offered provider names, in the order of `PROVIDER_NAMES`.
  */
 export function getOfferedProviderNames(): ProviderName[] {
   return PROVIDER_NAMES.filter((name) => PROVIDER_CONFIGS[name.toLowerCase()]?.status === "active");
-}
-
-/**
- * @description Lists the catalog id of every Platform, whatever its status.
- * @returns The ids, in catalog order.
- */
-export function getProviderIds(): string[] {
-  return Object.keys(PROVIDER_CONFIGS);
 }
 
 /** The verdict of a content check against one Platform's limits. */
@@ -481,61 +465,4 @@ export function validateContentForProvider(
     errors,
     warnings,
   };
-}
-
-/**
- * @description Checks a post's text and media count against the limits of several Platforms.
- * @param providerIds - Catalog ids of the Platforms, lower case.
- * @param content - Text of the post.
- * @param mediaCount - Number of media files attached to the post.
- * @returns The verdict of each Platform, keyed by its id.
- */
-export function validateContentForProviders(
-  providerIds: string[],
-  content: string,
-  mediaCount: number = 0
-): Record<string, ValidationResult> {
-  const results: Record<string, ValidationResult> = {};
-
-  for (const providerId of providerIds) {
-    results[providerId] = validateContentForProvider(providerId, content, mediaCount);
-  }
-
-  return results;
-}
-
-/**
- * @description Finds the lowest character limit among the given Platforms.
- * @param providerIds - Catalog ids of the Platforms, lower case; an unknown id is skipped.
- * @returns The lowest limit; 280 when no id names a Platform of the catalog.
- */
-export function getMostRestrictiveCharLimit(providerIds: string[]): number {
-  let minLimit = Infinity;
-
-  for (const providerId of providerIds) {
-    const config = getProviderConfig(providerId);
-    if (config && config.limits.maxChars < minLimit) {
-      minLimit = config.limits.maxChars;
-    }
-  }
-
-  return minLimit === Infinity ? 280 : minLimit; // Default to X's limit
-}
-
-/**
- * @description Finds the lowest media-per-post limit among the given Platforms.
- * @param providerIds - Catalog ids of the Platforms, lower case; an unknown id is skipped.
- * @returns The lowest limit; 4 when no id names a Platform of the catalog.
- */
-export function getMostRestrictiveMediaLimit(providerIds: string[]): number {
-  let minLimit = Infinity;
-
-  for (const providerId of providerIds) {
-    const config = getProviderConfig(providerId);
-    if (config && config.limits.maxMediaPerPost < minLimit) {
-      minLimit = config.limits.maxMediaPerPost;
-    }
-  }
-
-  return minLimit === Infinity ? 4 : minLimit; // Default to X's limit
 }

@@ -1,7 +1,7 @@
 /**
  * @file index.ts
  * @description Prisma repo adapter factory composing Account, Project, Post, Channel,
- *              PublishLog, Analytics, and Thread sub-repositories into a single RepoPort.
+ *              PublishLog and Thread sub-repositories into a single RepoPort.
  * @layer infrastructure
  */
 import {
@@ -22,7 +22,6 @@ import { createProjectRepository } from "./ProjectRepository.js";
 import { createPostRepository } from "./PostRepository.js";
 import { createChannelRepository, type ChannelCredentialsDecryptor } from "./ChannelRepository.js";
 import { createPublishLogRepository } from "./PublishLogRepository.js";
-import { createAnalyticsRepository } from "./AnalyticsRepository.js";
 import { createThreadRepository } from "./ThreadRepository.js";
 
 export { createAccountRepository } from "./AccountRepository.js";
@@ -30,7 +29,6 @@ export { createProjectRepository, type CreateProjectInput } from "./ProjectRepos
 export { createPostRepository } from "./PostRepository.js";
 export { createChannelRepository, type ChannelCredentialsDecryptor } from "./ChannelRepository.js";
 export { createPublishLogRepository } from "./PublishLogRepository.js";
-export { createAnalyticsRepository } from "./AnalyticsRepository.js";
 export { createThreadRepository } from "./ThreadRepository.js";
 export { PrismaMentionRepository } from "./MentionRepository.js";
 // Post write side — the `@core/domain` aggregate adapters. Not to be confused with
@@ -48,24 +46,17 @@ export {
   DatabaseMetricsCollector,
   checkDatabaseConnection,
   isDatabaseErrorRetryable,
-  getDatabaseConnectionConfig,
   type DatabaseResilienceOptions,
   type DatabaseRetryOptions,
 } from "./resilience.js";
 export {
   mapProviderFromDB,
   mapProviderToDB,
-  mapSubscriptionTierFromDB,
-  mapSubscriptionTierToDB,
-  getMaxProjectsForTier,
   mapThreadStrategyFromDB,
   mapThreadStrategyToDB,
   mapTweetStatusFromDB,
   mapTweetStatusToDB,
   type Provider,
-  type PrismaSubscriptionTier,
-  type PrismaThreadStrategy,
-  type PrismaTweetStatus,
 } from "./mappers.js";
 
 /**
@@ -90,17 +81,6 @@ export function createPrismaRepoAdapter(options: {
   const connectionMonitorTaskId = "db-prisma-connection-monitor";
 
   // Create circuit breakers for critical database operations
-  const readOperationBreaker = createDatabaseCircuitBreaker(
-    async (operation: () => Promise<unknown>) => {
-      return await withDatabaseRetry(operation);
-    },
-    {
-      timeout: 5000,
-      errorThresholdPercentage: 60,
-      resetTimeout: 45000,
-    }
-  );
-
   const writeOperationBreaker = createDatabaseCircuitBreaker(
     async (operation: () => Promise<unknown>) => {
       return await withDatabaseRetry(operation, { maxRetries: 2, baseDelay: 100 });
@@ -124,7 +104,6 @@ export function createPrismaRepoAdapter(options: {
   );
 
   // Setup metrics collection
-  metricsCollector.setupCircuitBreakerMetrics(readOperationBreaker);
   metricsCollector.setupCircuitBreakerMetrics(writeOperationBreaker);
   metricsCollector.setupCircuitBreakerMetrics(transactionBreaker);
 
@@ -145,11 +124,7 @@ export function createPrismaRepoAdapter(options: {
   }
 
   // Compose repositories from focused modules — each receives the injected client
-  const accountRepo = createAccountRepository(
-    readOperationBreaker,
-    writeOperationBreaker,
-    options.prisma
-  );
+  const accountRepo = createAccountRepository(writeOperationBreaker, options.prisma);
   const projectRepo = createProjectRepository(options.prisma);
   const postRepo = createPostRepository(transactionBreaker, options.prisma);
   const channelRepo = createChannelRepository(
@@ -159,7 +134,6 @@ export function createPrismaRepoAdapter(options: {
     options.prisma
   );
   const publishLogRepo = createPublishLogRepository(options.prisma);
-  const analyticsRepo = createAnalyticsRepository(options.prisma);
   const threadRepo = createThreadRepository(options.prisma);
 
   return {
@@ -185,9 +159,6 @@ export function createPrismaRepoAdapter(options: {
 
     // PublishLog methods
     ...publishLogRepo,
-
-    // Analytics methods
-    ...analyticsRepo,
 
     // Thread & Tweet methods
     ...threadRepo,

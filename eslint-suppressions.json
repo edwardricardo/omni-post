@@ -2211,7 +2211,7 @@
   },
   "packages/adapters/cache-redis/src/invalidation.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 3
     }
   },
   "packages/adapters/cache-redis/src/redis-cache-adapter.ts": {
@@ -2221,12 +2221,7 @@
   },
   "packages/adapters/db-prisma/src/AccountRepository.ts": {
     "errors/no-inline-error": {
-      "count": 10
-    }
-  },
-  "packages/adapters/db-prisma/src/AnalyticsRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 2
+      "count": 6
     }
   },
   "packages/adapters/db-prisma/src/MentionRepository.ts": {
@@ -2236,7 +2231,7 @@
   },
   "packages/adapters/db-prisma/src/PostRepository.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 7
     },
     "errors/no-runtime-error": {
       "count": 1
@@ -2254,7 +2249,7 @@
   },
   "packages/adapters/db-prisma/src/ThreadRepository.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 10
     }
   },
   "packages/adapters/db-prisma/src/index.ts": {
@@ -2292,12 +2287,12 @@
   },
   "packages/adapters/dead-letter-queue/src/index.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 1
     }
   },
   "packages/adapters/dead-letter-queue/tests/mutation-killing-part2.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 4
+      "count": 2
     }
   },
   "packages/adapters/external-apis/src/circuitBreaker.ts": {
@@ -2371,7 +2366,7 @@
       "count": 1
     },
     "vitest/no-conditional-expect": {
-      "count": 11
+      "count": 7
     }
   },
   "packages/core/accounts/src/DeleteAccountUseCase.ts": {

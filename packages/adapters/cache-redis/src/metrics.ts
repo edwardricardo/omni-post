@@ -1,7 +1,7 @@
 /**
  * @file metrics.ts
  * @description Prometheus metric definitions for cache performance — hit/miss counters,
- *              operation duration histograms, and L1/L2 tier gauges.
+ *              operation duration histograms, and L1/L2 tier counters.
  * @layer infrastructure
  */
 
@@ -24,12 +24,6 @@ export const cacheOperationDuration = new client.Histogram({
   help: "Duration of cache operations",
   labelNames: ["operation", "status"],
   buckets: [0.001, 0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5],
-});
-
-export const cacheSize = new client.Gauge({
-  name: "cache_size_bytes",
-  help: "Current cache size in bytes",
-  labelNames: ["instance"],
 });
 
 // ---------------------------------------------------------------------------
@@ -64,22 +58,22 @@ const cacheL2MissesTotal = getOrCreateCounter(
   "Total L2 (Redis) cache misses"
 );
 
-/** Increment L1 cache hit counter. */
+/** @description Increments the L1 cache hit counter. */
 export function incrementCacheL1Hit(): void {
   cacheL1HitsTotal.inc();
 }
 
-/** Increment L1 cache miss counter (fell through to L2). */
+/** @description Increments the L1 cache miss counter (the read fell through to L2). */
 export function incrementCacheL1Miss(): void {
   cacheL1MissesTotal.inc();
 }
 
-/** Increment L2 cache hit counter (served from Redis). */
+/** @description Increments the L2 cache hit counter (the read was served from Redis). */
 export function incrementCacheL2Hit(): void {
   cacheL2HitsTotal.inc();
 }
 
-/** Increment L2 cache miss counter (not in Redis). */
+/** @description Increments the L2 cache miss counter (the key was not in Redis). */
 export function incrementCacheL2Miss(): void {
   cacheL2MissesTotal.inc();
 }

@@ -17,6 +17,12 @@ import { createLogger } from "@observability/logger";
 
 const logger = createLogger("adapter:db-prisma:thread");
 
+/**
+ * @description Builds the thread half of the Prisma `RepoPort`: threads attached to a post and
+ *   their tweets, over the injected client.
+ * @param prisma - The Prisma client the repository queries.
+ * @returns The thread and tweet methods of the repository port.
+ */
 export function createThreadRepository(prisma: PrismaClient) {
   return {
     async createThread(
@@ -114,65 +120,6 @@ export function createThreadRepository(prisma: PrismaClient) {
         return ok(result);
       } catch (error) {
         logger.error({ err: error }, "getThreadByPostId error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async getThreadById(threadId: string): Promise<Result<Thread, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        const thread = await prisma.thread.findUnique({
-          where: { id: threadId },
-          include: {
-            tweets: {
-              orderBy: { sequenceNumber: "asc" },
-            },
-          },
-        });
-
-        if (!thread) {
-          return err("NOT_FOUND");
-        }
-
-        const result: Thread = {
-          id: thread.id,
-          postId: thread.postId,
-          strategy: mapThreadStrategyFromDB(thread.strategy),
-          tweets: thread.tweets.map((t) => ({
-            id: t.id,
-            threadId: t.threadId,
-            sequenceNumber: t.sequenceNumber,
-            content: t.content,
-            ...(t.media ? { media: JSON.parse(JSON.stringify(t.media)) } : {}),
-            ...(t.tweetId ? { tweetId: t.tweetId } : {}),
-            ...(t.parentTweetId ? { parentTweetId: t.parentTweetId } : {}),
-            status: mapTweetStatusFromDB(t.status),
-            ...(t.publishedAt ? { publishedAt: t.publishedAt } : {}),
-            createdAt: t.createdAt,
-            updatedAt: t.updatedAt,
-          })),
-          createdAt: thread.createdAt,
-          updatedAt: thread.updatedAt,
-        };
-
-        return ok(result);
-      } catch (error) {
-        logger.error({ err: error }, "getThreadById error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async deleteThread(threadId: string): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        const thread = await prisma.thread.findUnique({ where: { id: threadId } });
-        if (!thread) {
-          return err("NOT_FOUND");
-        }
-
-        // Cascade delete is handled by the database schema
-        await prisma.thread.delete({ where: { id: threadId } });
-        return ok(undefined);
-      } catch (error) {
-        logger.error({ err: error }, "deleteThread error");
         return err("DATABASE_ERROR");
       }
     },
@@ -299,34 +246,6 @@ export function createThreadRepository(prisma: PrismaClient) {
         return ok(result);
       } catch (error) {
         logger.error({ err: error }, "getTweetsByThread error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async getTweetById(tweetId: string): Promise<Result<Tweet, "NOT_FOUND" | "DATABASE_ERROR">> {
-      try {
-        const tweet = await prisma.tweet.findUnique({ where: { id: tweetId } });
-        if (!tweet) {
-          return err("NOT_FOUND");
-        }
-
-        const result: Tweet = {
-          id: tweet.id,
-          threadId: tweet.threadId,
-          sequenceNumber: tweet.sequenceNumber,
-          content: tweet.content,
-          ...(tweet.media ? { media: JSON.parse(JSON.stringify(tweet.media)) } : {}),
-          ...(tweet.tweetId ? { tweetId: tweet.tweetId } : {}),
-          ...(tweet.parentTweetId ? { parentTweetId: tweet.parentTweetId } : {}),
-          status: mapTweetStatusFromDB(tweet.status),
-          ...(tweet.publishedAt ? { publishedAt: tweet.publishedAt } : {}),
-          createdAt: tweet.createdAt,
-          updatedAt: tweet.updatedAt,
-        };
-
-        return ok(result);
-      } catch (error) {
-        logger.error({ err: error }, "getTweetById error");
         return err("DATABASE_ERROR");
       }
     },

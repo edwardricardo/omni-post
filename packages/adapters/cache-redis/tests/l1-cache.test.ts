@@ -253,16 +253,4 @@ describe("L1CacheManager — memory / eviction", { concurrency: 1 }, () => {
     // Cache size should not exceed the limit
     assert.ok(cache.size() <= 1001, "cache size should be within bounds");
   });
-
-  it("entries() iterates all stored items", () => {
-    const cache = new L1CacheManager(makeStats());
-    cache.set("a", makeItem(1));
-    cache.set("b", makeItem(2));
-    const keys: string[] = [];
-    for (const [k] of cache.entries()) {
-      keys.push(k);
-    }
-    expect(keys.includes("a")).toBe(true);
-    expect(keys.includes("b")).toBe(true);
-  });
 });

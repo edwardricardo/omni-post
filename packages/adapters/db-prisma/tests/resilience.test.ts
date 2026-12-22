@@ -502,30 +502,6 @@ describe("DatabaseMetricsCollector", { concurrent: false }, () => {
     assert.strictEqual(m2.connectionHealth.isHealthy, true);
   });
 
-  it("reset() clears all metrics", async () => {
-    const fn = async () => "ok";
-    const breaker = createDatabaseCircuitBreaker(fn, {
-      timeout: 5000,
-      resetTimeout: 500,
-      monitoringPeriod: 1000,
-    });
-    breakers.push(breaker);
-
-    collector.setupCircuitBreakerMetrics(breaker);
-    await breaker.fire();
-
-    const before = collector.getMetrics();
-    assert.strictEqual(before.totalOperations, 1);
-
-    collector.reset();
-
-    const after = collector.getMetrics();
-    assert.strictEqual(after.totalOperations, 0);
-    assert.strictEqual(after.successfulOperations, 0);
-    assert.strictEqual(after.averageResponseTime, 0);
-    assert.strictEqual(after.circuitBreakerState, "CLOSED");
-  });
-
   it("getMetrics() returns a copy (not a reference)", () => {
     const m1 = collector.getMetrics();
     const m2 = collector.getMetrics();

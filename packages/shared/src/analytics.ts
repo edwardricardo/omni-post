@@ -384,58 +384,6 @@ export interface AnalyticsRecommendation {
 }
 
 // ML Prediction Interfaces
-export interface ContentOptimizationSuggestion {
-  postId?: string;
-  suggestions: OptimizationSuggestion[];
-  predictedPerformance: PerformancePrediction;
-  confidence: number;
-  generatedAt: Date;
-}
-
-export interface OptimizationSuggestion {
-  type: "content" | "timing" | "hashtags" | "media" | "length" | "tone";
-  current: string;
-  suggested: string;
-  reason: string;
-  expectedImprovement: number;
-  implementationNotes: string[];
-}
-
-export interface PerformancePrediction {
-  expectedImpressions: number;
-  expectedEngagements: number;
-  expectedEngagementRate: number;
-  expectedReach: number;
-  expectedClicks: number;
-  viralPotential: number;
-  confidence: number;
-  factors: PredictionFactor[];
-}
-
-export interface PredictionFactor {
-  factor: string;
-  impact: number;
-  confidence: number;
-  description: string;
-}
-
-export interface TimingPrediction {
-  optimalTimes: OptimalTimeSlot[];
-  reasoning: string;
-  expectedPerformanceIncrease: number;
-  confidence: number;
-  alternativeSlots: OptimalTimeSlot[];
-}
-
-export interface OptimalTimeSlot {
-  dayOfWeek: string;
-  hour: number;
-  minute: number;
-  timeZone: string;
-  expectedEngagementRate: number;
-  audienceSize: number | null;
-  competitionLevel: "low" | "medium" | "high";
-}
 
 export interface AudienceAnalyzerResult {
   segments: AudienceSegmentPrediction[];

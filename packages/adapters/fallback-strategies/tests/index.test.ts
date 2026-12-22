@@ -79,22 +79,17 @@ vi.mock("pino", () => ({
 // ── Now import the source (mocks are in place) ──────────────────────────────
 
 let createFallbackManager: typeof import("../src/index.js").createFallbackManager;
-let getFallbackManager: typeof import("../src/index.js").getFallbackManager;
-let resetFallbackManager: typeof import("../src/index.js").resetFallbackManager;
 let FallbackManager: typeof import("../src/index.js").FallbackManager;
 let CommonFallbackStrategies: typeof import("../src/index.js").CommonFallbackStrategies;
 
 beforeAll(async () => {
   const mod = await import("../src/index.js");
   createFallbackManager = mod.createFallbackManager;
-  getFallbackManager = mod.getFallbackManager;
-  resetFallbackManager = mod.resetFallbackManager;
   FallbackManager = mod.FallbackManager;
   CommonFallbackStrategies = mod.CommonFallbackStrategies;
 });
 
 afterAll(() => {
-  resetFallbackManager?.();
   redisStore.clear();
 });
 
@@ -105,65 +100,12 @@ afterAll(() => {
 describe("createFallbackManager()", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    resetFallbackManager();
-  });
-
-  afterAll(() => {
-    resetFallbackManager();
   });
 
   it("is idempotent — returns the SAME instance on repeated calls", () => {
     const mgr1 = createFallbackManager("redis://localhost:6379");
     const mgr2 = createFallbackManager("redis://other-host:6379");
     expect(mgr1).toBe(mgr2);
-  });
-});
-
-describe("getFallbackManager()", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    resetFallbackManager();
-  });
-
-  afterAll(() => {
-    resetFallbackManager();
-  });
-
-  it("returns null when no manager has been created yet", () => {
-    expect(getFallbackManager()).toBe(null);
-  });
-
-  it("returns the manager after createFallbackManager() is called", () => {
-    const created = createFallbackManager("redis://localhost:6379");
-    const retrieved = getFallbackManager();
-    expect(retrieved).toBe(created);
-  });
-});
-
-describe("resetFallbackManager()", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    resetFallbackManager();
-  });
-
-  it("resets the singleton so getFallbackManager() returns null", () => {
-    createFallbackManager("redis://localhost:6379");
-    expect(getFallbackManager()).not.toBe(null);
-    resetFallbackManager();
-    expect(getFallbackManager()).toBe(null);
-  });
-
-  it("allows a new instance to be created after reset", () => {
-    const first = createFallbackManager("redis://localhost:6379");
-    resetFallbackManager();
-    const second = createFallbackManager("redis://localhost:6379");
-    expect(first).not.toBe(second);
-  });
-
-  it("is safe to call multiple times", () => {
-    resetFallbackManager();
-    resetFallbackManager();
-    expect(getFallbackManager()).toBe(null);
   });
 });
 
@@ -176,7 +118,6 @@ describe("FallbackManager.executeFallback()", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    resetFallbackManager();
     redisStore.clear();
     // Create a fresh manager with Redis for cache-based tests
     mgr = new FallbackManager("redis://localhost:6379");
@@ -398,7 +339,6 @@ describe("Fallback strategy chain execution", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    resetFallbackManager();
     redisStore.clear();
     mgr = new FallbackManager("redis://localhost:6379");
   });
@@ -504,21 +444,16 @@ describe("CommonFallbackStrategies", () => {
     expect(CommonFallbackStrategies.ANALYTICS_FALLBACK.cacheTtl).toBe(1800000); // 30 minutes
   });
 
-  it("has UPLOAD_FALLBACK config", () => {
-    expect(CommonFallbackStrategies.UPLOAD_FALLBACK).toBeTruthy();
-    expect(CommonFallbackStrategies.UPLOAD_FALLBACK.strategy).toBe("DEGRADED_SERVICE");
-  });
-
   it("has METADATA_FALLBACK config", () => {
     expect(CommonFallbackStrategies.METADATA_FALLBACK).toBeTruthy();
     expect(CommonFallbackStrategies.METADATA_FALLBACK.strategy).toBe("CACHED_RESPONSE");
     expect(CommonFallbackStrategies.METADATA_FALLBACK.cacheTtl).toBe(3600000); // 1 hour
   });
 
-  it("has exactly 3 pre-built strategies", () => {
+  it("has exactly 2 pre-built strategies", () => {
     const keys = Object.keys(CommonFallbackStrategies);
-    expect(keys.length).toBe(3);
-    expect(keys.sort()).toEqual(["ANALYTICS_FALLBACK", "METADATA_FALLBACK", "UPLOAD_FALLBACK"]);
+    expect(keys.length).toBe(2);
+    expect(keys.sort()).toEqual(["ANALYTICS_FALLBACK", "METADATA_FALLBACK"]);
   });
 });
 
@@ -531,7 +466,6 @@ describe("FallbackManager.cacheSuccessfulResponse()", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    resetFallbackManager();
     redisStore.clear();
     mgr = new FallbackManager("redis://localhost:6379");
   });

@@ -1,10 +1,9 @@
 /**
  * @file mappers.ts
  * @description Bidirectional enum mappers between Prisma DB representations and domain types
- *              for Provider, ThreadStrategy, TweetStatus, MediaKind, and SubscriptionTier.
+ *              for Provider, ThreadStrategy and TweetStatus.
  * @layer infrastructure
  */
-import type { SubscriptionTier } from "@shared/types";
 
 // Database type definitions
 export type Provider =
@@ -19,9 +18,6 @@ export type Provider =
   | "LINKEDIN"
   | "BLUESKY"
   | "THREADS";
-export type PrismaSubscriptionTier = "BASIC" | "PRO" | "ENTERPRISE";
-export type PrismaThreadStrategy = "SEQUENTIAL" | "INSTANT" | "BATCH";
-export type PrismaTweetStatus = "PENDING" | "PUBLISHED" | "FAILED";
 
 type AppProvider =
   | "x"
@@ -37,72 +33,54 @@ type AppProvider =
   | "threads";
 
 /**
- * Maps database Provider enum to application provider string
+ * @description Maps the database Provider enum to the application provider string.
+ * @param provider - The stored provider.
+ * @returns The provider in lower case.
  */
 export function mapProviderFromDB(provider: Provider): AppProvider {
   return provider.toLowerCase() as AppProvider;
 }
 
 /**
- * Maps application provider string to database Provider enum
+ * @description Maps the application provider string to the database Provider enum.
+ * @param provider - The application provider.
+ * @returns The provider in upper case.
  */
 export function mapProviderToDB(provider: AppProvider): Provider {
   return provider.toUpperCase() as Provider;
 }
 
 /**
- * @deprecated SubscriptionTier mapping no longer needed with AccountSubscription model.
- */
-export function mapSubscriptionTierFromDB(tier: PrismaSubscriptionTier): SubscriptionTier {
-  return tier as SubscriptionTier;
-}
-
-/**
- * @deprecated SubscriptionTier mapping no longer needed with AccountSubscription model.
- */
-export function mapSubscriptionTierToDB(tier: SubscriptionTier): PrismaSubscriptionTier {
-  return tier as PrismaSubscriptionTier;
-}
-
-/**
- * @deprecated Use AccountSubscription.maxProjects instead.
- */
-export function getMaxProjectsForTier(tier: SubscriptionTier): number {
-  switch (tier) {
-    case "BASIC":
-      return 1;
-    case "PRO":
-      return 3;
-    case "ENTERPRISE":
-      return 5;
-    default:
-      return 1;
-  }
-}
-
-/**
- * Maps database thread strategy to application type
+ * @description Maps the stored thread strategy to the application type; the values are shared.
+ * @param strategy - The stored strategy.
+ * @returns The same strategy.
  */
 export function mapThreadStrategyFromDB<T extends string>(strategy: T): T {
   return strategy;
 }
 
 /**
- * Maps application thread strategy to database type
+ * @description Maps the application thread strategy to the stored type; the values are shared.
+ * @param strategy - The application strategy.
+ * @returns The same strategy.
  */
 export function mapThreadStrategyToDB<T extends string>(strategy: T): T {
   return strategy;
 }
 
 /**
- * Maps database tweet status to application type
+ * @description Maps the stored tweet status to the application type; the values are shared.
+ * @param status - The stored status.
+ * @returns The same status.
  */
 export function mapTweetStatusFromDB<T extends string>(status: T): T {
   return status;
 }
 
 /**
- * Maps application tweet status to database type
+ * @description Maps the application tweet status to the stored type; the values are shared.
+ * @param status - The application status.
+ * @returns The same status.
  */
 export function mapTweetStatusToDB<T extends string>(status: T): T {
   return status;

@@ -189,33 +189,6 @@ describe("PostRepository — media rows", () => {
       { id: "m-1", type: "image", url: "https://cdn.example.com/a.jpg", w: 1080 },
     ]);
   });
-
-  it("addMediaToPost writes the media kind as the lowercase MediaKind value", async () => {
-    const postMediaCreate = vi.fn(async () => ({}));
-    const client = {
-      post: { findUnique: vi.fn(async () => ({ id: "post-1", accountId: "acc-1" })) },
-      postMedia: { create: postMediaCreate },
-    } as unknown as PrismaClient;
-    const repository = createPostRepository(PASS_THROUGH, client);
-
-    const result = await repository.addMediaToPost("post-1", {
-      id: "m-2",
-      type: "video",
-      url: "https://cdn.example.com/b.mp4",
-      durationMs: 4000,
-    });
-
-    expect(result).toEqual({ ok: true, value: undefined });
-    expect(postMediaCreate).toHaveBeenCalledWith({
-      data: {
-        postId: "post-1",
-        accountId: "acc-1",
-        url: "https://cdn.example.com/b.mp4",
-        type: "video",
-        durationMs: 4000,
-      },
-    });
-  });
 });
 
 describe("PostAggregateMapper.toDomain — the stored content locale", () => {

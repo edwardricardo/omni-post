@@ -8,7 +8,6 @@
 export type {
   TimeRange,
   ProviderType,
-  ContentType,
   MetricType,
   // GetAnalytics types
   GetAnalyticsInput,
@@ -18,16 +17,10 @@ export type {
   ComparePerformanceInput,
   ComparePerformanceOutput,
   PerformanceSnapshot,
-  // PredictEngagement types
-  PredictEngagementInput,
-  PredictEngagementOutput,
-  OptimalTimeSlot,
-  TimingPrediction,
   // CalculateROI types
   CalculateROIInput,
   CalculateROIOutput,
   InvestmentDetails,
-  ROIBreakdown,
   ChannelROI,
 } from "./types.js";
 

@@ -30,7 +30,6 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { setupServer } from "msw/node";
 import { http, HttpResponse } from "msw";
-import { resetFallbackManager } from "@adapters/fallback-strategies";
 import { TelegramAdapter } from "@providers/telegram";
 import { LinkedInAdapter } from "@providers/linkedin";
 import type { PublishInput } from "@ports/core";
@@ -100,7 +99,6 @@ describe("circuit-breaker write fail-fast — E2E smoke (PR3)", () => {
 
   after(() => {
     server.close();
-    resetFallbackManager();
   });
 
   // ──────────────────────────────────────────────────────────────────────────

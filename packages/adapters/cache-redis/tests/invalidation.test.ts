@@ -11,7 +11,6 @@
 import { describe, it, afterAll, expect, vi } from "vitest";
 import { CacheInvalidationManager } from "../src/invalidation.js";
 import { L1CacheManager } from "../src/l1-cache.js";
-import { AccessPatternTracker } from "../src/access-patterns.js";
 import type { InternalCacheStats, CacheItem } from "../src/types.js";
 import type { Result } from "@shared/types";
 
@@ -20,7 +19,6 @@ import type { Result } from "@shared/types";
 class FakeRedis {
   private store = new Map<string, string>();
   private sets = new Map<string, Set<string>>();
-  private ttls = new Map<string, number>();
   private pipelineOps: Array<() => void> = [];
 
   async get(key: string): Promise<string | null> {
@@ -62,30 +60,8 @@ class FakeRedis {
     return added;
   }
 
-  async expire(key: string, seconds: number): Promise<number> {
-    this.ttls.set(key, seconds);
-    return 1;
-  }
-
   async exists(key: string): Promise<number> {
     return this.store.has(key) || this.sets.has(key) ? 1 : 0;
-  }
-
-  pipeline() {
-    const ops: Array<() => void> = [];
-    const pipe = {
-      expire: (key: string, seconds: number) => {
-        ops.push(() => {
-          this.ttls.set(key, seconds);
-        });
-        return pipe;
-      },
-      exec: async () => {
-        ops.forEach((fn) => fn());
-        return [];
-      },
-    };
-    return pipe;
   }
 
   // Test helper: direct store inspection
@@ -95,10 +71,6 @@ class FakeRedis {
 
   _setHas(setKey: string, member: string): boolean {
     return this.sets.get(setKey)?.has(member) ?? false;
-  }
-
-  _getTTL(key: string): number | undefined {
-    return this.ttls.get(key);
   }
 }
 
@@ -119,9 +91,8 @@ function makeItem<T>(data: T, tags: string[] = []): CacheItem<T> {
 function makeDependencyTest() {
   const redis = new FakeRedis();
   const l1 = new L1CacheManager(makeStats());
-  const tracker = new AccessPatternTracker();
-  const manager = new CacheInvalidationManager(redis as any, l1, tracker, "cache:");
-  return { redis, l1, tracker, manager };
+  const manager = new CacheInvalidationManager(redis as any, l1, "cache:");
+  return { redis, l1, manager };
 }
 
 // A simple delFn that always succeeds, mirroring what RedisCacheManager.del() does
@@ -268,8 +239,7 @@ describe("CacheInvalidationManager — invalidateByTag", { concurrency: 1 }, () 
     };
 
     const l1 = new L1CacheManager(makeStats());
-    const tracker = new AccessPatternTracker();
-    const manager = new CacheInvalidationManager(redis as any, l1, tracker, "cache:");
+    const manager = new CacheInvalidationManager(redis as any, l1, "cache:");
 
     const result = await manager.invalidateByTag("any-tag");
     expect(result.ok).toBe(false);
@@ -323,117 +293,10 @@ describe("CacheInvalidationManager — invalidateByPattern", { concurrency: 1 },
     };
 
     const l1 = new L1CacheManager(makeStats());
-    const tracker = new AccessPatternTracker();
-    const manager = new CacheInvalidationManager(redis as any, l1, tracker, "cache:");
+    const manager = new CacheInvalidationManager(redis as any, l1, "cache:");
 
     const result = await manager.invalidateByPattern("*");
     expect(result.ok).toBe(false);
     expect((result as any).error).toBe("CACHE_ERROR");
-  });
-});
-
-describe("CacheInvalidationManager — invalidate() with strategies", { concurrency: 1 }, () => {
-  it("immediate strategy calls delFn for each key", async () => {
-    const { manager } = makeDependencyTest();
-    const deleted: string[] = [];
-    const delFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deleted.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidate(["k1", "k2", "k3"], "immediate", delFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(3);
-    expect(deleted.includes("k1")).toBe(true);
-    expect(deleted.includes("k2")).toBe(true);
-    expect(deleted.includes("k3")).toBe(true);
-  });
-
-  it("immediate strategy accepts single string key", async () => {
-    const { manager } = makeDependencyTest();
-    const deleted: string[] = [];
-    const delFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deleted.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidate("single-key", "immediate", delFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(1);
-    expect(deleted).toEqual(["single-key"]);
-  });
-
-  it("lazy strategy removes from L1 immediately and sets Redis TTL to 1s", async () => {
-    const { manager, redis, l1 } = makeDependencyTest();
-    l1.set("lazy-k", makeItem("data"));
-
-    const result = await manager.invalidate(["lazy-k"], "lazy", successDelFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(1);
-
-    // L1 should be cleared immediately
-    expect(l1.get("lazy-k")).toBe(undefined);
-    // Redis TTL should be set to 1 second
-    expect(redis._getTTL("lazy-k")).toBe(1);
-  });
-
-  it("scheduled strategy returns ok without blocking", async () => {
-    const { manager } = makeDependencyTest();
-    const result = await manager.invalidate(["k"], "scheduled", successDelFn);
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(1);
-  });
-
-  it("smart strategy uses immediate for cold keys", async () => {
-    const { manager } = makeDependencyTest();
-    // Cold key = no access pattern recorded
-    const deleted: string[] = [];
-    const delFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deleted.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidate(["cold-key"], "smart", delFn);
-    expect(result.ok).toBe(true);
-    // Cold key should be immediately deleted
-    expect(deleted.includes("cold-key")).toBe(true);
-  });
-
-  it("smart strategy uses lazy invalidation for hot keys (high frequency + recent)", async () => {
-    const { manager, l1, tracker } = makeDependencyTest();
-
-    // Simulate a hot key: high frequency + accessed recently
-    const now = Date.now();
-    for (let i = 0; i < 15; i++) {
-      tracker.updatePattern("hot-key", now - i * 1000); // 15 accesses, all within last 15s
-    }
-
-    l1.set("hot-key", makeItem("data"));
-
-    const immediatelyDeleted: string[] = [];
-    const delFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      immediatelyDeleted.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidate(["hot-key"], "smart", delFn);
-    expect(result.ok).toBe(true);
-    // Hot key should NOT be in immediatelyDeleted (uses lazy instead)
-    expect(immediatelyDeleted.includes("hot-key")).toBe(false);
-    // L1 should be cleared
-    expect(l1.get("hot-key")).toBe(undefined);
-  });
-
-  it("unknown strategy falls back to immediate", async () => {
-    const { manager } = makeDependencyTest();
-    const deleted: string[] = [];
-    const delFn = async (key: string): Promise<Result<boolean, "CACHE_ERROR">> => {
-      deleted.push(key);
-      return { ok: true, value: true };
-    };
-
-    const result = await manager.invalidate(["k"], "unknown" as any, delFn);
-    expect(result.ok).toBe(true);
-    expect(deleted.includes("k")).toBe(true);
   });
 });
