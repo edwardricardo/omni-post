@@ -69,9 +69,9 @@ grep -rnE "prisma\.\w+\.(findMany|findFirst|update|delete|count|aggregate)" \
 
 ```
 apps/api/src/events/EventStore.ts:148           tx.$executeRaw — INSERT stored_events
-apps/api/src/events/EventStore.ts:386           prisma.$executeRaw — DELETE stored_events
-apps/api/src/infrastructure/repositories/PrismaStyleGuideRuleRepository.ts:185  pgvector UPDATE
-apps/api/src/infrastructure/repositories/PrismaGlossaryRepository.ts:166        pgvector UPDATE
+apps/api/src/events/EventStore.ts:307           prisma.$executeRaw — DELETE stored_events
+apps/api/src/infrastructure/repositories/PrismaStyleGuideRuleRepository.ts:161  pgvector UPDATE
+apps/api/src/infrastructure/repositories/PrismaGlossaryRepository.ts:142        pgvector UPDATE
 ```
 
 Classification:
@@ -79,9 +79,9 @@ Classification:
 | Site                                    | Table            | Tenant-scoped? | Verdict                                                      |
 | --------------------------------------- | ---------------- | -------------- | ------------------------------------------------------------ |
 | `EventStore.ts:148` (INSERT)            | `stored_events`  | NO (global)    | OK — fitness #23 exemption justified                         |
-| `EventStore.ts:386` (DELETE cleanup)    | `stored_events`  | NO (global)    | OK — fitness #23 exemption justified                         |
-| `PrismaStyleGuideRuleRepository.ts:185` | `StyleGuideRule` | YES            | **FIXED in S2.1d** — added `AND "accountId" = ${ctx}` clause |
-| `PrismaGlossaryRepository.ts:166`       | `Glossary`       | YES            | **FIXED in S2.1d** — added `AND "accountId" = ${ctx}` clause |
+| `EventStore.ts:307` (DELETE cleanup)    | `stored_events`  | NO (global)    | OK — fitness #23 exemption justified                         |
+| `PrismaStyleGuideRuleRepository.ts:161` | `StyleGuideRule` | YES            | **FIXED in S2.1d** — added `AND "accountId" = ${ctx}` clause |
+| `PrismaGlossaryRepository.ts:142`       | `Glossary`       | YES            | **FIXED in S2.1d** — added `AND "accountId" = ${ctx}` clause |
 
 The 2 pgvector adapters now read `requireTenantContext().accountId` and add
 it to the WHERE clause. The fitness #23 exception entries can be removed

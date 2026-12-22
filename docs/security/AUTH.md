@@ -248,18 +248,18 @@ if (!user) {
 
 ### Client App (`apps/client`)
 
-| File                                   | Purpose                                                                                        |
-| -------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `app/actions/auth.ts`                  | `loginAction()`, `completeMfaLoginAction()`, `registerAction()` — Server Actions for auth      |
-| `app/api/backend/[...path]/route.ts`   | API proxy that reads `customer-session`, injects the Bearer token and manages the auth cookies |
-| `proxy.ts`                             | Route gate on cookie presence, composed with locale routing                                    |
-| `components/auth/MfaChallengeForm.tsx` | Client component: the MFA step-2 form, submitted to `completeMfaLoginAction()`                 |
-| `lib/auth/sessionCookie.ts`            | Cookie names and lifetimes, the setters and clearers, and token extraction from auth responses |
-| `lib/auth/authApi.ts`                  | Browser calls to `/api/backend/auth/customer/*` (`me`, login, MFA, logout, refresh)            |
-| `lib/auth/authContext.tsx`             | Client-side auth context (user state, login/logout triggers)                                   |
-| `lib/api/client.ts`                    | Centralized API client using `/api/backend` proxy                                              |
+| File                                   | Purpose                                                                                                                       |
+| -------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `app/actions/auth.ts`                  | `loginAction()`, `completeMfaLoginAction()`, `registerAction()` — Server Actions for auth                                     |
+| `app/api/backend/[...path]/route.ts`   | API proxy that reads `customer-session`, injects the Bearer token and manages the auth cookies                                |
+| `proxy.ts`                             | Route gate on cookie presence, composed with locale routing                                                                   |
+| `components/auth/MfaChallengeForm.tsx` | Client component: the MFA step-2 form, submitted to `completeMfaLoginAction()`                                                |
+| `lib/auth/sessionCookie.ts`            | Cookie names and lifetimes, the setters and clearers, and token extraction from auth responses                                |
+| `lib/auth/authApi.ts`                  | Browser calls to `/api/backend/auth/customer/*` (`me`, MFA login step 2, logout, refresh, password reset, email verification) |
+| `lib/auth/authContext.tsx`             | Client-side auth context (user state, MFA completion and logout triggers, session renewal)                                    |
+| `lib/api/client.ts`                    | Centralized API client using `/api/backend` proxy                                                                             |
 
-`useAuth()` (`lib/auth/authContext.tsx`) exposes `user`, `isLoading`, `isAuthenticated` and `error`, and five actions: `login`, which resolves to `null` on a completed login or to an `MfaChallenge` when the account requires a second factor, `completeMfaLogin`, `register`, `logout` and `refreshSession`. It holds no token: the tokens live only in the httpOnly cookies.
+`useAuth()` (`lib/auth/authContext.tsx`) exposes `user`, `isLoading`, `isAuthenticated` and `error`, and two actions, `completeMfaLogin` and `logout`. The provider reads the session on mount, renews it every twelve minutes while a user is signed in and signs out when a renewal fails. It holds no token: the tokens live only in the httpOnly cookies.
 
 ### Admin App (`apps/admin`)
 

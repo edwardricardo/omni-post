@@ -109,7 +109,7 @@ External sources validated per batch. Consult it BEFORE any new research, to avo
 ### neverthrow / Result<T,E> canon — current
 
 - **URL:** https://github.com/supermacro/neverthrow
-- **Summary:** the `Result<T, E>` pattern. Throws are OK at boundaries with libs (e.g., crypto, HTTP) and for exceptional conditions. NO throw in domain/application — propagate via Result. The custom Result in `packages/shared/src/types.ts:71-76` is the repo's SoT (`Ok<T> | Err<E>` + the helpers `ok`, `err`, `isOk`, `isErr`, `unwrap`, `unwrapOr`).
+- **Summary:** the `Result<T, E>` pattern. Throws are OK at boundaries with libs (e.g., crypto, HTTP) and for exceptional conditions. NO throw in domain/application — propagate via Result. The custom Result in `packages/shared/src/types.ts:66-71` is the repo's SoT (`Ok<T> | Err<E>` + the helpers `ok`, `err`, `isOk`, `isErr`, `unwrap`, `unwrapOr`).
 - **Consumed by:** original T2-G (2026-04-23) + canon revisited (2026-05-04) — confirmed current, no canon changes. Fitness #4 is still clean (0 raw throws in domain/application).
 
 ### DomainError hierarchy — apps/api/src/domain/errors/DomainError.ts
