@@ -41,16 +41,6 @@ interface ThreadPerformanceScore {
   recommendations: string[];
 }
 
-interface EngagementTrend {
-  tweetSequence: number;
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  engagementRate: number;
-  timestamp: Date;
-}
-
 interface ThreadAnalyticsSummary {
   totalThreads: number;
   completedThreads: number;
@@ -87,7 +77,15 @@ export class ThreadAnalytics {
     this.threadRepository = threadRepository;
   }
 
-  // Calculate comprehensive thread metrics
+  /**
+   * @method getThreadMetrics
+   * @description Reads the metrics of one thread through the cache (300 seconds, tag `analytics:thread`). The
+   *              metrics count the published, failed and pending tweets, sum the X analytics of the thread's tweets,
+   *              and derive the completion rate, the engagement per published tweet, the publish duration and a rating.
+   *              The thread is looked up by id alone, with no account or project scope.
+   * @param threadId - Thread id
+   * @returns The thread metrics, or null when the thread does not exist or the computation failed (the failure is logged)
+   */
   async getThreadMetrics(threadId: string): Promise<ThreadMetrics | null> {
     const cacheKey = `${this.cachePrefix}metrics:${threadId}`;
     return this.cache.getOrSet(cacheKey, () => this.computeThreadMetrics(threadId), {
@@ -173,7 +171,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Calculate thread performance score with recommendations
+  /**
+   * @method calculatePerformanceScore
+   * @description Scores a thread from its metrics: engagement against a benchmark of 50 engagements per tweet
+   *              (capped at 100), completion as its completion rate, and timing from the publish duration (100 from
+   *              2 to 8 hours, 80 from 1 to 2 and from 8 to 12 hours, 60 under 1 hour, 40 over 12 hours). The overall
+   *              score weighs them 0.5, 0.3 and 0.2. Recommendations are added for low engagement, low completion,
+   *              poor timing, a thread under 3 tweets and engagement above the benchmark.
+   * @param threadId - Thread id
+   * @returns The scores and recommendations, or null when the thread has no metrics or the computation failed (the failure is logged)
+   */
   async calculatePerformanceScore(threadId: string): Promise<ThreadPerformanceScore | null> {
     try {
       const metrics = await this.getThreadMetrics(threadId);
@@ -242,62 +249,17 @@ export class ThreadAnalytics {
     }
   }
 
-  // Get engagement trends for a thread
-  async getEngagementTrends(threadId: string): Promise<EngagementTrend[]> {
-    try {
-      const thread = await this.threadRepository.getById(threadId);
-
-      if (!thread) return [];
-
-      // Get all tweet IDs at once
-      const tweetIds = thread.tweets
-        .filter((tweet) => tweet.tweetId && tweet.publishedAt)
-        .map((tweet) => tweet.tweetId!);
-
-      // Single query to get all analytics (result used for latestAnalyticsMap below)
-      await this.analyticsRepository.getByPostIds(tweetIds, {
-        provider: "X",
-      });
-
-      // Get latest analytics for each tweet
-      const latestAnalyticsMap = new Map(
-        await this.analyticsRepository
-          .getLatestForPosts(tweetIds)
-          .then((data) => data.map((a) => [a.postId, a]))
-      );
-
-      const trends: EngagementTrend[] = [];
-
-      for (const tweet of thread.tweets) {
-        if (!tweet.tweetId || !tweet.publishedAt) continue;
-
-        const analytics = latestAnalyticsMap.get(tweet.tweetId);
-
-        if (analytics) {
-          const totalEngagements =
-            (analytics.likes || 0) + (analytics.comments || 0) + (analytics.shares || 0);
-          const engagementRate = analytics.views ? (totalEngagements / analytics.views) * 100 : 0;
-
-          trends.push({
-            tweetSequence: tweet.sequenceNumber,
-            views: analytics.views || 0,
-            likes: analytics.likes || 0,
-            comments: analytics.comments || 0,
-            shares: analytics.shares || 0,
-            engagementRate,
-            timestamp: tweet.publishedAt,
-          });
-        }
-      }
-
-      return trends;
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to get engagement trends");
-      return [];
-    }
-  }
-
-  // Get analytics summary for an account/project
+  /**
+   * @method getAnalyticsSummary
+   * @description Summarizes the threads created in the last `days` days for a project, or for an account when no
+   *              project is given: totals, average completion and engagement, the five threads with the highest
+   *              engagement per tweet, the comparison by strategy and the daily and weekly engagement trends. With
+   *              neither a project nor an account no thread is read and the summary is empty.
+   * @param projectId - Project to scope the threads to; takes precedence over the account
+   * @param accountId - Account to scope the threads to when no project is given
+   * @param days - Length of the period in days; defaults to 30
+   * @returns The summary; an empty summary when the read failed (the failure is logged)
+   */
   async getAnalyticsSummary(
     projectId?: string,
     accountId?: string,
@@ -393,7 +355,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Compare thread strategies
+  /**
+   * @method compareStrategies
+   * @description Compares the thread strategies of a project, or of an account when no project is given: per
+   *              strategy the average engagement per tweet, the average completion, the thread count and the share
+   *              of threads with a completion rate of at least 90 and more than 10 engagements per tweet. With
+   *              neither a project nor an account no thread is read and the result is empty.
+   * @param projectId - Project to scope the threads to; takes precedence over the account
+   * @param accountId - Account to scope the threads to when no project is given
+   * @returns The strategies, highest success rate first; an empty list when the read failed (the failure is logged)
+   */
   async compareStrategies(
     projectId?: string,
     accountId?: string
@@ -466,7 +437,16 @@ export class ThreadAnalytics {
     }
   }
 
-  // Private helper methods
+  /**
+   * @method calculatePerformanceRating
+   * @description Rates a thread from a weighted score: engagement per tweet over 10 at 0.4, completion rate over
+   *              100 at 0.4 and the tweet count (capped at 10) over 10 at 0.2. A score of 0.8 or more is
+   *              "excellent", 0.6 "good", 0.4 "average" and anything lower "poor".
+   * @param avgEngagement - Average engagements per published tweet
+   * @param completionRate - Share of published tweets, in percent
+   * @param totalTweets - Number of tweets in the thread
+   * @returns The rating
+   */
   public calculatePerformanceRating(
     avgEngagement: number,
     completionRate: number,
@@ -637,11 +617,4 @@ export class ThreadAnalytics {
   }
 
   // Cleanup method — invalidates all entries tagged "analytics:thread"
-  async cleanup(): Promise<void> {
-    try {
-      await this.cache.invalidateByTag("analytics:thread");
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to cleanup thread analytics cache");
-    }
-  }
 }

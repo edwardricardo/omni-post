@@ -21,7 +21,6 @@ import type { GetMediaAssetsQuery } from "@core/assets/GetMediaAssetsQuery.js";
 import type { CreateAssetTagUseCase } from "@core/assets/CreateAssetTagUseCase.js";
 import type { ListAssetTagsQuery } from "@core/assets/ListAssetTagsQuery.js";
 import type { CreateAssetFolderUseCase } from "@core/assets/CreateAssetFolderUseCase.js";
-import type { ImportFromGoogleDriveUseCase } from "@core/assets/ImportFromGoogleDriveUseCase.js";
 import type { AssetTagRepository } from "@core/domain/repositories/AssetTagRepository.js";
 import type { AssetFolderRepository } from "@core/domain/repositories/AssetFolderRepository.js";
 
@@ -80,14 +79,6 @@ const CreateFolderBodySchema = z.object({
   parentId: z.string().uuid().optional(),
 });
 
-const ImportGoogleDriveBodySchema = z.object({
-  fileId: z.string().min(1, { message: "Google Drive file ID is required" }),
-  accessToken: z.string().min(1, { message: "Google access token is required" }),
-  fileName: z.string().min(1, { message: "File name is required" }).max(255),
-  mimeType: z.string().min(1, { message: "MIME type is required" }),
-  folderId: z.string().uuid().optional(),
-});
-
 // ============================================================================
 // Route Handler Implementation
 // ============================================================================
@@ -110,8 +101,7 @@ class AssetRouteHandler extends BaseRouteHandler {
     private readonly listTagsQuery: ListAssetTagsQuery,
     private readonly createFolderUseCase: CreateAssetFolderUseCase,
     private readonly assetTagRepository: AssetTagRepository,
-    private readonly assetFolderRepository: AssetFolderRepository,
-    private readonly importFromGoogleDriveUseCase: ImportFromGoogleDriveUseCase
+    private readonly assetFolderRepository: AssetFolderRepository
   ) {
     super();
   }
@@ -146,6 +136,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method listAssets
    * @description GET /api/assets -- Lists media assets with filters and pagination.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async listAssets(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -191,6 +183,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method createAsset
    * @description POST /api/assets -- Creates a new media asset.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async createAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -231,6 +225,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method getAsset
    * @description GET /api/assets/:id -- Gets a single media asset by ID.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async getAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -263,6 +259,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method updateAsset
    * @description PATCH /api/assets/:id -- Updates a media asset.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async updateAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -301,6 +299,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method deleteAsset
    * @description DELETE /api/assets/:id -- Soft-deletes a media asset.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async deleteAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -330,6 +330,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method tagAsset
    * @description POST /api/assets/:id/tags -- Replaces tags on a media asset.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async tagAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -363,50 +365,14 @@ class AssetRouteHandler extends BaseRouteHandler {
   }
 
   // --------------------------------------------------------------------------
-  // Import endpoints
-  // --------------------------------------------------------------------------
-
-  /**
-   * @method importFromGoogleDrive
-   * @description POST /api/assets/import/google-drive -- Imports a file from Google Drive.
-   */
-  async importFromGoogleDrive(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const accountId = this.getAccountId(request);
-    if (!accountId) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const bodyValidation = await this.validateBody(ctx, ImportGoogleDriveBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const body = bodyValidation.value;
-    const result = await this.importFromGoogleDriveUseCase.execute({
-      accountId,
-      fileId: body.fileId,
-      accessToken: body.accessToken,
-      fileName: body.fileName,
-      mimeType: body.mimeType,
-      ...(body.folderId !== undefined && { folderId: body.folderId }),
-    });
-
-    if (!result.ok) {
-      return this.sendError(ctx, this.mapErrorCode(result.error.code), result.error.message);
-    }
-
-    this.sendSuccess(ctx, result.value, 201);
-  }
-
-  // --------------------------------------------------------------------------
   // Tag endpoints
   // --------------------------------------------------------------------------
 
   /**
    * @method listTags
    * @description GET /api/assets/tags -- Lists all asset tags for the account.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async listTags(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -428,6 +394,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method createTag
    * @description POST /api/assets/tags -- Creates a new asset tag.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async createTag(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -459,6 +427,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method deleteTag
    * @description DELETE /api/assets/tags/:id -- Deletes an asset tag.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async deleteTag(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -488,6 +458,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method listFolders
    * @description GET /api/assets/folders -- Lists all asset folders for the account.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async listFolders(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -504,6 +476,8 @@ class AssetRouteHandler extends BaseRouteHandler {
   /**
    * @method createFolder
    * @description POST /api/assets/folders -- Creates a new asset folder.
+   * @param request - Authenticated client request; its customer user supplies the account id
+   * @param reply - Fastify reply the response is written to
    */
   async createFolder(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
@@ -551,8 +525,7 @@ const assetRoutes: FastifyPluginAsync = async (app) => {
     app.container.resolve<ListAssetTagsQuery>(TOKENS.ListAssetTagsQuery),
     app.container.resolve<CreateAssetFolderUseCase>(TOKENS.CreateAssetFolderUseCase),
     app.container.resolve<AssetTagRepository>(TOKENS.AssetTagRepository),
-    app.container.resolve<AssetFolderRepository>(TOKENS.AssetFolderRepository),
-    app.container.resolve<ImportFromGoogleDriveUseCase>(TOKENS.ImportFromGoogleDriveUseCase)
+    app.container.resolve<AssetFolderRepository>(TOKENS.AssetFolderRepository)
   );
 
   // -- Tag routes (registered BEFORE parameterized asset routes to avoid conflicts) --
@@ -602,17 +575,6 @@ const assetRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Assets"], summary: "Create asset folder" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.createFolder(request, reply)
-  );
-
-  // -- Import routes (before parameterized asset routes to avoid conflicts) --
-
-  app.post(
-    "/assets/import/google-drive",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Assets"], summary: "Import file from Google Drive" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.importFromGoogleDrive(request, reply)
   );
 
   // -- Media Asset routes --

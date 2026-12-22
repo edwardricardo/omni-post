@@ -41,7 +41,12 @@ export class TrajectoryRecorder {
     return out.delta;
   }
 
-  /** Immutable snapshot for the port's `AgentTrajectory`. */
+  /**
+   * @method snapshot
+   * @description Copies the recorded steps and totals them, for the port's `AgentTrajectory`. Later records do not
+   *              change a snapshot already taken.
+   * @returns The steps in recording order, their count and the sum of their token costs
+   */
   snapshot(): { steps: readonly TrajectoryStep[]; totalSteps: number; totalTokenCost: number } {
     return {
       steps: [...this.steps],
@@ -49,23 +54,6 @@ export class TrajectoryRecorder {
       totalTokenCost: this.steps.reduce((acc, s) => acc + s.tokenCost, 0),
     };
   }
-}
-
-/**
- * State of the repurpose plan→act→reflect graph. `attempts` + the engine
- * recursion limit bound the reflect↔act loop; `approved` is the
- * human-in-the-loop gate before any irreversible downstream publish. The
- * publish itself is performed by the worker, not by this graph.
- */
-export interface RepurposeGraphState {
-  readonly sourceContent: string;
-  readonly sourcePlatform: string;
-  readonly targetPlatform: string;
-  plan?: { strategy: string; angles: string[] };
-  draft?: string;
-  critique?: { acceptable: boolean; feedback: string };
-  attempts: number;
-  approved?: boolean;
 }
 
 /** Decision merged into state when a HITL interrupt is resumed. */

@@ -7,7 +7,6 @@
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
 import { ChangeAccountSubscriptionUseCase } from "@core/billing/ChangeAccountSubscriptionUseCase.js";
-import { UpdatePricingConfigUseCase } from "@core/billing/UpdatePricingConfigUseCase.js";
 import { PrismaChangeSubscriptionRepository } from "../repositories/PrismaChangeSubscriptionRepository.js";
 import {
   GatewayAdapterRegistry,
@@ -118,23 +117,6 @@ export function setupBillingUseCases(container: Container): void {
     () =>
       new ChangeAccountSubscriptionUseCase(
         new PrismaChangeSubscriptionRepository(container.resolve<PrismaClient>(TOKENS.PrismaClient))
-      )
-  );
-
-  // UpdatePricingConfigUseCase requires PricingConfigRepository + NotificationJobDispatcher adapters.
-  // These will be created when the grandfathering flow is wired through the use case.
-  // For now, pricing CRUD goes through pricingRoutes.ts handlers directly.
-  container.register<UpdatePricingConfigUseCase>(
-    TOKENS.UpdatePricingConfigUseCase,
-    () =>
-      new UpdatePricingConfigUseCase(
-        {
-          updateEntity: async () => {},
-          findAffectedSubscriptions: async () => [],
-          setSubscriptionStatus: async () => {},
-          createPriceHistory: async () => {},
-        },
-        { dispatch: async () => {} }
       )
   );
 }

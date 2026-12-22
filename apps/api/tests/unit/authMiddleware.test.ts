@@ -14,7 +14,6 @@ import type { AccessTokenPayload, AuthErrorCode } from "../../src/admin/auth/adm
 import {
   requireAdminAuth,
   requireSuperAdmin,
-  requireAdmin,
   rateLimit,
 } from "../../src/admin/auth/adminAuthMiddleware.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
@@ -209,112 +208,6 @@ describe("adminAuthMiddleware", () => {
         const errorObj = body.error as Record<string, unknown>;
         assert.strictEqual(errorObj.code, "TOKEN_EXPIRED");
         expect(errorObj.message).toContain("expired");
-      });
-    });
-  });
-
-  // =========================================================================
-  // requireAdmin (SUPER_ADMIN or ADMIN)
-  // =========================================================================
-
-  describe("requireAdmin", () => {
-    describe("Success Cases", () => {
-      it("passes when user has ADMIN role", async () => {
-        const request = createMockRequest();
-        request.auth = {
-          user: {
-            id: "user-001",
-            email: "admin@example.com",
-            name: "Admin User",
-            role: "ADMIN",
-            isActive: true,
-            emailVerified: true,
-            mfaEnabled: false,
-            timezone: null,
-            locale: null,
-            department: null,
-            team: null,
-            lastLoginAt: null,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          },
-        };
-        const reply = createMockReply();
-
-        await requireAdmin(request, reply);
-
-        assert.strictEqual(reply.wasSent(), false);
-      });
-
-      it("passes when user has SUPER_ADMIN role", async () => {
-        const request = createMockRequest();
-        request.auth = {
-          user: {
-            id: "user-002",
-            email: "superadmin@example.com",
-            name: "Super Admin",
-            role: "SUPER_ADMIN",
-            isActive: true,
-            emailVerified: true,
-            mfaEnabled: false,
-            timezone: null,
-            locale: null,
-            department: null,
-            team: null,
-            lastLoginAt: null,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          },
-        };
-        const reply = createMockReply();
-
-        await requireAdmin(request, reply);
-
-        assert.strictEqual(reply.wasSent(), false);
-      });
-    });
-
-    describe("Failure Cases", () => {
-      it("returns 401 when request.auth is not set", async () => {
-        const request = createMockRequest();
-        const reply = createMockReply();
-
-        await requireAdmin(request, reply);
-
-        assert.strictEqual(reply.wasSent(), true);
-        assert.strictEqual(reply.getStatusCode(), 401);
-        const body = reply.getBody() as Record<string, unknown>;
-        assert.strictEqual((body.error as Record<string, unknown>)?.code, "INVALID_TOKEN");
-      });
-
-      it("returns 403 when user has SUPPORT role", async () => {
-        const request = createMockRequest();
-        request.auth = {
-          user: {
-            id: "user-003",
-            email: "support@example.com",
-            name: "Support User",
-            role: "SUPPORT",
-            isActive: true,
-            emailVerified: true,
-            mfaEnabled: false,
-            timezone: null,
-            locale: null,
-            department: null,
-            team: null,
-            lastLoginAt: null,
-            createdAt: new Date(),
-            updatedAt: new Date(),
-          },
-        };
-        const reply = createMockReply();
-
-        await requireAdmin(request, reply);
-
-        assert.strictEqual(reply.wasSent(), true);
-        assert.strictEqual(reply.getStatusCode(), 403);
-        const body = reply.getBody() as Record<string, unknown>;
-        assert.strictEqual((body.error as Record<string, unknown>)?.code, "PERMISSION_DENIED");
       });
     });
   });

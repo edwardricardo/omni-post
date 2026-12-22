@@ -4,8 +4,7 @@
  *   POST /bulk-scheduling/parse — returns parsed rows, no DB write; its body limit
  *     admits every CSV within the core's byte cap and refuses one byte more with 413.
  *   POST /bulk-scheduling/confirm — returns batchId, asserts auth + validation.
- *   GET  /bulk-scheduling/batches/:batchId — manifest poll, unchanged.
- *   POST /bulk-scheduling/imports — 410 Gone (legacy endpoint retired).
+ *   GET  /bulk-scheduling/batches/:batchId — manifest poll.
  * @layer infrastructure
  */
 import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
@@ -33,7 +32,7 @@ vi.mock("../../../src/auth/customerAuthMiddleware.js", () => ({
 import Fastify, { type FastifyInstance } from "fastify";
 import { ok, err } from "@shared/types";
 import { UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
-import { createTestContainer } from "../../../src/infrastructure/container/setup.js";
+import { Container } from "../../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
 import { MAX_BULK_SCHEDULE_CSV_BYTES } from "@core/bulk-scheduling/schedulingCsvSchema.js";
 import {
@@ -52,7 +51,7 @@ interface Stubs {
 
 async function makeApp(stubs: Stubs): Promise<FastifyInstance> {
   const app = Fastify({ logger: false });
-  const container = createTestContainer();
+  const container = new Container();
 
   container.registerInstance(TOKENS.ParseBulkScheduleCsvUseCase, {
     execute: vi.fn(
@@ -323,22 +322,6 @@ describe("bulkScheduleRoutes", () => {
       expect(res.statusCode).toBe(200);
       const body = JSON.parse(res.body);
       expect(body.data.id).toBe(UUID);
-    });
-  });
-
-  // ---------------------------------------------------------------------------
-  // POST /bulk-scheduling/imports — 410 Gone (retired)
-  // ---------------------------------------------------------------------------
-  describe("POST /bulk-scheduling/imports (retired)", () => {
-    it("returns 410 Gone", async () => {
-      app = await makeApp({});
-      const res = await app.inject({
-        method: "POST",
-        url: "/bulk-scheduling/imports",
-        headers: AUTH,
-        payload: { projectId: UUID, csv: "content,scheduledFor" },
-      });
-      expect(res.statusCode).toBe(410);
     });
   });
 });

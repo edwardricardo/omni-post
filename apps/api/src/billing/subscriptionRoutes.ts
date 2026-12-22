@@ -51,16 +51,6 @@ const subscriptionRoutes: FastifyPluginAsync = async (fastify) => {
     async (request, reply) => planHandler.getSpecificPlan(request, reply)
   );
 
-  // Get account subscription details
-  fastify.get(
-    "/admin/billing/accounts/:accountId/subscription",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_READ)],
-      schema: { tags: ["Billing"], summary: "Get account subscription details" },
-    },
-    async (request, reply) => accountHandler.getAccountSubscription(request, reply)
-  );
-
   // Update account subscription
   fastify.put(
     "/admin/billing/accounts/:accountId/subscription",

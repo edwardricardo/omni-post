@@ -133,56 +133,6 @@ class AdminUserHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method getUserDetail
-   * @description Returns detailed info for a single AdminUser including sessions count.
-   * @param request - Fastify request with id param
-   * @param reply - Fastify reply
-   */
-  async getUserDetail(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsResult = IdParamsSchema.safeParse(request.params);
-    if (!paramsResult.success) {
-      return this.sendError(ctx, 400, "Invalid parameters");
-    }
-
-    try {
-      const result = await this.adminUserService.getDetail(paramsResult.data.id);
-      if (!result.ok) {
-        return this.sendError(ctx, 404, "Admin user not found");
-      }
-
-      const { user, sessionsCount } = result.value;
-      return this.sendSuccess(ctx, {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          isActive: user.isActive,
-          mfaEnabled: user.mfaEnabled,
-          lastLoginAt: user.lastLoginAt,
-          department: user.department,
-          team: user.team,
-          timezone: user.timezone,
-          locale: user.locale,
-          mustChangePassword: user.mustChangePassword,
-          failedLoginAttempts: user.failedLoginAttempts,
-          lockedUntil: user.lockedUntil,
-          createdAt: user.createdAt,
-          updatedAt: user.updatedAt,
-          sessionsCount,
-        },
-      });
-    } catch (error: unknown) {
-      this.logError(ctx, "Failed to fetch admin user detail", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return this.sendError(ctx, 500, "Internal server error");
-    }
-  }
-
-  /**
    * @method updateUser
    * @description Updates an AdminUser. Role changes require SUPER_ADMIN and cannot target self.
    * @param request - Fastify request with id param and UpdateAdminUserSchema body
@@ -455,15 +405,6 @@ const adminUserRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Admin Users"], summary: "Create admin user" },
     },
     async (request, reply) => handler.createUser(request, reply)
-  );
-
-  fastify.get(
-    "/admin/users/:id",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.USER_READ)],
-      schema: { tags: ["Admin Users"], summary: "Get admin user detail" },
-    },
-    async (request, reply) => handler.getUserDetail(request, reply)
   );
 
   fastify.put(

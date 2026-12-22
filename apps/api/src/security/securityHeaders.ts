@@ -316,19 +316,6 @@ export class SecurityManager {
   }
 
   /**
-   * @method updateConfig
-   * @description Replaces the top-level sections of the configuration that the
-   *              argument names; a section it omits keeps its current value.
-   * @param newConfig - The sections to replace
-   */
-  updateConfig(newConfig: Partial<SecurityConfig>): void {
-    this.config = {
-      ...this.config,
-      ...newConfig,
-    };
-  }
-
-  /**
    * @method getConfig
    * @description Returns a shallow copy of the configuration in force.
    * @returns The current configuration

@@ -172,7 +172,6 @@ export interface PerformanceRecommendation {
 }
 
 export interface AnalyticsDataPoint {
-  provider: { toString(): string };
   capturedAt: Date;
   postId: string | null;
   views?: number | null;
@@ -195,27 +194,4 @@ export interface MetricComparison {
   }>;
   trends: Record<MetricType, TrendDataPoint[]>;
   insights: string[];
-}
-
-export interface CompetitivePositioning {
-  overallRanking: {
-    yourRank: number;
-    totalCompetitors: number;
-    percentile: number;
-    category: "leader" | "challenger" | "follower" | "niche";
-  };
-  strengthsAndWeaknesses: {
-    strengths: Array<{ metric: MetricType; advantage: number; description: string }>;
-    weaknesses: Array<{ metric: MetricType; gap: number; description: string }>;
-  };
-  competitiveGaps: Array<{
-    competitor: string;
-    gaps: Array<{ metric: MetricType; gap: number; priority: "high" | "medium" | "low" }>;
-  }>;
-  marketOpportunities: Array<{
-    opportunity: string;
-    description: string;
-    requiredImprovement: Record<MetricType, number>;
-    potentialImpact: "high" | "medium" | "low";
-  }>;
 }

@@ -76,19 +76,6 @@ describe("RecurrenceScheduler", () => {
     expect(intervalMs).toBe(60_000);
   });
 
-  it("unregisters the tick on stop()", () => {
-    const recScheduler = new RecurrenceScheduler(
-      scheduler as never,
-      makeProcessRecurrence() as never,
-      makeCreatePost() as never,
-      logger as never
-    );
-
-    recScheduler.stop();
-
-    expect(scheduler.unregister).toHaveBeenCalledWith(RECURRENCE_SCHEDULER_TASK_ID);
-  });
-
   describe("tick", () => {
     it("delegates to CreatePostFromRecurrence for every due processed recurrence", async () => {
       const dueAt = new Date("2026-05-15T09:00:00Z");

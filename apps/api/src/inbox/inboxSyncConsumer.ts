@@ -20,7 +20,6 @@ import type { UpdateChannelAuthStateUseCase } from "@core/channels/UpdateChannel
 export interface InboxSyncConsumerLogger {
   info(obj: object, msg?: string): void;
   warn(obj: object, msg?: string): void;
-  error(obj: object, msg?: string): void;
 }
 
 /** Handle returned by {@link startInboxSyncConsumer} for graceful shutdown. */

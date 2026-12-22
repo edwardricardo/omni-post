@@ -26,6 +26,7 @@ import {
 /**
  * @method setupExternalNotificationUseCases
  * @description Register all external notification dependencies in the container.
+ * @param container - Container the registrations are added to
  */
 export function setupExternalNotificationUseCases(container: Container): void {
   // Repository
@@ -52,13 +53,6 @@ export function setupExternalNotificationUseCases(container: Container): void {
         new TeamsNotifierAdapter(httpClient)
       );
     },
-    true
-  );
-
-  // Dispatcher convenience alias
-  container.register<ExternalNotificationDispatcher>(
-    TOKENS.ExternalNotificationDispatcher,
-    () => container.resolve<ExternalNotificationDispatcher>(TOKENS.ExternalNotifierPort),
     true
   );
 

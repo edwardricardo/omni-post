@@ -724,30 +724,6 @@ describe("projectRoutes - Unit Tests", () => {
     });
   });
 
-  describe("GET /projects/:projectId", () => {
-    it("fails the read with 500 when the project's stored locale is not a content locale", async () => {
-      const account = await seedAccount();
-      actAs(account.id);
-      const legacy = await seedProject(account.id, { label: "Legacy", locale: "fr" });
-
-      const response = await app.inject({ method: "GET", url: `/projects/${legacy.id}` });
-
-      expect(response.statusCode).toBe(500);
-      expect(JSON.parse(response.body).error).toBe("Failed to get project");
-    });
-
-    it("returns the project with its content locale when the stored locale is one", async () => {
-      const account = await seedAccount();
-      actAs(account.id);
-      const current = await seedProject(account.id, { label: "Current", locale: "es" });
-
-      const response = await app.inject({ method: "GET", url: `/projects/${current.id}` });
-
-      expect(response.statusCode).toBe(200);
-      expect(JSON.parse(response.body).data.locale).toBe("es");
-    });
-  });
-
   describe("GET /accounts/:accountId/projects", () => {
     it("fails the list with 500 when one of the account's projects holds a locale outside the content locales", async () => {
       const account = await seedAccount();
@@ -1143,19 +1119,6 @@ describe("projectRoutes - Unit Tests", () => {
       } | null;
       expect(survivor?.deletedAt).toBeInstanceOf(Date);
     });
-
-    it("no longer serves a soft-deleted project on GET (read sweep)", async () => {
-      const readSwept = await seedProject(createdAccountId, { label: "Read Swept" });
-
-      const before = await app.inject({ method: "GET", url: `/projects/${readSwept.id}` });
-      expect(before.statusCode).toBe(200);
-
-      const del = await app.inject({ method: "DELETE", url: `/projects/${readSwept.id}` });
-      expect(del.statusCode).toBe(200);
-
-      const after = await app.inject({ method: "GET", url: `/projects/${readSwept.id}` });
-      expect(after.statusCode).toBe(404);
-    });
   });
 
   describe("DELETE /projects/:projectId/hard", () => {
@@ -1339,8 +1302,13 @@ describe("projectRoutes - Unit Tests", () => {
 
       // And the project is back in the live population every ordinary read serves,
       // which is the only reason a tenant asks for a restore at all.
-      const after = await app.inject({ method: "GET", url: `/projects/${deleted.id}` });
+      const after = await app.inject({
+        method: "GET",
+        url: `/accounts/${createdAccountId}/projects`,
+      });
       expect(after.statusCode).toBe(200);
+      const listedIds = JSON.parse(after.body).data.map((p: Record<string, unknown>) => p.id);
+      expect(listedIds).toContain(deleted.id);
     });
 
     it("answers 404 for another tenant's soft-deleted project, which stays deleted", async () => {

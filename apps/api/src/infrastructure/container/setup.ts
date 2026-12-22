@@ -102,34 +102,3 @@ export function setupContainer(options: ContainerSetupOptions): Container {
 
   return container;
 }
-
-/**
- * @description Create a test container with mock services. An override whose value
- *   is `undefined` is skipped, never registered: the container refuses `undefined`.
- *
- * @param overrides - Service overrides for testing
- * @returns Test container
- */
-export function createTestContainer(overrides: Partial<Record<symbol, unknown>> = {}): Container {
-  const container = new Container();
-
-  // Register defaults
-  container.register(TOKENS.EventDispatcher, () => new InMemoryEventDispatcher(), true);
-
-  // Apply overrides
-  for (const [token, instance] of Object.entries(overrides)) {
-    if (instance !== undefined) {
-      container.registerInstance(Symbol.for(token), instance);
-    }
-  }
-
-  // Apply symbol overrides
-  for (const token of Object.getOwnPropertySymbols(overrides)) {
-    const instance = overrides[token as keyof typeof overrides];
-    if (instance !== undefined) {
-      container.registerInstance(token as symbol, instance);
-    }
-  }
-
-  return container;
-}

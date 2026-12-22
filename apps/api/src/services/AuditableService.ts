@@ -189,37 +189,6 @@ export abstract class AuditableService extends BaseService {
   }
 
   /**
-   * Log an account-level action performed by the system itself (auto-renewal,
-   * scheduled jobs) rather than a user. The audit row is written with a SYSTEM
-   * actor (no FK): `AuditLog.userId`/`customerUserId` are nullable with
-   * `onDelete: SetNull`, so a sentinel string would violate the foreign key and
-   * the write would be silently swallowed by `writeAuditLog`'s catch.
-   *
-   * @example
-   * await this.logSystemAction({
-   *   accountId: account.id,
-   *   action: 'AUTO_RENEWAL',
-   *   category: 'BILLING',
-   *   severity: 'MEDIUM',
-   *   details: { amount, billingCycle },
-   * });
-   */
-  protected async logSystemAction(options: AccountActionOptions): Promise<void> {
-    const entry: AuditLogEntry = {
-      action: options.action,
-      category: options.category,
-      severity: options.severity || "MEDIUM",
-      actor: auditActor.system(),
-      accountId: options.accountId,
-      ...(options.details !== undefined && { details: options.details }),
-      ...(options.ipAddress !== undefined && { ipAddress: options.ipAddress }),
-      ...(options.userAgent !== undefined && { userAgent: options.userAgent }),
-    };
-
-    await this.writeAuditLog(entry);
-  }
-
-  /**
    * Log a resource action (create, update, delete operations)
    *
    * @example
@@ -471,58 +440,5 @@ export abstract class AuditableService extends BaseService {
 
       throw err;
     }
-  }
-
-  /**
-   * Query audit logs for a user
-   * Note: category is stored in details field, not as a direct column
-   */
-  protected async getUserAuditLogs(
-    userId: string,
-    options?: {
-      limit?: number;
-      offset?: number;
-      action?: string;
-      startDate?: Date;
-      endDate?: Date;
-    }
-  ) {
-    return this.auditLog.findByUser(userId, options);
-  }
-
-  /**
-   * Query audit logs for a resource.
-   */
-  protected async getResourceAuditLogs(
-    resource: string,
-    resourceId: string,
-    options?: {
-      limit?: number;
-      offset?: number;
-      action?: string;
-      startDate?: Date;
-      endDate?: Date;
-    }
-  ) {
-    return this.auditLog.findByResource(resource, resourceId, options);
-  }
-
-  /**
-   * Query audit logs scoped to an account. Customer-facing flow — the caller
-   * binds `accountId` from the authenticated `TenantContext`. Admin
-   * compliance reads use `findByUser` / `findByResource` without account
-   * filter (AuditLog stays outside RLS by canon — immutable evidence).
-   */
-  protected async getAccountAuditLogs(
-    accountId: string,
-    options?: {
-      limit?: number;
-      offset?: number;
-      action?: string;
-      startDate?: Date;
-      endDate?: Date;
-    }
-  ) {
-    return this.auditLog.findByAccount(accountId, options);
   }
 }

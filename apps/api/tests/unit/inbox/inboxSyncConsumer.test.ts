@@ -13,7 +13,7 @@ import { UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import type { SyncProviderCommentsUseCase } from "@core/inbox/SyncProviderCommentsUseCase.js";
 import type { UpdateChannelAuthStateUseCase } from "@core/channels/UpdateChannelAuthStateUseCase.js";
 
-const makeLogger = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
+const makeLogger = () => ({ info: vi.fn(), warn: vi.fn() });
 
 const makeSync = (result: unknown): SyncProviderCommentsUseCase =>
   ({ execute: vi.fn(async () => result) }) as unknown as SyncProviderCommentsUseCase;

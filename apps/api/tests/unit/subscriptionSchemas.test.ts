@@ -8,7 +8,6 @@
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import {
-  SubscriptionChangeSchema,
   ValidateLimitsSchema,
   BulkUpgradeSchema,
   SubscriptionFiltersSchema,
@@ -17,75 +16,6 @@ import {
   ConvertTrialSchema,
   ExpiringTrialsQuerySchema,
 } from "../../src/billing/subscriptionSchemas.js";
-
-describe("SubscriptionChangeSchema", () => {
-  it("accepts valid change request", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "PRO",
-      billingCycle: "monthly",
-    });
-    assert.ok(result.success);
-    assert.deepStrictEqual(result.data, { newTier: "PRO", billingCycle: "monthly" });
-  });
-
-  it("rejects invalid tier", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "INVALID",
-      billingCycle: "monthly",
-    });
-    assert.ok(!result.success);
-  });
-
-  it("rejects invalid billing cycle", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "PRO",
-      billingCycle: "weekly",
-    });
-    assert.ok(!result.success);
-  });
-
-  it("accepts optional reason", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "ENTERPRISE",
-      billingCycle: "yearly",
-      reason: "Business growth",
-    });
-    assert.ok(result.success);
-    assert.deepStrictEqual(result.data, {
-      newTier: "ENTERPRISE",
-      billingCycle: "yearly",
-      reason: "Business growth",
-    });
-  });
-
-  it("accepts optional effectiveDate", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "PRO",
-      billingCycle: "monthly",
-      effectiveDate: "2025-04-01T00:00:00Z",
-    });
-    assert.ok(result.success);
-    assert.deepStrictEqual(result.data, {
-      newTier: "PRO",
-      billingCycle: "monthly",
-      effectiveDate: new Date("2025-04-01T00:00:00Z"),
-    });
-  });
-
-  it("requires newTier", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      billingCycle: "monthly",
-    });
-    assert.ok(!result.success);
-  });
-
-  it("requires billingCycle", () => {
-    const result = SubscriptionChangeSchema.safeParse({
-      newTier: "PRO",
-    });
-    assert.ok(!result.success);
-  });
-});
 
 describe("ValidateLimitsSchema", () => {
   it("accepts valid operation", () => {

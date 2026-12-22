@@ -21,7 +21,6 @@ import type { BulkScheduleQueryRepository } from "@core/domain/repositories/Bulk
 import type { OutboxWriter } from "@core/domain/repositories/OutboxWriter.js";
 import {
   CreatePostUseCase,
-  GetPostUseCase,
   UpdatePostUseCase,
   ListPostsUseCase,
   DeletePostUseCase,
@@ -45,7 +44,11 @@ import type { PrismaClient } from "@infra/prisma";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 
 /**
- * Register all post use cases in the container
+ * @description Registers, as lazily built singletons, the post use cases and queries (create, update, list, delete,
+ *   schedule, archive, hard delete and duplicate in batch, complete publishing, thread and global listings) and the
+ *   bulk scheduling use cases, dispatch event handler and reconciliation service. The dependencies each one needs
+ *   are resolved from the same container when it is first requested.
+ * @param container - Container the registrations are added to
  */
 export function setupPostUseCases(container: Container): void {
   // Register Post Use Cases
@@ -58,11 +61,6 @@ export function setupPostUseCases(container: Container): void {
         container.resolve<BusinessMetricsPort>(TOKENS.BusinessMetricsPort),
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
-    true
-  );
-  container.register<GetPostUseCase>(
-    TOKENS.GetPostUseCase,
-    () => new GetPostUseCase(container.resolve<PostQueryRepository>(TOKENS.PostQueryRepository)),
     true
   );
   container.register<UpdatePostUseCase>(

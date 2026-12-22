@@ -326,24 +326,6 @@ export function getInvalidationTags(method: string, route: string): string[] {
   return CACHE_INVALIDATION_RULES[key] || [];
 }
 
-/**
- * @method shouldCacheRoute
- * @description Tells whether the responses of a route are cached: only a GET route with an
- *   enabled rule is.
- * @param method - The HTTP method
- * @param route - The route pattern as Fastify registered it
- * @returns True when the route has an enabled GET rule
- */
-export function shouldCacheRoute(method: string, route: string): boolean {
-  // Only cache GET requests
-  if (method !== "GET") {
-    return false;
-  }
-
-  const config = getCacheConfig(method, route);
-  return config?.enabled === true;
-}
-
 /** Hex characters of the sha256 digest a header value is reduced to in a key. */
 const HEADER_DIGEST_HEX_LENGTH = 32;
 
@@ -438,16 +420,6 @@ export function generateApiCacheKey(
 
   return keyParts.join(":");
 }
-
-/**
- * Default cache TTL by endpoint type
- */
-export const DEFAULT_TTL_BY_TYPE = {
-  static: CacheTTL.LONG, // 1 hour - providers, capabilities
-  moderate: CacheTTL.MEDIUM, // 30 minutes - templates, channels
-  dynamic: CacheTTL.SHORT, // 5 minutes - posts, analytics
-  realtime: 60, // 1 minute - live data
-} as const;
 
 /**
  * Cache statistics configuration

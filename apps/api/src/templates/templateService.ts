@@ -36,6 +36,15 @@ export class TemplateService extends BaseService {
   // CRUD
   // ---------------------------------------------------------------------------
 
+  /**
+   * @method getTemplates
+   * @description Lists the non-deleted templates of a project, newest update first. Applies the category, platform,
+   *              tag (any match) and case-insensitive search (name, description, content) filters when given.
+   * @param projectId - Project that owns the templates
+   * @param filters - Optional category, platform, tags and search filters
+   * @param pagination - Page size and offset; defaults to 50 and 0
+   * @returns A Result carrying the templates of the page, or the error message on failure
+   */
   async getTemplates(
     projectId: string,
     filters: TemplateFilters = {},
@@ -97,6 +106,13 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method getTemplate
+   * @description Reads one non-deleted template of a project with all its versions, newest version first.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @returns A Result carrying the template, null when the project has no such template, or the error message on failure
+   */
   async getTemplate(
     projectId: string,
     templateId: string
@@ -125,6 +141,16 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method createTemplate
+   * @description Creates a template in an existing, non-deleted project under that project's account and writes
+   *              its first version as the active version on the main branch, attributed to the system author.
+   * @param projectId - Project that will own the template
+   * @param templateData - Template fields without the id; missing variables, variants and tags default to empty,
+   *                       the version to 1 and the timestamps to now
+   * @returns A Result carrying the created template, or the error message when the project does not exist, the
+   *          first version cannot be written or the operation threw
+   */
   async createTemplate(
     projectId: string,
     templateData: Omit<Template, "id">
@@ -197,6 +223,15 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method updateTemplate
+   * @description Applies the fields present in the update data to a non-deleted template of the project and
+   *              increments its version number. Tags are replaced only when a non-empty list is given.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @param updateData - Fields to change; absent fields are left as they are
+   * @returns A Result carrying the updated template, null when the project has no such template, or the error message on failure
+   */
   async updateTemplate(
     projectId: string,
     templateId: string,
@@ -248,6 +283,13 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method deleteTemplate
+   * @description Soft-deletes a non-deleted template of the project by setting its deletion timestamp.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @returns A Result carrying true when the template was deleted, false when the project has no such template, or the error message on failure
+   */
   async deleteTemplate(projectId: string, templateId: string): Promise<Result<boolean, string>> {
     return this.executeWithErrorHandling(
       {
@@ -279,6 +321,15 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method duplicateTemplate
+   * @description Creates a new template in the same project from an existing one, through createTemplate, so the
+   *              copy gets its own first version.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template to copy
+   * @param newName - Name of the copy; defaults to the original name followed by " (Copy)"
+   * @returns A Result carrying the copy, null when the project has no such template, or the error message on failure
+   */
   async duplicateTemplate(
     projectId: string,
     templateId: string,
@@ -319,76 +370,19 @@ export class TemplateService extends BaseService {
   }
 
   // ---------------------------------------------------------------------------
-  // Compilation & Validation
+  // Compilation
   // ---------------------------------------------------------------------------
 
-  async compileTemplate(
-    projectId: string,
-    templateId: string,
-    context: Record<string, unknown>,
-    platforms?: string[],
-    abTestConfig?: ABTestConfig
-  ): Promise<Result<any, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "compileTemplate",
-        metadata: { projectId, templateId, platforms },
-      },
-      async () => {
-        const templateResult = await this.getTemplate(projectId, templateId);
-
-        if (!templateResult.ok) {
-          throw AppError.internal(`Failed to get template: ${templateResult.error}`);
-        }
-
-        if (!templateResult.value) {
-          return null;
-        }
-
-        const template = templateResult.value;
-
-        const compilationTemplate = {
-          ...template,
-          platforms: platforms || template.platforms,
-        };
-
-        const project = await this.prisma.project.findFirst({
-          where: { id: projectId, deletedAt: null },
-          select: { id: true, name: true },
-        });
-
-        if (!project) {
-          throw AppError.notFound("Project");
-        }
-
-        const enhancedContext = {
-          ...context,
-          project: {
-            id: project.id,
-            name: project.name,
-            ...((context.project as object) || {}),
-          },
-          template: {
-            id: template.id,
-            name: template.name,
-            category: template.category,
-            version: template.version,
-          },
-        };
-
-        if (abTestConfig?.enabled) {
-          return await this.templateEngine.compileWithABTest(
-            compilationTemplate,
-            enhancedContext,
-            abTestConfig
-          );
-        } else {
-          return await this.templateEngine.compileTemplate(compilationTemplate, enhancedContext);
-        }
-      }
-    );
-  }
-
+  /**
+   * @method compileTemplateWithComponents
+   * @description Loads the template and compiles it, with its components, for each of its platforms. The project id
+   *              and name are added to the context under `project`; keys of a `project` object already in the context win.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template to compile
+   * @param context - Variables available to the template
+   * @returns A Result carrying one compilation result per platform, null when the project has no such template, or
+   *          the error message when the project is missing or the compilation threw
+   */
   async compileTemplateWithComponents(
     projectId: string,
     templateId: string,
@@ -435,33 +429,12 @@ export class TemplateService extends BaseService {
     );
   }
 
-  async validateTemplate(
-    projectId: string,
-    templateId: string
-  ): Promise<Result<{ valid: boolean; errors: string[] }, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "validateTemplate",
-        metadata: { projectId, templateId },
-      },
-      async () => {
-        const templateResult = await this.getTemplate(projectId, templateId);
-
-        if (!templateResult.ok) {
-          throw AppError.internal(`Failed to get template: ${templateResult.error}`);
-        }
-
-        if (!templateResult.value) {
-          return { valid: false, errors: ["Template not found"] };
-        }
-
-        const template = templateResult.value;
-
-        return this.templateEngine.validateTemplate(template);
-      }
-    );
-  }
-
+  /**
+   * @method getPlatformLimits
+   * @description Reads the content limits of a platform from the template engine.
+   * @param platform - Platform name
+   * @returns A Result carrying the platform limits, null when the platform is not configured, or the error message on failure
+   */
   async getPlatformLimits(platform: string): Promise<Result<any, string>> {
     return this.executeWithErrorHandling(
       {
@@ -474,6 +447,11 @@ export class TemplateService extends BaseService {
     );
   }
 
+  /**
+   * @method getSupportedPlatforms
+   * @description Lists the platforms the template engine has limits for.
+   * @returns A Result carrying the platform names, or the error message on failure
+   */
   async getSupportedPlatforms(): Promise<Result<string[], string>> {
     return this.executeWithErrorHandling(
       {
@@ -489,6 +467,13 @@ export class TemplateService extends BaseService {
   // Version management — delegated to TemplateVersionService
   // ---------------------------------------------------------------------------
 
+  /**
+   * @method getTemplateVersions
+   * @description Delegates to the version service to list the versions of a project template.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @returns The version service's Result of the versions
+   */
   async getTemplateVersions(
     projectId: string,
     templateId: string
@@ -496,6 +481,14 @@ export class TemplateService extends BaseService {
     return this.versionService.getTemplateVersions(projectId, templateId);
   }
 
+  /**
+   * @method createTemplateVersion
+   * @description Delegates to the version service to record a new version of a template.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @param versionData - Version fields without the id and creation time
+   * @returns The version service's Result of the created version
+   */
   async createTemplateVersion(
     projectId: string,
     templateId: string,
@@ -504,6 +497,14 @@ export class TemplateService extends BaseService {
     return this.versionService.createTemplateVersion(projectId, templateId, versionData);
   }
 
+  /**
+   * @method restoreTemplateVersion
+   * @description Delegates to the version service to restore a template to one of its versions.
+   * @param projectId - Project that owns the template
+   * @param templateId - Template id
+   * @param versionId - Version to restore
+   * @returns The version service's Result of the restored template, null when the version is not found
+   */
   async restoreTemplateVersion(
     projectId: string,
     templateId: string,
@@ -516,6 +517,13 @@ export class TemplateService extends BaseService {
   // A/B Testing — delegated to TemplateABTestService
   // ---------------------------------------------------------------------------
 
+  /**
+   * @method getABTests
+   * @description Delegates to the A/B test service to list the tests of a project, optionally by status.
+   * @param projectId - Project that owns the tests' templates
+   * @param status - Optional status to filter by
+   * @returns The A/B test service's Result of the tests
+   */
   async getABTests(
     projectId: string,
     status?: ABTest["status"]
@@ -523,6 +531,13 @@ export class TemplateService extends BaseService {
     return this.abTestService.getABTests(projectId, status);
   }
 
+  /**
+   * @method createABTest
+   * @description Delegates to the A/B test service to create a test for a template of the project.
+   * @param projectId - Project that owns the template
+   * @param testData - Name, optional description, template id and test configuration
+   * @returns The A/B test service's Result of the created test
+   */
   async createABTest(
     projectId: string,
     testData: {
@@ -535,10 +550,24 @@ export class TemplateService extends BaseService {
     return this.abTestService.createABTest(projectId, testData);
   }
 
+  /**
+   * @method startABTest
+   * @description Delegates to the A/B test service to start a test of the project.
+   * @param projectId - Project that owns the test's template
+   * @param testId - Test id
+   * @returns The A/B test service's Result of the started test, null when the test is not found
+   */
   async startABTest(projectId: string, testId: string): Promise<Result<ABTest | null, string>> {
     return this.abTestService.startABTest(projectId, testId);
   }
 
+  /**
+   * @method stopABTest
+   * @description Delegates to the A/B test service to stop a test of the project.
+   * @param projectId - Project that owns the test's template
+   * @param testId - Test id
+   * @returns The A/B test service's Result of the stopped test, null when the test is not found
+   */
   async stopABTest(projectId: string, testId: string): Promise<Result<ABTest | null, string>> {
     return this.abTestService.stopABTest(projectId, testId);
   }

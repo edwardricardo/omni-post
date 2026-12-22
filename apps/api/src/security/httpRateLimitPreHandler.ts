@@ -59,7 +59,6 @@ export const EXPENSIVE_ENDPOINT_RULES: readonly HttpRateLimitRule[] = [
   { path: "/analytics/roi", config: RateLimitConfigs.CRITICAL_EXPENSIVE },
   { path: "/admin/accounts/export", config: RateLimitConfigs.CRITICAL_EXPENSIVE },
   { path: "/admin/audit/export", config: RateLimitConfigs.CRITICAL_EXPENSIVE },
-  { path: "/engagement/geographic", config: RateLimitConfigs.HEAVY_EXPENSIVE },
   { path: "/threads/:threadId/performance", config: RateLimitConfigs.HEAVY_EXPENSIVE },
   { path: "/admin/accounts/", config: RateLimitConfigs.HEAVY_EXPENSIVE, contains: "/usage" },
 ] as const;

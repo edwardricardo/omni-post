@@ -16,7 +16,7 @@ import {
 } from "@core/analytics/IngestChannelAnalyticsUseCase.js";
 import type { UpdateChannelAuthStateUseCase } from "@core/channels/UpdateChannelAuthStateUseCase.js";
 
-const makeLogger = () => ({ info: vi.fn(), warn: vi.fn(), error: vi.fn() });
+const makeLogger = () => ({ info: vi.fn(), warn: vi.fn() });
 
 const makeIngest = (result: unknown): IngestChannelAnalyticsUseCase =>
   ({ execute: vi.fn(async () => result) }) as unknown as IngestChannelAnalyticsUseCase;

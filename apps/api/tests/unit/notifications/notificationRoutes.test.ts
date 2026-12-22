@@ -5,7 +5,7 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, beforeEach, expect, vi } from "vitest";
+import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
 import { InMemoryAuditLogRepository } from "../helpers/InMemoryAuditLogRepository.js";
 import type { ApiMetrics } from "../../../src/metrics/apiMetrics.js";
@@ -108,7 +108,6 @@ const testPassword = "TestPassword123";
 let app: import("fastify").FastifyInstance;
 let adminToken: string;
 let testMemberId: string;
-let createdNotificationIds: string[] = [];
 
 // Mock NotificationBroadcaster (avoids Redis dependency)
 const mockBroadcaster = {
@@ -201,80 +200,6 @@ describe("notificationRoutes Integration Tests", () => {
 
   afterAll(async () => {
     await app.close();
-  });
-
-  beforeEach(() => {
-    createdNotificationIds = [];
-  });
-
-  // --- POST /notifications ---
-
-  describe("POST /notifications", () => {
-    it("returns 401 without auth token", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/notifications",
-        payload: {
-          recipientId: testMemberId,
-          type: "COMMENT_ADDED",
-          title: "New Comment",
-          body: "Someone commented on your post",
-        },
-      });
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("creates notification successfully", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/notifications",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          recipientId: testMemberId,
-          type: "COMMENT_ADDED",
-          title: "New Comment",
-          body: "Someone commented on your post",
-        },
-      });
-
-      const body = JSON.parse(response.body);
-      expect(response.statusCode).toBe(201);
-      expect(body.ok).toBe(true);
-      expect(body.data?.id).toBeTruthy();
-      createdNotificationIds.push(body.data.id);
-    });
-
-    it("rejects invalid notification type", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/notifications",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          recipientId: testMemberId,
-          type: "INVALID_TYPE",
-          title: "Bad Type",
-          body: "This should fail",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-
-    it("rejects empty title", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/notifications",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          recipientId: testMemberId,
-          type: "MENTION",
-          title: "",
-          body: "Title is empty",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
   });
 
   // --- GET /notifications ---

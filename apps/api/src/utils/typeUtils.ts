@@ -6,8 +6,10 @@
  */
 
 /**
- * Removes properties with undefined values from an object to make it compatible
- * with exactOptionalPropertyTypes: true
+ * @description Copies the enumerable properties of an object whose value is not undefined, so the result can be
+ *   passed where `exactOptionalPropertyTypes` forbids an explicit undefined. Properties holding null are kept.
+ * @param obj - Source object; not modified
+ * @returns A new object without the undefined-valued properties
  */
 export function removeUndefinedProperties<T extends Record<string, unknown>>(obj: T): Partial<T> {
   const result: Partial<T> = {};
@@ -15,31 +17,6 @@ export function removeUndefinedProperties<T extends Record<string, unknown>>(obj
   for (const key in obj) {
     if (obj[key] !== undefined) {
       result[key] = obj[key];
-    }
-  }
-
-  return result;
-}
-
-/**
- * Type-safe conditional spread helper for optional properties
- */
-export function conditionalProperty<T>(condition: boolean, value: T): T | {} {
-  return condition ? value : {};
-}
-
-/**
- * Safely extract defined properties from parsed form data
- */
-export function extractDefinedProperties<T extends Record<string, unknown>>(
-  source: T,
-  allowedKeys: (keyof T)[]
-): Partial<T> {
-  const result: Partial<T> = {};
-
-  for (const key of allowedKeys) {
-    if (source[key] !== undefined) {
-      result[key] = source[key];
     }
   }
 

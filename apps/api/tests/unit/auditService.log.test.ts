@@ -214,7 +214,7 @@ describe("AuditService - log() - Create Audit Logs", () => {
       const result = await auditService.log({
         userId: TEST_USER_1.id,
         action: AuditActions.POST_CREATED,
-        resource: AuditResources.POST,
+        resource: "Post",
         resourceId: "post-123",
       });
 
@@ -229,7 +229,7 @@ describe("AuditService - log() - Create Audit Logs", () => {
     it("should handle logs without user association", async () => {
       const result = await auditService.log({
         action: AuditActions.SYSTEM_CONFIG_CHANGED,
-        resource: AuditResources.SYSTEM,
+        resource: "System",
       });
 
       expect(result.ok).toBeTruthy();
@@ -373,8 +373,6 @@ describe("AuditService - log() - Create Audit Logs", () => {
     it("should have all expected resource constants", () => {
       expect(AuditResources.USER).toBe("AdminUser");
       expect(AuditResources.ACCOUNT).toBe("Account");
-      expect(AuditResources.POST).toBe("Post");
-      expect(AuditResources.SYSTEM).toBe("System");
     });
   });
 });

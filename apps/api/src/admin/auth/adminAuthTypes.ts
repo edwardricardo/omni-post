@@ -111,15 +111,6 @@ export interface RefreshTokenResponse {
 }
 
 /**
- * Change password request
- */
-export interface ChangePasswordRequest {
-  currentPassword: string;
-  newPassword: string;
-  mfaToken?: string; // Required if MFA is enabled
-}
-
-/**
  * Required password change: an administrator without a session replaces a password that must
  * be changed, presenting the credentials the sign-in checks.
  */
@@ -128,21 +119,6 @@ export interface RequiredPasswordChangeRequest {
   currentPassword: string;
   newPassword: string;
   mfaToken?: string; // TOTP code if MFA is enabled
-}
-
-/**
- * Reset password request (forgot password flow)
- */
-export interface ResetPasswordRequest {
-  email: string;
-}
-
-/**
- * Reset password confirmation
- */
-export interface ResetPasswordConfirmRequest {
-  token: string;
-  newPassword: string;
 }
 
 // ============================================================================
@@ -157,22 +133,6 @@ export interface MfaSetupResponse {
   qrCodeUrl: string; // Data URL for QR code image
   backupCodes: string[]; // One-time backup codes (10 codes)
   recoveryCodes: string[]; // Alias for backupCodes
-}
-
-/**
- * MFA verification request
- */
-export interface MfaVerifyRequest {
-  token: string; // 6-digit TOTP code
-  sessionToken?: string; // Temporary session token from login
-}
-
-/**
- * MFA backup code usage request
- */
-export interface MfaBackupCodeRequest {
-  code: string;
-  sessionToken?: string;
 }
 
 /**
@@ -208,47 +168,6 @@ export interface DeviceFingerprint {
   deviceName?: string; // Parsed from user agent
   location?: GeographicLocation;
 }
-
-/**
- * Login attempt record
- */
-export interface LoginAttempt {
-  email: string;
-  success: boolean;
-  failureReason?: LoginFailureReason;
-  ipAddress?: string;
-  userAgent?: string;
-  deviceId?: string;
-  location?: GeographicLocation;
-  threatScore?: number; // 0-100
-  isBlocked: boolean;
-  requiresCaptcha: boolean;
-  attemptedAt: Date;
-}
-
-/**
- * Reasons for login failure
- */
-export type LoginFailureReason =
-  | "INVALID_PASSWORD"
-  | "ACCOUNT_LOCKED"
-  | "MFA_REQUIRED"
-  | "MFA_INVALID"
-  | "USER_NOT_FOUND"
-  | "EMAIL_NOT_VERIFIED"
-  | "ACCOUNT_INACTIVE"
-  | "SUSPICIOUS_ACTIVITY"
-  | "RATE_LIMIT_EXCEEDED";
-
-/**
- * Account lock reasons
- */
-export type AccountLockReason =
-  | "BRUTE_FORCE"
-  | "ADMIN_LOCKED"
-  | "SUSPICIOUS_ACTIVITY"
-  | "PASSWORD_POLICY_VIOLATION"
-  | "SECURITY_BREACH";
 
 // ============================================================================
 // Password Policy Types
@@ -314,15 +233,6 @@ export interface TimeRestriction {
   endTime: string; // HH:mm format
   daysOfWeek?: number[]; // 0=Sunday, 6=Saturday
   timezone?: string;
-}
-
-/**
- * Permission check result
- */
-export interface PermissionCheckResult {
-  granted: boolean;
-  reason?: string;
-  matchedPermission?: Permission;
 }
 
 // ============================================================================
@@ -417,17 +327,6 @@ export interface AuthContext {
   ipAddress?: string;
   userAgent?: string;
   permissions?: Permission[];
-}
-
-/**
- * Request context with security metadata
- */
-export interface RequestContext {
-  ipAddress?: string;
-  userAgent?: string;
-  deviceId?: string;
-  deviceName?: string;
-  csrfToken?: string;
 }
 
 // ============================================================================
