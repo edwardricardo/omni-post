@@ -36,10 +36,6 @@ export interface ListPostsParams {
   includeArchived?: boolean;
 }
 
-export interface BatchPostsBody {
-  postIds: string[];
-}
-
 export interface ArchiveBatchResponse {
   archived: number;
   invalidIds: string[];

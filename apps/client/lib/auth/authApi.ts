@@ -53,13 +53,13 @@ export interface User {
   updatedAt: string;
 }
 
-export interface LoginCredentials {
+interface LoginCredentials {
   email: string;
   password: string;
   rememberMe?: boolean;
 }
 
-export interface RegisterData {
+interface RegisterData {
   email: string;
   password: string;
   name: string;
@@ -75,7 +75,7 @@ export interface AuthResponse {
   expiresAt: string;
 }
 
-export interface MfaChallenge {
+interface MfaChallenge {
   requiresMfa: true;
   message: string;
   methods: string[];
@@ -278,32 +278,6 @@ class AuthAPI {
     const resultObj = result as unknown as Record<string, unknown>;
     const data = (resultObj.data as Record<string, unknown> | undefined) ?? resultObj;
     return (data.user as User | undefined) ?? (data as unknown as User);
-  }
-
-  /**
-   * @method updateProfile
-   * @description Update user profile.
-   * @param data - The profile fields to change.
-   * @returns The updated user.
-   */
-  async updateProfile(data: Partial<User>): Promise<User> {
-    return this.request<User>("/profile", {
-      method: "PATCH",
-      body: JSON.stringify(data),
-    });
-  }
-
-  /**
-   * @method changePassword
-   * @description Change password.
-   * @param currentPassword - The password the user holds now.
-   * @param newPassword - The password that replaces it.
-   */
-  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    return this.request<void>("/change-password", {
-      method: "POST",
-      body: JSON.stringify({ currentPassword, newPassword }),
-    });
   }
 
   /**

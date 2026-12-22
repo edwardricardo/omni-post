@@ -36,7 +36,6 @@ import { cn as _cn } from "@packages/ui";
 import {
   postTemplates,
   templateCategories,
-  getTemplatesByCategory as _getTemplatesByCategory,
   fillTemplateVariables,
   type PostTemplate,
 } from "@/lib/templates/postTemplates";

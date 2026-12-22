@@ -2,7 +2,7 @@
  * @file authApi.test.ts
  * @description Mutation-killing tests for the AuthAPI class.
  * Covers login, register, logout, refreshToken, getCurrentUser,
- * updateProfile, changePassword, and error handling.
+ * requestPasswordReset, resetPassword, verifyEmail, and error handling.
  * @layer infrastructure
  */
 
@@ -409,44 +409,8 @@ describe("authApi.getCurrentUser", () => {
 });
 
 // ============================================================================
-// updateProfile, changePassword, requestPasswordReset, resetPassword, verifyEmail
+// requestPasswordReset, resetPassword, verifyEmail
 // ============================================================================
-
-describe("authApi.updateProfile", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("sends PATCH to /api/backend/auth/customer/profile", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({ id: "u1", name: "Updated" }));
-
-    await authApi.updateProfile({ name: "Updated" });
-
-    expect(mockFetch).toHaveBeenCalledWith(
-      "/api/backend/auth/customer/profile",
-      expect.objectContaining({
-        method: "PATCH",
-        credentials: "include",
-      })
-    );
-  });
-});
-
-describe("authApi.changePassword", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("sends POST with currentPassword and newPassword", async () => {
-    mockFetch.mockResolvedValue(mockJsonResponse({}));
-
-    await authApi.changePassword("old-pass", "new-pass");
-
-    const body = JSON.parse(mockFetch.mock.calls[0]?.[1]?.body as string);
-    expect(body.currentPassword).toBe("old-pass");
-    expect(body.newPassword).toBe("new-pass");
-  });
-});
 
 describe("authApi.requestPasswordReset", () => {
   beforeEach(() => {
