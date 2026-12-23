@@ -135,8 +135,8 @@ const renderWorkspace = (fixture: Fixture): string => {
     "patchedDependencies:",
     '  "decoy-patched@<1.0.0": patches/decoy-patched.patch',
     "",
-    "audit:",
-    "  ignore:",
+    "auditConfig:",
+    "  ignoreGhsas:",
     "    - GHSA-0000-0000-0000",
     "",
   ].join("\n");
@@ -499,7 +499,7 @@ describe("override bands gate", () => {
 
     it("refuses a flow-style overrides mapping rather than reading it as an empty block", () => {
       const result = runGate({
-        raw: ['overrides: { "widget@<2.0.0": 2.0.1 }', "", "audit: {}", ""].join("\n"),
+        raw: ['overrides: { "widget@<2.0.0": 2.0.1 }', "", "auditConfig: {}", ""].join("\n"),
       });
 
       expect(result.status).toBe(1);
@@ -510,7 +510,7 @@ describe("override bands gate", () => {
   describe("fail-closed refusals", () => {
     it("exits 1 on an overrides block that holds nothing but comments", () => {
       const result = runGate({
-        raw: ["overrides:", "  # every entry was removed", "", "audit: {}", ""].join("\n"),
+        raw: ["overrides:", "  # every entry was removed", "", "auditConfig: {}", ""].join("\n"),
       });
 
       expect(result.status).toBe(1);
