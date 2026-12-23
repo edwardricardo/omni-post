@@ -348,8 +348,8 @@ stable-branch update with fixes for fourteen CVEs, and `libssl3t64` 3.5.9;
 same, so the readings of this `node` elsewhere in this document and in
 `docs/security/DEPENDENCY_AUDIT_RECORD.md` hold for the new digest. The
 `libssl3t64` move fixes neither ignored OpenSSL entry: Debian's tracker, read on
-2026-11-26, lists trixie's `3.5.9-1~deb13u1` vulnerable to both, so they stay in
-`.trivyignore` (§"Ignored image CVEs" of the audit record).
+2026-11-26, listed trixie's `3.5.9-1~deb13u1` vulnerable to both, so they stayed in
+`.trivyignore` until 2026-12-14 (§"Ignored image CVEs" of the audit record).
 
 No image was built from this change and Trivy was not run on the host. The gate
 is the `Container Security` job of the pull request, which builds and scans the
@@ -512,7 +512,7 @@ validation, which this smoke does not satisfy; both portal images answer 200 on
 `podman healthcheck run`; and the same Trivy, over each built image saved the same
 way, exits 0 with no HIGH or CRITICAL vulnerability in any of the four, both with
 the ignore file that holds no entry and with this repository's `.trivyignore`,
-which holds none since this change (`debian 13.8` and 742, 516, 25 and 25
+which that change left with no entry (`debian 13.8` and 742, 516, 25 and 25
 `node-pkg` targets for `api`, `workers`, `admin` and `client`). The gate itself is
 the `Container Security` job of the pull request; this section records the local
 read.
