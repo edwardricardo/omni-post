@@ -228,7 +228,7 @@ Tables in this category (covered by S2.1d audit + fix):
 ```
 PostComment
 PublishLog         Analytics        AnalyticsDailySummary
-AnalyticsMonthlySummary             CampaignPost       Campaign
+CampaignPost       Campaign
 Thread             Tweet            FirstComment
 ApprovalRequest    ApprovalReview   ApprovalWorkflowLevel
 ConversationNote   SocialOutboundReply
@@ -1748,7 +1748,7 @@ same refusal for every shape of a payload that names no tenant.
 
 ## Child-table reads keyed by `channelId`
 
-`PublishLog`, `Analytics`, `AnalyticsDailySummary` and `AnalyticsMonthlySummary`
+`PublishLog`, `Analytics` and `AnalyticsDailySummary`
 are NOT enrolled — they are transitively scoped through `Channel`. Enrolling the
 parent only helps if every child read resolves its `channelId` set **within**
 tenant scope, so each such read was inspected:
