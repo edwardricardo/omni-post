@@ -9,6 +9,7 @@
  */
 
 import { afterEach, describe, it, expect, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { fixedClock } from "@packages/vitest-shared/determinism";
 import {
   Channel,
@@ -16,10 +17,10 @@ import {
   Project,
   ChannelId,
   AccountId,
-  ProjectId,
   Provider,
   InvalidValueError,
 } from "@core/domain/index.js";
+import { ProjectId } from "@core/domain/value-objects/EntityId.js";
 
 /** A Provider of the given type, for fixtures. */
 const providerOf = (type: string): Provider => {
@@ -30,7 +31,7 @@ const providerOf = (type: string): Provider => {
 
 describe("Domain Entities", () => {
   describe("Channel Entity", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const accountId = AccountId.generate();
     // A test that compares two stamps pins the clock at T0 and moves it to T1 between the two
     // calls, so the second stamp differs by construction rather than by however long a sleep took.
@@ -334,7 +335,7 @@ describe("Domain Entities", () => {
 
     it("starts with needsReauth = false", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -349,7 +350,7 @@ describe("Domain Entities", () => {
 
     it("markForReauth sets needsReauth + authFailedAt + reason", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -368,7 +369,7 @@ describe("Domain Entities", () => {
     it("markForReauth re-stamps authFailedAt on consecutive triggers", () => {
       pinClockAt(T0);
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -386,7 +387,7 @@ describe("Domain Entities", () => {
 
     it("clearReauthFlag is idempotent and resets fields", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -407,7 +408,7 @@ describe("Domain Entities", () => {
 
     it("markAsExpired stamps expiredAt and flips status to EXPIRED", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -425,7 +426,7 @@ describe("Domain Entities", () => {
     it("recordReconnection preserves expiredAt as audit history", () => {
       pinClockAt(T0);
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -450,7 +451,7 @@ describe("Domain Entities", () => {
 
     it("recordPublish updates lastUsedAt with the supplied timestamp", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -466,7 +467,7 @@ describe("Domain Entities", () => {
 
     it("updateProfile partially updates accountName/profileImage and skips no-op calls", () => {
       const r = Channel.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         accountId: AccountId.generate(),
         provider: "X",
         handle: "@test",
@@ -621,7 +622,7 @@ describe("Domain Entities", () => {
     const accountId = AccountId.generate();
 
     it("should update name and description", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Original",
       });

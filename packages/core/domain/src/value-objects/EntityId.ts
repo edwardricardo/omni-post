@@ -239,15 +239,6 @@ export class ProjectId extends EntityId {
   }
 
   /**
-   * @method generate
-   * @description Mints a new ProjectId from a random UUID v4.
-   * @returns The new identifier
-   */
-  static generate(): ProjectId {
-    return new ProjectId(EntityId.generateUUID());
-  }
-
-  /**
    * @method fromString
    * @description Builds a ProjectId from a string, refusing an empty value and anything that is
    *   not a UUID v4.

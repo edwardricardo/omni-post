@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { CreateCampaignUseCase } from "@core/campaigns/CreateCampaignUseCase.js";
 import { ProjectId, AccountId } from "@core/domain/value-objects/EntityId.js";
@@ -21,7 +22,7 @@ function makeRepo() {
 }
 
 function makeProjectRepo(found = true) {
-  const value = Project.reconstitute(ProjectId.generate(), {
+  const value = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Owner Project",
   });
@@ -34,7 +35,7 @@ function makeProjectRepo(found = true) {
 
 function makeInput(overrides: Record<string, unknown> = {}) {
   return {
-    projectId: ProjectId.generate().value,
+    projectId: randomUUID(),
     name: "Q1 Launch Campaign",
     ...overrides,
   };

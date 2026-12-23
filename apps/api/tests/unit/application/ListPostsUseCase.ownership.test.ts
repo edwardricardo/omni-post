@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ListPostsUseCase } from "@core/posts/ListPostsUseCase.js";
 import {
   AccountId,
@@ -19,7 +20,7 @@ import {
 
 const OWNER_ACCOUNT = AccountId.generate().value;
 const OTHER_ACCOUNT = AccountId.generate().value;
-const PROJECT_ID = ProjectId.generate().value;
+const PROJECT_ID = randomUUID();
 
 function makeReadModel(): PostReadModel {
   return {

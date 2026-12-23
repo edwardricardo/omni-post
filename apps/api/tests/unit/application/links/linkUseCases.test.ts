@@ -10,6 +10,7 @@
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { TrackedLink, ProjectId, TrackedLinkId, EntityNotFoundError } from "@core/domain/index.js";
 import { Project } from "@core/domain/entities/Project.js";
@@ -43,7 +44,7 @@ function createMockRepository() {
 }
 
 const makeProject = (): Project => {
-  return Project.reconstitute(ProjectId.generate(), {
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
@@ -71,7 +72,7 @@ describe("CreateTrackedLinkUseCase", () => {
 
   it("should create a tracked link with valid input", async () => {
     const input: CreateTrackedLinkInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       originalUrl: "https://example.com/my-page",
     };
 
@@ -88,7 +89,7 @@ describe("CreateTrackedLinkUseCase", () => {
 
   it("should create a tracked link with vanity slug", async () => {
     const input: CreateTrackedLinkInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       originalUrl: "https://example.com/campaign",
       vanitySlug: "summer-sale",
     };
@@ -103,7 +104,7 @@ describe("CreateTrackedLinkUseCase", () => {
 
   it("should fail with invalid URL", async () => {
     const input: CreateTrackedLinkInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       originalUrl: "not-a-valid-url",
     };
 
@@ -127,7 +128,7 @@ describe("CreateTrackedLinkUseCase", () => {
     mockRepo.isShortCodeAvailable.mockImplementation(async () => false);
 
     const input: CreateTrackedLinkInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       originalUrl: "https://example.com",
       vanitySlug: "taken-slug",
     };
@@ -148,7 +149,7 @@ describe("GetTrackedLinkUseCase", () => {
   });
 
   it("should return link when found by ID", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const linkResult = TrackedLink.create({
       accountId: ACCOUNT_ID,
       projectId,
@@ -184,7 +185,7 @@ describe("RedirectAndTrackClickUseCase", () => {
   });
 
   it("should return original URL and record click", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const linkResult = TrackedLink.create({
       accountId: ACCOUNT_ID,
       projectId,
@@ -220,7 +221,7 @@ describe("RedirectAndTrackClickUseCase", () => {
   });
 
   it("should return error for inactive link", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const linkResult = TrackedLink.create({
       accountId: ACCOUNT_ID,
       projectId,
@@ -248,7 +249,7 @@ describe("GetLinkStatsUseCase", () => {
   });
 
   it("should return statistics for a link", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const linkResult = TrackedLink.create({
       accountId: ACCOUNT_ID,
       projectId,
@@ -289,7 +290,7 @@ describe("DeleteTrackedLinkUseCase", () => {
   });
 
   it("should delete a tracked link", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const linkResult = TrackedLink.create({
       accountId: ACCOUNT_ID,
       projectId,

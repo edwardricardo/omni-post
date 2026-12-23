@@ -10,6 +10,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { AccountId, ProjectId } from "@core/domain/index.js";
 import { Project } from "@core/domain/entities/Project.js";
 
@@ -18,7 +19,7 @@ describe("Crisis Mode Domain", () => {
 
   describe("Project Crisis Mode", () => {
     it("should not be in crisis mode by default", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -28,7 +29,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should enter crisis mode", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -41,7 +42,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should exit crisis mode", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -55,7 +56,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should track crisis mode history", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -76,7 +77,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should not allow entering crisis mode when already in crisis", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -90,7 +91,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should allow exiting crisis mode when not in crisis (no-op)", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -101,7 +102,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should include crisis mode in JSON serialization", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -115,7 +116,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should calculate crisis duration", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -129,7 +130,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should return undefined crisisDurationMs when not in crisis mode", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -138,7 +139,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should preserve crisis reason through JSON serialization", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -157,7 +158,7 @@ describe("Crisis Mode Domain", () => {
 
   describe("Crisis Mode Events", () => {
     it("should emit CrisisModeEntered event", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });
@@ -170,7 +171,7 @@ describe("Crisis Mode Domain", () => {
     });
 
     it("should emit CrisisModeExited event", () => {
-      const project = Project.reconstitute(ProjectId.generate(), {
+      const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
         accountId,
         name: "Test Project",
       });

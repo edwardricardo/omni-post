@@ -5,6 +5,7 @@
  */
 
 import { describe, it, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { Campaign } from "@core/domain/entities/Campaign.js";
 import { ProjectId } from "@core/domain/value-objects/EntityId.js";
@@ -14,7 +15,7 @@ const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
 function makeProps(overrides: Record<string, unknown> = {}) {
   return {
     accountId: ACCOUNT_ID,
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     name: "Q1 Launch Campaign",
     ...overrides,
   };
@@ -94,7 +95,7 @@ describe("Campaign entity", () => {
     });
 
     it("stores projectId", () => {
-      const projId = ProjectId.generate();
+      const projId = ProjectId.fromStringUnsafe(randomUUID());
       const r = Campaign.create(makeProps({ projectId: projId }));
       assert.ok(r.ok);
       assert.equal(r.value.projectId, projId);

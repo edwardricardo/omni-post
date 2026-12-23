@@ -8,6 +8,7 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { ConfigureExternalNotificationUseCase } from "../../src/ConfigureExternalNotificationUseCase.js";
@@ -21,7 +22,7 @@ const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
 const PROJECT_ID = "22222222-2222-4222-8222-222222222222";
 
 const makeProject = (): Project => {
-  return Project.reconstitute(ProjectId.generate(), {
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });

@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import {
   PostAggregate,
@@ -161,7 +162,7 @@ function createMockQueryRepository() {
   return { store, ...repo };
 }
 
-const TEST_PROJECT_ID = ProjectId.generate().value;
+const TEST_PROJECT_ID = randomUUID();
 // Server-derived caller account threaded into the read use cases (CWE-639 scope).
 const TEST_ACCOUNT_ID = AccountId.generate().value;
 

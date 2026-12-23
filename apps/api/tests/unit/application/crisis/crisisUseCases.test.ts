@@ -9,6 +9,7 @@
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { Project, AccountId, ProjectId, EntityNotFoundError } from "@core/domain/index.js";
 import {
@@ -48,7 +49,7 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should enter crisis mode successfully", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -74,7 +75,7 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should fail if already in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -105,7 +106,7 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should fail when project not found", async () => {
     const input: EnterCrisisModeInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       reason: "Test crisis",
     };
 
@@ -128,7 +129,7 @@ describe("ExitCrisisModeUseCase", () => {
 
   it("should exit crisis mode successfully", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -154,7 +155,7 @@ describe("ExitCrisisModeUseCase", () => {
 
   it("should fail if not in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -182,7 +183,7 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should return crisis status when in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -206,7 +207,7 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should return not in crisis when project is normal", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
@@ -228,7 +229,7 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should include crisis history", async () => {
     const accountId = AccountId.generate();
-    const project = Project.reconstitute(ProjectId.generate(), {
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });

@@ -8,6 +8,7 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { CreateTrackedLinkUseCase } from "../../src/CreateTrackedLinkUseCase.js";
@@ -42,7 +43,7 @@ function makeMockRepo(
 }
 
 const makeProject = (): Project => {
-  return Project.reconstitute(ProjectId.generate(), {
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });

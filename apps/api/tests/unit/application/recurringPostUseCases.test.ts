@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { CreateRecurringPostUseCase } from "@core/recurring/CreateRecurringPostUseCase.js";
@@ -28,7 +29,7 @@ function makeRepo() {
 }
 
 const makeProject = (): Project => {
-  return Project.reconstitute(ProjectId.generate(), {
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });

@@ -5,6 +5,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { CreateScheduledReportUseCase } from "@core/reports/CreateScheduledReportUseCase.js";
 import { GenerateReportUseCase } from "@core/reports/GenerateReportUseCase.js";
@@ -27,7 +28,7 @@ describe("CreateScheduledReportUseCase", () => {
   }
 
   function makeProjectRepo(found = true) {
-    const value = Project.reconstitute(ProjectId.generate(), {
+    const value = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
       name: "Owner Project",
     });
@@ -40,7 +41,7 @@ describe("CreateScheduledReportUseCase", () => {
 
   function makeInput(overrides: Record<string, unknown> = {}) {
     return {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       name: "Weekly Summary",
       cronSchedule: "0 8 * * MON",
       recipients: ["manager@company.com"],
@@ -98,7 +99,7 @@ describe("GenerateReportUseCase", () => {
   function makeReportEntity() {
     return {
       id: reportId,
-      projectId: ProjectId.generate(),
+      projectId: ProjectId.fromStringUnsafe(randomUUID()),
       name: "Test Report",
       format: "CSV",
       recipients: ["test@email.com"],

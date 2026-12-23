@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   ProjectId,
@@ -26,7 +27,7 @@ import {
   PostMediaRemoved,
 } from "@core/domain/events/PostEvents.js";
 
-const projectId = ProjectId.generate();
+const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
 function validInput(overrides?: Partial<Parameters<typeof PostAggregate.create>[0]>) {
   return {

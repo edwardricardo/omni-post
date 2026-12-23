@@ -9,12 +9,12 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   type CreatePostAggregateInput,
   type PostAggregateState,
   PostId,
-  ProjectId,
   ContentId,
   Content,
   PublishStatus,
@@ -30,6 +30,7 @@ import {
   type DomainEvent,
   type DomainEventHandler,
 } from "@core/domain/index.js";
+import { ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 describe("Domain Aggregates & Events", () => {
@@ -38,7 +39,7 @@ describe("Domain Aggregates & Events", () => {
   });
 
   describe("PostAggregate", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
     describe("Creation", () => {
       it("should create a new post aggregate", () => {
@@ -611,7 +612,7 @@ describe("Domain Aggregates & Events", () => {
       dispatcher.register("PostCreated", handler);
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 
@@ -642,7 +643,7 @@ describe("Domain Aggregates & Events", () => {
       });
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 

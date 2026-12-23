@@ -8780,80 +8780,80 @@
       "blocks": [
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should create a new post and retrieve it",
-          "line": 97,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55d0bf403ce4fb4731c201a86c5b4d2321a8bc61011ae54243eca1074e2a09d1"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should update an existing post",
-          "line": 129,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6866d3075cc0138cd3333e9c5401e5912ebd1817c3d9310512530b9ee7b21ba7"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should return error for non-existent post",
-          "line": 161,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0072d68f9b0b76ce8f6e96f654450e65176d894831855dbc834573839e63027b"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should return false for non-existent post",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9bfdb07e4ad28cd6735203b9503c620be20aa5d8889f43ae7784504278236da"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should delete an existing post",
-          "line": 181,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41588282e60cdbab8f3322585179b558193f6ae13392fa685112702dd4cee5f5"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should return error when deleting non-existent post",
-          "line": 205,
+          "line": 206,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10da324062fb40a27872fb753edd57f7c3bf9a92590785f2c7fc93f8afcfc337"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map Prisma post to domain aggregate",
-          "line": 219,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2cea807543607c4ad6ee05ee2091de85f73ba449d68ec937eae45fd2820c99a2"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map scheduled post with past date",
-          "line": 255,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "83bfde7adf5abae8a1bd15e5db2269c0691b332f150d5cdcbe18165767b5df62"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map post with media",
-          "line": 291,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f32e1f1da66d3809301f78a8cf3581fbc024051852873f02a694d66457dbbd2"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map aggregate to Prisma create input",
-          "line": 340,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "36a610d51387d83fbb3056bb5e3d7823ce3acac34af42ed757fca6d96bd68d1a"
+          "bodyHash": "54f18357773f32b47bfb88c25aadb5e5cd8da040adb79d4273094a5a81a386a2"
         },
         {
           "id": "apps/api/tests/integration/repositories/PrismaPostRepository.integration.test.ts::should map aggregate to read model",
-          "line": 364,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "5496dfa8e4829fc6e438d5b5ab39e3a47074cf582a2ced074b19438bff4aa26d"
+          "bodyHash": "128c18030d0e543c96232c963bcd12894bc9ee9b90800f7cfd5107507b7a64a6"
         }
       ],
       "verdict": "KEEP",
@@ -21584,14 +21584,14 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/ListPostsUseCase.ownership.test.ts::returns the owner's posts and passes the scoped account as the FIRST argument",
-          "line": 88,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6279ad91fe023c8823ee416ef19b6e45cc908a4faebcd1d5c68e0a916ee2cbd7"
         },
         {
           "id": "apps/api/tests/unit/application/ListPostsUseCase.ownership.test.ts::returns an empty page for a project owned by another account (no foreign posts)",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee62ee4bde6e52c4b34f931e954c40610e974bd9755b0815a5fd1164bc391337"
@@ -22782,42 +22782,42 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::creates campaign and returns ID",
-          "line": 53,
+          "line": 54,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a038133fc96f32247e1872df54815aa535944928fcdc4dad4103752862dcd65a"
         },
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::rejects invalid project ID",
-          "line": 61,
+          "line": 62,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4aafd60add4d336cd0a1df2abcdc3aa6a2834b62fd629876d6961537eb740591"
         },
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::passes name to Campaign entity",
-          "line": 67,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b84eb9341e80b8e72eaf563393ea454c00fe422b70773ab13af560b02237830"
         },
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::rejects empty name (domain validation)",
-          "line": 74,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "822ed770940e68c49ec30e56b74a3f160b3082bbf6de5aaf86dafa6dc8b597dd"
         },
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::passes optional dates",
-          "line": 79,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de3c9a2bcbc366bb7225562dad70438450ef92626412dbcdb93e9f6c32fdac99"
         },
         {
           "id": "apps/api/tests/unit/application/campaignUseCases.test.ts::returns error when repo save fails",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cecc320e075a1498d246ece1b3f54a027ba5da7fc943f153e797e0efa1b4b000"
@@ -23005,66 +23005,66 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should enter crisis mode successfully",
-          "line": 49,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f1bd17fb776b8344584f20bcb581433a375dac270386ea38018bcb888d4bca82"
+          "bodyHash": "db4c4bd4e83a11e47280faabd31b3fd3000884811b3660d091268511cc59de85"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if already in crisis mode",
-          "line": 75,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0d40c767f724d6029d3178ed65299173b76b821d6f05026d029406132ee2a6f4"
+          "bodyHash": "46e5f117ae2abdfd8bffddab2349f32385692576e7c64609274e2fad42639831"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail with invalid project ID",
-          "line": 95,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6215909bb6c826e11ebd56e2d4f3576263cd650a67bc97e3d6dd546bef60a7b3"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail when project not found",
-          "line": 106,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1dd18ee547f077a75c2f29fa9c62d0511ffaa0c67ee64b9582ec9ea0c40d6a82"
+          "bodyHash": "554b0d8535ef642ee46066f4b8600c283db076cb203bec1777df3cf4656dfe82"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should exit crisis mode successfully",
-          "line": 129,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e1555615728cfd4af34d176599541717ca7d8a9046021bc130d55926b87c969c"
+          "bodyHash": "e5f5bb8514803446ce2b9aaa5bd4fdea17002f8489bd388023d081010e1c2df1"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if not in crisis mode",
-          "line": 155,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3971c3c01c4ed32a4d4f612113b8e56aa7fe3e61d9151c6e79657d0c12cc6c4f"
+          "bodyHash": "f6a675ece5f6d41ff6ae170a7a73e5bf3262d2bf9928ddaf7a1ad66f5f9503b1"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return crisis status when in crisis mode",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bf8b8b07ac8a5904689d94edc6042ecd5d9cad19667429f2749d454fc95ad3a3"
+          "bodyHash": "fb3a63acb2f2e81acdc18a0a40ff891de21fda713ef0f1c2b091b202026c5e13"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return not in crisis when project is normal",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "24eeb2710f0cb3ace18d4d6f95cb237caedefb69e132f68cb5ce9cdc0532b2a1"
+          "bodyHash": "9c82601f3a98defc2620ae3f4b2c0552d07c3656e3f79b953a38393c8213db09"
         },
         {
           "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should include crisis history",
-          "line": 229,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "35de9f652f60f6e176cc09a3e73782bfa0411da924d208820c38f0d6e0992890"
+          "bodyHash": "b15c97888a5523bf7439433c2bfbfa285f1cc8fe4e59a6ab649d954e2d619aa5"
         }
       ],
       "verdict": "KEEP",
@@ -23821,77 +23821,77 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::saves valid Slack webhook config",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "28223b14e601b6522adda57dd6196619a84b67d8e149d535767b0bb0022b9eb4"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::threads the resolved project's accountId into the saved config",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b87d6c1f0785614ecf580128869e41bcdfb07147f5c04cea7ffb49d72cd96aa6"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::returns NOT_FOUND when the project belongs to another tenant (foreign project)",
-          "line": 95,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c2903519666e1ead791005621c1928e2d85315937add319cf1f86cf088a7267"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::defaults isActive to true when not specified",
-          "line": 104,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc48d5d04925a80b16d91cbf1edadd47c5c1e985807e29f062f33c523eeffab4"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::uses provided isActive value",
-          "line": 110,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eab865503520fd572607f7d7db721d583a328733565b694c77191101cdd0a5d7"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::uses provided ID when specified",
-          "line": 116,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da1f80db3e1c571f87c34b948c29236806f71432b98783be7634c7126996f715"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::generates UUID when ID not specified",
-          "line": 122,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e2470d97fa1591c46ac14d5330188ab1896efc740038a0efe53d1561db41a3f"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::rejects non-HTTPS webhook URL",
-          "line": 129,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4d3c949277bc7f5d19d2947739c4eaf4dfb7c412087c12334fae8d805061b08f"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::rejects plain text webhook URL",
-          "line": 135,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "84f488dfac46ec6b47ce05e0d750587f552922864c0f01dde367605f0bca6ac1"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::rejects empty events array",
-          "line": 140,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80549c8428e2b7bf22a98d9c8e06a4de31de1d6fb1b990175550b8893d767634"
         },
         {
           "id": "apps/api/tests/unit/application/externalNotificationUseCase.test.ts::returns error when repository save fails",
-          "line": 146,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "052e9f5afcfe0911e0491bf280686ba07428a4733e7248d43fc36d03d21341dd"
@@ -23974,112 +23974,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::generates and persists image on success",
-          "line": 77,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2625ec4a1b0dc453487077619d63223cb3ecfcae011a818c2d65bfcf863d9f2d"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::trims the prompt",
-          "line": 86,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "531a81db1e858268d29ee6c4fef400a1ec11d3bd6dfd85aa8ab8d6d1970cff2c"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::uses default size 1024x1024 when not specified",
-          "line": 93,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffca8bdfe731a70dec9986805783b3a9eef51b47bb2c9805f3951e0bcbfbc869"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::uses default quality standard when not specified",
-          "line": 99,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d202dd60280b46b56a83c120101a84e30b523ace964754605974b312de630f75"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::uses default style vivid when not specified",
-          "line": 105,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ae25c0c075e50ea2c78fba46e1ca5d9cf9e3c75e39a89927d5190c6d5a1d8d3d"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::passes custom size to the image generator",
-          "line": 111,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "300b7b1e06baa633be63305d34e424eb7576c3dc4aa4e6f97fe735cc07653f53"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::passes custom quality to the image generator",
-          "line": 118,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "09be0305fedbf9a959fc6a0fad2a350411b6d21887a579aa77f28c8cd626c34a"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::rejects empty prompt",
-          "line": 125,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11b35a6f713d41ed1ac93304c31f256f21aa57e070c46cb361fde0213f15a0ae"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::rejects whitespace-only prompt",
-          "line": 130,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d9e57adedc6d07f0dabb81969a74ab02565cc1f26b45b5fa7d3fd4c54486e7c4"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::rejects an invalid (non-UUID) projectId with VALIDATION_FAILED",
-          "line": 135,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fc16fff7be2f214381e6756291ab876a5f6455b8ff8e2c123990993ba7326831"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::rejects a foreign/missing project with NOT_FOUND, burning NO AI call and persisting nothing",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "479fee459618420706566e77064a26d6c5cde1847a9517e987a4e797b0075f9a"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::threads the resolved project's accountId onto the saved image",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "73479a3bc83e1708eb67a3a3a585fc557212072b463d52b28b7a63a66de85196"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::surfaces the image-generation error message",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "64c8503c4156f79c3278eb109be2cad808f6ffcba86e08af2fe75b63dfded252"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::returns error when repository save fails",
-          "line": 166,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f89ccd05c160873126807087d2215ce62df8c95db356a8d43d190a48a53368d"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::includes revisedPrompt from the generator in saved data",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61ed7f99dce2ef8e8c5f421a62ff692a10f3317c660c9ddb8cd137c17962e4f1"
         },
         {
           "id": "apps/api/tests/unit/application/generateImageUseCase.test.ts::generates a UUID for the image ID",
-          "line": 179,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d3dc679548942e8c937d1e993f1e3830d172f88a0afe8bb357657100c083bea"
@@ -24685,259 +24685,259 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates new message and returns isNew=true",
-          "line": 111,
+          "line": 112,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5709b5b1adbbc674b28ffa52586aef1af7f62e958344863e0dad7d5e712fc803"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns existing message when duplicate (isNew=false)",
-          "line": 119,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df708e02c066ab2d5e93349cae8b109e5778c6a0e946f0c02002f050883184c5"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::dispatches domain events on new message",
-          "line": 130,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0e8ff47e2149eed7164b4e5a8df95536c7c91e9676c152d0eff0cd35d9ce7d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not dispatch events on duplicate",
-          "line": 135,
+          "line": 136,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9dbe79b95340148a676acc294dfa1e61467af5857ae008a4d5ff1f8d6628cff3"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::links to conversation when providerParentId present",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "351392720f6ff20732b72cfd583b4e7cd229470a764d56135df47ed0b128055a"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not create conversation when no providerParentId",
-          "line": 146,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8dfe016c9b658346bd0cea79e94bf7bf5141f1e66aee2c73393ebeaefd0c408"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid accountId",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a6da3e15caa27b5df6b5efd261835bae52382549635f4c32f66e835eadc17d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid projectId",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62c7ce0645da2d468ea6d7aae3135858ddc9709b0ed6b24779bba442f9725bc4"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid channelId",
-          "line": 162,
+          "line": 163,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "81c90bd1e74e05a18eff695bec0daaae6748028572418d7b99211b07cc6fbb7b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects invalid messageType",
-          "line": 167,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac217b5cdbb64541bc7552978e90ebdeb98174f5020d0458361f1f1a9224e59b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty body",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9ebdb0f6be0d065e7b25596a653dcc7de65bd87191f28c478ab75c455dbc4d7d"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty authorName",
-          "line": 177,
+          "line": 178,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d9949fc49a836dd0188b765d1bb1eb7fbce03a6cb37e545512bc1ecb94ff3df"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::rejects empty authorProviderId",
-          "line": 182,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc3e771c80fb4ee4d2d1136c389b8f371ab322841f98421d86aa14ef4f79df6b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when save fails",
-          "line": 187,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bbda7baf8cba6e42f0755bb003f5afb9998fd25f34156ebf13fa24274b0351e"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::increments conversation message count when linking",
-          "line": 196,
+          "line": 197,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4c66afa96c324c739b3011d55d3c2ee79653bdb2e82ce0791c70f2d709edd963"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::sets conversationId on aggregate when conversation found",
-          "line": 209,
+          "line": 210,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "18fac48d85b08b7202a06200546cda9b8220387351e83187c4c4a35952f12f5d"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::still creates message when conversation findOrCreate fails",
-          "line": 224,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cd1b4833c85019113f47f9401deb7747986ff443c9e40096831c37b19de5496"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::passes correct provider and parentId to findOrCreateByRoot",
-          "line": 237,
+          "line": 238,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ad736a9f1df970a56d08bca27ad730ff4f448b8789d3de775b3d8354cedec3b"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with COMMENT type",
-          "line": 258,
+          "line": 259,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ab25ca9366c3e9a05dfa16e0987c77450702b9ba684d46fd4108200f60b1475"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with MENTION type",
-          "line": 264,
+          "line": 265,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c90e159d0804436861f3d5fa91d97028fe0a3d72f2a5f7c00b854d00fa71594"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with DIRECT_MESSAGE type",
-          "line": 269,
+          "line": 270,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "76ba2bfc4ca5ca647f3bdd72b95f735946aa5cece28665df749c009c0c9c7cf6"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::creates message with REPLY type",
-          "line": 274,
+          "line": 275,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4e1529a2aefab91c362e46f6ef7c7290826cdb02247c25d208d43b28c7b3763"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::does not dispatch events when no events produced",
-          "line": 281,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cdbfc012605d66cdb120d8849b5dd4ab1117aad2d6c23190ceaa679402f286a5"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::clears domain events after dispatch",
-          "line": 288,
+          "line": 289,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0e8ff47e2149eed7164b4e5a8df95536c7c91e9676c152d0eff0cd35d9ce7d7"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::calls postReply on the provider adapter with correct params",
-          "line": 364,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "14092fff20aacae30c6e1e0331caa0f80d999cbb86a4195a89fad8285be4528e"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns providerReplyId on success",
-          "line": 393,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f946050cb3f40998453f096145a400f825cc8f7b37fecd0121129f4c09edd01f"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error for unsupported provider",
-          "line": 416,
+          "line": 417,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "859c627222d6b6e97b18d84c2d558c40013e13d7a6158e26d68c245f4f053083"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when provider API rejects the reply",
-          "line": 451,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "681438bbb391113adeb0e23d965ec0977cb57be7343374b5f349018033c10d51"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::marks outbound reply as SENT with providerReplyId on success",
-          "line": 487,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "82aa7d878675038a64cdecdfcab680831f476bb777215f8fd5d4566e4df0c0e3"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when channel not found",
-          "line": 509,
+          "line": 510,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb0f3291c92c5e4a4afb37b1130568584a5572588bc2fe58d4545bfe8904b6ff"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::works without adapter resolver (backward compatible)",
-          "line": 536,
+          "line": 537,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "978423165fb23cc6389d8680da1445dda7da9b18a8169b21c9f0ee9e67035a7f"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::marks unread message as read",
-          "line": 570,
+          "line": 571,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb7408e0b39e39f7ad6774191067c817d3ca165a6924bcd83640f41165fd801"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error for invalid messageId format",
-          "line": 580,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9634639d71815c903a2705c1b9253cc5f878b1b276b260c056650bd4c44e4ca8"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns NOT_FOUND when message does not exist",
-          "line": 586,
+          "line": 587,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "96cf61ef9b14333efd75e2c23ce460f6f9b623395423966ba97f28a4d678153c"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns CONFLICT when message is already archived",
-          "line": 594,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eaa73085679716f4ae9b06d4b5f91b4578a966aa34b3897af433b4e9dab955a8"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::returns error when save fails #2",
-          "line": 603,
+          "line": 604,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5e537468743f3f860867192c0e80333e20cda23ca8bb527713a579103ea56bdf"
         },
         {
           "id": "apps/api/tests/unit/application/inboxUseCases.test.ts::assigns message to team member",
-          "line": 627,
+          "line": 628,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a09bd8afc9871c757c70ca21e51348bc22ee1d2054a276a85343bd5449a387c"
@@ -25337,98 +25337,98 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should create a tracked link with valid input",
-          "line": 72,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "83af1c361991b6df071a4926ec96f6b66fcf64b8b60c8eae5e3fcbf324044d1f"
+          "bodyHash": "d244da96613e1df76c5979ff51fa3696306786bb7f174c623f0cae8c7c8408d0"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should create a tracked link with vanity slug",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c2f6146246a6f391328c196e822e3c90fa432e07f29d7a747d07e5451642be17"
+          "bodyHash": "f361a4b4970c0c4656029758e7580320f7dab8684e3548e3aa09957890388fc4"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should fail with invalid URL",
-          "line": 104,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1bbe33484200c17e2901b36cb89dddd0286352f291f6d2bd3dac7928b55c6bda"
+          "bodyHash": "f9970e93bf39bc0db59206a8d8e7e4115e646c49745620cfa2d600928290e121"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should fail with invalid project ID",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1fbb59a47573bc62e66a17f274b1f14c0d020d5ad00e7377c135a2aa2c37676e"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should fail when vanity slug is already taken",
-          "line": 126,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "aff9a87e2977afab800a9cb7a0abbb92284cadc7844472976f3965587e8e4cf3"
+          "bodyHash": "f81666c01862b9d01c31f840b887db69e5c656378341e5eb5708c5bb674733d8"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return link when found by ID",
-          "line": 150,
+          "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "fbf457000729700d0c91173698428cf8b996e7a07d2a7d1f35999b76cc3d9ba0"
+          "bodyHash": "da10f074a8100d95c3f32d031a94091c49287b3c9d25aab29e292999f63726c0"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return error when link not found",
-          "line": 170,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "795a64559000fa0e2fa16afffe32174687ef587531e37ee4d47d454fed2423bd"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return original URL and record click",
-          "line": 186,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0fa328cb96919a8347ebb248aaf68d3d8392d678d73c83b86fb4b66ea4d60df3"
+          "bodyHash": "90482cac8df6dd5392fbd4cb5e782144758012324623968eb2cceccc8fa4f342"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return error for non-existent short code",
-          "line": 216,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f178a278b98b8a85e43551979396d0cb46687a3aba5bb24cde0a53ba9b3c8569"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return error for inactive link",
-          "line": 222,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a41706df2159fadabdf3430e859f68052151b77b3588293db49e0abbc264b401"
+          "bodyHash": "f5aca8c5d1e06b4628cfef8ba751b7afc53abd8bb29629398481b40a85af4906"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return statistics for a link",
-          "line": 250,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "3622a45c7bdc9eecd26b34afbf4600164cdf26fe7b830c18e478913091655b71"
+          "bodyHash": "fd7170e4d16c66b18017dacddd3b12a6b8488fe70db01e303af03857e961b721"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return error when link not found #2",
-          "line": 275,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "795a64559000fa0e2fa16afffe32174687ef587531e37ee4d47d454fed2423bd"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should delete a tracked link",
-          "line": 291,
+          "line": 292,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "159bd6bb1cca0b971f524491a5757fc13828375940cc21c258c373b2a1ce6d7f"
+          "bodyHash": "b9b743e381a6b531de5ca78026574a070dd027f526902435c360d3c7c35cf232"
         },
         {
           "id": "apps/api/tests/unit/application/links/linkUseCases.test.ts::should return error when link not found #3",
-          "line": 309,
+          "line": 310,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "795a64559000fa0e2fa16afffe32174687ef587531e37ee4d47d454fed2423bd"
@@ -26013,308 +26013,308 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::creates a post with DRAFT status",
-          "line": 188,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d2f04dc4d1f700895a1a615f7b8160e23ac93ca3e0074f01ad8684c488717391"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::persists the post in the repository",
-          "line": 197,
+          "line": 198,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25dbee2fa7ea2b37c7f9cd48ef90af1a107afee2c4243eabd1aac23760f588b4"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::dispatches domain events",
-          "line": 203,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc815316050f74becdee21e4b7951ac1f52b24fb4a0e6f469e52f69ca7954d1b"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns projectId in output",
-          "line": 208,
+          "line": 209,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1d2c19280c05bc093dc19ff4c0f7ee84c9f864eef01160fd045fd4986792b46"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::creates with title when provided",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a85a6abfa9eb69bff4662c74007ff4cb2c4e963902bbf07659f0277ecda1ee9"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::creates with tags when provided",
-          "line": 222,
+          "line": 223,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b3907ba6e7fbef65084f421c46c5517477514b3cae70c2eedaacdcbde3aeb72d"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::creates as SCHEDULED when scheduledAt provided",
-          "line": 229,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "722e0f115392468139b154038fba97528fbbc4d13fdac625348c5ca1075096bc"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns createdAt timestamp",
-          "line": 238,
+          "line": 239,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d7ecafee9b758e51fa5c8f16cce869376f394c8eb28bcdcc71766b939c77503"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid projectId",
-          "line": 247,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9bd9dffc53cc67b19bc2ef7ea7422027b5e2c64e03203446e742c2f353030d66"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects empty body",
-          "line": 254,
+          "line": 255,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3936e47ff1aa337968dd3d4de63e4434ae1c46b8968c4e007d9c915673d889c5"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns error when save fails",
-          "line": 261,
+          "line": 262,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd4fc8b41d5d51214818eab03024b9e5da45c84f0b08b64bbcded7ff79057489"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::updates body and returns updated DTO",
-          "line": 293,
+          "line": 294,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89a8405239c94d12e1c1c9597ee6b6f40bae8a35d6363ea64230518cb3b0505e"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::updates title",
-          "line": 303,
+          "line": 304,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c58a11dc2affe10769d1a710ecbe92f4b7363fb7b7037515259faf3632f010b2"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::updates tags",
-          "line": 313,
+          "line": 314,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f990cdd72fd9466415c51378d074abd77b55a1c53d8dbe60100087a5e26b827"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::persists and dispatches events",
-          "line": 323,
+          "line": 324,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "53494345c40f2fa5fb0c2562ba1e80606e470a81cd64799ee07004066a7e2170"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid postId",
-          "line": 331,
+          "line": 332,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0e1f8552c595341f0df2cee8fde7886aeb236fcf5328cba5137f1120b665bda"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects update on non-editable post (SCHEDULED)",
-          "line": 340,
+          "line": 341,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1d8e732d573320bd52046153af4c9b5ff11eca5ecd6724e8abde640a8a6975c7"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND for non-existent post",
-          "line": 353,
+          "line": 354,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e5a50e0877f4baa240b123631d0dfdb64f40d4994a7e3e4f6880774373e07d0c"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::schedules a draft post",
-          "line": 396,
+          "line": 397,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c0d376df9afa61e5052a0afe6c0993551c210c5cf1886d3997acef72e4158ab2"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::persists and dispatches events #2",
-          "line": 409,
+          "line": 410,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5d80aea45cac5e58efa1ce83a2fb6b91bd3895dccf37291368e22c3694769d95"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid postId #2",
-          "line": 422,
+          "line": 423,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9ddd2fd46b45ba8cd108830a57c165fb9eb60282dff5b11605ab7df2d5f2adf"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects empty channelIds",
-          "line": 433,
+          "line": 434,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e9f4ff80fd48a4603189a5d4447e9edba291b62076a7e0b0ee7184de79443ef"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid date string",
-          "line": 444,
+          "line": 445,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "11bd6344f0742568906a1611741b906e03810f1f0e9d8c0407e8434b67bf3319"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects non-existent channel",
-          "line": 455,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "463c13034d1e67905bd6efbb58618367d1aa243cf4442900922b9649ec677be8"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND for non-existent post #2",
-          "line": 469,
+          "line": 470,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a6d1ac436060576a6483f5393de805b775c284b21760f718dc216c4a57435d53"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::deletes a draft post",
-          "line": 508,
+          "line": 509,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33fba6891aedb8429cca37090274e795c4d7fab6916cece292bb0ac3851f9543"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::deletes a cancelled post",
-          "line": 514,
+          "line": 515,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b41c9e845917573b9143f12e330f62dca4a78f9ce98bb6632d29972052bf1970"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects deleting a SCHEDULED post",
-          "line": 522,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "216b14045a896a9d45167ed4dceb861863735593f25171b8a7a41363ed284bcc"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects deleting a PUBLISHED post",
-          "line": 530,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a2858dcb323f28f3dc0453b7a642b768e3a36e8b8b2a4e3f2451f85c4878e82"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid postId #3",
-          "line": 541,
+          "line": 542,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be08f459f9845d79a5258bb1c739b36929e200e8d3880bd1625990b2b02abb6c"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND for non-existent post #3",
-          "line": 550,
+          "line": 551,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ca8f38ffc60240d4fb9583e1f8e5b7164aee17702bef5da69ffb65512f4652fd"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND and never deletes when the customer does not own the post",
-          "line": 564,
+          "line": 565,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d76baca38a18518ac6f7b71be95dd258b0e60c90dd8dd72a340d3b159dcef662"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND when the post has no owner (findOwnerAccountId null)",
-          "line": 580,
+          "line": 581,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b5e1b6cbc9b620580d6f67bf5c73cb40eec7dcb486dab78ec3408d7d5fd15aa7"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::deletes when the customer owns the post",
-          "line": 594,
+          "line": 595,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cb2526f1e6a7a73ba0d3bcdbc63c338c73a96f660e8f8216c2e2afe920cc6395"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::skips the gate for a system caller (findOwnerAccountId never consulted)",
-          "line": 606,
+          "line": 607,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b6146f6ac0b98bdd7865dda9c0961871194480ac02e4a9ffbb8ed878febd6e9"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::fails closed (throws) for an unknown caller variant",
-          "line": 617,
+          "line": 618,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eadff8ae0da4a7a6f70e20c2866fb92b6433c87e8f827c1fcd9937e749bf417b"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns the post read model",
-          "line": 639,
+          "line": 640,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "739003998a2ab89481e9442f5008b0cde8f74ebd6caacbbade0fda48e6ff8682"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid postId #4",
-          "line": 662,
+          "line": 663,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2721e5db00c76533eb1a6f86f76e28f7eb79f2e2bc30d6fb6608984ce8d5b7a0"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns NOT_FOUND for unknown post",
-          "line": 671,
+          "line": 672,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "acccdc581333f4874ac873c8f8041e46b747d3a31e1487a71b859593fa79a283"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::returns paginated results",
-          "line": 693,
+          "line": 694,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5607563db9cfdabe164037b1e82f40a36a4550e45a08b15681c621f8a3ffd1f5"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::respects page and limit parameters",
-          "line": 720,
+          "line": 721,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d0d7189c5888fa7a45e4308ba337ab697c4145965f4b819c37adfa73e0ff8451"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::caps limit at 100",
-          "line": 749,
+          "line": 750,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cea5f23cafb46e04d5169fcdbf372d2b6ab57b1fe0af798e0f49acb018b6c04b"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::defaults page to 1 and limit to 20",
-          "line": 774,
+          "line": 775,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6439282c1419cefc419169772ea276e2b837f40dec318aaf50a860fc4a1d95d9"
         },
         {
           "id": "apps/api/tests/unit/application/postUseCases.test.ts::rejects invalid projectId #2",
-          "line": 787,
+          "line": 788,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3c8ba2347508aaba47130b59926253157fd0b4df28f8e873e7719ff923ffd73f"
@@ -26408,63 +26408,63 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::rejects empty postIds",
-          "line": 77,
+          "line": 78,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dfed0814bd17ddd57492db560fa32fed1fd9b70efb08603042d3abc28f68af21"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::rejects batches over 50 (lower cap than archive due to per-item read+write)",
-          "line": 84,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "08efd5abd99f6b37a182d0062295e812a10417bac4d5643803f71b01edd86291"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::collects malformed UUIDs as invalidIds",
-          "line": 93,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cef42111facead358954877674255fca34372b12ddd069924652887ecd8ca816"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::clones a single post into a new DRAFT with the same content",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38b8cf0978aff3cd32887ad206bba65c24c683704d95d9a56f41ecf739ce2948"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::preserves tags on the clone",
-          "line": 122,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b01a028ca01564fe0a5c6b264e2285492ae7797a428c8325f0dc9b5805071773"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::clones into the same projectId as the source",
-          "line": 134,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b315d9cf02391f2e67a5566ec377f70f3ddc5ef33f7cdb3ea605c38f964f451"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::dispatches PostCreated event after save",
-          "line": 146,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80d3f88241cce1e396ef8dd6d1bc3215814956e3b3b579118b366b2d45ed7103"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::collects not-found ids without aborting the batch",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e1f9d00814e4cf8cc8be9312c7474d81c81907ced327efcb2600f24d896eb3d"
         },
         {
           "id": "apps/api/tests/unit/application/posts/DuplicatePostsBatchUseCase.test.ts::surfaces save failures as INTERNAL_ERROR",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2990a562d07fc4489bfb47042536c06785a01a95412c14dab2cabddbdaf4cff4"
@@ -26639,56 +26639,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::rejects ROTATED variation as NOT_IMPLEMENTED",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "46537c9a60dd9b58b13a49f22d7bd8bdde5a3c478ccf88d50ab10740e032b6e1"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::rejects AI_GENERATED variation as NOT_IMPLEMENTED",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b51e782f0e4d4577cdb8ccf37baf2af90d85419676b56cb1df981d85485dfe9"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::rejects empty channels array",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "04c419d7a7be5af181596f09715243edb4af9d2721d358ba587ce4fe627c7a23"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::rejects malformed templatePostId",
-          "line": 139,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3452ea3de7ee5f446745ecc1985ebb6cf60d9d45d6f9b047b7b7583a5e97826c"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::clones template content + schedules with the recurrence channels + dueAt",
-          "line": 152,
+          "line": 153,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "946cdb3522a94d51f89fca4cf624880a3a008cd33df96f4e497e4e7aa8f58897"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::returns NOT_FOUND when template doesn't exist",
-          "line": 188,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f28121ea14f07675620c6bb5c2da4e7141a3709fae2734f7e867e15ecd4a7d07"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::surfaces save failure as INTERNAL_ERROR",
-          "line": 203,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "34858c1d317be78ccb421aafa68834089eea3d48a81111b2290e5f3a5aac7630"
         },
         {
           "id": "apps/api/tests/unit/application/recurring/CreatePostFromRecurrenceUseCase.test.ts::surfaces SchedulePostUseCase failure as INTERNAL_ERROR",
-          "line": 217,
+          "line": 218,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c1067674bbc0a5ed1a08876a813dd2037ba9cd94a65dd9bc41192c4fe5911b3"
@@ -26716,49 +26716,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::creates recurring post with valid cron and returns output",
-          "line": 79,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad2566bfc9608e468b878b410e09ce9563525f9870263b059d7ed0b175367aeb"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::calls repository.save",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5175e08f0cd843b65c9e272c827f080ed9a3e0685df22471ff9a018189fe5410"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::rejects invalid cron expression",
-          "line": 94,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c69daa52e25eb2642a4b8717d078ff7f73230f99cbab7739f07a113b6da8d13e"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::rejects invalid project ID",
-          "line": 99,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c307958fc1401d26bad63ed2f698638a4c5511936de3017ab0bb6be7a0c130d8"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::accepts optional endDate",
-          "line": 104,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "079640e4a3f83e3771425e50eb35812a1f385680c7121931154ba27c7ff6d7cb"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::accepts optional maxOccurrences",
-          "line": 109,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "519fe84f4151e221bf087754f2fb2ea5c4ea54e9a16044faeb2b70894ae714f9"
         },
         {
           "id": "apps/api/tests/unit/application/recurringPostUseCases.test.ts::includes channels in output",
-          "line": 114,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2a6770c6e7483324fd6be82fa44630abdebfa3eca58d93971d51bc6d705bf57d"
@@ -27036,112 +27036,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::creates report and returns ID",
-          "line": 60,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fa601be7028548e992c891943e6b048e52830bb09ef9253c843757241c82afd"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::rejects invalid projectId",
-          "line": 67,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "618db113cda07c42dc08471986fd62267d22779ea88ea39e08f90bc78fe1a0f6"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::passes optional format",
-          "line": 73,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "103a2b3a0c1b3aec1f8d2b28a94fd38ac97d18f1b5266c7b273f6f3fdf998a7d"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::returns error when save fails",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "40f55397c78c3b69e33ea4d9a2866ade113482fdc834b5018832ff0e40ea8a31"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::rejects when domain entity creation fails (e.g., empty name)",
-          "line": 85,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "822ed770940e68c49ec30e56b74a3f160b3082bbf6de5aaf86dafa6dc8b597dd"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::generates report and sends email",
-          "line": 169,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3bc5d61b3c944a71b453cb105a8f18bb9051cf524f5fd9f6305b6bcd5eb45dda"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::calls recordExecution on the report entity",
-          "line": 178,
+          "line": 179,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "794b4224052fcb426c6d9578e42082d6c35fed308b02f5c8c06f128e17afbcfd"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::saves report after execution",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2dcf4ff99f202ad9802add7d7b4816e1e9fdaed1f13aaba0b683f5ee60c9608"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::sends CSV attachment for CSV format",
-          "line": 188,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8db6aa7c647c73867889447af2432dc5839a3ce2644aec0ca835aa97772fb9ac"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::sends JSON attachment for JSON format",
-          "line": 195,
+          "line": 196,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9afa834fc65e035c89b74abdb1f4da27ac1c4272e0b4dfc9c66917342cb6c4c6"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::rejects invalid report ID",
-          "line": 206,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c41050432334a25ec92653b26704060fb4b0a3689901af1c8e9c24e105ed4754"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::returns NOT_FOUND when report doesn't exist",
-          "line": 211,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a49e14533e484017adc9430865c44a6f42d471558b1d505c57bee58e90cce6af"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::returns error when post-execution save fails",
-          "line": 218,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c022998c5bef57034f006abc5beaffc7f820857cf0b36d39a4141cee648a59d5"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::handles empty analytics data",
-          "line": 224,
+          "line": 225,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d62a2ef9804071055ee41200b6baf4e72c502fae5ce3dafdc5f29d467ec5764a"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::maps null postId to N/A in export rows",
-          "line": 232,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1e40924a50909d33a5a0e8ace2a75f6c5eafdc31b0181a3c177f32400ca1a14e"
         },
         {
           "id": "apps/api/tests/unit/application/reportUseCases.test.ts::includes report name in email subject",
-          "line": 252,
+          "line": 253,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a0dbb039400661805fc1376fa2679dbc59531d0c981963fcdeccdaa57d0bffe"
@@ -27517,49 +27517,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::promotes a channel when no previous primary exists",
-          "line": 93,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ab3517b5f75ed76c3143b16cf108f04fb988fc1c4dd40b5f6fe56ae1c47d447a"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::swaps the primary flag when a previous primary exists",
-          "line": 107,
+          "line": 108,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "ae1c576d177fe3c7fa07714a03cecf36375aa208a13841fe17e05603e205d316"
+          "bodyHash": "cf6034ca77e20719293c910f88eed0aef63d8dec11d82ad2050728373b532e29"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::is idempotent when the target is already primary",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "60f21281b490fa6dd7dcf31cb35bfda465db5c52cc3e0b2426f09d507683c6d6"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::returns NOT_FOUND when the channel does not exist",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f70e9acdc263cb76113855be92c827c0295e33da57a166ad3562103255ba3781"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::returns VALIDATION_FAILED for an invalid channel id",
-          "line": 149,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ad63d9e64fa6c32eb5a986f878141f0d4b48f706e36229c00ac9c0ddeba38f8c"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::returns INTERNAL_ERROR when saving the previous primary fails",
-          "line": 157,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a7861b3e9c7b31f97d9e596f03b3153a23d1d7db4dc103f225c4a7face7ca4f7"
+          "bodyHash": "481af72e012db79385b7c4aa2ca57cce6906230d23167972f4ec32eaf2a7fe7a"
         },
         {
           "id": "apps/api/tests/unit/application/setPrimaryChannelUseCase.test.ts::works without a UnitOfWork (test backward compat)",
-          "line": 174,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c9f5b57cdc7429f427252cdbf0628d6ef087b65a3bc7726bb0e5e5af5819cca8"
@@ -36394,371 +36394,371 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::creates with required fields and DRAFT status",
-          "line": 52,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3dbc39aa362a8555cee1b9d8942a5e10f726fc76e0e4946576826801c81c83d"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::creates with optional title, summary, tags, locale",
-          "line": 63,
+          "line": 64,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc47e7b435c672430af09fe65866906374da1378a60a9e280d8871b7a38ced6a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::creates as SCHEDULED when scheduledAt is provided",
-          "line": 79,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c5df9da0850fb1387c31b91535d5c564099ae5a9a2da4e228fa740f31161d4d4"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostCreated event on creation",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c82fcb25dde49feff16c56f1d40d79840118f01e8d855bb8bed006ec644e5e8b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises both PostCreated and PostScheduled when scheduledAt provided",
-          "line": 96,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3a2ca9e8c99b4c0ddad6df642669e698220f787068350c8d1b153a22b066f892"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects empty body",
-          "line": 105,
+          "line": 106,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a02f20051e4d04a27d1d78877ba3340c20bf98d0beddaaf090d524cb71171c67"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects scheduledAt in the past",
-          "line": 110,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "555304a4e352bf3366091ef347da0e98ed7f9a4cadc1ca98c1d4ff4589f335d1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::generates unique IDs for each post",
-          "line": 116,
+          "line": 117,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec4105e298d8c299094821d639ed3764fdb4e345dbcddfdf95ce751d7c46db4a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::starts with version 0",
-          "line": 122,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a3aa1875aae8e8d377a87069ad780d320e7e9c3071066f5989314df27c495608"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::starts with empty media",
-          "line": 127,
+          "line": 128,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4b47205a9d6b5637f5ff1f0913bc80a58f4a8136042417e7f75d37f5e721cc12"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::reconstitutes from state without raising events",
-          "line": 134,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a677bd567511b28a89675415db21561aa19ba2652624add93589c297ccb627c9"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions DRAFT → SCHEDULED",
-          "line": 158,
+          "line": 159,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8afa2e065b7e09f59fcaffb2c361ec8bad5eb742291d98874da7ffc8e111657c"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostScheduled event",
-          "line": 167,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb2279e75f4ae30448df31ab52cc2cdaa37a1f46aade90c41c63c96f31b1d048"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects scheduling in the past",
-          "line": 175,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1bafe2a47215932abf668d7b6b43ec7a8f66a5f2086299c5a6fca5c11f59c5ab"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects scheduling from PUBLISHED status",
-          "line": 181,
+          "line": 182,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6d5d14a610f1e475bc6af4618caff9737028044c7759b16f1faf8f1ab6531c55"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::accepts scheduling with timezone",
-          "line": 191,
+          "line": 192,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87bb95612645ed0a6aaf2299f8d870fe57d0ccd0059d9f948ce9bf2377d2868b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions SCHEDULED → DRAFT",
-          "line": 200,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6f554b07808ee8fe7fd0624d026c75aa7ff805849fefcfb57d83db0306b9935e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostUnscheduled event",
-          "line": 210,
+          "line": 211,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07beebc7519ccb4de6cd870b010e41e531c209076e835cdacc49b1756865c767"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects unscheduling from DRAFT status",
-          "line": 219,
+          "line": 220,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ca60fa1b65d0ed06bd6138d4de87e320da05252d83fec8ec87665de7870dfbb"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions DRAFT → PUBLISHING",
-          "line": 231,
+          "line": 232,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "820d6cfbd7c5a0b5b200ef6d7306baeb37ea68fa4d11f76d92760a2a4bd132fe"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions SCHEDULED → PUBLISHING",
-          "line": 239,
+          "line": 240,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "15b2b7287f9d828feaa76351a4604e20f580f620a0371658564db3b0223d9c07"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostPublishingStarted event",
-          "line": 247,
+          "line": 248,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8c9af277ae9a9220688fc287a5f5123f34ec39eb82f6db0a3a5a326646be279e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects from PUBLISHED status",
-          "line": 255,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ac920720fa32b1984a887bf3480c73e5502f76adf7802003f12c9954baa0bb82"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions PUBLISHING → PUBLISHED",
-          "line": 265,
+          "line": 266,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d8ff358162f705d873e1cf4ec3884853311186b1346449b139c73e354339b616"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostPublished event",
-          "line": 275,
+          "line": 276,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "92c9156b4f8c503064e04b0aa53314ed9c65463afb7b1c83730610082f40e01a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects from DRAFT status",
-          "line": 284,
+          "line": 285,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "36232149e631af8e44338fc4a6ce44b9261317b6d22d5ebdefca5bcf3dcc49c0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions DRAFT → CANCELLED",
-          "line": 292,
+          "line": 293,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "233a41e7e6baeaa67e12b7cc50cc6061d51652181a7605d3893f82bd89e2b6c6"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::transitions SCHEDULED → CANCELLED",
-          "line": 299,
+          "line": 300,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "390f64cfb206430d88e102a64e240fb1e10af401e783a0c97819e1e3a596ac96"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostCancelled event with reason",
-          "line": 307,
+          "line": 308,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a5c9e86f851eac2f2c15376e7402aa1d968fc2d9592e878419d461d10c6aab2"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects cancelling a PUBLISHED post",
-          "line": 315,
+          "line": 316,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc2368f83ac16db9d4f4433c67ade2fea32eaed45269581b1f7e820e955d2d00"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::updates body on editable post",
-          "line": 325,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fccc9e85122a219a9cfd84d686c3ab5ec372ebd75281abdccfc01a67187f2d0b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::updates title on editable post",
-          "line": 332,
+          "line": 333,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c98b7e0364448805036cb118113bf24d329685fb0307bf8ecebc5eb505b164ff"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::updates tags on editable post",
-          "line": 338,
+          "line": 339,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "534ac5b005274fd4b691666c30dc7aa1bab051da99e5da48fdd43067de32ab78"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostContentUpdated event",
-          "line": 344,
+          "line": 345,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98936e7cdaf64390f9f8b5600743233febb42010c8f2ff219117667ef3d79dc6"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects update on non-editable post (SCHEDULED)",
-          "line": 352,
+          "line": 353,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54ba4cd532c520db7c841957c6effab3227e30a3704829ac9a8ce10b93a60762"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects update on PUBLISHED post",
-          "line": 359,
+          "line": 360,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "affcc2e775d744d6f5d6bb83e7821a0e8015bd0fb66675ea112739afd03dbd9f"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects empty body update",
-          "line": 367,
+          "line": 368,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "913abcf6c02aaf50e87336f6f2b99dbfd6834b1b8814d9db4e6fd3a6e1f2c6ae"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::adds media to editable post",
-          "line": 375,
+          "line": 376,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d68fe5bd7a186c32fbb9b1255db12acaff12735a8a582ebfb5bf1ee108483788"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostMediaAdded event",
-          "line": 387,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f14ada5f1252d40d7b91e3bc88f5009353de944065aff1e93529f7eb35368185"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects media on non-editable post",
-          "line": 400,
+          "line": 401,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b0b73f6e8a79949d4d9420e28b11150e0bdc0317e8379e62882fcc924676b12"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::removes existing media",
-          "line": 414,
+          "line": 415,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ebf8f38e3d1d34d1d48af05aa51ca1cabe919cbe2a14a3f3595ad9271ad28a1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::raises PostMediaRemoved event",
-          "line": 431,
+          "line": 432,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4315b051b5544afc3cdbed902dd17adda4c1561aaae1fa3763181de978c2381b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::does not raise event when mediaId not found",
-          "line": 447,
+          "line": 448,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0bc5c082ca746a9db15a59e089e5c60f136227cadffbed9533d8e6b889d23151"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::rejects on non-editable post",
-          "line": 455,
+          "line": 456,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db0c29720643301c3a92a63e325cdc753cb6b17f393a075c8b277169dfcb54be"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::isDraft is true for new posts",
-          "line": 464,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55cb4d1719372f9d93790271bdea707c3ec0409149edc7da840b70210161c171"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::isEditable is true for DRAFT",
-          "line": 468,
+          "line": 469,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4681f345d4db8a6592bd9333f3d72f15c37ac5526499b66818e7cb3eed7c00ea"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::isEditable is false for SCHEDULED",
-          "line": 472,
+          "line": 473,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e692228ab11718051636176999f01f06ee3fac7fcfa0276ab9f5e84aaf4128a5"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::isEditable is false for PUBLISHED",
-          "line": 478,
+          "line": 479,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5fa22623914d5d084ff23c7b9928035fe8a673b538cf3fd50848cfaec570ec01"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::serializes all fields",
-          "line": 487,
+          "line": 488,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "da209f4d503a0f8de231e10c2cca8c9289bb5d2840db819cd35ad31501f02af7"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::includes scheduledAt when scheduled",
-          "line": 498,
+          "line": 499,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6fa46266d6870e66f79fbf7fed3f6aad042cf04d3703c30f36b8b6b4f886439"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::includes publishedAt when published",
-          "line": 505,
+          "line": 506,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b7562157621717e0e3ac886ebfc981023453b5881c5d1dae5c92a578aec65de"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::clearDomainEvents() empties the events array",
-          "line": 515,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "954999550671a81d7b7c46dcbe6b9877ce1216618d0982b344e7192fe23274bf"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.post.test.ts::accumulates events from multiple operations",
-          "line": 522,
+          "line": 523,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d1a3fe62f7b843ef240cd3af7097519f33d3601a7f2335435320a418e74a5367"
@@ -36782,217 +36782,217 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::creates with UNREAD status",
-          "line": 46,
+          "line": 47,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ccd4f1d2913a5234eee03caa119eefdf0f7e30e4535fcf5c015f770060f9174c"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageReceived event",
-          "line": 52,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "118fcce6171bed3e76b4c7b74f8d98a055b09c9ed0a7583a59b0c0911c3cee48"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::sets correct properties",
-          "line": 60,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7caf50170ec5b322ad467b15ac061ee2478df7eb4bc9030c0a787f03b802d1a3"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::trims providerMessageId",
-          "line": 72,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f3bc4ca62eead89f3058bd35d00f1f86aa26744591998bdb01a97f421a995b02"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::trims authorName",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "304ebf04b2ebd21a27623da2ae30f92377e6c875efbbcca2d3e03a99d1e349a5"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty providerMessageId",
-          "line": 84,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7bd9731ee4737d969a5cb1adfde4b0d6372c7cddec86aae954c2e688b86dbff5"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects whitespace-only providerMessageId",
-          "line": 88,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "191ef7c3c2e20297b9f60df6fe88be3d468dd7c54b14aa2832a5ae592d9e1854"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty authorName",
-          "line": 92,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3e42e4f57fcf96e7bbf068b664e3176c45cb3d8c1dd3bedf24d622a5d466fe1a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty authorProviderId",
-          "line": 96,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "88e71ee84e704ffe52ef44c4f74bb29b75b98fb25ececaab088c71b916f72541"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty body",
-          "line": 100,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6b95f27e2d6c259950af26215e420aa4640860f8f27f0de8d358852de671efe2"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::sets optional fields when provided",
-          "line": 104,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "80aa7038aeb481ea2520c98c3e630acac34f87bb6d66982ca6daef706ee3a787"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::defaults optional fields to null when not provided",
-          "line": 122,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78a5ef4c1720cc0b31df11168424908cd6603d3b1edf754333341a8c0dccca11"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::transitions UNREAD to READ",
-          "line": 137,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9a3efb89f1bb5f19407c029c05761a3559ae3935b8dc1c5a060254b01adfef8b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects transition from REPLIED",
-          "line": 147,
+          "line": 148,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8813bc7f82dc2b9ebfc5a434e9eaf1f2c5c7bae8f3a8c0eb3407ed80fd1c3879"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::transitions READ to REPLIED",
-          "line": 163,
+          "line": 164,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eeb1958f815f4f53b57a1a7c33a4db425540821ee4d85edd5b06ed52b34c5adf"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageReplied event",
-          "line": 173,
+          "line": 174,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dedf33f62393245caddaf03a6878fd336691a9b27fa7530c985afc107d165ca"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects transition from UNREAD",
-          "line": 184,
+          "line": 185,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "33f50b7250654599a51a03327ffd709ec078ac64f53382814d5ff8457f31061e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from UNREAD",
-          "line": 198,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2dcb90ffd6cb6e9f19c06fdfed660adf9575ff569212c6e3f4e7edaf9c650c46"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from READ",
-          "line": 207,
+          "line": 208,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f54e3d7e83e54243a19c391fb3c255087ef9fa67bd28ea364513a697029d37e3"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::archives from REPLIED",
-          "line": 216,
+          "line": 217,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "369687e10e5461073b085e7af1c3f5ddf2d2e16c8cddd450181195d99e14a1de"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects double archive",
-          "line": 225,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dc0e880d50a3dc3156614c4a65eabb51a247766d75a4d382d59c2f15a0a1daac"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::assigns to team member",
-          "line": 240,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6574678033c7e9fec5a2b2fd80b55de0f9360f680892ce315b4b89446219418a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::emits SocialMessageAssigned event",
-          "line": 250,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50f6d70e2162207f8e4dece9a6e828f93c34b3efbe2a62aaebae4b2356a0e75c"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::trims assignee ID",
-          "line": 260,
+          "line": 261,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "01f12f67532679395d10446a71abb5116ccb4ff3f7a2f729c2bbefd62eb48654"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects empty assignee ID",
-          "line": 267,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "12114922159c38d0cdc76178cb0415148312ae36e68d4d2249e11db6966195c1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::rejects whitespace-only assignee ID",
-          "line": 273,
+          "line": 274,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54459aa073ccf1cbadcb75a34e337341a0730e4a7cf179170868405c4519aae1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::clears assignment",
-          "line": 281,
+          "line": 282,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44e8e51d61001e6c7cffa41a83b940d92b156747501ca9075c622bd3521e840a"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::links to conversation",
-          "line": 298,
+          "line": 299,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "464ec8e5680247551bac063ba947c603d501ea41686caf7f3a9b2c24c82ac78b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::serializes aggregate state",
-          "line": 314,
+          "line": 315,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5161fbe902e061a3bc8cb04eb9ffdadef218e8d39ed77d3dd6de190becd7eb9e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::omits null optional fields",
-          "line": 325,
+          "line": 326,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30ce3e3c4ec931aa6b26ea44fefbe76b47bba5076d3d650edc8b40c2f86703e0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.social-message.test.ts::includes optional fields when set",
-          "line": 333,
+          "line": 334,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0df92240c1b1102239d4fa889bdc48eb82adb0669dd9f85a90f4346adc6c21d4"
@@ -37016,217 +37016,217 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should create a new post aggregate",
-          "line": 44,
+          "line": 45,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2bb0e80ce642d73e5e0eb1aa581426a099f843556e6fba04643985b954de9df0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostCreated event on creation",
-          "line": 58,
+          "line": 59,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ff34e9281d1cba5c7fc19a239d33dd6476cb1c53ce1b5288da035d527aee2556"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostScheduled event when created with scheduledAt",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c27b4c64bc433085b4134eb50225a85f1c62cc5b91904d57439c53ca2db11bed"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should reject empty body",
-          "line": 101,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49b06febc87fcc5135ebe5ba5e4666f24baec806fb27f881edb5670421d1bf69"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have scheduledAt undefined on fresh draft",
-          "line": 110,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06d0447677307670f763b717f2e6f8a665885ec26456531a3f243d3e3f91b1ec"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have domain event type string PostCreated",
-          "line": 118,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f9d3ca62e3d2a8e88dc0402c16c47d7701634e94f7a11cdc9481934153431cc2"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should emit PostCreated event with locale matching the content locale",
-          "line": 128,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d4fbc37b667b030822345f54983875ad846530bec714a3b556ed8631c72cb2a0"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should default locale to 'en' in PostCreated event when no locale specified",
-          "line": 140,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6021d38dddc9a5d5c549be498b0c61b3768f807a79ac46a8da65e37fcecc0078"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should update content and raise event",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e5fb540001c4fe69fc38aa917255ac53d0a4c357c4acf307048f1787340051f"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should not allow updates when published",
-          "line": 176,
+          "line": 177,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "745c0a041576799345980a77c31d8cc78b5aedfca80cfc4d29fee1d9d47432cd"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should have updatedAt after createdAt following content update",
-          "line": 194,
+          "line": 195,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "567a070fbfebb294111e5e864d6ce6b904af06b2c5f9615421b929309d3f8551"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should schedule and raise event",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c59fc92110212a9c4ca3a11a5118567dc674810a73f1b1c2fe697759d77a9bea"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should unschedule and raise event",
-          "line": 240,
+          "line": 241,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b33dbff0984d6c6f742fe067760526e9492c85cca74f7519b267e302a1191a8"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostScheduled event type string after schedule()",
-          "line": 262,
+          "line": 263,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c2a24377d819ece38c2a84455616c8d15468a6ec35f40381dd2c11d989619d0b"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should go through full publishing lifecycle",
-          "line": 278,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2865ce156b26d37fa08f27164b71bb50cda47b2f61f4dbefe447ba81df95e0be"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should cancel and raise event",
-          "line": 316,
+          "line": 317,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47c706d02aa237e345e12d15fcb13776b067fea683177ecd339b0b491aa49c62"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should raise PostCancelled from draft status",
-          "line": 341,
+          "line": 342,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d5d56abdf3b34a7752c60b7258476d08b782e632e21229573515e1a2d4a9835"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should add media and raise event",
-          "line": 361,
+          "line": 362,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a5746081515c1e3d44a00d105c758192ed819099e28bb1b76ef406996b125a9"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should remove media and raise event",
-          "line": 393,
+          "line": 394,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d985920951c5edeba819d7acb89e15daf921ff845952aa10e3b261547de80d64"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::media getter returns a copy — push does not affect internal state",
-          "line": 423,
+          "line": 424,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c75d982a65b4f192326c0d1bd86403c2d9ef15f51d792aecd393bcc2bed0b365"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should emit PostMediaAdded event with correct type",
-          "line": 440,
+          "line": 441,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c759f2d9288ac581e954e21407b2a081afb8b45d74f598c25f198b098906ff42"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize aggregate to JSON correctly",
-          "line": 464,
+          "line": 465,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a8ebd6012972bc7b6880b742a66189a002366274540d4a6c4559597c4435333e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::reconstitutes from a state that holds the persisted keys and nothing else",
-          "line": 515,
+          "line": 516,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5faf2180350ab6fc1302542be0c78e2471b9bc44977409284f2de8d389126e11"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::serializes a draft to its id, project, content, status, media, version and dates alone",
-          "line": 530,
+          "line": 531,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1431ffd8c2990d6178fbcc4e2cc9bf179e6a48cb3cf2398aede551136f7ab08e"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::emits PostContentUpdated with the version id it minted, in the bytes its v1 schema accepts",
-          "line": 545,
+          "line": 546,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0d7178cd8cd126ddb24e1e1304e5fdaacaebafcea51ca2f670dfee6f756a5a97"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::mints a fresh content version id for each content update",
-          "line": 563,
+          "line": 564,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2f4e4449a2d9e5675d8af335036d9a967f89e3b76cf0235d7f24301e33584d70"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should increment version",
-          "line": 579,
+          "line": 580,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "74674d6c959367aeeb67d69acc36d1a3b33bf57f9bd3e108c6226ff94ffd90d1"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should dispatch events to handlers",
-          "line": 601,
+          "line": 602,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "bdf4c24a0c1f8f2b4c42e114a4ae8175691cd61b2809fbe4045704238160d72d"
+          "bodyHash": "f57ac03ff9867d28792cd979c4c31f6093f7939c09d88ea0c19b9b3dcbbf194d"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should support multiple handlers for same event type",
-          "line": 627,
+          "line": 628,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1edf4d71d3530d98a4c7c9dd6fb8c14148cb69ca11e34a6d7f5c54016f791eea"
+          "bodyHash": "685e22da43a9edf780349049f2a8209e1479a8a20ebbde50993fbe7ee4e60fef"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize PostCreated event to JSON",
-          "line": 660,
+          "line": 661,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5f1a100ad51a515d9e93fe0da71b6ac3ca46eb42d29123e6e4fddee332a4a220"
         },
         {
           "id": "apps/api/tests/unit/domain/aggregates.test.ts::should serialize PostPublished event to JSON",
-          "line": 679,
+          "line": 680,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fe2ef9c25a680b2616b113bf5b5d463af33ed6c6f88a9822bc152d4f99ba2672"
@@ -37519,87 +37519,87 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should not be in crisis mode by default",
-          "line": 20,
+          "line": 21,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "52a41ca9c150ffca3365cdd671ebcca45e82b490a74eb385d25474cdbc7a9889"
+          "bodyHash": "e0a3e5dad04f85fd0e284e12536cbedc5c2cbf96bb3ec747856070ef5f4936a8"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should enter crisis mode",
-          "line": 30,
+          "line": 31,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9aba776a0178292dac72cac3806dc4ee41d2aac4ab9da802a327e9b887830132"
+          "bodyHash": "35c7e16ee635496dfeac81929d9fc61ebb7e29d09cd7657fe6bcf469c88619e1"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should exit crisis mode",
-          "line": 43,
+          "line": 44,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "58ea968fe6f7e86ef8f7fdeae5aa44a4c523e5039c0b9871032a10e68e4a5c0e"
+          "bodyHash": "aadcad82f36544cd4e0a4cdb9e940ddbecd76e8980e6d58320164dfaf2377093"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should track crisis mode history",
-          "line": 57,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4fbb5d848dfdb14498a89d0ce0e5c9149aca166e268b0abdc014cabe18a3f9da"
+          "bodyHash": "6fadd2b10feaabb90a23ec830970f732c6c070626b392f7dbab7637b0be03ac8"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should not allow entering crisis mode when already in crisis",
-          "line": 78,
+          "line": 79,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "203b82826403324fbce1e2940306a9e84ff21f4c20bfc57af837090127ff4f6f"
+          "bodyHash": "1c3cea297526530a15617c2567b1273ac0741757780c2cbecb006520c7742b24"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should allow exiting crisis mode when not in crisis (no-op)",
-          "line": 92,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "211fee4c32645eb4836d82dd22533a25734ad938e18b35fa4dafa5ab4c4be1ec"
+          "bodyHash": "355ec15d3b07a26907e2736863b10779eac12d626b912f9c784d9f9d42c6e4da"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should include crisis mode in JSON serialization",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "97ff8f695f45274c991d580bf9c496b801baf21102e70ab8e596e790d9736da4"
+          "bodyHash": "8b0d3612df2b1973842c70d4bf926c07a4060342ecffde97f0fda5e6255c5bac"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should calculate crisis duration",
-          "line": 117,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "2fda759f54fd4c2c380b94ab97dc669e7c6dcfbd8feadcc1c37a4ae47bf1c37b"
+          "bodyHash": "8cd766e9decf1ff0934a2d71d35c27559583811bd6030186991019cf92587086"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should return undefined crisisDurationMs when not in crisis mode",
-          "line": 131,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a46ae8d427150392286ad303ce25cae585038eb7b6a8c8e7ab8068348876394d"
+          "bodyHash": "7b294061954d1777e3d54d978cf4450e79446e05e5f7e2b456a26e4735f86a77"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should preserve crisis reason through JSON serialization",
-          "line": 140,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "10fce1b7e0cad8c1a8105b0426e69b29908d32a3a4ba1b91ab2191524fc7dfab"
+          "bodyHash": "b1dfbd3fe1754ea3b52f9138c3f4a5bafd600cf87f895a261276baaf15cfd96a"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should emit CrisisModeEntered event",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "57d96892b33e874e8a502eb544689c79de8a8c4811a3f20d51cd4011f195a11d"
+          "bodyHash": "9d18d7c437cceab9cf82cefca017f35bf2aa36af5a144823bd616f1c2bb18154"
         },
         {
           "id": "apps/api/tests/unit/domain/crisisMode.test.ts::should emit CrisisModeExited event",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "9fed6ca95cc11cc24780c69769482a379aaaa41cb94bc792a5fe2b21c84c9ccf"
+          "bodyHash": "60f27656a2bba01bf5f69bf59df539daa206cfe1d54a613a54f6af0a107c897a"
         }
       ],
       "verdict": "KEEP",
@@ -38203,133 +38203,133 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::creates campaign with valid name",
-          "line": 29,
+          "line": 30,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2fbc99769c71a86193972346a6b192e5bb64854d0993d9e94463b338f042ba1f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::starts with DRAFT status",
-          "line": 35,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6851ca2122fb81ad5b133ca6c6e7b37762536e2ee593154d3af1ee5c83bdedd5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::trims name whitespace",
-          "line": 41,
+          "line": 42,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61cf3b5ee3575eb5924d5e6b7209caf1354b4f41f3318845167fec1a7ced2e25"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::rejects empty name",
-          "line": 47,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3120b4ddc5fef0cb53f7ec2f897df620f2126de95965f8f1e2f6585010e92aa9"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::rejects whitespace-only name",
-          "line": 52,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7ec35114aff6c1f1c9d62dacdea051cb92c13fec1ad9a86943b862555a01ff1f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::rejects endDate <= startDate",
-          "line": 57,
+          "line": 58,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "10e11cd1fad1e247d6bf26026f02521e0dfdfd1d964cbe59619835983a584aa2"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::rejects endDate equal to startDate",
-          "line": 67,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f04e6cdd3f83c72d5e22ca7221c9cc12a1fd3b21b38d028ab286775c1aa4878a"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::accepts endDate after startDate",
-          "line": 73,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de415128cc565c38599ac08645bf7218b8638cb97e16899b1932b4f7be4f71a5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::sets optional description",
-          "line": 83,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e271379f504707382dd6fc368a06250eb1becbba22da78556d3e3c67b934fcb1"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::sets optional UTM fields",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7be75053cc397441f65fb07042de3bb3ea94ce7f6d66bbb04c76f840d0ec55e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::stores projectId",
-          "line": 96,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c32a432f9fd1479516d3831663b8871cbaff328739360c1d00c6eb673345b151"
+          "bodyHash": "d52360e3a1328524d7fdb11ce4f812ad6c2df6bba691a2eaeeabc33110d9b381"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::stores accountId threaded from the parent project",
-          "line": 103,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d8b6a263a583c9bf5c67e0708d8d7e204e64a11043f8f2765cb7266fea7a6f3"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::never exposes accountId via toJSON (DTO doctrine)",
-          "line": 109,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3ef14d03bd76c1f5fa08ca30cfa1641833a6823d28b9b425803d8143292020f7"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::creates without dates when not provided",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "eb2a69e508971f7413145001eea5aafa3e11ab88878a469787881723aa11a0de"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::can activate a DRAFT campaign",
-          "line": 124,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "41acc0061d7f859f4fc2462cfefcea821bcd15399573de8f922b835fd1e925b2"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::can pause an ACTIVE campaign",
-          "line": 132,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "131b96f232fd9e1a7afd8c252a09b59a17bca9ee36d312cd49cbb05b13c541ea"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::can complete an ACTIVE campaign",
-          "line": 141,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fd5cb6b824ff24d6ef459af97f9fc261fd97f51174e4537465e21e4f9d0b685a"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::rejects activating a COMPLETED campaign",
-          "line": 150,
+          "line": 151,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16e2eba445be8841f6873814baa86d18d95e822f4e14bd1bab35e90a17a7f7b7"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.campaign.test.ts::entityType returns Campaign",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5cdc26183bfb40e6e029acefabe3aeeced3a5f04a9e785961632cbe3f351ac54"
@@ -39801,283 +39801,283 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should create a new channel",
-          "line": 47,
+          "line": 48,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "19ef248eb67e1f7c07f56ef0ab0f684b8821327bebe89058cdf2a10e41f59f7d"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should reject empty handle",
-          "line": 64,
+          "line": 65,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a0c9b36097923ab23162cf249866a164a3a560cce019fddef4796faf0dfd0f90"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::rejects credentials holding a blank value with the named credentials error",
-          "line": 76,
+          "line": 77,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ef2ed8710ac6b2dc40dcd3d04ed43db227732ee8c4f62bdcfdece5655e0e275"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should accept Provider object",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e0611e90605f4731a230a2d08531df8831ac512cbd61d9efd86ed8304763944"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should update credentials",
-          "line": 104,
+          "line": 105,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d60eaee28b06fa45f77b425f66f42d57b1b3306a1a746af97428d0b49b50807"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::rejects an empty credentials object with the named credentials error",
-          "line": 129,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "06949bae9a15b157e1bbb266443a26bf3f125e06027dfadc79b03245aa0f96e7"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::creates a channel from credentials without an access token, kept exactly as given",
-          "line": 134,
+          "line": 135,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c1bb175f95f64e5890449b44a6a75f2aaed0c44951bbbfc1c72129a110450fce"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::updates to credentials without an access token, replacing the previous object whole",
-          "line": 140,
+          "line": 141,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "89664f01bb6d8d6f1007cb73a482133c165511950be769c855d43b7f83a01577"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::refuses an empty credentials update and keeps the previous credentials",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a20b69a7c740a794a93a1acbe1e0c59194b3e4991ee0fb7ba4d8b365b7e58ae"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::rejects a key whose value is $shape with the named credentials error",
-          "line": 161,
+          "line": 162,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "df5b8bb09c6326fe196b198ad745114f7ac6047e4fbc7e4b44382ec36f20772c"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::accepts $shape, kept exactly as given",
-          "line": 172,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f97b9e5095f62e7de6959d2c634fa7fd8efc2898888718d76b05ac0c0a84e49e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::rejects credentials that are not an object: $value",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "184c28a41e566b4492e5f55ed2f3d7e237b609ccf19ff384488556a6f75e0713"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::keeps the rejected credentials out of the error it returns",
-          "line": 190,
+          "line": 191,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "db37c0ce1cf4d522af65aed413a0c860d2fb43017bde17e14927fa5deb7ca5a8"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should track error count",
-          "line": 201,
+          "line": 202,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b7684a399431f6cc39539337b052e51856edd4a1837b89e5116b3d1cb54005f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should reset errors",
-          "line": 223,
+          "line": 224,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aa86d3d15d52e221f661b18c85e044d07918dc20548bc028f6e1da3fff8ac82e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::defaults isPrimary to false on creation",
-          "line": 244,
+          "line": 245,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7046707b61ef1ad0bdfc517961636796332c459c7a68bc820706556d2d0d1a5b"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::flips isPrimary via markAsPrimary and updates timestamp",
-          "line": 259,
+          "line": 260,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb14087410aa69536138758a72c7826d217076f428636960e84006046dc1051e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::markAsPrimary is idempotent — does not bump updatedAt when already primary",
-          "line": 278,
+          "line": 279,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0246245f1d9701c4480824b90e7d6a26af629997cd0cdd25e7e96d198b52f637"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::unmarkAsPrimary flips back to false and is idempotent",
-          "line": 297,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5bab6482324703395e8d8de69d3fcdb25c17ac2a287ccd9898b05b8504785155"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::toJSON exposes isPrimary",
-          "line": 319,
+          "line": 320,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02c144298159e39bf76f8305eba128c82b705dbafc149a6592dc5db2ce42fb4f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::starts with needsReauth = false",
-          "line": 335,
+          "line": 336,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "462aa2821a6c42d7f27348c6b979761b98ae7b7de10bafd412d1716d5738c739"
+          "bodyHash": "f8f2de3f888a6938b51322c325f4b56e7c53cb87592259efbe8ee5217cac2247"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::markForReauth sets needsReauth + authFailedAt + reason",
-          "line": 350,
+          "line": 351,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6c330e8837680b3967f040a4c41f83ce1f5220e18b287645ef2a128f8a3efb96"
+          "bodyHash": "d07f832abdfc562558d9dda5bec43132beba6951219440ccbd0d616977252e60"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::markForReauth re-stamps authFailedAt on consecutive triggers",
-          "line": 368,
+          "line": 369,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a3a8f814db74fee42d12a3b6a3db3767356d9497e971c0d6b2cec49435fbf8ab"
+          "bodyHash": "86767254e11c215a07c5d6b6a879f27a46fc54afb52561c6543341845ae5316e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::clearReauthFlag is idempotent and resets fields",
-          "line": 387,
+          "line": 388,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c252f86797226ee9fde94557231ab5b865b2600dbf8d6492e090580e51fd8430"
+          "bodyHash": "907ad1bd4d5f35aa9da0dbc0b8d46e519450e04beeed5a5c1bfef7e843221df5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::markAsExpired stamps expiredAt and flips status to EXPIRED",
-          "line": 408,
+          "line": 409,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "498e390de485e0f630e238ade62568ceef6f240810fcc1ea2f0aab75934599d3"
+          "bodyHash": "6d6e26a74898b01966236f15d8f63951964f92ffd5bb1da55d2fd12d9fced47b"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::recordReconnection preserves expiredAt as audit history",
-          "line": 425,
+          "line": 426,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1b638ae45cc4fc3c8f22580f363285caa6f69e57a208c8080c96cab9f2c837ce"
+          "bodyHash": "0b5575348eba5eb607ed8b2ff01660a06bdfa02c313de833b625eb96baf63b55"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::recordPublish updates lastUsedAt with the supplied timestamp",
-          "line": 451,
+          "line": 452,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "8b38c84b0e8a0a4096e46d9639564cbaccec8ebcc2b9abced72ae2fa688e53a3"
+          "bodyHash": "99c9f9d60494ec7f86a3218040f5dfeff7324b13fce4cd2191bd81ffbba7fa27"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::updateProfile partially updates accountName/profileImage and skips no-op calls",
-          "line": 467,
+          "line": 468,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "c19748bd964142e9cc73357f560453bd3d729f05712873a52388276ca551a151"
+          "bodyHash": "f18bde5fbb711629b1734b11c2809cfba4aaa5beda5a1616d48934e4ced9d724"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::returns true when a persisted expiresAt is an ISO string in the past",
-          "line": 506,
+          "line": 507,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a64d0e974145a5d3fe11f228ea9c95dc5f81f7ca502f9665b156a43aeb681aa5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when expiresAt is a Date in the future",
-          "line": 511,
+          "line": 512,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec0771b875c5f74ebeae04fb3db9bc32c3bea0100a9364a1ebfa0dd201df10b7"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when the credentials store no expiresAt",
-          "line": 516,
+          "line": 517,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6e5cb661836ae05c7f125e202e7cebe401c46f895126856cf1f5aa6fbcff6f1"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::returns false when a persisted expiresAt does not parse as a date",
-          "line": 521,
+          "line": 522,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d72d6e7d7df358150b051cf28b139afe3eff8c2180588ee460206245be78f9d5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should create a new account",
-          "line": 529,
+          "line": 530,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93f2a05f58763cdbd8a84ded3b5944963e9cdf6f97a8dd1b87a61ecd9db9e9a5"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should reject invalid email",
-          "line": 543,
+          "line": 544,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa6afe594fbb8c44db37c3fa15ffd2bc5ce56f27b3d4059eeb4eeff390c89a93"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should reject empty name",
-          "line": 552,
+          "line": 553,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f6af4b7a9ddf4dad04d5ad5a80592d0919e3df43f9ba7b690ea9d3d276b9351f"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should normalize email to lowercase",
-          "line": 561,
+          "line": 562,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7fa594f44290135242fb60373ae823e604148f7b4ac56de3c6eb8ce4ec5477fc"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should track trial days remaining",
-          "line": 573,
+          "line": 574,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1b79bacb7095e59d188b874c335b2773dd27567936da4be713719ccf045b8ace"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should extend trial",
-          "line": 587,
+          "line": 588,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a2916288d04ac11f7541a1220f15b17322a47da2474fbade3ddf145e99bb288e"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should not decrement below zero",
-          "line": 604,
+          "line": 605,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ef32f528a834a64b55ffe9b5d832675c4c59724b9a79affddea5a29aa189a974"
         },
         {
           "id": "apps/api/tests/unit/domain/entities.test.ts::should update name and description",
-          "line": 623,
+          "line": 624,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "735de6e82c972ab635eac37ddc5526c3658d2e8e13138a00ac60d0e991bd6d66"
+          "bodyHash": "8df57eed13785d3f1326e0dc6032ce00ca91afacb11575a86e999f7034c3e982"
         }
       ],
       "verdict": "KEEP",
@@ -40147,140 +40147,140 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should generate a new TrackedLinkId",
-          "line": 16,
+          "line": 17,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4cfe6695dd421b593fa323166ce0b943728b0c70d63ebf6f237c8e86938d4fae"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create TrackedLinkId from valid string",
-          "line": 22,
+          "line": 23,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba593f9217fc8c1aba7bef1909e1e4fbe6b7aa9c13197cf3203a74f99f1495ce"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should reject invalid UUID string",
-          "line": 31,
+          "line": 32,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7e7a7a58fd34c3af766c04584d15f27bd1e5acafb98fd234f3399ce5aaace3d6"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should compare TrackedLinkIds for equality",
-          "line": 36,
+          "line": 37,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "547bcbe123b6f4ca03d461eeac24ac4c91fb1a78f98dd995c4e4cf063a61b546"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should generate a unique short code",
-          "line": 45,
+          "line": 46,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "55c0f044467d5e0ef1f3c88be27865ca246c2c988d43f232b3020dd6991a5800"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create ShortCode from valid string",
-          "line": 52,
+          "line": 53,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fb3e341d38f2fedd914273923425260611605604cda27ee10349351708f6c867"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should reject short code that is too short",
-          "line": 60,
+          "line": 61,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "019fcc4d1aca0bd0d2b7c052572199b87fa5b5013297f2a91cbb760eeadcd809"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should reject short code with invalid characters",
-          "line": 65,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "886b7a84b7bc592ff3029e4ea92333b6700c9e3fb1f5c8d23f212cb6c3cbd26c"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create a tracked link with valid URL",
-          "line": 75,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f988e9e16e9c3019a13a37a7f2f542e28a5b5184e967d00bae22cc5711da4c63"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should reject invalid URL",
-          "line": 91,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2c5f96dbbe8ba8da934a320bc659cb570bca7a08a6a18014681ffc199ce47472"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create tracked link with custom vanity slug",
-          "line": 101,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a7cf02fbde6178fc409b56216dada57b912d24f0d13173b7660863d7a8acd5fe"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should deactivate a link",
-          "line": 115,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c99d9b90961d8fd08503060094c0e78fc1dfe408abe133fa8c12bf8a5b48c9db"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should reactivate a deactivated link",
-          "line": 132,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "139a972f14d1c2d0cdcc2f543e1db8d8c65b148545531d1918f9345c7d5dee24"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should serialize to JSON",
-          "line": 148,
+          "line": 149,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "576f095decf1be111c6390ce2f638f8f4c31518fa2707b27ffe291fb4d302a37"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create a link click with minimal data",
-          "line": 171,
+          "line": 172,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a14e809607f3ccd8f2c1e01c86ffa8e2b00b69bab240bf92dfb86d8bc3fd992a"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should create link click with full tracking data",
-          "line": 183,
+          "line": 184,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e9a1c8c776eac40bf887107b7fa0bb4a1e4812d9a76987877efa7a152299bb49"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should serialize to JSON #2",
-          "line": 202,
+          "line": 203,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "231f928a79ef734f3a4b7767af70e205f9e94a1e9bd60485b5f096a7bab00259"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should have undefined optional fields when not provided",
-          "line": 218,
+          "line": 219,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "00d27ed3dbee518b6c1aecc38d1448eb0296a2280e3478d3d98f130fd23ce248"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should generate unique codes across multiple calls",
-          "line": 232,
+          "line": 233,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "38db9976790540e407d54a762ba3821b50c1eaaaff4feef0717b4408ad6960c4"
         },
         {
           "id": "apps/api/tests/unit/domain/linkTracking.test.ts::should only use alphanumeric characters (no ambiguous chars)",
-          "line": 241,
+          "line": 242,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2e36a7bb2d5c7ae12f793f209447d22c37e1638e97d7dacd58f466b3823de2a8"
@@ -98882,49 +98882,49 @@
       "blocks": [
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns ok with saved image data when prompt is valid",
-          "line": 70,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1479cdf0b5032999427d5b2467b16c6f0be8430c80bc706897e1547165d58052"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns VALIDATION_FAILED when prompt is empty string",
-          "line": 80,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3751dc1aa0e625781c231a45687bf2c96f26f4e5f8a23f32c2891e9857ca09f3"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns VALIDATION_FAILED when projectId is not a valid UUID",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "62bd5122a59193366d53b89efcf69e80e9243c33d632a1b4327ac2ef2b7174be"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns INTERNAL_ERROR when image generator fails",
-          "line": 98,
+          "line": 99,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cab8b283a1ab63b70aa6d04cba0f832248d2248785342d56f6f6907b4905fa0"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns INTERNAL_ERROR when repository save fails",
-          "line": 108,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "825e803d66b9da63b579fe3bf394e2f3926c01bf5c30455386ec7fcbcdd89dd7"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::returns NOT_FOUND for a foreign/missing project and burns NO AI call and persists nothing",
-          "line": 118,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94e4161937d0fc465ab8c4d2a0a82b7053eab2d3774f1df3cb68e3ee789b28b2"
         },
         {
           "id": "packages/core/ai-image/tests/unit/GenerateImageUseCase.test.ts::threads the resolved project's accountId onto the saved image",
-          "line": 139,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3be4cd65fbc2da21213d56d1a2aea7ddf709317ce419d6abbc2abe95ce925de6"
@@ -100781,42 +100781,42 @@
       "blocks": [
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::returns the campaign id when projectId and name are valid",
-          "line": 67,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e4e09946063d54af94be8b92da0b33b532abd5a7273ad0b32624462442842c9b"
         },
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::returns VALIDATION_FAILED when projectId is not a valid UUID",
-          "line": 74,
+          "line": 75,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "efc8380f6d327f9cd5413f738663f7a8aff06c1b8403883b6876ece50af0eb87"
         },
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::returns VALIDATION_FAILED when campaign name is empty",
-          "line": 81,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f2de5080047e4583a431cdb2464d26bd4fe86e499b3670f44bb290c68fe1bab8"
         },
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::returns INTERNAL_ERROR when the repository save fails",
-          "line": 88,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b6f89f5d9f8612df251c657babffd7f623cf0c6f83547d64028f3f6e3e3d9f25"
         },
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::returns NOT_FOUND (never persisting) when the project is foreign/missing",
-          "line": 95,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cbce8f0d83ad5746a4811e9b8dcb0e83492c4e86c0a50b71b5be858b2a29f6dd"
         },
         {
           "id": "packages/core/campaigns/tests/unit/CreateCampaignUseCase.test.ts::threads the resolved project's accountId onto the persisted campaign",
-          "line": 108,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22b24a2a20b835197ebc84b993620accb22e4f271a6818e9ec21053f8810cdcd"
@@ -102068,56 +102068,56 @@
       "blocks": [
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns ok with config data when input is valid",
-          "line": 85,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "95c813af015c9c673d69617ed8c74544f663552c75bddbd4a1f2bcf4f18696e1"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::threads the resolved project's accountId into the saved config data",
-          "line": 93,
+          "line": 94,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c04dfd02cd3cba422a1fda727e924aec6c9bbcf993e6302e8c559bd0fd5dbeb0"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::resolves the project via the guard-scoped ProjectRepositoryPort",
-          "line": 101,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "be99a46cdaa7d4f2a217b7e958520b457cf49a70ae5494a2acb32af02d87cdb9"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns NOT_FOUND when the project does not resolve under the caller (foreign project)",
-          "line": 108,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d7d8cb09435a42c35ff54c4bcc33336c9efd69eb43b20c9b9298379c2c530099"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns VALIDATION_FAILED when projectId is not a valid UUID",
-          "line": 117,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1526e21f3eee4a3ae57006309a686183045e0dcfdff6d9c1dafdc066b80a7a85"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns VALIDATION_FAILED when webhookUrl does not use HTTPS",
-          "line": 123,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "49e6d4c31199c3a596ca595176b5126f92f4844f7034d9ab19888fd895114591"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns VALIDATION_FAILED when events array is empty",
-          "line": 131,
+          "line": 132,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e1171095fd1634efd48f39b1dbf2ef12b9fb94019bd5f6c4aa3d3bcc0d0b1dcf"
         },
         {
           "id": "packages/core/external-notifications/tests/unit/ConfigureExternalNotificationUseCase.test.ts::returns INTERNAL_ERROR when repository save fails",
-          "line": 137,
+          "line": 138,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7a92699ea375484b83fddcb97ae1dfa296bc4c3c496d3ae8df5fb82daac69033"
@@ -102390,42 +102390,42 @@
       "blocks": [
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::returns the created link output when input is valid",
-          "line": 71,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7765f5b9c02ea9ca55e7975c16b973e18ddd5c1210f86d0d966a6f0739b1cb5c"
         },
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::returns VALIDATION_FAILED when the project id is not a valid UUID",
-          "line": 81,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0dfcb60bc8c3d1029a584c074ef19eb4c3b68af702c02892ef41fb13f0837b25"
         },
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::returns NOT_FOUND (never persisting, never probing the slug) when the project is foreign/missing",
-          "line": 89,
+          "line": 90,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e22aa537ebd442575ad2b41f382d0420c239879e045c6b6fd0a7504dd05f447d"
         },
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::returns CONFLICT when the requested vanity slug is already taken",
-          "line": 102,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "509b6889cb7169452c87c362572bd66f2c6cecf9bfdc49d39dba383b6980b6cd"
         },
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::returns VALIDATION_FAILED when the original url is empty",
-          "line": 110,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ba73ef5b49ab5a8a330979ac067b36d7adab2ee4c6795562fd8ad0e0b6c695fd"
         },
         {
           "id": "packages/core/links/tests/unit/CreateTrackedLinkUseCase.test.ts::threads the resolved project's accountId onto the persisted link",
-          "line": 118,
+          "line": 119,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8e8c151a2f63dd5cabdca7f8fe57b4446bdfe28c7f95855cc1a1b74539bea5e7"
@@ -103384,63 +103384,63 @@
       "blocks": [
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns ok with recurring post id when cron, project, template, and channels are own",
-          "line": 151,
+          "line": 152,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c84d2d8080e5f857fbd328522d18574e130d93e6a0799215bac2102ba76521a4"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::threads the resolved project's accountId onto the persisted recurrence",
-          "line": 159,
+          "line": 160,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25921ed7c89bc4bcda6554dfac47d0a4259a855756866136d6ab19a523b52801"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns VALIDATION_FAILED error when cron expression is malformed",
-          "line": 170,
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8a25b3696e53d3c57dd3ac593a8b122d8ca0a9c3ff3b86b8df7ae6c75e28afb"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns VALIDATION_FAILED error when projectId is not a valid UUID",
-          "line": 179,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "048fc3e99064926b6c097776403c9ec567aa355f344a09a6424492684567483b"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns NOT_FOUND (never persisting) when the project is foreign/missing",
-          "line": 188,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "07e5b167cef93c9077287fc053fe46d8a5aec79cfeb93369707803f403efbea5"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns NOT_FOUND when the template post belongs to another project",
-          "line": 198,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1140c20d53ca70f2be659121de21d3bd24d9682305dedd541cb164fd68ac80e4"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns NOT_FOUND when the template post does not exist",
-          "line": 206,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3b73015d370621751acd77008885d2a326dfa906a80c5d221b68bb2aed9a0633"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns NOT_FOUND when a channel is not owned by the project (foreign or missing)",
-          "line": 215,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "79c2602a99c3c00dd30be46b5df16efab9371857e314513c96f96dd592adafc6"
         },
         {
           "id": "packages/core/recurring/tests/unit/CreateRecurringPostUseCase.test.ts::returns INTERNAL_ERROR when repository save returns an error",
-          "line": 225,
+          "line": 226,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e670ef126ae151502ab1ab1be94bc14b22892efc66b5e74cfd57f1db73322387"
@@ -103566,42 +103566,42 @@
       "blocks": [
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::returns the new report id when all fields are valid",
-          "line": 73,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "90ebfbbf6b89a42653898380ee67254b457b3434d159131ac36e25942a9e50c4"
         },
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::returns VALIDATION_FAILED when the project id is not a valid UUID",
-          "line": 84,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ffd94ea46858bff4c6d1478cb697ed54af08a5046b96509909f3cfa61a6c5cf5"
         },
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::returns VALIDATION_FAILED when the cron schedule is malformed",
-          "line": 95,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "905426006d996c1bf766e979b6e20884f21707b5e3722320a6de8375484e95fc"
         },
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::returns VALIDATION_FAILED when the report name is empty",
-          "line": 106,
+          "line": 107,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "616dc718dd13a2a2a999a1bfc59c4a81d869e6abbd339f173777ef0ff965a029"
         },
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::returns NOT_FOUND (never persisting) when the project is foreign/missing",
-          "line": 117,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d5333d0ca34ee923aba51b2dc7d13d1c575b6825609c438286cca27efe4ce0ac"
         },
         {
           "id": "packages/core/reports/tests/unit/CreateScheduledReportUseCase.test.ts::threads the resolved project's accountId onto the persisted report",
-          "line": 130,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1a2c9fcf94fe4d585588717a4faa31455447fd93a2f31e2e20393014cbe968bd"

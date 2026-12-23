@@ -9,6 +9,7 @@
  */
 
 import { describe, it, before, after } from "node:test";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { PrismaPostRepository, PostAggregateMapper } from "@adapters/db-prisma";
 import { ambientTenantContextProvider } from "../../../src/security/tenantContext.js";
@@ -338,7 +339,7 @@ describe("PostAggregateMapper", () => {
 
   describe("toPrismaCreate", () => {
     it("should map aggregate to Prisma create input", () => {
-      const projectId = ProjectId.generate();
+      const projectId = ProjectId.fromStringUnsafe(randomUUID());
       const result = PostAggregate.create({
         projectId,
         body: "Test content",
@@ -362,7 +363,7 @@ describe("PostAggregateMapper", () => {
 
   describe("toReadModel", () => {
     it("should map aggregate to read model", () => {
-      const projectId = ProjectId.generate();
+      const projectId = ProjectId.fromStringUnsafe(randomUUID());
       const result = PostAggregate.create({
         projectId,
         body: "Read model test",
