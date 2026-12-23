@@ -422,6 +422,7 @@ class BashJudgementTests(unittest.TestCase):
             "pnpm",
             "pnpm --version",
             "corepack pnpm list",
+            "pnpm audit --ignore-registry-errors",
             "npx pnpm test",
             "bash -c 'pnpm view lib'",
         ):
