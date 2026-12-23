@@ -472,8 +472,8 @@ sit on the tenant-scoped list above. See §"Post trio promotion" below.
 > (`CredentialResolver` → `getChannelsByIds`, `ChannelAuthFailureRecorder`,
 > `mentionIngestWorker`) now carry explicit `accountId` scoping + GUC binding (see
 > §"Worker tenant scoping" below); the audit of the analytics/publish-log child tables keyed
-> by `channelId` (`PublishLog`, `Analytics`, `AnalyticsDailySummary`,
-> `AnalyticsMonthlySummary` — NOT enrolled, still transitively scoped) is recorded in
+> by `channelId` (`PublishLog`, `Analytics`, `AnalyticsDailySummary`
+> — NOT enrolled, still transitively scoped) is recorded in
 > §"Child-table reads keyed by `channelId`", with every unresolved path escalated to the
 > backlog rather than silently dropped.
 >
