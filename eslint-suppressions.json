@@ -323,11 +323,6 @@
       "count": 1
     }
   },
-  "apps/api/src/ai/orchestrator.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/ai/promptTemplateRoutes.ts": {
     "errors/no-inline-error": {
       "count": 10

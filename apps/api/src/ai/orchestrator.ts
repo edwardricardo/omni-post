@@ -19,7 +19,6 @@ import {
   ImageGenerationResult,
   StructuredOutputSpec,
 } from "./types.js";
-import { AppError } from "../lib/errors/AppError.js";
 import { logger } from "../lib/logger.js";
 
 const aiLogger = logger.child({ module: "ai" });
@@ -167,21 +166,13 @@ export class AIOrchestrator {
     return new AIOrchestrator(providers, scheduler, cache, undefined, circuitBreaker, rateLimiter);
   }
 
-  private getOptimalProvider(task: AITask): ("openai" | "perplexity" | "gemini")[] {
-    // Define provider strengths for different tasks
-    const providerStrengths = {
-      generate: ["openai", "gemini", "perplexity"],
-    };
-
-    const preferredOrder = providerStrengths[task.type] || ["openai", "gemini", "perplexity"];
+  private getOptimalProvider(): ("openai" | "perplexity" | "gemini")[] {
+    const preferredOrder = ["openai", "gemini", "perplexity"] as const;
 
     // Filter by configured availability. Rate-limit gating happens per-attempt
     // in the execution loop via the RateLimiterPort, which can hint
     // retry-after; pre-filtering here would lose that signal.
-    return preferredOrder.filter(
-      (providerName): providerName is "openai" | "perplexity" | "gemini" =>
-        this.providers.has(providerName)
-    );
+    return preferredOrder.filter((providerName) => this.providers.has(providerName));
   }
 
   /**
@@ -280,7 +271,7 @@ export class AIOrchestrator {
     const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
     if (cached !== null) return cached;
 
-    const providerOrder = this.getOptimalProvider(task);
+    const providerOrder = this.getOptimalProvider();
     const maxRetries = config?.retryAttempts || 3;
 
     for (const providerName of providerOrder) {
@@ -322,19 +313,7 @@ export class AIOrchestrator {
       for (let attempt = 0; attempt < maxRetries; attempt++) {
         try {
           const taskStartTime = Date.now();
-          let result: T;
-
-          // Execute the task based on type
-          switch (task.type) {
-            case "generate":
-              result = (await provider.generateText(task.data.messages, task.data.options)) as T;
-              break;
-
-            default:
-              throw AppError.badRequest(
-                `Unknown task type: ${(task as Record<string, unknown>).type}`
-              );
-          }
+          const result = (await provider.generateText(task.data.messages, task.data.options)) as T;
 
           const latency = Date.now() - taskStartTime;
           const estimatedTokens = typeof result === "string" ? result.length / 4 : 1000;
@@ -464,10 +443,7 @@ export class AIOrchestrator {
     const cached = await this.cachedResponse<T>(cacheKey, startTime, config);
     if (cached !== null) return cached;
 
-    const providerOrder = this.getOptimalProvider({
-      type: "generate",
-      data: { messages, ...(options !== undefined && { options }) },
-    });
+    const providerOrder = this.getOptimalProvider();
     const maxRetries = config?.retryAttempts || 3;
 
     for (const providerName of providerOrder) {

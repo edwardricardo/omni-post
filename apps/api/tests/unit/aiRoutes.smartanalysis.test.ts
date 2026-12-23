@@ -146,7 +146,7 @@ describe("aiRoutes - Input Sanitization", () => {
       method: "POST",
       url: "/ai/generate",
       payload: {
-        messages: [{ role: "user", content: "Test with emoji and unicode characters" }],
+        messages: [{ role: "user", content: "東京 Ω 🎉" }],
       },
     });
 
