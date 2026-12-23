@@ -300,7 +300,7 @@
   },
   "apps/api/src/ai/aiService.ts": {
     "errors/no-inline-error": {
-      "count": 10
+      "count": 6
     }
   },
   "apps/api/src/ai/consumers/repurposeDetectHandler.ts": {
@@ -345,7 +345,7 @@
   },
   "apps/api/src/ai/routes.ts": {
     "errors/no-inline-error": {
-      "count": 9
+      "count": 3
     }
   },
   "apps/api/src/analytics/analyticsIngestConsumer.ts": {
@@ -1378,7 +1378,7 @@
       "count": 3
     },
     "vitest/no-conditional-expect": {
-      "count": 21
+      "count": 7
     }
   },
   "apps/api/tests/unit/aiOrchestrator.providers.test.ts": {
@@ -1389,19 +1389,9 @@
       "count": 2
     }
   },
-  "apps/api/tests/unit/aiService.test.ts": {
-    "testing/no-existence-only-test": {
-      "count": 1
-    }
-  },
   "apps/api/tests/unit/aiTypes.schemas.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 2
-    }
-  },
-  "apps/api/tests/unit/aiTypes.smartanalysis.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 5
     }
   },
   "apps/api/tests/unit/analytics/crossPlatform/PerformanceAnalyzer.test.ts": {
@@ -1862,11 +1852,6 @@
   "apps/client/app/[locale]/dashboard/scheduling/recurring/[id]/edit/page.tsx": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "apps/client/components/ai/SmartContentOptimizer.tsx": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/client/components/ai/analytics/hooks/usePredictiveData.ts": {

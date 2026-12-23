@@ -28,7 +28,6 @@ function makeAI(
       .mockResolvedValue(topics === null ? err("AI_ERROR") : ok({ topics })),
     generateText: vi.fn(),
     generateContent: vi.fn(),
-    predictPerformance: vi.fn(),
   } as unknown as AIServicePort;
 }
 

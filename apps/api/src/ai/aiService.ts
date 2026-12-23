@@ -1,7 +1,7 @@
 /**
  * @file aiService.ts
- * @description High-level AI service providing content generation, analysis,
- *   optimization, and smart analysis. Delegates to AiRequestService for
+ * @description High-level AI service providing content generation, structured
+ *   generation, embeddings and images. Delegates to AiRequestService for
  *   BYOK/pool routing and rate limiting.
  * @layer infrastructure
  */
@@ -29,41 +29,9 @@ const aiServiceLogger = logger.child({ module: "ai", service: "AIService" });
 type Message = AIMessage;
 type GenerateOptions = AIGenerateOptions;
 
-type VariationType = "tone" | "length" | "audience";
-
-interface SmartAnalysisParams {
-  content: string;
-  platform?: string | undefined;
-  brandVoice?: string | undefined;
-  includeOptimization?: boolean | undefined;
-  includePrediction?: boolean | undefined;
-  includeVariations?: boolean | undefined;
-  variationCount?: number | undefined;
-  accountId?: string | undefined;
-}
-
-interface SmartAnalysisResult {
-  content: string;
-  platform: string;
-  analysis: {
-    sentiment?: unknown;
-    tone?: unknown;
-    readability?: unknown;
-    engagement?: unknown;
-  };
-  optimization?: unknown;
-  prediction?: unknown;
-  variations?: unknown;
-  metadata: {
-    providersUsed: string[];
-    totalLatency: number;
-    timestamp: string;
-  };
-}
-
 /**
  * @class AIService
- * @description Orchestrates content analysis via external AI providers.
+ * @description Orchestrates content generation via external AI providers.
  *   Uses AiRequestService for BYOK/pool routing and rate limiting.
  *   Falls back to an env-based orchestrator for requests without an account and for
  *   structured generation, embeddings and images, which have no BYOK routing.
@@ -217,118 +185,6 @@ export class AIService extends BaseService {
   }
 
   /**
-   * @method predictPerformance
-   * @description Predicts content performance via BYOK or pool provider.
-   * @param content - The text whose performance is estimated
-   * @param platform - The platform it would be published on
-   * @param historicalData - Past performance rows the estimate may draw on
-   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
-   * @returns The estimate with its provider metadata; throws an external-service `AppError`
-   *   when the estimate fails
-   */
-  async predictPerformance(
-    content: string,
-    platform: string,
-    historicalData?: unknown[],
-    accountId?: string
-  ) {
-    return this.execute({ operation: "predictPerformance", metadata: { platform } }, async () => {
-      if (accountId) {
-        const task: AITask = {
-          type: "predict",
-          data: { content, platform, ...(historicalData && { historicalData }) },
-        };
-        const result = await this.aiRequestService.executeRequest({ accountId, task });
-        if (!result.ok) {
-          throw AppError.externalService("AI", `Performance prediction failed: ${result.error}`);
-        }
-        return {
-          success: true,
-          prediction: result.value.response,
-          metadata: {
-            provider: result.value.provider,
-            model: result.value.model,
-            tokensUsed: result.value.tokensUsed,
-            isByok: result.value.isByok,
-          },
-        };
-      }
-
-      const orchestrator = this.getAdminOrchestrator();
-      const result = await orchestrator.predictPerformance(
-        content,
-        platform,
-        historicalData as Record<string, unknown>[] | undefined
-      );
-      if (!result.ok) {
-        const errorMsg =
-          typeof result.error === "string"
-            ? result.error
-            : result.error?.message || "Performance prediction failed";
-        throw AppError.externalService("AI", errorMsg);
-      }
-      return { success: true, prediction: result.value, metadata: result.metadata };
-    });
-  }
-
-  /**
-   * @method generateVariations
-   * @description Generates content variations via BYOK or pool provider.
-   * @param content - The text the variations start from
-   * @param variationType - Whether the variations change the tone, the length or the audience
-   * @param count - How many variations to ask for
-   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
-   * @returns The variations that came back as text, with their provider metadata; throws an
-   *   external-service `AppError` when generation fails
-   */
-  async generateVariations(
-    content: string,
-    variationType: VariationType,
-    count: number,
-    accountId?: string
-  ) {
-    return this.execute(
-      { operation: "generateVariations", metadata: { variationType, count } },
-      async () => {
-        if (accountId) {
-          const task: AITask = { type: "variations", data: { content, variationType, count } };
-          const result = await this.aiRequestService.executeRequest({ accountId, task });
-          if (!result.ok) {
-            throw AppError.externalService("AI", `Variation generation failed: ${result.error}`);
-          }
-          const variations = Array.isArray(result.value.response)
-            ? result.value.response.filter((v): v is string => typeof v === "string")
-            : [];
-          return {
-            success: true,
-            variations,
-            metadata: {
-              provider: result.value.provider,
-              model: result.value.model,
-              tokensUsed: result.value.tokensUsed,
-              isByok: result.value.isByok,
-            },
-          };
-        }
-
-        const orchestrator = this.getAdminOrchestrator();
-        const result = await orchestrator.generateVariations(content, variationType, count);
-        if (!result.ok) {
-          const errorMsg =
-            typeof result.error === "string"
-              ? result.error
-              : result.error?.message || "Variation generation failed";
-          throw AppError.externalService("AI", errorMsg);
-        }
-        const variations = Array.isArray(result.value)
-          ? result.value.filter((v): v is string => typeof v === "string")
-          : [];
-        return { success: true, variations, metadata: result.metadata };
-      }
-    );
-  }
-
-  /**
    * @method generateImage
    * @description Generates an image via the admin orchestrator using OpenAI image generation.
    *   Image generation always uses pool credentials (no BYOK for images).
@@ -341,116 +197,6 @@ export class AIService extends BaseService {
       async () => {
         const orchestrator = this.getAdminOrchestrator();
         return orchestrator.generateImage(options);
-      }
-    );
-  }
-
-  /**
-   * @method smartAnalysis
-   * @description Runs multiple analyses in parallel for comprehensive content insights.
-   * @param params - The content, the platform, the brand voice, which of the optimization,
-   *   prediction and variations to include, and the account for BYOK routing
-   * @returns The content and platform with each analysis that succeeded and the providers used;
-   *   an analysis that fails is left out
-   */
-  async smartAnalysis(params: SmartAnalysisParams): Promise<SmartAnalysisResult> {
-    return this.execute(
-      {
-        operation: "smartAnalysis",
-        metadata: { platform: params.platform, includeOptimization: params.includeOptimization },
-      },
-      async () => {
-        const {
-          content,
-          platform = "twitter",
-          brandVoice,
-          includeOptimization = true,
-          includePrediction = true,
-          includeVariations = false,
-          variationCount = 3,
-          accountId,
-        } = params;
-
-        // For smart analysis, if accountId is available use AiRequestService per sub-task
-        // Otherwise fall back to admin orchestrator
-        const orchestrator = this.getAdminOrchestrator();
-
-        const makeTask = async <T>(
-          task: AITask
-        ): Promise<{ ok: boolean; value?: T; metadata: { provider: string } }> => {
-          if (accountId) {
-            const result = await this.aiRequestService.executeRequest({ accountId, task });
-            if (!result.ok) return { ok: false, metadata: { provider: "none" } };
-            return {
-              ok: true,
-              value: result.value.response as T,
-              metadata: { provider: result.value.provider },
-            };
-          }
-          return orchestrator.executeTask<T>(task);
-        };
-
-        const analyses = await Promise.allSettled([
-          makeTask({ type: "analyze", data: { content, analysisType: "sentiment" } }),
-          makeTask({ type: "analyze", data: { content, analysisType: "tone" } }),
-          makeTask({ type: "analyze", data: { content, analysisType: "readability" } }),
-          makeTask({ type: "analyze", data: { content, analysisType: "engagement" } }),
-          ...(includeOptimization
-            ? [
-                makeTask({
-                  type: "optimize",
-                  data: { content, platform, ...(brandVoice && { brandVoice }) },
-                }),
-              ]
-            : []),
-          ...(includePrediction
-            ? [makeTask({ type: "predict", data: { content, platform } })]
-            : []),
-          ...(includeVariations
-            ? [
-                makeTask({
-                  type: "variations",
-                  data: { content, variationType: "tone" as const, count: variationCount },
-                }),
-              ]
-            : []),
-        ]);
-
-        const results: SmartAnalysisResult = {
-          content,
-          platform,
-          analysis: {},
-          metadata: { providersUsed: [], totalLatency: 0, timestamp: new Date().toISOString() },
-        };
-
-        if (analyses[0]?.status === "fulfilled" && analyses[0].value.ok) {
-          results.analysis.sentiment = analyses[0].value.value;
-          results.metadata.providersUsed.push(analyses[0].value.metadata.provider);
-        }
-        if (analyses[1]?.status === "fulfilled" && analyses[1].value.ok)
-          results.analysis.tone = analyses[1].value.value;
-        if (analyses[2]?.status === "fulfilled" && analyses[2].value.ok)
-          results.analysis.readability = analyses[2].value.value;
-        if (analyses[3]?.status === "fulfilled" && analyses[3].value.ok)
-          results.analysis.engagement = analyses[3].value.value;
-
-        let idx = 4;
-        const optResult = analyses[idx];
-        if (includeOptimization && optResult?.status === "fulfilled" && optResult.value.ok) {
-          results.optimization = optResult.value.value;
-        }
-        if (includeOptimization) idx++;
-        const predResult = analyses[idx];
-        if (includePrediction && predResult?.status === "fulfilled" && predResult.value.ok) {
-          results.prediction = predResult.value.value;
-        }
-        if (includePrediction) idx++;
-        const varResult = analyses[idx];
-        if (includeVariations && varResult?.status === "fulfilled" && varResult.value.ok) {
-          results.variations = varResult.value.value;
-        }
-
-        return results;
       }
     );
   }

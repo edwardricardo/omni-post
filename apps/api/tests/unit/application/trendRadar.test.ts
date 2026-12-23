@@ -70,7 +70,6 @@ function makeAI(
     ),
     generateText: vi.fn(),
     generateContent: vi.fn(),
-    predictPerformance: vi.fn(),
   } as unknown as AIServicePort;
 }
 

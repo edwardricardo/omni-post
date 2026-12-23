@@ -1,6 +1,7 @@
 /**
  * @file aiRoutes.smartanalysis.test.ts
- * @description Tests for aiRoutes - POST /ai/smart-analysis, and that DELETE /ai/cache answers 404
+ * @description Tests for aiRoutes - error handling and input handling through POST /ai/generate,
+ *              and that DELETE /ai/cache answers 404
  * @layer infrastructure
  */
 import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
@@ -13,116 +14,11 @@ import type { FastifyInstance } from "fastify";
 import {
   createTestApp,
   aiService,
-  mockSmartAnalysisResponse,
+  mockGenerateResponse,
   setupAiServiceMocks,
 } from "./aiRoutes.test-helpers.js";
 
 let app: FastifyInstance;
-
-describe("aiRoutes - POST /ai/smart-analysis", () => {
-  beforeAll(async () => {
-    app = await createTestApp();
-  });
-
-  beforeEach(() => {
-    setupAiServiceMocks(aiService);
-  });
-
-  afterAll(async () => {
-    await app.close();
-  });
-
-  it("should run smart analysis successfully", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "Comprehensive analysis content",
-      },
-    });
-
-    const body = JSON.parse(response.body);
-
-    expect(response.statusCode).toBe(200);
-    expect(body.ok).toBe(true);
-    expect(body.data.success).toBeTruthy();
-    expect(body.data.analysis).toBeTruthy();
-    expect(body.data.metadata).toBeTruthy();
-  });
-
-  it("should use default values for optional parameters", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "Test content",
-      },
-    });
-
-    const body = JSON.parse(response.body);
-    expect(response.statusCode).toBe(200);
-    expect(body.data.platform).toBe("twitter");
-  });
-
-  it("should accept all optional parameters", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "Test",
-        platform: "instagram",
-        brandVoice: "casual",
-        includeOptimization: true,
-        includePrediction: true,
-        includeVariations: true,
-        variationCount: 5,
-      },
-    });
-
-    expect(response.statusCode).toBe(200);
-  });
-
-  it("should accept disabled optional features", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "Test",
-        includeOptimization: false,
-        includePrediction: false,
-        includeVariations: false,
-      },
-    });
-
-    expect(response.statusCode).toBe(200);
-  });
-
-  it("should validate variation count range", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "Test",
-        includeVariations: true,
-        variationCount: 15,
-      },
-    });
-
-    expect(response.statusCode).toBe(400);
-  });
-
-  it("should reject empty content", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/ai/smart-analysis",
-      payload: {
-        content: "",
-      },
-    });
-
-    expect(response.statusCode).toBe(400);
-  });
-});
 
 describe("aiRoutes - DELETE /ai/cache", () => {
   beforeAll(async () => {
@@ -191,7 +87,7 @@ describe("aiRoutes - Error Handling", () => {
   it("should reject requests with invalid content-type", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/smart-analysis",
+      url: "/ai/generate",
       payload: "content=test&type=sentiment",
       headers: {
         "content-type": "application/x-www-form-urlencoded",
@@ -220,39 +116,41 @@ describe("aiRoutes - Input Sanitization", () => {
     const longContent = "a".repeat(100000);
     const response = await app.inject({
       method: "POST",
-      url: "/ai/smart-analysis",
+      url: "/ai/generate",
       payload: {
-        content: longContent,
+        messages: [{ role: "user", content: longContent }],
       },
     });
 
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockGenerateResponse });
   });
 
   it("should handle special characters in content", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/smart-analysis",
+      url: "/ai/generate",
       payload: {
-        content: "Test with special chars: <script>alert('xss')</script>",
+        messages: [
+          { role: "user", content: "Test with special chars: <script>alert('xss')</script>" },
+        ],
       },
     });
 
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockGenerateResponse });
   });
 
   it("should handle unicode characters", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/smart-analysis",
+      url: "/ai/generate",
       payload: {
-        content: "Test with emoji and unicode characters",
+        messages: [{ role: "user", content: "Test with emoji and unicode characters" }],
       },
     });
 
     expect(response.statusCode).toBe(200);
-    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockGenerateResponse });
   });
 });

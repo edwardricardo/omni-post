@@ -44,7 +44,6 @@ import {
   ChevronRight,
   TrendingUp,
   Recycle,
-  Wand2,
   Radio,
 } from "lucide-react";
 import { Link } from "@/i18n/navigation";
@@ -79,7 +78,6 @@ const navigation: ReadonlyArray<NavItem> = [
       { key: "aiGenerate", href: "/dashboard/ai/generate", icon: Sparkles },
       { key: "aiTrends", href: "/dashboard/ai/trends", icon: TrendingUp },
       { key: "aiRepurpose", href: "/dashboard/ai/repurpose", icon: Recycle },
-      { key: "aiOptimizer", href: "/dashboard/ai/optimizer", icon: Wand2 },
       { key: "aiTemplates", href: "/dashboard/ai/templates", icon: FileText },
       { key: "aiAnalytics", href: "/dashboard/ai/analytics", icon: BarChart3 },
     ],

@@ -53,7 +53,6 @@ function makeMockAI(
     generateStructured: vi.fn().mockResolvedValue(result.ok ? ok(result.value) : err(result.error)),
     generateText: vi.fn(),
     generateContent: vi.fn(),
-    predictPerformance: vi.fn(),
   } as unknown as AIServicePort;
 }
 

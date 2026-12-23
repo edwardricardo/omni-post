@@ -1,0 +1,114 @@
+[
+  {
+    "id": "removal-2-h-01-openai-schema-validation",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/openai.optimization.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/openai.optimization.test.ts::unwraps the schema-validated variations object into a string array"
+    ],
+    "subject": "apps/api/src/ai/providers/openai.ts",
+    "search": "      return spec.parse(JSON.parse(content));",
+    "replace": "      return content as T;",
+    "note": "The mutation hands the caller the raw model text instead of the validated value. The kept block reads the same line through `generateStructured`, a live method."
+  },
+  {
+    "id": "removal-2-h-02-openai-strict-schema",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/openai.generation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/openai.generation.test.ts::sends a strict json_schema response_format named for the analysis type"
+    ],
+    "subject": "apps/api/src/ai/providers/openai.ts",
+    "search": "            strict: true,",
+    "replace": "            strict: false,",
+    "note": "The mutation stops the API from holding the model to the schema. The kept block of `openai.optimization.test.ts` reads the same request through `generateStructured`."
+  },
+  {
+    "id": "removal-2-h-03-openai-refused-request",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/openai.generation.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/openai.generation.test.ts::throws a structured-generation error when the API rejects the request"
+    ],
+    "subject": "apps/api/src/ai/providers/openai.ts",
+    "search": "      throw toAIProviderError(\"openai\", error, \"OpenAI structured generation failed\");",
+    "replace": "      return undefined as T;",
+    "note": "The mutation swallows a refused request."
+  },
+  {
+    "id": "removal-2-h-04-anthropic-schema-validation",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/anthropic.structured.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated engagement slice"
+    ],
+    "subject": "apps/api/src/ai/providers/anthropic.ts",
+    "search": "      return spec.parse(toolUse.input);",
+    "replace": "      return {} as T;",
+    "note": "The mutation drops the tool input the model returned. The kept block reads the same line through `generateStructured`."
+  },
+  {
+    "id": "removal-2-h-05-gemini-schema-validation",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/gemini.analysis.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated tone slice"
+    ],
+    "subject": "apps/api/src/ai/providers/gemini.ts",
+    "search": "      return spec.parse(JSON.parse(result.text || \"\"));",
+    "replace": "      return (result.text || \"\") as T;",
+    "note": "The mutation hands the caller the raw candidate text instead of the validated value. The kept block reads the same line through `generateStructured`."
+  },
+  {
+    "id": "removal-2-h-06-gemini-refused-request",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/gemini.advanced.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request",
+      "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request #2"
+    ],
+    "subject": "apps/api/src/ai/providers/gemini.ts",
+    "search": "      throw toAIProviderError(\"gemini\", error, \"Gemini structured generation failed\");",
+    "replace": "      return undefined as T;",
+    "note": "The mutation swallows a refused request. The kept block is in `gemini.analysis.test.ts`."
+  },
+  {
+    "id": "removal-2-h-07-perplexity-schema-validation",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated tone slice"
+    ],
+    "subject": "apps/api/src/ai/providers/perplexity.ts",
+    "search": "      return spec.parse(JSON.parse(content));",
+    "replace": "      return content as T;",
+    "note": "The mutation hands the caller the raw model text instead of the validated value. The kept block reads the same line through `generateStructured`."
+  },
+  {
+    "id": "removal-2-h-08-perplexity-refused-request",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/ai/perplexity.advanced.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #2",
+      "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #3",
+      "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #4"
+    ],
+    "subject": "apps/api/src/ai/providers/perplexity.ts",
+    "search": "      throw toAIProviderError(\"perplexity\", error, \"Perplexity structured generation failed\");",
+    "replace": "      return undefined as T;",
+    "note": "The mutation swallows a refused request."
+  },
+  {
+    "id": "removal-2-h-09-provider-order",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/aiOrchestrator.providers.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for predict tasks"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "    return preferredOrder.filter(",
+    "replace": "    return [...preferredOrder].reverse().filter(",
+    "note": "The mutation tries the providers from the last to the first. The kept block reads the same order through a generation task. Measured with the `predictPerformance` of the double in `aiOrchestrator.helpers.ts` still in the tree: the base body calls it, and without it the case reads BEHAVIOUR-CHANGED.",
+    "scope": ["apps/api/tests/unit/aiOrchestrator.providers.test.ts"]
+  }
+]

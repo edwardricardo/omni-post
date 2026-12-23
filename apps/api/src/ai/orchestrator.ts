@@ -15,7 +15,6 @@ import {
   AITaskConfig,
   AIMessage,
   GenerationOptions,
-  PerformancePrediction,
   ImageGenerationOptions,
   ImageGenerationResult,
   StructuredOutputSpec,
@@ -172,10 +171,6 @@ export class AIOrchestrator {
     // Define provider strengths for different tasks
     const providerStrengths = {
       generate: ["openai", "gemini", "perplexity"],
-      analyze: ["openai", "gemini", "perplexity"],
-      optimize: ["openai", "gemini", "perplexity"],
-      predict: ["perplexity", "gemini", "openai"],
-      variations: ["openai", "gemini", "perplexity"],
     };
 
     const preferredOrder = providerStrengths[task.type] || ["openai", "gemini", "perplexity"];
@@ -273,7 +268,7 @@ export class AIOrchestrator {
    *   providers in the task's preferred order, skipping one whose breaker is open, that the
    *   rate limiter denies or that is unavailable, retries a transient failure with jittered
    *   backoff, and caches the first success with its tags.
-   * @param task - The generation, analysis, optimization, prediction or variations task
+   * @param task - The generation task
    * @param config - Cache and retry overrides: `cacheResults`, `cacheTTL` and `retryAttempts`
    * @returns The result with its provider metadata, or `ALL_PROVIDERS_FAILED` when no provider
    *   succeeds
@@ -333,37 +328,6 @@ export class AIOrchestrator {
           switch (task.type) {
             case "generate":
               result = (await provider.generateText(task.data.messages, task.data.options)) as T;
-              break;
-
-            case "analyze":
-              result = (await provider.analyzeContent(
-                task.data.content,
-                task.data.analysisType
-              )) as T;
-              break;
-
-            case "optimize":
-              result = (await provider.optimizeContent(
-                task.data.content,
-                task.data.platform,
-                task.data.brandVoice
-              )) as T;
-              break;
-
-            case "predict":
-              result = (await provider.predictPerformance(
-                task.data.content,
-                task.data.platform,
-                task.data.historicalData
-              )) as T;
-              break;
-
-            case "variations":
-              result = (await provider.generateVariations(
-                task.data.content,
-                task.data.variationType,
-                task.data.count
-              )) as T;
               break;
 
             default:
@@ -645,48 +609,6 @@ export class AIOrchestrator {
       "All embeddings providers failed (no provider supports embeddings or all unavailable)",
       startTime
     );
-  }
-
-  /**
-   * @method predictPerformance
-   * @description Runs a performance estimation task through `executeTask`.
-   * @param content - The text whose performance is estimated
-   * @param platform - The platform it would be published on
-   * @param historicalData - Past performance rows the estimate may draw on
-   * @returns The estimate, or the all-failed error
-   */
-  async predictPerformance(
-    content: string,
-    platform: string,
-    historicalData?: Record<string, unknown>[]
-  ): Promise<AIResponse<PerformancePrediction>> {
-    return this.executeTask<PerformancePrediction>({
-      type: "predict",
-      data: {
-        content,
-        platform,
-        ...(historicalData && { historicalData }),
-      },
-    });
-  }
-
-  /**
-   * @method generateVariations
-   * @description Runs a variations task through `executeTask`.
-   * @param content - The text the variations start from
-   * @param variationType - Whether the variations change the tone, the length or the audience
-   * @param count - How many variations to ask for
-   * @returns The variations, or the all-failed error
-   */
-  async generateVariations(
-    content: string,
-    variationType: "tone" | "length" | "audience",
-    count: number
-  ): Promise<AIResponse<string[]>> {
-    return this.executeTask<string[]>({
-      type: "variations",
-      data: { content, variationType, count },
-    });
   }
 
   /**
