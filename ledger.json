@@ -27,13 +27,13 @@
       "total": 1198
     },
     "blocks": {
-      "total": 13426,
-      "decorative": 198,
+      "total": 13424,
+      "decorative": 196,
       "byClass": {
         "EMPTY": 5,
         "TAUTOLOGY-ONLY": 0,
         "EXISTENCE-ONLY": 26,
-        "CONDITIONAL-ONLY": 62,
+        "CONDITIONAL-ONLY": 60,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
@@ -11342,7 +11342,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#live"],
       "quarantined": null,
-      "blockCount": 24,
+      "blockCount": 23,
       "blocks": [
         {
           "id": "apps/api/tests/production.live.test.ts::should create account successfully",
@@ -11366,148 +11366,141 @@
           "bodyHash": "2650ceb7ff6ed9efd1acce1e4d94fe6c1e833e70298d4e37541d60c429822b0e"
         },
         {
-          "id": "apps/api/tests/production.live.test.ts::should verify project details",
+          "id": "apps/api/tests/production.live.test.ts::should list projects by account",
           "line": 267,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
-          "bodyHash": "50114b085afe4f4bbd719650bb63eb7701b23b34d4009f0a30274b49346fa995"
-        },
-        {
-          "id": "apps/api/tests/production.live.test.ts::should list projects by account",
-          "line": 289,
-          "blockClass": "CONDITIONAL-ONLY",
-          "criteria": ["d"],
-          "bodyHash": "d3d50407e5cdb00f34b3322ab16e8a4c878deb391c2b23b7e39b66502fe73dbf"
+          "bodyHash": "62434bbbe7a0958483062f7a52edb000601c7ca764737bb565c7883d099679f4"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should create X channel",
-          "line": 308,
+          "line": 288,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "c1746616940ee1f856d051bcdaf04f20c79ab2c3f564e645537563c7e1fa6a26"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should create Instagram channel",
-          "line": 329,
+          "line": 309,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "7c451871aee939eb1fbb0d137f57ae4745504815c93412fcfefe1e2e245873ce"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should list channels by project",
-          "line": 347,
+          "line": 327,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "2ae50a00a84ab0fba5e63037977369bdfb16d00d6901772a0c7f6e8353d56301"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should create post",
-          "line": 362,
+          "line": 342,
           "blockClass": "PRINTS-SUCCESS",
           "criteria": ["d"],
           "bodyHash": "88d0647e83938a7a72bfd8e315b8131b0d9d3334251c962d75a8242467dd5655"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should simulate media upload",
-          "line": 405,
+          "line": 385,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "a37f779f77aa3036fda134e22de5684528471bc01da99c6c0b29ac4608a4fe97"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should schedule publication",
-          "line": 418,
+          "line": 398,
           "blockClass": "PRINTS-SUCCESS",
           "criteria": ["d"],
           "bodyHash": "08ec4d80fb6370c1a5b646250c45956b3df6c9bc7c2cb1182bc1d7bb4217ffc2"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should get post details with schedule",
-          "line": 444,
+          "line": 424,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "826675fe5dc98d683cdf8c6d674cb70ab74573be14b56d07da6dd627c00db4f0"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should get project analytics",
-          "line": 459,
+          "line": 439,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "32a258d29d3244116e85140b69af7df28e9a3180eb39c552029abca3deab7f04"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should get publishing history",
-          "line": 474,
+          "line": 454,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "f66a803c3ad7d9c5c06799e1ba6d1a0d1aeb3dc18bb9395d92cb1ed7db6200f2"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should verify client interface features",
-          "line": 489,
+          "line": 469,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "4fffb743420564aaaa41f27cb93eeb237bbe0983c75c8f9d3d82f866e2465bae"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should check worker metrics",
-          "line": 502,
+          "line": 482,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "d75b9920beec6cb8fbf9e1aa2807f667e869ccc0ecfd6fae66a73161cd0de003"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should test duplicate account email",
-          "line": 523,
+          "line": 503,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "d9f88d01f7d7096aaa560102ea511ccd1c0e8617d2bd5ab16dcd78cc49cf0ebe"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should test invalid account ID",
-          "line": 547,
+          "line": 527,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "c7e0d4f9dba569f213f9a141035d539521cc39479dd70fda6af15c3a33cd9268"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should verify quota enforcement",
-          "line": 559,
+          "line": 539,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "765d031b98850732bde73eacad7c68688935e6757b344c88bc3f46aabbb1ed75"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should delete post",
-          "line": 578,
+          "line": 558,
           "blockClass": "PRINTS-SUCCESS",
           "criteria": ["d"],
           "bodyHash": "2ed76970119f7ddb6a431683772c1c2006f3800492e8e77400a61f7fa0288bce"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should delete channels",
-          "line": 597,
+          "line": 577,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "43f68c3dc2ababe0b7c91cd34c584679dec8425eb5d9e2fb9e4fa58e4a87ae5f"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should delete project",
-          "line": 611,
+          "line": 591,
           "blockClass": "PRINTS-SUCCESS",
           "criteria": ["d"],
           "bodyHash": "4d5dbadccb8d8dc726bd2c7a25f251808b6a7c012c6964bd0864985e1dba9315"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should delete account with cascade",
-          "line": 623,
+          "line": 603,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "eed6ae3c966d77de11b8bea042573673b9024ede49bcffe02f04814bfa7dcfa9"
         },
         {
           "id": "apps/api/tests/production.live.test.ts::should verify system is operational via health check",
-          "line": 637,
+          "line": 617,
           "blockClass": "PRINTS-SUCCESS",
           "criteria": ["d"],
           "bodyHash": "d771d7617f0db5a1cbaaa49b936a38ff931464135120a20362e0ae191206b20b"
@@ -11527,7 +11520,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#live"],
       "quarantined": null,
-      "blockCount": 11,
+      "blockCount": 10,
       "blocks": [
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return all providers",
@@ -11565,43 +11558,36 @@
           "bodyHash": "a055a1cfb9862d78ab21d8ec498ad6580bcca5a52d68fa7170dfd16e12b64fd3"
         },
         {
-          "id": "apps/api/tests/providerRegistry.live.test.ts::should handle malformed requests",
-          "line": 100,
-          "blockClass": "CONDITIONAL-ONLY",
-          "criteria": ["d"],
-          "bodyHash": "a5aa79185507d9d25d2352d6d093c55a4718c54a776fe996e12359b72d6cc73f"
-        },
-        {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should return JSON content type",
-          "line": 113,
+          "line": 100,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "0ce12795afb537d8c3cc09afb25738798c5c0a2dff0caa48d7a37237868f5e0d"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should have consistent response structure",
-          "line": 121,
+          "line": 108,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "67d3c5b49249880710754a507386c65c10b80dc8c464b76d89b23bca8be10e2e"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should include provider metadata",
-          "line": 131,
+          "line": 118,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "f76e94e5c2076900e9462ae90d951f19c63ddeacab4c23c5ba2170f93f33158f"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should respond to all providers within 500ms",
-          "line": 145,
+          "line": 132,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "a1025fadea6182b93d78b3bfffe474855106fff23867f7e98df3d1b81aed1074"
         },
         {
           "id": "apps/api/tests/providerRegistry.live.test.ts::should handle concurrent requests",
-          "line": 154,
+          "line": 141,
           "blockClass": "CONDITIONAL-ONLY",
           "criteria": ["d"],
           "bodyHash": "b00d54d25f72c3e53124a296a7257a2e79721aaf50c69fe5d98f8387ed9806fe"

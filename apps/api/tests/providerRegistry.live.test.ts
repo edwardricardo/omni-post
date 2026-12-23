@@ -96,19 +96,6 @@ describe("Provider Registry System", () => {
     });
   });
 
-  describe("Error Handling", () => {
-    it("should handle malformed requests", async (t) => {
-      if (skipIfUnavailable(t)) return;
-      const response = await fetch(`${BASE_URL}/providers//`);
-
-      // Should return either 404 or 400
-      assert.ok(
-        response.status === 404 || response.status === 400,
-        "Should handle malformed requests"
-      );
-    });
-  });
-
   describe("Response Format", () => {
     it("should return JSON content type", async (t) => {
       if (skipIfUnavailable(t)) return;

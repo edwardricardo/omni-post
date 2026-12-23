@@ -14,8 +14,8 @@
 | unmeasured              | 0     |
 | Machine rows            | 1189  |
 | Confirmed rows          | 9     |
-| Blocks                  | 13426 |
-| Blocks with a criterion | 198   |
+| Blocks                  | 13424 |
+| Blocks with a criterion | 196   |
 
 ## Slice 2.6a
 
@@ -473,8 +473,8 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/trendRadarRoutes.live.test.ts`                                         | live-test        | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/media.flow.integration.test.ts`                                                    | integration-test | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/multiproject.flow.live.test.ts`                                                    | live-test        | 20     | 20         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
-| `apps/api/tests/production.live.test.ts`                                                           | live-test        | 24     | 24         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
-| `apps/api/tests/providerRegistry.live.test.ts`                                                     | live-test        | 11     | 11         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
+| `apps/api/tests/production.live.test.ts`                                                           | live-test        | 23     | 23         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
+| `apps/api/tests/providerRegistry.live.test.ts`                                                     | live-test        | 10     | 10         | REWRITE    | confirmed (machine: DELETE)     | all-decorative       |
 | `apps/api/tests/publish.flow.integration.test.ts`                                                  | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/rbac.integration.test.ts`                                                          | integration-test | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/security.live.test.ts`                                                             | live-test        | 18     | 0          | ADJUDICATE | machine                         | opaque               |
