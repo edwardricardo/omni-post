@@ -3,11 +3,12 @@
   "fixed": {
     "adapters/db-prisma": 18,
     "adapters/queue-bullmq": 2,
-    "api/ai": 8,
+    "api/ai": 18,
     "api/assets": 3,
     "api/channels": 1,
     "api/custom-reports": 4,
     "api/infrastructure": 3,
+    "client": 1,
     "core/custom-reports": 7,
     "core/domain": 5,
     "core/ml": 1,

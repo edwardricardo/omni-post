@@ -6,16 +6,16 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1189  |
+| Files                   | 1187  |
 | DELETE                  | 22    |
-| REWRITE                 | 38    |
-| KEEP                    | 1047  |
+| REWRITE                 | 37    |
+| KEEP                    | 1046  |
 | ADJUDICATE              | 82    |
 | unmeasured              | 0     |
-| Machine rows            | 1181  |
+| Machine rows            | 1179  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13208 |
-| Blocks with a criterion | 196   |
+| Blocks                  | 13084 |
+| Blocks with a criterion | 195   |
 
 ## Slice 2.6a
 
@@ -96,7 +96,7 @@ Deleted: 2 files, 63 blocks. Floors lowered: lines from 59.9 to 59.8, branches f
 | `apps/api/tests/unit/PostCommandHandlers.complete-publishing.test.ts` | test  | 10     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/PostCommandHandlers.publish.test.ts`             | test  | 13     | 0          | KEEP    | machine | behavioural |
 | `apps/api/tests/unit/PostCommandHandlers.update.test.ts`              | test  | 11     | 0          | KEEP    | machine | behavioural |
-| `apps/api/tests/unit/aiOrchestrator.providers.test.ts`                | test  | 8      | 0          | KEEP    | machine | behavioural |
+| `apps/api/tests/unit/aiOrchestrator.providers.test.ts`                | test  | 7      | 0          | KEEP    | machine | behavioural |
 
 ## Slice 2.8.2b
 
@@ -104,7 +104,7 @@ Deleted: 0 files, 55 blocks. Floors lowered: functions from 60.4 to 60.3, branch
 
 | Path                                                               | Shape | Blocks | Decorative | Verdict    | Status  | Basis           |
 | ------------------------------------------------------------------ | ----- | ------ | ---------- | ---------- | ------- | --------------- |
-| `apps/api/tests/unit/aiService.test.ts`                            | test  | 12     | 1          | REWRITE    | machine | some-decorative |
+| `apps/api/tests/unit/aiService.test.ts`                            | test  | 3      | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/apiMetrics.http.test.ts`                      | test  | 14     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/approvalWorkflowUseCases.test.ts`             | test  | 15     | 0          | KEEP       | machine | behavioural     |
 | `apps/api/tests/unit/auditService.query.test.ts`                   | test  | 14     | 0          | KEEP       | machine | behavioural     |
@@ -205,7 +205,7 @@ Deleted: 0 files, 26 blocks. Floors lowered: functions from 60.3 to 60.2.
 | `apps/api/tests/unit/ai/gemini.init.test.ts`                              | test  | 4      | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/ai/openai.init.test.ts`                              | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/ai/perplexity.init.test.ts`                          | test  | 18     | 0          | KEEP    | machine | behavioural     |
-| `apps/api/tests/unit/ai/types.test.ts`                                    | test  | 30     | 0          | KEEP    | machine | behavioural     |
+| `apps/api/tests/unit/ai/types.test.ts`                                    | test  | 15     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/analytics/crossPlatform/PerformanceAnalyzer.test.ts` | test  | 27     | 1          | REWRITE | machine | some-decorative |
 | `apps/api/tests/unit/compliance/ComplianceService.test.ts`                | test  | 37     | 0          | KEEP    | machine | behavioural     |
 | `apps/api/tests/unit/integration-events/EventSchemaRegistry.test.ts`      | test  | 27     | 0          | KEEP    | machine | behavioural     |
@@ -522,34 +522,32 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/ai/agent/LangGraphAgentOrchestrationAdapter.test.ts`                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/agent/repurposeGraph.test.ts`                                              | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/aiLocalizedRoutes.test.ts`                                                 | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/anthropic.structured.test.ts`                                              | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/anthropic.structured.test.ts`                                              | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/repurposeDetectHandler.test.ts`                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/repurposeGenerateHandler.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/trendRadarHandler.test.ts`                                       | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/consumers/triageInboxHandler.test.ts`                                      | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/gemini.advanced.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/gemini.analysis.test.ts`                                                   | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/gemini.advanced.test.ts`                                                   | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/gemini.analysis.test.ts`                                                   | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/gemini.generation.test.ts`                                                 | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/gemini.test-helpers.ts`                                                    | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/ai/msw/aiWireServer.ts`                                                       | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/ai/openai.generation.test.ts`                                                 | test             | 17     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/ai/openai.optimization.test.ts`                                               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/openai.generation.test.ts`                                                 | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/openai.optimization.test.ts`                                               | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/openai.test-helpers.ts`                                                    | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/ai/perplexity.advanced.test.ts`                                               | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/ai/perplexity.advanced.test.ts`                                               | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/perplexity.test-helpers.ts`                                                | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/ai/providers/AICircuitBreaker.test.ts`                                        | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/AIProviderError.test.ts`                                         | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/ai/providers/RedisTokenBucketRateLimiter.test.ts`                             | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.cache.test.ts`                                                 | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiOrchestrator.content.test.ts`                                               | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiOrchestrator.content.test.ts`                                               | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiOrchestrator.helpers.ts`                                                    | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/aiRoutes.generate.test.ts`                                                    | test             | 12     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiRoutes.predict.test.ts`                                                     | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiRoutes.smartanalysis.test.ts`                                               | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiRoutes.generate.test.ts`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiRoutes.smartanalysis.test.ts`                                               | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiRoutes.test-helpers.ts`                                                     | helper           | 0      | 0          | KEEP       | machine                         | imported             |
-| `apps/api/tests/unit/aiTypes.optimize.test.ts`                                                     | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/aiTypes.schemas.test.ts`                                                      | test             | 21     | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/aiTypes.smartanalysis.test.ts`                                                | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/aiTypes.smartanalysis.test.ts`                                                | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/CostCalculator.test.ts`                                             | test             | 15     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/RevenueCalculator.test.ts`                                          | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/analytics/analyticsIngestConsumer.test.ts`                                    | test             | 5      | 0          | KEEP       | machine                         | behavioural          |

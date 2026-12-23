@@ -2,9 +2,9 @@
   "version": 2,
   "summary": {
     "files": {
-      "total": 1189,
+      "total": 1187,
       "byShape": {
-        "test": 951,
+        "test": 949,
         "integration-test": 91,
         "live-test": 17,
         "spec": 10,
@@ -15,29 +15,29 @@
       },
       "byVerdict": {
         "DELETE": 22,
-        "REWRITE": 38,
-        "KEEP": 1047,
+        "REWRITE": 37,
+        "KEEP": 1046,
         "ADJUDICATE": 82,
         "unmeasured": 0
       }
     },
     "rows": {
-      "machine": 1181,
+      "machine": 1179,
       "confirmed": 8,
-      "total": 1189
+      "total": 1187
     },
     "blocks": {
-      "total": 13208,
-      "decorative": 196,
+      "total": 13084,
+      "decorative": 195,
       "byClass": {
         "EMPTY": 5,
         "TAUTOLOGY-ONLY": 0,
-        "EXISTENCE-ONLY": 26,
+        "EXISTENCE-ONLY": 25,
         "CONDITIONAL-ONLY": 60,
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 13007
+        "BEHAVIOURAL": 12884
       }
     },
     "deleted": {
@@ -4680,49 +4680,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::walks the canonical fetch → score → persist sequence in order",
-          "line": 127,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dbb978d1c0c755e2a5933e3cf538d1575b1e669c46e6359e0b614c626001d8b0"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::keeps the number of AI invocations under the canonical budget",
-          "line": 157,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "3d3e5c02b25b079af8c271a84dac5ac6fafb72b5c515a25dc0c87733a6ef0c92"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::enforces the relevance ≥ 6 policy at the score stage",
-          "line": 184,
+          "line": 183,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aaa3ec3446e88a6e055053fc19fc3321e5a4bb0b64cd7776aaca7798bd2a0035"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::short-circuits the score and persist stages when fetch yields no topics",
-          "line": 215,
+          "line": 214,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e841bda21a105a28a3c85fc5c66b8852e15e05406acac35d0a80faa68b30043e"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::propagates the per-row provenance source through to persistence",
-          "line": 231,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "94610622c18822153a2b8cfb549d465a3dcb401f6cb9783e79d78d9e865a513b"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::returns an empty result without persisting when AI scoring fails",
-          "line": 252,
+          "line": 251,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5cc2db67ed104b93e04d0da75f3910f3931a114abd11baad191da3344ebc457"
         },
         {
           "id": "apps/api/tests/eval/trendsTrajectory.eval.test.ts::drops scores referencing an out-of-bounds topic index without crashing",
-          "line": 269,
+          "line": 268,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a05e3f77ad9a2b7fca67d6f853a69e74a5024bf6cf84b983a9d72b7f3cc6981e"
@@ -4746,49 +4746,49 @@
       "blocks": [
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::walks the canonical load → structured-call → update sequence in order",
-          "line": 77,
+          "line": 76,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7f91424bdb8f3014540b8c200f22def798091fd8245f59555eeff20acd8158fe"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::keeps the number of AI invocations under the canonical budget",
-          "line": 103,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c4d847f43d0186bfccd14a7f37d6d623212520615accb71072f82891f800dfda"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::returns exactly three suggested replies (cardinality policy)",
-          "line": 115,
+          "line": 114,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bb23cdb2513a91f53c4aa9f2f541eb9d5518cad1f8055f96897d12f32cd7748a"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::returns sentimentScore within the [-1, 1] policy range",
-          "line": 124,
+          "line": 123,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "25e5c8c925edd71c6549b0ccfca5332f19f607d3e856be117d4e07421f826730"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::emits a recognised priority value (policy enum)",
-          "line": 134,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1cd63d1b1a4954838c8f531de3aa9bc2efbdcc13507cb5abb6344699f3a0436a"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::falls back to NORMAL defaults when the AI call fails (triage is non-blocking)",
-          "line": 143,
+          "line": 142,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7739eac9d1d12557cbc100038ff35c2917f0ea08a3abbf4ce7041239192055c0"
         },
         {
           "id": "apps/api/tests/eval/triageTrajectory.eval.test.ts::does not invoke the AI a second time when the first call fails (no hidden retry)",
-          "line": 157,
+          "line": 156,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b580041538dc18c00b3c604c253bafd498e31917e0762d51067edc8a03a7dcb3"
@@ -16736,91 +16736,56 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated sentiment slice from the tool_use input",
-          "line": 66,
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated value from the tool_use input",
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0c6450b57fc5114eb2ffdd540a98cb50f68d541cb5ce7551a64364eed0eabb51"
+          "bodyHash": "d19e00a0e1d3de2193019dece7d872d172075949ef2466b1dad054432c0050ba"
         },
         {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated engagement slice",
-          "line": 81,
+          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::forces single-tool use named for the spec on the wire",
+          "line": 67,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "a6c565bbcd271e99944dca825dffdcb718e3acf52c9f5706814d564a86c013fd"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::forces single-tool use named for the analysis type on the wire",
-          "line": 99,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a82bb1b482b3f4b1cf0d83d63120e756495e9d5693e8dfffd2ce18c75ffda1ed"
+          "bodyHash": "f5f2b7d3653ed1348479fc4fe231e8a96653413905a2ece1cfb602b64017d3d6"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 120,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "dc3aa8a3f316931f80fb8b2f1c4bc7bf324fafa68ee6bd6e3d3fbc81cc1bbd22"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated optimization",
-          "line": 140,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "46602f6f3ab5cd5c7db7a6bada495d42b14d48bb7276efc019588a74ba4882ba"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::carries the brand voice into the user prompt on the wire",
-          "line": 153,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "152af8b105a274a33f56779c75f3f068a42e80a0f2e195956f29615e16f0d32c"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::returns the schema-validated prediction",
-          "line": 175,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "82cae99be129eaff879d3c4c89a5099307f544ff3f158f32dd415c6c12bd3947"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::unwraps the schema-validated variations object into a string array",
-          "line": 188,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7f2c3b7e48f34d540aebc5a657de80d67acae4d83d36dbf215b7b24b9e488ecb"
+          "bodyHash": "1fe4f1df6d019fdd1d38e325f0212dcfcc3c97b34c0d6fb22fd610167552dae9"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::throws a structured-generation error when no tool_use block is returned",
-          "line": 200,
+          "line": 98,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "1f1211e788b7bf840877cb1bd5184d775b9ca98f4e8bb1b4239b4b9500a8b69e"
+          "bodyHash": "a9736b9efcc17305501c49b27189ddbf84c5fb2abbb49285d0d3278c52c2e1d8"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends no sampling setting in a %s request, which the API refuses even at its default",
-          "line": 248,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "98df11f920769dc281675996ce59512324e47f67595e129c30d4a1e921806838"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::sends the key of the configuration to the API",
-          "line": 277,
+          "line": 173,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4f86ac93fb6404a769762a18013f1e4747f1ce2001edf24630c3a3c415d51ade"
+          "bodyHash": "0793ecf8ed3290e9b078904f3a453c000e78267c1231e471956720222548a032"
         },
         {
           "id": "apps/api/tests/unit/ai/anthropic.structured.test.ts::hands Claude no trace context and records no span of the request",
-          "line": 309,
+          "line": 207,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "d430747cf64f9e3facdb7e5e32040025799a579de578a0a00fc2733352a07d76"
+          "bodyHash": "75ff3cb46ac75f183b291caaf7dec840b3becd353cbe0488d913dba6e750045f"
         }
       ],
       "verdict": "KEEP",
@@ -17072,60 +17037,18 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::returns the schema-validated prediction",
-          "line": 45,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "280e89c292457220307cd3e8623336161cf3da426ec6f09967a046c985035099"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::includes the historical performance context in the prompt on the wire",
-          "line": 55,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e289f28aaa53fdda38e4c4a92c6f5ba030615dc417bb6b7a3cf959eb10f9dfbb"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9181269d43f84575568ea2b0cf1007a1f4980764df1218ff74db275062a72064"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::unwraps the schema-validated variations object into a string array",
-          "line": 91,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "12b39b746a4ffda84fcfd48dc73929e1812e2ca4b5ee9bc10094e31924d30cf0"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::varies by the requested dimension on the wire",
-          "line": 105,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0729367174b2bf62858cde69ab732eba2b3ec5ee0c5d5921a0fa700bd024420d"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::throws a structured-generation error when the API rejects the request #2",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1b034939e8774554affd95173f7b2d750a4db58e36856c6f99f3db22b51fa7b2"
-        },
-        {
           "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::wraps an API error into an AppError on plain-text generation",
-          "line": 139,
+          "line": 27,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d144465b0124ac2768beae457b8710785214d94d21bc0e0115fe7c57188c3ae"
         },
         {
           "id": "apps/api/tests/unit/ai/gemini.advanced.test.ts::returns an empty string when the response has no candidates",
-          "line": 151,
+          "line": 39,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "70043855d33cbb3a41875fff87d2064c26cbb4972e9b073e21b59d85cfa9bfd3"
@@ -17149,70 +17072,35 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 9,
+      "blockCount": 4,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated sentiment slice",
-          "line": 30,
+          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated value when the model responds on-contract",
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f0ccf672802aca8adffaee57e36401043ab82f0d18f966f1193f96ca3cfabb9a"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated tone slice",
-          "line": 44,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fecc97aae9e67aaa8518c17cad2ff83c61a8472fe93a45558dab95fb6b9ba87f"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated readability slice",
-          "line": 59,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a02560552596e4b70db231c42a8cb59df12ec1362f02c5198f9567a8a145c419"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated engagement slice",
-          "line": 74,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0411bb9a328b36d47787c072fa5fdf3ae863c2e2886000c0d49438e87fbd225"
+          "bodyHash": "651ebae28b388ecae2f39f8132aee4acb3838b04ba4a6faa671bcd1b301574d1"
         },
         {
           "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::requests native JSON output on the wire",
-          "line": 92,
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "60526210491bcf90569e82e0a9d8cd5dd3d6bc35caaa3cf4b6fc03e74630dde1"
+          "bodyHash": "8ffac4620fa7cff549c92296fec7ff4d9e346907915332874eab7ede8dbd4d3b"
         },
         {
           "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::throws a structured-generation error when the candidate text is not JSON",
-          "line": 106,
+          "line": 66,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "049740388e9c8672db22e5ad52b59f257d9d6903e1be6482ec878f299c1dcb5c"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::returns the schema-validated optimization",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7b057c12f0f1b39f36806adc1f98832ab8ef93a019a9083b3596faed30cfd852"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::carries the brand voice into the prompt on the wire",
-          "line": 152,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cc19cb1ad07ba307c52b5f698b5ea1c5c14fe2efe54e003b48f35a335168a3da"
+          "bodyHash": "437260cc147f5630b3fe08fbe8adb2b66ccb0ef727e1454638ca7ff9d56fdf13"
         },
         {
           "id": "apps/api/tests/unit/ai/gemini.analysis.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 173,
+          "line": 82,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "95a2efec861c6b8c47ab7f9620527d448271f73df56e3d84076edd82a5b16fa4"
+          "bodyHash": "ab6a81f06f7e11c743709bd14e758950f808d90e8e73fd361a0628c4e5606800"
         }
       ],
       "verdict": "KEEP",
@@ -17404,7 +17292,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 6
+      "importers": 5
     },
     {
       "path": "apps/api/tests/unit/ai/openai.generation.test.ts",
@@ -17412,126 +17300,84 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 17,
+      "blockCount": 11,
       "blocks": [
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should generate text with default options",
-          "line": 32,
+          "line": 22,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f57690b2198cd37d60602b5b11eaf9add7e69cec6336fba2edc005f9dee6d126"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom model from options",
-          "line": 45,
+          "line": 35,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ea19f37ddba616ae6a1d24232d88e420225f1276e3c2bbcbeebc328824fb377e"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom maxTokens from options",
-          "line": 60,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7377609762e46162da5e11503aba804088b244f45cf406f1db104a6a40459548"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom temperature from options",
-          "line": 75,
+          "line": 65,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a403079f52c16fd6248c61cb78d65b9eca7408bb1f282a5a140f0a6c34a7eac"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom topP from options",
-          "line": 90,
+          "line": 80,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a5147f5e4deb99afad4753e2287e1e69df3a2b0d242f847422c19ba3419aa6ba"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom frequency penalty from options",
-          "line": 105,
+          "line": 95,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "fa0f090575fb62bac09dfba53d9e72639d59a865babab4d71b3395fa6ffd0893"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should use custom presence penalty from options",
-          "line": 120,
+          "line": 110,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2d4208c4a4d11ed2eacda3513ed7d64d313f9f4112c3f3cd64c28cbcb6cbaa0e"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should properly map message roles",
-          "line": 135,
+          "line": 125,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "50a56bcf8b4671a4de72a586731d460b6bcd9a7dd8b069c4bdb9440cd3f4fd47"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should return empty string when response has no content",
-          "line": 156,
+          "line": 146,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "068ab4044e1c5a9c44f93b52aea47d32201266528eb1522c7f9c3ac852d24b5d"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should throw error on API failure",
-          "line": 167,
+          "line": 157,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1c3caf271f4d3cdc5631d2e1dfde07aac489856cf84b4f6b375ac2a0e875760a"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.generation.test.ts::should disable streaming by default",
-          "line": 179,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e99ee131bd7302757c45845f3207bf8759a6e9b4d85717a7afae14897c974f9c"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::returns the schema-validated sentiment slice",
-          "line": 201,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a41b7e90d72e95779859defb3691ddeb8d223b23ea374c2afc4852c3690c7fc0"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::returns the schema-validated tone slice",
-          "line": 215,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2f05fb4adb3975386cf1453f23ebe3519a1127daca9a136ad1b89a37da4c49a4"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::returns the schema-validated readability slice",
-          "line": 235,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7a40f7812c31d3e7da1668e54a73054a7c455cbfcc96e9f4a3219427b99db799"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::returns the schema-validated engagement slice",
-          "line": 254,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "881daeba3d69d2fc6216dd655719d355eb4c1ae085fce9a20398e9be7005080f"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::sends a strict json_schema response_format named for the analysis type",
-          "line": 272,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f316dbbd17f9ceb6804de176d61b8140ad7a7cafa28b2cdaca0bd45e5efc88f5"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.generation.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 292,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d0b77e2b6fc560469fafd156453b4c6c608e138a2fe9c89f2e1b443360fab82c"
         }
       ],
       "verdict": "KEEP",
@@ -17608,88 +17454,39 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 5,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::returns the schema-validated optimization when the model responds on-contract",
-          "line": 58,
+          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::returns the schema-validated value when the model responds on-contract",
+          "line": 43,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "e8df09fd49259e0ec376242c608532c4c150d0140bd9e6854e0a8ccd320a3806"
+          "bodyHash": "18c9bbcad703ba2ad747ed74135581896a21b127a48f3e809a4d0d026467eda2"
         },
         {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::sends a strict json_schema response_format with the optimization spec name",
-          "line": 68,
+          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::sends a strict json_schema response_format with the spec name",
+          "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "6af75e7470d429c7c685fef597e855b8c467c642b085b0ccc5dd377e0a68dd8a"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::carries the brand voice into the user prompt on the wire",
-          "line": 88,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5ba1a7acc93819f030f1618848209d4a5bde08645bbfe8915594cf31363dcf49"
+          "bodyHash": "fb338e5868ec8b7f9e21e2d850f94e2ecb3969fabfb32f69b6f3f9bb8fba5e96"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 102,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "75b2aee7a902159b0f6b03df547fe00be5ea307cf9826f35d647a6ee6bfc47b8"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::returns the schema-validated prediction when the model responds on-contract",
-          "line": 122,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d33bbbde832bcb37236b78b988a159e17ce93b492d95ad4b298395fb825df3ec"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::includes the historical data slice in the user prompt",
-          "line": 132,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "12d3694de62d9dc81dd659d6650c27230fd9f4a880507c646674b9fc56e749e2"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::throws a structured-generation error when the API rejects the request #2",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ce04d05b8b2a74c267121f0fda8d58973d42bcd5af4e3f5eee6e2ccb0cdc35bb"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::unwraps the schema-validated variations object into a string array",
-          "line": 166,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "fc0925280f921acf79673a99a35d1af6cae1e5b24972d0ccb5ea1f92815c3aba"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::sends the content_variations spec name in the response_format",
-          "line": 180,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "74b9d3ce0dca4fdce20d4099a7ed51286b73a6b14f9960a48a95456c5cef6c3f"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::throws a structured-generation error when the API rejects the request #3",
-          "line": 195,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c395d8bfa5658eb1f5f429faf05b39c014b8cb4031ffda12646eff9ee4335ce5"
+          "bodyHash": "8f789235892a270bd189c1ec2515cc71007df86811307f5192eb641239510edc"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::wraps an API error into an AppError on plain-text generation",
-          "line": 215,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bab6e62641eaef10f430587987e19825f8feca1307344028af098c48b92f5263"
         },
         {
           "id": "apps/api/tests/unit/ai/openai.optimization.test.ts::returns an empty string when the API yields no choices",
-          "line": 227,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "57ba1681882dc7423bba8f65edfb7bf1a12b1cb4f5f19b03d1bf6bf9ca62e6d3"
@@ -17729,137 +17526,53 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 19,
+      "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated sentiment slice with research framing",
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated value when the model responds on-contract",
+          "line": 43,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "9719d270f7350e6ca5564e998302faebe522ca5b8db861d31127df5bdd5983c6"
+        },
+        {
+          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::sends a json_schema response_format named for the spec",
           "line": 52,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7955aaa5383fc3916194ebba6930a6a587b3e9f28f6488b503c5862e13cc46ad"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated tone slice",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3abfd450a80fcad7077666db0d780a4c7a6304ade8ea440826d7890541702534"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated readability slice",
-          "line": 86,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1f3196b3fda10317ac83f6b7bec269cd7490ba03de2735878c0f9359918240ea"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated engagement slice",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "92812aaad2be2bd7f9677bb05e8515f64af623bff1b60dbc4b7700f726048e55"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::sends a json_schema response_format named for the analysis type",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e95cc8b23d0157afb27dc118de824e18ecb4f2d66e7cd58fca4c266827369a11"
+          "bodyHash": "e02c41735fe28792883901626d6a84857e255e788ea0a173c69b8c0c1f8c4afd"
         },
         {
           "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request",
-          "line": 140,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "dcf6eb5161fe0c57338fce98738db37ea0b06749500bf1b029efe317f03475d5"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated optimization with 2024 platform research framing",
-          "line": 160,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d5d789293b97ff772f8d27845c5ed3de589a6a61a78d399e5b217ee726e979a"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::carries the brand voice into the user prompt on the wire",
-          "line": 177,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "81de15f4f0521e21f4a6cd2bb7343d5a11de6b418a958f5bcb990c49e7e3f54e"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #2",
-          "line": 192,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0610900f93b3b73fb6d18c0a061263a7ffde1e2d9cf9dc9c91a7607dd9445d94"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns the schema-validated prediction with current-trends framing",
-          "line": 212,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "57ec7cea8a6606233e97f064b94ae5340aad2856ab25e010334c71defd937550"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::limits historical context to 3 entries on the wire",
-          "line": 229,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "034d1ba9b5fae4629811e967b7b17b4dabac8653fe6dadb28114bbc44e6a6de3"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #3",
-          "line": 247,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "88b2bcbb14fd453db649f4a50fd3da31a13b2bbddbc3b86264f288245ce68834"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::unwraps the schema-validated variations object into a string array",
-          "line": 267,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5431518bc8ae18d0b818ccb8cef2f41abe2d94c114b06e17584451094b6d3a9f"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::requests the exact count in the prompt and returns that many variations",
-          "line": 284,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bffc7d7421ce014e2fafee58d5112cdfc0a872ace29b757115190623d16974ec"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::throws a structured-generation error when the API rejects the request #4",
-          "line": 301,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8e05d2aefe59a04f16e6841cde3a978d533cda270d77e54e6fe9cfb72cb61711"
+          "bodyHash": "ac1b547b3cdb466497c62cab9546590f3034a2dfe16e226f9b40a128aaccf17e"
         },
         {
           "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::surfaces the HTTP status when the API returns a rate-limit error",
-          "line": 321,
+          "line": 91,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "733d6fe0129504a562dac3431d8b28c724f8d82c32300a3e5668e12f021720dd"
         },
         {
           "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::surfaces the HTTP status when the API returns a server error",
-          "line": 331,
+          "line": 101,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "30b9769b797210e7be3e2dab4d35f382652a56fb4d55bc20c3e7004020261107"
         },
         {
           "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::returns an empty string when the API yields no choices",
-          "line": 341,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8ea3ea861e4144fcfa34f0e24b13a376e30992d4082e5d4c9c7d247ccc7765ac"
         },
         {
           "id": "apps/api/tests/unit/ai/perplexity.advanced.test.ts::wraps a non-JSON body into a generation error",
-          "line": 348,
+          "line": 118,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b8cb8e60db120c8011b5e3cdb4d59866e6f0152ffcc17d2b4de6d385802f016b"
@@ -18298,217 +18011,112 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 30,
+      "blockCount": 15,
       "blocks": [
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with system role",
-          "line": 22,
+          "line": 19,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2c95f8cc2b7b8329770d30e7800e549783bf6fc2fb1da5dfa71685737fe7617"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with user role",
-          "line": 32,
+          "line": 29,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5fbcc19d9a54b427f35bfff829ac8cd202bf5d0eed3b97519ff29c18f3cf2c86"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate AIMessage with assistant role",
-          "line": 42,
+          "line": 39,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02f231b93a4434cd86aa3f62df042cec4f1e22e530bdc7d18f2d1f6d2f39ba89"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with all fields",
-          "line": 54,
+          "line": 51,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f280536b7892f783d405604c24539e6f84b80fbb4963f9dfd1e9c3b8ea7cd983"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate GenerationOptions with minimal fields",
-          "line": 76,
+          "line": 73,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c7ef67f23e0a25cea9f53e7a6256ce4ef462ea793ca06fdd6662cd404b1aa492"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should allow empty GenerationOptions",
-          "line": 84,
+          "line": 81,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8417e59a7b0bcb4d600ddfa90b1f7a572810cc266ac318d5e2eb3fca1d718e51"
         },
         {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete ContentAnalysis structure",
-          "line": 91,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6e1a468d757c3b26cd0903b23e4820fbabdd2e34fe9fd150c455b65d6549fd64"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate sentiment with negative score",
-          "line": 130,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2adbb0fb52073529491f2032a7e3f3055e23157fc7c73622fbb47bd7ec425b03"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate sentiment with neutral label",
-          "line": 141,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6552eb1b8be30ce2e4e425d7ecd95892179f4ba605af0345eb5313b72ecfd927"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete ContentOptimization structure",
-          "line": 153,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9a2a793a22264db127f3290f13b2fdca9697f0afcbe317187a7757af462d4f99"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate change types",
-          "line": 199,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cf4c0386fc9926369885462a21f23f38b17af0a1bd9fa9386e54ce877ae8c6c5"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate media suggestion types",
-          "line": 211,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "844cfbd3c4220b44b8b6628910875f6a072357c291b94c7559a4e5927f9e875d"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete PerformancePrediction structure",
-          "line": 223,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dcf20a9944f267964863254702fef77299e549b7e42e8176781c39e9a50e9a19"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate metric ranges",
-          "line": 262,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d78a99369ce62dc8e1bef5d872edf0fa7111cb8d55f103ad2bf7d08c017b3c45"
-        },
-        {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate complete AIProviderConfig",
-          "line": 275,
+          "line": 88,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4960068d43b727d3eacd9f62bd164bd7a6b45445a413bc558f31ff0517b958d4"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate RateLimitConfig structure",
-          "line": 298,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2616841b68de3f800edb07304e0b352a6fd548e528bc51d213714709a7241915"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate AITaskConfig with all providers",
-          "line": 314,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16767326395a30e72b82aa4a28adda919c56ab9163932ae10a10d8c4cb06ec5b"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate provider names",
-          "line": 330,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "44ee837437ee202675f0f9e50a6b8cf52f3ea4dc96a05a340b5e654a7cf4c16d"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate generate task",
-          "line": 342,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bc16df95211fbebdbf7cb7bfc16e8999f7ba3eb0ffd490e0a12992bd206cead4"
         },
         {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate analyze task",
-          "line": 355,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "af5cfc7a57888e612b02ba08ba03be1ea7a49bedd0719e4d11e4ea2afceffb69"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate optimize task",
-          "line": 368,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "18bb71373178be6e26e7538055d3e4e2926745c4f778e5a8c4f3b1509061a150"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate predict task",
-          "line": 382,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "59f3ebe49f460d98dda2ed7d9ef72ea9055c3ae2d054374736567e054db9dc44"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate variations task",
-          "line": 396,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "12d3655d7e618189da5efdf755db7ebbd246cb1bf59c44736d8477e0d2e84c29"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate all analysis types",
-          "line": 411,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "811f42732452446934c49a618b23a593c126ca88c4f26d6405dc28cc85301d32"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should validate all variation types",
-          "line": 422,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8819a8a4539a719151e2b7fe4b709b3b4e5f459f063d0e8abde08e428c99cc18"
-        },
-        {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate successful AIResponse",
-          "line": 430,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8a9fcd67b104236d08eefd72dc4e50de4f0b3acddf2c4fa7c7fe199d3ee01a62"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate failed AIResponse with error",
-          "line": 449,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6877b771b7a7684dca5cb5e6384e728aae7b90d5be520c69e05399cefb015222"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate cached response",
-          "line": 472,
+          "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "91cede300a43bedca85e6f1037b30856b404298723d7857df88a7355b81f6d01"
+          "bodyHash": "41807ecbb017c4393497775b704d33beffb56f534afe30e8e47ddacc0c8506d6"
         },
         {
           "id": "apps/api/tests/unit/ai/types.test.ts::should validate non-retryable error",
-          "line": 496,
+          "line": 230,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e50220016599073f6457490cf2f3c9f033fccac3220ad01590e5a3026eea3d90"
-        },
-        {
-          "id": "apps/api/tests/unit/ai/types.test.ts::should differentiate between task types",
-          "line": 509,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cfa13f075d80be1ab049516a7ea4732474b548b8f97bf5c478d851517cb33ad8"
         }
       ],
       "verdict": "KEEP",
@@ -18591,88 +18199,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 4,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should generate text content",
-          "line": 61,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "754c4bd203cd166b8482cf803a8a6f76ea38265a27c145336e290c13f00e9842"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should pass generation options to provider",
-          "line": 77,
+          "line": 72,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "5180d937f4a27341b0ecbf19984bd788ac4fd27743178f188d5698332d974b98"
         },
         {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze content sentiment",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c7879ea8508de0514faa3b8873ce13bace2f9275ce95f326e9a01c0b057492dd"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze different content types",
-          "line": 106,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ccb043641a04ddca242c70d866a0adc039d70f8b6148bd9598e8fc70c1a72144"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should optimize content for platform",
-          "line": 134,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6000ef07343f868911606fff143482aaa78fec438f5ae984df9ea1fb986b7d6d"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should apply brand voice to optimization",
-          "line": 149,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "88859ffae864bc6f6f308bfa207edb8293812409de5cce85832acf0d5313cce6"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should predict content performance",
-          "line": 169,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "bf4690f41e4713b357b239ac3a0580c3dca70587999c377eaa674c5f677b01c0"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should use historical data for prediction",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "515bb90379f479765f5279ecea7827de7ed670e20b04359e18bc3703208745df"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should generate content variations",
-          "line": 203,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "b17c6959c056a8b010844542b908b11bacb58f0f0b3e1f65be7e24a3d86a6f58"
-        },
-        {
-          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should generate different variation types",
-          "line": 213,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "712c2695ce321c9c0d9e7b45d08dd0710389ff5a2abc4d67ad31fad73b053ea7"
-        },
-        {
           "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should handle provider timeout gracefully",
-          "line": 236,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6b38bcbc1d8ec0d72ca9c3c2adb6a2a0319f65abd59da1268f2993489a9ffea"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should provide detailed error information",
-          "line": 249,
+          "line": 100,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c5c04b5c177f07fb73af24b020262a618a66df14006a888d2a25eee70bdda2f7"
@@ -18708,7 +18260,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 8,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for generate tasks",
@@ -18718,50 +18270,43 @@
           "bodyHash": "49174797eec6ec875e5632684765211b1909b6f463d4c5e23d20878f2c45779a"
         },
         {
-          "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should select preferred provider for predict tasks",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "be2cf0ff528554394db8f6236b8f91fe9ced1301d68b11cef18617abc8284010"
-        },
-        {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should skip unavailable providers",
-          "line": 76,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd9b58522e4852c2ea26b72342212f06ee6abe556e8bf65920d4152ceb53b540"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should fallback to next provider on failure",
-          "line": 93,
+          "line": 85,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bd5aa1e6be6d18fb868a718b5d48d2b9eca30fb5aa1f65c0b9f4271896fdf8c2"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should try all providers before failing",
-          "line": 104,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "867e3a913cfd2ce3b16a45153f87134c26bbc5b4f3b7f82f2b4288e875d1b8d5"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should retry failed provider with exponential backoff",
-          "line": 119,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "529feba8c3c91f5dc005cc9663cb268dda154b6447ac9238a24b289eff13d6e8"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should distribute load across healthy providers",
-          "line": 148,
+          "line": 140,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "edca083a5d64f7679e187f21fad60c04a4deb0c9eed68d750685997576da57ad"
         },
         {
           "id": "apps/api/tests/unit/aiOrchestrator.providers.test.ts::should prefer faster providers over time",
-          "line": 163,
+          "line": 155,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f24aed2f9fa4c0d24b860cdafe3fdceee6aed8b1461c3fea890ac1d52e7ad556"
@@ -18781,7 +18326,7 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should generate content successfully",
@@ -18831,107 +18376,6 @@
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b4cbdf83932cab52e1450387631b5f6395770f0fa4c9a7544fb37c35541de138"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should predict performance successfully",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "50e82b743efc1b722f052c63ee29dc5a290970d4aeb545cd86cb996655142edc"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should accept optional historical data",
-          "line": 164,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2ce840c8413698dab496622dbcbcd2b635584508fed9f9a4bd3d9308c57632b3"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should accept optional provider parameter #2",
-          "line": 181,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8834e9d37abef8bc1bdd1a301910769adcdbe595999c08734144da9b43215812"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should reject empty content",
-          "line": 195,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "cc8361c04b4f22e25da41d4a811b470f752d910e04db6e0d69d87bf274977fa2"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.generate.test.ts::should reject empty platform",
-          "line": 208,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "baa06554c27ea462f3e0ca3944a6f67830fde8b1c731cdb753337306a9cea08a"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/aiRoutes.predict.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 7,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should generate variations successfully",
-          "line": 30,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "adf064ad68030256361d1db3c29365b7867f2ee6383f26173c68112401f3221a"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should accept all valid variation types",
-          "line": 49,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "99c72e1a11682794e09deb4eb43bdeeff837789bf75924e8f3fe1a3f57aac88e"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should accept count from 1 to 10",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "98a979701c8d28010e44cbce19dae3731cb539efb21d22be02fde2e636428545"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should reject count less than 1",
-          "line": 83,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d447bc56c010fee3ca3a6a807ff9c5f4b1ea1abee7a1e3814fae341b3fdc00fb"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should reject count greater than 10",
-          "line": 97,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "198b5d8797bb9170d9fc5a6c6722524b383e98a2cbce51f51b60562cdee2dd3e"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should reject invalid variation type",
-          "line": 111,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "a092121b24ff5f76eb48d186a1bbefbe956543ef1812002101159be6687acc52"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.predict.test.ts::should reject non-integer count",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3424c42244a5ed67a993eb838afc3b62c325899205baa4de0d4bdd5e7376a766"
         }
       ],
       "verdict": "KEEP",
@@ -18948,98 +18392,56 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 13,
+      "blockCount": 7,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should run smart analysis successfully",
-          "line": 35,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "8eca57b6e1fbd9428d9bdc9adb4a9a60c179ac32d4129a5661ab979a187ef1ec"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should use default values for optional parameters",
-          "line": 53,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "792e086181befe782a7989010032cdf5ef64e5b91281558b9f9807c36243f4ae"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should accept all optional parameters",
-          "line": 67,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e62900176bf264e1edd64591a838b1d176a72d03a48845cd4b96eeb76aa6c38a"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should accept disabled optional features",
-          "line": 85,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "7f634239bee758060b7fc279134b78a4c695b5a83c6d36bc2fef2490caa2361b"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should validate variation count range",
-          "line": 100,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ce342ce47557e47ced3f1948aff96b8392255d97020683b819bbe3abef117040"
-        },
-        {
-          "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should reject empty content",
-          "line": 114,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "44a3fd4391faf0aff3cb5072578a3f57d8e466b4eacc2c9254b5b3b576ba80bd"
-        },
-        {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::answers 404 to DELETE /ai/cache",
-          "line": 140,
+          "line": 36,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "8feede6e7d9a1ae6164cdc3a51617dc29685f1294fe59022c146a4b1e7349dd6"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should return 500 for unexpected service errors",
-          "line": 160,
+          "line": 56,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ba027a554b43edc9ba551182f0025f7d223365aa379808ae4d2517691856f76"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle malformed JSON gracefully",
-          "line": 178,
+          "line": 74,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b71bb0e25db31906d890d867f8d334adb9e3f0ceaeb2aa64ef02c9c8daff17f3"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should reject requests with invalid content-type",
-          "line": 191,
+          "line": 87,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "7b63ba312e5c1838933989bc8f682f1e2ad59566f3147b8af7fd7c416d2a8666"
+          "bodyHash": "522f132eea4d40057329eadbb9aa9fbf5c8d9137d8e13faeaeaf4f57054ea436"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle very long content strings",
-          "line": 219,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "0ce5470ab022a75e8d426a97fdf61d0fd667d681ffb20b5cd305a9d4d4cbe003"
+          "bodyHash": "a42cf36948acbcecfbec8c7766a4a1542ad9113d1fa60307806d23ab4a82fb34"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle special characters in content",
-          "line": 233,
+          "line": 129,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "582a4d975c587c30aacf0a43879ef34dc89a7508be1feac5bf521788bb3927aa"
+          "bodyHash": "1c9456bc4c2da2e04040dafaa30659a71fdecfec40ef0a249ae4fd2346e43f00"
         },
         {
           "id": "apps/api/tests/unit/aiRoutes.smartanalysis.test.ts::should handle unicode characters",
-          "line": 246,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "073a94dad696c256aea3a233924a8ed29d6e97d0e07ded6a08e9b816f11c6862"
+          "bodyHash": "2955c3500bb74f6eb63515ea2b1a4d6b25dfaff7481cf16f9b4b5772705bb45d"
         }
       ],
       "verdict": "KEEP",
@@ -19064,7 +18466,7 @@
       "sliceId": null,
       "subject": null,
       "duplicate": null,
-      "importers": 3
+      "importers": 2
     },
     {
       "path": "apps/api/tests/unit/aiService.test.ts",
@@ -19072,95 +18474,32 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 12,
+      "blockCount": 3,
       "blocks": [
         {
           "id": "apps/api/tests/unit/aiService.test.ts::should generate content with default options",
-          "line": 186,
+          "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0c1e566d8d1ad657a64b38c706a9e0cc970721d8ad50abfec3fa59392da8e245"
         },
         {
           "id": "apps/api/tests/unit/aiService.test.ts::should throw when orchestrator returns rate-limit error",
-          "line": 205,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c6998128f7d3816f954f2d4dc560bd689a8399b2675717321e8e1332d4a817c1"
         },
         {
           "id": "apps/api/tests/unit/aiService.test.ts::should handle string error from orchestrator",
-          "line": 218,
+          "line": 124,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e2eb84de71e4967514ae132f680e602d70b64ff7a13d516ca968d518a4f7d21f"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::predicts performance from the content alone when no historical data is given",
-          "line": 237,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "76c4a5ae0dc927f56efef0a501b02a3a4e22e9cd98e840779f4ca2f97bf6ad5c"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should predict performance with historical data",
-          "line": 256,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1c5d3872a4a931106a5f00127f19261858d947cac33abb0abcfd21836723d657"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should throw when prediction fails",
-          "line": 275,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1fa0e141e8eeef2a1c2e1fe5ddc4d23e7e888b1eb4a34f43f970d92504cb4d40"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should generate tone variations",
-          "line": 292,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4371c3a793b6f610138bbaa8ab60fdacece71dd15ab10182bda6b35046973c5a"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should throw when variation generation fails",
-          "line": 307,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "c4b32af6379f79f247f83538b360d05a3f0f0efbde16dee2e8ca7d8423e9b0a2"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should perform smart analysis with all features enabled",
-          "line": 324,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e234b96a9f423340364c73139efd40e14b6adb8f7fec9dd3ce4f8f1a1b38b586"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should omit optional features when disabled",
-          "line": 367,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0dcf06d6e52ae14050391f2a29d3d101edd1f5bc4a2fb2d049f9e8efb75e01d4"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should default platform to twitter and enable optimization/prediction",
-          "line": 391,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "35078bd9297766e2f9f519e04b199eab229a7729beda0c5e9782776e5c99865b"
-        },
-        {
-          "id": "apps/api/tests/unit/aiService.test.ts::should handle partial analysis failures gracefully",
-          "line": 414,
-          "blockClass": "EXISTENCE-ONLY",
-          "criteria": ["a"],
-          "bodyHash": "ab1086ce9e831b121feec6c0e19854cd86e32a52ce37087c8f5bae6372b1d596"
         }
       ],
-      "verdict": "REWRITE",
-      "basis": "some-decorative",
+      "verdict": "KEEP",
+      "basis": "behavioural",
       "status": "machine",
       "sliceId": "2.8.2b",
       "subject": {
@@ -19168,149 +18507,6 @@
         "module": "apps/api/src/ai/aiService.ts",
         "imported": true
       },
-      "duplicate": null,
-      "importers": null
-    },
-    {
-      "path": "apps/api/tests/unit/aiTypes.optimize.test.ts",
-      "shape": "test",
-      "framework": "vitest",
-      "collectors": ["vitest:apps/api/vitest.config.ts"],
-      "quarantined": null,
-      "blockCount": 18,
-      "blocks": [
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should validate a complete predict request",
-          "line": 18,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "21966ec281f6d32c619aa0f28d2a3ee24235558b725d816b429ebd62af4d15df"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept body without historicalData",
-          "line": 28,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "ad1088c247e6140395d7dec5cf32ada5090ba2a1bdcd256238cfc52df2f0af73"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept empty historicalData array",
-          "line": 36,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "01c2a4ca67e72aa0586cc3522dee9421d1c23ffd3575f483cb3dd3c805ad966f"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject empty content",
-          "line": 45,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e6fe72910fed2e4f16fe1187960d381831e1b032b5c430a53a0c6ad30a90f47e"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject empty platform",
-          "line": 50,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "15f3aa240b70f3cce21b3b6c528954f06105bc925acdb0b0c8c0c32bacbcab06"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept tone",
-          "line": 60,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "d20c54aaf1cf1da30b5cba5569473031e94df2b22b8a1d806ed4aa2b82dd16d1"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept length",
-          "line": 64,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "81deaeee7e2d8111587e7d99a1bb053e37d6c5b8b861ead9ed3c1307952467c9"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept audience",
-          "line": 68,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "12e46bc229c72647208dd29cbc4cb10e3418b3f73f50d78c63f2746a841d4af7"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject an unknown variation type",
-          "line": 72,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "1599a3b653aa839c3d0d95d098ab3b30f7c56f43fffaf4784c61d3251bee6843"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject empty string",
-          "line": 76,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "e2432e1cca6ddaf3584f1c16b79c432c7b9bbd02f44e9f58db9aefbff4eac893"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should validate a correct variations request",
-          "line": 82,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "5b32abdcc652832add3a611ff0984a1bc90aab2f7dbede7f9a771a4f2f927b14"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept minimum count (1)",
-          "line": 92,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "83d7e97845790566ef51d65682c0a7504dd2578fa6a930d5705336a224fce8ae"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should accept maximum count (10)",
-          "line": 101,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9d42e3770ba2e5afae04a01c04407d58231a2a393469150bbb7afb561a4e01a1"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject count below minimum (0)",
-          "line": 110,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f838dd921305d59ddd6fcb112a383dc6956d34ed07aca57075b20fe36437a7e2"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject count above maximum (11)",
-          "line": 119,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "65184b811b394dace704b0eb4058c9d44dbfec0a46dde45bfa85c9cca91a1de6"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject non-integer count",
-          "line": 128,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "148f179329370ca3881f3418927537b478a5485872e967472c71d6d9618b5fac"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject negative count",
-          "line": 137,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "2c7eb6f4d61701252632e0dd3ec73d5a9e0ac6af60543e51d9bac812cdea4d1a"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.optimize.test.ts::should reject invalid variationType",
-          "line": 146,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "726cf9e68114dd1ae2fe56f2cbdceca913d55eec7139d1d00eb3aabdcff547db"
-        }
-      ],
-      "verdict": "KEEP",
-      "basis": "behavioural",
-      "status": "machine",
-      "sliceId": null,
-      "subject": null,
       "duplicate": null,
       "importers": null
     },
@@ -19484,116 +18680,18 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 16,
+      "blockCount": 2,
       "blocks": [
         {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should validate a complete smart analysis request",
-          "line": 18,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4c79525385391764ca76070fcdd518ab40a3b2a4d6450787acbdb2a217f39baf"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should apply default platform (twitter)",
-          "line": 31,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "93cd36c06202c24bafb60825ebda90e097d33ae24a34d50a80ee653dd0c0ee68"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should apply default includeOptimization (true)",
-          "line": 39,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4a16e7f8f2ecc60c327ef92059f201ea834fd1ee60718eb4d060bcfa8cf55987"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should apply default includePrediction (true)",
-          "line": 47,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6485971157dd5694451c51bbd395530567be19d38d67f32cce0b36ce61016a02"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should apply default includeVariations (false)",
-          "line": 55,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "9c5ef5c85800e4c77976d39bb4d8fab16cdb044eed79d0cbd77a83818c7faf33"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should apply default variationCount (3)",
-          "line": 63,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "273529a74fc0ef4cb8a0b417f7ad98e8a81e07078202971fc987ae27f937c13b"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should accept minimum variationCount (1)",
-          "line": 71,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "0cfb9c5e764a2a62a1a701a9b6d1297973ae937b209b70ea078ed08058d8877e"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should accept maximum variationCount (10)",
-          "line": 79,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4ca8b52b61a6b72a585786a0ae41de7dc95af12a45b6569f3cc8c20e0b695c50"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should reject variationCount below minimum (0)",
-          "line": 87,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "f656c736d94747b0f4bcb0c8f8863b42d6201259c48ea94b00aa450d5d209c71"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should reject variationCount above maximum (11)",
-          "line": 95,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "4d4538d4f42ae6fcf9caa90341b13bc9fdfa5bbb731739a6db5b5a11e01d75c7"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should reject empty content",
-          "line": 103,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "af238a39602c7a8b06c774f481a94f7e7953f3687e36796c102add04ac632eba"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should reject missing content",
-          "line": 108,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "3054cf723ce3fede2d7a77031d7b25698b67d069bedd8f2330b7d9134564f131"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should accept all feature flags as false",
-          "line": 113,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "6c2aa99f326dfd9ad40c5db671ca37c0e76454e61d30c97707257b683759f18a"
-        },
-        {
-          "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should accept count at maximum boundary (10) in variations schema",
-          "line": 125,
-          "blockClass": "BEHAVIOURAL",
-          "criteria": [],
-          "bodyHash": "dae776d402f18de7ddadfd24b920929f553a61e99a357be102e78ec21ee9cc92"
-        },
-        {
           "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should not enforce min/max on temperature in GenerateOptionsSchema",
-          "line": 134,
+          "line": 14,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "9d643774ae548b9521a636a02a21624059422827a2c61f518de783adf271fc4f"
         },
         {
           "id": "apps/api/tests/unit/aiTypes.smartanalysis.test.ts::should not enforce min/max on maxTokens in GenerateOptionsSchema",
-          "line": 140,
+          "line": 20,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b985839d2f98da76e0d09de3929858b5ae8b0d0009d7b00ce678a8cb052f7bdc"
@@ -27482,56 +26580,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::fetches trends from the multi-source port and tags each with provenance",
-          "line": 85,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0b1dc065b9b2a4f7c575153f873ec2908a82324f1fe3fb4cbfd4401539476559"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::deduplicates topics by case-insensitive name",
-          "line": 103,
+          "line": 102,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "7990f9a7d70a8e55f2789c5bb94683fc5c438408ca5eeaf7d59000c16ef1236b"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::returns an empty page when the port returns no topics",
-          "line": 117,
+          "line": 116,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "23197eb1a252621c46095953aa6592794ea3307542f76f7be8f24be0392c239c"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::caches results so a second call within the TTL does not re-query the port",
-          "line": 127,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "362e3376047d94daddf4771fad3c722009b1577f33bf210ba6d2ac40aca2b4ab"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::returns scored topics in descending relevance order",
-          "line": 148,
+          "line": 147,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "22b052cdddfda5c9e865366c36310c1d6236696a67bd90e67c4596f69d63c342"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::filters topics below the relevance threshold (score < 6)",
-          "line": 170,
+          "line": 169,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e40caff217ddf98ba5e57675969702a6f9d98578e51857fc651ec338b95bb5e1"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::returns an empty list on AI failure (graceful default)",
-          "line": 187,
+          "line": 186,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "87f96fb478ce43c2653f2c8d18690ac6b5ebbf7f13f79ceacffbb006b20fbf01"
         },
         {
           "id": "apps/api/tests/unit/application/trendRadar.test.ts::returns an empty list when there are no topics to score",
-          "line": 200,
+          "line": 199,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "263497d3373ff9710b4ab04399b9ca1ceb4885d0a8c105dff9478e8d7b4939d6"
@@ -27779,112 +26877,112 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::classifies complaint message as URGENT",
-          "line": 132,
+          "line": 131,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "61b153c55d7b1543537e45696911310dc9eeb0532e8dbf90ad720bf509a80ae5"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::generates exactly 3 suggested replies",
-          "line": 138,
+          "line": 137,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8047d4065fbf36dce408e247737d9276edadb350e7aa818c5c187ea12ad9c35"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns sentiment score in [-1, 1]",
-          "line": 144,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f8f8ed9f434b914a1a655de50b15fd15cc22cfcca32e44b10c7489a8dcc3d6d3"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns the priority, the suggested replies and the sentiment score and no other key when the classification succeeds",
-          "line": 151,
+          "line": 150,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6ad0860ca6602b74f82679355c508d3700b1bdbbcef66d5b17903aa078e8bd84"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns the NORMAL defaults and no other key when the AI call fails",
-          "line": 162,
+          "line": 161,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d571cb786acc6fb05e1ac202afbba7f2d896eef38cbb6b7838a7808413d24a3d"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::sends only the message line as the user prompt when the message has no conversation and no brand voice is configured",
-          "line": 176,
+          "line": 175,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cc906d302cac2d320e7049c99d6300aed4a76c2e6aa7f475457f50a93508765f"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::sends the message, its conversation context and the brand voice as the user prompt and nothing else",
-          "line": 188,
+          "line": 187,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "c92685a3ef8514e7db6c0cf8cad7a9eced431e25cccfdc5810807ba4ce218344"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::writes the priority, the replies the guardrails allow, the sentiment score and the processing time to the message and nothing else",
-          "line": 223,
+          "line": 222,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "93a3c586a9547e4bfbe289212875f6e23693d45248e44c8d3e122df6f89e625f"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::writes the triage result inside the unit of work's transaction when one is given",
-          "line": 257,
+          "line": 256,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "621ef9f0fa4e5a4fea895a2ddb9c10380a461d1e96b04c8cad3c88c6acc7286e"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::handles AI failure gracefully (returns NORMAL defaults, no crash)",
-          "line": 270,
+          "line": 269,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "4aa730b64f4ff8617300f5af750ea061cca69a652eb7c3439afb4abdae8962f8"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::updates message with triage data + aiProcessedAt timestamp",
-          "line": 281,
+          "line": 280,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a481f9e2169cdfeef2981f86f10d1725157aead48811ce73d0657a6755393f19"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::returns NOT_FOUND when message does not exist",
-          "line": 291,
+          "line": 290,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a113e1b6f8418592770c441342705d30032d9b633e44bdfd0a77ecd6968b0edf"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::invokes generateStructured with system + few-shot + user messages",
-          "line": 299,
+          "line": 298,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "bf715a7078ba0b9ae4eafc965890b2302c1c69ee368d6220ffcf3c39c6a2c29e"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::$name → priority is one of URGENT/HIGH/NORMAL/LOW",
-          "line": 366,
+          "line": 365,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b30684515cb256f622e35e04efe869897ccb8c4378fa5035e1a75c02028273fd"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::$name → sentiment in [-1, 1] and exactly 3 replies",
-          "line": 386,
+          "line": 385,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "cd11eddbb0bb32ce44bcb397e04aa7c82749d843b752ea29483d13d2a31f7441"
         },
         {
           "id": "apps/api/tests/unit/application/triageInboxMessage.test.ts::same input twice produces the same output (deterministic mock = deterministic use case)",
-          "line": 408,
+          "line": 407,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "118292da300375c5e7d085bc704cd19f8671c81e0a5af5674cf38b095785565a"
@@ -48218,35 +47316,35 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts::returns an empty list when sources filter excludes perplexity-web",
-          "line": 36,
+          "line": 35,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b140ae429b0a0aaec0566276907db68528fe64b294a0c8b3979036ab914ff1c7"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts::tags every returned topic with source perplexity-web",
-          "line": 51,
+          "line": 50,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a097dd683ccd767dc272cf0845904c1872d286aba80d20cf3ef1d0a8cb7ca770"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts::propagates the structured sourceUrl field for citation provenance",
-          "line": 72,
+          "line": 71,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e45f03dbd4607df8ab93060f6134bd101ac0d3a9da1e947136c89b8f79e8d460"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts::returns an empty list when the AI service errors (graceful default)",
-          "line": 85,
+          "line": 84,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "de8ac9856ae597269886cc9ea4bc143e415c9692326d9ca5ec3d45770046411f"
         },
         {
           "id": "apps/api/tests/unit/infrastructure/repositories/PerplexityTrendingAdapter.test.ts::passes the accountId through to the AI call for tenant scoping",
-          "line": 94,
+          "line": 93,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e829562c6d81e7e06779400d7cfec645f7e23a2145db71e030575b05205f53e8"
@@ -89881,22 +88979,22 @@
           "bodyHash": "c491256a4317c53cdc2a1864a7ec460811cb2f7e799bfed1a5b4ca44b9c6548d"
         },
         {
-          "id": "apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx::renders all 6 AI sub-entries with the correct hrefs once expanded",
+          "id": "apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx::renders all 5 AI sub-entries with the correct hrefs once expanded",
           "line": 92,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "de87d3efceb7ccb5f593bdb045be90c3c8384bab88bae34abde730a4485f5db1"
+          "bodyHash": "a22ce64b9f66cb7e40bfc896eef8b8a99c26a59cb53e4f119e9a8ec9d39610e2"
         },
         {
           "id": "apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx::toggles aria-expanded on the toggle button when clicked",
-          "line": 112,
+          "line": 111,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a22c41562cdcfcf5b1ee7fc5ea3961a176ca9035e3147aee9da3d8a3414b88c0"
         },
         {
           "id": "apps/client/tests/integration/DashboardLayoutAISubMenu.test.tsx::hides sub-entries when the group is collapsed",
-          "line": 127,
+          "line": 126,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "43b6351f40902fc299c7787e223c41591ca7e8d97c23f66ed27a013bacc5f4dc"
