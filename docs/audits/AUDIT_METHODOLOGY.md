@@ -45,7 +45,7 @@ Before the first inventory, run in order:
    - Deletions reversible by design
    - Domain naming gotchas (e.g. `Project` ≈ "subaccount")
    - Dependencies the Maintainer explicitly declined
-   - Monetizable features in flight (e.g. tier-gated `EventSnapshot`)
+   - Monetizable features in flight, each with the plan row that holds it
    - Decisions taken in past sessions that affect how the code is interpreted
 
    These facts are saved to the assistant's persistent memory (`memory/project_historical_context.md`). Then the original docs are deleted.
@@ -239,16 +239,15 @@ Total output: ~5 `inventory-<surface>.md` files, ~5000-6000 lines of markdown ad
 
 Before running the audit, the following facts were loaded into persistent memory to avoid false positives. Any future audit must review `memory/project_historical_context.md` or an equivalent before starting:
 
-| Category                       | Examples                                                                                                                                                                          |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Intentional scaffolding        | `packages/providers/_template/` — env reads + raw pino are intentional, to teach the pattern. Fitness checks #15/#19 explicitly exclude this path.                                |
-| Reversible deletions           | `apps/admin/providers/ProjectProvider.tsx` (T3-M 2026-04-29). A future `ClientProjectsView` with a SUPER_ADMIN gate would be a distinct entity — do not revive this one.          |
-| Domain naming                  | `Project` entity = "subaccount" in the Product Owner's mental model. Renaming `Project → Subaccount` is debt.                                                                     |
-| Declined dependencies          | `reg-suit` (2026-05-04 and 2026-05-07), `clinic.js` permanently (2026-05-07). Do NOT propose reinstalling them.                                                                   |
-| Monetizable features in flight | Tier-gated `EventSnapshot` (basic 30d / pro 90d / ent 180d+); permission `CONTENT_SNAPSHOT_MANAGE`. Do NOT mark it as dead.                                                       |
-| Recent rewrites                | `apps/client/app/dashboard/channels/page.tsx` rewritten 2026-05-07 (PR-16). The disabled "Test"/"Settings" actions were removed intentionally.                                    |
-| Known documented debt          | `apps/client/components/ai/AITemplateSelector.tsx` — engagement/readability/virality fields wired with no backend (PR-53/54/55). Mark it FORGOTTEN-FEATURE with an explicit note. |
-| Reserved for a migration       | Files in `apps/client/components/publishing/` may be reserved for the T6-D selective rescue (`ContentPreviewSystem`, `provider-previews`). Do NOT blanket-flag them as dead.      |
+| Category                 | Examples                                                                                                                                                                          |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Intentional scaffolding  | `packages/providers/_template/` — env reads + raw pino are intentional, to teach the pattern. Fitness checks #15/#19 explicitly exclude this path.                                |
+| Reversible deletions     | `apps/admin/providers/ProjectProvider.tsx` (T3-M 2026-04-29). A future `ClientProjectsView` with a SUPER_ADMIN gate would be a distinct entity — do not revive this one.          |
+| Domain naming            | `Project` entity = "subaccount" in the Product Owner's mental model. Renaming `Project → Subaccount` is debt.                                                                     |
+| Declined dependencies    | `reg-suit` (2026-05-04 and 2026-05-07), `clinic.js` permanently (2026-05-07). Do NOT propose reinstalling them.                                                                   |
+| Recent rewrites          | `apps/client/app/dashboard/channels/page.tsx` rewritten 2026-05-07 (PR-16). The disabled "Test"/"Settings" actions were removed intentionally.                                    |
+| Known documented debt    | `apps/client/components/ai/AITemplateSelector.tsx` — engagement/readability/virality fields wired with no backend (PR-53/54/55). Mark it FORGOTTEN-FEATURE with an explicit note. |
+| Reserved for a migration | Files in `apps/client/components/publishing/` may be reserved for the T6-D selective rescue (`ContentPreviewSystem`, `provider-previews`). Do NOT blanket-flag them as dead.      |
 
 ## 11. Structural output
 

@@ -464,25 +464,6 @@ Template analytics and usage tracking are not built. The analytics route (`GET /
 
 ## Migration Guide
 
-### From Legacy Template System
-
-```sql
--- Migrate existing ContentTemplate to new Template schema
-INSERT INTO "Template" (
-  id, "projectId", "accountId", name, description, category,
-  content, platforms, tags, "createdAt", "updatedAt"
-)
-SELECT
-  id, "projectId", "accountId", name, description,
-  COALESCE(category, 'general'),
-  (content->>'text')::text,
-  ARRAY['twitter'], -- Default platform
-  tags,
-  "createdAt", "updatedAt"
-FROM "ContentTemplate"
-WHERE "deletedAt" IS NULL;
-```
-
 ### Component Migration
 
 ```typescript

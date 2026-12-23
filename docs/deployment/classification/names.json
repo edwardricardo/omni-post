@@ -1,5 +1,5 @@
 {
-  "pendingBaseline": 21,
+  "pendingBaseline": 20,
   "entries": {
     "AI_PROVIDER_REQUESTS_PER_MIN": { "status": "pending" },
     "DELETION_NAME_DIGEST_ACTIVE_VERSION": { "status": "pending" },
@@ -27,7 +27,6 @@
     "EMBEDDINGS_DIMENSIONS": { "status": "pending" },
     "EMBEDDINGS_PROVIDER_PREFERENCE": { "status": "pending" },
     "ENABLE_RATE_LIMITING": { "status": "pending" },
-    "GEMINI_EMBEDDINGS_MODEL": { "status": "pending" },
     "GEMINI_MODEL": { "status": "pending" },
     "HOST": { "status": "pending" },
     "LOG_CACHE_OPS": { "status": "pending" },
