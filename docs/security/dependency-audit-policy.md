@@ -14,7 +14,7 @@ CI runs `pnpm audit --audit-level moderate`. It must exit 0.
   block in `pnpm-workspace.yaml` (relocated from root `package.json` by ADR-0019,
   since pnpm 11 no longer reads the `package.json` `pnpm` field). The full
   monorepo build was verified green with these pins.
-- **`auditConfig.ignoreGhsas` (in `pnpm-workspace.yaml`) contains ONLY advisories
+- **`audit.ignore` (in `pnpm-workspace.yaml`) contains ONLY advisories
   with NO upstream fix available** (no patched release published on the registry), or
   whose only patched release sits on a major line that no consumer of the advisory in the
   lockfile can take, measured and recorded as a Blocked floor in
@@ -29,7 +29,7 @@ CI runs `pnpm audit --audit-level moderate`. It must exit 0.
 
 ## Currently ignored
 
-The list lives in two places and nowhere else: `auditConfig.ignoreGhsas` in `pnpm-workspace.yaml`
+The list lives in two places and nowhere else: `audit.ignore` in `pnpm-workspace.yaml`
 is the machine list `pnpm audit` reads, and
 [`DEPENDENCY_AUDIT_RECORD.md` §"Audited audit-ignores"](DEPENDENCY_AUDIT_RECORD.md#audited-audit-ignores) › "Ignored
 GHSAs" is the authoritative record of each entry's chain, reason and remove-when. This page keeps no
@@ -39,7 +39,7 @@ already removed and omitted two that had been added.
 ## Review cadence
 
 Re-evaluate on every Dependabot dependency-update cycle: if an upstream fix
-becomes available for an ignored GHSA, remove it from `ignoreGhsas` and apply
+becomes available for an ignored GHSA, remove it from `audit.ignore` and apply
 the override/upgrade instead. The list must trend toward empty.
 
 ## Pin the latest stable version, exactly

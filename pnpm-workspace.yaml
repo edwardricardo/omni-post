@@ -8,7 +8,7 @@ packages:
   - packages/observability/*
   - infra/*
 
-enableGlobalVirtualStore: false
+virtualStoreType: project
 
 # Build-script approval. pnpm 11 unified `onlyBuiltDependencies` +
 # `ignoredBuiltDependencies` into `allowBuilds` (map of package -> boolean),
@@ -27,10 +27,8 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   argon2: false
-  bufferutil: false
   msgpackr-extract: false
   protobufjs: false
-  utf-8-validate: false
 
 # `pnpm add` writes an exact spec (no caret range), backing the ADR-0018
 # "no ^ ~ * >=" rule at the tooling level before syncpack lints it. Moved out of
@@ -52,6 +50,7 @@ catalog:
   # ── React family (move atomically: react + react-dom + @types) ──
   react: 19.3.1 # latest stable AND latest mature, measured 2026-11-17T20:50Z: published 2026-10-14T16:47Z, mature since 2026-10-21; OSV lists nothing. Weekly-window bump from 19.2.7 (ADR-0036; 19.2.7 was taken 2026-06-20, `08e662b6`). 19.3.0's notable changes: transitions render independently instead of being entangled into a single render, the Trusted Types integration is enabled, and a DEV-only warning names a component unblocked by a conditional `use()`; 19.3.1 changes the React Server Components transport protocol
   react-dom: 19.3.1 # moves with react: 19.3.1 peers `react ^19.3.1` and depends on `scheduler ^0.28.0`; published 2026-10-14T16:49Z, mature since 2026-10-21; OSV lists nothing; was 19.2.7
+  react-is: 19.3.1 # moves with react: recharts requires it as a peer and reads it to tell a fragment from an element, which a react-is of another major does not recognise on React 19; declared by the two portals that use recharts, so no install binds the peer to the 17.0.2 a test library brings; published 2026-10-14T16:47Z, mature since 2026-10-21
   "@types/react": 19.3.3 # moves with react; latest stable AND latest mature, measured 2026-12-03T03:58Z: published 2026-11-25T14:37Z, mature since 2026-12-02T14:37Z; OSV lists nothing; its one dependency, csstype ^3.2.2, is 19.3.0's. Taken in the weekly dependency window (ADR-0036); was 19.3.0, and 19.2.17 before it
   "@types/react-dom": 19.3.0 # moves with react; peers `@types/react ^19.3.0`; latest stable AND latest mature, published 2026-09-09T18:07Z; OSV lists nothing; was 19.2.3
 
@@ -258,7 +257,7 @@ catalogs:
 # `validator`, which pinned nothing, left on 2026-12-03 with `secureSchemas.ts`, its one importer.
 overrides:
   # Removes one dependency instead of moving it: `@sentry/node` 11 depends on the tools that build a
-  # portal (webpack, rollup, sharp, the `sentry` command line), which the API never loads and
+  # portal (rollup, sharp, the `sentry` command line), which the API never loads and
   # would otherwise carry in its image. `@sentry/nextjs` depends on them itself, so the portals keep them.
   # Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"Dependencies removed by an override".
   "@sentry/node>@sentry/bundler-plugins": "-"
@@ -321,10 +320,10 @@ overrides:
   # without the braceExpandMax limit that `pattern` gets, at optimizationLevel 2. OSV `introduced
   # 13.0.5, fixed 14.0.6`, GitHub's first_patched_version and upstream (isaacs/node-glob) agree on
   # 14.0.6, the minimal patched version, which also closes upstream's GHSA-c6wh-w8c3-cv3g (low,
-  # <=14.0.5) and the earlier GHSA-3g3m-2fjr-6pw4 (moderate, fixed 14.0.2). Two consumers' ranges
-  # do not admit it: rimraf 5.0.10 (`^10.3.7`, under gaxios 7.1.3)
-  # and @joshwooding/vite-plugin-react-docgen-typescript 0.7.0 (`^13.0.1`), so the
-  # band forces 10 -> 14 and 13 -> 14. Raised 2026-12-16 to 14.0.9, the newest mature 14.x, for
+  # <=14.0.5) and the earlier GHSA-3g3m-2fjr-6pw4 (moderate, fixed 14.0.2). One consumer's range
+  # does not admit it: rimraf 5.0.10 (`^10.3.7`, under gaxios 7.1.3), so the
+  # band forces 10 -> 14; @sentry/bundler-plugins 11.25.0 (`^14.0.6`) admits it. Raised
+  # 2026-12-16 to 14.0.9, the newest mature 14.x, for
   # two isaacs/node-glob repository advisories (low): GHSA-hp5p-9wvv-f553, fixed 14.0.8, and
   # GHSA-c2rc-mfgr-7g6v, fixed 14.0.9. Measured on each consumer, with the remove-when, in
   # DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `glob`.
@@ -396,5 +395,5 @@ overrides:
 # without it. GHSA-fc5q-39xc-vjpf (picomatch) left on 2026-11-25 by the Maintainer's decision:
 # GitHub withdrew it on 2026-11-18 as not a security issue, and `pnpm audit --audit-level low`
 # finds no vulnerability without it (DEPENDENCY_AUDIT_RECORD §"Ignored GHSAs").
-auditConfig:
-  ignoreGhsas: []
+audit:
+  ignore: []

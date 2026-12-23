@@ -348,8 +348,8 @@ stable-branch update with fixes for fourteen CVEs, and `libssl3t64` 3.5.9;
 same, so the readings of this `node` elsewhere in this document and in
 `docs/security/DEPENDENCY_AUDIT_RECORD.md` hold for the new digest. The
 `libssl3t64` move fixes neither ignored OpenSSL entry: Debian's tracker, read on
-2026-11-26, lists trixie's `3.5.9-1~deb13u1` vulnerable to both, so they stay in
-`.trivyignore` (§"Ignored image CVEs" of the audit record).
+2026-11-26, listed trixie's `3.5.9-1~deb13u1` vulnerable to both, so they stayed in
+`.trivyignore` until 2026-12-14 (§"Ignored image CVEs" of the audit record).
 
 No image was built from this change and Trivy was not run on the host. The gate
 is the `Container Security` job of the pull request, which builds and scans the
@@ -512,7 +512,7 @@ validation, which this smoke does not satisfy; both portal images answer 200 on
 `podman healthcheck run`; and the same Trivy, over each built image saved the same
 way, exits 0 with no HIGH or CRITICAL vulnerability in any of the four, both with
 the ignore file that holds no entry and with this repository's `.trivyignore`,
-which holds none since this change (`debian 13.8` and 742, 516, 25 and 25
+which that change left with no entry (`debian 13.8` and 742, 516, 25 and 25
 `node-pkg` targets for `api`, `workers`, `admin` and `client`). The gate itself is
 the `Container Security` job of the pull request; this section records the local
 read.
@@ -521,14 +521,14 @@ read.
 
 Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
 (nodejs/node#61207), and `node:26.15.0-bookworm-slim` carries `node`, `npm` and
-`npx` only. Each build stage therefore installs pnpm 12.6.0 itself:
+`npx` only. Each build stage therefore installs pnpm 12.29.0 itself:
 
-1. **The source** is pnpm's own GitHub release `v12.6.0`, an immutable release,
+1. **The source** is pnpm's own GitHub release `v12.29.0`, an immutable release,
    so its assets cannot be replaced after publication.
 2. **The check** is the sha256 GitHub records for each asset (`digest` in the
    release API), pinned per architecture in the Dockerfile:
    `pnpm-linux-x64.tar.gz` and `pnpm-linux-arm64.tar.gz`. pnpm publishes no
-   separate checksum file. Downloading both assets on 2026-10-15 reproduced both
+   separate checksum file. Downloading both assets on 2026-12-22 reproduced both
    digests.
 3. **The architecture** comes from `dpkg --print-architecture`, the image's own,
    as the official Node image derives it. CI builds `linux/amd64` only (no
@@ -537,7 +537,7 @@ Node 26 ships no corepack: it is "no longer distributed as of Node.js v25.0.0"
 4. **The download** uses node's built-in `fetch`, because the slim image has no
    `curl` or `wget` and adding them would mean an `apt-get` layer for one file. The fetch runs up to three times, 5 s then 10 s apart, and an attempt counts only once `sha256sum -c` accepts the archive, so one transient GitHub failure does not fail the image.
 5. **The version contract** stays the root `package.json` `packageManager` field,
-   `pnpm@12.6.0+sha512…`, which pnpm switches itself to when it differs from the
+   `pnpm@12.29.0+sha512…`, which pnpm switches itself to when it differs from the
    running version (`managePackageManagerVersions`, on by default). A pnpm bump
    still moves the four Dockerfiles' version and digests in the same change, so
    the image builds with the release it verified.
