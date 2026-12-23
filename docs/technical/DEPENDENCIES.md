@@ -361,7 +361,7 @@ A pass that moves a package the portals' build uses (`pnpm why <name> --filter @
 | Tool                             | Version | Purpose                                                     |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | eslint                           | 9.39.5  | Static analysis (flat config, v9)                           |
-| eslint-plugin-jsdoc              | 65.7.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
+| eslint-plugin-jsdoc              | 65.8.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
 | @typescript-eslint/parser        | 8.76.0  | TypeScript parser for ESLint                                |
 | @typescript-eslint/eslint-plugin | 8.76.0  | TypeScript lint rules; moves with the parser as one pair    |
 | prettier                         | 3.10.3  | Code formatting                                             |
