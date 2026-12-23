@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1185  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13302 |
+| Blocks                  | 13299 |
 | Blocks with a criterion | 196   |
 
 ## Slice 2.6a
@@ -266,7 +266,7 @@ Deleted: 2 files, 97 blocks.
 | Path                                                                         | Shape | Blocks | Decorative | Verdict | Status  | Basis           |
 | ---------------------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
 | `packages/adapters/cache-redis/tests/metrics.test.ts`                        | test  | 5      | 0          | KEEP    | machine | behavioural     |
-| `packages/adapters/db-prisma/tests/createPrismaRepoAdapter.unit.test.ts`     | test  | 4      | 0          | KEEP    | machine | behavioural     |
+| `packages/adapters/db-prisma/tests/createPrismaRepoAdapter.unit.test.ts`     | test  | 2      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/dead-letter-queue/tests/index.test.ts`                    | test  | 7      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/external-apis/tests/circuitBreaker.test.ts`               | test  | 33     | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/external-apis/tests/unit/circuitBreaker.fallback.test.ts` | test  | 16     | 0          | KEEP    | machine | behavioural     |
@@ -1181,7 +1181,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/healthRequestHandler.unit.test.ts`                                        | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/mentionCredentials.unit.test.ts`                                          | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/publishWorker.drain-order.test.ts`                                        | test             | 1      | 0          | ADJUDICATE | machine                         | subject-not-imported |
-| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                               | test             | 12     | 1          | REWRITE    | machine                         | some-decorative      |
+| `apps/workers/tests/unit/publishWorker.unit.test.ts`                                               | test             | 11     | 1          | REWRITE    | machine                         | some-decorative      |
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/workerScheduler.unit.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/access-patterns.test.ts`                                      | test             | 14     | 0          | KEEP       | machine                         | behavioural          |

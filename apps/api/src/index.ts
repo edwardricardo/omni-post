@@ -358,14 +358,12 @@ async function createApp(): Promise<FastifyInstance> {
   // The container's client, not the raw `@infra/prisma` singleton: the tenant guard and the
   // request-scoped GUC binding are applied in `setupContainer`, so feeding the singleton here
   // would leave this adapter's reads unguarded and unbound. It is the one repository adapter of
-  // this process — the health routes' database checker probes this instance — so its connection
-  // monitor is the one task `db-prisma-connection-monitor` names. The package's own repositories
+  // this process: the health routes' database checker probes this instance. The package's own repositories
   // bind their scope explicitly for their worker callers, and that stays true underneath: an
   // explicit `withGucBoundTransaction` holds the marker, so the per-operation binding passes its
   // inner operations through instead of re-wrapping them onto a second connection.
   const repoAdapter = createPrismaRepoAdapter({
     prisma: container.resolve<PrismaClient>(TOKENS.PrismaClient),
-    scheduler: bootstrapScheduler,
   });
   // Queue adapter resolved from the registry so this top-level wiring
   // shares the same Redis connection and queue instances as the rest of

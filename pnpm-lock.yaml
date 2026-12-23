@@ -1327,9 +1327,6 @@ importers:
       '@infra/prisma':
         specifier: workspace:*
         version: link:../../../infra/prisma
-      '@observability/background-scheduler':
-        specifier: workspace:*
-        version: link:../../observability/background-scheduler
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger

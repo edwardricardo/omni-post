@@ -7,10 +7,6 @@
 import { checkDatabaseConnection } from "./resilience.js";
 import type { PrismaClient } from "@infra/prisma";
 import { ok, err, type Result } from "@shared/types";
-import { createLogger } from "@observability/logger";
-import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
-
-const logger = createLogger("adapter:db-prisma");
 import type { RepoPort } from "@ports/core";
 import { createProjectRepository } from "./ProjectRepository.js";
 import { createPostRepository } from "./PostRepository.js";
@@ -47,35 +43,15 @@ export {
 /**
  * @function createPrismaRepoAdapter
  * @description Builds the Prisma implementation of `RepoPort` over an injected client: the
- *   sub-repositories, the connection monitor (on the scheduler when one is given) and the ping the
- *   database health check asks.
- * @param options - The Prisma client, the optional scheduler for the connection monitor, and the
- *   optional decryptor of channel credentials.
+ *   sub-repositories and the ping the database health check asks.
+ * @param options - The Prisma client and the optional decryptor of channel credentials.
  * @returns The repository port.
  */
 export function createPrismaRepoAdapter(options: {
   prisma: PrismaClient;
-  scheduler?: BackgroundTaskScheduler;
   /** Receives each channel row's id with its envelope; see `ChannelCredentialsDecryptor`. */
   decryptChannelCredentials?: ChannelCredentialsDecryptor;
 }): RepoPort {
-  const connectionMonitorTaskId = "db-prisma-connection-monitor";
-
-  // Connection health monitoring
-  const monitorConnection = async (): Promise<void> => {
-    await checkDatabaseConnection(options.prisma);
-  };
-
-  // Register monitor via scheduler when available, fire initial check immediately
-  if (options?.scheduler) {
-    options.scheduler.register(connectionMonitorTaskId, monitorConnection, 30_000, {
-      immediate: true,
-      onError: (err) => logger.warn({ err }, "DB connection monitor error"),
-    });
-  } else {
-    void monitorConnection();
-  }
-
   // Compose repositories from focused modules — each receives the injected client
   const projectRepo = createProjectRepository(options.prisma);
   const postRepo = createPostRepository(options.prisma);
