@@ -208,7 +208,6 @@
   "/custom-reports",
   "/custom-reports/{id}",
   "/custom-reports/{id}/run",
-  "/custom-reports/{id}/schedules",
   "/export",
   "/external-notifications",
   "/external-notifications/{id}",
