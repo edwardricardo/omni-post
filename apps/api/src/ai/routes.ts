@@ -37,23 +37,6 @@ const GenerateContentBodySchema = z.object({
   accountId: z.string().uuid().optional(),
 });
 
-const AnalysisTypeSchema = z.enum(["sentiment", "tone", "readability", "engagement"]);
-
-const AnalyzeContentBodySchema = z.object({
-  content: z.string().min(1),
-  analysisType: AnalysisTypeSchema,
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
-const OptimizeContentBodySchema = z.object({
-  content: z.string().min(1),
-  platform: z.string().min(1),
-  brandVoice: z.string().optional(),
-  provider: z.string().optional(),
-  accountId: z.string().uuid().optional(),
-});
-
 const PredictPerformanceBodySchema = z.object({
   content: z.string().min(1),
   platform: z.string().min(1),
@@ -137,63 +120,6 @@ class AiRouteHandler extends BaseRouteHandler {
       const result = await this.aiService.generateContent(
         effectiveMessages,
         options as import("./types.js").GenerationOptions | undefined,
-        accountId
-      );
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method analyzeContent
-   * @description POST /analyze. Analyzes content for sentiment, tone, readability or engagement.
-   * @param request - The request, whose body carries the content, the analysis type and the
-   *   account
-   * @param reply - The reply the analysis is sent on
-   */
-  async analyzeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, AnalyzeContentBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content and analysisType are required");
-      }
-
-      const { content, analysisType, accountId } = validation.value;
-      const result = await this.aiService.analyzeContent(content, analysisType, accountId);
-
-      this.sendSuccess(ctx, result, 200);
-    } catch (error: unknown) {
-      this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method optimizeContent
-   * @description POST /optimize. Optimizes content for a platform, in the body's brand voice or
-   *   else the account's active one.
-   * @param request - The request, whose body carries the content, the platform, the brand voice
-   *   and the account
-   * @param reply - The reply the optimization is sent on
-   */
-  async optimizeContent(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      const validation = await this.validateBody(ctx, OptimizeContentBodySchema);
-      if (!validation.ok) {
-        return this.sendError(ctx, 400, "Content and platform are required");
-      }
-
-      const { content, platform, brandVoice, accountId } = validation.value;
-      const effectiveBrandVoice = brandVoice ?? (await this.resolveBrandVoicePrompt(accountId));
-      const result = await this.aiService.optimizeContent(
-        content,
-        platform,
-        effectiveBrandVoice,
         accountId
       );
 
@@ -315,9 +241,6 @@ export {
   MessageSchema,
   GenerateOptionsSchema,
   GenerateContentBodySchema,
-  AnalysisTypeSchema,
-  AnalyzeContentBodySchema,
-  OptimizeContentBodySchema,
   PredictPerformanceBodySchema,
   VariationTypeSchema,
   GenerateVariationsBodySchema,
@@ -342,21 +265,6 @@ const aiRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["AI"], summary: "Generate content with AI" },
     },
     async (request, reply) => handler.generateContent(request, reply)
-  );
-
-  fastify.post(
-    "/analyze",
-    { preHandler: [requireClientAuth], schema: { tags: ["AI"], summary: "Analyze content" } },
-    async (request, reply) => handler.analyzeContent(request, reply)
-  );
-
-  fastify.post(
-    "/optimize",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["AI"], summary: "Optimize content for platform" },
-    },
-    async (request, reply) => handler.optimizeContent(request, reply)
   );
 
   fastify.post(

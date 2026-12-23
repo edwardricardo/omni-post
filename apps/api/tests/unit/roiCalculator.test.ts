@@ -2,10 +2,8 @@
  * @file roiCalculator.test.ts
  * @description Unit tests for ROICalculator. Covers the pure-math helpers
  *              (date range, cache key) and the prisma-free
- *              data paths now backed by injected ports: trackConversion maps
- *              lowercase domain literals to the UPPERCASE conversion port input,
- *              and calculateROI reads analytics/posts/conversions through the
- *              ports (no Prisma). Redis is stubbed to isolate the unit.
+ *              data paths backed by injected ports: calculateROI reads
+ *              analytics/posts/conversions through the ports (no Prisma).
  * @layer infrastructure
  */
 
@@ -15,7 +13,6 @@ import type { ProjectQueryRepositoryPort } from "@core/domain/repositories/Proje
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { ConversionRepositoryPort } from "@core/domain/repositories/ConversionRepository.js";
 import type { CachePort } from "@ports/core";
-import type { ConversionTracking } from "../../src/analytics/roi/types.js";
 
 // ---------------------------------------------------------------------------
 // Mock factories
@@ -79,33 +76,20 @@ function makeCache(): CachePort {
   } as unknown as CachePort;
 }
 
-interface FakeRedis {
-  hgetall: ReturnType<typeof vi.fn>;
-  hmset: ReturnType<typeof vi.fn>;
-  expire: ReturnType<typeof vi.fn>;
-}
-
-/** Construct a calculator with all ports mocked and an injected Redis double.
- *  Redis is the LAST constructor argument (DI) — no post-construction patching. */
+/** Construct a calculator with all ports mocked. */
 function makeCalculator(parts?: {
   projectRepo?: ProjectQueryRepositoryPort;
   analyticsRepo?: AnalyticsReadRepositoryPort;
   conversionRepo?: ConversionRepositoryPort;
   cache?: CachePort;
-}): { calc: ROICalculator; redis: FakeRedis } {
-  const redis: FakeRedis = {
-    hgetall: vi.fn(async () => ({})),
-    hmset: vi.fn(async () => "OK"),
-    expire: vi.fn(async () => 1),
-  };
+}): { calc: ROICalculator } {
   const calc = new ROICalculator(
     parts?.projectRepo ?? makeProjectRepo(),
     parts?.analyticsRepo ?? makeAnalyticsRepo(),
     parts?.conversionRepo ?? makeConversionRepo(),
-    parts?.cache ?? makeCache(),
-    redis as unknown as import("ioredis").default
+    parts?.cache ?? makeCache()
   );
-  return { calc, redis };
+  return { calc };
 }
 
 describe("ROICalculator - Date Range Calculation", () => {
@@ -177,61 +161,6 @@ describe("ROICalculator - Cache Key Generation", () => {
     const key1 = calc.generateCacheKey({ accountId: "acc-123", timeRange: "7d" });
     const key2 = calc.generateCacheKey({ accountId: "acc-123", timeRange: "30d" });
     expect(key1).not.toBe(key2);
-  });
-});
-
-describe("ROICalculator - trackConversion (prisma-free write path)", () => {
-  const baseConversion: ConversionTracking = {
-    accountId: "acc-1",
-    source: "X",
-    contentId: "post-1",
-    conversionType: "sale",
-    value: 149.99,
-    timestamp: new Date("2026-05-10T12:00:00Z"),
-    attribution: "last_click",
-  };
-
-  it("records the conversion through the port, mapping literals to UPPERCASE kinds", async () => {
-    const conversionRepo = makeConversionRepo();
-    const { calc } = makeCalculator({ conversionRepo });
-
-    await calc.trackConversion(baseConversion);
-
-    expect(conversionRepo.record).toHaveBeenCalledTimes(1);
-    expect(conversionRepo.record).toHaveBeenCalledWith({
-      accountId: "acc-1",
-      source: "X",
-      contentId: "post-1",
-      conversionType: "SALE",
-      value: 149.99,
-      attribution: "LAST_CLICK",
-      occurredAt: new Date("2026-05-10T12:00:00Z"),
-    });
-  });
-
-  it("maps every conversionType + attribution literal to its UPPERCASE kind", async () => {
-    const conversionRepo = makeConversionRepo();
-    const { calc } = makeCalculator({ conversionRepo });
-
-    await calc.trackConversion({
-      ...baseConversion,
-      conversionType: "signup",
-      attribution: "time_decay",
-    });
-
-    const arg = (conversionRepo.record as ReturnType<typeof vi.fn>).mock.calls[0]?.[0];
-    expect(arg.conversionType).toBe("SIGNUP");
-    expect(arg.attribution).toBe("TIME_DECAY");
-  });
-
-  it("updates the real-time Redis counters after recording", async () => {
-    const conversionRepo = makeConversionRepo();
-    const { calc, redis } = makeCalculator({ conversionRepo });
-
-    await calc.trackConversion(baseConversion);
-
-    expect(redis.hmset).toHaveBeenCalledTimes(1);
-    expect(redis.expire).toHaveBeenCalledTimes(1);
   });
 });
 

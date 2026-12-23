@@ -1,11 +1,10 @@
 /**
  * @file setupAnalyticsUseCases.ts
- * @description Registers all analytics, ML, campaign, and UTM
+ * @description Registers all analytics, campaign, and UTM
  *              use cases in the DI container.
  *              Extracted from setupUseCases.ts for domain-based modularization.
  * @layer infrastructure
  */
-import type { Redis } from "ioredis";
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
 import type { CachePort } from "@ports/core";
@@ -24,7 +23,6 @@ import {
 import { CrossPlatformAnalyticsAdapter } from "../adapters/CrossPlatformAnalyticsAdapter.js";
 import { PerformanceComparatorAdapter } from "../adapters/PerformanceComparatorAdapter.js";
 import { ROICalculatorAdapter } from "../adapters/ROICalculatorAdapter.js";
-import { OptimizeContentUseCase } from "@core/ml/index.js";
 import {
   CreateCampaignUseCase,
   UpdateCampaignUseCase,
@@ -53,7 +51,7 @@ import type { QueuePortRegistry } from "@ports/core";
 import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 
 /**
- * @description Registers all analytics, ML, campaign, and UTM use cases in
+ * @description Registers all analytics, campaign, and UTM use cases in
  *   the container.
  * @param container - The DI container the registrations are added to
  */
@@ -86,8 +84,7 @@ export function setupAnalyticsUseCases(container: Container): void {
         container.resolve<CachePort>(TOKENS.CachePort),
         container.resolve<ProjectQueryRepositoryPort>(TOKENS.ProjectQueryRepository),
         container.resolve<AnalyticsReadRepositoryPort>(TOKENS.AnalyticsReadRepository),
-        container.resolve<ConversionRepositoryPort>(TOKENS.ConversionRepository),
-        container.resolve<Redis>(TOKENS.AnalyticsRedisConnection)
+        container.resolve<ConversionRepositoryPort>(TOKENS.ConversionRepository)
       ),
     true
   );
@@ -113,20 +110,6 @@ export function setupAnalyticsUseCases(container: Container): void {
     TOKENS.CalculateROIUseCase,
     () =>
       new CalculateROIUseCase(container.resolve<ROICalculatorAdapter>(TOKENS.ROICalculatorAdapter)),
-    true
-  );
-
-  // Register ML Use Cases — AI-powered with heuristic fallback. Resolves
-  // the AI port (not the concrete AIService) so application/ml depends on
-  // the abstraction.
-  container.register<OptimizeContentUseCase>(
-    TOKENS.OptimizeContentUseCase,
-    () =>
-      new OptimizeContentUseCase(
-        container.resolve<import("@core/domain/repositories/AIServicePort.js").AIServicePort>(
-          TOKENS.AIServicePort
-        )
-      ),
     true
   );
 

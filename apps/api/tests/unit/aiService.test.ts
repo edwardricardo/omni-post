@@ -14,8 +14,6 @@ import { describe, it, vi, expect, beforeEach } from "vitest";
 
 const mockOrchestrator = {
   generateContent: vi.fn(),
-  analyzeContent: vi.fn(),
-  optimizeContent: vi.fn(),
   predictPerformance: vi.fn(),
   generateVariations: vi.fn(),
   generateImage: vi.fn(),
@@ -228,128 +226,6 @@ describe("AIService - Content Generation", () => {
     await expect(
       aiService.generateContent([{ role: "user", content: "Write something" }])
     ).rejects.toThrow("Simple error message");
-  });
-});
-
-// ============================================================================
-// Content Analysis
-// ============================================================================
-
-describe("AIService - Content Analysis", () => {
-  it("should analyze sentiment successfully", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("analyzeContent", async () => ({
-      ok: true,
-      value: SENTIMENT_ANALYSIS,
-      metadata: METADATA,
-    }));
-
-    const result = await aiService.analyzeContent("Great product!", "sentiment");
-
-    expect(result.success).toBeTruthy();
-    expect(result.analysis.sentiment).toBeTruthy();
-    expect(result.analysis.sentiment.label).toBe("positive");
-    expect(result.analysis.sentiment.confidence > 0.5).toBeTruthy();
-  });
-
-  it("should analyze readability successfully", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("analyzeContent", async () => ({
-      ok: true,
-      value: READABILITY_ANALYSIS,
-      metadata: METADATA,
-    }));
-
-    const result = await aiService.analyzeContent("Clear and concise content.", "readability");
-
-    expect(result.success).toBeTruthy();
-    expect(result.analysis.readability.score > 0).toBeTruthy();
-    expect(result.analysis.readability.level).toBeTruthy();
-  });
-
-  it("should analyze engagement potential", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("analyzeContent", async () => ({
-      ok: true,
-      value: ENGAGEMENT_ANALYSIS,
-      metadata: METADATA,
-    }));
-
-    const result = await aiService.analyzeContent("Engaging content with CTA!", "engagement");
-
-    expect(result.success).toBeTruthy();
-    expect(result.analysis.engagement.score > 0).toBeTruthy();
-    expect(Array.isArray(result.analysis.engagement.factors)).toBeTruthy();
-  });
-
-  it("should throw when analysis fails", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("analyzeContent", async () => ({
-      ok: false,
-      error: { message: "Analysis failed", code: "ANALYSIS_ERROR" },
-      metadata: METADATA,
-    }));
-
-    await expect(aiService.analyzeContent("Content", "sentiment")).rejects.toThrow(/failed/);
-  });
-});
-
-// ============================================================================
-// Content Optimization
-// ============================================================================
-
-describe("AIService - Content Optimization", () => {
-  it("returns the orchestrator's optimization for the requested platform", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("optimizeContent", async () => ({
-      ok: true,
-      value: OPTIMIZATION,
-      metadata: METADATA,
-    }));
-
-    const result = await aiService.optimizeContent("AI is changing things", "twitter");
-
-    expect(result.success).toBe(true);
-    expect(result.optimization).toEqual(OPTIMIZATION);
-    expect(mockOrchestrator.optimizeContent).toHaveBeenCalledWith(
-      "AI is changing things",
-      "twitter",
-      undefined
-    );
-  });
-
-  it("passes the brand voice through and keeps the media suggestions of the optimization", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("optimizeContent", async () => ({
-      ok: true,
-      value: OPTIMIZATION,
-      metadata: METADATA,
-    }));
-
-    const result = await aiService.optimizeContent("Visual content", "instagram", "Playful");
-
-    expect(result.success).toBe(true);
-    expect(result.optimization).toMatchObject({
-      mediasuggestions: [
-        { type: "image", description: "AI visualization", dimensions: "1200x630" },
-      ],
-    });
-    expect(mockOrchestrator.optimizeContent).toHaveBeenCalledWith(
-      "Visual content",
-      "instagram",
-      "Playful"
-    );
-  });
-
-  it("should throw when optimization fails", async () => {
-    const aiService = buildAIService();
-    stubOrchestrator("optimizeContent", async () => ({
-      ok: false,
-      error: { message: "Optimization failed", code: "OPTIMIZATION_ERROR" },
-      metadata: METADATA,
-    }));
-
-    await expect(aiService.optimizeContent("Content", "twitter")).rejects.toThrow(/failed/);
   });
 });
 

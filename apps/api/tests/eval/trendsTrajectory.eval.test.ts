@@ -85,10 +85,7 @@ function makeAI(scores: ScoreFixture[]): {
     generateStructured,
     generateText: vi.fn(),
     generateContent: vi.fn(),
-    analyzeContent: vi.fn(),
-    optimizeContent: vi.fn(),
     predictPerformance: vi.fn(),
-    generateVariations: vi.fn(),
   } as unknown as AIServicePort;
   return { ai, generateStructured };
 }

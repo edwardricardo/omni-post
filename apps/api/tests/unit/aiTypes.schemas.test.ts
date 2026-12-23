@@ -12,8 +12,6 @@ import {
   MessageSchema,
   GenerateOptionsSchema,
   GenerateContentBodySchema,
-  AnalysisTypeSchema,
-  AnalyzeContentBodySchema,
 } from "../../src/ai/routes.js";
 
 describe("AI Schemas - MessageSchema", () => {
@@ -148,84 +146,5 @@ describe("AI Schemas - GenerateContentBodySchema", () => {
       ],
     });
     expect(result.success).toBe(true);
-  });
-});
-
-describe("AI Schemas - AnalysisTypeSchema", () => {
-  it("should accept sentiment", () => {
-    expect(AnalysisTypeSchema.safeParse("sentiment").success).toBe(true);
-  });
-
-  it("should accept tone", () => {
-    expect(AnalysisTypeSchema.safeParse("tone").success).toBe(true);
-  });
-
-  it("should accept readability", () => {
-    expect(AnalysisTypeSchema.safeParse("readability").success).toBe(true);
-  });
-
-  it("should accept engagement", () => {
-    expect(AnalysisTypeSchema.safeParse("engagement").success).toBe(true);
-  });
-
-  it("should reject an unknown analysis type", () => {
-    expect(AnalysisTypeSchema.safeParse("invalid").success).toBe(false);
-  });
-
-  it("should reject empty string", () => {
-    expect(AnalysisTypeSchema.safeParse("").success).toBe(false);
-  });
-
-  it("should reject null", () => {
-    expect(AnalysisTypeSchema.safeParse(null).success).toBe(false);
-  });
-
-  it("should reject undefined", () => {
-    expect(AnalysisTypeSchema.safeParse(undefined).success).toBe(false);
-  });
-});
-
-describe("AI Schemas - AnalyzeContentBodySchema", () => {
-  it("should validate a correct analyze request", () => {
-    const result = AnalyzeContentBodySchema.safeParse({
-      content: "This is test content",
-      analysisType: "sentiment",
-      provider: "openai",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept body without provider", () => {
-    const result = AnalyzeContentBodySchema.safeParse({
-      content: "Test content",
-      analysisType: "tone",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should reject empty content", () => {
-    const result = AnalyzeContentBodySchema.safeParse({
-      content: "",
-      analysisType: "sentiment",
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject missing content", () => {
-    const result = AnalyzeContentBodySchema.safeParse({ analysisType: "sentiment" });
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject missing analysisType", () => {
-    const result = AnalyzeContentBodySchema.safeParse({ content: "Test content" });
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject invalid analysisType", () => {
-    const result = AnalyzeContentBodySchema.safeParse({
-      content: "Test content",
-      analysisType: "invalid",
-    });
-    expect(result.success).toBe(false);
   });
 });

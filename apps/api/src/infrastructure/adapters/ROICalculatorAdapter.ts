@@ -5,7 +5,6 @@
  *              infrastructure's full cost model.
  * @layer infrastructure
  */
-import type { Redis } from "ioredis";
 import type { CachePort } from "@ports/core";
 import type { ROICalculatorPort } from "@core/analytics/CalculateROIUseCase.js";
 import type { ChannelROI } from "@core/analytics/types.js";
@@ -32,18 +31,23 @@ export class ROICalculatorAdapter implements ROICalculatorPort {
     cache: CachePort,
     projectRepository: ProjectQueryRepositoryPort,
     analyticsRepository: AnalyticsReadRepositoryPort,
-    conversionRepository: ConversionRepositoryPort,
-    redis: Redis
+    conversionRepository: ConversionRepositoryPort
   ) {
     this.calculator = new ROICalculator(
       projectRepository,
       analyticsRepository,
       conversionRepository,
-      cache,
-      redis
+      cache
     );
   }
 
+  /**
+   * @method calculateROI
+   * @description Computes the ROI of an account, or of one project, over a period; the investment
+   *              details, when given, replace the default cost model.
+   * @param options - Account, optional project, period, providers and investment details
+   * @returns The total investment and revenue, the ROI as a ratio and in percent, and the breakdown
+   */
   async calculateROI(options: {
     accountId: string;
     projectId?: string;
@@ -110,6 +114,13 @@ export class ROICalculatorAdapter implements ROICalculatorPort {
     };
   }
 
+  /**
+   * @method calculateChannelROI
+   * @description Computes the ROI of each channel of an account, or of one project, over a period.
+   * @param options - Account, optional project and period
+   * @returns The ROI of each channel, the best performing one (empty when there is none) and the
+   *   recommendations
+   */
   async calculateChannelROI(options: {
     accountId: string;
     projectId?: string;

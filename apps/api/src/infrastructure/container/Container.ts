@@ -131,9 +131,9 @@ export class Container {
    * only if the singleton has already been resolved (or was registered eagerly
    * via `registerInstance`), and `undefined` otherwise. Used by the shutdown
    * sequence to quit composition-root-owned connections (e.g. the saga
-   * subscriber, analytics Redis) ONLY when they were actually constructed
-   * during the process lifetime — quitting an unresolved lazy singleton would
-   * otherwise force-create a brand-new socket at teardown just to close it.
+   * subscriber) ONLY when they were actually constructed during the process
+   * lifetime — quitting an unresolved lazy singleton would otherwise force-create
+   * a brand-new socket at teardown just to close it.
    *
    * Transient registrations always return `undefined` (they are never cached).
    *

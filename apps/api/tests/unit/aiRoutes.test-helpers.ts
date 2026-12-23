@@ -15,8 +15,6 @@ import { prisma } from "@infra/prisma";
 // unavailable in unit tests — we only need the method stubs for spyOn.
 const aiService = {
   generateContent: vi.fn(),
-  analyzeContent: vi.fn(),
-  optimizeContent: vi.fn(),
   predictPerformance: vi.fn(),
   generateVariations: vi.fn(),
   smartAnalysis: vi.fn(),
@@ -42,23 +40,6 @@ export const mockGenerateResponse = {
   success: true,
   content: "Generated content here",
   metadata: { provider: "openai", latency: 100 },
-};
-
-export const mockAnalyzeResponse = {
-  success: true,
-  analysis: {
-    sentiment: { score: 0.8, label: "positive" },
-  },
-  metadata: { provider: "openai", latency: 150 },
-};
-
-export const mockOptimizeResponse = {
-  success: true,
-  optimization: {
-    suggestions: ["Use more emojis", "Add hashtags"],
-    optimizedContent: "Optimized content",
-  },
-  metadata: { provider: "openai", latency: 200 },
 };
 
 export const mockPredictResponse = {
@@ -105,7 +86,7 @@ export const mockSmartAnalysisResponse = {
 };
 
 /**
- * @description Gives each of the six `aiService` doubles an implementation that resolves to its
+ * @description Gives each of the four `aiService` doubles an implementation that resolves to its
  *              default mock response, or to the override given for that method.
  * @param service - The aiService double to set up
  * @param overrides - Optional per-method implementations that replace the defaults
@@ -114,24 +95,13 @@ export function setupAiServiceMocks(
   service: typeof aiService,
   overrides?: Partial<
     Record<
-      | "generateContent"
-      | "analyzeContent"
-      | "optimizeContent"
-      | "predictPerformance"
-      | "generateVariations"
-      | "smartAnalysis",
+      "generateContent" | "predictPerformance" | "generateVariations" | "smartAnalysis",
       (...args: unknown[]) => unknown
     >
   >
 ): void {
   service.generateContent.mockImplementation(
     overrides?.generateContent ?? (async () => mockGenerateResponse)
-  );
-  service.analyzeContent.mockImplementation(
-    overrides?.analyzeContent ?? (async () => mockAnalyzeResponse)
-  );
-  service.optimizeContent.mockImplementation(
-    overrides?.optimizeContent ?? (async () => mockOptimizeResponse)
   );
   service.predictPerformance.mockImplementation(
     overrides?.predictPerformance ?? (async () => mockPredictResponse)

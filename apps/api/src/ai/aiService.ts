@@ -29,7 +29,6 @@ const aiServiceLogger = logger.child({ module: "ai", service: "AIService" });
 type Message = AIMessage;
 type GenerateOptions = AIGenerateOptions;
 
-type AnalysisType = "sentiment" | "tone" | "readability" | "engagement";
 type VariationType = "tone" | "length" | "audience";
 
 interface SmartAnalysisParams {
@@ -215,99 +214,6 @@ export class AIService extends BaseService {
       aiServiceLogger.error({ err: error, textCount: texts.length }, "Embeddings generation threw");
       return err("AI_ERROR");
     }
-  }
-
-  /**
-   * @method analyzeContent
-   * @description Analyzes content via BYOK or pool provider.
-   * @param content - The text to analyze
-   * @param analysisType - Sentiment, tone, readability or engagement
-   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
-   * @returns The analysis with its provider metadata; throws an external-service `AppError`
-   *   when the analysis fails
-   */
-  async analyzeContent(content: string, analysisType: AnalysisType, accountId?: string) {
-    return this.execute({ operation: "analyzeContent", metadata: { analysisType } }, async () => {
-      if (accountId) {
-        const task: AITask = { type: "analyze", data: { content, analysisType } };
-        const result = await this.aiRequestService.executeRequest({ accountId, task });
-        if (!result.ok) {
-          throw AppError.externalService("AI", `Content analysis failed: ${result.error}`);
-        }
-        return {
-          success: true,
-          analysis: result.value.response,
-          metadata: {
-            provider: result.value.provider,
-            model: result.value.model,
-            tokensUsed: result.value.tokensUsed,
-            isByok: result.value.isByok,
-          },
-        };
-      }
-
-      const orchestrator = this.getAdminOrchestrator();
-      const result = await orchestrator.analyzeContent(content, analysisType);
-      if (!result.ok) {
-        const errorMsg =
-          typeof result.error === "string"
-            ? result.error
-            : result.error?.message || "Content analysis failed";
-        throw AppError.externalService("AI", errorMsg);
-      }
-      return { success: true, analysis: result.value, metadata: result.metadata };
-    });
-  }
-
-  /**
-   * @method optimizeContent
-   * @description Optimizes content for a platform via BYOK or pool provider.
-   * @param content - The text to optimize
-   * @param platform - The platform it is optimized for
-   * @param brandVoice - The brand voice the optimization keeps, when one is set
-   * @param accountId - Account for BYOK/rate-limit resolution; without one the pool answers
-   * @returns The optimization with its provider metadata; throws an external-service `AppError`
-   *   when the optimization fails
-   */
-  async optimizeContent(
-    content: string,
-    platform: string,
-    brandVoice?: string,
-    accountId?: string
-  ) {
-    return this.execute({ operation: "optimizeContent", metadata: { platform } }, async () => {
-      if (accountId) {
-        const task: AITask = {
-          type: "optimize",
-          data: { content, platform, ...(brandVoice && { brandVoice }) },
-        };
-        const result = await this.aiRequestService.executeRequest({ accountId, task });
-        if (!result.ok) {
-          throw AppError.externalService("AI", `Content optimization failed: ${result.error}`);
-        }
-        return {
-          success: true,
-          optimization: result.value.response,
-          metadata: {
-            provider: result.value.provider,
-            model: result.value.model,
-            tokensUsed: result.value.tokensUsed,
-            isByok: result.value.isByok,
-          },
-        };
-      }
-
-      const orchestrator = this.getAdminOrchestrator();
-      const result = await orchestrator.optimizeContent(content, platform, brandVoice);
-      if (!result.ok) {
-        const errorMsg =
-          typeof result.error === "string"
-            ? result.error
-            : result.error?.message || "Content optimization failed";
-        throw AppError.externalService("AI", errorMsg);
-      }
-      return { success: true, optimization: result.value, metadata: result.metadata };
-    });
   }
 
   /**

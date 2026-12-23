@@ -16,7 +16,7 @@
  */
 
 import { describe, it, beforeAll, afterAll, beforeEach, expect } from "vitest";
-import type { AIMessage } from "../../src/ai/types.js";
+import type { AIMessage, ContentAnalysis, ContentOptimization } from "../../src/ai/types.js";
 import {
   createOrchestrator,
   captureAndClearAIEnv,
@@ -90,7 +90,10 @@ describe("AIOrchestrator — Content & Errors", () => {
 
   describe("Content Analysis", () => {
     it("should analyze content sentiment", async () => {
-      const result = await orchestrator.analyzeContent("This is great content!", "sentiment");
+      const result = await orchestrator.executeTask<Partial<ContentAnalysis>>({
+        type: "analyze",
+        data: { content: "This is great content!", analysisType: "sentiment" },
+      });
 
       expect(result.ok).toBe(true);
       if (result.ok) {
@@ -111,9 +114,10 @@ describe("AIOrchestrator — Content & Errors", () => {
       for (const type of analysisTypes) {
         mockOpenAI.reset();
 
-        const result = await orchestrator.analyzeContent("Test content", type, {
-          cacheResults: false,
-        });
+        const result = await orchestrator.executeTask<Partial<ContentAnalysis>>(
+          { type: "analyze", data: { content: "Test content", analysisType: type } },
+          { cacheResults: false }
+        );
 
         expect(result.ok).toBe(true);
         expect(mockOpenAI.lastRequest).toBeTruthy();
@@ -128,7 +132,10 @@ describe("AIOrchestrator — Content & Errors", () => {
 
   describe("Content Optimization", () => {
     it("should optimize content for platform", async () => {
-      const result = await orchestrator.optimizeContent("Test content", "twitter");
+      const result = await orchestrator.executeTask<ContentOptimization>({
+        type: "optimize",
+        data: { content: "Test content", platform: "twitter" },
+      });
 
       expect(result.ok).toBe(true);
       if (result.ok) {
@@ -140,11 +147,14 @@ describe("AIOrchestrator — Content & Errors", () => {
     });
 
     it("should apply brand voice to optimization", async () => {
-      const result = await orchestrator.optimizeContent(
-        "Test content",
-        "linkedin",
-        "Professional and authoritative"
-      );
+      const result = await orchestrator.executeTask<ContentOptimization>({
+        type: "optimize",
+        data: {
+          content: "Test content",
+          platform: "linkedin",
+          brandVoice: "Professional and authoritative",
+        },
+      });
 
       expect(result.ok).toBe(true);
       expect(mockOpenAI.lastRequest).toBeTruthy();

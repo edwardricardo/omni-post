@@ -818,10 +818,10 @@ Content-Type: application/json
 
 **Response**: `{ ok: true, data: { success: true, content, metadata } }`. A body with no message answers 400 with `"Messages array is required"`.
 
-### Content Optimization
+### Content Analysis
 
 ```http
-POST /ai/optimize
+POST /ai/smart-analysis
 Authorization: Bearer <jwt-token>
 Content-Type: application/json
 
@@ -831,9 +831,9 @@ Content-Type: application/json
 }
 ```
 
-`brandVoice`, `provider` and `accountId` (a UUID) are optional.
+Runs the sentiment, tone, readability and engagement analyses of a text and, by default, an optimization and a performance estimate for the platform. `platform` defaults to `twitter`. `brandVoice`, `includeOptimization` (default `true`), `includePrediction` (default `true`), `includeVariations` (default `false`), `variationCount` (1 to 10, default 3) and `accountId` (a UUID) are optional.
 
-**Response**: `{ ok: true, data: { success: true, optimization, metadata } }`. A body without `content` or `platform` answers 400 with `"Content and platform are required"`.
+**Response**: `{ ok: true, data: { success: true, content, platform, analysis, optimization, prediction, variations, metadata } }`. An analysis that fails is left out of the answer, and so is one the body does not ask for. A body without `content` answers 400 with `"Content is required"`.
 
 ## Error Handling
 

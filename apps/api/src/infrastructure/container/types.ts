@@ -161,9 +161,6 @@ export const TOKENS = {
   BruteForceProtectionPort: Symbol.for("BruteForceProtectionPort"),
   ApiMetrics: Symbol.for("ApiMetrics"),
 
-  // ML Use Cases
-  OptimizeContentUseCase: Symbol.for("OptimizeContentUseCase"),
-
   // Provider Registry
   ProviderRegistry: Symbol.for("ProviderRegistry"),
 
@@ -216,8 +213,6 @@ export const TOKENS = {
   MarkNotificationReadUseCase: Symbol.for("MarkNotificationReadUseCase"),
   MarkAllNotificationsReadUseCase: Symbol.for("MarkAllNotificationsReadUseCase"),
   GetUnreadCountQuery: Symbol.for("GetUnreadCountQuery"),
-
-  // Notification Event Handlers
 
   // Comments
   PostCommentRepository: Symbol.for("PostCommentRepository"),
@@ -428,9 +423,6 @@ export const TOKENS = {
   // Long-lived pub/sub subscriber for the saga event channel (subscriber mode
   // cannot run regular commands — needs its own socket).
   SagaSubscriberConnection: Symbol.for("SagaSubscriberConnection"),
-  // Distributed-counter connection for ROICalculator (hgetall/hmset/expire —
-  // not BullMQ, not pub/sub; finite retries + commandTimeout).
-  AnalyticsRedisConnection: Symbol.for("AnalyticsRedisConnection"),
 
   // Analytics Ingestion
   AnalyticsWriteRepository: Symbol.for("AnalyticsWriteRepository"),

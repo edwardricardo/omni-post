@@ -70,8 +70,6 @@
       "@core/listening/*": ["./packages/core/listening/src/*"],
       "@core/mentions": ["./packages/core/mentions/src/index.ts"],
       "@core/mentions/*": ["./packages/core/mentions/src/*"],
-      "@core/ml": ["./packages/core/ml/src/index.ts"],
-      "@core/ml/*": ["./packages/core/ml/src/*"],
       "@core/notifications": ["./packages/core/notifications/src/index.ts"],
       "@core/notifications/*": ["./packages/core/notifications/src/*"],
       "@core/posts": ["./packages/core/posts/src/index.ts"],

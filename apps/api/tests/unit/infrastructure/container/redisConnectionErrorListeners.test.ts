@@ -180,7 +180,6 @@ describe("Redis connection error listeners of the composition root", () => {
   it.each([
     [TOKENS.BullMQWorkerConnection, "redis:bullmq-worker"],
     [TOKENS.SagaSubscriberConnection, "redis:saga-subscriber"],
-    [TOKENS.AnalyticsRedisConnection, "redis:analytics"],
   ])(
     "logs one line for two errors of a role connection (registerRedisConnections, %s)",
     (token, name) => {
@@ -207,17 +206,14 @@ describe("Redis connection error listeners of the composition root", () => {
     const { container, factories } = makeContainer();
     registerRedisConnections(container);
 
-    const returned = [
-      TOKENS.BullMQWorkerConnection,
-      TOKENS.SagaSubscriberConnection,
-      TOKENS.AnalyticsRedisConnection,
-    ].map((token) => factories.get(token)?.());
+    const returned = [TOKENS.BullMQWorkerConnection, TOKENS.SagaSubscriberConnection].map((token) =>
+      factories.get(token)?.()
+    );
 
     expect(returned).toEqual(connections);
     expect(vi.mocked(createRedisConnection).mock.calls).toEqual([
       [{ maxRetriesPerRequest: null }],
       [{ maxRetriesPerRequest: null }],
-      [],
     ]);
   });
 

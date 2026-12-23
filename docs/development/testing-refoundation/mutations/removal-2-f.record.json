@@ -1,0 +1,95 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "9856159ef3cb79c6674811ac0184aca6e7fc1a63ee909b24ea9cffa269e5b9bf",
+            "head": "ccb043641a04ddca242c70d866a0adc039d70f8b6148bd9598e8fc70c1a72144"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze different content types"
+        }
+      ],
+      "id": "removal-2-f-01-analysis-type",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze content sentiment",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze different content types",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should apply brand voice to optimization",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should optimize content for platform"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "31c73220054239a61aa10477e36d093aa5ef6eef4aef96e0c184351a8ae24bbc",
+            "head": "c7879ea8508de0514faa3b8873ce13bace2f9275ce95f326e9a01c0b057492dd"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze content sentiment"
+        }
+      ],
+      "id": "removal-2-f-02-analyze-provider-call",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze content sentiment",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze different content types",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should apply brand voice to optimization",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should optimize content for platform"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "93fe57989a32d9f2bcc8433923c3ff78b6b7ade4bef9a4dbf0cf1e806e9addc3",
+            "head": "88859ffae864bc6f6f308bfa207edb8293812409de5cce85832acf0d5313cce6"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should apply brand voice to optimization"
+        },
+        {
+          "bodyHash": {
+            "base": "3c1ede1e7d35ed30d6bb569399aa1627dcbd3bd4ee2197b749538e682f163193",
+            "head": "6000ef07343f868911606fff143482aaa78fec438f5ae984df9ea1fb986b7d6d"
+          },
+          "id": "apps/api/tests/unit/aiOrchestrator.content.test.ts::should optimize content for platform"
+        }
+      ],
+      "id": "removal-2-f-03-optimize-branch",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze content sentiment",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Analysis > should analyze different content types",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should apply brand voice to optimization",
+          "apps/api/tests/unit/aiOrchestrator.content.test.ts::AIOrchestrator — Content & Errors > Content Optimization > should optimize content for platform"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"],
+        "head": ["apps/api/tests/unit/aiOrchestrator.content.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

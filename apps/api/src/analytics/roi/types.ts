@@ -60,16 +60,6 @@ export interface RevenueModel {
   organicTrafficValue: number; // Value per organic click
 }
 
-export interface ConversionTracking {
-  accountId: string;
-  source: ProviderType;
-  contentId: string;
-  conversionType: "sale" | "lead" | "signup" | "download" | "subscription";
-  value: number;
-  timestamp: Date;
-  attribution: "first_click" | "last_click" | "linear" | "time_decay";
-}
-
 export interface AnalyticsDataPoint {
   postId: string | null;
   channelId: string;

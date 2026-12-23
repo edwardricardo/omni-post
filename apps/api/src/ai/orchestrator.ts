@@ -15,8 +15,6 @@ import {
   AITaskConfig,
   AIMessage,
   GenerationOptions,
-  ContentAnalysis,
-  ContentOptimization,
   PerformancePrediction,
   ImageGenerationOptions,
   ImageGenerationResult,
@@ -647,46 +645,6 @@ export class AIOrchestrator {
       "All embeddings providers failed (no provider supports embeddings or all unavailable)",
       startTime
     );
-  }
-
-  /**
-   * @method analyzeContent
-   * @description Runs an analysis task through `executeTask`.
-   * @param content - The text to analyze
-   * @param analysisType - Sentiment, tone, readability or engagement
-   * @returns The analysis of that type, or the all-failed error
-   */
-  async analyzeContent(
-    content: string,
-    analysisType: "sentiment" | "tone" | "readability" | "engagement"
-  ): Promise<AIResponse<Partial<ContentAnalysis>>> {
-    return this.executeTask<Partial<ContentAnalysis>>({
-      type: "analyze",
-      data: { content, analysisType },
-    });
-  }
-
-  /**
-   * @method optimizeContent
-   * @description Runs an optimization task through `executeTask`.
-   * @param content - The text to optimize
-   * @param platform - The platform it is optimized for
-   * @param brandVoice - The brand voice the optimization keeps, when one is set
-   * @returns The optimized text with its changes, or the all-failed error
-   */
-  async optimizeContent(
-    content: string,
-    platform: string,
-    brandVoice?: string
-  ): Promise<AIResponse<ContentOptimization>> {
-    return this.executeTask<ContentOptimization>({
-      type: "optimize",
-      data: {
-        content,
-        platform,
-        ...(brandVoice && { brandVoice }),
-      },
-    });
   }
 
   /**

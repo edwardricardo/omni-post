@@ -1220,18 +1220,6 @@ async function start() {
       // Queue and the shared Redis connection in one shot.
       const registry = app.container!.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry);
       await registry.close();
-
-      // Quit the analytics distributed-counter connection. The ROICalculator
-      // adapter receives it by injection (TOKENS.AnalyticsRedisConnection) but
-      // no adapter owns the socket, so the composition root closes it here,
-      // after the registry. peekInstance returns it only if it was actually
-      // resolved during boot, so this stays a no-op when the analytics use
-      // cases were never registered rather than force-constructing a socket
-      // just to close it.
-      const analyticsRedis = app.container!.peekInstance<Redis>(TOKENS.AnalyticsRedisConnection);
-      if (analyticsRedis) {
-        await analyticsRedis.quit();
-      }
     };
 
     process.on("SIGINT", () => {

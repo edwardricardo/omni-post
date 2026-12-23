@@ -1,63 +1,18 @@
 /**
- * Tests for AI route optimization and prediction schemas.
+ * Tests for AI route prediction and variation schemas.
  * Imports the real Zod schemas from routes.ts.
  *
  * @file aiTypes.optimize.test.ts
- * @description Tests for AI Schemas - OptimizeContentBodySchema
+ * @description Tests for AI Schemas - PredictPerformanceBodySchema
  * @layer infrastructure
  */
 
 import { describe, it, expect } from "vitest";
 import {
-  OptimizeContentBodySchema,
   PredictPerformanceBodySchema,
   VariationTypeSchema,
   GenerateVariationsBodySchema,
 } from "../../src/ai/routes.js";
-
-describe("AI Schemas - OptimizeContentBodySchema", () => {
-  it("should validate a complete optimize request", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content",
-      platform: "twitter",
-      brandVoice: "professional",
-      provider: "openai",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept body without brandVoice", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content",
-      platform: "twitter",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept body without provider", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content",
-      platform: "instagram",
-      brandVoice: "casual",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should reject empty content", () => {
-    const result = OptimizeContentBodySchema.safeParse({ content: "", platform: "twitter" });
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject empty platform", () => {
-    const result = OptimizeContentBodySchema.safeParse({ content: "Test content", platform: "" });
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject missing platform", () => {
-    const result = OptimizeContentBodySchema.safeParse({ content: "Test content" });
-    expect(result.success).toBe(false);
-  });
-});
 
 describe("AI Schemas - PredictPerformanceBodySchema", () => {
   it("should validate a complete predict request", () => {

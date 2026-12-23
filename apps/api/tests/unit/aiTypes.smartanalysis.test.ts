@@ -12,8 +12,6 @@ import {
   SmartAnalysisBodySchema,
   GenerateOptionsSchema,
   GenerateVariationsBodySchema,
-  AnalysisTypeSchema,
-  OptimizeContentBodySchema,
 } from "../../src/ai/routes.js";
 
 describe("AI Schemas - SmartAnalysisBodySchema", () => {
@@ -124,64 +122,6 @@ describe("AI Schemas - SmartAnalysisBodySchema", () => {
 });
 
 describe("AI Schemas - Edge Cases", () => {
-  it("should accept very long content strings", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "x".repeat(10000),
-      platform: "twitter",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept special characters in content", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test!@#$%^&*()_+-=[]{}|;':\",./<>?",
-      platform: "twitter",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept unicode characters in content", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content with unicode: 你好 мир",
-      platform: "twitter",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should accept whitespace-only content (Zod min(1) checks length, not trimmed length)", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "   ",
-      platform: "twitter",
-    });
-    expect(result.success).toBe(true);
-  });
-
-  it("should reject uppercase enum values (enum is case-sensitive)", () => {
-    const result = AnalysisTypeSchema.safeParse("SENTIMENT");
-    expect(result.success).toBe(false);
-  });
-
-  it("should reject null in optional string fields", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content",
-      platform: "twitter",
-      brandVoice: null,
-    });
-    expect(result.success).toBe(false);
-  });
-
-  it("should strip extra fields from request body", () => {
-    const result = OptimizeContentBodySchema.safeParse({
-      content: "Test content",
-      platform: "twitter",
-      extraField: "should be stripped",
-    });
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect("extraField" in result.data).toBe(false);
-    }
-  });
-
   it("should accept count at maximum boundary (10) in variations schema", () => {
     const result = GenerateVariationsBodySchema.safeParse({
       content: "Test content",

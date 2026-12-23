@@ -69,9 +69,12 @@ export interface SmartContentOptimizerProps {
 // ---------------------------------------------------------------------------
 
 /**
- * Maps the /ai/analyze (engagement type) response to the component's
+ * @description Maps the `analysis` of the /ai/smart-analysis response to the component's
  * ContentAnalysis shape. The backend ContentAnalysis type has a different
  * structure, so we extract what we can and derive the rest from the raw text.
+ * @param apiValue - The `analysis` object of the response
+ * @param textContent - The analyzed text, the source of the word, character and read-time counts
+ * @returns The component's analysis; a score the response does not carry reads as its zero point
  */
 export function adaptAnalysisResponse(
   apiValue: Record<string, unknown>,
@@ -111,8 +114,10 @@ export function adaptAnalysisResponse(
 }
 
 /**
- * Maps the /ai/optimize-content response to OptimizationSuggestion[].
+ * @description Maps the `optimization` of the /ai/smart-analysis response to OptimizationSuggestion[].
  * The backend returns a rich object with optimizedText, changes, hashtags, etc.
+ * @param apiValue - The `optimization` object of the response
+ * @returns One suggestion per change, and one more for the hashtags when there are any
  */
 export function adaptOptimizationResponse(
   apiValue: Record<string, unknown>
@@ -161,7 +166,9 @@ export function adaptOptimizationResponse(
 }
 
 /**
- * Maps the /ai/analyze (tone) response to the component's ToneAnalysis shape.
+ * @description Maps the `analysis` of the /ai/smart-analysis response to the component's ToneAnalysis shape.
+ * @param apiValue - The `analysis` object of the response
+ * @returns The tone analysis, or null when the response carries no tone
  */
 export function adaptToneResponse(apiValue: Record<string, unknown>): ToneAnalysis | null {
   const tone = apiValue.tone as
@@ -205,14 +212,22 @@ export function adaptToneResponse(apiValue: Record<string, unknown>): ToneAnalys
 // Pure UI helper functions
 // ---------------------------------------------------------------------------
 
-/** Returns Tailwind CSS classes for a score badge based on its value (0-100). */
+/**
+ * @description Returns Tailwind CSS classes for a score badge based on its value (0-100).
+ * @param score - The score, from 0 to 100
+ * @returns The text and background color classes
+ */
 export function getScoreColor(score: number): string {
   if (score >= 80) return "text-green-600 bg-green-100";
   if (score >= 60) return "text-yellow-600 bg-yellow-100";
   return "text-red-600 bg-red-100";
 }
 
-/** Returns Tailwind CSS classes for a suggestion card border/background based on priority. */
+/**
+ * @description Returns Tailwind CSS classes for a suggestion card border/background based on priority.
+ * @param priority - The priority of the suggestion; an unknown one gets the gray classes
+ * @returns The border and background color classes
+ */
 export function getPriorityColor(priority: string): string {
   switch (priority) {
     case "high":

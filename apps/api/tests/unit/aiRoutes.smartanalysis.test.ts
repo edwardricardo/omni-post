@@ -10,7 +10,12 @@ vi.mock("../../src/auth/customerAuthMiddleware.js", () => ({
 }));
 
 import type { FastifyInstance } from "fastify";
-import { createTestApp, aiService, setupAiServiceMocks } from "./aiRoutes.test-helpers.js";
+import {
+  createTestApp,
+  aiService,
+  mockSmartAnalysisResponse,
+  setupAiServiceMocks,
+} from "./aiRoutes.test-helpers.js";
 
 let app: FastifyInstance;
 
@@ -186,7 +191,7 @@ describe("aiRoutes - Error Handling", () => {
   it("should reject requests with invalid content-type", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/analyze",
+      url: "/ai/smart-analysis",
       payload: "content=test&type=sentiment",
       headers: {
         "content-type": "application/x-www-form-urlencoded",
@@ -194,6 +199,7 @@ describe("aiRoutes - Error Handling", () => {
     });
 
     expect(response.statusCode).toBe(415);
+    expect(JSON.parse(response.body)).toMatchObject({ code: "FST_ERR_CTP_INVALID_MEDIA_TYPE" });
   });
 });
 
@@ -214,39 +220,39 @@ describe("aiRoutes - Input Sanitization", () => {
     const longContent = "a".repeat(100000);
     const response = await app.inject({
       method: "POST",
-      url: "/ai/analyze",
+      url: "/ai/smart-analysis",
       payload: {
         content: longContent,
-        analysisType: "sentiment",
       },
     });
 
-    expect([200, 400, 413].includes(response.statusCode)).toBeTruthy();
+    expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
   });
 
   it("should handle special characters in content", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/analyze",
+      url: "/ai/smart-analysis",
       payload: {
         content: "Test with special chars: <script>alert('xss')</script>",
-        analysisType: "sentiment",
       },
     });
 
     expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
   });
 
   it("should handle unicode characters", async () => {
     const response = await app.inject({
       method: "POST",
-      url: "/ai/analyze",
+      url: "/ai/smart-analysis",
       payload: {
         content: "Test with emoji and unicode characters",
-        analysisType: "sentiment",
       },
     });
 
     expect(response.statusCode).toBe(200);
+    expect(JSON.parse(response.body)).toEqual({ ok: true, data: mockSmartAnalysisResponse });
   });
 });

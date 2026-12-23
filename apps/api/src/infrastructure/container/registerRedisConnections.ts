@@ -16,23 +16,20 @@ import { createLogger } from "../../lib/logger.js";
 
 /**
  * @function registerRedisConnections
- * @description Registers the three role-separated Redis connection singletons,
+ * @description Registers the two role-separated Redis connection singletons,
  *   each built via the validated `createRedisConnection` factory (no literal,
  *   no `process.env` fallback). BullMQ canon (docs.bullmq.io/guide/connections):
- *   worker and subscriber connections require `maxRetriesPerRequest: null`;
- *   counters use the finite-retry default. Each is a singleton; lifecycle
- *   (quit) is owned by the apps/api shutdown handler. Each connection writes its
- *   errors through a throttled listener on the `redis` logger, which also reports
- *   when it is ready again: an ioredis client with no `error` listener writes every
- *   reconnection error with console.error.
+ *   worker and subscriber connections require `maxRetriesPerRequest: null`. Each
+ *   is a singleton; lifecycle (quit) is owned by the apps/api shutdown handler. Each
+ *   connection writes its errors through a throttled listener on the `redis` logger,
+ *   which also reports when it is ready again: an ioredis client with no `error`
+ *   listener writes every reconnection error with console.error.
  *
  *   - `BullMQWorkerConnection` — shared by all in-process BullMQ consumers
  *     (Worker requirement: null retries + keepAlive, no commandTimeout since
  *     BullMQ blocks on BRPOPLPUSH indefinitely).
  *   - `SagaSubscriberConnection` — long-lived pub/sub subscriber for the saga
  *     event channel (subscriber mode blocks; same null-retry shape).
- *   - `AnalyticsRedisConnection` — distributed-counter connection for the
- *     ROICalculator (regular commands — finite retries + commandTimeout).
  *
  * @param container - The DI container to register the connections into.
  */
@@ -51,11 +48,6 @@ export function registerRedisConnections(container: Container): void {
   container.register<Redis>(
     TOKENS.SagaSubscriberConnection,
     () => listened(createRedisConnection({ maxRetriesPerRequest: null }), "redis:saga-subscriber"),
-    true
-  );
-  container.register<Redis>(
-    TOKENS.AnalyticsRedisConnection,
-    () => listened(createRedisConnection(), "redis:analytics"),
     true
   );
 }
