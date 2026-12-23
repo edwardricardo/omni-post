@@ -30,4 +30,4 @@ export { InMemoryCacheAdapter } from "./in-memory-cache-adapter.js";
 export type { InMemoryCacheAdapterOptions } from "./in-memory-cache-adapter.js";
 
 // Factory helpers
-export { createCacheManager, getCacheManager, resetCacheManager } from "./factory.js";
+export { createCacheManager, resetCacheManager } from "./factory.js";

@@ -76,9 +76,6 @@ export const CUSTOMER_ROLES: readonly CustomerRoleDef[] = [
       "task:read",
       "task:create",
       "task:manage",
-      "snapshot:view",
-      "snapshot:create",
-      "snapshot:manage",
     ],
   },
   {
@@ -127,8 +124,6 @@ export const CUSTOMER_ROLES: readonly CustomerRoleDef[] = [
       "task:read",
       "task:create",
       "task:manage",
-      "snapshot:view",
-      "snapshot:create",
     ],
   },
   {
@@ -158,7 +153,6 @@ export const CUSTOMER_ROLES: readonly CustomerRoleDef[] = [
       "inbox:respond",
       "task:read",
       "task:create",
-      "snapshot:view",
     ],
   },
   {

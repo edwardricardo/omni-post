@@ -27,7 +27,6 @@ import {
   PostCancelled,
   PostMediaAdded,
   PostMediaRemoved,
-  PostSubmittedForReview,
 } from "../events/PostEvents.js";
 
 /**
@@ -239,10 +238,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
 
   get isFailed(): boolean {
     return this._status.isFailed();
-  }
-
-  get isPendingReview(): boolean {
-    return this._status.isPendingReview();
   }
 
   get isEditable(): boolean {
@@ -457,29 +452,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
 
     // Raise event
     this.addDomainEvent(new PostCancelled(this._id.value, previousStatus, reason));
-
-    return ok(undefined);
-  }
-
-  /**
-   * @method submitForReview
-   * @description Submits the post for review (DRAFT -> PENDING_REVIEW) and raises
-   *   PostSubmittedForReview.
-   * @returns Ok, or the error of a transition the status does not allow
-   */
-  submitForReview(): Result<void, InvalidStateTransitionError> {
-    if (!this._status.canTransitionTo(PUBLISH_STATUS.PENDING_REVIEW)) {
-      return err(
-        new InvalidStateTransitionError(this._status.value, PUBLISH_STATUS.PENDING_REVIEW, "Post")
-      );
-    }
-
-    const transitionResult = this._status.transitionTo(PUBLISH_STATUS.PENDING_REVIEW);
-    if (!transitionResult.ok) return err(transitionResult.error);
-
-    this._status = transitionResult.value;
-    this.markUpdated();
-    this.addDomainEvent(new PostSubmittedForReview(this._id.value, this._projectId.value));
 
     return ok(undefined);
   }

@@ -27,11 +27,10 @@ describe("CreateScheduledReportUseCase", () => {
   }
 
   function makeProjectRepo(found = true) {
-    const created = Project.create({
+    const value = Project.reconstitute(ProjectId.generate(), {
       accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
       name: "Owner Project",
     });
-    const value = created.ok ? created.value : undefined;
     return {
       findById: vi.fn(async () =>
         found ? { ok: true as const, value } : { ok: false as const, error: new Error("Not found") }

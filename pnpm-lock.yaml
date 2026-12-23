@@ -1339,9 +1339,6 @@ importers:
       '@shared/types':
         specifier: workspace:*
         version: link:../../shared
-      opossum:
-        specifier: 'catalog:'
-        version: 10.0.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -1349,9 +1346,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      '@types/opossum':
-        specifier: 'catalog:'
-        version: 8.1.9
       typescript:
         specifier: 'catalog:'
         version: 6.0.3

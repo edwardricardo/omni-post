@@ -18,7 +18,7 @@ import type { PostRepository } from "@core/domain/repositories/PostRepository.js
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId, ChannelId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ChannelId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 
@@ -69,12 +69,10 @@ function makeRecurringPostRepo(
 }
 
 const makeProject = (): Project => {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.generate(), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 };
 
 const makeProjectRepo = (found = true) =>

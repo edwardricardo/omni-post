@@ -75,7 +75,6 @@ vi.mock("@adapters/queue-bullmq", () => ({
 
 vi.mock("@adapters/db-prisma", () => ({
   createPrismaRepoAdapter: vi.fn().mockReturnValue({
-    createPost: vi.fn(),
     findChannelById: vi.fn(),
   }),
 }));

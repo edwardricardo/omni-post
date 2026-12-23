@@ -1,7 +1,7 @@
 /**
  * @file factory.ts
- * @description Factory functions (createCacheManager, getCacheManager, resetCacheManager) for
- *              creating and managing the global RedisCacheManager instance.
+ * @description Factory functions (createCacheManager, resetCacheManager) for creating and
+ *              managing the global RedisCacheManager instance.
  * @layer infrastructure
  */
 
@@ -12,6 +12,12 @@ import { RedisCacheManager } from "./cache-manager.js";
 // Global cache instance
 let globalCache: RedisCacheManager | null = null;
 
+/**
+ * @description Returns the process's cache manager, building it on the first call.
+ * @param config - Configuration used when the manager is built; ignored afterwards.
+ * @param scheduler - Scheduler of the manager's cleanup tasks; without one they do not run.
+ * @returns The manager.
+ */
 export function createCacheManager(
   config: CacheConfig,
   scheduler?: BackgroundTaskScheduler
@@ -22,14 +28,9 @@ export function createCacheManager(
   return globalCache;
 }
 
-export function getCacheManager(): RedisCacheManager | null {
-  return globalCache;
-}
-
 /**
- * Reset the global cache instance.
- * Call this after closing the cache manager to allow creating a new one.
- * Primarily used in tests.
+ * @description Forgets the process's cache manager, so the next `createCacheManager` builds a
+ *   new one. It does not close the old one: the caller closes it first.
  */
 export function resetCacheManager(): void {
   globalCache = null;

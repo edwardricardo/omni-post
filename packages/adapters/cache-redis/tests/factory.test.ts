@@ -12,8 +12,14 @@
 import { describe, it, beforeAll, afterAll, beforeEach, expect } from "vitest";
 import assert from "node:assert/strict";
 import client from "prom-client";
-import { createCacheManager, getCacheManager, resetCacheManager } from "../src/factory.js";
+import { createCacheManager, resetCacheManager } from "../src/factory.js";
 import { RedisCacheManager } from "../src/cache-manager.js";
+
+/** Closes the singleton through `createCacheManager`, which returns the one held, and forgets it. */
+async function closeSingleton(): Promise<void> {
+  await createCacheManager({ redisUrl: "redis://localhost:6379" }).close();
+  resetCacheManager();
+}
 
 // Clear prom-client registry before module imports to avoid "Duplicated metrics" if any
 // other file has already loaded metrics.ts in this process. Since each test file runs
@@ -24,22 +30,14 @@ beforeAll(() => {
 
 afterAll(async () => {
   // Cleanup: close any manager created during tests and reset singleton
-  const mgr = getCacheManager();
-  if (mgr) {
-    await mgr.close();
-  }
-  resetCacheManager();
+  await closeSingleton();
   client.register.clear();
 });
 
 describe("createCacheManager()", { concurrency: 1 }, () => {
   beforeEach(async () => {
     // Ensure a clean singleton state before each test
-    const existing = getCacheManager();
-    if (existing) {
-      await existing.close();
-      resetCacheManager();
-    }
+    await closeSingleton();
   });
 
   it("is idempotent — returns the SAME instance on repeated calls", () => {
@@ -49,44 +47,9 @@ describe("createCacheManager()", { concurrency: 1 }, () => {
   });
 });
 
-describe("getCacheManager()", { concurrency: 1 }, () => {
-  beforeEach(async () => {
-    const existing = getCacheManager();
-    if (existing) {
-      await existing.close();
-      resetCacheManager();
-    }
-  });
-
-  it("returns null when no manager has been created yet", () => {
-    expect(getCacheManager()).toBe(null);
-  });
-
-  it("returns the manager after createCacheManager() is called", () => {
-    const created = createCacheManager({ redisUrl: "redis://localhost:6379" });
-    const retrieved = getCacheManager();
-    expect(retrieved).toBe(created);
-  });
-});
-
 describe("resetCacheManager()", { concurrency: 1 }, () => {
   beforeEach(async () => {
-    const existing = getCacheManager();
-    if (existing) {
-      await existing.close();
-      resetCacheManager();
-    }
-  });
-
-  it("resets the singleton so getCacheManager() returns null", async () => {
-    createCacheManager({ redisUrl: "redis://localhost:6379" });
-    expect(getCacheManager()).not.toBe(null);
-
-    const mgr = getCacheManager()!;
-    await mgr.close();
-    resetCacheManager();
-
-    expect(getCacheManager()).toBe(null);
+    await closeSingleton();
   });
 
   it("allows a new instance to be created after reset", async () => {
@@ -98,10 +61,12 @@ describe("resetCacheManager()", { concurrency: 1 }, () => {
     expect(first).not.toBe(second);
   });
 
-  it("resetCacheManager() is safe to call multiple times", () => {
+  it("resetCacheManager() is safe to call multiple times", async () => {
+    const first = createCacheManager({ redisUrl: "redis://localhost:6379" });
+    await first.close();
     resetCacheManager();
     resetCacheManager();
-    expect(getCacheManager()).toBe(null);
+    expect(createCacheManager({ redisUrl: "redis://localhost:6379" })).not.toBe(first);
   });
 });
 
@@ -109,11 +74,7 @@ describe("RedisCacheManager — lazyConnect (no actual Redis needed)", { concurr
   let mgr: RedisCacheManager;
 
   beforeAll(async () => {
-    const existing = getCacheManager();
-    if (existing) {
-      await existing.close();
-      resetCacheManager();
-    }
+    await closeSingleton();
     mgr = createCacheManager({
       redisUrl: "redis://localhost:6379",
       keyPrefix: "test:",
@@ -130,11 +91,8 @@ describe("RedisCacheManager — lazyConnect (no actual Redis needed)", { concurr
   it("close() resolves without error even when never connected", async () => {
     // A separate manager that was never connected should close cleanly.
     // We test with a fresh instance rather than the shared one.
-    const existing = getCacheManager();
-    if (existing) {
-      await existing.close();
-      resetCacheManager();
-    }
+    await mgr.close();
+    resetCacheManager();
 
     const isolated = createCacheManager({ redisUrl: "redis://localhost:9999" });
     await assert.doesNotReject(() => isolated.close());

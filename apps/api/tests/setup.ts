@@ -1,8 +1,8 @@
 /**
  * @file setup.ts
  * @description Shared setup of the `*.flow.integration.test.ts` suites, which run under node:test:
- *   one repository adapter and one `publish` queue adapter per process, a separate repository
- *   adapter for a test that fails on purpose, per-test and final teardown, and timeout helpers.
+ *   one repository adapter and one `publish` queue adapter per process, per-test and final
+ *   teardown, and timeout helpers.
  *   Its progress lines go to stderr, never stdout (DEF-83).
  * @layer infrastructure
  */
@@ -13,6 +13,13 @@ import { createPrismaRepoAdapter } from "@adapters/db-prisma";
 import { createBullMQQueueAdapter } from "@adapters/queue-bullmq";
 import { createRedisConnection } from "../src/lib/redis.js";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
+import {
+  insertAccount,
+  insertPost,
+  insertPostContent,
+  insertProject,
+  readTrioTenantColumns,
+} from "./integration/helpers/postTrioFixtures.js";
 import { findMonorepoRoot } from "@packages/vitest-shared";
 
 /**
@@ -52,54 +59,6 @@ export interface TestContext {
 }
 
 /**
- * Ensure test account and project exist
- */
-async function _ensureTestData(repo: ReturnType<typeof createPrismaRepoAdapter>): Promise<void> {
-  try {
-    // Try to get existing account by email
-    const existingAccount = await repo.getAccountByEmail("test@example.com");
-
-    let accountId: string;
-    if (existingAccount.ok) {
-      accountId = existingAccount.value.id;
-    } else {
-      // Create test account
-      const accountResult = await repo.createAccount({
-        email: "test@example.com",
-        name: "Test Account",
-        subscription: "PRO",
-      });
-
-      if (!accountResult.ok) {
-        console.warn("Failed to create test account:", accountResult.error);
-        return;
-      }
-      accountId = accountResult.value.id;
-    }
-
-    // Try to get projects for the account
-    const projectsResult = await repo.getProjectsByAccount(accountId);
-    if (projectsResult.ok && projectsResult.value.some((p) => p.name === "dev")) {
-      // Test project already exists
-      return;
-    }
-
-    // Create test project with fixed ID 'dev'
-    const createProjectResult = await repo.createProject({
-      accountId,
-      name: "dev",
-      locale: "es",
-    });
-
-    if (!createProjectResult.ok) {
-      console.warn("Failed to create test project:", createProjectResult.error);
-    }
-  } catch (error) {
-    console.warn("Test data setup failed:", error);
-  }
-}
-
-/**
  * @description Returns the adapters the flow suites share, creating them on the first call of the
  *   process: a Prisma repository adapter over the seed client, and a BullMQ adapter for the
  *   `publish` queue on a Redis connection created here. Every call then waits, for at most
@@ -136,8 +95,8 @@ export async function setupTest(): Promise<TestContext> {
     }
 
     // Verify repo has required methods
-    if (!globalRepo.createAccount) {
-      throw new Error("Repo adapter missing createAccount method");
+    if (!globalRepo.getPostById) {
+      throw new Error("Repo adapter missing getPostById method");
     }
 
     // Test connections with timeout
@@ -173,8 +132,8 @@ export async function setupTest(): Promise<TestContext> {
     if (!context.repo) {
       throw new Error("Context repo is null after setup");
     }
-    if (!context.repo.createAccount) {
-      throw new Error("Context repo missing createAccount method");
+    if (!context.repo.getPostById) {
+      throw new Error("Context repo missing getPostById method");
     }
 
     console.error("✓ Context validated with repo and queue");
@@ -189,17 +148,22 @@ export async function setupTest(): Promise<TestContext> {
 }
 
 /**
- * @description Creates a repository adapter of its own over the seed client, for a test that
- *   makes the adapter fail on purpose. Each adapter owns its circuit breakers, and the database
- *   breaker counts every rejected operation, a refused domain write included, so a deliberate
- *   failure on the shared adapter would open its breaker and fail the calls of every test that
- *   runs after it in the same process. The shared adapters of `setupTest` are not touched. Never
- *   call `close()` on the returned adapter: it disconnects the seed client the shared adapter
- *   also runs on, which `finalCleanup` owns.
- * @returns A new repository adapter, never the shared one.
+ * @description Plants a live post, with one content row, in a project and an account of its own,
+ *   through the seed client.
+ * @param tag - Names the account and the project.
+ * @param body - The body of the post's content.
+ * @returns The ids of the account, the project and the post, for the assertions and the cleanup.
  */
-export function createIsolatedRepo(): ReturnType<typeof createPrismaRepoAdapter> {
-  return createPrismaRepoAdapter({ prisma });
+export async function seedLivePost(
+  tag: string,
+  body: string
+): Promise<{ accountId: string; projectId: string; postId: string }> {
+  const columns = await readTrioTenantColumns(prisma);
+  const accountId = await insertAccount(prisma, { tag });
+  const projectId = await insertProject(prisma, { accountId, name: `${tag}-project` });
+  const postId = await insertPost(prisma, columns, { projectId, accountId });
+  await insertPostContent(prisma, columns, { postId, accountId, body, locale: "es" });
+  return { accountId, projectId, postId };
 }
 
 /**
@@ -217,9 +181,10 @@ export async function teardownTest(): Promise<void> {
 
 /**
  * @description Closes the shared adapters; call it once, at the end of the whole suite. It calls
- *   `close()` on the queue adapter and on the repository adapter when they exist, waits for both
- *   to settle, for at most 2 s, and then drops them, so a later `setupTest` creates new ones. A
- *   failed close, and a close still pending after 2 s, is logged as a warning and never thrown.
+ *   `close()` on the queue adapter and disconnects the client under the repository adapter when
+ *   they exist, waits for both to settle, for at most 2 s, and then drops them, so a later
+ *   `setupTest` creates new ones. A failed close, and a close still pending after 2 s, is logged
+ *   as a warning and never thrown.
  */
 export async function finalCleanup(): Promise<void> {
   try {
@@ -234,10 +199,10 @@ export async function finalCleanup(): Promise<void> {
       );
     }
 
-    // Cleanup database connections (if repo has close method)
-    if (globalRepo && typeof globalRepo.close === "function") {
+    // Cleanup database connections
+    if (globalRepo) {
       cleanupPromises.push(
-        globalRepo.close().catch((err) => {
+        prisma.$disconnect().catch((err) => {
           console.warn("Repo cleanup warning:", err.message);
         })
       );
@@ -329,8 +294,8 @@ export async function runTestWithSetup<T>(
 
 /**
  * @description Builds the `afterEach` callback of a flow suite. When `getCtx` returns a context,
- *   the callback deletes every recorded post, then every project, then every account through the
- *   repository adapter, ignoring a deletion that throws or returns an error, empties the three
+ *   the callback deletes every recorded post through the repository adapter, then every project
+ *   and every account through the seed client, ignoring a deletion that throws, empties the three
  *   lists, and calls `teardownTest`. With no context it does nothing and leaves the lists as
  *   they are.
  *
@@ -368,7 +333,7 @@ export function makeFlowCleanup(
 
       for (const projectId of createdProjects) {
         try {
-          await ctx.repo.deleteProject(projectId);
+          await prisma.project.delete({ where: { id: projectId } });
         } catch {
           // Ignore cleanup errors
         }
@@ -377,7 +342,7 @@ export function makeFlowCleanup(
 
       for (const accountId of createdAccounts) {
         try {
-          await ctx.repo.deleteAccount(accountId);
+          await prisma.account.delete({ where: { id: accountId } });
         } catch {
           // Ignore cleanup errors
         }

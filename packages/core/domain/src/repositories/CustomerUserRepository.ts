@@ -62,13 +62,6 @@ export interface CustomerUserRepository {
   findByProjectId(projectId: string): Promise<CustomerUser[]>;
 
   /**
-   * @method findByInviteToken
-   * @description Finds a customer user by an active invitation token. Used
-   *   during invitation acceptance flow.
-   */
-  findByInviteToken(token: string): Promise<Result<CustomerUser, DomainError>>;
-
-  /**
    * @method claimPasswordReset
    * @description Consumes a live password-reset token and stores the new hash in
    *   ONE conditional write. The predicate names the token, an expiry strictly in

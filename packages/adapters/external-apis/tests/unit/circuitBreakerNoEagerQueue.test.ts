@@ -36,7 +36,6 @@ vi.mock("@adapters/dead-letter-queue", () => ({
   DeadLetterQueueManager: class {},
   createDeadLetterQueue: mockCreateDeadLetterQueue,
   getDeadLetterQueue: mockGetDeadLetterQueue,
-  resetDeadLetterQueue: vi.fn(),
 }));
 
 // ── Mock @adapters/fallback-strategies — proves the breaker still builds it ───

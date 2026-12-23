@@ -1,7 +1,7 @@
 /**
  * @file PrismaCustomReportRepository.ts
  * @description Prisma adapter implementing the CustomReportRepository port.
- *   Handles persistence, retrieval, and schedule management for CustomReport entities.
+ *   Handles persistence and retrieval for CustomReport entities.
  * @layer infrastructure
  */
 
@@ -176,36 +176,6 @@ export class PrismaCustomReportRepository implements CustomReportRepository {
     });
 
     return ok(undefined);
-  }
-
-  /**
-   * @method saveSchedule
-   * @description Creates a new ReportSchedule for a CustomReport.
-   * @param data - The report, the cron expression, the time zone, the format and the recipients
-   * @returns The new schedule's id, or the error that stopped the write
-   */
-  async saveSchedule(data: {
-    reportId: string;
-    cronExpression: string;
-    timezone: string;
-    format: string;
-    recipients: string[];
-  }): Promise<Result<string, Error>> {
-    try {
-      const schedule = await this.prisma.reportSchedule.create({
-        data: {
-          reportId: data.reportId,
-          cronExpression: data.cronExpression,
-          timezone: data.timezone,
-          format: data.format as $Enums.ReportFormat,
-          recipients: data.recipients,
-        },
-      });
-
-      return ok(schedule.id);
-    } catch (error: unknown) {
-      return err(error instanceof Error ? error : new Error(String(error)));
-    }
   }
 
   // -- Private helpers --

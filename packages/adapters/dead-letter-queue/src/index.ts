@@ -246,11 +246,3 @@ export function createDeadLetterQueue(config: DeadLetterQueueConfig): DeadLetter
 export function getDeadLetterQueue(): DeadLetterQueueManager | null {
   return globalDeadLetterQueue;
 }
-
-/**
- * @description Forgets the process's dead letter queue manager, so the next
- *   `createDeadLetterQueue` builds a new one. It does not close the old one.
- */
-export function resetDeadLetterQueue(): void {
-  globalDeadLetterQueue = null;
-}

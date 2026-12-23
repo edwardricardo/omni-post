@@ -5,7 +5,7 @@
  */
 import { describe, it, afterEach } from "node:test";
 import assert from "node:assert/strict";
-import { setupTest, TestContext, makeFlowCleanup } from "./setup.js";
+import { setupTest, TestContext, makeFlowCleanup, seedLivePost } from "./setup.js";
 
 /**
  * Budget for every test and hook in this file, passed to each call: the runner's
@@ -27,105 +27,15 @@ describe("Analytics Flow", { concurrency: 1 }, () => {
     TIMING
   );
 
-  it("should create account and project for analytics", TIMING, async () => {
-    ctx = await setupTest();
-
-    const accountResult = await ctx.repo.createAccount({
-      email: `test-analytics-${Date.now()}@example.com`,
-      name: "Analytics Test Account",
-      subscription: "PRO",
-    });
-
-    assert.ok(
-      accountResult.ok,
-      `Failed to create account: ${accountResult.ok ? "" : accountResult.error}`
-    );
-    createdAccounts.push(accountResult.value.id);
-
-    const projectResult = await ctx.repo.createProject(accountResult.value.id, {
-      name: "analytics-test-project",
-      locale: "es",
-    });
-
-    assert.ok(
-      projectResult.ok,
-      `Failed to create project: ${projectResult.ok ? "" : projectResult.error}`
-    );
-    createdProjects.push(projectResult.value.id);
-
-    assert.strictEqual(projectResult.value.name, "analytics-test-project");
-    assert.strictEqual(projectResult.value.accountId, accountResult.value.id);
-  });
-
-  it("should create post for analytics tracking", TIMING, async () => {
-    ctx = await setupTest();
-
-    const accountResult = await ctx.repo.createAccount({
-      email: `test-analytics-post-${Date.now()}@example.com`,
-      name: "Analytics Post Test Account",
-      subscription: "PRO",
-    });
-
-    assert.ok(accountResult.ok);
-    createdAccounts.push(accountResult.value.id);
-
-    const projectResult = await ctx.repo.createProject(accountResult.value.id, {
-      name: "analytics-post-project",
-      locale: "es",
-    });
-
-    assert.ok(projectResult.ok);
-    const projectId = projectResult.value.id;
-    createdProjects.push(projectId);
-
-    const postInput = {
-      projectId,
-      locale: "es" as const,
-      body: "Test post for analytics",
-    };
-
-    const createResult = await ctx.repo.createPost(postInput);
-    assert.ok(
-      createResult.ok,
-      `Failed to create post: ${createResult.ok ? "" : createResult.error}`
-    );
-
-    const postId = createResult.value.id;
-    createdPosts.push(postId);
-
-    assert.ok(postId);
-    assert.strictEqual(createResult.value.body, "Test post for analytics");
-  });
-
   it("should verify post exists for analytics tracking", TIMING, async () => {
     ctx = await setupTest();
 
-    const accountResult = await ctx.repo.createAccount({
-      email: `test-analytics-verify-${Date.now()}@example.com`,
-      name: "Analytics Verify Test Account",
-      subscription: "PRO",
-    });
-
-    assert.ok(accountResult.ok);
-    createdAccounts.push(accountResult.value.id);
-
-    const projectResult = await ctx.repo.createProject(accountResult.value.id, {
-      name: "analytics-verify-project",
-      locale: "es",
-    });
-
-    assert.ok(projectResult.ok);
-    createdProjects.push(projectResult.value.id);
-
-    const postInput = {
-      projectId: projectResult.value.id,
-      locale: "es" as const,
-      body: "Test post for analytics verification",
-    };
-
-    const createResult = await ctx.repo.createPost(postInput);
-    assert.ok(createResult.ok);
-    const postId = createResult.value.id;
+    const { accountId, projectId, postId } = await seedLivePost(
+      "analytics-verify",
+      "Test post for analytics verification"
+    );
+    createdAccounts.push(accountId);
+    createdProjects.push(projectId);
     createdPosts.push(postId);
 
     // Verify post exists for analytics
@@ -135,58 +45,6 @@ describe("Analytics Flow", { concurrency: 1 }, () => {
       `Failed to retrieve post: ${retrieveResult.ok ? "" : retrieveResult.error}`
     );
     assert.strictEqual(retrieveResult.value.id, postId);
-  });
-
-  it("should validate analytics data structure", TIMING, async () => {
-    ctx = await setupTest();
-
-    const accountResult = await ctx.repo.createAccount({
-      email: `test-analytics-structure-${Date.now()}@example.com`,
-      name: "Analytics Structure Test Account",
-      subscription: "PRO",
-    });
-
-    assert.ok(accountResult.ok);
-    createdAccounts.push(accountResult.value.id);
-
-    const projectResult = await ctx.repo.createProject(accountResult.value.id, {
-      name: "analytics-structure-project",
-      locale: "es",
-    });
-
-    assert.ok(projectResult.ok);
-    createdProjects.push(projectResult.value.id);
-
-    const postInput = {
-      projectId: projectResult.value.id,
-      locale: "es" as const,
-      body: "Test post for analytics structure",
-    };
-
-    const createResult = await ctx.repo.createPost(postInput);
-    assert.ok(createResult.ok);
-    const postId = createResult.value.id;
-    createdPosts.push(postId);
-
-    // Test analytics data structure
-    const mockAnalytics = {
-      postId,
-      channelId: "dev-x",
-      provider: "X" as const,
-      views: 100,
-      likes: 10,
-      comments: 5,
-      shares: 2,
-    };
-
-    // Validate analytics structure
-    assert.strictEqual(mockAnalytics.postId, postId);
-    assert.strictEqual(mockAnalytics.channelId, "dev-x");
-    assert.strictEqual(mockAnalytics.provider, "X");
-    assert.strictEqual(mockAnalytics.views, 100);
-    assert.strictEqual(mockAnalytics.likes, 10);
-    assert.strictEqual(mockAnalytics.comments, 5);
-    assert.strictEqual(mockAnalytics.shares, 2);
   });
 
   it("should validate analytics metrics types", TIMING, async () => {
@@ -264,36 +122,12 @@ describe("Analytics Flow", { concurrency: 1 }, () => {
   it("should complete full analytics workflow", TIMING, async () => {
     ctx = await setupTest();
 
-    // Create account
-    const accountResult = await ctx.repo.createAccount({
-      email: `test-analytics-workflow-${Date.now()}@example.com`,
-      name: "Analytics Workflow Test Account",
-      subscription: "PRO",
-    });
-
-    assert.ok(accountResult.ok);
-    createdAccounts.push(accountResult.value.id);
-
-    // Create project
-    const projectResult = await ctx.repo.createProject(accountResult.value.id, {
-      name: "analytics-workflow-project",
-      locale: "es",
-    });
-
-    assert.ok(projectResult.ok);
-    const projectId = projectResult.value.id;
+    const { accountId, projectId, postId } = await seedLivePost(
+      "analytics-workflow",
+      "Complete analytics workflow test"
+    );
+    createdAccounts.push(accountId);
     createdProjects.push(projectId);
-
-    // Create post
-    const postInput = {
-      projectId,
-      locale: "es" as const,
-      body: "Complete analytics workflow test",
-    };
-
-    const createResult = await ctx.repo.createPost(postInput);
-    assert.ok(createResult.ok);
-    const postId = createResult.value.id;
     createdPosts.push(postId);
 
     // Verify post for analytics tracking

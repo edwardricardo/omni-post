@@ -188,15 +188,6 @@
       "status": "confirmed",
       "reviewer": "Maintainer",
       "date": "2026-10-29"
-    },
-    "apps/workers/tests/worker.smoke.ts": {
-      "verdict": "DELETE",
-      "criteria": [],
-      "blocks": [],
-      "evidence": "No file imports it (the ledger measures 0 importers) and no collector runs it, so nothing exercises it.",
-      "status": "confirmed",
-      "reviewer": "Maintainer",
-      "date": "2026-10-29"
     }
   }
 }

@@ -10,7 +10,7 @@
  *   - that read is scoped to A's account — A physically cannot see B's rows;
  *   - an unknown key is refused (401) at the boundary, fail-closed.
  *
- *   The guarded client is built exactly like production (base + tenant guard) and
+ *   The guarded client is built exactly like production (base + tenant guard and GUC binding) and
  *   wired into the DI the resolve hook consults. The resolve hook looks the key up
  *   under a system context (the account is unknown pre-match); the bind hook then
  *   binds the tenant context synchronously so the store propagates to the handler.
@@ -25,7 +25,7 @@ import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { getTenantContext, getSystemContext } from "../../src/security/tenantContext.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
@@ -92,7 +92,7 @@ describe("Integration API-key auth — two-tenant isolation (MERGE-BLOCKING)", (
     tenantB = await seedTenant("B", 1);
 
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     const container = new Container();

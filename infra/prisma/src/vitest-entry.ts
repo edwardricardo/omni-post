@@ -51,7 +51,6 @@ export type {
   Analytics,
   Thread,
   Tweet,
-  ContentTemplate,
   SchedulingRule,
   Mention,
   Template,
@@ -119,20 +118,7 @@ const prismaHandler: ProxyHandler<Record<string, unknown>> = {
 export const prisma = new Proxy({} as Record<string, unknown>, prismaHandler);
 
 // ── Utility stubs ──
-export const getConnectionPoolStats = () => ({
-  configured_limit: 5,
-  connect_timeout: 10000,
-  pool_timeout: 10000,
-  socket_timeout: 580000,
-  current_connections: 0,
-});
-
 export const closeDatabaseConnections = async () => undefined;
-
-export const checkDatabaseHealth = async () => ({
-  healthy: true,
-  timestamp: new Date(),
-});
 
 export const createTestPrismaClient = () => {
   throw new Error(

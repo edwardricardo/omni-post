@@ -16,12 +16,11 @@ import { DeleteCustomReportUseCase } from "@core/custom-reports/DeleteCustomRepo
 import { ListCustomReportsQuery } from "@core/custom-reports/ListCustomReportsQuery.js";
 import { GetCustomReportQuery } from "@core/custom-reports/GetCustomReportQuery.js";
 import { RunCustomReportQuery } from "@core/custom-reports/RunCustomReportQuery.js";
-import { ScheduleCustomReportUseCase } from "@core/custom-reports/ScheduleCustomReportUseCase.js";
 import { PrismaAnalyticsAggregationQuery } from "../repositories/PrismaAnalyticsAggregationQuery.js";
 
 /**
- * @description Registers the custom report queries (list, get, run) as ready instances and the create, update,
- *   delete and schedule use cases as lazily built singletons. They share one custom report repository and one
+ * @description Registers the custom report queries (list, get, run) as ready instances and the create, update
+ *   and delete use cases as lazily built singletons. They share one custom report repository and one
  *   analytics aggregation query, both built on the container's Prisma client.
  * @param container - Container the registrations are added to
  */
@@ -59,12 +58,6 @@ export function setupCustomReportUseCases(container: Container): void {
   container.register(
     TOKENS.DeleteCustomReportUseCase,
     () => new DeleteCustomReportUseCase(repo, uow()),
-    true
-  );
-
-  container.register(
-    TOKENS.ScheduleCustomReportUseCase,
-    () => new ScheduleCustomReportUseCase(repo, uow()),
     true
   );
 }

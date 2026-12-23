@@ -311,8 +311,8 @@
         "packages/observability/logger/tests/createLogger.test.ts"
       ],
       "deleted": {
-        "files": 0,
-        "blocks": 52
+        "files": 1,
+        "blocks": 90
       }
     },
     "2.8.6c": {

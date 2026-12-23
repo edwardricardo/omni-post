@@ -122,7 +122,7 @@
     "@googleapis/youtubeanalytics": {
       "status": "kept",
       "grounds": "planned",
-      "utility": "Builds the YouTube Analytics client twice per YouTubeApiClient (apiClient.ts:96, never read; analytics.ts:133 for YouTubeAnalyticsService, whose four methods have no production caller); the channel analytics the adapter returns come from the Data API today.",
+      "utility": "Builds the YouTube Analytics client of YouTubeApiClient, a field nothing reads; the channel analytics the adapter returns come from the Data API today.",
       "replacement": "None: the Analytics API is the source F2-API-12 types.",
       "decidedOn": "2026-10-25",
       "note": "Plan row F2-API-12 (typed fetchAnalytics contract on ProviderAdapter and the analytics model) wires it; the Product Owner's decision of 2026-10-25. Declared in packages/providers/youtube (dependencies)."

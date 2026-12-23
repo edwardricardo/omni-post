@@ -3,7 +3,7 @@
  * @description Unit tests for createPrismaRepoAdapter DI contract.
  *              Verifies that the factory uses the INJECTED PrismaClient,
  *              not the global singleton — guards the line-125 monitorConnection
- *              footgun and the line-183 close() footgun.
+ *              footgun.
  *              Tier 0: no DB, no Redis — pure mock.
  * @layer infrastructure
  */
@@ -38,7 +38,6 @@ function makeMockScheduler(
 function makeMockPrismaClient() {
   return {
     $queryRaw: vi.fn().mockResolvedValue([{ 1: 1 }]),
-    $disconnect: vi.fn().mockResolvedValue(undefined),
     // Model accessors (structural compatibility)
     account: {},
     project: {},
@@ -119,31 +118,6 @@ describe("createPrismaRepoAdapter — DI contract (PR1)", () => {
       const result = await adapter.ping();
 
       expect(result).toEqual({ ok: false, error: "DATABASE_ERROR" });
-    });
-  });
-
-  describe("close() (line-183 footgun guard)", () => {
-    it("calls $disconnect on the INJECTED client", async () => {
-      const mockClient = makeMockPrismaClient();
-
-      const adapter = createPrismaRepoAdapter({ prisma: mockClient });
-      await adapter.close();
-
-      expect(mockClient.$disconnect).toHaveBeenCalledTimes(1);
-    });
-
-    it("unregisters the scheduler task on close()", async () => {
-      const mockClient = makeMockPrismaClient();
-      const mockScheduler = makeMockScheduler();
-
-      const adapter = createPrismaRepoAdapter({
-        prisma: mockClient,
-        scheduler: mockScheduler,
-      });
-      await adapter.close();
-
-      expect(mockScheduler.unregister).toHaveBeenCalledWith("db-prisma-connection-monitor");
-      expect(mockClient.$disconnect).toHaveBeenCalledTimes(1);
     });
   });
 });

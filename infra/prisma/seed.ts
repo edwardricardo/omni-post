@@ -600,10 +600,6 @@ async function main() {
         "task:read",
         "task:create",
         "task:manage",
-        // EventSnapshot (tier-gated per billing — permission granted, runtime gates by tier)
-        "snapshot:view",
-        "snapshot:create",
-        "snapshot:manage",
       ],
     },
     {
@@ -666,9 +662,6 @@ async function main() {
         "task:read",
         "task:create",
         "task:manage",
-        // EventSnapshot (view + create, no manage)
-        "snapshot:view",
-        "snapshot:create",
       ],
     },
     {
@@ -710,8 +703,6 @@ async function main() {
         // Tasks
         "task:read",
         "task:create",
-        // EventSnapshot (view only)
-        "snapshot:view",
       ],
     },
     {

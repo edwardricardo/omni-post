@@ -1,16 +1,13 @@
 /**
  * @file errors.ts
- * @description Standardized error code enum covering authentication, validation, resource,
- *              rate-limit, external-service, configuration and generic failure categories for
- *              consistent, safe client-facing responses.
+ * @description Standardized error code enum covering authentication, resource, rate-limit,
+ *              external-service, configuration and generic failure categories for consistent,
+ *              safe client-facing responses.
  * @layer domain
  */
 export enum ErrorCode {
   // Authentication
   AUTH_INVALID_CREDENTIALS = "AUTH_INVALID_CREDENTIALS",
-
-  // Validation
-  VALIDATION_ERROR = "VALIDATION_ERROR",
 
   // Resources
   RESOURCE_NOT_FOUND = "RESOURCE_NOT_FOUND",

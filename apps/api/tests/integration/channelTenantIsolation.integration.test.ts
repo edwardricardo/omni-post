@@ -20,7 +20,7 @@
  *   view that leaked them would be caught here.
  *
  *   The guarded client is built exactly like production: a base client
- *   extended with `tenantGuardExtension`, wired into the same DI the routes
+ *   extended with `tenantGuardWithGucBindingExtension`, wired into the same DI the routes
  *   resolve from. Seeding runs on the raw (unguarded) base client.
  *
  *   Reconciliation note: the OAuth-callback create scenario asserts an ERROR
@@ -41,10 +41,8 @@ import { randomUUID, randomBytes } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import {
-  tenantGuardExtension,
-  TenantContextMissingError,
-} from "@infra/prisma/extensions/tenantGuard.js";
+import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 import { ChannelId, ProjectId } from "@core/domain/index.js";
 import { SetPrimaryChannelUseCase } from "@core/channels/index.js";
@@ -157,9 +155,9 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard).
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding).
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     channelRepo = new PrismaChannelRepository(guarded, credentialsCrypto);

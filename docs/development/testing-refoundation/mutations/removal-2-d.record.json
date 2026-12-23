@@ -1,0 +1,109 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "73fb139044658881e6df5cac9233fa6e145781a2bf3ee5741e050f0bb43d4bb6",
+            "head": null
+          },
+          "id": "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::never serves grant A's cached comments to grant B when they differ only by refreshToken"
+        }
+      ],
+      "id": "removal-2-d-01-community-credential-scope",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never serves channel A's cached details to channel B (cross-tenant)",
+          "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::YouTubeCommunityService.getVideoComments — submodule refreshToken discriminant anchor > never serves grant A's cached comments to grant B when they differ only by refreshToken"
+        ],
+        "head": [
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never serves channel A's cached details to channel B (cross-tenant)"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts",
+          "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts"
+        ],
+        "head": ["packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "73fb139044658881e6df5cac9233fa6e145781a2bf3ee5741e050f0bb43d4bb6",
+            "head": null
+          },
+          "id": "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::never serves grant A's cached comments to grant B when they differ only by refreshToken"
+        }
+      ],
+      "id": "removal-2-d-02-community-cache-key",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::LRU eviction bounds growth (timer-free) > evicts the least-recently-used cache entry once the cap is exceeded",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::discriminant-scoped caching > never serves tenant A's cached payload to tenant B when each carries its own discriminant",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never returns video X's cached details for video Y (same channel, resource-by-id)",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never serves channel A's cached details to channel B (cross-tenant)",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > serves the same channel+video from cache within TTL, hitting the network exactly once",
+          "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts::YouTubeCommunityService.getVideoComments — submodule refreshToken discriminant anchor > never serves grant A's cached comments to grant B when they differ only by refreshToken"
+        ],
+        "head": [
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::LRU eviction bounds growth (timer-free) > evicts the least-recently-used cache entry once the cap is exceeded",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::discriminant-scoped caching > never serves tenant A's cached payload to tenant B when each carries its own discriminant",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never returns video X's cached details for video Y (same channel, resource-by-id)",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > never serves channel A's cached details to channel B (cross-tenant)",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts::YouTubeApiClient.getVideoDetails — cross-resource + cross-tenant cache isolation > serves the same channel+video from cache within TTL, hitting the network exactly once"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts",
+          "packages/providers/youtube/tests/YouTubeCommunity.cacheIsolation.test.ts"
+        ],
+        "head": [
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts",
+          "packages/providers/youtube/tests/YouTubeApiClient.cacheIsolation.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b70ebd31007bfe30d21c5284444188cae586e15463eb0b59036a3d993c4c8477",
+            "head": "b7c0f2a93d274220897b191aa18251f154543d158efb74d10d194c841c34368b"
+          },
+          "id": "apps/api/tests/unit/lib/errors/problem.test.ts::keeps the failure status a value carries, REQUEST_REFUSED below 500 and INTERNAL_ERROR at 500 or above, and logs its code"
+        }
+      ],
+      "id": "removal-2-d-03-status-carrier-provider-error",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/lib/errors/problem.test.ts::toProblem > any other failure > keeps the failure status a value carries, REQUEST_REFUSED below 500 and INTERNAL_ERROR at 500 or above, and logs its code"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": [
+          "apps/api/tests/unit/lib/errors/problem.test.ts",
+          "apps/api/tests/unit/lib/errors/sendProblem.test.ts"
+        ],
+        "head": [
+          "apps/api/tests/unit/lib/errors/problem.test.ts",
+          "apps/api/tests/unit/lib/errors/sendProblem.test.ts"
+        ]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -8,7 +8,6 @@
  *   PATCH  /api/custom-reports/:id       -> UpdateCustomReportUseCase
  *   DELETE /api/custom-reports/:id       -> DeleteCustomReportUseCase
  *   POST   /api/custom-reports/:id/run   -> RunCustomReportQuery
- *   POST   /api/custom-reports/:id/schedules -> ScheduleCustomReportUseCase
  *   GET    /api/reports/schema           -> Returns available metrics, dimensions, presets
  *
  * @layer infrastructure
@@ -32,7 +31,6 @@ import type { DeleteCustomReportUseCase } from "@core/custom-reports/DeleteCusto
 import type { ListCustomReportsQuery } from "@core/custom-reports/ListCustomReportsQuery.js";
 import type { GetCustomReportQuery } from "@core/custom-reports/GetCustomReportQuery.js";
 import type { RunCustomReportQuery } from "@core/custom-reports/RunCustomReportQuery.js";
-import type { ScheduleCustomReportUseCase } from "@core/custom-reports/ScheduleCustomReportUseCase.js";
 
 // ============================================================================
 // Schemas
@@ -69,13 +67,6 @@ const UpdateBodySchema = z.object({
   isShared: z.boolean().optional(),
 });
 
-const ScheduleBodySchema = z.object({
-  cronExpression: z.string().min(1),
-  timezone: z.string().optional(),
-  format: z.string().optional(),
-  recipients: z.array(z.string().email()).min(1),
-});
-
 // ============================================================================
 // Handler
 // ============================================================================
@@ -89,8 +80,7 @@ class CustomReportRouteHandler extends BaseRouteHandler {
     private readonly deleteUseCase: DeleteCustomReportUseCase,
     private readonly listQuery: ListCustomReportsQuery,
     private readonly getQuery: GetCustomReportQuery,
-    private readonly runQuery: RunCustomReportQuery,
-    private readonly scheduleUseCase: ScheduleCustomReportUseCase
+    private readonly runQuery: RunCustomReportQuery
   ) {
     super();
   }
@@ -273,48 +263,6 @@ class CustomReportRouteHandler extends BaseRouteHandler {
     this.sendSuccess(ctx, result.value);
   }
 
-  async schedule(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-    const accountId = this.getAccountId(request);
-    if (!accountId) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const paramsValidation = await this.validateParams(ctx, IdParamSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid report ID");
-    }
-
-    const bodyValidation = await this.validateBody(ctx, ScheduleBodySchema);
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const body = bodyValidation.value;
-    const result = await this.scheduleUseCase.execute({
-      reportId: paramsValidation.value.id,
-      accountId,
-      cronExpression: body.cronExpression,
-      recipients: body.recipients,
-      ...(body.timezone !== undefined && { timezone: body.timezone }),
-      ...(body.format !== undefined && { format: body.format }),
-    });
-
-    if (!result.ok) {
-      const status =
-        result.error.code === "NOT_FOUND"
-          ? 404
-          : result.error.code === "FORBIDDEN"
-            ? 403
-            : result.error.code === "VALIDATION_FAILED"
-              ? 400
-              : 500;
-      return this.sendError(ctx, status, result.error.message);
-    }
-
-    this.sendSuccess(ctx, result.value, 201);
-  }
-
   schema(_request: FastifyRequest, reply: FastifyReply): void {
     const ctx: RouteContext = { request: _request, reply };
     this.sendSuccess(ctx, {
@@ -340,6 +288,11 @@ class CustomReportRouteHandler extends BaseRouteHandler {
 // Plugin
 // ============================================================================
 
+/**
+ * @description Registers the custom report routes: the public report schema and, behind the client
+ *   authentication guard, the list, create, get, update, delete and run endpoints.
+ * @param app - The Fastify instance the routes are registered on
+ */
 export const customReportRoutes: FastifyPluginAsync = async (app) => {
   const handler = new CustomReportRouteHandler(
     app.container.resolve<CreateCustomReportUseCase>(TOKENS.CreateCustomReportUseCase),
@@ -347,8 +300,7 @@ export const customReportRoutes: FastifyPluginAsync = async (app) => {
     app.container.resolve<DeleteCustomReportUseCase>(TOKENS.DeleteCustomReportUseCase),
     app.container.resolve<ListCustomReportsQuery>(TOKENS.ListCustomReportsQuery),
     app.container.resolve<GetCustomReportQuery>(TOKENS.GetCustomReportQuery),
-    app.container.resolve<RunCustomReportQuery>(TOKENS.RunCustomReportQuery),
-    app.container.resolve<ScheduleCustomReportUseCase>(TOKENS.ScheduleCustomReportUseCase)
+    app.container.resolve<RunCustomReportQuery>(TOKENS.RunCustomReportQuery)
   );
 
   // Schema endpoint (no auth required)
@@ -416,14 +368,5 @@ export const customReportRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Custom Reports"], summary: "Execute custom report" },
     },
     (req: FastifyRequest, reply: FastifyReply) => handler.run(req, reply)
-  );
-
-  app.post(
-    "/custom-reports/:id/schedules",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Custom Reports"], summary: "Schedule custom report delivery" },
-    },
-    (req: FastifyRequest, reply: FastifyReply) => handler.schedule(req, reply)
   );
 };

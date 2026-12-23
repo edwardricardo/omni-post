@@ -54,11 +54,6 @@ export interface BrowserLoggerPort {
   debug(message: string, data?: LogContext): void;
 
   /**
-   * Log an info-level message.
-   */
-  info(message: string, data?: LogContext): void;
-
-  /**
    * Log a warning-level message.
    */
   warn(message: string, data?: LogContext): void;

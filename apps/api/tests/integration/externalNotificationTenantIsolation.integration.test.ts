@@ -18,7 +18,7 @@
  *   Delete and Create run inside a UoW and keep the RLS backstop.
  *
  *   The guarded client is built exactly like production: a base client extended
- *   with `tenantGuardExtension`, wired into the same DI setup the app uses.
+ *   with `tenantGuardWithGucBindingExtension`, wired into the same DI setup the app uses.
  *
  * @layer infrastructure
  */
@@ -30,7 +30,7 @@ import type { AddressInfo } from "node:net";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import {
   ambientTenantContextProvider,
   getTenantContext,
@@ -140,9 +140,9 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
     tenantA = await seedTenant("A", sinkAUrl);
     tenantB = await seedTenant("B", sinkBUrl);
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard).
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding).
     const guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     const container = new Container();

@@ -270,9 +270,6 @@ export const TOKENS = {
   RemoveFirstCommentUseCase: Symbol.for("RemoveFirstCommentUseCase"),
   GetFirstCommentQuery: Symbol.for("GetFirstCommentQuery"),
 
-  // Historical Analytics
-  GetHistoricalAnalyticsQuery: Symbol.for("GetHistoricalAnalyticsQuery"),
-
   // UTM / GA4
   GenerateUTMLinksUseCase: Symbol.for("GenerateUTMLinksUseCase"),
   GA4TrackingPort: Symbol.for("GA4TrackingPort"),
@@ -407,7 +404,6 @@ export const TOKENS = {
   ListCustomReportsQuery: Symbol.for("ListCustomReportsQuery"),
   GetCustomReportQuery: Symbol.for("GetCustomReportQuery"),
   RunCustomReportQuery: Symbol.for("RunCustomReportQuery"),
-  ScheduleCustomReportUseCase: Symbol.for("ScheduleCustomReportUseCase"),
   // Customer Auth
   CustomerUserRepository: Symbol.for("CustomerUserRepository"),
   CustomerRoleRepository: Symbol.for("CustomerRoleRepository"),

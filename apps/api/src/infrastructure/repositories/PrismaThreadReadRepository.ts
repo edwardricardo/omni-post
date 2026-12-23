@@ -82,56 +82,6 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * @method getByProjectIdAndTimeframe
-   * @description Return threads created within [start, end) for a project, ordered by
-   *   createdAt desc, with post, project, and ordered tweets.
-   * @param projectId - The project's id
-   * @param start - The start of the window, inclusive
-   * @param end - The end of the window, exclusive
-   * @returns The threads, newest first
-   */
-  async getByProjectIdAndTimeframe(
-    projectId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    const rows = await this.prisma.thread.findMany({
-      where: {
-        createdAt: { gte: start, lt: end },
-        post: { projectId, deletedAt: null },
-      },
-      include: THREAD_WITH_RELATIONS_INCLUDE,
-      orderBy: { createdAt: "desc" },
-    });
-    return rows as unknown as ThreadWithRelations[];
-  }
-
-  /**
-   * @method getByAccountIdAndTimeframe
-   * @description Return threads created within [start, end) for an account (across all of
-   *   its projects), ordered by createdAt desc, with post, project, and tweets.
-   * @param accountId - The account's id
-   * @param start - The start of the window, inclusive
-   * @param end - The end of the window, exclusive
-   * @returns The threads, newest first
-   */
-  async getByAccountIdAndTimeframe(
-    accountId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    const rows = await this.prisma.thread.findMany({
-      where: {
-        createdAt: { gte: start, lt: end },
-        post: { deletedAt: null, project: { accountId, deletedAt: null } },
-      },
-      include: THREAD_WITH_RELATIONS_INCLUDE,
-      orderBy: { createdAt: "desc" },
-    });
-    return rows as unknown as ThreadWithRelations[];
-  }
-
-  /**
    * @method getByProjectId
    * @description Return all threads for a project with their ordered tweets (no post join).
    * @param projectId - The project's id

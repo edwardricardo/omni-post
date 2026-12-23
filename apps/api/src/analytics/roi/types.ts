@@ -95,30 +95,6 @@ export interface ConversionDataPoint {
   timestamp: Date;
 }
 
-export interface MonthlyTrends {
-  avgMonthlyCosts: number;
-  avgMonthlyRevenue: number;
-  avgGrowthRate: number;
-}
-
-export interface MonthlyForecast {
-  month: string;
-  projectedCosts: number;
-  projectedRevenue: number;
-  projectedROI: number;
-  confidence: number;
-}
-
-export interface ForecastResult {
-  monthlyForecasts: MonthlyForecast[];
-  totalProjection: {
-    totalCosts: number;
-    totalRevenue: number;
-    totalROI: number;
-  };
-  keyAssumptions: string[];
-}
-
 export interface RecommendationInput {
   totalCost: number;
   totalRevenue: number;

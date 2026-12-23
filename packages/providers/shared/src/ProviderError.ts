@@ -13,8 +13,6 @@
 export enum ProviderErrorCode {
   /** The external platform API returned an error or was unreachable. */
   EXTERNAL_SERVICE = "EXTERNAL_SERVICE_ERROR",
-  /** Input validation failed before calling the platform API. */
-  BAD_REQUEST = "BAD_REQUEST",
   /** A requested resource (video, playlist, channel, etc.) was not found. */
   NOT_FOUND = "RESOURCE_NOT_FOUND",
   /** The OAuth token is invalid, expired, or revoked. */
@@ -26,7 +24,7 @@ export enum ProviderErrorCode {
  *
  * Each instance carries:
  *  - `code`       – machine-readable enum
- *  - `statusCode` – HTTP-equivalent status (502 for external, 400 for bad request, etc.)
+ *  - `statusCode` – HTTP-equivalent status (502 for external, 404 for not found, etc.)
  *  - `provider`   – which platform threw (e.g. "youtube")
  */
 export class ProviderError extends Error {
@@ -75,22 +73,6 @@ export class ProviderError extends Error {
     details?: Record<string, unknown>
   ): ProviderError {
     return new ProviderError(ProviderErrorCode.EXTERNAL_SERVICE, 502, provider, message, details);
-  }
-
-  /**
-   * @method badRequest
-   * @description A validation or bad-request error, at HTTP 400.
-   * @param provider - The platform the request was meant for.
-   * @param message - The error's message.
-   * @param details - Context kept on the error.
-   * @returns The error, not raised.
-   */
-  static badRequest(
-    provider: string,
-    message: string,
-    details?: Record<string, unknown>
-  ): ProviderError {
-    return new ProviderError(ProviderErrorCode.BAD_REQUEST, 400, provider, message, details);
   }
 
   /**

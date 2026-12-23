@@ -450,72 +450,59 @@ describe("ExternalApiCircuitBreaker -- cache management", { concurrent: false },
     cb = new ExternalApiCircuitBreaker(new client.Registry());
   });
 
-  it("getCacheStats returns size 0 on fresh instance", () => {
-    const stats = cb.getCacheStats();
-    expect(stats.size).toBe(0);
-    assert.ok(Array.isArray(stats.entries), "entries should be an array");
-  });
-
-  it("getCacheStats shows cached entries after a cached call", async () => {
-    const operation = async () => ({ cached: true });
-
-    await cb.call("cch-svc", "cch-op", operation, [], {
-      maxRetries: 0,
-      cacheEnabled: true,
-      cacheTtl: 60_000,
-      cacheKeyDiscriminant: "tenant-a",
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    const stats = cb.getCacheStats();
-    expect(stats.size >= 1).toBeTruthy();
-  });
-
   it("clearCache removes all entries when called without arguments", async () => {
-    const operation = async () => ({ cached: true });
+    let providerCalls = 0;
+    const operation = async () => {
+      providerCalls++;
+      return { cached: true };
+    };
+    const callCached = () =>
+      cb.call("cch-svc", "cch-clear", operation, [], {
+        maxRetries: 0,
+        cacheEnabled: true,
+        cacheTtl: 60_000,
+        cacheKeyDiscriminant: "tenant-a",
+        ...LENIENT_BREAKER_OPTS,
+      });
 
-    await cb.call("cch-svc", "cch-clear", operation, [], {
-      maxRetries: 0,
-      cacheEnabled: true,
-      cacheTtl: 60_000,
-      cacheKeyDiscriminant: "tenant-a",
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    expect(cb.getCacheStats().size >= 1).toBeTruthy();
+    await callCached();
+    await callCached();
+    expect(providerCalls).toBe(1);
 
     cb.clearCache();
-    const stats = cb.getCacheStats();
-    expect(stats.size).toBe(0);
+    await callCached();
+    expect(providerCalls).toBe(2);
   });
 
   it("clearCache with service/operation only removes matching entries", async () => {
-    const operation = async () => ({ cached: true });
+    const providerCalls: string[] = [];
+    const callCached = (service: string, operationName: string) =>
+      cb.call(
+        service,
+        operationName,
+        async () => {
+          providerCalls.push(service);
+          return { cached: true };
+        },
+        [],
+        {
+          maxRetries: 0,
+          cacheEnabled: true,
+          cacheTtl: 60_000,
+          cacheKeyDiscriminant: "tenant-a",
+          ...LENIENT_BREAKER_OPTS,
+        }
+      );
 
-    await cb.call("svc-x", "op-x", operation, [], {
-      maxRetries: 0,
-      cacheEnabled: true,
-      cacheTtl: 60_000,
-      cacheKeyDiscriminant: "tenant-a",
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    await cb.call("svc-y", "op-y", operation, [], {
-      maxRetries: 0,
-      cacheEnabled: true,
-      cacheTtl: 60_000,
-      cacheKeyDiscriminant: "tenant-a",
-      ...LENIENT_BREAKER_OPTS,
-    });
-
-    const beforeClear = cb.getCacheStats().size;
-    expect(beforeClear >= 2).toBeTruthy();
+    await callCached("svc-x", "op-x");
+    await callCached("svc-y", "op-y");
+    await callCached("svc-x", "op-x");
+    expect(providerCalls).toEqual(["svc-x", "svc-y"]);
 
     cb.clearCache("svc-x", "op-x");
-    const afterClear = cb.getCacheStats();
-
+    await callCached("svc-x", "op-x");
     // svc-y:op-y should still be cached
-    const hasY = afterClear.entries.some((e) => e.key.startsWith("svc-y:op-y:"));
-    expect(hasY).toBeTruthy();
+    await callCached("svc-y", "op-y");
+    expect(providerCalls).toEqual(["svc-x", "svc-y", "svc-x"]);
   });
 });

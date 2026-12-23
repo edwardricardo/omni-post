@@ -4,7 +4,7 @@
  *   tenant-guard enrollment. `ProjectMember` has NO live HTTP route (its single
  *   reader `findByProjectId` is a dead adapter method), so isolation is proven at
  *   the repository / guarded-client layer rather than over HTTP: a guarded client
- *   built exactly like production (`base.$extends(tenantGuardExtension(...))`) plus
+ *   built exactly like production (`base.$extends(tenantGuardWithGucBindingExtension(...))`) plus
  *   the real ALS provider and the real `PrismaCustomerUserRepository`.
  *
  *   Proves, against a REAL database with two tenants (A, B):
@@ -31,10 +31,10 @@ import { randomUUID } from "node:crypto";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import {
-  tenantGuardExtension,
   TenantContextMissingError,
   TenantContextMismatchError,
 } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import {
   getTenantContext,
   getSystemContext,
@@ -109,10 +109,10 @@ describe("ProjectMember — two-tenant isolation (MERGE-BLOCKING)", () => {
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard),
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding),
     // driven by the real ALS provider.
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     repo = new PrismaCustomerUserRepository(guarded);

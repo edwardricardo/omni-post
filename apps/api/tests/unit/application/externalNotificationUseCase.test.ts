@@ -13,19 +13,17 @@ import { ConfigureExternalNotificationUseCase } from "@core/external-notificatio
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import type { ExternalNotificationConfigData } from "@core/domain/repositories/ExternalNotificationConfigRepository.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 const ACCOUNT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const PROJECT_ID = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
 
 function makeProject(): Project {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.generate(), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 }
 
 function makeRepo() {

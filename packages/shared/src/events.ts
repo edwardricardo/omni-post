@@ -128,15 +128,6 @@ export const UserActionEventSchema = z.object({
   sessionId: z.string().optional(),
 });
 
-// System events
-export const SystemHealthEventSchema = z.object({
-  component: z.string(),
-  status: z.enum(["healthy", "degraded", "unhealthy"]),
-  metrics: z.record(z.string(), z.number()),
-  timestamp: z.date(),
-  details: z.string().optional(),
-});
-
 // Event type definitions
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
 export type PostDeletedEvent = EventStoreEvent<z.infer<typeof PostDeletedEventSchema>>;
@@ -149,7 +140,6 @@ export type ChannelRateLimitReachedEvent = EventStoreEvent<
 >;
 
 export type UserActionEvent = EventStoreEvent<z.infer<typeof UserActionEventSchema>>;
-export type SystemHealthEvent = EventStoreEvent<z.infer<typeof SystemHealthEventSchema>>;
 
 // Event constants
 export const EVENT_TYPES = {

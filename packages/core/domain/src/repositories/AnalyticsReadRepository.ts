@@ -4,7 +4,7 @@
  * @layer domain
  */
 
-import type { AnalyticsDto, PostDto, ChannelDto, ProviderKind } from "./ReadModelDtos.js";
+import type { AnalyticsDto, PostDto, ChannelDto } from "./ReadModelDtos.js";
 
 // ---------------------------------------------------------------------------
 // Composite types (eager-include shapes)
@@ -68,40 +68,6 @@ export interface EngagementMetrics {
 }
 
 // ---------------------------------------------------------------------------
-// Summary DTOs
-// ---------------------------------------------------------------------------
-
-/**
- * Daily aggregated analytics summary for a channel/post combination.
- */
-export interface DailySummaryDto {
-  date: Date;
-  postId: string | null;
-  channelId: string;
-  provider: ProviderKind;
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  records: number;
-}
-
-/**
- * Monthly aggregated analytics summary for a channel/post combination.
- */
-export interface MonthlySummaryDto {
-  month: Date;
-  postId: string | null;
-  channelId: string;
-  provider: ProviderKind;
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  records: number;
-}
-
-// ---------------------------------------------------------------------------
 // Port interface
 // ---------------------------------------------------------------------------
 
@@ -149,18 +115,4 @@ export interface AnalyticsReadRepositoryPort {
    * Pure-sync aggregation: compute engagement totals from a set of analytics rows.
    */
   aggregateEngagement(analytics: AnalyticsDto[]): EngagementMetrics;
-
-  /**
-   * Return daily aggregated summaries for a channel within a date range.
-   */
-  getDailySummary(channelId: string, startDate: Date, endDate: Date): Promise<DailySummaryDto[]>;
-
-  /**
-   * Return monthly aggregated summaries for a channel within a date range.
-   */
-  getMonthlySummary(
-    channelId: string,
-    startDate: Date,
-    endDate: Date
-  ): Promise<MonthlySummaryDto[]>;
 }

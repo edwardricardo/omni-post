@@ -1,7 +1,7 @@
 /**
  * @file aggregates.post.test.ts
  * @description Comprehensive PostAggregate tests — state machine, validation, domain events,
- *   media operations, review flow, and boundary conditions.
+ *   media operations, and boundary conditions.
  * @layer domain
  */
 
@@ -18,7 +18,6 @@ import {
   PostContentUpdated,
   PostPublished,
   PostCancelled,
-  PostSubmittedForReview,
 } from "@core/domain/index.js";
 import {
   PostUnscheduled,
@@ -318,31 +317,6 @@ describe("PostAggregate", () => {
       post.startPublishing(["X"]);
       post.markAsPublished({ X: { success: true } });
       const result = post.cancel();
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("submitForReview()", () => {
-    it("transitions DRAFT → PENDING_REVIEW", () => {
-      const post = createDraft();
-      const result = post.submitForReview();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.PENDING_REVIEW);
-      expect(post.isPendingReview).toBe(true);
-    });
-
-    it("raises PostSubmittedForReview event", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.submitForReview();
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostSubmittedForReview)).toBe(true);
-    });
-
-    it("rejects from SCHEDULED status", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.submitForReview();
       expect(result.ok).toBe(false);
     });
   });

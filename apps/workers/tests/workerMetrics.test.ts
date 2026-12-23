@@ -35,12 +35,6 @@ describe("WorkerMetrics", () => {
       assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
     });
 
-    it("should store the correlation ID for the dedupe key", () => {
-      const id = metrics.generateCorrelationId("key-1");
-      const retrieved = metrics.getCorrelationId("key-1");
-      assert.strictEqual(retrieved, id);
-    });
-
     it("should increment the correlation tracker gauge", async () => {
       metrics.generateCorrelationId("key-1");
       metrics.generateCorrelationId("key-2");
@@ -54,19 +48,10 @@ describe("WorkerMetrics", () => {
       const id2 = metrics.generateCorrelationId("same-key");
 
       assert.notStrictEqual(id1, id2);
-      assert.strictEqual(metrics.getCorrelationId("same-key"), id2);
     });
   });
 
   describe("removeCorrelationId", () => {
-    it("should remove the tracked correlation ID", () => {
-      metrics.generateCorrelationId("key-remove");
-      assert.ok(metrics.getCorrelationId("key-remove"));
-
-      metrics.removeCorrelationId("key-remove");
-      assert.strictEqual(metrics.getCorrelationId("key-remove"), undefined);
-    });
-
     it("should decrement the correlation tracker gauge", async () => {
       metrics.generateCorrelationId("key-a");
       metrics.generateCorrelationId("key-b");

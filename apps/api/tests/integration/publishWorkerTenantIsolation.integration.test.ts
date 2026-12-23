@@ -222,13 +222,19 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
     resolver = new CredentialResolver(repo);
     recorder = new ChannelAuthFailureRecorder({ prisma: base });
 
-    const post = await repo.createPost({
-      projectId: tenantA.projectId,
-      locale: "es",
-      body: `${TAG} body`,
+    const post = await base.post.create({
+      data: { projectId: tenantA.projectId, accountId: tenantA.accountId },
     });
-    assert.ok(post.ok, "seed post must be created");
-    postId = post.value.id;
+    await base.postContent.create({
+      data: {
+        postId: post.id,
+        accountId: tenantA.accountId,
+        locale: "es",
+        body: `${TAG} body`,
+        tags: [],
+      },
+    });
+    postId = post.id;
   });
 
   after(async () => {
@@ -246,7 +252,7 @@ describe("Publish worker — two-tenant isolation (MERGE-BLOCKING)", { concurren
     await base.channel.deleteMany({ where: { id: { in: channelIds } } }).catch(() => undefined);
     await base.project.deleteMany({ where: { id: { in: projectIds } } }).catch(() => undefined);
     await base.account.deleteMany({ where: { id: { in: accountIds } } }).catch(() => undefined);
-    await repo.close();
+    await base.$disconnect();
   });
 
   describe("credential resolution is confined to the caller's tenant", () => {

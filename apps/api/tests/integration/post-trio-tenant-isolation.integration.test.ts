@@ -24,7 +24,7 @@
  *   ## The client under test
  *
  *   The guarded client is built exactly as production wires it: a base client
- *   extended with `tenantGuardExtension`. The base is the OWNER channel, so row
+ *   extended with `tenantGuardWithGucBindingExtension`. The base is the OWNER channel, so row
  *   security is bypassed on this connection and the guard is the ONLY thing
  *   under measurement — an isolation result here cannot be a borrowed RLS
  *   result. Fixtures are raw SQL through `helpers/postTrioFixtures.ts` so the
@@ -36,10 +36,8 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "@infra/prisma";
-import {
-  tenantGuardExtension,
-  TenantContextMissingError,
-} from "@infra/prisma/extensions/tenantGuard.js";
+import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { createApp } from "../../src/index.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import {
@@ -219,7 +217,7 @@ describe("Post trio — data-layer tenant isolation", () => {
     tenantB = await seedTenant("b");
 
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     app = await createApp();

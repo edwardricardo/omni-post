@@ -5,9 +5,6 @@
  * @layer infrastructure
  */
 import { FacebookApiClient, FacebookCredentials } from "../apiClient.js";
-import { createLogger } from "@observability/logger";
-
-const logger = createLogger("provider:facebook:stories");
 
 export interface FacebookStoryMedia {
   id: string;
@@ -267,62 +264,6 @@ export class FacebookStoriesApi {
         };
       }
     );
-  }
-
-  /**
-   * @method deleteStory
-   * @description Deletes a story with a DELETE on its Graph API node. A failure is logged and
-   *   reported as `false` instead of being raised.
-   * @param storyId - The Graph API id of the story
-   * @returns `true` when the response reports success, `false` otherwise or when the request
-   *   fails.
-   */
-  async deleteStory(storyId: string): Promise<boolean> {
-    try {
-      const response = await this.apiClient.makeApiRequest(`/${storyId}`, {
-        method: "DELETE",
-      });
-
-      const result = await response.json();
-      return result.success === true;
-    } catch (error) {
-      logger.error({ err: error }, "Failed to delete story");
-      return false;
-    }
-  }
-
-  /**
-   * @method getStoryViewers
-   * @description Reads the viewers of a story with a GET on its `story_viewers` edge, which
-   *   may need extra permissions. A failure is logged as a warning and not raised.
-   * @param storyId - The Graph API id of the story
-   * @returns The id, name and, when present, profile picture URL of each viewer; an empty list
-   *   when the request fails.
-   */
-  async getStoryViewers(
-    storyId: string
-  ): Promise<Array<{ id: string; name: string; profilePicture?: string }>> {
-    try {
-      const response = await this.apiClient.makeApiRequest(
-        `/${storyId}/story_viewers?fields=id,name,picture`
-      );
-
-      const data = await response.json();
-
-      return (data.data || []).map(
-        (viewer: { id: string; name: string; picture?: { data?: { url?: string } } }) => ({
-          id: viewer.id,
-          name: viewer.name,
-          ...(viewer.picture?.data?.url ? { profilePicture: viewer.picture.data.url } : {}),
-        })
-      );
-    } catch (error) {
-      logger.warn(
-        { err: error },
-        "Failed to get story viewers (may require additional permissions)"
-      );
-      return [];
-    }
   }
 
   /**

@@ -1,0 +1,47 @@
+[
+  {
+    "id": "removal-2-b-01-project-create",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/entities.test.ts::should create a new project",
+      "apps/api/tests/unit/domain/entities.test.ts::should reject empty name #2",
+      "apps/api/tests/unit/domain/entities.test.ts::should reject name over 100 characters",
+      "apps/api/tests/unit/domain/entities.test.ts::should create with custom locale",
+      "apps/api/tests/unit/domain/entities.test.ts::creates a project in each content locale, es and en",
+      "apps/api/tests/unit/domain/entities.test.ts::refuses to create a project in a locale outside CONTENT_LOCALES (fr, pt)"
+    ],
+    "subject": "packages/core/domain/src/entities/Project.ts",
+    "search": "    this._name = newName.trim();",
+    "replace": "    this._name = newName;",
+    "note": "The six blocks call `Project.create`, a method the entity does not have, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. A project is created by the POST route of `projectRoutes.ts`, whose schema and answers `projectRoutes.test.ts` pins. The mutation stores the new name of `updateName` untrimmed; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-2-b-02-project-update",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/entities.test.ts",
+    "blocks": ["apps/api/tests/unit/domain/entities.test.ts::should update name and description"],
+    "subject": "packages/core/domain/src/entities/Project.ts",
+    "search": "    this._name = newName.trim();",
+    "replace": "    this._name = \"\";",
+    "note": "The base body builds its project with `Project.create`, a method the entity does not have, so it fails on the new code; the head body builds it with `Project.reconstitute` from the same values and keeps every assertion on `updateName` and `updateDescription`, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation stores an empty name; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-2-b-03-crisis-use-cases",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should enter crisis mode successfully",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if already in crisis mode",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should exit crisis mode successfully",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if not in crisis mode",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return crisis status when in crisis mode",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return not in crisis when project is normal",
+      "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should include crisis history"
+    ],
+    "subject": "packages/core/domain/src/entities/Project.ts",
+    "search": "    this._isInCrisisMode = true;",
+    "replace": "    this._isInCrisisMode = false;",
+    "note": "Each base body builds its project with `Project.create`, a method the entity does not have, so it fails on the new code; each head body builds it with `Project.reconstitute` from the same values and keeps every assertion on the use case, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation leaves a project out of crisis mode when it enters it; the clean runs decide the case, so its mutated runs are not read."
+  }
+]

@@ -188,15 +188,6 @@ export class PublishStatus {
   }
 
   /**
-   * @method isPendingReview
-   * @description Returns true if the status is PENDING_REVIEW.
-   * @returns Whether the status is PENDING_REVIEW
-   */
-  isPendingReview(): boolean {
-    return this._value === PUBLISH_STATUS.PENDING_REVIEW;
-  }
-
-  /**
    * @method isCancelled
    * @description Returns true if the status is CANCELLED.
    * @returns Whether the status is CANCELLED

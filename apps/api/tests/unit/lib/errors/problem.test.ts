@@ -614,7 +614,7 @@ describe("toProblem", () => {
 
   describe("any other failure", () => {
     it("keeps the failure status a value carries, REQUEST_REFUSED below 500 and INTERNAL_ERROR at 500 or above, and logs its code", () => {
-      const providerError = ProviderError.badRequest("youtube", "quota of project 123 exhausted");
+      const providerError = ProviderError.unauthorized("youtube", "quota of project 123 exhausted");
       const carrier = Object.assign(new Error("upstream down"), { statusCode: 503 });
       const serialization = new ResponseSerializationError("GET", "/drafts", {
         cause: new z.ZodError([]),
@@ -625,14 +625,14 @@ describe("toProblem", () => {
       );
 
       expect(answers.map(({ problem }) => problem)).toEqual([
-        refusedProblem(400),
+        refusedProblem(401),
         internalProblem(503),
         internalProblem(500),
       ]);
       expect(
         answers.map(({ source, loggedCode, severity }) => [source, loggedCode, severity])
       ).toEqual([
-        ["status-carrier", "BAD_REQUEST", "error"],
+        ["status-carrier", "AUTH_INVALID_CREDENTIALS", "error"],
         ["status-carrier", "INTERNAL_ERROR", "error"],
         ["status-carrier", "FST_ERR_RESPONSE_SERIALIZATION", "error"],
       ]);

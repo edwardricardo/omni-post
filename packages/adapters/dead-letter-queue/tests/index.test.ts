@@ -8,8 +8,7 @@
  * Framework: vitest
  */
 
-import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
-import assert from "node:assert/strict";
+import { describe, it, beforeEach, vi, expect } from "vitest";
 
 // ── Mock infrastructure modules BEFORE importing the source ──────────────────
 
@@ -99,18 +98,13 @@ vi.mock("@observability/logger", () => ({
 
 let createDeadLetterQueue: typeof import("../src/index.js").createDeadLetterQueue;
 let getDeadLetterQueue: typeof import("../src/index.js").getDeadLetterQueue;
-let resetDeadLetterQueue: typeof import("../src/index.js").resetDeadLetterQueue;
 
-beforeAll(async () => {
+// The manager is a singleton of its module, so each test loads a fresh module.
+beforeEach(async () => {
+  vi.resetModules();
   const mod = await import("../src/index.js");
   createDeadLetterQueue = mod.createDeadLetterQueue;
   getDeadLetterQueue = mod.getDeadLetterQueue;
-  resetDeadLetterQueue = mod.resetDeadLetterQueue;
-});
-
-afterAll(() => {
-  // Ensure the singleton is cleared so other tests start clean
-  resetDeadLetterQueue?.();
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -119,12 +113,7 @@ afterAll(() => {
 
 describe("createDeadLetterQueue()", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("is idempotent — returns the SAME instance on repeated calls", () => {
@@ -136,12 +125,7 @@ describe("createDeadLetterQueue()", { concurrent: false }, () => {
 
 describe("getDeadLetterQueue()", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("returns null when no manager has been created yet", () => {
@@ -155,45 +139,13 @@ describe("getDeadLetterQueue()", { concurrent: false }, () => {
   });
 });
 
-describe("resetDeadLetterQueue()", { concurrent: false }, () => {
-  beforeEach(() => {
-    resetDeadLetterQueue();
-    vi.clearAllMocks();
-  });
-
-  it("resets the singleton so getDeadLetterQueue() returns null", () => {
-    createDeadLetterQueue({ redisUrl: "redis://localhost:6379" });
-    assert.ok(getDeadLetterQueue() !== null, "should have a manager before reset");
-    resetDeadLetterQueue();
-    expect(getDeadLetterQueue()).toBe(null);
-  });
-
-  it("allows a new instance to be created after reset", () => {
-    const first = createDeadLetterQueue({ redisUrl: "redis://localhost:6379" });
-    resetDeadLetterQueue();
-    const second = createDeadLetterQueue({ redisUrl: "redis://localhost:6379" });
-    expect(first).not.toBe(second);
-  });
-
-  it("is safe to call multiple times", () => {
-    resetDeadLetterQueue();
-    resetDeadLetterQueue();
-    expect(getDeadLetterQueue()).toBe(null);
-  });
-});
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Default configuration values
 // ─────────────────────────────────────────────────────────────────────────────
 
 describe("DeadLetterQueueManager — default config", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("applies correct default values when only redisUrl is provided", () => {
@@ -227,14 +179,9 @@ describe("DeadLetterQueueManager — default config", { concurrent: false }, () 
 
 describe("Priority ordering", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     queueAddCalls.length = 0;
     uuidCounter = 0;
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("assigns correct priority scores (critical > high > normal > low)", async () => {

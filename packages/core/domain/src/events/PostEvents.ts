@@ -320,34 +320,6 @@ export class PostMediaRemoved extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a post is submitted for review
- */
-export class PostSubmittedForReview extends BaseDomainEvent {
-  readonly eventType = "PostSubmittedForReview";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly projectId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the post and the project whose review queue it entered.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      projectId: this.projectId,
-    };
-  }
-}
-
-/**
  * Union type of all post events
  */
 export type PostEvent =
@@ -360,5 +332,4 @@ export type PostEvent =
   | PostPublishingFailed
   | PostCancelled
   | PostMediaAdded
-  | PostMediaRemoved
-  | PostSubmittedForReview;
+  | PostMediaRemoved;

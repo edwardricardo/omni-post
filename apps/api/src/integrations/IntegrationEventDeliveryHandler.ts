@@ -47,7 +47,6 @@ export const INTEGRATION_EVENT_NAMES: Readonly<Record<string, string>> = Object.
   PostCancelled: "post.cancelled",
   PostMediaAdded: "post.media_added",
   PostMediaRemoved: "post.media_removed",
-  PostSubmittedForReview: "post.submitted_for_review",
 });
 
 /**
@@ -61,6 +60,13 @@ export const HANDLED_EVENT_TYPES: ReadonlyArray<string> = Object.freeze(
 export class IntegrationEventDeliveryHandler implements DomainEventHandler<DomainEvent> {
   constructor(private readonly trigger: TriggerIntegrationEventService) {}
 
+  /**
+   * @method handle
+   * @description Fires the public integration event mapped to the domain event, or nothing when
+   *   the event is not in the public catalog. A failure before the fan-out is logged and rethrown,
+   *   so the outbox relay retries the dispatch.
+   * @param event - The domain event the outbox relay dispatched
+   */
   async handle(event: DomainEvent): Promise<void> {
     const integrationEventName = INTEGRATION_EVENT_NAMES[event.eventType];
     if (!integrationEventName) {

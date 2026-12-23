@@ -9,7 +9,6 @@
  */
 
 import { afterEach, describe, it, expect, vi } from "vitest";
-import assert from "node:assert/strict";
 import { fixedClock } from "@packages/vitest-shared/determinism";
 import {
   Channel,
@@ -621,87 +620,18 @@ describe("Domain Entities", () => {
   describe("Project Entity", () => {
     const accountId = AccountId.generate();
 
-    it("should create a new project", () => {
-      const result = Project.create({
-        accountId,
-        name: "My Project",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.name).toBe("My Project");
-        expect(result.value.toJSON().locale).toBe("en");
-      }
-    });
-
-    it("should reject empty name", () => {
-      const result = Project.create({
-        accountId,
-        name: "",
-      });
-
-      expect(result.ok).toBeFalsy();
-    });
-
-    it("should reject name over 100 characters", () => {
-      const result = Project.create({
-        accountId,
-        name: "A".repeat(101),
-      });
-
-      expect(result.ok).toBeFalsy();
-    });
-
-    it("should create with custom locale", () => {
-      const result = Project.create({
-        accountId,
-        name: "Test",
-        locale: "en",
-      });
-
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        expect(result.value.toJSON().locale).toBe("en");
-      }
-    });
-
-    it("creates a project in each content locale, es and en", () => {
-      for (const locale of ["es", "en"] as const) {
-        const result = Project.create({ accountId, name: "Test", locale });
-
-        assert.ok(result.ok);
-        expect(result.value.toJSON().locale).toBe(locale);
-      }
-    });
-
-    it("refuses to create a project in a locale outside CONTENT_LOCALES (fr, pt)", () => {
-      for (const locale of ["fr", "pt"]) {
-        // canon-exception: test-fixture
-        const result = Project.create({ accountId, name: "Test", locale: locale as never });
-
-        assert.ok(!result.ok);
-        expect(result.error).toBeInstanceOf(InvalidValueError);
-        expect(result.error).toMatchObject({ field: "locale", value: locale });
-      }
-    });
-
     it("should update name and description", () => {
-      const result = Project.create({
+      const project = Project.reconstitute(ProjectId.generate(), {
         accountId,
         name: "Original",
       });
 
-      expect(result.ok).toBeTruthy();
-      if (result.ok) {
-        const project = result.value;
+      const nameResult = project.updateName("Updated Name");
+      expect(nameResult.ok).toBeTruthy();
+      expect(project.name).toBe("Updated Name");
 
-        const nameResult = project.updateName("Updated Name");
-        expect(nameResult.ok).toBeTruthy();
-        expect(project.name).toBe("Updated Name");
-
-        project.updateDescription("A description");
-        expect(project.toJSON().description).toBe("A description");
-      }
+      project.updateDescription("A description");
+      expect(project.toJSON().description).toBe("A description");
     });
   });
 });

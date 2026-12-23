@@ -258,16 +258,6 @@ export class WorkerMetrics {
   }
 
   /**
-   * @method getCorrelationId
-   * @description Look up the correlation UUID previously minted for a dedupe key.
-   * @param dedupeKey - Job-level dedupe key.
-   * @returns The correlation UUID, or undefined when none is registered.
-   */
-  getCorrelationId(dedupeKey: string): string | undefined {
-    return this.correlationIds.get(dedupeKey);
-  }
-
-  /**
    * @method removeCorrelationId
    * @description Drop the correlation entry for a dedupe key and decrement the
    *              in-flight gauge.

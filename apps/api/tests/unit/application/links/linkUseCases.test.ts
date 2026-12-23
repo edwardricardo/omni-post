@@ -43,12 +43,10 @@ function createMockRepository() {
 }
 
 const makeProject = (): Project => {
-  const result = Project.create({
+  return Project.reconstitute(ProjectId.generate(), {
     accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
     name: "Test Project",
   });
-  if (!result.ok) throw new Error("fixture: Project.create failed");
-  return result.value;
 };
 
 // Narrow ProjectRepositoryPort mock — the Create use case only calls findById.

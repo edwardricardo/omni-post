@@ -1,7 +1,7 @@
 /**
  * @file roiCalculator.ts
  * @description Orchestrates the ROI calculation pipeline by delegating to CostCalculator,
- *              RevenueCalculator, ROIMetrics, ROIForecasting, and ROIRecommendations.
+ *              RevenueCalculator, ROIMetrics, and ROIRecommendations.
  * @layer infrastructure
  * All types are defined in ./roi/types.ts and re-exported from here for
  * backwards compatibility with existing consumers.
@@ -21,7 +21,6 @@ import type {
 import { CostCalculator } from "./roi/CostCalculator.js";
 import { RevenueCalculator } from "./roi/RevenueCalculator.js";
 import { ROIMetrics } from "./roi/ROIMetrics.js";
-import { ROIForecasting } from "./roi/ROIForecasting.js";
 import { ROIRecommendations } from "./roi/ROIRecommendations.js";
 import type {
   ROICalculationOptions,
@@ -53,7 +52,6 @@ export class ROICalculator {
   private readonly costCalculator: CostCalculator;
   private readonly revenueCalculator: RevenueCalculator;
   private readonly roiMetrics: ROIMetrics;
-  private readonly roiForecasting: ROIForecasting;
   private readonly roiRecommendations: ROIRecommendations;
 
   private readonly defaultCostModel: CostModel;
@@ -70,7 +68,6 @@ export class ROICalculator {
     this.costCalculator = new CostCalculator();
     this.revenueCalculator = new RevenueCalculator();
     this.roiMetrics = new ROIMetrics(this.revenueCalculator, this.costCalculator);
-    this.roiForecasting = new ROIForecasting();
     this.roiRecommendations = new ROIRecommendations();
 
     this.defaultCostModel = this.costCalculator.getDefaultCostModel();
@@ -82,7 +79,13 @@ export class ROICalculator {
   // ---------------------------------------------------------------------------
 
   /**
-   * Calculate comprehensive ROI metrics.
+   * @method calculateROI
+   * @description Reads the ROI of an account, or of one project, through the cache (600 seconds, tag
+   *              `analytics:roi`): total cost and revenue with their breakdowns, the overall ROI, the ROI by
+   *              provider, content type and time range, and the recommendations. A failed computation is logged
+   *              and thrown.
+   * @param options - Account, optional project, period, providers and cost model
+   * @returns The ROI calculation
    */
   async calculateROI(options: ROICalculationOptions): Promise<ROICalculation> {
     const cacheKey = this.generateCacheKey(options);
@@ -184,7 +187,10 @@ export class ROICalculator {
   }
 
   /**
-   * Track a conversion event.
+   * @method trackConversion
+   * @description Records a conversion through the conversion port, then adds it to the source's real-time
+   *              counters in Redis. A failed record is logged and thrown; a failed counter update is only logged.
+   * @param conversion - The conversion event
    */
   async trackConversion(conversion: ConversionTracking): Promise<void> {
     try {
@@ -207,7 +213,11 @@ export class ROICalculator {
   }
 
   /**
-   * Calculate cost attribution for different activities.
+   * @method calculateCostAttribution
+   * @description Attributes the cost of the period to its activities: content creation, personnel, platform
+   *              subscriptions, tools and advertising.
+   * @param options - Account, optional project, period and cost model
+   * @returns The cost of each activity and its share of the total, in percent
    */
   async calculateCostAttribution(
     options: ROICalculationOptions
@@ -222,62 +232,19 @@ export class ROICalculator {
     return this.costCalculator.calculateCostAttribution(postsData, costModel, startDate, endDate);
   }
 
-  /**
-   * Generate ROI forecast based on historical data.
-   */
-  async generateROIForecast(
-    options: ROICalculationOptions,
-    forecastMonths = 6
-  ): Promise<{
-    monthlyForecasts: Array<{
-      month: string;
-      projectedCosts: number;
-      projectedRevenue: number;
-      projectedROI: number;
-      confidence: number;
-    }>;
-    totalProjection: {
-      totalCosts: number;
-      totalRevenue: number;
-      totalROI: number;
-    };
-    keyAssumptions: string[];
-  }> {
-    try {
-      const historicalEndDate = options.startDate ?? new Date();
-      const historicalStartDate = new Date(historicalEndDate.getTime() - 90 * 24 * 60 * 60 * 1000);
-
-      const [historicalAnalytics, historicalPosts, historicalConversions] = await Promise.all([
-        this.getAnalyticsData(
-          { ...options, timeRange: "90d" },
-          historicalStartDate,
-          historicalEndDate
-        ),
-        this.getPostsData({ ...options, timeRange: "90d" }, historicalStartDate, historicalEndDate),
-        this.getConversionsData(
-          { ...options, timeRange: "90d" },
-          historicalStartDate,
-          historicalEndDate
-        ),
-      ]);
-
-      return this.roiForecasting.generateROIForecast(
-        historicalAnalytics,
-        historicalPosts,
-        historicalConversions,
-        forecastMonths
-      );
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error generating ROI forecast");
-      throw error;
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Public helpers (used by tests and ROICalculatorAdapter)
   // ---------------------------------------------------------------------------
 
-  /** Exposed for backwards compatibility with ROICalculator tests and adapter. */
+  /**
+   * @method calculateCosts
+   * @description Calculates the cost breakdown of a set of posts over a period.
+   * @param postsData - The posts of the period
+   * @param costModel - The cost model applied to them
+   * @param startDate - Start of the period
+   * @param endDate - End of the period
+   * @returns The cost breakdown
+   */
   public calculateCosts(
     postsData: PostDataPoint[],
     costModel: CostModel,
@@ -287,7 +254,14 @@ export class ROICalculator {
     return this.costCalculator.calculateCosts(postsData, costModel, startDate, endDate);
   }
 
-  /** Exposed for backwards compatibility. */
+  /**
+   * @method calculateRevenue
+   * @description Calculates the revenue breakdown of a set of analytics rows and conversions.
+   * @param analyticsData - The analytics rows of the period
+   * @param conversionsData - The conversions of the period
+   * @param revenueModel - The revenue model applied to them
+   * @returns The revenue breakdown
+   */
   public calculateRevenue(
     analyticsData: AnalyticsDataPoint[],
     conversionsData: ConversionDataPoint[],
@@ -296,12 +270,25 @@ export class ROICalculator {
     return this.revenueCalculator.calculateRevenue(analyticsData, conversionsData, revenueModel);
   }
 
-  /** Generate the Redis cache key for a given set of options. */
+  /**
+   * @method generateCacheKey
+   * @description Builds the cache key of an ROI query from its account, project, time range and providers.
+   * @param options - The options of the ROI query
+   * @returns The cache key
+   */
   public generateCacheKey(options: ROICalculationOptions): string {
     return `${this.cachePrefix}${options.accountId}_${options.projectId ?? "all"}_${options.timeRange}_${options.providers?.join(",") ?? "all"}`;
   }
 
-  /** Compute date range boundaries from a TimeRange identifier. */
+  /**
+   * @method calculateDateRange
+   * @description Computes the boundaries of a time range, counted back from its end. A custom range with no
+   *              start covers 30 days.
+   * @param timeRange - The time range identifier
+   * @param startDate - Start of a custom range; ignored for any other range
+   * @param endDate - End of the range; defaults to now
+   * @returns The start and the end of the range
+   */
   public calculateDateRange(
     timeRange: TimeRange,
     startDate?: Date,
@@ -332,11 +319,6 @@ export class ROICalculator {
     }
 
     return { startDate: start, endDate: end };
-  }
-
-  /** Return the seasonal multiplier for a given month (0 = January). */
-  public getSeasonalFactor(month: number): number {
-    return this.roiForecasting.getSeasonalFactor(month);
   }
 
   // ---------------------------------------------------------------------------

@@ -23,7 +23,7 @@ import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { type PrismaClient } from "@infra/prisma";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { createSagaContext, type SagaInstance } from "@shared/types/saga.js";
 import { InMemoryEventDispatcher } from "@core/domain/index.js";
@@ -155,7 +155,7 @@ export class PublishNowPromotionHarness {
   async setUp(): Promise<void> {
     this.base = createSeedPrismaClient();
     this.guarded = this.base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(this.base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     // This suite boots real saga managers, and a boot loads and dispatches every

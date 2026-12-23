@@ -1,6 +1,6 @@
 /**
  * @file setupAnalyticsUseCases.ts
- * @description Registers all analytics, ML, campaign, historical analytics, and UTM
+ * @description Registers all analytics, ML, campaign, and UTM
  *              use cases in the DI container.
  *              Extracted from setupUseCases.ts for domain-based modularization.
  * @layer infrastructure
@@ -35,7 +35,6 @@ import {
   ListCampaignsQuery,
   GetCampaignQuery,
 } from "@core/campaigns/index.js";
-import { GetHistoricalAnalyticsQuery } from "@core/analytics/GetHistoricalAnalyticsQuery.js";
 import { GenerateUTMLinksUseCase } from "@core/utm/index.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import type { AnalyticsWriteRepository } from "@core/domain/repositories/AnalyticsWriteRepository.js";
@@ -54,7 +53,7 @@ import type { QueuePortRegistry } from "@ports/core";
 import { QUEUE_NAMES } from "@adapters/queue-bullmq";
 
 /**
- * @description Registers all analytics, ML, campaign, historical analytics, and UTM use cases in
+ * @description Registers all analytics, ML, campaign, and UTM use cases in
  *   the container.
  * @param container - The DI container the registrations are added to
  */
@@ -200,16 +199,6 @@ export function setupAnalyticsUseCases(container: Container): void {
     () =>
       new GetCampaignQuery(
         container.resolve<CampaignQueryRepository>(TOKENS.CampaignQueryRepository)
-      ),
-    true
-  );
-
-  // Register Historical Analytics Query
-  container.register<GetHistoricalAnalyticsQuery>(
-    TOKENS.GetHistoricalAnalyticsQuery,
-    () =>
-      new GetHistoricalAnalyticsQuery(
-        container.resolve<AnalyticsReadRepositoryPort>(TOKENS.AnalyticsReadRepository)
       ),
     true
   );

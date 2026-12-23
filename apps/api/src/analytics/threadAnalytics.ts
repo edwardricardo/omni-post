@@ -41,24 +41,6 @@ interface ThreadPerformanceScore {
   recommendations: string[];
 }
 
-interface ThreadAnalyticsSummary {
-  totalThreads: number;
-  completedThreads: number;
-  avgCompletionRate: number;
-  avgEngagementRate: number;
-  topPerformingThreads: ThreadMetrics[];
-  engagementTrends: {
-    daily: Array<{ date: string; engagement: number; threads: number }>;
-    weekly: Array<{ week: string; engagement: number; threads: number }>;
-  };
-  strategyComparison: Array<{
-    strategy: string;
-    count: number;
-    avgEngagement: number;
-    avgCompletion: number;
-  }>;
-}
-
 export class ThreadAnalytics {
   private metrics: ApiMetrics;
   private readonly analyticsRepository: AnalyticsReadRepositoryPort;
@@ -250,112 +232,6 @@ export class ThreadAnalytics {
   }
 
   /**
-   * @method getAnalyticsSummary
-   * @description Summarizes the threads created in the last `days` days for a project, or for an account when no
-   *              project is given: totals, average completion and engagement, the five threads with the highest
-   *              engagement per tweet, the comparison by strategy and the daily and weekly engagement trends. With
-   *              neither a project nor an account no thread is read and the summary is empty.
-   * @param projectId - Project to scope the threads to; takes precedence over the account
-   * @param accountId - Account to scope the threads to when no project is given
-   * @param days - Length of the period in days; defaults to 30
-   * @returns The summary; an empty summary when the read failed (the failure is logged)
-   */
-  async getAnalyticsSummary(
-    projectId?: string,
-    accountId?: string,
-    days: number = 30
-  ): Promise<ThreadAnalyticsSummary> {
-    try {
-      const startDate = new Date(Date.now() - days * 24 * 60 * 60 * 1000);
-      const endDate = new Date();
-
-      // Get all threads in timeframe, scoped to a project or an account.
-      // A scope (projectId or accountId) is required for tenant-safe reads;
-      // with neither, no threads are returned and the empty summary applies.
-      const threads = projectId
-        ? await this.threadRepository.getByProjectIdAndTimeframe(projectId, startDate, endDate)
-        : accountId
-          ? await this.threadRepository.getByAccountIdAndTimeframe(accountId, startDate, endDate)
-          : [];
-
-      const totalThreads = threads.length;
-      const completedThreads = threads.filter((t) =>
-        t.tweets.every((tweet) => tweet.status === "PUBLISHED")
-      ).length;
-
-      const threadMetrics = await this.getThreadMetricsBatch(threads.map((t) => t.id));
-      const validMetrics = threadMetrics.filter(Boolean) as ThreadMetrics[];
-
-      const avgCompletionRate =
-        validMetrics.length > 0
-          ? validMetrics.reduce((sum, m) => sum + m.completionRate, 0) / validMetrics.length
-          : 0;
-
-      const avgEngagementRate =
-        validMetrics.length > 0
-          ? validMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / validMetrics.length
-          : 0;
-
-      // Top performing threads
-      const topPerformingThreads = validMetrics
-        .sort((a, b) => b.avgEngagementPerTweet - a.avgEngagementPerTweet)
-        .slice(0, 5);
-
-      // Strategy comparison
-      const strategyStats = new Map<
-        string,
-        { count: number; engagement: number; completion: number }
-      >();
-
-      validMetrics.forEach((metric) => {
-        const current = strategyStats.get(metric.strategy) || {
-          count: 0,
-          engagement: 0,
-          completion: 0,
-        };
-        current.count++;
-        current.engagement += metric.avgEngagementPerTweet;
-        current.completion += metric.completionRate;
-        strategyStats.set(metric.strategy, current);
-      });
-
-      const strategyComparison = Array.from(strategyStats.entries()).map(([strategy, stats]) => ({
-        strategy,
-        count: stats.count,
-        avgEngagement: stats.engagement / stats.count,
-        avgCompletion: stats.completion / stats.count,
-      }));
-
-      // Generate daily and weekly trends (simplified)
-      const engagementTrends = {
-        daily: await this.generateDailyTrends(validMetrics, days),
-        weekly: await this.generateWeeklyTrends(validMetrics, days),
-      };
-
-      return {
-        totalThreads,
-        completedThreads,
-        avgCompletionRate,
-        avgEngagementRate,
-        topPerformingThreads,
-        engagementTrends,
-        strategyComparison,
-      };
-    } catch (_error: unknown) {
-      analyticsLogger.error({ err: _error }, "Failed to get analytics summary");
-      return {
-        totalThreads: 0,
-        completedThreads: 0,
-        avgCompletionRate: 0,
-        avgEngagementRate: 0,
-        topPerformingThreads: [],
-        engagementTrends: { daily: [], weekly: [] },
-        strategyComparison: [],
-      };
-    }
-  }
-
-  /**
    * @method compareStrategies
    * @description Compares the thread strategies of a project, or of an account when no project is given: per
    *              strategy the average engagement per tweet, the average completion, the thread count and the share
@@ -461,58 +337,6 @@ export class ThreadAnalytics {
     if (score >= 0.6) return "good";
     if (score >= 0.4) return "average";
     return "poor";
-  }
-
-  private async generateDailyTrends(metrics: ThreadMetrics[], days: number) {
-    const trends: Array<{ date: string; engagement: number; threads: number }> = [];
-
-    for (let i = 0; i < days; i++) {
-      const date = new Date(Date.now() - i * 24 * 60 * 60 * 1000);
-      const dateStr = date.toISOString().split("T")[0];
-
-      const dayMetrics = metrics.filter((m) => m.createdAt.toISOString().split("T")[0] === dateStr);
-
-      const avgEngagement =
-        dayMetrics.length > 0
-          ? dayMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / dayMetrics.length
-          : 0;
-
-      trends.push({
-        date: dateStr!,
-        engagement: avgEngagement,
-        threads: dayMetrics.length,
-      });
-    }
-
-    return trends.reverse();
-  }
-
-  private async generateWeeklyTrends(metrics: ThreadMetrics[], days: number) {
-    const weeks = Math.ceil(days / 7);
-    const trends: Array<{ week: string; engagement: number; threads: number }> = [];
-
-    for (let i = 0; i < weeks; i++) {
-      const weekStart = new Date(Date.now() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
-      const weekEnd = new Date(Date.now() - i * 7 * 24 * 60 * 60 * 1000);
-
-      const weekMetrics = metrics.filter((m) => m.createdAt >= weekStart && m.createdAt < weekEnd);
-
-      const avgEngagement =
-        weekMetrics.length > 0
-          ? weekMetrics.reduce((sum, m) => sum + m.avgEngagementPerTweet, 0) / weekMetrics.length
-          : 0;
-
-      const weekStartStr = weekStart.toISOString().split("T")[0];
-      const weekEndStr = weekEnd.toISOString().split("T")[0];
-
-      trends.push({
-        week: weekStartStr && weekEndStr ? `${weekStartStr} - ${weekEndStr}` : "Unknown Week",
-        engagement: avgEngagement,
-        threads: weekMetrics.length,
-      });
-    }
-
-    return trends.reverse();
   }
 
   /**

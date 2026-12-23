@@ -585,7 +585,7 @@
   },
   "apps/api/src/custom-reports/customReportRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 22
+      "count": 18
     }
   },
   "apps/api/src/events/EventService.ts": {
@@ -848,7 +848,7 @@
       "count": 2
     },
     "errors/no-runtime-error": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaCustomerRoleRepository.ts": {
@@ -858,7 +858,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaCustomerUserRepository.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 10
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaDataBreachReportRepository.ts": {
@@ -1583,11 +1583,6 @@
       "count": 86
     }
   },
-  "apps/api/tests/unit/domain/crisisMode.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 29
-    }
-  },
   "apps/api/tests/unit/domain/domain-errors.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 2
@@ -1600,7 +1595,7 @@
   },
   "apps/api/tests/unit/domain/entities.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 29
+      "count": 23
     }
   },
   "apps/api/tests/unit/domain/linkTracking.test.ts": {
@@ -2119,11 +2114,6 @@
       "count": 1
     }
   },
-  "apps/workers/tests/worker.smoke.ts": {
-    "no-console": {
-      "count": 4
-    }
-  },
   "infra/prisma/scripts/backfill-admin-mfa-backup-codes.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -2179,11 +2169,6 @@
       "count": 1
     }
   },
-  "packages/adapters/db-prisma/src/AccountRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
   "packages/adapters/db-prisma/src/MentionRepository.ts": {
     "errors/no-runtime-error": {
       "count": 1
@@ -2191,15 +2176,12 @@
   },
   "packages/adapters/db-prisma/src/PostRepository.ts": {
     "errors/no-inline-error": {
-      "count": 7
-    },
-    "errors/no-runtime-error": {
-      "count": 1
+      "count": 6
     }
   },
   "packages/adapters/db-prisma/src/ProjectRepository.ts": {
     "errors/no-inline-error": {
-      "count": 7
+      "count": 1
     }
   },
   "packages/adapters/db-prisma/src/PublishLogRepository.ts": {
@@ -2233,11 +2215,6 @@
     },
     "errors/no-runtime-error": {
       "count": 3
-    }
-  },
-  "packages/adapters/db-prisma/src/resilience.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "packages/adapters/db-prisma/src/unitofwork/PrismaUnitOfWork.ts": {
@@ -2282,7 +2259,7 @@
   },
   "packages/adapters/queue-bullmq/src/dead-letter-queue-adapter.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 1
     }
   },
   "packages/adapters/queue-bullmq/src/queue-adapter.ts": {
@@ -2305,7 +2282,7 @@
   },
   "packages/adapters/queue-bullmq/tests/dead-letter-queue-adapter.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 4
+      "count": 2
     }
   },
   "packages/adapters/queue-bullmq/tests/queue-adapter.test.ts": {
@@ -2808,11 +2785,6 @@
       "count": 3
     }
   },
-  "packages/core/custom-reports/src/ScheduleCustomReportUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 7
-    }
-  },
   "packages/core/custom-reports/src/UpdateCustomReportUseCase.ts": {
     "errors/no-inline-error": {
       "count": 5
@@ -2865,7 +2837,7 @@
   },
   "packages/core/domain/src/aggregates/PostAggregate.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 11
     }
   },
   "packages/core/domain/src/aggregates/PostCommentAggregate.ts": {
@@ -2945,7 +2917,7 @@
   },
   "packages/core/domain/src/entities/Project.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 2
     }
   },
   "packages/core/domain/src/entities/RecurringPost.ts": {
@@ -3667,7 +3639,7 @@
   },
   "packages/providers/shared/src/ProviderError.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 4
     }
   },
   "packages/providers/shared/src/helpers.ts": {
@@ -3728,19 +3700,9 @@
       "count": 24
     }
   },
-  "packages/providers/youtube/src/analytics.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "packages/providers/youtube/src/apiClient.ts": {
     "errors/no-inline-error": {
       "count": 20
-    }
-  },
-  "packages/providers/youtube/src/communityFeatures.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/providers/youtube/src/liveStreaming.ts": {
@@ -3755,7 +3717,7 @@
   },
   "packages/providers/youtube/src/shorts.ts": {
     "errors/no-inline-error": {
-      "count": 5
+      "count": 3
     }
   },
   "packages/shared/src/channelCredentialsCrypto.ts": {

@@ -1,7 +1,7 @@
 /**
  * @file roiCalculator.test.ts
  * @description Unit tests for ROICalculator. Covers the pure-math helpers
- *              (date range, seasonal factor, cache key) and the prisma-free
+ *              (date range, cache key) and the prisma-free
  *              data paths now backed by injected ports: trackConversion maps
  *              lowercase domain literals to the UPPERCASE conversion port input,
  *              and calculateROI reads analytics/posts/conversions through the
@@ -53,8 +53,6 @@ function makeAnalyticsRepo(
       totalEngagement: 0,
       avgEngagementRate: 0,
     })),
-    getDailySummary: vi.fn(async () => []),
-    getMonthlySummary: vi.fn(async () => []),
     ...overrides,
   };
 }
@@ -146,31 +144,6 @@ describe("ROICalculator - Date Range Calculation", () => {
     const { startDate, endDate } = calc.calculateDateRange("custom", customStart, customEnd);
     expect(startDate.getTime()).toBe(customStart.getTime());
     expect(endDate.getTime()).toBe(customEnd.getTime());
-  });
-});
-
-describe("ROICalculator - Seasonal Factors", () => {
-  it("returns higher factor for November (holiday season)", () => {
-    const { calc } = makeCalculator();
-    expect(calc.getSeasonalFactor(10) > 1.0).toBeTruthy();
-  });
-
-  it("returns higher factor for December (holiday season)", () => {
-    const { calc } = makeCalculator();
-    expect(calc.getSeasonalFactor(11) > 1.0).toBeTruthy();
-  });
-
-  it("returns lower factor for February (slow season)", () => {
-    const { calc } = makeCalculator();
-    expect(calc.getSeasonalFactor(1) < 1.0).toBeTruthy();
-  });
-
-  it("returns factors within reasonable range", () => {
-    const { calc } = makeCalculator();
-    for (let month = 0; month < 12; month++) {
-      const factor = calc.getSeasonalFactor(month);
-      expect(factor >= 0.5 && factor <= 2.0).toBeTruthy();
-    }
   });
 });
 
