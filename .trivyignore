@@ -77,3 +77,10 @@
 # digest sha256:a307edfd, which holds that version; Trivy 0.76.2 with an ignore
 # file holding no entry reported neither in any of the four images built from
 # that change (docs/security/DEPENDENCY_AUDIT_RECORD.md, "Ignored image CVEs").
+#
+# CVE-2026-146838 (libc6, a buffer overflow of wcrtomb and wcsrtombs under the
+# CP1255 character set, which only the yi_US locale uses). Debian lists trixie
+# vulnerable and marks it no-dsa, a minor issue. No process of the image can run
+# under that locale: it holds no locale data, and setlocale and newlocale refuse
+# yi_US in it (docs/security/DEPENDENCY_AUDIT_RECORD.md, "Ignored image CVEs").
+CVE-2026-146838 exp:2027-01-31
