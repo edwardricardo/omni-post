@@ -47,8 +47,8 @@ checkout's `pnpm-lock.yaml` and `pnpm-workspace.yaml`. pnpm is read when it
 runs directly or through one of PNPM_LAUNCHERS (`corepack pnpm`, `npx pnpm`,
 `env … pnpm`).
 
-THE PNPM COMMANDS: every builtin and alias pnpm 12.6.0's `pnpm help` lists (it
-refuses `pnpm help -a`), each in one class by what `pnpm help <command>` says
+THE PNPM COMMANDS: every builtin and alias pnpm 12.29.0's `pnpm help` lists,
+each in one class by what `pnpm help <command>` says
 it writes, and where marked by a measurement in a scratch workspace:
   PNPM_WRITES     judged, each under the condition that decides it;
   PNPM_LEAVES     writes no manifest, lockfile or workspace file: passes;
@@ -56,10 +56,10 @@ it writes, and where marked by a measurement in a scratch workspace:
                   nothing the guard derives: passes unjudged (the residual);
   PNPM_PREFIXES   `recursive`, `multi` and `m`: the command after it decides.
 A word that is no builtin is a script name, so it runs code. The suite reads
-the installed pnpm's list and fails naming a command that is in no class, so a
+the pinned pnpm's list and fails naming a command that is in no class, so a
 pnpm that adds one goes red until it is classified. PNPM_LEAVES holds where
 the lockfile already records pnpm itself (`packageManagerDependencies`), as
-this repository's does: measured, pnpm 12.6.0 writes `pnpm-lock.yaml` on most
+this repository's does: measured, pnpm 12.29.0 writes `pnpm-lock.yaml` on most
 commands (`list`, `why`, `view`, `outdated`, `root`, `pkg get`) when it does not.
 
 RESIDUAL LIMITS, stated: A write the guard cannot derive passes unjudged: a
@@ -111,22 +111,36 @@ MAIN_AGENT = "main"
 MARKDOWN_TYPES = frozenset({"md", "markdown"})
 
 # The pnpm builtins and aliases that write a manifest, the lockfile or the
-# workspace file, each with the condition under which it does (pnpm 12.6.0):
+# workspace file, each with the condition under which it does (pnpm 12.29.0):
 #   always              the help names one of them, or does not rule them out:
 #                       `lane next` (measured: the workspace file), `prune`
 #                       (measured: the lockfile), `runtime` and `env` (save to
 #                       `devEngines.runtime` by default), `shim` (a project's
 #                       shims), `deploy` (a package.json in its directory),
 #                       `with` (another pnpm, whose commands this list does not
-#                       hold), `self-update`, `approve-builds`, `link`, `unlink`;
+#                       hold), `self-update`, `approve-builds`, `link`, `unlink`,
+#                       `approve` and `permissions` (the decisions they record
+#                       are kept in the workspace file; `permissions list`
+#                       reads only and is judged with the rest), `catalog`
+#                       (`migrate` moves specifiers from every manifest into
+#                       the workspace file), `dedupe` (it edits the lockfile,
+#                       and with `--check` it still records changed
+#                       `configDependencies` there);
 #   unless-frozen       the install family, unless `--frozen-lockfile` ("Don't
-#                       generate a lockfile") holds and no LOCKFILE_WRITERS flag;
+#                       generate a lockfile") holds with no LOCKFILE_WRITERS
+#                       flag and no WORKSPACE_WRITERS flag;
 #   with-lockfile-flag  `ci` and `pipeline` install frozen, unless a
-#                       LOCKFILE_WRITERS flag, `--frozen-lockfile=false` or
-#                       `--lockfile` (remove the lockfile) is given;
+#                       LOCKFILE_WRITERS flag, a WORKSPACE_WRITERS flag,
+#                       `--frozen-lockfile=false` or `--lockfile` (remove the
+#                       lockfile) is given;
+#   with-new-version    `publish` and `stage` write package.json with
+#                       `--new-version` (measured, also under `--dry-run`);
+#                       without it they run lifecycle scripts and write
+#                       nothing the guard derives;
 #   with-fix            `audit --fix` and `--interactive` write overrides into
-#                       the workspace file or re-resolve the lockfile;
-#   unless-check        `dedupe` edits the lockfile unless `--check`;
+#                       the workspace file or re-resolve the lockfile, and
+#                       `audit --ignore` adds its advisory to `audit.ignore`
+#                       there (measured; `--ignore-unfixable` is judged with it);
 #   with-lockfile       `clean --lockfile` removes the lockfile (measured);
 #   project-location    `config set` and `config delete` write the workspace file
 #                       with `--location project` and the user's config.yaml
@@ -136,13 +150,14 @@ PNPM_WRITES = {
     **dict.fromkeys(
         ("add", "update", "up", "upgrade", "remove", "uninstall", "rm", "un", "uni", "import", "patch-commit",
          "patch-remove", "set-script", "ss", "init", "version", "approve-builds", "link", "ln", "unlink", "dislink",
-         "prune", "lane", "runtime", "rt", "env", "shim", "self-update", "deploy", "with"),
+         "prune", "lane", "runtime", "rt", "env", "shim", "self-update", "deploy", "with", "approve", "permissions",
+         "catalog", "dedupe"),
         "always",
     ),
     **dict.fromkeys(("install", "i", "install-test", "it"), "unless-frozen"),
     **dict.fromkeys(("ci", "clean-install", "ic", "install-clean", "pipeline"), "with-lockfile-flag"),
     "audit": "with-fix",
-    "dedupe": "unless-check",
+    **dict.fromkeys(("publish", "stage"), "with-new-version"),
     **dict.fromkeys(("clean", "purge"), "with-lockfile"),
     **dict.fromkeys(("config", "c", "set"), "project-location"),
     "pkg": "pkg-write",
@@ -156,14 +171,14 @@ PNPM_LEAVES = frozenset({
     "sbom", "whoami", "deprecate", "undeprecate", "unpublish", "star", "unstar", "stars", "dist-tag", "dist-tags",
     "ping", "doctor", "search", "s", "se", "find", "outdated", "peers", "patch", "change", "completion", "find-hash",
     "bin", "root", "prefix", "get", "store", "cache", "cat-file", "cat-index", "ignored-builds", "fetch", "docs",
-    "home", "repo", "setup", "login", "adduser", "team", "owner", "owners", "logout", "edit", "profile", "token",
-    "xmas", "help", "pack-app",
+    "home", "repo", "setup", "login", "adduser", "team", "owner", "owners", "logout", "profile", "token", "fund",
+    "help", "pack-app",
 })
 # The builtins that run code the guard cannot read: a script, a package's
-# lifecycle scripts (`rebuild`, `pack`, `publish`, `stage`), or a command.
+# lifecycle scripts (`rebuild`, `pack`), a command, or an editor (`edit`).
 PNPM_RUNS_CODE = frozenset({
     "test", "t", "tst", "run", "run-script", "start", "stop", "restart", "exec", "dlx", "create", "tasks", "rebuild",
-    "rb", "pack", "publish", "stage",
+    "rb", "pack", "edit",
 })
 PNPM_PREFIXES = frozenset({"recursive", "multi", "m"})
 # The install flags whose help says they write, or may write, the lockfile.
@@ -171,7 +186,10 @@ LOCKFILE_WRITERS = frozenset({
     "--no-frozen-lockfile", "--fix-lockfile", "--lockfile-only", "--prefer-frozen-lockfile",
     "--merge-git-branch-lockfiles", "--update-checksums",
 })
-AUDIT_FIXES = frozenset({"--fix", "-i", "--interactive"})
+# The install flags whose help says they write the workspace file:
+# `--allow-build` appends its names to `allowBuilds`, under a frozen lockfile too.
+WORKSPACE_WRITERS = frozenset({"--allow-build"})
+AUDIT_FIXES = frozenset({"--fix", "-i", "--interactive", "--ignore", "--ignore-unfixable"})
 PNPM_VALUE_FLAGS = frozenset({"-C", "--dir", "-F", "--filter", "--filter-prod", "--reporter", "--loglevel", "--store-dir", "--lockfile-dir", "--modules-dir", "--virtual-store-dir", "--workspace-concurrency", "--location"})
 PNPM_FLAGS = frozenset({
     "-r", "--recursive", "-w", "--workspace-root", "-s", "--silent", "--stream", "--parallel", "--aggregate-output",
@@ -469,7 +487,7 @@ def pnpm_writes(subcommand: str | None, positionals: list[str], flags: dict[str,
     condition = PNPM_WRITES.get(subcommand or "")
     if condition is None:
         return False
-    unfrozen = bool(LOCKFILE_WRITERS & flags.keys()) or flags.get("--frozen-lockfile") == "false"
+    unfrozen = bool((LOCKFILE_WRITERS | WORKSPACE_WRITERS) & flags.keys()) or flags.get("--frozen-lockfile") == "false"
     if condition == "always":
         return True
     if condition == "unless-frozen":
@@ -478,8 +496,8 @@ def pnpm_writes(subcommand: str | None, positionals: list[str], flags: dict[str,
         return unfrozen or "--lockfile" in flags
     if condition == "with-fix":
         return bool(AUDIT_FIXES & flags.keys())
-    if condition == "unless-check":
-        return "--check" not in flags
+    if condition == "with-new-version":
+        return "--new-version" in flags
     if condition == "with-lockfile":
         return "--lockfile" in flags
     if condition == "project-location":

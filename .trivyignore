@@ -5,7 +5,7 @@
 #
 # WHY IT EXISTS. The repository already adjudicates accepted dependency risk, in
 # one place, with evidence and a remove-when: the audit record, enforced through
-# `auditConfig.ignoreGhsas` in pnpm-workspace.yaml. That allowlist is pnpm's.
+# `audit.ignore` in pnpm-workspace.yaml. That allowlist is pnpm's.
 # Trivy never reads it, so the same accepted risk was being re-reported as a red
 # gate by a second scanner — one decision, two tools, one allowlist. A gate that
 # goes red on something already decided teaches people to stop reading it, which
@@ -13,7 +13,7 @@
 # recorded for them was wrong.
 #
 # THE DRIFT THIS FILE INTRODUCES, stated because it is real. These are now THREE
-# lists that must agree: the audit record, `ignoreGhsas`, and this file. Nothing
+# lists that must agree: the audit record, `audit.ignore`, and this file. Nothing
 # mechanically checks that they do. Each entry below therefore cites its record
 # row by GHSA so a reader can verify the pairing by hand, and each carries an
 # `exp:` date so a suppression cannot outlive attention by default — an expiry
@@ -77,3 +77,10 @@
 # digest sha256:a307edfd, which holds that version; Trivy 0.76.2 with an ignore
 # file holding no entry reported neither in any of the four images built from
 # that change (docs/security/DEPENDENCY_AUDIT_RECORD.md, "Ignored image CVEs").
+#
+# CVE-2026-146838 (libc6, a buffer overflow of wcrtomb and wcsrtombs under the
+# CP1255 character set, which only the yi_US locale uses). Debian lists trixie
+# vulnerable and marks it no-dsa, a minor issue. No process of the image can run
+# under that locale: it holds no locale data, and setlocale and newlocale refuse
+# yi_US in it (docs/security/DEPENDENCY_AUDIT_RECORD.md, "Ignored image CVEs").
+CVE-2026-146838 exp:2027-01-31

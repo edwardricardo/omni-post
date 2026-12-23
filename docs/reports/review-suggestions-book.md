@@ -1383,6 +1383,12 @@
 | SB-1366 | `workstream/sentry-11` (2026-12-17)                                                         | no case runs the helper against an emptied list                  | `apps/api/tests/unit/scripts/overrideBandsGate.test.ts:65`                                                                                  | test coverage                | closed: no behaviour at stake (see Closed with a reason)                                                                                                        |
 | SB-1367 | census round unit, slice parking-leaves of `969e2e908`, review-fd0222b280a7cb87             | R3-parking-items-dropped                                         | `docs/technical/ADR-0044-feature-ordered-plan.md:183-186`                                                                                   | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
 | SB-1368 | census round unit, slice parking-leaves cut again, review-788f8c3236f06346                  | R3-001, the parked ideas are in no plan file                     | `docs/technical/ADR-0044-feature-ordered-plan.md:183-186`                                                                                   | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
+| SB-1382 | pnpm 12.29.0 unit, slice settings of `e375e8708`, review-990dc3b2dc14e8fa                   | R3-react-is-manifest-lockfile-divergence                         | `pnpm-workspace.yaml:53`                                                                                                                    | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
+| SB-1383 | pnpm 12.29.0 unit, slice settings cut again, review-23b4b1d9886fdfc9                        | R3-001 and R3-002, the lockfile is not among the paths           | `apps/admin/package.json:38`, `apps/client/package.json:68`                                                                                 | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
+| SB-1384 | pnpm 12.29.0 unit, slice gates of `e375e8708`, review-eeb36165e3af37d7                      | R3-001, no negative case for a sibling flag of `--ignore`        | `.claude/hooks-py/pre_tool_record_guard.py:192`                                                                                             | reliability                  | implemented (see Implemented)                                                                                                                                   |
+| SB-1385 | pnpm 12.29.0 unit, slice gates of `e375e8708`, review-eeb36165e3af37d7                      | R3-002, the workspace file is not in the candidate               | `docs/security/dependency-audit-policy.md:17`                                                                                               | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
+| SB-1386 | pnpm 12.29.0 unit, slice gates of `e375e8708`, review-eeb36165e3af37d7                      | R3-003, `permissions list` beside commands that write            | `.claude/hooks-py/tests/test_record_guard.py:385-387`                                                                                       | reliability                  | closed: answered with evidence (see Closed with a reason)                                                                                                       |
+| SB-1387 | pnpm 12.29.0 unit, `9d5f42ddc..bf407ba17`, review-188aab34def824e7                          | R1-001, no check holds the condition of the entry                | `docs/security/DEPENDENCY_AUDIT_RECORD.md:32`                                                                                               | risk                         | closed: attached to the plan (see Closed with a reason)                                                                                                         |
 
 ## Entries — code and prose
 
@@ -3295,7 +3301,7 @@
 - **Why justified:** the copy is ten lines that build three literal headers, the two suites run under different runners, and each asserts on the values it sends, so a change to one copy that the other does not follow leaves no case passing for the wrong reason.
 - **To implement:** when the book is read at the end of the phase before T4.
 
-### SB-1382 — the health cases of the provider registry run the built-in adapters
+### SB-1388 — the health cases of the provider registry run the built-in adapters
 
 - **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, reliability lens, slice of the API tests.
 - **Location:** `apps/api/tests/unit/providerRegistry.test.ts:214-240`; `apps/api/src/providers/providerRegistry.ts:103-117`.
@@ -3303,7 +3309,7 @@
 - **Why justified:** the registry lost `registerAdapter`, so the suite no longer swaps in its in-memory adapter, and `expect(health.healthy === true || health.healthy === false)` is true by construction.
 - **To implement:** when the book is read at the end of the phase before T4.
 
-### SB-1383 — `DeadLetterQueueManager` opens a connection it cannot close
+### SB-1389 — `DeadLetterQueueManager` opens a connection it cannot close
 
 - **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, reliability lens, slice of the adapters.
 - **Location:** `packages/adapters/dead-letter-queue/src/index.ts:237`; `packages/adapters/external-apis/src/circuitBreaker.ts:922`.
@@ -3311,7 +3317,7 @@
 - **Why justified:** `close()` had no caller and left, the constructor still opens a Redis connection and a queue, and the circuit breaker reaches the manager on its failure path.
 - **To implement:** when the book is read at the end of the phase before T4.
 
-### SB-1384 — the event catalogue and its schemas name different events
+### SB-1390 — the event catalogue and its schemas name different events
 
 - **Source:** the native review of the removal before T4, slice by slice of the tree of `af0c417c3`, readability and reliability lenses, slice of the shared kernel.
 - **Location:** `packages/shared/src/events.ts:136-163`.
@@ -3476,6 +3482,7 @@
 | SB-1363                                                                | this unit, #1151                                     | PLAN-COUNT-LABELS-UNCHECKED says what disagreed and what wrote them again                                      |
 | SB-1364                                                                | this unit, #1151                                     | the older row now defers to AI-MODEL-IS-WRITTEN-IN-THE-CODE                                                    |
 | SB-1365                                                                | this unit, #1151                                     | it names the manifest of `@sentry/node`                                                                        |
+| SB-1384                                                                | this unit                                            | the guard compares whole flags, and a case holds `--ignore-registry-errors` as a read                          |
 
 ## Closed with a reason
 
@@ -4401,3 +4408,8 @@
 | SB-1379 | `ledger.json`, `LEDGER.md` and the documents exceed the lens budget (`lens_context_budget_exceeded`); `pnpm ledger` generates the first two and #52 holds them. No review ran on that slice.                |
 | SB-1380 | The empty `ML Prediction Interfaces` header of `packages/shared/src/analytics.ts` left in this branch.                                                                                                      |
 | SB-1381 | The scheduler's logger option has no debug member at the tip (`default-scheduler.ts` names none), so the worker wires the two sinks the scheduler calls.                                                    |
+| SB-1382 | Effect of the cut: a commit hook rewrote the lockfile of the slice. At `e375e8708` `pnpm install --frozen-lockfile` exits 0. The lineage stays at correction required; the slice was cut again.             |
+| SB-1383 | Effect of the cut: the base of the slice held the final lockfile. The frozen install of `e375e8708` exits 0, here and on a clean copy. The lineage stays at correction required; cut again.                 |
+| SB-1385 | Effect of the cut: `pnpm-workspace.yaml` was in the base of the slice, and it holds the `audit.ignore` key the documents name.                                                                              |
+| SB-1386 | The list holds commands the guard judges. pnpm 12.29.0 adds `permissions` whole to that class, whatever its subcommand, so the case holds what the guard does; it only refuses more.                        |
+| SB-1387 | The condition was measured and the entry revokes itself on 2027-01-31. The check is plan row IGNORED-IMAGE-CVE-CONDITION-HAS-NO-CHECK.                                                                      |

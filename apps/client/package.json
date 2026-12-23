@@ -64,6 +64,7 @@
     "next-intl": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-is": "catalog:",
     "recharts": "catalog:",
     "zod": "catalog:",
     "zustand": "catalog:"

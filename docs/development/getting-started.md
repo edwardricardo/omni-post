@@ -5,9 +5,9 @@
 Ensure you have installed:
 
 - **Node.js** 26 (`>=26.15.0 <27`, from `engines.node` in `package.json`; `.nvmrc` pins the major, so `fnm use` or `nvm use` selects it). The floor is 26.15.0, the security release of 2026-12-09, since 2026-12-14; CI installs the newest 26.x from `.nvmrc` (26.15.0, the newest 26.x of the `actions/node-versions` manifest on 2026-12-14) and both image stages pin 26.15.0; the line was adopted ahead of Node 26's LTS date so every change is measured on the runtime it ships with ([ADR-0038](../technical/ADR-0038-node-26-ahead-of-lts.md))
-- **pnpm** 12 (`packageManager` in `package.json` pins `pnpm@12.6.0`). Node 26 ships no corepack ([ADR-0038](../technical/ADR-0038-node-26-ahead-of-lts.md)), so pnpm is installed apart:
-  - The release asset, checked: download the asset of your platform from the [v12.6.0 release](https://github.com/pnpm/pnpm/releases/tag/v12.6.0) and compare its sha256 with the digest GitHub records for that asset. It is the route the images take (the first `RUN` of `apps/api/Dockerfile`).
-  - [pnpm's own installer](https://pnpm.io/installation#installing-a-specific-version): `curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=12.6.0 sh -`. It runs a script fetched at that moment, with no checksum: read it before you run it.
+- **pnpm** 12 (`packageManager` in `package.json` pins `pnpm@12.29.0`). Node 26 ships no corepack ([ADR-0038](../technical/ADR-0038-node-26-ahead-of-lts.md)), so pnpm is installed apart:
+  - The release asset, checked: download the asset of your platform from the [v12.29.0 release](https://github.com/pnpm/pnpm/releases/tag/v12.29.0) and compare its sha256 with the digest GitHub records for that asset. It is the route the images take (the first `RUN` of `apps/api/Dockerfile`).
+  - [pnpm's own installer](https://pnpm.io/installation#installing-a-specific-version): `curl -fsSL https://get.pnpm.io/install.sh | env PNPM_VERSION=12.29.0 sh -`. It runs a script fetched at that moment, with no checksum: read it before you run it.
   - A pnpm 12 of another version switches to the pinned one in this checkout, since `pnpm-workspace.yaml` leaves [`pmOnFail`](https://pnpm.io/settings/cli#pmonfail) at its default, `download` ([`packageManager`](https://pnpm.io/package_json#packagemanager)).
 - **Docker** & **Docker Compose** (`docker --version`), for the local infrastructure stack
 - **Git** (`git --version`)

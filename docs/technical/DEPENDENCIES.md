@@ -12,7 +12,7 @@
 
 | Tool       | Version | Purpose                                   |
 | ---------- | ------- | ----------------------------------------- |
-| pnpm       | 12.6.0  | Package manager with workspace support    |
+| pnpm       | 12.29.0 | Package manager with workspace support    |
 | Turbo      | 2.11.14 | Monorepo build orchestration with caching |
 | Node.js    | 26      | Runtime (LTS from 2026-10-28; ADR-0038)   |
 | TypeScript | 6.0.3   | Language — strict mode throughout         |
@@ -470,7 +470,7 @@ Post publication across 10 providers with approvals, campaigns, recurring schedu
 ### Prerequisites
 
 - Node.js 26
-- pnpm 12.6.0+
+- pnpm 12.29.0+
 - Docker (for PostgreSQL + Redis)
 
 ### Quick Start
