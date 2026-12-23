@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1194  |
+| Files                   | 1193  |
 | DELETE                  | 22    |
 | REWRITE                 | 38    |
-| KEEP                    | 1053  |
+| KEEP                    | 1052  |
 | ADJUDICATE              | 81    |
 | unmeasured              | 0     |
-| Machine rows            | 1186  |
+| Machine rows            | 1185  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13305 |
+| Blocks                  | 13302 |
 | Blocks with a criterion | 196   |
 
 ## Slice 2.6a
@@ -256,15 +256,15 @@ Deleted: 0 files, 16 blocks.
 
 ## Slice 2.8.6b
 
-Deleted: 1 file, 90 blocks.
+Deleted: 2 files, 97 blocks.
 
 | Deleted file                                           |
 | ------------------------------------------------------ |
+| `packages/adapters/cache-redis/tests/factory.test.ts`  |
 | `packages/adapters/db-prisma/tests/resilience.test.ts` |
 
 | Path                                                                         | Shape | Blocks | Decorative | Verdict | Status  | Basis           |
 | ---------------------------------------------------------------------------- | ----- | ------ | ---------- | ------- | ------- | --------------- |
-| `packages/adapters/cache-redis/tests/factory.test.ts`                        | test  | 4      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/cache-redis/tests/metrics.test.ts`                        | test  | 5      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/db-prisma/tests/createPrismaRepoAdapter.unit.test.ts`     | test  | 4      | 0          | KEEP    | machine | behavioural     |
 | `packages/adapters/dead-letter-queue/tests/index.test.ts`                    | test  | 7      | 0          | KEEP    | machine | behavioural     |
@@ -1185,7 +1185,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/workers/tests/unit/readiness.unit.test.ts`                                                   | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/workers/tests/unit/workerScheduler.unit.test.ts`                                             | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/access-patterns.test.ts`                                      | test             | 14     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/adapters/cache-redis/tests/cache-manager.test.ts`                                        | test             | 47     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/adapters/cache-redis/tests/cache-manager.test.ts`                                        | test             | 48     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/constants.test.ts`                                            | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/in-memory-cache-adapter.test.ts`                              | test             | 24     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/adapters/cache-redis/tests/invalidation.test.ts`                                         | test             | 13     | 0          | KEEP       | machine                         | behavioural          |

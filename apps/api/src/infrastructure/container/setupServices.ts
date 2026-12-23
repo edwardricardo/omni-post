@@ -61,7 +61,7 @@ import { ThreadAnalytics } from "../../analytics/threadAnalytics.js";
 import type { ApiMetrics } from "../../metrics/apiMetrics.js";
 import { ComplianceService } from "@core/compliance/ComplianceService.js";
 import { DataRetentionService } from "@core/compliance/DataRetentionService.js";
-import { RedisCacheManager, RedisCacheAdapter, createCacheManager } from "@adapters/cache-redis";
+import { RedisCacheManager, RedisCacheAdapter } from "@adapters/cache-redis";
 import type { CachePort } from "@ports/core";
 import { getRedisUrl } from "../../lib/redis.js";
 import { createLogger } from "../../lib/logger.js";
@@ -337,7 +337,7 @@ export function setupServices(container: Container): void {
   container.register<RedisCacheManager>(
     TOKENS.RedisCacheManager,
     () =>
-      createCacheManager(
+      new RedisCacheManager(
         {
           redisUrl: getRedisUrl(),
           keyPrefix: "api:",

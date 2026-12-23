@@ -14,7 +14,7 @@ import { FastifyInstance } from "fastify";
 import type { CachePort, CacheWriteOptions } from "@ports/core";
 import { until } from "@packages/vitest-shared/determinism";
 import { createApp } from "../src/index.js";
-import { createCacheManager, resetCacheManager, RedisCacheManager } from "@adapters/cache-redis";
+import { RedisCacheManager } from "@adapters/cache-redis";
 import { TOKENS } from "../src/infrastructure/container/types.js";
 import { signCustomerAccessToken } from "../src/auth/customerJwt.js";
 import { createCaseScope } from "./integration/helpers/caseScope.js";
@@ -118,8 +118,6 @@ describe("API Response Caching", { concurrency: 1 }, () => {
   beforeEach(async () => {
     const caseToken = caseScope.enter();
     assertDisposableRedis(process.env.REDIS_URL);
-    // Reset singleton so each app gets a fresh cache manager
-    resetCacheManager();
     const built = await createApp();
     if (!caseScope.owns(caseToken)) {
       // This case already ended: the app it built belongs to no case, so it is closed untouched.
@@ -154,8 +152,6 @@ describe("API Response Caching", { concurrency: 1 }, () => {
     if (caseApp) {
       await closeApp(caseApp, "the case's app");
     }
-    // Reset singleton so next beforeEach creates a fresh one
-    resetCacheManager();
   });
 
   /**
@@ -427,8 +423,7 @@ describe("API Response Caching", { concurrency: 1 }, () => {
   describe("Cache TTL", () => {
     it("should expire cache after TTL", async () => {
       // Create a standalone cache manager with very short TTL for testing
-      resetCacheManager();
-      const shortTtlCache = createCacheManager({
+      const shortTtlCache = new RedisCacheManager({
         redisUrl: process.env.REDIS_URL || "redis://localhost:6379",
         keyPrefix: "test-ttl:",
         defaultTtl: 1, // 1 second
@@ -455,7 +450,6 @@ describe("API Response Caching", { concurrency: 1 }, () => {
       );
 
       await shortTtlCache.close();
-      resetCacheManager();
     });
   });
 
@@ -516,7 +510,6 @@ describe("API Response Caching", { concurrency: 1 }, () => {
     it("should handle cache failures gracefully", async () => {
       // Close cache manager to simulate failure
       await cacheManager.close();
-      resetCacheManager();
 
       // Request should still work without cache
       const response = await app.inject({
