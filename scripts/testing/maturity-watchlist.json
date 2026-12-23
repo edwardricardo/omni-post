@@ -44,7 +44,13 @@
         "maturity": "2026-12-19",
         "final": "2026-12-26"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-23",
+          "outcome": "flagged",
+          "note": "Reviewed 2026-12-23, four days after its milestone. OSV, read 2026-12-23T05:19Z: nothing for 11.0.13. GitHub's advisory database, read at the same time: nothing affects 11.0.13. Upstream's repository advisories list one that does: GHSA-x3pc-7mcg-p4r2 (medium, no CVE, published 2026-12-17, `>=11.0.8 <11.0.14`, patched in 11.0.14): the matcher cache does not weigh the rows that `optimizationLevel: 2` adds, so a few short patterns exhaust the heap. Its matcher, `@isaacs/nonrecursive-glob-match`, locked at 1.1.0, has another: GHSA-5r2g-5pfx-4x5m (medium, published 2026-12-17, `<1.1.4`), nested negations that make one match cost seconds to minutes; minimatch requires the fixed 1.1.4 from 11.0.15. No reachable path was found by reading the installed code: the first needs `minimatch()` or `filter()` at level 2, and glob 14.0.9, the one consumer at that level, builds `new Minimatch`, outside the cache; both need an untrusted pattern, and `@fastify/otel` is given no `ignorePaths`, typescript-estree no `allowDefaultProject`, and glob serves build tooling and rimraf. Registry: nine releases followed, 11.0.14 to 11.0.22 (`latest`, 2026-12-22T20:45Z); beyond those two fixes they carry matching, `escape()` and `unescape()` corrections, build changes and dependency updates. Upstream issues and pull requests updated since 2026-12-12: 14, all closed, eleven read in the body and three by title; none reports a regression introduced by 11.0.11 to 11.0.13. Works here: the lockfile holds 11.0.13 under those three consumers, and 3.1.5, outside both ranges, under the ESLint packages; on `main` since 2026-12-14 the security testing, fitness and chaos workflows passed on every run, and the nightly full test suite on eight of nine: the run of 2026-12-17 failed in three random-order jobs, whose cause was not identified, and the five nights after it passed. Flagged because fixed releases exist: 11.0.15, the first that closes both, is mature from 2026-12-24T17:42Z."
+        }
+      }
     },
     {
       "kind": "package",
@@ -72,7 +78,13 @@
         "maturity": "2026-12-22",
         "final": "2026-12-29"
       },
-      "reviews": {}
+      "reviews": {
+        "maturity": {
+          "date": "2026-12-23",
+          "outcome": "clean",
+          "note": "Reviewed 2026-12-23, one day after its milestone. OSV, read 2026-12-23T05:19Z: nothing for 16.5.2 or its nine members. GitHub's advisory database, read at the same time: nothing affects them. Neither lists the eight advisories for 16.5.1 either, so upstream's repository advisories decide: 87 read at 05:19Z, none published after the eight of 2026-12-15, each `<=16.5.1` and patched in 16.5.2. Four of 2026-09-30 keep an open range (`>= 16.0.0`, patched `16.3.?`); the v16.3.8 release notes name them as fixed. Registry: 16.5.3 was published 2026-12-17T05:48Z and is `latest`; its notes name `@next/mcp` made public again, a documentation guide and a test, no security fix and nothing this repository uses; it is mature from 2026-12-24T05:48Z. Upstream issues opened since 2026-12-15: 30 read by title, 15 opened, six of them in full. #103618: a navigation that changes only the search params of a static page without a prefetch entry keeps the scroll position, since 15.6.0-canary.53 and still in 16.5.3; one call of the client meets it, the billing page's `router.replace` that drops the checkout query, with a cosmetic effect (read, not reproduced). #103723: an `_rsc` token can hold `--`, which some WAF rules block; to be read again if a WAF is put in front of the portals. The others need features neither portal uses, concern development only, or describe a build failure the portals' builds do not show. Works here: the lockfile holds one copy, 16.5.2, and on `main` at 5cf4b2feb the nightly full test suite, the security testing workflow, the fitness functions, the chaos suite and CI passed on it, CI with both portals' tests and stories and the first administrator's journey in a browser; no workflow was found that runs the client's e2e suite. Clean: nothing affects the installed version, and 16.5.3 fixes nothing that concerns it."
+        }
+      }
     },
     {
       "kind": "package",
