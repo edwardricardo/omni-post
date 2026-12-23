@@ -51,7 +51,7 @@ export interface WorkerMetricsCollector {
 export class WorkerMetrics {
   private registry: client.Registry;
   public metrics: WorkerMetricsCollector;
-  private correlationIds = new Map<string, string>();
+  private correlationIds = new Set<string>();
 
   constructor(registry: client.Registry) {
     this.registry = registry;
@@ -247,12 +247,12 @@ export class WorkerMetrics {
   /**
    * @method generateCorrelationId
    * @description Mint a correlation UUID for a dedupe key and track it as in-flight.
-   * @param dedupeKey - Job-level dedupe key used as the lookup index.
+   * @param dedupeKey - Job-level dedupe key, held as in-flight until it is removed.
    * @returns The generated correlation UUID.
    */
   generateCorrelationId(dedupeKey: string): string {
     const correlationId = randomUUID();
-    this.correlationIds.set(dedupeKey, correlationId);
+    this.correlationIds.add(dedupeKey);
     this.metrics.correlationTracker.inc();
     return correlationId;
   }

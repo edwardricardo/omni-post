@@ -11,7 +11,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import {
-  createProjectRepository,
   createPostRepository,
   createChannelRepository,
   createPublishLogRepository,
@@ -23,11 +22,7 @@ import {
  * Every model method that the sub-repos call is tracked.
  */
 function makeTrackedMockClient() {
-  const projectFindMany = vi.fn().mockResolvedValue([]);
-
   const postFindUnique = vi.fn().mockResolvedValue(null);
-  const postCount = vi.fn().mockResolvedValue(0);
-  const postFindMany = vi.fn().mockResolvedValue([]);
 
   const channelFindMany = vi.fn().mockResolvedValue([]);
   const transactionExecuteRaw = vi.fn().mockResolvedValue(1);
@@ -41,7 +36,6 @@ function makeTrackedMockClient() {
     const fakeTx = {
       $executeRaw: transactionExecuteRaw,
       channel: { findMany: channelFindMany },
-      project: { findMany: projectFindMany },
     };
     return fn(fakeTx);
   });
@@ -57,7 +51,6 @@ function makeTrackedMockClient() {
     createdAt: new Date(),
   });
   const publishLogFindUnique = vi.fn().mockResolvedValue(null);
-  const publishLogFindMany = vi.fn().mockResolvedValue([]);
 
   const threadFindUnique = vi.fn().mockResolvedValue(null);
   const threadCreate = vi.fn().mockResolvedValue({
@@ -101,19 +94,13 @@ function makeTrackedMockClient() {
     $queryRaw: vi.fn().mockResolvedValue([{ 1: 1 }]),
     $disconnect: vi.fn().mockResolvedValue(undefined),
     $transaction: runTransaction,
-    project: {
-      findMany: projectFindMany,
-    },
     post: {
       findUnique: postFindUnique,
-      count: postCount,
-      findMany: postFindMany,
     },
     channel: { findMany: channelFindMany },
     publishLog: {
       upsert: publishLogUpsert,
       findUnique: publishLogFindUnique,
-      findMany: publishLogFindMany,
     },
     thread: {
       findUnique: threadFindUnique,
@@ -130,16 +117,12 @@ function makeTrackedMockClient() {
   return {
     client,
     spies: {
-      projectFindMany,
       postFindUnique,
-      postCount,
-      postFindMany,
       runTransaction,
       transactionExecuteRaw,
       channelFindMany,
       publishLogUpsert,
       publishLogFindUnique,
-      publishLogFindMany,
       threadFindUnique,
       threadCreate,
       tweetFindUnique,
@@ -155,29 +138,12 @@ describe("sub-repo DI contract — injected client threading", () => {
     vi.clearAllMocks();
   });
 
-  describe("ProjectRepository", () => {
-    it("getProjectsByAccount — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createProjectRepository(client);
-      await repo.getProjectsByAccount("acc-1");
-      expect(spies.projectFindMany).toHaveBeenCalledTimes(1);
-    });
-  });
-
   describe("PostRepository", () => {
     it("getPostById — uses INJECTED client, not global", async () => {
       const { client, spies } = makeTrackedMockClient();
       const repo = createPostRepository(client);
       await repo.getPostById("post-1");
       expect(spies.postFindUnique).toHaveBeenCalledTimes(1);
-    });
-
-    it("listPosts — uses INJECTED client, not global", async () => {
-      const { client, spies } = makeTrackedMockClient();
-      const repo = createPostRepository(client);
-      await repo.listPosts({ limit: 10, offset: 0 });
-      expect(spies.postCount).toHaveBeenCalledTimes(1);
-      expect(spies.postFindMany).toHaveBeenCalledTimes(1);
     });
   });
 

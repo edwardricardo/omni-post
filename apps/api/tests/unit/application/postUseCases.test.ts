@@ -14,6 +14,7 @@ import {
   ChannelId,
   AccountId,
   PUBLISH_STATUS,
+  PublishStatus,
 } from "@core/domain/index.js";
 import type {
   PaginationParams,
@@ -513,7 +514,19 @@ describe("DeletePostUseCase", () => {
     });
 
     it("deletes a cancelled post", async () => {
-      draftPost.cancel("no longer needed");
+      const cancelled = PublishStatus.fromString(PUBLISH_STATUS.CANCELLED);
+      if (!cancelled.ok) throw cancelled.error;
+      const cancelledPost = PostAggregate.reconstitute({
+        id: draftPost.id,
+        projectId: draftPost.projectId,
+        content: draftPost.content,
+        status: cancelled.value,
+        media: [],
+        createdAt: draftPost.createdAt,
+        updatedAt: draftPost.updatedAt,
+        version: draftPost.version,
+      });
+      repo.store.set(cancelledPost.id.value, cancelledPost);
       const result = await useCase.execute({ postId: draftPost.id.value, caller: SYSTEM_CALLER });
       expect(result.ok).toBe(true);
     });

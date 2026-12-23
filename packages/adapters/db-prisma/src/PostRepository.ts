@@ -1,10 +1,9 @@
 /**
  * @file PostRepository.ts
- * @description Prisma-backed repository for Post entities — list and get-by-id operations.
+ * @description Prisma-backed repository for Post entities — the get-by-id read.
  * @layer infrastructure
  */
 import { ok, err, type Result, type CanonicalPost } from "@shared/types";
-import type { ListPostsQuery, PostsPage } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
 import {
   SYSTEM_TENANT_SCOPE,
@@ -29,7 +28,7 @@ interface StoredContent {
  * @function canonicalContent
  * @description Reads the content half of a CanonicalPost from its PostContent row. A stored locale
  *   outside CONTENT_LOCALES throws the InvalidValueError that names the row and the value, which
- *   each caller's catch logs before answering DATABASE_ERROR.
+ *   the caller's catch logs before answering DATABASE_ERROR.
  * @param content - The PostContent row.
  * @returns The post's locale, title, summary, body and tags.
  */
@@ -49,8 +48,7 @@ function canonicalContent(
 
 /**
  * @function createPostRepository
- * @description Builds the post repository over an injected Prisma client: posts read by id or
- *   listed.
+ * @description Builds the post repository over an injected Prisma client: posts read by id.
  * @param prisma - The Prisma client.
  * @returns The post repository's operations.
  */
@@ -149,67 +147,6 @@ export function createPostRepository(prisma: PrismaClient) {
         return ok(canonical);
       } catch (error) {
         logger.error({ err: error }, "getPostById error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async listPosts(query: ListPostsQuery): Promise<Result<PostsPage, "DATABASE_ERROR">> {
-      try {
-        const where: Record<string, unknown> = {};
-
-        if (query.projectId) where.projectId = query.projectId;
-        if (query.status) where.status = query.status;
-
-        const limit = Math.min(query.limit ?? 50, 100);
-        const offset = query.offset ?? 0;
-
-        // Get total count
-        const total = await prisma.post.count({ where });
-
-        // Get posts with latest content
-        const posts = await prisma.post.findMany({
-          where,
-          include: {
-            contents: {
-              orderBy: [{ revision: "desc" }, { updatedAt: "desc" }],
-              take: 1,
-            },
-            media: true,
-          },
-          orderBy: { createdAt: "desc" },
-          take: limit,
-          skip: offset,
-        });
-
-        const canonicalPosts: CanonicalPost[] = posts.map((post) => {
-          const content = post.contents[0]!; // Safe: query includes contents
-          return {
-            id: post.id,
-            projectId: post.projectId,
-            ...canonicalContent(content),
-            media: post.media.map((m) => ({
-              id: m.id,
-              type: m.type.toLowerCase() as "image" | "video" | "gif",
-              url: m.url,
-              ...(m.width ? { w: m.width } : {}),
-              ...(m.height ? { h: m.height } : {}),
-              ...(m.durationMs ? { durationMs: m.durationMs } : {}),
-              ...(m.alt ? { alt: m.alt } : {}),
-            })),
-            ...(post.scheduledAt ? { scheduledAt: post.scheduledAt } : {}),
-          };
-        });
-
-        const result: PostsPage = {
-          posts: canonicalPosts,
-          total,
-          limit,
-          offset,
-        };
-
-        return ok(result);
-      } catch (error) {
-        logger.error({ err: error }, "listPosts error");
         return err("DATABASE_ERROR");
       }
     },

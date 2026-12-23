@@ -84,8 +84,6 @@ function clientReading(row: ReturnType<typeof postRow>) {
   return {
     post: {
       findUnique: vi.fn(async () => row),
-      findMany: vi.fn(async () => [row]),
-      count: vi.fn(async () => 1),
     },
     $transaction: vi.fn(async (fn: (tx: typeof parentTx) => Promise<unknown>) => fn(parentTx)),
   } as unknown as PrismaClient;
@@ -116,18 +114,6 @@ describe("PostRepository — a stored content locale", () => {
     const [context, message] = loggerError.mock.calls[0] as [{ err: unknown }, string];
     expect(message).toBe("getPostById error");
     expect(context.err).toBeInstanceOf(InvalidValueError);
-    expect(context.err).toMatchObject({ field: "locale", value: "fr", message: FR_MESSAGE });
-  });
-
-  it("listPosts answers DATABASE_ERROR when a listed post is in fr, logging the error that names the row", async () => {
-    const repository = createPostRepository(clientReading(postRow("fr")));
-
-    const result = await repository.listPosts({ limit: 10, offset: 0 });
-
-    expect(result).toEqual({ ok: false, error: "DATABASE_ERROR" });
-    expect(loggerError).toHaveBeenCalledTimes(1);
-    const [context, message] = loggerError.mock.calls[0] as [{ err: unknown }, string];
-    expect(message).toBe("listPosts error");
     expect(context.err).toMatchObject({ field: "locale", value: "fr", message: FR_MESSAGE });
   });
 });

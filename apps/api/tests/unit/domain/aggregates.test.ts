@@ -19,12 +19,10 @@ import {
   Content,
   PublishStatus,
   MediaAttachment,
-  PUBLISH_STATUS,
   PostCreated,
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostCancelled,
   PostMediaAdded,
   InMemoryEventDispatcher,
   type DomainEvent,
@@ -311,49 +309,6 @@ describe("Domain Aggregates & Events", () => {
           expect(events[0].eventType).toBe("PostScheduled");
           expect(events[1].eventType).toBe("PostPublishingStarted");
           expect(events[2].eventType).toBe("PostPublished");
-        }
-      });
-
-      it("should cancel and raise event", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Test",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.schedule(new Date(Date.now() + 60 * 60 * 1000));
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("User requested");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length).toBe(1);
-
-          const event = events[0] as PostCancelled;
-          expect(event.eventType).toBe("PostCancelled");
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.SCHEDULED);
-          expect(event.reason).toBe("User requested");
-        }
-      });
-
-      it("should raise PostCancelled from draft status", () => {
-        const result = PostAggregate.create({ projectId, body: "Draft cancel" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("testing");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length >= 1).toBeTruthy();
-          expect(events[events.length - 1].eventType).toBe("PostCancelled");
-          const event = events[events.length - 1] as PostCancelled;
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.DRAFT);
         }
       });
     });

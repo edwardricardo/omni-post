@@ -1,11 +1,10 @@
 /**
  * @file PostEvents.ts
- * @description Domain events emitted by the Post aggregate during state transitions — creation, scheduling, publishing, failure, and cancellation.
+ * @description Domain events emitted by the Post aggregate during state transitions — creation, scheduling, publishing, and failure.
  * @layer domain
  */
 
 import { BaseDomainEvent } from "./DomainEvent.js";
-import { type PublishStatusValue } from "../value-objects/PublishStatus.js";
 import { type ProviderType } from "../value-objects/Provider.js";
 import type { ContentLocale } from "../value-objects/Content.js";
 
@@ -230,36 +229,6 @@ export class PostPublishingFailed extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a post is cancelled
- */
-export class PostCancelled extends BaseDomainEvent {
-  readonly eventType = "PostCancelled";
-  readonly aggregateType = "Post";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly previousStatus: PublishStatusValue,
-    readonly reason?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the status the post held before cancellation and, when given, the reason.
-   * @returns Primitive-only payload for the outbox; dates are ISO-8601 strings
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      postId: this.aggregateId,
-      previousStatus: this.previousStatus,
-      ...(this.reason && { reason: this.reason }),
-    };
-  }
-}
-
-/**
  * Event raised when media is added to a post
  */
 export class PostMediaAdded extends BaseDomainEvent {
@@ -330,6 +299,5 @@ export type PostEvent =
   | PostPublishingStarted
   | PostPublished
   | PostPublishingFailed
-  | PostCancelled
   | PostMediaAdded
   | PostMediaRemoved;

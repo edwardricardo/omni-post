@@ -44,7 +44,6 @@ export const INTEGRATION_EVENT_NAMES: Readonly<Record<string, string>> = Object.
   PostUnscheduled: "post.unscheduled",
   PostPublished: "post.published",
   PostPublishingFailed: "post.failed",
-  PostCancelled: "post.cancelled",
   PostMediaAdded: "post.media_added",
   PostMediaRemoved: "post.media_removed",
 });

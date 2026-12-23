@@ -1,20 +1,18 @@
 /**
  * @file index.ts
- * @description Prisma repo adapter factory composing Project, Post, Channel,
- *              PublishLog and Thread sub-repositories into a single RepoPort.
+ * @description Prisma repo adapter factory composing Post, Channel, PublishLog
+ *              and Thread sub-repositories into a single RepoPort.
  * @layer infrastructure
  */
 import { checkDatabaseConnection } from "./resilience.js";
 import type { PrismaClient } from "@infra/prisma";
 import { ok, err, type Result } from "@shared/types";
 import type { RepoPort } from "@ports/core";
-import { createProjectRepository } from "./ProjectRepository.js";
 import { createPostRepository } from "./PostRepository.js";
 import { createChannelRepository, type ChannelCredentialsDecryptor } from "./ChannelRepository.js";
 import { createPublishLogRepository } from "./PublishLogRepository.js";
 import { createThreadRepository } from "./ThreadRepository.js";
 
-export { createProjectRepository } from "./ProjectRepository.js";
 export { createPostRepository } from "./PostRepository.js";
 export { createChannelRepository, type ChannelCredentialsDecryptor } from "./ChannelRepository.js";
 export { createPublishLogRepository } from "./PublishLogRepository.js";
@@ -53,7 +51,6 @@ export function createPrismaRepoAdapter(options: {
   decryptChannelCredentials?: ChannelCredentialsDecryptor;
 }): RepoPort {
   // Compose repositories from focused modules — each receives the injected client
-  const projectRepo = createProjectRepository(options.prisma);
   const postRepo = createPostRepository(options.prisma);
   const channelRepo = createChannelRepository(
     options?.decryptChannelCredentials
@@ -72,9 +69,6 @@ export function createPrismaRepoAdapter(options: {
         ? ok(undefined)
         : err("DATABASE_ERROR");
     },
-
-    // Project methods
-    ...projectRepo,
 
     // Post methods
     ...postRepo,

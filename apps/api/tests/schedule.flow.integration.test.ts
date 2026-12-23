@@ -20,10 +20,9 @@ describe("Schedule Flow", { concurrency: 1 }, () => {
   let ctx: TestContext;
   const createdAccounts: string[] = [];
   const createdProjects: string[] = [];
-  const createdPosts: string[] = [];
 
   afterEach(
-    makeFlowCleanup(() => ctx, createdPosts, createdProjects, createdAccounts),
+    makeFlowCleanup(() => ctx, createdProjects, createdAccounts),
     TIMING
   );
 
@@ -36,7 +35,6 @@ describe("Schedule Flow", { concurrency: 1 }, () => {
     );
     createdAccounts.push(accountId);
     createdProjects.push(projectId);
-    createdPosts.push(postId);
 
     // Verify post exists and can be scheduled
     const retrieveResult = await ctx.repo.getPostById(postId);
@@ -89,7 +87,6 @@ describe("Schedule Flow", { concurrency: 1 }, () => {
     );
     createdAccounts.push(accountId);
     createdProjects.push(projectId);
-    createdPosts.push(postId);
 
     // Verify queue health
     const queueHealth = await ctx.queue.health();
@@ -117,7 +114,6 @@ describe("Schedule Flow", { concurrency: 1 }, () => {
     const post2 = await seedLivePost("schedule-concurrent-2", "Concurrent post 2");
     createdAccounts.push(post1.accountId, post2.accountId);
     createdProjects.push(post1.projectId, post2.projectId);
-    createdPosts.push(post1.postId, post2.postId);
 
     // Verify both posts can be scheduled
     const retrieve1 = await ctx.repo.getPostById(post1.postId);

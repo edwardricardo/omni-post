@@ -20,10 +20,9 @@ describe("Media Flow", { concurrency: 1 }, () => {
   let ctx: TestContext;
   const createdAccounts: string[] = [];
   const createdProjects: string[] = [];
-  const createdPosts: string[] = [];
 
   afterEach(
-    makeFlowCleanup(() => ctx, createdPosts, createdProjects, createdAccounts),
+    makeFlowCleanup(() => ctx, createdProjects, createdAccounts),
     TIMING
   );
 
@@ -36,7 +35,6 @@ describe("Media Flow", { concurrency: 1 }, () => {
     );
     createdAccounts.push(accountId);
     createdProjects.push(projectId);
-    createdPosts.push(postId);
 
     // Retrieve post
     const retrieveResult = await ctx.repo.getPostById(postId);
@@ -76,7 +74,6 @@ describe("Media Flow", { concurrency: 1 }, () => {
     );
     createdAccounts.push(accountId);
     createdProjects.push(projectId);
-    createdPosts.push(postId);
 
     // Simulate media metadata
     const mediaMetadata = {

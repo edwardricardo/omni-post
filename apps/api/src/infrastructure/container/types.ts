@@ -218,7 +218,6 @@ export const TOKENS = {
   GetUnreadCountQuery: Symbol.for("GetUnreadCountQuery"),
 
   // Notification Event Handlers
-  NotificationEventHandlers: Symbol.for("NotificationEventHandlers"),
 
   // Comments
   PostCommentRepository: Symbol.for("PostCommentRepository"),
@@ -371,7 +370,6 @@ export const TOKENS = {
   GetTaskQuery: Symbol.for("GetTaskQuery"),
 
   // Asset Library
-  MediaAssetRepository: Symbol.for("MediaAssetRepository"),
   AssetTagRepository: Symbol.for("AssetTagRepository"),
   AssetFolderRepository: Symbol.for("AssetFolderRepository"),
   CreateMediaAssetUseCase: Symbol.for("CreateMediaAssetUseCase"),

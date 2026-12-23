@@ -18,7 +18,6 @@ import {
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostCancelled,
 } from "@core/domain/index.js";
 import {
   PostUnscheduled,
@@ -285,39 +284,6 @@ describe("PostAggregate", () => {
     it("rejects from DRAFT status", () => {
       const post = createDraft();
       const result = post.markAsPublished({ X: { success: true } });
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("cancel()", () => {
-    it("transitions DRAFT → CANCELLED", () => {
-      const post = createDraft();
-      const result = post.cancel("No longer needed");
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("transitions SCHEDULED → CANCELLED", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.cancel();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("raises PostCancelled event with reason", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.cancel("Content policy violation");
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostCancelled)).toBe(true);
-    });
-
-    it("rejects cancelling a PUBLISHED post", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsPublished({ X: { success: true } });
-      const result = post.cancel();
       expect(result.ok).toBe(false);
     });
   });

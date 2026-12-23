@@ -1,7 +1,7 @@
 /**
  * @file RepoPort.ts
- * @description Repository port (interface) for persistence operations across projects, posts,
- *              channels, publish logs, threads and tweets.
+ * @description Repository port (interface) for persistence operations across posts, channels,
+ *              publish logs, threads and tweets.
  * @layer domain
  */
 import type {
@@ -44,29 +44,6 @@ export type LogPublishInput = {
   dedupeKey: string;
 };
 
-export type ListLogsQuery = {
-  postId?: string;
-  channelId?: string;
-  provider?: ProviderId;
-  status?: "QUEUED" | "RUNNING" | "OK" | "ERR";
-  limit?: number;
-  offset?: number;
-};
-
-export type ListPostsQuery = {
-  projectId?: string;
-  status?: string;
-  limit?: number;
-  offset?: number;
-};
-
-export type PostsPage = {
-  posts: CanonicalPost[];
-  total: number;
-  limit: number;
-  offset: number;
-};
-
 // Threading types
 export type CreateThreadInput = {
   postId: string;
@@ -93,17 +70,6 @@ export interface RepoPort {
    * when it does not. Its cost is one round trip, whatever the store holds.
    */
   ping(): Promise<Result<void, "DATABASE_ERROR">>;
-
-  // Project management methods
-  /** List every project owned by an account, ordered by creation time. */
-  getProjectsByAccount(
-    accountId: string
-  ): Promise<
-    Result<
-      Array<{ id: string; name: string; accountId: string; createdAt: Date }>,
-      "DATABASE_ERROR"
-    >
-  >;
 
   /**
    * Load a single canonical post by id. `SOFT_DELETED` means the row exists but
@@ -138,12 +104,6 @@ export interface RepoPort {
    * publishes before enqueueing.
    */
   getLogByDedupeKey(dedupeKey: string): Promise<Result<PublishLog | null, "DATABASE_ERROR">>;
-  /** Query publish logs by post/channel/provider/status with pagination. */
-  listLogs(query: ListLogsQuery): Promise<Result<PublishLog[], "DATABASE_ERROR">>;
-
-  // Post management methods
-  /** Paginated post listing scoped to a project. */
-  listPosts(query: ListPostsQuery): Promise<Result<PostsPage, "DATABASE_ERROR">>;
 
   // Thread management methods
   /**

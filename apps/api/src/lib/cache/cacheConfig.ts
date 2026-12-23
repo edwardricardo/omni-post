@@ -154,12 +154,6 @@ export const CACHE_CONFIG: Record<string, RouteCacheOptions> = {
     tags: ["channels"],
     varyBy: ["query:projectId"],
   },
-  "GET:/channels/:id": {
-    enabled: true,
-    ttl: CacheTTL.MEDIUM, // 30 minutes
-    tags: ["channels"],
-    varyBy: ["id"],
-  },
 
   // Audit endpoints (append-only, safe to cache)
   "GET:/audit/logs": {

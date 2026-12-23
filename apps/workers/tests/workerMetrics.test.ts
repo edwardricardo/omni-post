@@ -61,6 +61,16 @@ describe("WorkerMetrics", () => {
       assert.strictEqual(value.values[0]?.value, 1);
     });
 
+    it("counts a repeated key twice in the gauge and releases it once", async () => {
+      metrics.generateCorrelationId("same-key");
+      metrics.generateCorrelationId("same-key");
+      metrics.removeCorrelationId("same-key");
+      metrics.removeCorrelationId("same-key");
+
+      const value = await metrics.metrics.correlationTracker.get();
+      assert.strictEqual(value.values[0]?.value, 1);
+    });
+
     it("should be a no-op for non-existent keys", async () => {
       metrics.generateCorrelationId("existing");
       metrics.removeCorrelationId("non-existent");

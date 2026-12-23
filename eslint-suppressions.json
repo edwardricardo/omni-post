@@ -300,7 +300,7 @@
   },
   "apps/api/src/ai/aiService.ts": {
     "errors/no-inline-error": {
-      "count": 14
+      "count": 10
     }
   },
   "apps/api/src/ai/consumers/repurposeDetectHandler.ts": {
@@ -345,7 +345,7 @@
   },
   "apps/api/src/ai/routes.ts": {
     "errors/no-inline-error": {
-      "count": 13
+      "count": 9
     }
   },
   "apps/api/src/analytics/analyticsIngestConsumer.ts": {
@@ -375,7 +375,7 @@
   },
   "apps/api/src/assets/assetRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 32
+      "count": 29
     }
   },
   "apps/api/src/audit/auditRoutes.ts": {
@@ -557,7 +557,7 @@
   },
   "apps/api/src/channels/channelRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 32
+      "count": 31
     }
   },
   "apps/api/src/comments/commentRoutes.ts": {
@@ -1401,7 +1401,7 @@
   },
   "apps/api/tests/unit/aiTypes.smartanalysis.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/tests/unit/analytics/crossPlatform/PerformanceAnalyzer.test.ts": {
@@ -1485,11 +1485,6 @@
   "apps/api/tests/unit/application/links/linkUseCases.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 8
-    }
-  },
-  "apps/api/tests/unit/application/optimizeContent.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 2
     }
   },
   "apps/api/tests/unit/application/postUseCases.test.ts": {
@@ -1580,7 +1575,7 @@
   },
   "apps/api/tests/unit/domain/aggregates.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 86
+      "count": 77
     }
   },
   "apps/api/tests/unit/domain/domain-errors.test.ts": {
@@ -2176,17 +2171,12 @@
   },
   "packages/adapters/db-prisma/src/PostRepository.ts": {
     "errors/no-inline-error": {
-      "count": 6
-    }
-  },
-  "packages/adapters/db-prisma/src/ProjectRepository.ts": {
-    "errors/no-inline-error": {
-      "count": 1
+      "count": 5
     }
   },
   "packages/adapters/db-prisma/src/PublishLogRepository.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "packages/adapters/db-prisma/src/ThreadRepository.ts": {
@@ -2837,7 +2827,7 @@
   },
   "packages/core/domain/src/aggregates/PostAggregate.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 10
     }
   },
   "packages/core/domain/src/aggregates/PostCommentAggregate.ts": {
@@ -3243,11 +3233,6 @@
   "packages/core/listening/src/ListMentionsQuery.ts": {
     "errors/no-inline-error": {
       "count": 3
-    }
-  },
-  "packages/core/ml/src/OptimizeContentUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
     }
   },
   "packages/core/notifications/src/CreateNotificationUseCase.ts": {

@@ -24,7 +24,6 @@ import {
   PostUnscheduled,
   PostPublishingStarted,
   PostPublished,
-  PostCancelled,
   PostMediaAdded,
   PostMediaRemoved,
 } from "../events/PostEvents.js";
@@ -424,34 +423,6 @@ export class PostAggregate extends AggregateRoot<PostId> {
 
     // Raise event
     this.addDomainEvent(new PostPublished(this._id.value, this._publishedAt, providerResults));
-
-    return ok(undefined);
-  }
-
-  /**
-   * @method cancel
-   * @description Moves the post to CANCELLED and raises PostCancelled with its previous status.
-   * @param reason - Why the post was cancelled, when given
-   * @returns Ok, or the error of a transition the status does not allow
-   */
-  cancel(reason?: string): Result<void, InvalidStateTransitionError> {
-    if (!this._status.canTransitionTo(PUBLISH_STATUS.CANCELLED)) {
-      return err(
-        new InvalidStateTransitionError(this._status.value, PUBLISH_STATUS.CANCELLED, "Post")
-      );
-    }
-
-    const previousStatus = this._status.value;
-    const transitionResult = this._status.transitionTo(PUBLISH_STATUS.CANCELLED);
-    if (!transitionResult.ok) {
-      return err(transitionResult.error);
-    }
-
-    this._status = transitionResult.value;
-    this.markUpdated();
-
-    // Raise event
-    this.addDomainEvent(new PostCancelled(this._id.value, previousStatus, reason));
 
     return ok(undefined);
   }

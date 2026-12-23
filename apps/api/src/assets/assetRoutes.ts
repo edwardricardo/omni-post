@@ -223,39 +223,6 @@ class AssetRouteHandler extends BaseRouteHandler {
   }
 
   /**
-   * @method getAsset
-   * @description GET /api/assets/:id -- Gets a single media asset by ID.
-   * @param request - Authenticated client request; its customer user supplies the account id
-   * @param reply - Fastify reply the response is written to
-   */
-  async getAsset(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const accountId = this.getAccountId(request);
-    if (!accountId) {
-      return this.sendError(ctx, 401, "Authentication required");
-    }
-
-    const paramsValidation = await this.validateParams(ctx, UuidParamsSchema);
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid asset ID format");
-    }
-
-    // No query reads a single asset, and the list query would page the account's assets
-    // to find one, so the read goes to the repository by id, scoped to the caller's account.
-    const mediaAssetRepo = request.server.container.resolve<
-      import("@core/domain/repositories/MediaAssetRepository.js").MediaAssetRepository
-    >(TOKENS.MediaAssetRepository);
-
-    const asset = await mediaAssetRepo.findById(paramsValidation.value.id, accountId);
-    if (!asset) {
-      return this.sendError(ctx, 404, "Media asset not found");
-    }
-
-    this.sendSuccess(ctx, asset.toJSON());
-  }
-
-  /**
    * @method updateAsset
    * @description PATCH /api/assets/:id -- Updates a media asset.
    * @param request - Authenticated client request; its customer user supplies the account id
@@ -594,15 +561,6 @@ const assetRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Assets"], summary: "Create media asset" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.createAsset(request, reply)
-  );
-
-  app.get(
-    "/assets/:id",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Assets"], summary: "Get media asset by ID" },
-    },
-    (request: FastifyRequest, reply: FastifyReply) => handler.getAsset(request, reply)
   );
 
   app.patch(
