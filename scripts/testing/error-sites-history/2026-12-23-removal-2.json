@@ -1,12 +1,16 @@
 {
   "version": 1,
   "fixed": {
-    "adapters/db-prisma": 15,
+    "adapters/db-prisma": 18,
     "adapters/queue-bullmq": 2,
+    "api/ai": 8,
+    "api/assets": 3,
+    "api/channels": 1,
     "api/custom-reports": 4,
     "api/infrastructure": 3,
     "core/custom-reports": 7,
-    "core/domain": 4,
+    "core/domain": 5,
+    "core/ml": 1,
     "providers/shared": 1,
     "providers/youtube": 6
   }
