@@ -18,10 +18,10 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-15T21:54:36Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-23T19:35:31Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 46 packages in `scripts/testing/toolchain-population.json` (45 direct, 1
-named transitive, no declared-absent candidate left), 10 sit below latest mature: 2 within the 30-day
-budget of ADR-0036, 0 past it unheld, 8 held.**
+named transitive, no declared-absent candidate left), 19 sit below latest mature: 17 within the 30-day
+budget of ADR-0036, 0 past it unheld, 2 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
 and what moved it. A slice that moves the count appends its own line, re-measured with
@@ -107,6 +107,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 78. `2026-12-15T21:48:32Z` — **12** (4 within budget, 8 held, 0 undocumented): `isomorphic-dompurify` 4.9.0 → 4.10.0, with `dompurify` 3.5.0 → 3.5.1 and `jsdom` unchanged at 31.0.1; the API's `tests/unit/security` run passes 710 of 710 tests in 26 files, and the five sanitizer and template suites 105 of 105, as on the base. The four lags left within budget are `knip`, held at 6.52.0 by the pre-release rule, `@testing-library/jest-dom`, whose vitest peer the vitest hold blocks, `dependency-cruiser` and `eslint-plugin-jsdoc`.
 79. `2026-12-15T21:52:00Z` — **11** (3 within budget, 8 held, 0 undocumented): `eslint-plugin-jsdoc` 65.4.5 → 65.7.5, the newest release mature at the read (65.8.0 matures `2026-12-18T09:13Z`), with `@es-joy/jsdoccomment` 1.1.0 → 1.2.7, `comment-parser` 1.4.9 → 1.4.11 and `jsdoc-type-pratt-parser` 9.5.0 → 9.5.1, and `@types/estree` 1.0.10 → 1.0.11, one copy for every `^1.0` consumer after `pnpm dedupe`. Its `require-param` names the destructured parameter in its message, so the one pinned expectation of `apps/api/tests/unit/scripts/jsdocRules.test.ts` takes the new text; that suite runs 11 of 11, `pnpm lint` exits 0 with 0 errors and 0 warnings, and `check:jsdoc --all` reads the same 603 of 1891 files and 4190 violations, file by file, on 65.4.5 and on 65.7.5.
 80. `2026-12-15T21:54:36Z` — **10** (2 within budget, 8 held, 0 undocumented): `dependency-cruiser` 18.9.0 → 18.9.1, which pins `enhanced-resolve` 5.27.2 and `ignore` 7.0.17; `pnpm dedupe` moves the one copy of each, so `enhanced-resolve` 5.27.0 → 5.27.2 also serves `webpack` 5.111.1 under `@sentry/nextjs`, `@tailwindcss/node` 4.3.5 and `tsconfig-paths-webpack-plugin` 4.2.0, and `ignore` 7.0.16 → 7.0.17 serves the `@typescript-eslint` plugin. `check:architecture` reads the same 113 known violations, none new and none stale, so the shrink-only baseline does not move.
+81. `2026-12-23T19:35:31Z` — **19** (17 within budget, 2 held, 0 undocumented): `prettier` 3.10.2 → 3.10.3, `latest`; no other package moves, and `prettier -c .` reads the whole tree clean. Since entry 80 the held lags fell from 8 to 2, as vitest 5, `@testing-library/jest-dom` 8 and `msw` 3 landed, and the lags the week brought are within budget.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
