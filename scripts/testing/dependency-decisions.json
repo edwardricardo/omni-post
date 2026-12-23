@@ -559,6 +559,14 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/admin, apps/client, packages/observability/browser-logger, packages/observability/sentry-next, packages/ui (dependencies and devDependencies and peerDependencies)."
     },
+    "react-is": {
+      "status": "kept",
+      "grounds": "peer",
+      "utility": "Required peer of recharts, which both portals draw their charts with; it tells a fragment from an element, and a copy of another React major does not recognise one on React 19.",
+      "replacement": "None: recharts requires it, and undeclared, the lockfile binds the peer to the 17.0.2 a test library brings.",
+      "decidedOn": "2026-12-23",
+      "note": "Declared in apps/admin and apps/client; it moves with react."
+    },
     "stripe": {
       "status": "kept",
       "grounds": "planned",

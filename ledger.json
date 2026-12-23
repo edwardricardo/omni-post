@@ -77349,14 +77349,14 @@
           "line": 500,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "f0f185e99999d88622fbd5247d8f26218417619975ab835e2d3245bc9c2c097c"
+          "bodyHash": "adb54fb40febcc19c5a0bb26a1a733cb4e5c228924bcb944870b710ad3deeb71"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on an overrides block that holds nothing but comments",
           "line": 511,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "b328d18566b143d6d7df9d4dc4918f219c9c45af80bd625d6fdb9fb3a6a94d7b"
+          "bodyHash": "bab3a990cc82d9942dd09331f993d3b6007e648b9faeb5506946278c791438d8"
         },
         {
           "id": "apps/api/tests/unit/scripts/overrideBandsGate.test.ts::exits 1 on a manifest with no top-level overrides block at all",
