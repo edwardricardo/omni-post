@@ -309,11 +309,9 @@ function createMockProjectRepo() {
       return { ok: false, error: { kind: "NotFound" } } as any;
     },
     findByAccountId: async () => [],
-    save: async () => ok(undefined),
     delete: async () => ok(undefined),
     restore: async () => ok(undefined),
     hardDelete: async () => ok(undefined),
-    exists: async () => true,
     findByName: async () => null,
     findPublishLogsByProjectId: async () => [],
   };
@@ -333,12 +331,6 @@ function createMockPostRepo() {
       }
       return { ok: false, error: { kind: "NotFound" } } as any;
     },
-    findByProjectId: async () => ({ items: [], total: 0, page: 1, limit: 20 }),
-    findByStatus: async () => ({ items: [], total: 0, page: 1, limit: 20 }),
-    findReadyForPublishing: async () => [],
-    findWithFilters: async () => ({ items: [], total: 0, page: 1, limit: 20 }),
-    countByProjectId: async () => 0,
-    countByStatus: async () => 0,
     save: async () => ok(undefined),
     delete: async () => ok(undefined),
     exists: async () => false,
@@ -353,7 +345,6 @@ function createMockChannelRepo() {
       TEST_CHANNEL_IDS.map((cid) => ({
         id: { toString: () => cid },
       })) as any,
-    findByProjectAndProvider: async () => [],
     bulkMarkForReauthByProvider: async () => ({ count: 0, channelIds: [] }),
     bulkSoftDeleteByProvider: async () => ({ count: 0, channelIds: [] }),
     findPrimaryByProjectAndProvider: async () => ({ ok: false, error: {} }),

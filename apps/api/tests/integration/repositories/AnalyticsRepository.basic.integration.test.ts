@@ -1,6 +1,6 @@
 /**
  * @file AnalyticsRepository.basic.integration.test.ts
- * @description Tests for AnalyticsRepository - getByPostIds, getByProjectId and getByChannelId
+ * @description Tests for AnalyticsRepository - getByPostIds and getByProjectId
  * @layer infrastructure
  */
 import { describe, it, before, after } from "node:test";
@@ -17,7 +17,6 @@ import {
   setupTestData,
   teardownTestData,
   testPostIds,
-  testChannelIds,
 } from "./AnalyticsRepository.test-helpers.js";
 
 describe("AnalyticsRepository - getByPostIds", () => {
@@ -183,48 +182,5 @@ describe("AnalyticsRepository - getByProjectId", () => {
     assert.equal(analytics.length, 0);
 
     await prisma.project.delete({ where: { id: emptyProject.id } });
-  });
-});
-
-describe("AnalyticsRepository - getByChannelId", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns analytics for specific channel with post relationship", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const analytics = await repo.getByChannelId(testChannelIds[0]!);
-
-    assert.ok(Array.isArray(analytics));
-    assert.ok(analytics.length > 0);
-
-    analytics.forEach((record) => {
-      assert.equal(record.channelId, testChannelIds[0]);
-      assert.ok(record.post !== undefined);
-    });
-  });
-
-  it("filters analytics by date range", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const oneDayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
-
-    const analytics = await repo.getByChannelId(testChannelIds[0]!, {
-      startDate: oneDayAgo,
-    });
-
-    analytics.forEach((record) => {
-      assert.ok(record.capturedAt >= oneDayAgo);
-    });
-  });
-
-  it("returns empty array for non-existent channel", async () => {
-    const repo = new PrismaAnalyticsReadRepository(prisma);
-    const analytics = await repo.getByChannelId("non-existent-channel");
-
-    assert.equal(analytics.length, 0);
   });
 });

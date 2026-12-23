@@ -49,7 +49,7 @@ import { randomUUID } from "node:crypto";
 import { prisma, type PrismaClient } from "@infra/prisma";
 import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
-import type { BrandKitRepository } from "@core/domain/repositories/BrandKitRepository.js";
+import type { GetBrandKitQuery } from "@core/brand-kit/GetBrandKitQuery.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { setupBrandKitUseCases } from "../../src/infrastructure/container/setupBrandKitUseCases.js";
@@ -76,7 +76,7 @@ describe("composition-root tenant binding", () => {
 
   let seedClient: PrismaClient;
   let appRoleClient: PrismaClient;
-  let repository: BrandKitRepository;
+  let query: GetBrandKitQuery;
 
   before(async () => {
     seedClient = createSeedPrismaClient();
@@ -127,7 +127,7 @@ describe("composition-root tenant binding", () => {
     container.registerInstance(TOKENS.PrismaClient, guardedPrisma);
 
     setupBrandKitUseCases(container);
-    repository = container.resolve<BrandKitRepository>(TOKENS.BrandKitRepository);
+    query = container.resolve<GetBrandKitQuery>(TOKENS.GetBrandKitQuery);
   });
 
   after(async () => {
@@ -139,9 +139,10 @@ describe("composition-root tenant binding", () => {
   });
 
   it("returns the tenant's own row through the repository the composition root registered", async () => {
-    const found = await withTenantContext({ accountId }, () =>
-      repository.findByAccountId(accountId)
-    );
+    const found = await withTenantContext({ accountId }, async () => {
+      const result = await query.execute({ accountId });
+      return result.ok ? result.value : null;
+    });
 
     assert.notEqual(
       found,
@@ -154,7 +155,7 @@ describe("composition-root tenant binding", () => {
 
   it("throws TenantContextMissingError instead of answering zero rows with no context bound", async () => {
     await assert.rejects(
-      () => repository.findByAccountId(accountId),
+      () => query.execute({ accountId }),
       TenantContextMissingError,
       "a context-less read of an enrolled model answered without throwing: the repository is " +
         "reading through a client the tenant guard never wrapped, so the failure is silent"

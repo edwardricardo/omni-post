@@ -69,13 +69,9 @@ describe("The administrators' repositories inside a Unit of Work", { concurrency
       const observed: Observed = {
         createdId: created.id,
         reads: {
-          findActiveUserById: single(await repository.findActiveUser(created.id)),
-          findActiveUserByEmail: single(await repository.findActiveUser(email, "email")),
           findById: single(await repository.findById(created.id)),
           findByEmail: single(await repository.findByEmail(email)),
-          findCredentialsById: single(await repository.findCredentialsById(created.id)),
           findCredentialsByEmail: single(await repository.findCredentialsByEmail(email)),
-          findManyByIds: idsOf(await repository.findManyByIds([created.id]), created.id),
           findAll: idsOf(await repository.findAll(), created.id),
           findByRoleId: idsOf(await repository.findByRoleId(role.id), created.id),
         },
@@ -91,13 +87,9 @@ describe("The administrators' repositories inside a Unit of Work", { concurrency
     if (outcome.ok) return;
     const { createdId, reads, outside } = outcome.error;
     assert.deepEqual(reads, {
-      findActiveUserById: [createdId],
-      findActiveUserByEmail: [createdId],
       findById: [createdId],
       findByEmail: [createdId],
-      findCredentialsById: [createdId],
       findCredentialsByEmail: [createdId],
-      findManyByIds: [createdId],
       findAll: [createdId],
       findByRoleId: [createdId],
     });

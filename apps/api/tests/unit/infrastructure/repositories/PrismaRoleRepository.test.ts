@@ -76,22 +76,6 @@ describe("PrismaRoleRepository", () => {
     expect(await repo.findPermissionNamesByName("NOPE")).toEqual([]);
   });
 
-  it("findInfoByName maps permissions and user count", async () => {
-    prisma.role.findUnique.mockResolvedValue({
-      ...roleRow,
-      permissions: [{ permission: "POSTS_READ" }],
-      _count: { users: 7 },
-    });
-    const info = await repo.findInfoByName("ADMIN");
-    expect(info?.permissions).toEqual(["POSTS_READ"]);
-    expect(info?.userCount).toBe(7);
-  });
-
-  it("findInfoByName returns null when the role is absent", async () => {
-    prisma.role.findUnique.mockResolvedValue(null);
-    expect(await repo.findInfoByName("NOPE")).toBeNull();
-  });
-
   it("findAllActiveInfo maps rows and queries active roles by level desc", async () => {
     prisma.role.findMany.mockResolvedValue([
       { ...roleRow, permissions: [{ permission: "ALL" }], _count: { users: 1 } },

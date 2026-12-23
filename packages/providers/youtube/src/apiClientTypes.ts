@@ -51,16 +51,6 @@ export interface YouTubeAnalyticsResponse {
   watchTime: number;
 }
 
-export interface YouTubeVideoMetadata {
-  duration: number;
-  resolution: string;
-  fps: number;
-  codec: string;
-  bitrate: number;
-  fileSize: number;
-  aspectRatio: string;
-}
-
 export interface YouTubeContentDetails {
   duration: string;
   dimension: string;

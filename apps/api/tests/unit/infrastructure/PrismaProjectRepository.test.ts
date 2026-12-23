@@ -111,7 +111,7 @@ describe("PrismaProjectRepository", () => {
 
       expect(result.ok).toBeTruthy();
       expect(result.value.name).toBe("My Project");
-      expect(result.value.locale).toBe("es");
+      expect(result.value.toJSON().locale).toBe("es");
       // Uses findFirst (not findUnique) to allow deletedAt: null filter
       expect(prisma.project.findFirst.mock.calls.length).toBe(1);
     });
@@ -151,47 +151,6 @@ describe("PrismaProjectRepository", () => {
       const projects = await repo.findByAccountId(accountId);
 
       expect(projects.length).toBe(0);
-    });
-  });
-
-  describe("save", () => {
-    it("calls upsert and returns ok", async () => {
-      const id = ProjectId.fromStringUnsafe("b0000000-0000-4000-8000-000000000001");
-      const findResult = await repo.findById(id);
-      expect(findResult.ok).toBeTruthy();
-
-      const saveResult = await repo.save(findResult.value);
-      expect(saveResult.ok).toBeTruthy();
-      expect(prisma.project.upsert.mock.calls.length).toBe(1);
-    });
-
-    it("returns err when prisma throws", async () => {
-      prisma.project.upsert.mockImplementation(async () => {
-        throw new Error("Unique constraint violation");
-      });
-
-      const id = ProjectId.fromStringUnsafe("b0000000-0000-4000-8000-000000000001");
-      const findResult = await repo.findById(id);
-      expect(findResult.ok).toBeTruthy();
-
-      const saveResult = await repo.save(findResult.value);
-      expect(saveResult.ok).toBeFalsy();
-      expect(saveResult.error.message).toMatch(/Unique constraint/);
-    });
-  });
-
-  describe("exists", () => {
-    it("returns true when count > 0", async () => {
-      const id = ProjectId.fromStringUnsafe("b0000000-0000-4000-8000-000000000001");
-      const result = await repo.exists(id);
-      expect(result).toBe(true);
-    });
-
-    it("returns false when count is 0", async () => {
-      prisma.project.count.mockImplementation(async () => 0);
-      const id = ProjectId.fromStringUnsafe("b0000000-0000-4000-8000-000000000001");
-      const result = await repo.exists(id);
-      expect(result).toBe(false);
     });
   });
 

@@ -1,7 +1,7 @@
 /**
  * @file EventService.ts
  * @description High-level event service orchestrating Event Store, Publisher, and Handlers
- *              with publishing, persistence and replay capabilities.
+ *              with publishing and persistence.
  * @layer infrastructure
  */
 
@@ -12,12 +12,7 @@ import {
   EventHandler,
   createEventStoreEvent,
   EVENT_TYPES,
-  PostCreatedEvent as _PostCreatedEvent,
-  PostUpdatedEvent as _PostUpdatedEvent,
-  PostScheduledEvent as _PostScheduledEvent,
   PostPublishedEvent as _PostPublishedEvent,
-  ChannelConnectedEvent as _ChannelConnectedEvent,
-  AnalyticsCollectedEvent as _AnalyticsCollectedEvent,
   UserActionEvent,
 } from "@shared/types/events.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
@@ -247,85 +242,6 @@ export class EventService extends BaseService {
   }
 
   /**
-   * @method getAggregateEvents
-   * @description Reads the events of one aggregate from its stream in the EventStore.
-   * @param aggregateType - The aggregate type that, with the id, names the stream
-   * @param aggregateId - The aggregate id
-   * @param fromVersion - Optional version to start reading from
-   * @returns Result with the aggregate's events, or the error message when the read fails
-   */
-  async getAggregateEvents(
-    aggregateType: string,
-    aggregateId: string,
-    fromVersion?: number
-  ): Promise<Result<EventStoreEvent[], string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "getAggregateEvents",
-        metadata: {
-          aggregateType,
-          aggregateId,
-          ...(fromVersion !== undefined && { fromVersion }),
-        },
-      },
-      async () => {
-        const streamId = `${aggregateType}:${aggregateId}`;
-        const envelopes = await this.eventStore.getEvents(streamId, fromVersion);
-        return envelopes.map((envelope) => envelope.event);
-      }
-    );
-  }
-
-  /**
-   * @method replayAggregateEvents
-   * @description Replays the stored events of one aggregate to subscribers, tagging each replayed
-   *   event's metadata with the source `EventService:Replay`. Refuses when replay is disabled.
-   * @param aggregateType - The aggregate type that, with the id, names the stream
-   * @param aggregateId - The aggregate id
-   * @param fromVersion - Optional version to start replaying from
-   * @returns Result<void> that is ok once every event is republished, or the error message when
-   *   replay is disabled or the read or a publish fails
-   */
-  async replayAggregateEvents(
-    aggregateType: string,
-    aggregateId: string,
-    fromVersion?: number
-  ): Promise<Result<void, string>> {
-    return this.executeWithErrorHandling(
-      {
-        operation: "replayAggregateEvents",
-        metadata: {
-          aggregateType,
-          aggregateId,
-          ...(fromVersion !== undefined && { fromVersion }),
-        },
-      },
-      async () => {
-        if (!this.enableReplay) {
-          throw new Error("Event replay is disabled");
-        }
-
-        const eventsResult = await this.getAggregateEvents(aggregateType, aggregateId, fromVersion);
-        if (!eventsResult.ok) {
-          throw new Error(eventsResult.error);
-        }
-
-        const events = eventsResult.value;
-
-        for (const event of events) {
-          await this.publisher.publish({
-            ...event,
-            metadata: {
-              ...event.metadata,
-              source: "EventService:Replay",
-            },
-          });
-        }
-      }
-    );
-  }
-
-  /**
    * @method getEventsByType
    * @description Reads the stored events of one type, useful for analytics and monitoring.
    * @param eventType - The event type to read
@@ -347,38 +263,6 @@ export class EventService extends BaseService {
       async () => {
         const envelopes = await this.eventStore.getEventsByType(eventType, fromTimestamp);
         return envelopes.map((envelope) => envelope.event);
-      }
-    );
-  }
-
-  /**
-   * @method getStatistics
-   * @description Reports the service's statistics: the number of registered handlers, their event
-   *   types and, when metrics are enabled, the publisher's metrics.
-   * @returns Result with the statistics, or the error message when collecting them fails
-   */
-  async getStatistics(): Promise<
-    Result<
-      {
-        handlersRegistered: number;
-        eventTypes: string[];
-        publisherMetrics?: unknown;
-      },
-      string
-    >
-  > {
-    return this.executeWithErrorHandling(
-      {
-        operation: "getStatistics",
-      },
-      async () => {
-        const publisherMetrics = this.enableMetrics ? this.publisher.getMetrics() : undefined;
-
-        return {
-          handlersRegistered: this.handlers.size,
-          eventTypes: Array.from(this.handlers.keys()),
-          ...(publisherMetrics !== undefined && { publisherMetrics }),
-        };
       }
     );
   }
@@ -442,37 +326,6 @@ export class EventService extends BaseService {
 // Helper functions for common event creation patterns
 
 /**
- * @method createPostEvent
- * @description Creates a post lifecycle event on the `Post` aggregate, with `postId` and
- *   `projectId` placed ahead of the caller's data in the payload.
- * @param eventType - The post event type
- * @param postId - The post id, used as the aggregate id and in the payload
- * @param projectId - The project the post belongs to
- * @param data - Extra payload fields merged after `postId` and `projectId`
- * @param metadata - The event metadata: the source and, optionally, the acting user
- * @returns The event ready to store or publish
- */
-export function createPostEvent(
-  eventType: string,
-  postId: string,
-  projectId: string,
-  data: Record<string, unknown>,
-  metadata: { userId?: string; source: string }
-): EventStoreEvent {
-  return createEventStoreEvent(
-    eventType,
-    postId,
-    "Post",
-    {
-      postId,
-      projectId,
-      ...data,
-    },
-    metadata
-  );
-}
-
-/**
  * @method createChannelEvent
  * @description Creates a channel event on the `Channel` aggregate, with `channelId` and
  *   `projectId` placed ahead of the caller's data in the payload.
@@ -500,87 +353,5 @@ export function createChannelEvent(
       ...data,
     },
     metadata
-  );
-}
-
-/**
- * @method createUserActionEvent
- * @description Creates a user action event on the `User` aggregate, stamped with the current time.
- *   The metadata source is `API`, and the session id is added to the metadata only when given.
- * @param userId - The acting user, used as the aggregate id, in the payload and in the metadata
- * @param action - The action the user performed
- * @param resourceType - The type of resource the action targeted
- * @param resourceId - The id of the resource the action targeted
- * @param details - Optional extra details about the action
- * @param sessionId - Optional session the action happened in
- * @returns The event ready to store or publish
- */
-export function createUserActionEvent(
-  userId: string,
-  action: string,
-  resourceType: string,
-  resourceId: string,
-  details?: Record<string, unknown>,
-  sessionId?: string
-): EventStoreEvent {
-  return createEventStoreEvent(
-    EVENT_TYPES.USER_ACTION,
-    userId,
-    "User",
-    {
-      userId,
-      action,
-      resourceType,
-      resourceId,
-      details,
-      timestamp: new Date(),
-      sessionId,
-    },
-    {
-      source: "API",
-      userId,
-      ...(sessionId && { sessionId }),
-    }
-  );
-}
-
-/**
- * @method createAnalyticsEvent
- * @description Creates an analytics-collected event whose period is the 24 hours that end at the
- *   collection instant.
- * @param postId - The post the metrics belong to
- * @param channelId - The channel the metrics were collected from
- * @param provider - The provider that reported the metrics
- * @param metrics - The collected metric values
- * @returns The event, with `collectedAt` and `period.end` at one instant and `period.start` exactly
- *   24 hours before it
- */
-export function createAnalyticsEvent(
-  postId: string,
-  channelId: string,
-  provider: string,
-  metrics: Record<string, unknown>
-): EventStoreEvent {
-  // One read of the clock: separate reads for the window's ends let a millisecond boundary fall
-  // between them, and the window then measured 24 hours plus or minus one millisecond.
-  const collectedAtMs = Date.now();
-  return createEventStoreEvent(
-    EVENT_TYPES.ANALYTICS_COLLECTED,
-    postId,
-    "Post",
-    {
-      postId,
-      channelId,
-      provider,
-      metrics,
-      collectedAt: new Date(collectedAtMs),
-      period: {
-        start: new Date(collectedAtMs - 24 * 60 * 60 * 1000), // Last 24 hours
-        end: new Date(collectedAtMs),
-      },
-    },
-    {
-      source: "AnalyticsCollector",
-    }
   );
 }

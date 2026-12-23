@@ -60,7 +60,6 @@ export interface EventHandler<T extends EventStoreEvent = EventStoreEvent> {
 export interface EventStore {
   append(streamId: string, events: EventStoreEvent[], expectedVersion?: number): Promise<void>;
   getEvents(streamId: string, fromVersion?: number): Promise<EventEnvelope[]>;
-  getAllEvents(fromPosition?: number): Promise<EventEnvelope[]>;
   getEventsByType(eventType: string, fromTimestamp?: Date): Promise<EventEnvelope[]>;
 }
 
@@ -75,36 +74,6 @@ export interface EventPublisher {
 // === POST DOMAIN EVENTS ===
 
 // Post lifecycle events
-export const PostCreatedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  title: z.string().optional(),
-  status: z.enum(["DRAFT", "SCHEDULED", "PUBLISHED", "FAILED"]),
-  scheduledAt: z.date().optional(),
-  channelIds: z.array(z.string()),
-  content: z.object({
-    body: z.string().optional(),
-    mediaUrls: z.array(z.string()).optional(),
-    tags: z.array(z.string()).optional(),
-  }),
-});
-
-export const PostUpdatedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  changes: z.record(z.string(), z.any()),
-  previousVersion: z.number(),
-  newVersion: z.number(),
-});
-
-export const PostScheduledEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  scheduledAt: z.date(),
-  channelIds: z.array(z.string()),
-  retryCount: z.number().default(0),
-});
-
 export const PostPublishedEventSchema = z.object({
   postId: z.string(),
   projectId: z.string(),
@@ -122,17 +91,6 @@ export const PostPublishedEventSchema = z.object({
     .optional(),
 });
 
-export const PostPublishFailedEventSchema = z.object({
-  postId: z.string(),
-  projectId: z.string(),
-  channelId: z.string(),
-  provider: z.string(),
-  error: z.string(),
-  retryCount: z.number(),
-  maxRetries: z.number(),
-  failedAt: z.date(),
-});
-
 export const PostDeletedEventSchema = z.object({
   postId: z.string(),
   projectId: z.string(),
@@ -142,16 +100,6 @@ export const PostDeletedEventSchema = z.object({
 });
 
 // Channel events
-export const ChannelConnectedEventSchema = z.object({
-  channelId: z.string(),
-  projectId: z.string(),
-  provider: z.string(),
-  externalId: z.string(),
-  name: z.string(),
-  connectedAt: z.date(),
-  permissions: z.array(z.string()),
-});
-
 export const ChannelDisconnectedEventSchema = z.object({
   channelId: z.string(),
   projectId: z.string(),
@@ -167,27 +115,6 @@ export const ChannelRateLimitReachedEventSchema = z.object({
   limitType: z.string(),
   resetAt: z.date(),
   requestCount: z.number(),
-});
-
-// Analytics events
-export const AnalyticsCollectedEventSchema = z.object({
-  postId: z.string(),
-  channelId: z.string(),
-  provider: z.string(),
-  metrics: z.object({
-    views: z.number(),
-    likes: z.number(),
-    comments: z.number(),
-    shares: z.number(),
-    reach: z.number().optional(),
-    impressions: z.number().optional(),
-    engagementRate: z.number().optional(),
-  }),
-  collectedAt: z.date(),
-  period: z.object({
-    start: z.date(),
-    end: z.date(),
-  }),
 });
 
 // User activity events
@@ -211,14 +138,9 @@ export const SystemHealthEventSchema = z.object({
 });
 
 // Event type definitions
-export type PostCreatedEvent = EventStoreEvent<z.infer<typeof PostCreatedEventSchema>>;
-export type PostUpdatedEvent = EventStoreEvent<z.infer<typeof PostUpdatedEventSchema>>;
-export type PostScheduledEvent = EventStoreEvent<z.infer<typeof PostScheduledEventSchema>>;
 export type PostPublishedEvent = EventStoreEvent<z.infer<typeof PostPublishedEventSchema>>;
-export type PostPublishFailedEvent = EventStoreEvent<z.infer<typeof PostPublishFailedEventSchema>>;
 export type PostDeletedEvent = EventStoreEvent<z.infer<typeof PostDeletedEventSchema>>;
 
-export type ChannelConnectedEvent = EventStoreEvent<z.infer<typeof ChannelConnectedEventSchema>>;
 export type ChannelDisconnectedEvent = EventStoreEvent<
   z.infer<typeof ChannelDisconnectedEventSchema>
 >;
@@ -226,9 +148,6 @@ export type ChannelRateLimitReachedEvent = EventStoreEvent<
   z.infer<typeof ChannelRateLimitReachedEventSchema>
 >;
 
-export type AnalyticsCollectedEvent = EventStoreEvent<
-  z.infer<typeof AnalyticsCollectedEventSchema>
->;
 export type UserActionEvent = EventStoreEvent<z.infer<typeof UserActionEventSchema>>;
 export type SystemHealthEvent = EventStoreEvent<z.infer<typeof SystemHealthEventSchema>>;
 
@@ -239,16 +158,7 @@ export const EVENT_TYPES = {
   POST_UPDATED: "post.updated",
   POST_SCHEDULED: "post.scheduled",
   POST_PUBLISHED: "post.published",
-  POST_PUBLISH_FAILED: "post.publish-failed",
   POST_DELETED: "post.deleted",
-
-  // Channel events
-  CHANNEL_CONNECTED: "channel.connected",
-  CHANNEL_DISCONNECTED: "channel.disconnected",
-  CHANNEL_RATE_LIMIT_REACHED: "channel.rate-limit-reached",
-
-  // Analytics events
-  ANALYTICS_COLLECTED: "analytics.collected",
 
   // User events
   USER_ACTION: "user.action",
@@ -258,6 +168,17 @@ export const EVENT_TYPES = {
 } as const;
 
 // Helper functions
+/**
+ * @description Builds an event-store event with a fresh id and the current time, version 1 unless
+ *   `options` sets another.
+ * @param type - The event type.
+ * @param aggregateId - The id of the aggregate the event belongs to.
+ * @param aggregateType - The type of that aggregate.
+ * @param data - The event payload.
+ * @param metadata - The event metadata.
+ * @param options - The optional version, causation id and correlation id.
+ * @returns The event.
+ */
 export function createEventStoreEvent<T>(
   type: string,
   aggregateId: string,
@@ -284,6 +205,12 @@ export function createEventStoreEvent<T>(
   };
 }
 
+/**
+ * @description Narrows an event to a given type by its `type` field.
+ * @param event - The event.
+ * @param eventType - The type to compare with.
+ * @returns True when the event has that type.
+ */
 export function isEventType<T extends EventStoreEvent>(
   event: EventStoreEvent,
   eventType: string
@@ -291,6 +218,11 @@ export function isEventType<T extends EventStoreEvent>(
   return event.type === eventType;
 }
 
+/**
+ * @description Serializes an event to JSON, its timestamp as an ISO string.
+ * @param event - The event.
+ * @returns The JSON text.
+ */
 export function serializeEvent(event: EventStoreEvent): string {
   return JSON.stringify({
     ...event,
@@ -298,6 +230,11 @@ export function serializeEvent(event: EventStoreEvent): string {
   });
 }
 
+/**
+ * @description Parses an event serialized by `serializeEvent`, restoring its timestamp as a Date.
+ * @param json - The JSON text.
+ * @returns The event.
+ */
 export function deserializeEvent(json: string): EventStoreEvent {
   const parsed = JSON.parse(json);
   return {
@@ -306,38 +243,14 @@ export function deserializeEvent(json: string): EventStoreEvent {
   };
 }
 
-// Event validation schemas
-export const eventSchemas = {
-  [EVENT_TYPES.POST_CREATED]: PostCreatedEventSchema,
-  [EVENT_TYPES.POST_UPDATED]: PostUpdatedEventSchema,
-  [EVENT_TYPES.POST_SCHEDULED]: PostScheduledEventSchema,
-  [EVENT_TYPES.POST_PUBLISHED]: PostPublishedEventSchema,
-  [EVENT_TYPES.POST_PUBLISH_FAILED]: PostPublishFailedEventSchema,
-  [EVENT_TYPES.POST_DELETED]: PostDeletedEventSchema,
-  [EVENT_TYPES.CHANNEL_CONNECTED]: ChannelConnectedEventSchema,
-  [EVENT_TYPES.CHANNEL_DISCONNECTED]: ChannelDisconnectedEventSchema,
-  [EVENT_TYPES.CHANNEL_RATE_LIMIT_REACHED]: ChannelRateLimitReachedEventSchema,
-  [EVENT_TYPES.ANALYTICS_COLLECTED]: AnalyticsCollectedEventSchema,
-  [EVENT_TYPES.USER_ACTION]: UserActionEventSchema,
-  [EVENT_TYPES.SYSTEM_HEALTH]: SystemHealthEventSchema,
-};
-
-export function validateEvent(event: EventStoreEvent): boolean {
-  const schema = eventSchemas[event.type as keyof typeof eventSchemas];
-  if (!schema) {
-    return false;
-  }
-
-  try {
-    schema.parse(event.data);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 /**
- * Helper functions for creating specific events
+ * @description Builds an event of a Post aggregate.
+ * @param type - The event type.
+ * @param postId - The post id, the aggregate id.
+ * @param projectId - The project the post belongs to.
+ * @param data - The event payload.
+ * @param metadata - The event metadata.
+ * @returns The event.
  */
 export function createPostEvent<T>(
   type: string,
@@ -349,6 +262,17 @@ export function createPostEvent<T>(
   return createEventStoreEvent(type, postId, "Post", data, metadata);
 }
 
+/**
+ * @description Builds a `user.action` event of a User aggregate; the session id of the metadata is
+ *   copied into the payload when present.
+ * @param userId - The user id, the aggregate id.
+ * @param action - The action the user took.
+ * @param resourceType - The type of the resource acted on.
+ * @param resourceId - The id of that resource.
+ * @param metadata - The event metadata.
+ * @param details - Optional details of the action.
+ * @returns The event.
+ */
 export function createUserActionEvent(
   userId: string,
   action: string,

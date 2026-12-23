@@ -101,18 +101,6 @@ export class Task {
   get accountId(): string {
     return this.props.accountId;
   }
-  get projectId(): string | null {
-    return this.props.projectId;
-  }
-  get title(): string {
-    return this.props.title;
-  }
-  get description(): string | null {
-    return this.props.description;
-  }
-  get status(): TaskStatusValue {
-    return this.props.status;
-  }
   get priority(): TaskPriorityValue {
     return this.props.priority;
   }
@@ -122,23 +110,8 @@ export class Task {
   get createdById(): string {
     return this.props.createdById;
   }
-  get dueDate(): Date | null {
-    return this.props.dueDate;
-  }
-  get completedAt(): Date | null {
-    return this.props.completedAt;
-  }
   get createdAt(): Date {
     return this.props.createdAt;
-  }
-  get updatedAt(): Date {
-    return this.props.updatedAt;
-  }
-  get deletedAt(): Date | null {
-    return this.props.deletedAt;
-  }
-  get postId(): string | null {
-    return this.props.postId;
   }
 
   // --- Factory ---
@@ -205,25 +178,6 @@ export class Task {
   }
 
   // --- Behavior ---
-
-  /**
-   * @method assign
-   * @description Assigns the task to a team member and transitions to IN_PROGRESS.
-   * @param assigneeId - The ID of the team member to assign
-   * @returns Result<void, Error>
-   */
-  assign(assigneeId: string): Result<void, Error> {
-    if (!assigneeId.trim()) {
-      return err(new Error("Assignee ID cannot be empty"));
-    }
-    this.props = {
-      ...this.props,
-      assigneeId,
-      status: TASK_STATUS.IN_PROGRESS,
-      updatedAt: new Date(),
-    };
-    return ok(undefined);
-  }
 
   /**
    * @method complete
@@ -315,17 +269,9 @@ export class Task {
   }
 
   /**
-   * @method softDelete
-   * @description Marks this task as deleted without physical removal.
-   */
-  softDelete(): void {
-    const now = new Date();
-    this.props = { ...this.props, deletedAt: now, updatedAt: now };
-  }
-
-  /**
    * @method toJSON
    * @description Serialises the entity to a plain object.
+   * @returns A copy of the task's props
    */
   toJSON(): TaskProps {
     return { ...this.props };

@@ -1,7 +1,7 @@
 /**
  * @file invalidation.ts
- * @description Cache invalidation manager supporting immediate, lazy, scheduled, and smart
- *              invalidation strategies with dependency graph tracking.
+ * @description Cache invalidation manager: removes keys by tag, by pattern and by the
+ *              dependency graph it tracks.
  * @layer infrastructure
  */
 
@@ -9,9 +9,7 @@ import pino from "pino";
 import type { Redis } from "ioredis";
 import type { Result } from "@shared/types";
 import { ok, err } from "@shared/types";
-import type { CacheInvalidationStrategy } from "./types.js";
 import type { L1CacheManager } from "./l1-cache.js";
-import type { AccessPatternTracker } from "./access-patterns.js";
 
 const logger = pino({
   name: "redis-cache:invalidation",
@@ -24,12 +22,15 @@ export class CacheInvalidationManager {
   constructor(
     private redis: Redis,
     private l1Cache: L1CacheManager,
-    private accessTracker: AccessPatternTracker,
     private keyPrefix: string
   ) {}
 
   /**
-   * Update dependency graph for cache invalidation
+   * @method updateDependencyGraph
+   * @description Records `key` as depending on each of `dependencies`, so invalidating one of
+   *   them removes `key`.
+   * @param key - The cache key that depends on the others.
+   * @param dependencies - The keys `key` depends on.
    */
   updateDependencyGraph(key: string, dependencies: string[]): void {
     for (const dependency of dependencies) {
@@ -41,7 +42,9 @@ export class CacheInvalidationManager {
   }
 
   /**
-   * Remove key from dependency graph
+   * @method removeDependency
+   * @description Removes `key` from the dependents of every dependency in the graph.
+   * @param key - The cache key to forget.
    */
   removeDependency(key: string): void {
     this.dependencyGraph.forEach((deps) => {
@@ -50,14 +53,18 @@ export class CacheInvalidationManager {
   }
 
   /**
-   * Clear all dependencies
+   * @method clearDependencies
+   * @description Empties the dependency graph.
    */
   clearDependencies(): void {
     this.dependencyGraph.clear();
   }
 
   /**
-   * Invalidate cache by tag
+   * @method invalidateByTag
+   * @description Removes every key carrying `tag` from L1 and from Redis, with the tag set itself.
+   * @param tag - The tag whose keys are removed.
+   * @returns ok(count) with the number of keys removed, or err("CACHE_ERROR").
    */
   async invalidateByTag(tag: string): Promise<Result<number, "CACHE_ERROR">> {
     try {
@@ -93,7 +100,10 @@ export class CacheInvalidationManager {
   }
 
   /**
-   * Invalidate cache by pattern
+   * @method invalidateByPattern
+   * @description Removes every Redis key that matches `pattern`, and the same keys from L1.
+   * @param pattern - A Redis glob pattern over the prefixed keys.
+   * @returns ok(count) with the number of keys removed, or err("CACHE_ERROR").
    */
   async invalidateByPattern(pattern: string): Promise<Result<number, "CACHE_ERROR">> {
     try {
@@ -119,7 +129,12 @@ export class CacheInvalidationManager {
   }
 
   /**
-   * Invalidate cache by dependencies
+   * @method invalidateByDependencies
+   * @description Removes, through `delFn`, every key recorded as depending on one of
+   *   `dependencies`.
+   * @param dependencies - The keys whose dependents are removed.
+   * @param delFn - Removes one key from every tier.
+   * @returns ok(count) with the number of dependent keys, or err("CACHE_ERROR").
    */
   async invalidateByDependencies(
     dependencies: string[],
@@ -151,132 +166,5 @@ export class CacheInvalidationManager {
       logger.error(`Cache dependency invalidation error: ${error}`);
       return err("CACHE_ERROR");
     }
-  }
-
-  /**
-   * Invalidate with strategy selection
-   */
-  async invalidate(
-    keys: string | string[],
-    strategy: CacheInvalidationStrategy,
-    delFn: (key: string) => Promise<Result<boolean, "CACHE_ERROR">>
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    const keyList = Array.isArray(keys) ? keys : [keys];
-
-    switch (strategy) {
-      case "immediate":
-        return this.immediateInvalidation(keyList, delFn);
-      case "lazy":
-        return this.lazyInvalidation(keyList);
-      case "scheduled":
-        return this.scheduledInvalidation(keyList, delFn);
-      case "smart":
-        return this.smartInvalidation(keyList, delFn);
-      default:
-        return this.immediateInvalidation(keyList, delFn);
-    }
-  }
-
-  /**
-   * Immediate invalidation - delete keys right away
-   */
-  private async immediateInvalidation(
-    keys: string[],
-    delFn: (key: string) => Promise<Result<boolean, "CACHE_ERROR">>
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    try {
-      const promises = keys.map((key) => delFn(key));
-      await Promise.all(promises);
-      return ok(keys.length);
-    } catch (error: unknown) {
-      logger.error(`Immediate invalidation failed: ${error}`);
-      return err("CACHE_ERROR");
-    }
-  }
-
-  /**
-   * Lazy invalidation - mark for expiry soon
-   */
-  private async lazyInvalidation(keys: string[]): Promise<Result<number, "CACHE_ERROR">> {
-    try {
-      // Mark entries as expiring soon but don't remove immediately
-      const pipeline = this.redis.pipeline();
-
-      for (const key of keys) {
-        pipeline.expire(key, 1); // Expire in 1 second
-        // Remove from L1 immediately
-        this.l1Cache.delete(key);
-      }
-
-      await pipeline.exec();
-      return ok(keys.length);
-    } catch (error: unknown) {
-      logger.error(`Lazy invalidation failed: ${error}`);
-      return err("CACHE_ERROR");
-    }
-  }
-
-  /**
-   * Scheduled invalidation - invalidate at off-peak hours
-   */
-  private async scheduledInvalidation(
-    keys: string[],
-    delFn: (key: string) => Promise<Result<boolean, "CACHE_ERROR">>
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    // Schedule invalidation for off-peak hours (e.g., 2 AM)
-    const now = new Date();
-    const twoAM = new Date();
-    twoAM.setHours(2, 0, 0, 0);
-
-    if (twoAM < now) {
-      twoAM.setDate(twoAM.getDate() + 1);
-    }
-
-    const delay = twoAM.getTime() - now.getTime();
-
-    setTimeout(async () => {
-      await this.immediateInvalidation(keys, delFn);
-    }, delay).unref();
-
-    logger.info(`Scheduled invalidation of ${keys.length} keys for 2 AM`);
-    return ok(keys.length);
-  }
-
-  /**
-   * Smart invalidation - analyze patterns to choose strategy
-   */
-  private async smartInvalidation(
-    keys: string[],
-    delFn: (key: string) => Promise<Result<boolean, "CACHE_ERROR">>
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    // Analyze access patterns to determine best invalidation strategy
-    const hotKeys: string[] = [];
-    const coldKeys: string[] = [];
-
-    for (const key of keys) {
-      const pattern = this.accessTracker.getPattern(key);
-      const isHot = pattern && pattern.frequency > 10 && Date.now() - pattern.lastAccess < 300000; // 5 min
-
-      if (isHot) {
-        hotKeys.push(key);
-      } else {
-        coldKeys.push(key);
-      }
-    }
-
-    // Immediate invalidation for cold keys
-    if (coldKeys.length > 0) {
-      await this.immediateInvalidation(coldKeys, delFn);
-    }
-
-    // Lazy invalidation for hot keys to avoid cache stampede
-    if (hotKeys.length > 0) {
-      await this.lazyInvalidation(hotKeys);
-    }
-
-    logger.info(
-      `Smart invalidation: ${coldKeys.length} cold keys (immediate), ${hotKeys.length} hot keys (lazy)`
-    );
-    return ok(keys.length);
   }
 }

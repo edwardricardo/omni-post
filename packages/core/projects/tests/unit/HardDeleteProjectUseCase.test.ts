@@ -79,12 +79,10 @@ function makeRepo(): MockedRepo {
     findById: vi.fn(async () => err(new EntityNotFoundError("Project", PROJECT_ID))),
     findByIdIncludingDeleted: vi.fn(async () => ok(SUBJECT)),
     findByAccountId: vi.fn(async () => []),
-    save: vi.fn(async () => ok(undefined)),
     delete: vi.fn(async () => ok(undefined)),
     restore: vi.fn(async () => ok(undefined)),
     hardDelete: vi.fn(async () => ok(undefined)),
     countHardDeleteImpact: vi.fn(async () => ({ posts: 0, childRows: 0 })),
-    exists: vi.fn(async () => true),
     findByName: vi.fn(async () => null),
     findPublishLogsByProjectId: vi.fn(async () => []),
   };

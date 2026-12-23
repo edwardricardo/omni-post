@@ -17,10 +17,14 @@ export { oauthProviders } from "./providerOAuthConfigs.js";
 export type { OAuthConfig, OAuthProvider } from "./providerOAuthConfigs.js";
 
 /**
- * Register OAuth routes
- *
- * Security: All routes require authentication except the OAuth callback,
- * which must remain public because OAuth providers redirect to it.
+ * @description Registers the provider OAuth routes on the instance: `GET /auth/:provider` starts a connection and
+ *   runs behind client authentication; `GET /auth/callback/:provider` receives the provider's redirect and has no
+ *   authentication pre-handler, because the provider redirects the browser to it. Flow state is kept in an
+ *   OAuthFlowStore built on the cache.
+ * @param fastify - Fastify instance the routes are registered on
+ * @param cache - Cache the OAuth flow store keeps its state in
+ * @param channelRepository - Channel repository handed to the OAuth handler
+ * @param projectRepository - Project repository handed to the OAuth handler
  */
 export async function registerOAuthRoutes(
   fastify: FastifyInstance,
@@ -43,22 +47,4 @@ export async function registerOAuthRoutes(
   fastify.get("/auth/callback/:provider", async (request, reply) => {
     return handler.handleCallback(request, reply);
   });
-
-  // Requires auth: accountId is extracted from the authenticated session
-  fastify.get(
-    "/auth/connections/:projectId",
-    { preHandler: [requireClientAuth] },
-    async (request, reply) => {
-      return handler.getConnections(request, reply);
-    }
-  );
-
-  // Requires auth: ownership is verified before disconnecting
-  fastify.delete(
-    "/auth/connections/:connectionId",
-    { preHandler: [requireClientAuth] },
-    async (request, reply) => {
-      return handler.disconnectProvider(request, reply);
-    }
-  );
 }

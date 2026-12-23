@@ -16,7 +16,6 @@ import type { GlossaryRepository } from "@core/domain/repositories/GlossaryRepos
 function makeRepo() {
   return {
     upsert: vi.fn(),
-    findById: vi.fn(),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     listByAccountLocale: vi.fn(),
     updateEmbedding: vi.fn(),

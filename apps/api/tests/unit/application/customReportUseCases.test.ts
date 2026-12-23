@@ -54,7 +54,6 @@ function makeMockRepo(): CustomReportRepository {
     findByAccountId: vi.fn().mockResolvedValue([makeReportDto()]),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     saveSchedule: vi.fn().mockResolvedValue(ok("schedule-001")),
-    findSchedulesByReportId: vi.fn().mockResolvedValue([]),
   };
 }
 

@@ -120,7 +120,6 @@ describe("Campaign — two-tenant isolation (MERGE-BLOCKING)", () => {
     const analyticsRead: AnalyticsReadRepositoryPort = {
       getByPostIds: async () => [],
       getByProjectId: async () => [],
-      getByChannelId: async () => [],
       getLatestForPosts: async () => [],
       aggregateEngagement: () => ({
         totalViews: 0,
@@ -130,10 +129,8 @@ describe("Campaign — two-tenant isolation (MERGE-BLOCKING)", () => {
         totalEngagement: 0,
         avgEngagementRate: 0,
       }),
-      getPostsWithAnalytics: async () => [],
       getDailySummary: async () => [],
       getMonthlySummary: async () => [],
-      getHistoricalTrends: async () => [],
     };
 
     const container = new Container();

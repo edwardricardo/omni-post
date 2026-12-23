@@ -36,7 +36,6 @@ function makeMockChannelRepo(channel: unknown = makeChannel()) {
 
 function makeMockAnalyticsWriteRepo() {
   return {
-    upsertDailySummary: vi.fn().mockResolvedValue(ok(undefined)),
     upsertDailySummaries: vi.fn().mockResolvedValue(ok(undefined)),
   };
 }

@@ -123,17 +123,6 @@ describe("SecurityManager Tests", () => {
       expect(config.frameOptions).toBe("SAMEORIGIN");
       expect(config.xssProtection).toBe(false);
     });
-
-    it("should update config at runtime", () => {
-      securityManager = new SecurityManager();
-
-      securityManager.updateConfig({
-        frameOptions: "SAMEORIGIN",
-      });
-
-      const config = securityManager.getConfig();
-      expect(config.frameOptions).toBe("SAMEORIGIN");
-    });
   });
 
   // ============================================================================

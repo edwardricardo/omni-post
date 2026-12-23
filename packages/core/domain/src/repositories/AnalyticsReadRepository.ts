@@ -11,12 +11,6 @@ import type { AnalyticsDto, PostDto, ChannelDto, ProviderKind } from "./ReadMode
 // ---------------------------------------------------------------------------
 
 /**
- * Analytics record joined with its parent post (nullable because the FK is
- * optional in the schema).
- */
-export type AnalyticsWithPost = AnalyticsDto & { post: PostDto | null };
-
-/**
  * Analytics record joined with both its parent post and channel.
  */
 export type AnalyticsWithRelations = AnalyticsDto & {
@@ -73,16 +67,6 @@ export interface EngagementMetrics {
   avgEngagementRate: number;
 }
 
-/**
- * Post DTO with nested analytics and content/media arrays.
- * Used by getPostsWithAnalytics.
- */
-export type PostWithAnalyticsAndContent = PostDto & {
-  analytics: AnalyticsDto[];
-  contents: unknown[];
-  media: unknown[];
-};
-
 // ---------------------------------------------------------------------------
 // Summary DTOs
 // ---------------------------------------------------------------------------
@@ -115,18 +99,6 @@ export interface MonthlySummaryDto {
   comments: number;
   shares: number;
   records: number;
-}
-
-/**
- * Historical trend data point for a given time period.
- */
-export interface HistoricalTrendDto {
-  period: string;
-  totalViews: number;
-  totalLikes: number;
-  totalComments: number;
-  totalShares: number;
-  totalEngagement: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -169,11 +141,6 @@ export interface AnalyticsReadRepositoryPort {
   listProjectEntries(projectId: string, options: ProjectEntriesOptions): Promise<AnalyticsDto[]>;
 
   /**
-   * Return analytics records for a channel, with their parent post joined.
-   */
-  getByChannelId(channelId: string, options?: AnalyticsQueryOptions): Promise<AnalyticsWithPost[]>;
-
-  /**
    * Return the most-recent analytics record for each post in the set.
    */
   getLatestForPosts(postIds: string[]): Promise<AnalyticsDto[]>;
@@ -182,15 +149,6 @@ export interface AnalyticsReadRepositoryPort {
    * Pure-sync aggregation: compute engagement totals from a set of analytics rows.
    */
   aggregateEngagement(analytics: AnalyticsDto[]): EngagementMetrics;
-
-  /**
-   * Return posts with their nested analytics, content and media for a project.
-   * This is the key method that eliminates N+1 queries in geo-analytics.
-   */
-  getPostsWithAnalytics(
-    projectId: string,
-    options?: AnalyticsQueryOptions
-  ): Promise<PostWithAnalyticsAndContent[]>;
 
   /**
    * Return daily aggregated summaries for a channel within a date range.
@@ -205,10 +163,4 @@ export interface AnalyticsReadRepositoryPort {
     startDate: Date,
     endDate: Date
   ): Promise<MonthlySummaryDto[]>;
-
-  /**
-   * Return historical trends for all channels in a project over N months.
-   * Aggregates monthly summaries grouped by month period.
-   */
-  getHistoricalTrends(projectId: string, months: number): Promise<HistoricalTrendDto[]>;
 }

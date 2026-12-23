@@ -1,7 +1,7 @@
 /**
  * @file scheduling.ts
- * @description Shared TypeScript type definitions for the scheduling feature: ScheduledPost,
- * CalendarDay, ScheduleFilters, and ViewMode used across scheduling components and hooks.
+ * @description Shared TypeScript type definition of the scheduling feature: ScheduledPost, used
+ * across scheduling components and hooks.
  * @layer infrastructure
  */
 // Shared scheduling types — mirrors backend API response shapes.
@@ -29,19 +29,3 @@ export interface ScheduledPost {
     payload?: unknown;
   }>;
 }
-
-export interface CalendarDay {
-  date: Date;
-  isCurrentMonth: boolean;
-  isToday: boolean;
-  posts: ScheduledPost[];
-}
-
-export interface ScheduleFilters {
-  platforms: string[];
-  contentTypes: string[];
-  status: string[];
-  priority: string[];
-}
-
-export type ViewMode = "month" | "week" | "day" | "list";

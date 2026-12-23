@@ -6,11 +6,9 @@
  */
 import type { ProviderAdapter } from "@ports/core";
 import { createBuiltInAdapters } from "@providers/built-in";
-import { providerLogger } from "../lib/logger.js";
 import {
   PROVIDER_CONFIGS,
   getProviderConfig,
-  validateContentForProvider,
   type ProviderMetadata,
   type ProviderCapabilities,
   type ProviderLimits,
@@ -39,44 +37,6 @@ class ProviderRegistryService {
     for (const [id, adapter] of Object.entries(createBuiltInAdapters())) {
       this.adapters.set(id, adapter);
     }
-  }
-
-  /**
-   * @method registerProvider
-   * @description Registers the adapter of a custom provider under its metadata's id. The metadata
-   *   itself is not stored: a built-in provider's lives in PROVIDER_CONFIGS, so this method is for
-   *   custom or plugin providers, and it logs a warning that points to `registerAdapter`.
-   * @param metadata - The provider's metadata, whose id keys the adapter
-   * @param adapter - The adapter to register; nothing is registered without one
-   */
-  registerProvider(metadata: ProviderMetadata, adapter?: ProviderAdapter) {
-    // Custom providers would need to be added to PROVIDER_CONFIGS externally
-    // or we need a separate custom providers map
-    providerLogger.warn(
-      "registerProvider is deprecated for built-in providers. Use registerAdapter instead."
-    );
-    if (adapter) {
-      this.adapters.set(metadata.id, adapter);
-    }
-  }
-
-  /**
-   * @method registerAdapter
-   * @description Registers, or replaces, the adapter of a provider PROVIDER_CONFIGS holds. This is
-   *   the preferred method for adding adapter implementations.
-   * @param providerId - The id of a provider of PROVIDER_CONFIGS
-   * @param adapter - The adapter to register under that id
-   * @throws Error when PROVIDER_CONFIGS holds no provider with that id
-   */
-  registerAdapter(providerId: string, adapter: ProviderAdapter) {
-    const metadata = getProviderConfig(providerId);
-    if (!metadata) {
-      throw new Error(
-        `Cannot register adapter for unknown provider: ${providerId}. ` +
-          `Provider must exist in PROVIDER_CONFIGS first.`
-      );
-    }
-    this.adapters.set(providerId, adapter);
   }
 
   /**
@@ -110,27 +70,6 @@ class ProviderRegistryService {
   }
 
   /**
-   * @method getActiveProviders
-   * @description The providers whose status is "active", the ones the product offers.
-   * @returns The metadata of each active provider
-   */
-  getActiveProviders(): ProviderMetadata[] {
-    return this.getAllProviders().filter((p) => p.status === "active");
-  }
-
-  /**
-   * @method getProvidersByCapability
-   * @description The active Platforms that have a capability enabled. A Platform the catalog holds
-   *   with another status is offered for nothing, so it is never listed as able to publish, read
-   *   analytics or anything else.
-   * @param capability - The capability the Platforms must have
-   * @returns The metadata of each active Platform with that capability
-   */
-  getProvidersByCapability(capability: keyof ProviderCapabilities): ProviderMetadata[] {
-    return this.getActiveProviders().filter((p) => p.capabilities[capability]);
-  }
-
-  /**
    * @method getProvidersWithAdapters
    * @description The providers of the catalog that have an adapter registered.
    * @returns The metadata of each provider with an adapter
@@ -151,16 +90,6 @@ class ProviderRegistryService {
     return this.getProvidersWithAdapters()
       .map((p) => p.id)
       .filter((id) => typeof this.adapters.get(id)?.searchMentions === "function");
-  }
-
-  /**
-   * @method hasAdapter
-   * @description Says whether an adapter is registered for a provider.
-   * @param id - The provider id
-   * @returns True when an adapter is registered for that id
-   */
-  hasAdapter(id: string): boolean {
-    return this.adapters.has(id);
   }
 
   /**
@@ -227,24 +156,6 @@ class ProviderRegistryService {
   }
 
   /**
-   * @method validateContent
-   * @description Validates content against a provider's limits through the centralized
-   *   validation of @shared/types.
-   * @param providerId - The provider id
-   * @param content - The text to validate
-   * @param mediaCount - The number of media attached, none by default
-   * @returns Whether the content is valid, with its errors and warnings
-   */
-  validateContent(
-    providerId: string,
-    content: string,
-    mediaCount: number = 0
-  ): { valid: boolean; errors: string[]; warnings: string[] } {
-    const result = validateContentForProvider(providerId, content, mediaCount);
-    return result;
-  }
-
-  /**
    * @method getCharLimit
    * @description Reads a provider's character limit.
    * @param providerId - The provider id
@@ -253,17 +164,6 @@ class ProviderRegistryService {
   getCharLimit(providerId: string): number {
     const provider = this.getProvider(providerId);
     return provider?.limits.maxChars || 280;
-  }
-
-  /**
-   * @method getMediaLimits
-   * @description Reads a provider's limits.
-   * @param providerId - The provider id
-   * @returns The provider's limits, or undefined when the catalog holds no such provider
-   */
-  getMediaLimits(providerId: string): ProviderLimits | undefined {
-    const provider = this.getProvider(providerId);
-    return provider?.limits;
   }
 
   /**

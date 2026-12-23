@@ -187,7 +187,11 @@ export const CUSTOMER_ROLES: readonly CustomerRoleDef[] = [
 // Lookups
 // ---------------------------------------------------------------------------
 
-/** Map a role name to its canon id (`role-owner`, ...). */
+/**
+ * @description Maps a role name to its canon id (`role-owner`, ...); throws on an unknown name.
+ * @param roleName - The role's name
+ * @returns The role's canon id
+ */
 export function getCustomerRoleId(roleName: CustomerRoleDef["name"]): string {
   const role = CUSTOMER_ROLES.find((r) => r.name === roleName);
   if (!role) {
@@ -197,9 +201,10 @@ export function getCustomerRoleId(roleName: CustomerRoleDef["name"]): string {
 }
 
 /**
- * Build a `RoleSnapshot` payload as returned by `CustomerRoleRepository
- * .getSnapshotByName` / `.getSnapshotById`. Use in unit tests that mock the
- * repository directly (no Prisma layer).
+ * @description Builds a `RoleSnapshot` payload as `CustomerRoleRepository.getSnapshotByName` returns
+ *              it, for unit tests that mock the repository directly (no Prisma layer).
+ * @param roleName - The role's name
+ * @returns The snapshot of that role
  */
 export function makeCustomerRoleSnapshot(roleName: CustomerRoleDef["name"]): {
   roleId: string;
@@ -241,11 +246,12 @@ export interface CustomerRoleMocks {
 }
 
 /**
- * Build pre-seeded mock model objects for `customerRole` +
- * `customerRolePermission` with permission-hydration shims attached. The
- * stores are pre-populated with the 4 canon roles and 118 permissions so
- * tests reading via `findUnique({where:{name:"OWNER"}, include:{permissions:true}})`
- * see exactly what production sees.
+ * @description Build pre-seeded mock model objects for `customerRole` +
+ *              `customerRolePermission` with permission-hydration shims attached. The
+ *              stores are pre-populated with the 4 canon roles and 118 permissions so
+ *              tests reading via `findUnique({where:{name:"OWNER"}, include:{permissions:true}})`
+ *              see exactly what production sees.
+ * @returns The stores and the two model mocks
  */
 export function createCustomerRoleMocks(): CustomerRoleMocks {
   const customerRoleStore = createStore<Record<string, unknown>>();
@@ -328,13 +334,16 @@ export function createCustomerRoleMocks(): CustomerRoleMocks {
 }
 
 /**
- * Decorate an existing `prisma.customerUser` model mock so reads that pass
- * `include: { customerRole: { include: { permissions: true } } }` hydrate the
- * joined CustomerRole + its permissions from the helper's stores. Mutates
- * the passed mock in place and returns it for chaining.
+ * @description Decorate an existing `prisma.customerUser` model mock so reads that pass
+ *              `include: { customerRole: { include: { permissions: true } } }` hydrate the
+ *              joined CustomerRole + its permissions from the helper's stores. Mutates
+ *              the passed mock in place and returns it for chaining.
  *
- * Callers MUST have constructed `customerRoleMocks` via `createCustomerRoleMocks`
- * first — the hydration reads from those stores.
+ *              Callers MUST have constructed `customerRoleMocks` via `createCustomerRoleMocks`
+ *              first — the hydration reads from those stores.
+ * @param customerUserMock - The `prisma.customerUser` model mock to decorate
+ * @param roleMocks - The role and permission stores the hydration reads
+ * @returns The same mock, decorated
  */
 export function decorateCustomerUserMockWithRoleHydration(
   customerUserMock: ReturnType<typeof buildModelMock>,

@@ -1,7 +1,7 @@
 /**
  * @file l1-cache.ts
- * @description In-memory L1 cache manager with LRU eviction, memory-size tracking, and
- *              promotion/demotion hooks used by the Redis cache adapter.
+ * @description In-memory L1 cache manager with LRU eviction, memory-size tracking and a tag
+ *              index, used by the Redis cache manager in front of Redis.
  * @layer infrastructure
  */
 
@@ -24,10 +24,23 @@ export class L1CacheManager {
     this.stats = stats;
   }
 
+  /**
+   * @method get
+   * @description Reads an entry, expired or not; the caller checks `isValid`.
+   * @param key - The cache key.
+   * @returns The entry, or undefined when L1 does not hold the key.
+   */
   get(key: string): CacheItem | undefined {
     return this.l1Cache.get(key);
   }
 
+  /**
+   * @method set
+   * @description Stores an entry and indexes it under its tags, evicting the least recently used
+   *   entry first when the item count or the memory budget would be exceeded.
+   * @param key - The cache key.
+   * @param item - The entry with its metadata.
+   */
   set(key: string, item: CacheItem): void {
     // Check memory limits before adding
     if (this.l1Cache.size >= this.maxL1Items) {
@@ -52,6 +65,11 @@ export class L1CacheManager {
     }
   }
 
+  /**
+   * @method delete
+   * @description Removes an entry and its key from the tag index.
+   * @param key - The cache key.
+   */
   delete(key: string): void {
     // Remove from tag index before deleting
     const item = this.l1Cache.get(key);
@@ -64,7 +82,10 @@ export class L1CacheManager {
   }
 
   /**
-   * Get all keys associated with a tag (without deleting them).
+   * @method getKeysByTag
+   * @description Lists the keys indexed under a tag, without deleting them.
+   * @param tag - The tag.
+   * @returns The keys, empty when the tag is unknown.
    */
   getKeysByTag(tag: string): string[] {
     const keys = this.tagIndex.get(tag);
@@ -72,9 +93,11 @@ export class L1CacheManager {
   }
 
   /**
-   * Delete all L1 entries associated with a tag.
-   * Uses the in-memory tag index — no Redis dependency.
-   * Returns the deleted keys so callers can also clear them from L2.
+   * @method deleteByTag
+   * @description Deletes every L1 entry indexed under a tag, through the in-memory tag index with
+   *   no Redis dependency, and drops the tag from the index.
+   * @param tag - The tag.
+   * @returns The deleted keys, so the caller can also clear them from L2.
    */
   deleteByTag(tag: string): string[] {
     const keys = this.tagIndex.get(tag);
@@ -89,19 +112,40 @@ export class L1CacheManager {
     return deletedKeys;
   }
 
+  /**
+   * @method clear
+   * @description Empties the cache and the tag index.
+   */
   clear(): void {
     this.l1Cache.clear();
     this.tagIndex.clear();
   }
 
+  /**
+   * @method size
+   * @description Counts the entries held.
+   * @returns The number of entries.
+   */
   size(): number {
     return this.l1Cache.size;
   }
 
+  /**
+   * @method isValid
+   * @description Tells whether an entry has not expired yet.
+   * @param entry - The entry.
+   * @returns True while the entry's expiry lies in the future.
+   */
   isValid(entry: CacheItem): boolean {
     return entry.metadata.expiresAt > Date.now();
   }
 
+  /**
+   * @method calculateMemoryUsage
+   * @description Estimates the memory the entries take, two bytes per UTF-16 code unit of each key
+   *   and of each serialized entry.
+   * @returns The estimate, in bytes.
+   */
   calculateMemoryUsage(): number {
     let total = 0;
     for (const [key, entry] of this.l1Cache.entries()) {
@@ -129,6 +173,10 @@ export class L1CacheManager {
     }
   }
 
+  /**
+   * @method cleanupExpired
+   * @description Deletes every expired entry.
+   */
   cleanupExpired(): void {
     const now = Date.now();
     let cleanedCount = 0;
@@ -143,9 +191,5 @@ export class L1CacheManager {
     if (cleanedCount > 0) {
       logger.debug(`Cleaned up ${cleanedCount} expired L1 cache entries`);
     }
-  }
-
-  entries(): IterableIterator<[string, CacheItem]> {
-    return this.l1Cache.entries();
   }
 }

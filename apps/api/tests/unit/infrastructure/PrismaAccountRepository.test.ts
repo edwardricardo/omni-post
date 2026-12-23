@@ -297,21 +297,6 @@ describe("PrismaAccountRepository", () => {
     });
   });
 
-  describe("exists", () => {
-    it("returns true when count > 0", async () => {
-      const id = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
-      const result = await repo.exists(id);
-      expect(result).toBe(true);
-    });
-
-    it("returns false when count is 0", async () => {
-      prisma.account.count.mockImplementation(async () => 0);
-      const id = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
-      const result = await repo.exists(id);
-      expect(result).toBe(false);
-    });
-  });
-
   describe("delete (soft delete)", () => {
     it("calls update with deletedAt and returns ok when account exists", async () => {
       const id = AccountId.fromStringUnsafe("a0000000-0000-4000-8000-000000000001");
@@ -630,15 +615,6 @@ describe("PrismaAccountRepository", () => {
       expect(result.error.message).toMatch(/Account/);
       expect(prisma.account.delete.mock.calls.length).toBe(0);
       expect(prisma.deletionRecord.createMany.mock.calls.length).toBe(0);
-    });
-  });
-
-  describe("findAll", () => {
-    it("returns all active accounts", async () => {
-      const accounts = await repo.findAll();
-      expect(accounts.length).toBe(1);
-      expect(accounts[0]?.email).toBe("alice@example.com");
-      expect(prisma.account.findMany.mock.calls.length).toBe(1);
     });
   });
 });

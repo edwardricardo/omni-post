@@ -17,42 +17,12 @@ import type {
 export class PrismaAnalyticsWriteRepository implements AnalyticsWriteRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
-  async upsertDailySummary(input: AnalyticsDailySummaryInput): Promise<Result<void, Error>> {
-    try {
-      await this.prisma.analyticsDailySummary.upsert({
-        where: {
-          postId_channelId_provider_date: {
-            postId: input.postId ?? "",
-            channelId: input.channelId,
-            provider: input.provider as PrismaProvider,
-            date: input.date,
-          },
-        },
-        update: {
-          views: input.views,
-          likes: input.likes,
-          comments: input.comments,
-          shares: input.shares,
-          records: { increment: 1 },
-        },
-        create: {
-          postId: input.postId,
-          channelId: input.channelId,
-          provider: input.provider as PrismaProvider,
-          date: input.date,
-          views: input.views,
-          likes: input.likes,
-          comments: input.comments,
-          shares: input.shares,
-          records: 1,
-        },
-      });
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(error instanceof Error ? error : new Error(String(error)));
-    }
-  }
-
+  /**
+   * @method upsertDailySummaries
+   * @description Writes the daily summaries in one transaction, creating a day's row or adding to it, and joins the caller's unit of work when one is open.
+   * @param inputs - The daily summaries to write
+   * @returns Ok once every summary is written, or the error that rolled the batch back
+   */
   async upsertDailySummaries(inputs: AnalyticsDailySummaryInput[]): Promise<Result<void, Error>> {
     try {
       // Sequential awaits inside one interactive transaction rather than an array of

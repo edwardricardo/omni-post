@@ -132,10 +132,6 @@ DELETE /api/projects/:projectId/templates/:templateId
 // Duplicate template
 POST /api/projects/:projectId/templates/:templateId/duplicate
 Body: { name? }
-
-// Compile template with context
-POST /api/projects/:projectId/templates/:templateId/compile
-Body: { context: Record<string, unknown>, abTestConfig? }
 ```
 
 ### Version Control

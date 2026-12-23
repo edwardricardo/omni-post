@@ -98,7 +98,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
 | ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
 
-**16 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
+**13 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
 | Queue                     | Purpose                                        |
 | ------------------------- | ---------------------------------------------- |
@@ -106,8 +106,6 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | DEAD_LETTER_QUEUE         | General failed operations                      |
 | FAILED_OPERATIONS_DLQ     | Circuit breaker failures (no producer)         |
 | ANALYTICS_AGGREGATION     | Analytics data ingestion (every 6h)            |
-| REPORT_GENERATION         | Scheduled report generation                    |
-| RECURRING_POSTS           | Recurring post creation from templates         |
 | INBOX_SYNC                | Message polling from providers (every 30min)   |
 | MENTION_INGEST            | Brand-listening search polling                 |
 | BULK_SCHEDULE             | Bulk CSV scheduling, one job per row           |
@@ -116,7 +114,6 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | GENERATE_REPURPOSE        | AI variant generation for repurposing          |
 | TRIAGE_INBOX              | AI message classification and reply suggestion |
 | TREND_RADAR               | Trending topic fetch and relevance scoring     |
-| AUTO_RENEWAL              | Expired trials to paid subscriptions (daily)   |
 | GATEWAY_SWITCH            | Reminder and suspend jobs of a gateway switch  |
 
 ### AI / LLM

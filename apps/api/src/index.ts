@@ -31,7 +31,6 @@ if (env.TRACING_ENABLED) {
 
 // Fastify v5.6.1 Import Syntax
 import Fastify, { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { z } from "zod";
 import {
   serializerCompiler,
   validatorCompiler,
@@ -118,7 +117,6 @@ import type { RedisCacheManager } from "@adapters/cache-redis";
 import fastifyCookie from "@fastify/cookie";
 import {
   CacheHealthChecker,
-  createTenantHealthMonitor,
   DatabaseHealthChecker,
   ProviderHealthChecker,
   QueueHealthChecker,
@@ -129,7 +127,6 @@ import { providerRegistry } from "./providers/providerRegistry.js";
 import { authRoutes } from "./auth/authRoutes.js";
 import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
-import { activityFeedRoutes } from "./audit/activityFeedRoutes.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
 import { accountLifecycleRoutes } from "./admin/accountLifecycleRoutes.js";
@@ -195,7 +192,6 @@ import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
 
 import { SecurityManager } from "./security/securityHeaders.js";
-import { makeTenantParamPreHandler } from "./security/tenantParamPreHandler.js";
 import { withSystemContext } from "./security/tenantContext.js";
 import { analyticsRoutes } from "./analytics/analyticsRoutes.js";
 import aiRoutes from "./ai/routes.js";
@@ -440,14 +436,6 @@ async function createApp(): Promise<FastifyInstance> {
     },
   });
 
-  // Initialize tenant health monitor
-  const tenantHealthMonitor = createTenantHealthMonitor(
-    repoAdapter,
-    queueAdapter,
-    storageAdapter,
-    cacheManager
-  );
-
   // Middleware registration (Fastify v5 patterns)
 
   // The HTTP metrics' hooks, added to the root so they reach every route registered after them
@@ -554,7 +542,6 @@ async function createApp(): Promise<FastifyInstance> {
   // Register all route modules
   await typedApp.register(authRoutes);
   await typedApp.register(auditRoutes);
-  await typedApp.register(activityFeedRoutes);
   await typedApp.register(mfaRoutes);
   await typedApp.register(rbacRoutes);
   await typedApp.register(accountLifecycleRoutes);
@@ -748,47 +735,6 @@ async function createApp(): Promise<FastifyInstance> {
     reply.header("Content-Type", client.register.contentType);
     return reply.send(await client.register.metrics());
   });
-
-  // Tenant health endpoint. The `:tenantId` path param IS the account id — the
-  // health monitor resolves projects via `getProjectsByAccount(tenantId)` — so
-  // the seam binds it as the tenant context. The seam is no longer inert: the
-  // bootstrap adapter now receives the container's guarded client, so a
-  // context-less request would reach the tenant guard on an enrolled read and
-  // fail loudly rather than answering from an unguarded connection.
-  typedApp.get(
-    "/health/tenant/:tenantId/project/:projectId",
-    {
-      preHandler: [makeTenantParamPreHandler("tenantId")],
-    },
-    async (request: FastifyRequest, reply: FastifyReply) => {
-      const paramsSchema = z.object({
-        tenantId: z.string().uuid(),
-        projectId: z.string().uuid(),
-      });
-
-      try {
-        const { tenantId, projectId } = paramsSchema.parse(request.params);
-        const health = await tenantHealthMonitor.getTenantHealth(tenantId, projectId);
-
-        if (!health.ok) {
-          return reply.status(500).send({
-            ok: false,
-            error: health.error,
-          });
-        }
-
-        return reply.send({
-          ok: true,
-          tenant: tenantId,
-          health: health.value,
-        });
-      } catch {
-        return reply.status(400).send({
-          error: "Invalid tenant ID",
-        });
-      }
-    }
-  );
 
   // Root endpoint
   typedApp.get("/", async (_request: FastifyRequest, reply: FastifyReply) => {

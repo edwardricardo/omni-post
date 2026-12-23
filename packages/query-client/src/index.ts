@@ -32,7 +32,6 @@ type AnyMutation = Mutation<unknown, unknown, unknown, unknown>;
  * the observability package and keeps `@packages/query-client` framework-independent.
  */
 export interface QueryClientLogger {
-  warn(message: string, data?: Record<string, unknown>): void;
   error(message: string, error?: unknown, data?: Record<string, unknown>): void;
 }
 
@@ -61,7 +60,7 @@ const DEFAULT_GC_TIME = 5 * 60 * 1000; // 5 minutes
 const DEFAULT_RETRY = 1;
 
 /**
- * Builds an app-wide `QueryClient` with shared defaults and global error handlers.
+ * @description Builds an app-wide `QueryClient` with shared defaults and global error handlers.
  *
  * Defaults (overridable):
  * - `staleTime`: 60s — queries are considered fresh for 60s after fetch.
@@ -72,6 +71,8 @@ const DEFAULT_RETRY = 1;
  * - QueryCache.onError: logs `error` level with `{ queryKey, err }`.
  * - MutationCache.onError: logs `error` level with `{ mutationKey, err }`.
  * - Optional `onQueryError` / `onMutationError` consumers (e.g. toast) run AFTER logging.
+ * @param options - The logger, the optional error consumers and the optional default overrides.
+ * @returns The configured QueryClient.
  */
 export function createAppQueryClient(options: CreateAppQueryClientOptions): QueryClient {
   const {

@@ -41,9 +41,6 @@ function makeRepo(): PlatformCredentialRepository {
     deleteCredential: vi
       .fn<PlatformCredentialRepository["deleteCredential"]>()
       .mockResolvedValue(ok(undefined) as Result<void, CredentialStoreError>),
-    countGroupCredentials: vi
-      .fn<PlatformCredentialRepository["countGroupCredentials"]>()
-      .mockResolvedValue(ok(0) as Result<number, CredentialStoreError>),
     listGroupsWithActiveCredentials: vi
       .fn<PlatformCredentialRepository["listGroupsWithActiveCredentials"]>()
       .mockResolvedValue(ok([]) as Result<typeof __dummy, CredentialStoreError>),
@@ -235,26 +232,6 @@ describe("PlatformCredentialService", () => {
           details: { group: "STRIPE", key: "secretKey" },
         })
       );
-    });
-  });
-
-  describe("isGroupConfigured", () => {
-    it("returns true when count > 0", async () => {
-      (repo.countGroupCredentials as ReturnType<typeof vi.fn>).mockResolvedValue(ok(3));
-      const result = await service.isGroupConfigured("STRIPE");
-      expect(result.ok).toBe(true);
-      if (result.ok) expect(result.value).toBe(true);
-    });
-
-    it("returns false when count == 0", async () => {
-      const result = await service.isGroupConfigured("RESEND");
-      expect(result.ok).toBe(true);
-      if (result.ok) expect(result.value).toBe(false);
-    });
-
-    it("does NOT call decrypt", async () => {
-      await service.isGroupConfigured("STRIPE");
-      expect(encryption.decrypt).not.toHaveBeenCalled();
     });
   });
 

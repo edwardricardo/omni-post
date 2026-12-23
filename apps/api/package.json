@@ -23,8 +23,7 @@
     "test:unit:coverage": "vitest run --coverage",
     "test:all": "pnpm test && pnpm test:integration",
     "test:integration": "bash scripts/run-tests.sh",
-    "perf:memory": "NODE_ENV=test tsx ../../performance/monitoring/memory-leak-detector.ts",
-    "perf:regression": "NODE_ENV=test tsx ../../performance/monitoring/regression-detector.ts"
+    "perf:memory": "NODE_ENV=test tsx ../../performance/monitoring/memory-leak-detector.ts"
   },
   "dependencies": {
     "@adapters/cache-redis": "workspace:*",

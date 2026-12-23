@@ -22,6 +22,16 @@ import {
   completeDsarSchema,
 } from "./complianceSchemas.js";
 
+/**
+ * @description Fastify plugin registering the compliance endpoints over the ComplianceService of the container: GDPR
+ *   and security settings (read and update), the compliance score, DSAR listing, acknowledgement, completion and
+ *   rejection, and breach report listing, creation and notification, all under `/admin/compliance`. Each of them runs
+ *   behind admin authentication and the `AUDIT_READ` permission. `POST /compliance/dsar` is the one public route: it
+ *   has no authentication pre-handler and submits a DSAR request with the caller's `request.ip`. The acting admin id is
+ *   the authenticated user's id, or "system" when none is set.
+ * @param fastify - Fastify instance the routes are registered on
+ * @throws Error when the instance has no DI container
+ */
 export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
   const container = fastify.container;
   if (!container) {
@@ -110,19 +120,6 @@ export const complianceRoutes: FastifyPluginAsync = async (fastify) => {
       }
       const result = await service.getDsarRequests(parsed.data);
       return reply.send({ ok: true, data: result });
-    }
-  );
-
-  fastify.get(
-    "/admin/compliance/dsar/:id",
-    { preHandler, schema: { tags: ["Compliance"] } },
-    async (request, reply) => {
-      const { id } = request.params as { id: string };
-      const dsar = await service.getDsarById(id);
-      if (!dsar) {
-        return reply.code(404).send({ error: "NOT_FOUND" });
-      }
-      return reply.send({ ok: true, data: dsar });
     }
   );
 

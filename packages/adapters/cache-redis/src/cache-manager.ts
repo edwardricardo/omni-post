@@ -1,7 +1,8 @@
 /**
  * @file cache-manager.ts
  * @description Main Redis cache manager orchestrating L1 in-memory cache, L2 Redis cache,
- *              invalidation strategies, access pattern tracking, and Prometheus metrics, plus
+ *              invalidation by tag, pattern and dependency, access pattern tracking, and
+ *              Prometheus metrics, plus
  *              the exclusive `claim`, which Redis alone decides.
  * @layer infrastructure
  */
@@ -24,7 +25,6 @@ import type {
   CacheItem,
   CacheOptions,
   CacheStats,
-  CacheInvalidationStrategy,
   InternalCacheStats,
 } from "./types.js";
 import { L1CacheManager } from "./l1-cache.js";
@@ -101,7 +101,6 @@ export class RedisCacheManager {
     this.invalidationManager = new CacheInvalidationManager(
       this.redis,
       this.l1Cache,
-      this.accessTracker,
       this.config.keyPrefix
     );
 
@@ -389,20 +388,6 @@ export class RedisCacheManager {
    */
   async invalidateByDependencies(dependencies: string[]): Promise<Result<number, "CACHE_ERROR">> {
     return this.invalidationManager.invalidateByDependencies(dependencies, this.del.bind(this));
-  }
-
-  /**
-   * @method invalidate
-   * @description Removes one or more keys with the chosen invalidation strategy.
-   * @param keys - The key or keys to invalidate.
-   * @param strategy - How the invalidation runs; "immediate" by default.
-   * @returns ok(count) with the number of keys invalidated, or err("CACHE_ERROR").
-   */
-  async invalidate(
-    keys: string | string[],
-    strategy: CacheInvalidationStrategy = "immediate"
-  ): Promise<Result<number, "CACHE_ERROR">> {
-    return this.invalidationManager.invalidate(keys, strategy, this.del.bind(this));
   }
 
   /**

@@ -461,15 +461,6 @@ describe("RedisCacheManager — invalidation methods", { concurrency: 1 }, () =>
     expect(fakeRedis.store.get("post:1")).toBe("p1"); // unaffected
   });
 
-  it("invalidate() with immediate strategy deletes keys", async () => {
-    await manager.set("k1", "v1");
-    await manager.set("k2", "v2");
-
-    const result = await manager.invalidate(["k1", "k2"], "immediate");
-    expect(result.ok).toBe(true);
-    expect((result as any).value).toBe(2);
-  });
-
   it("invalidateByDependencies() cascades to dependent keys", async () => {
     await manager.set("post:1", "data", { ttl: 60, dependencies: ["project:1"] });
 

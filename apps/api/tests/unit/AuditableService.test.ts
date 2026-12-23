@@ -8,9 +8,9 @@
  *              always actorType). It must persist audit entries through the
  *              injected AuditLogRepository port (never a Prisma singleton), fold
  *              category/severity into details, record success/failure via
- *              executeWithAudit, delegate reads to the port, isolate write
- *              failures from the caller, and keep the admin write byte-identical
- *              to the pre-change behavior (plus the additive actorType).
+ *              executeWithAudit, isolate write failures from the caller, and keep
+ *              the admin write byte-identical to the pre-change behavior (plus the
+ *              additive actorType).
  * @layer infrastructure
  */
 import { describe, it, beforeEach, expect, vi } from "vitest";
@@ -53,9 +53,6 @@ class TestAuditableService extends AuditableService {
   ): Promise<void> {
     return this.logSecurityEvent(actor, accountId, options);
   }
-  logSystem(options: AccountActionOptions): Promise<void> {
-    return this.logSystemAction(options);
-  }
   writeRaw(entry: AuditLogEntry): Promise<void> {
     return this.writeAuditLog(entry);
   }
@@ -71,15 +68,6 @@ class TestAuditableService extends AuditableService {
     operation: () => Promise<T>
   ): Promise<T> {
     return this.executeWithAudit(context, auditOptions, operation);
-  }
-  readByUser(userId: string): Promise<unknown[]> {
-    return this.getUserAuditLogs(userId);
-  }
-  readByResource(resource: string, resourceId: string): Promise<unknown[]> {
-    return this.getResourceAuditLogs(resource, resourceId);
-  }
-  readByAccount(accountId: string): Promise<unknown[]> {
-    return this.getAccountAuditLogs(accountId);
   }
 }
 
@@ -217,41 +205,6 @@ describe("AuditableService", () => {
     });
   });
 
-  describe("logSystemAction (FK fix)", () => {
-    it("writes a system action with null actor FKs and actorType SYSTEM", async () => {
-      await service.logSystem({
-        accountId: "acc-1",
-        action: "AUTO_RENEWAL",
-        category: "BILLING",
-        severity: "MEDIUM",
-        details: { amount: 199 },
-      });
-
-      expect(repo.rows).toHaveLength(1);
-      const row = repo.rows[0]!;
-      // The whole point: no "system" string that would violate the AdminUser FK.
-      expect(row.userId).toBe(null);
-      expect(row.customerUserId).toBe(null);
-      expect(row.actorType).toBe("SYSTEM");
-      expect(row.action).toBe("AUTO_RENEWAL");
-      const details = row.details as Record<string, unknown>;
-      expect(details.category).toBe("BILLING");
-      expect(details.amount).toBe(199);
-    });
-
-    it("persists accountId on system action rows", async () => {
-      await service.logSystem({
-        accountId: "acc-7",
-        action: "DATA_RETENTION_SWEEP",
-        category: "SYSTEM",
-        details: {},
-      });
-      const row = repo.rows[0]!;
-      expect(row.userId).toBe(null);
-      expect(row.accountId).toBe("acc-7");
-    });
-  });
-
   describe("actor discriminated union mapping", () => {
     it("ADMIN actor → userId set, customerUserId null, actorType ADMIN", async () => {
       await service.logUser(auditActor.admin("admin-9"), {
@@ -322,11 +275,7 @@ describe("AuditableService", () => {
         create: async (input) => {
           captured.push(input);
         },
-        findByUser: async () => [],
-        findByResource: async () => [],
-        findByAccount: async () => [],
         anonymizeUser: async () => 0,
-        anonymizeCustomerUser: async () => 0,
       };
       const svc = new TestAuditableService(capturingRepo);
 
@@ -392,49 +341,6 @@ describe("AuditableService", () => {
     });
   });
 
-  describe("read delegation", () => {
-    it("delegates getUserAuditLogs to the port's findByUser", async () => {
-      await service.logUser(auditActor.admin("user-1"), { action: "A", category: "DATA" });
-      await service.logUser(auditActor.admin("user-2"), { action: "B", category: "DATA" });
-
-      const rows = (await service.readByUser("user-1")) as Array<{ userId: string | null }>;
-      expect(rows).toHaveLength(1);
-      expect(rows[0]!.userId).toBe("user-1");
-    });
-
-    it("delegates getAccountAuditLogs to the port's findByAccount (customer-scoped query)", async () => {
-      await service.logAccount(auditActor.admin("user-1"), {
-        accountId: "acc-A",
-        action: "ACCOUNT_UPDATE",
-        category: "ACCOUNT",
-        details: {},
-      });
-      await service.logAccount(auditActor.admin("user-2"), {
-        accountId: "acc-B",
-        action: "ACCOUNT_UPDATE",
-        category: "ACCOUNT",
-        details: {},
-      });
-
-      const rowsA = (await service.readByAccount("acc-A")) as Array<{ accountId: string | null }>;
-      expect(rowsA).toHaveLength(1);
-      expect(rowsA[0]!.accountId).toBe("acc-A");
-    });
-
-    it("delegates getResourceAuditLogs to the port's findByResource", async () => {
-      await service.logResource(auditActor.admin("user-1"), {
-        accountId: "acc-1",
-        action: "RESOURCE_UPDATE",
-        category: "DATA",
-        resourceType: "Channel",
-        resourceId: "ch-1",
-      });
-
-      const rows = (await service.readByResource("Channel", "ch-1")) as unknown[];
-      expect(rows).toHaveLength(1);
-    });
-  });
-
   describe("failure isolation", () => {
     it("does not throw when the audit write fails (audit must not break the caller)", async () => {
       const create = vi.fn(async () => {
@@ -442,11 +348,7 @@ describe("AuditableService", () => {
       });
       const failing: AuditLogRepository = {
         create,
-        findByUser: async () => [],
-        findByResource: async () => [],
-        findByAccount: async () => [],
         anonymizeUser: async () => 0,
-        anonymizeCustomerUser: async () => 0,
       };
       const svc = new TestAuditableService(failing);
 

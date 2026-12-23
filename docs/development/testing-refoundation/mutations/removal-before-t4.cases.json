@@ -1,0 +1,237 @@
+[
+  {
+    "id": "removal-before-t4-01-media-attachment-aspect-ratio",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should calculate aspect ratio",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should return undefined aspectRatio when no dimensions provided"
+    ],
+    "subject": "packages/core/domain/src/value-objects/MediaAttachment.ts",
+    "search": "    if (props.width !== undefined && props.width <= 0) {",
+    "replace": "    if (props.width !== undefined && props.width < 0) {",
+    "note": "Both blocks read `MediaAttachment.aspectRatio`, a getter the attachment does not have. On the clean runs the base body of `should calculate aspect ratio` fails on the new code, where the ratio reads undefined, and the head file, which holds neither block, is green: the old test fails on the new code. The base body of `should return undefined aspectRatio when no dimensions provided` passes on the new code, because a member that does not exist reads undefined too; it is measured with the other block of the same getter, whose red decides the case, since alone it stays undecided behind the other red blocks of the base file. The mutation lets a width of 0 through `create` (`<= 0` becomes `< 0`); the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-02-media-attachment-platform-compatibility",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check platform compatibility",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::image should be compatible with Facebook platform",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::video should be compatible with YouTube platform",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::image should be compatible with TikTok platform"
+    ],
+    "subject": "packages/core/domain/src/value-objects/MediaAttachment.ts",
+    "search": "export const MEDIA_TYPES = [\"image\", \"video\", \"gif\"] as const;",
+    "replace": "export const MEDIA_TYPES = [\"image\", \"video\"] as const;",
+    "note": "The four blocks call `MediaAttachment.isCompatibleWithPlatform`, a method the attachment does not have, so each base body fails on the new code, and the head file, which holds none of them, is green: the old test fails on the new code, measured on the clean runs. The mutation takes `gif` out of the accepted media types, the type the first block's attachment has; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-03-scheduled-time-relative-readers",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create from now plus minutes",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should delay scheduled time",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check isWithinMinutes",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should compare two ScheduledTimes correctly",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should expose correct hoursUntil",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::hasPassed should return false for future time"
+    ],
+    "subject": "packages/core/domain/src/value-objects/ScheduledTime.ts",
+    "search": "    if (dateTime.getTime() <= now.getTime()) {",
+    "replace": "    if (dateTime.getTime() >= now.getTime()) {",
+    "note": "The six blocks build their time with `ScheduledTime.fromNowPlusMinutes` and read `delay`, `isWithinMinutes`, `compareTo`, `hoursUntil`, `minutesUntil` and `hasPassed`, members the value object does not have, so each base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. The lead-time and horizon checks of `create` stay pinned by the kept blocks `should reject past date`, `should reject date less than 5 minutes in future` and `should reject date more than 1 year in future`. The mutation turns the future check of `create` around (`<=` becomes `>=`); the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-04-scheduled-time-create",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should create valid scheduled time"
+    ],
+    "subject": "packages/core/domain/src/value-objects/ScheduledTime.ts",
+    "search": "const MIN_LEAD_TIME_MS = 5 * 60 * 1000;",
+    "replace": "const MIN_LEAD_TIME_MS = 60 * 60 * 1000;",
+    "note": "The base body also asserts `hasPassed()` and `minutesUntil`, members the value object does not have, so it fails on the new code; the head body keeps the creation of a time thirty minutes ahead and its `ok` result, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation raises the minimum lead time from five minutes to one hour, which a time thirty minutes ahead does not meet; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-05-scheduled-time-reconstitute",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::reconstitute should bypass future validation (for past DB times)"
+    ],
+    "subject": "packages/core/domain/src/value-objects/ScheduledTime.ts",
+    "search": "  static reconstitute(dateTime: Date, timezone: Timezone = \"UTC\"): ScheduledTime {\n    return new ScheduledTime(new Date(dateTime.getTime()), timezone);",
+    "replace": "  static reconstitute(dateTime: Date, timezone: Timezone = \"UTC\"): ScheduledTime {\n    const created = ScheduledTime.create({ dateTime, timezone });\n    if (!created.ok) throw created.error;\n    return created.value;",
+    "note": "The base body also asserts `hasPassed()` on the reconstituted time, a member the value object does not have, so it fails on the new code; the head body keeps the reconstitution of a past time and its timezone, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation makes `reconstitute` validate through `create`, which refuses a past time; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-06-provider-all",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::includes Threads in Provider.all()",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should return all providers"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "  THREADS: \"THREADS\",\n} as const;",
+    "replace": "} as const;",
+    "note": "Both blocks call `Provider.all()`, which the value object does not have, so each base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. Threads stays reachable through `fromString`, as the kept block `creates a Threads provider from string with correct capabilities` reads it. The mutation takes `THREADS` out of the provider table; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-07-provider-capability-matrices",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for X",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Instagram",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for Facebook",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for YouTube",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should have complete capability matrix for TikTok"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    supportsGifs: true,",
+    "replace": "    supportsGifs: false,",
+    "note": "The base bodies build each provider with a static factory (`Provider.x()` and the like) and assert `supportsScheduling()`, `supportsHashtags()` and `maxImages`, none of which the value object has, so each fails on the new code; the head bodies build the provider through `fromString` and keep every other entry of the matrix, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation turns off GIF support in the matrix of X; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-08-provider-value-behaviour",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.media-provider.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should validate content length",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::should check equality correctly",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::toString should return the provider type string",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::toJSON should include displayName, icon, color, capabilities",
+      "apps/api/tests/unit/domain/value-objects.media-provider.test.ts::capabilities getter should return a copy (not the original reference)"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Provider.ts",
+    "search": "    return length <= PROVIDER_CAPABILITIES[this._type].maxCharacters;",
+    "replace": "    return length < PROVIDER_CAPABILITIES[this._type].maxCharacters;",
+    "note": "The base bodies build their providers with static factories the value object does not have, so each fails on the new code; the head bodies build the same providers through `fromString` and keep every assertion, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation makes the content-length check exclusive (`<=` becomes `<`), which refuses a text of exactly the limit; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-09-id-from-string",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create ContentId from valid UUID",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid UUID in ContentId",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should create MediaId from valid UUID",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject empty string in MediaId",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject empty string in LinkClickId"
+    ],
+    "subject": "packages/core/domain/src/value-objects/EntityId.ts",
+    "search": "const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;",
+    "replace": "const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;",
+    "note": "The five blocks call `fromString` on `ContentId`, `MediaId` and `LinkClickId`, none of which has it, so each base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. The UUID check those factories ran, `EntityId.isValidUUID`, stays pinned through `PostId.fromString` by the kept blocks of `PostId`, the version and variant nibbles included. The mutation lets the UUID pattern accept any version digit; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-10-content-counters",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should calculate character count",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should calculate word count",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should compute word count for single word",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should compute word count with multiple spaces"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Content.ts",
+    "search": "        body: props.body.trim(),",
+    "replace": "        body: props.body,",
+    "note": "The four blocks read `characterCount` and `wordCount`, getters `Content` does not have, so each base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation stops `create` from trimming the body; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-11-content-media",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should have hasMedia false when no mediaIds",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should have hasMedia true after withMedia",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::Content.withMedia should return new instance without mutating original"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Content.ts",
+    "search": "    if (this._mediaIds.length !== other._mediaIds.length) return false;\n",
+    "replace": "",
+    "note": "The three blocks read `hasMedia` and call `withMedia`, and the last one reads `mediaIds`, members `Content` does not have, so each base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. The mutation drops the comparison of the media-id counts from `equals`; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-12-content-platform-fit",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject body of 281 chars for X platform"
+    ],
+    "subject": "packages/core/domain/src/value-objects/Content.ts",
+    "search": "    if (!props.body || props.body.trim().length === 0) {",
+    "replace": "    if (!props.body) {",
+    "note": "The block calls `Content.fitsInPlatform`, which `Content` does not have, so its base body fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. A limit of 280 characters for X is still held by `Provider.isValidContentLength`, which `should validate content length` of `value-objects.media-provider.test.ts` pins. The mutation lets a whitespace-only body through `create`; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-13-publish-status-factories",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/domain/value-objects.ids-content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should reject invalid state transitions",
+      "apps/api/tests/unit/domain/value-objects.ids-content.test.ts::should identify editable statuses"
+    ],
+    "subject": "packages/core/domain/src/value-objects/PublishStatus.ts",
+    "search": "    return this._value === PUBLISH_STATUS.DRAFT || this._value === PUBLISH_STATUS.FAILED;",
+    "replace": "    return this._value === PUBLISH_STATUS.DRAFT;",
+    "note": "The base bodies build statuses with `PublishStatus.published()`, `failed()` and `publishing()`, factories the value object does not have, so each fails on the new code; the head bodies build the same statuses through `fromString` and keep every assertion, and the head file is green: the old test fails on the new code, measured on the clean runs. The record gate lists these two blocks as a behaviour change by the head file's import of the domain index; they are measured here because their base bodies are red on the same clean run as the deleted blocks of the file, and that run reads as a behaviour change only when every red block of it is listed. The mutation makes a FAILED status not editable; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-14-account-subscription-route",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should get account subscription",
+      "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should return 404 for non-existent account",
+      "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #5"
+    ],
+    "subject": "apps/api/src/billing/subscriptionRoutes.ts",
+    "search": "      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_READ)],\n      schema: { tags: [\"Billing\"], summary: \"List all account subscriptions\" },",
+    "replace": "      preHandler: [requirePermission(Permission.BILLING_READ)],\n      schema: { tags: [\"Billing\"], summary: \"List all account subscriptions\" },",
+    "note": "The route `GET /admin/billing/accounts/:accountId/subscription` is not registered and its handler method does not exist. The base body of `should get account subscription` expects 200 and fails on the new code, where no route answers that method and path, and the head file, which holds none of the route's blocks, is green: the old test fails on the new code, measured on the clean runs. Two blocks of the case pass at the base on the new code and are measured with that red block, since alone each stays undecided behind it: `should return 404 for non-existent account`, because a route that is not registered answers 404 too, and `should reject without authentication #5`, an ordinal id: the ledger numbers the blocks of one title in file order, the head holds one block of that title fewer, so the block of `GET /admin/billing/subscriptions` that is #5 at the base is #4 at the head with the same body, and #5 names no block of the head. The mutation takes the admin authentication off `GET /admin/billing/subscriptions`; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-15-subscription-auth-ordinals",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/subscriptionRoutes.plans.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #3",
+      "apps/api/tests/unit/subscriptionRoutes.plans.test.ts::should reject without authentication #4"
+    ],
+    "subject": "apps/api/src/billing/subscriptionRoutes.ts",
+    "search": "      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_MANAGE)],\n      schema: { tags: [\"Billing\"], summary: \"Update account subscription\" },",
+    "replace": "      preHandler: [requirePermission(Permission.BILLING_MANAGE)],\n      schema: { tags: [\"Billing\"], summary: \"Update account subscription\" },",
+    "note": "The ids are ordinals of the title `should reject without authentication`, in file order. At the base #3 is the block of `GET /admin/billing/accounts/:accountId/subscription`, a route the new code does not register: its base body expects 401 and fails on the new code, and the head file is green: the old test fails on the new code, measured on the clean runs. At the head #3 is the block of `PUT /admin/billing/accounts/:accountId/subscription`, #4 at the base, and #4 the block of `GET /admin/billing/subscriptions`, #5 at the base, each with the same body on both sides; the base #4 passes on the new code and is measured with #3. The mutation takes the admin authentication off the PUT route; the clean runs decide the case, so its mutated runs are not read."
+  },
+  {
+    "id": "removal-before-t4-16-analytics-listing",
+    "kind": "deletion",
+    "test": "apps/api/tests/analytics.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/analytics.flow.integration.test.ts::should handle analytics listing with custom limits"
+    ],
+    "subject": "packages/adapters/db-prisma/src/index.ts",
+    "search": "    // Account methods\n    ...accountRepo,\n",
+    "replace": "",
+    "note": "The block calls `listAnalytics` on the repository adapter `createPrismaRepoAdapter` composes, a method the composed adapter does not have. The case measures, on node:test's integration tier against the test database, whether the base body fails on the new code while the head file, which does not hold the block, is green. The mutation drops the account methods from the composed adapter, which `setupTest` checks before a block runs."
+  },
+  {
+    "id": "removal-before-t4-17-analytics-workflow",
+    "kind": "rewrite",
+    "test": "apps/api/tests/analytics.flow.integration.test.ts",
+    "blocks": [
+      "apps/api/tests/analytics.flow.integration.test.ts::should complete full analytics workflow"
+    ],
+    "subject": "packages/adapters/db-prisma/src/index.ts",
+    "search": "    // Post methods\n    ...postRepo,\n",
+    "replace": "",
+    "note": "The base body also calls `listAnalytics` on the repository adapter `createPrismaRepoAdapter` composes, a method the composed adapter does not have; the head body keeps the creation of the account, the project and the post and the read of the post by its id. The case measures, on node:test's integration tier against the test database, whether the base body fails on the new code while the head file is green. The mutation drops the post methods from the composed adapter, which the head body calls."
+  }
+]

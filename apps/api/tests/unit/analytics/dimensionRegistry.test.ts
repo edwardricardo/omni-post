@@ -35,17 +35,7 @@ describe("dimensionRegistry", () => {
   });
 
   it("falls back to the default dimension for an unknown key", () => {
-    assert.strictEqual(dimensionRegistry.has("campaign"), false);
     assert.strictEqual(dimensionRegistry.resolve("campaign").key, DEFAULT_DIMENSION_KEY);
-  });
-
-  it("drift guard: AVAILABLE_DIMENSIONS keys === registry keys", () => {
-    const schemaKeys = Object.keys(AVAILABLE_DIMENSIONS).sort();
-    const registryKeys = dimensionRegistry
-      .list()
-      .map((d) => d.key)
-      .sort();
-    assert.deepStrictEqual(schemaKeys, registryKeys);
   });
 
   it("catalog() mirrors the schema label shape", () => {

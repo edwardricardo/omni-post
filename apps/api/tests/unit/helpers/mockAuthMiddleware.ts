@@ -123,21 +123,6 @@ export function createAdminAuthMock() {
         return sendError(reply, 403, "PERMISSION_DENIED", "Super admin access required");
       }
     },
-    requireAdmin: async (request: FastifyRequest, reply: FastifyReply) => {
-      let auth = (request as Record<string, unknown>).auth as AuthContext | undefined;
-      if (!auth) {
-        const decoded = extractAndDecode(request);
-        if (!decoded) {
-          return sendError(reply, 401, "INVALID_TOKEN", "Authentication required");
-        }
-        auth = buildAuthContext(decoded);
-        (request as Record<string, unknown>).auth = auth;
-        (request as Record<string, unknown>).user = auth.user;
-      }
-      if (!["SUPER_ADMIN", "ADMIN"].includes(auth.user.role)) {
-        return sendError(reply, 403, "PERMISSION_DENIED", "Admin access required");
-      }
-    },
     rateLimit: () => async () => {},
   };
 }

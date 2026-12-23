@@ -29,7 +29,3 @@ export const gatewaySwitchFiltersSchema = z.object({
   page: z.coerce.number().int().min(1).optional().default(1),
   limit: z.coerce.number().int().min(1).max(100).optional().default(50),
 });
-
-export type InitiateGatewaySwitchInput = z.infer<typeof initiateGatewaySwitchSchema>;
-export type ExtendSwitchDeadlineInput = z.infer<typeof extendSwitchDeadlineSchema>;
-export type GatewaySwitchFiltersInput = z.infer<typeof gatewaySwitchFiltersSchema>;

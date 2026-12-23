@@ -53,7 +53,10 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Return a single thread with its post, project, and ordered tweets, or null.
+   * @method getById
+   * @description Return a single thread with its post, project, and ordered tweets, or null.
+   * @param threadId - The thread's id
+   * @returns The thread with its relations, or null
    */
   async getById(threadId: string): Promise<ThreadWithRelations | null> {
     const row = await this.prisma.thread.findUnique({
@@ -65,7 +68,10 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Return multiple threads (with post, project, ordered tweets) in one query.
+   * @method getByIds
+   * @description Return multiple threads (with post, project, ordered tweets) in one query.
+   * @param threadIds - The threads' ids
+   * @returns The threads with their relations
    */
   async getByIds(threadIds: string[]): Promise<ThreadWithRelations[]> {
     const rows = await this.prisma.thread.findMany({
@@ -76,8 +82,13 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Return threads created within [start, end) for a project, ordered by
-   * createdAt desc, with post, project, and ordered tweets.
+   * @method getByProjectIdAndTimeframe
+   * @description Return threads created within [start, end) for a project, ordered by
+   *   createdAt desc, with post, project, and ordered tweets.
+   * @param projectId - The project's id
+   * @param start - The start of the window, inclusive
+   * @param end - The end of the window, exclusive
+   * @returns The threads, newest first
    */
   async getByProjectIdAndTimeframe(
     projectId: string,
@@ -96,8 +107,13 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Return threads created within [start, end) for an account (across all of
-   * its projects), ordered by createdAt desc, with post, project, and tweets.
+   * @method getByAccountIdAndTimeframe
+   * @description Return threads created within [start, end) for an account (across all of
+   *   its projects), ordered by createdAt desc, with post, project, and tweets.
+   * @param accountId - The account's id
+   * @param start - The start of the window, inclusive
+   * @param end - The end of the window, exclusive
+   * @returns The threads, newest first
    */
   async getByAccountIdAndTimeframe(
     accountId: string,
@@ -116,7 +132,10 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Return all threads for a project with their ordered tweets (no post join).
+   * @method getByProjectId
+   * @description Return all threads for a project with their ordered tweets (no post join).
+   * @param projectId - The project's id
+   * @returns The project's threads with their tweets
    */
   async getByProjectId(projectId: string): Promise<ThreadWithTweets[]> {
     const rows = await this.prisma.thread.findMany({
@@ -127,7 +146,10 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Return all threads for an account with their ordered tweets (no post join).
+   * @method getByAccountId
+   * @description Return all threads for an account with their ordered tweets (no post join).
+   * @param accountId - The account's id
+   * @returns The account's threads with their tweets
    */
   async getByAccountId(accountId: string): Promise<ThreadWithTweets[]> {
     const rows = await this.prisma.thread.findMany({
@@ -138,20 +160,15 @@ export class PrismaThreadReadRepository implements ThreadReadRepositoryPort {
   }
 
   /**
-   * Count all threads belonging to a project.
-   */
-  async countByProjectId(projectId: string): Promise<number> {
-    return this.prisma.thread.count({
-      where: { post: { projectId, deletedAt: null } },
-    });
-  }
-
-  /**
-   * Return thread references under a project's live posts, capped at `take`.
+   * @method listThreadRefsByProject
+   * @description Return thread references under a project's live posts, capped at `take`.
    *
-   * Carries no `orderBy` on purpose: the read this serves has never ordered, and
-   * imposing one would change which rows survive the cap. See the port's
-   * unordered-take contract.
+   *   Carries no `orderBy` on purpose: the read this serves has never ordered, and
+   *   imposing one would change which rows survive the cap. See the port's
+   *   unordered-take contract.
+   * @param projectId - The project's id
+   * @param take - The most rows to return
+   * @returns The thread references
    */
   async listThreadRefsByProject(projectId: string, take: number): Promise<ThreadRefDto[]> {
     return this.prisma.thread.findMany({

@@ -36,12 +36,6 @@ const BY_KEY: ReadonlyMap<string, DimensionDefinition> = new Map(
  * @description Read-only accessors over the governed dimension catalog.
  */
 export const dimensionRegistry = {
-  list(): readonly DimensionDefinition[] {
-    return DIMENSION_DEFINITIONS;
-  },
-  has(key: string): boolean {
-    return BY_KEY.has(key);
-  },
   /** Definition for `key`, falling back to the default (`date`) dimension. */
   resolve(key: string): DimensionDefinition {
     return BY_KEY.get(key) ?? (BY_KEY.get(DEFAULT_DIMENSION_KEY) as DimensionDefinition);

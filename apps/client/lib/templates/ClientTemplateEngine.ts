@@ -1,13 +1,12 @@
 /**
  * @file ClientTemplateEngine.ts
  * @description Client-side template engine extending BaseTemplateEngine with API-based template
- *              loading, browser-only preview, documentation generation, and context enrichment.
+ *              loading, browser-only preview and documentation generation.
  *              All API calls route through the canonical proxy `request<T>` helper so the
  *              `/api/backend` prefix and httpOnly session cookie are applied consistently.
  * @layer infrastructure
  */
 
-import { format } from "date-fns";
 import {
   BaseTemplateEngine,
   Template,
@@ -27,31 +26,12 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🌐 Client-only: Enrich context with default values and computed properties
-   */
-  enrichContext(context: TemplateContext): TemplateContext {
-    return {
-      // Current date/time
-      date: context.date || new Date(),
-
-      // Default platform if not specified
-      platforms: context.platforms || ["twitter", "linkedin", "facebook"],
-
-      // Default premium status
-      premium: context.premium || false,
-
-      // Computed properties
-      currentYear: new Date().getFullYear(),
-      currentMonth: format(new Date(), "MMMM"),
-      currentDay: format(new Date(), "dd"),
-
-      // User-provided context
-      ...context,
-    };
-  }
-
-  /**
-   * 🌐 Client-only: Preview template with sample data
+   * @method preview
+   * @description Renders a template with sample data in the browser; the given values override
+   *   the samples.
+   * @param template - The template to render
+   * @param sampleData - Values that replace the default samples
+   * @returns The render's result
    */
   preview(template: Template, sampleData?: Partial<TemplateContext>): TemplateCompilationResult {
     const defaultSampleData: TemplateContext = {
@@ -71,18 +51,10 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🌐 Client-only: Compile template with enriched context
-   */
-  compileWithEnrichedContext(
-    template: Template,
-    context: TemplateContext
-  ): TemplateCompilationResult {
-    const enrichedContext = this.enrichContext(context);
-    return this.render(template.content, enrichedContext);
-  }
-
-  /**
-   * 🌐 Client-only: Extract variables from template content
+   * @method extractVariables
+   * @description Lists the variables a template's content uses, each as a required string.
+   * @param templateContent - The template's content
+   * @returns Each root variable once, in the order of its first use
    */
   extractVariables(templateContent: string): TemplateVariable[] {
     const usedVariables = this.extractUsedVariables(templateContent);
@@ -95,7 +67,11 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🌐 Client-only: Generate template documentation
+   * @method generateDocumentation
+   * @description Documents a template: its variables, the helpers the engine registers, and an
+   *   example value per variable.
+   * @param template - The template to document
+   * @returns The variables, the helpers and the examples
    */
   generateDocumentation(template: Template): {
     variables: TemplateVariable[];
@@ -140,8 +116,10 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
   }
 
   /**
-   * 🌐 Client-only: Validate template (wrapper around base validate)
-   * Accepts either a Template object or template content string
+   * @method validateTemplate
+   * @description Validates a template, given as a `Template` or as its content.
+   * @param template - The template or its content
+   * @returns The validation's result
    */
   validateTemplate(template: Template | string) {
     const content = typeof template === "string" ? template : template.content;
@@ -153,6 +131,12 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
   // template list/CRUD is performed via the `useTemplates` hook (TanStack
   // Query); these direct fetch paths exist only for non-React consumers.
 
+  /**
+   * @method loadTemplates
+   * @description Lists the templates through the proxy, filtered by category and tags.
+   * @param filter - The optional category and tags
+   * @returns The templates; an empty list when the body carries none
+   */
   async loadTemplates(filter?: { category?: string; tags?: string[] }): Promise<Template[]> {
     const params = new URLSearchParams();
     if (filter?.category) {
@@ -167,6 +151,12 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
     return data.templates ?? [];
   }
 
+  /**
+   * @method loadTemplate
+   * @description Reads one template through the proxy.
+   * @param id - The template's id
+   * @returns The template, or null when the API answers 404 or the body carries none
+   */
   async loadTemplate(id: string): Promise<Template | null> {
     try {
       const data = await request<{ template?: Template }>(this.apiBaseUrl, `/templates/${id}`);
@@ -179,6 +169,13 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
     }
   }
 
+  /**
+   * @method saveTemplate
+   * @description Saves a template through the proxy: updates it when it has an id, creates it
+   *   otherwise.
+   * @param template - The template to save
+   * @returns The saved template
+   */
   async saveTemplate(template: Template): Promise<Template> {
     const method = template.id ? "PUT" : "POST";
     const path = template.id ? `/templates/${template.id}` : "/templates";
@@ -189,6 +186,12 @@ export class ClientTemplateEngine extends BaseTemplateEngine {
     return data.template;
   }
 
+  /**
+   * @method deleteTemplate
+   * @description Deletes a template through the proxy; a failed request throws.
+   * @param id - The template's id
+   * @returns True once the API accepts the deletion
+   */
   async deleteTemplate(id: string): Promise<boolean> {
     await request<void>(this.apiBaseUrl, `/templates/${id}`, { method: "DELETE" });
     return true;

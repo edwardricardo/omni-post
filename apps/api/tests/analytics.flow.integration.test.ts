@@ -189,19 +189,6 @@ describe("Analytics Flow", { concurrency: 1 }, () => {
     assert.strictEqual(mockAnalytics.shares, 2);
   });
 
-  it("should handle analytics listing with custom limits", TIMING, async () => {
-    ctx = await setupTest();
-
-    // Test different limit values
-    const analyticsResult1 = await ctx.repo.listAnalytics({ limit: 5 });
-    assert.ok(analyticsResult1.ok);
-    assert.ok(analyticsResult1.value.length <= 5);
-
-    const analyticsResult2 = await ctx.repo.listAnalytics({ limit: 20 });
-    assert.ok(analyticsResult2.ok);
-    assert.ok(analyticsResult2.value.length <= 20);
-  });
-
   it("should validate analytics metrics types", TIMING, async () => {
     ctx = await setupTest();
 
@@ -308,10 +295,6 @@ describe("Analytics Flow", { concurrency: 1 }, () => {
     assert.ok(createResult.ok);
     const postId = createResult.value.id;
     createdPosts.push(postId);
-
-    // List analytics
-    const analyticsResult = await ctx.repo.listAnalytics({ limit: 10 });
-    assert.ok(analyticsResult.ok);
 
     // Verify post for analytics tracking
     const retrieveResult = await ctx.repo.getPostById(postId);

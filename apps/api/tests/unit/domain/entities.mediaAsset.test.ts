@@ -1,6 +1,6 @@
 /**
  * @file entities.mediaAsset.test.ts
- * @description Unit tests for MediaAsset entity — creation, validation, tags, folders, usage.
+ * @description Unit tests for MediaAsset entity — creation, validation, folders, usage.
  * @layer domain
  */
 
@@ -61,8 +61,6 @@ describe("MediaAsset", () => {
       expect(result.ok).toBe(true);
       if (!result.ok) return;
       expect(result.value.duration).toBe(120);
-      expect(result.value.isVideo).toBe(true);
-      expect(result.value.isImage).toBe(false);
     });
 
     it("trims name whitespace", () => {
@@ -108,28 +106,6 @@ describe("MediaAsset", () => {
     it("accepts sizeBytes of 0", () => {
       const result = MediaAsset.create(validInput({ sizeBytes: 0 }));
       expect(result.ok).toBe(true);
-    });
-  });
-
-  describe("isImage / isVideo", () => {
-    it("isImage returns true for image/jpeg", () => {
-      const result = MediaAsset.create(validInput({ mimeType: "image/jpeg" }));
-      if (!result.ok) return;
-      expect(result.value.isImage).toBe(true);
-      expect(result.value.isVideo).toBe(false);
-    });
-
-    it("isImage returns true for image/png", () => {
-      const result = MediaAsset.create(validInput({ mimeType: "image/png" }));
-      if (!result.ok) return;
-      expect(result.value.isImage).toBe(true);
-    });
-
-    it("isVideo returns true for video/mp4", () => {
-      const result = MediaAsset.create(validInput({ mimeType: "video/mp4" }));
-      if (!result.ok) return;
-      expect(result.value.isVideo).toBe(true);
-      expect(result.value.isImage).toBe(false);
     });
   });
 
@@ -195,64 +171,6 @@ describe("MediaAsset", () => {
     });
   });
 
-  describe("tag operations", () => {
-    it("addTag adds a tag", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.addTag("tag-1");
-      expect(result.value.tagIds).toEqual(["tag-1"]);
-    });
-
-    it("addTag does not duplicate", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.addTag("tag-1");
-      result.value.addTag("tag-1");
-      expect(result.value.tagIds).toEqual(["tag-1"]);
-    });
-
-    it("removeTag removes existing tag", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.addTag("tag-1");
-      result.value.addTag("tag-2");
-      result.value.removeTag("tag-1");
-      expect(result.value.tagIds).toEqual(["tag-2"]);
-    });
-
-    it("removeTag is no-op for non-existent tag", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.removeTag("nonexistent");
-      expect(result.value.tagIds).toEqual([]);
-    });
-
-    it("setTags replaces all tags", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.addTag("old-tag");
-      result.value.setTags(["new-1", "new-2"]);
-      expect(result.value.tagIds).toEqual(["new-1", "new-2"]);
-    });
-
-    it("setTags deduplicates", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      result.value.setTags(["tag-1", "tag-1", "tag-2"]);
-      expect(result.value.tagIds).toEqual(["tag-1", "tag-2"]);
-    });
-  });
-
-  describe("softDelete()", () => {
-    it("sets deletedAt", () => {
-      const result = MediaAsset.create(validInput());
-      if (!result.ok) return;
-      expect(result.value.deletedAt).toBeUndefined();
-      result.value.softDelete();
-      expect(result.value.deletedAt).toBeInstanceOf(Date);
-    });
-  });
-
   describe("toJSON()", () => {
     it("serializes all fields", () => {
       const result = MediaAsset.create(
@@ -264,7 +182,6 @@ describe("MediaAsset", () => {
         })
       );
       if (!result.ok) return;
-      result.value.addTag("tag-1");
       const json = result.value.toJSON();
       expect(json.name).toBe("photo.jpg");
       expect(json.projectId).toBe("proj-1");
@@ -272,7 +189,6 @@ describe("MediaAsset", () => {
       expect(json.width).toBe(800);
       expect(json.height).toBe(600);
       expect(json.usageCount).toBe(0);
-      expect(json.tagIds).toEqual(["tag-1"]);
       expect(json.createdAt).toBeTruthy();
     });
   });

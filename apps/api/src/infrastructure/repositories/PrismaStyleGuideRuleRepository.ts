@@ -129,30 +129,6 @@ export class PrismaStyleGuideRuleRepository implements StyleGuideRuleRepository 
   }
 
   /**
-   * @method findById
-   * @description Reads one style-guide rule with its embedding.
-   * @param id - The row's id
-   * @returns The style-guide rule, `NOT_FOUND`, or `PERSISTENCE_ERROR` when the database refuses
-   */
-  async findById(id: string): Promise<Result<StyleGuideRule, StyleGuideRuleRepositoryError>> {
-    try {
-      const rows = await this.prisma.$queryRaw<StyleGuideRuleRow[]>(Prisma.sql`
-        SELECT id, "accountId", locale, rule, example, category,
-               embedding::text AS embedding,
-               "embeddingModel", "createdAt", "updatedAt"
-        FROM "StyleGuideRule"
-        WHERE id = ${id}
-        LIMIT 1
-      `);
-      const row = rows[0];
-      if (!row) return err("NOT_FOUND");
-      return ok(rowToRule(row));
-    } catch {
-      return err("PERSISTENCE_ERROR");
-    }
-  }
-
-  /**
    * @method delete
    * @description Deletes one style-guide rule.
    * @param id - The row's id

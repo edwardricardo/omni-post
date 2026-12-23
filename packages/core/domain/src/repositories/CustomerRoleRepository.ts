@@ -29,12 +29,6 @@ export interface CustomerRoleSnapshot {
  */
 export interface CustomerRoleRepository {
   /**
-   * @method getSnapshotById
-   * @description Loads the role + its permissions by role id.
-   */
-  getSnapshotById(roleId: string): Promise<Result<CustomerRoleSnapshot, DomainError>>;
-
-  /**
    * @method getSnapshotByName
    * @description Loads the role + its permissions by role name (e.g. "OWNER").
    *   Used during user creation to resolve a default role from a known name.

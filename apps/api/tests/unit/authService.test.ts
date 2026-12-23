@@ -85,7 +85,6 @@ describe("AuthService", () => {
   let securityThreatsInc: ReturnType<typeof vi.fn>;
   let testEmail: string;
   let testUserId: string;
-  let accessToken: string;
   let refreshToken: string;
 
   beforeEach(() => {
@@ -97,7 +96,6 @@ describe("AuthService", () => {
     // Generate unique email per test run
     testEmail = `test-auth-${Date.now()}@example.com`;
     testUserId = "";
-    accessToken = "";
     refreshToken = "";
 
     // Ensure no Redis so tests stay pure unit tests
@@ -212,7 +210,6 @@ describe("AuthService", () => {
         expect(result.value.tokens.accessToken.length > 0).toBeTruthy();
         expect(result.value.tokens.refreshToken.length > 0).toBeTruthy();
         expect(result.value.tokens.sessionId).toBeTruthy();
-        accessToken = result.value.tokens.accessToken;
         refreshToken = result.value.tokens.refreshToken;
       }
     });
@@ -449,58 +446,6 @@ describe("AuthService", () => {
     });
   });
 
-  describe("Token Verification", () => {
-    beforeEach(async () => {
-      const reg = await authService.registerAdmin(testEmail, testPassword, testName, "ADMIN");
-      if (reg.ok) testUserId = reg.value.id;
-
-      const login = await authService.login(
-        { email: testEmail, password: testPassword },
-        "192.168.1.100",
-        "Mozilla/5.0"
-      );
-      if (login.ok) {
-        accessToken = login.value.tokens.accessToken;
-        refreshToken = login.value.tokens.refreshToken;
-      }
-    });
-
-    it("should verify valid access token", async () => {
-      const result = await authService.verifyAccessToken(accessToken);
-
-      expect(result.ok).toBe(true);
-      if (result.ok) {
-        expect(result.value.id).toBe(testUserId);
-      }
-    });
-
-    it("should reject invalid token", async () => {
-      const result = await authService.verifyAccessToken("invalid.token.here");
-
-      expect(result.ok).toBe(false);
-      if (!result.ok) {
-        expect(result.error).toBe("INVALID_TOKEN");
-      }
-    });
-
-    it("should reject token from revoked session", async () => {
-      const sessions = stores.adminSession
-        .all()
-        .filter((s) => s.userId === testUserId && s.isActive === true);
-
-      expect(sessions).toHaveLength(1);
-      const sessionId = sessions[0]!.id as string;
-      stores.adminSession.update(sessionId, { isActive: false });
-
-      const result = await authService.verifyAccessToken(accessToken);
-
-      expect(result).toEqual({ ok: false, error: "SESSION_EXPIRED" });
-
-      // Reactivate session
-      stores.adminSession.update(sessionId, { isActive: true });
-    });
-  });
-
   describe("Token Refresh", () => {
     beforeEach(async () => {
       const reg = await authService.registerAdmin(testEmail, testPassword, testName, "ADMIN");
@@ -512,7 +457,6 @@ describe("AuthService", () => {
         "Mozilla/5.0"
       );
       if (login.ok) {
-        accessToken = login.value.tokens.accessToken;
         refreshToken = login.value.tokens.refreshToken;
       }
     });
@@ -527,7 +471,6 @@ describe("AuthService", () => {
         // Redis is absent here, so the per-mint id is the only thing separating this token
         // from the one it replaces — and the login above happened in the same second.
         expect(result.value.refreshToken).not.toBe(refreshToken);
-        accessToken = result.value.accessToken;
         refreshToken = result.value.refreshToken;
       }
     });
@@ -850,7 +793,6 @@ describe("AuthService", () => {
         "Mozilla/5.0"
       );
       if (login.ok) {
-        accessToken = login.value.tokens.accessToken;
         refreshToken = login.value.tokens.refreshToken;
       }
     });

@@ -131,26 +131,6 @@ export class AuthService {
   }
 
   /**
-   * @method verifyAccessToken
-   * @description Delegates to {@link AuthServiceSession.verifyAccessToken}, which states the
-   *   contract.
-   * @param token - Passed through
-   * @param fingerprint - Passed through
-   * @returns What the delegate returns
-   */
-  async verifyAccessToken(
-    token: string,
-    fingerprint?: SessionFingerprint
-  ): Promise<
-    Result<
-      AuthenticatedUser,
-      "INVALID_TOKEN" | "TOKEN_BLACKLISTED" | "SESSION_EXPIRED" | "USER_INACTIVE"
-    >
-  > {
-    return this.session.verifyAccessToken(token, fingerprint);
-  }
-
-  /**
    * @method logout
    * @description Delegates to {@link AuthServiceSession.logout}, which states the contract.
    * @param refreshToken - Passed through

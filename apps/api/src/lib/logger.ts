@@ -74,19 +74,6 @@ export function createLogger(name: string): Logger {
 // Pre-configured loggers for common use cases
 export const logger = createLogger("api");
 export const authLogger = createLogger("auth");
-export const providerLogger = createLogger("provider");
-
-/**
- * Standard log level constants
- */
-export const LogLevel = {
-  TRACE: "trace",
-  DEBUG: "debug",
-  INFO: "info",
-  WARN: "warn",
-  ERROR: "error",
-  FATAL: "fatal",
-} as const;
 
 /**
  * @description Creates a child logger that attaches the given bindings to every entry.
@@ -96,59 +83,6 @@ export const LogLevel = {
  */
 export function createChildLogger(parent: Logger, bindings: Record<string, unknown>): Logger {
   return parent.child(bindings);
-}
-
-/**
- * @description Extracts the message, name, stack, code and status an error carries, or
- *              the string form of a value that is not an Error.
- * @param error - The error to extract information from
- * @returns The structured error information
- */
-export function extractErrorInfo(error: unknown): {
-  message: string;
-  name?: string;
-  stack?: string;
-  code?: string;
-  status?: number;
-} {
-  if (error instanceof Error) {
-    return {
-      message: error.message,
-      name: error.name,
-      ...(error.stack !== undefined && { stack: error.stack }),
-      ...("code" in error && { code: (error as Error & { code: string }).code }),
-      ...("status" in error && { status: (error as Error & { status: number }).status }),
-    };
-  }
-
-  return { message: String(error) };
-}
-
-/**
- * @description Creates a timer whose end method logs the operation's duration and outcome,
- *              at info on success and at warn on failure.
- * @param parentLogger - Logger to use for output
- * @param operation - Name of the operation being timed
- * @returns An object whose end method writes the timing entry
- */
-export function createTimingLogger(
-  parentLogger: Logger,
-  operation: string
-): { end: (success: boolean, meta?: Record<string, unknown>) => void } {
-  const start = Date.now();
-
-  return {
-    end(success: boolean, meta?: Record<string, unknown>): void {
-      const duration = Date.now() - start;
-      const logData = { operation, duration, success, ...meta };
-
-      if (success) {
-        parentLogger.info(logData, `${operation} completed`);
-      } else {
-        parentLogger.warn(logData, `${operation} failed`);
-      }
-    },
-  };
 }
 
 // Re-export pino types for convenience

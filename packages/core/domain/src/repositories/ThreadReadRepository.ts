@@ -74,11 +74,6 @@ export interface ThreadReadRepositoryPort {
   getByAccountId(accountId: string): Promise<ThreadWithTweets[]>;
 
   /**
-   * Count all threads belonging to a project.
-   */
-  countByProjectId(projectId: string): Promise<number>;
-
-  /**
    * Return thread references under a project's live posts, capped at `take`.
    *
    * UNORDERED BY CONTRACT: callers get whatever order storage yields, so which

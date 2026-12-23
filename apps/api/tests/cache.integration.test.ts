@@ -241,8 +241,8 @@ describe("API Response Caching", { concurrency: 1 }, () => {
     });
 
     it("should vary cache by path parameters", () => {
-      const key1 = generateApiCacheKey("GET", "/providers/:id", { id: "x" }, {}, {});
-      const key2 = generateApiCacheKey("GET", "/providers/:id", { id: "instagram" }, {}, {});
+      const key1 = generateApiCacheKey("GET", "/posts/:id", { id: "x" }, {}, {});
+      const key2 = generateApiCacheKey("GET", "/posts/:id", { id: "instagram" }, {}, {});
 
       assert.notEqual(key1, key2, "Keys should vary by path parameters");
     });
@@ -600,7 +600,6 @@ describe("Cache Configuration Completeness", () => {
   it("should have cache config for all critical endpoints", () => {
     const criticalEndpoints = [
       "GET:/providers",
-      "GET:/providers/active",
       "GET:/templates",
       "GET:/analytics/dashboard",
       "GET:/users/me",

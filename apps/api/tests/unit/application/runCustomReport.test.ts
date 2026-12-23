@@ -40,7 +40,6 @@ function makeMockRepo(dto = makeReportDto()) {
     update: vi.fn().mockResolvedValue(ok(undefined)),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     saveSchedule: vi.fn().mockResolvedValue(ok("id")),
-    findSchedulesByReportId: vi.fn().mockResolvedValue([]),
   };
 }
 

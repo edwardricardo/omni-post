@@ -60,50 +60,6 @@ export interface FacebookReelResponse {
   };
 }
 
-export interface FacebookReelInsights {
-  reelId: string;
-  views: number;
-  likes: number;
-  comments: number;
-  shares: number;
-  saves: number;
-  reach: number;
-  impressions: number;
-  profileVisits: number;
-  averageWatchTime: number;
-  completionRate: number;
-  clicksToProfile: number;
-  clicksToWebsite: number;
-  period: {
-    since: string;
-    until: string;
-  };
-  demographics?: {
-    ageGroups: Record<string, number>;
-    genders: Record<string, number>;
-    countries: Record<string, number>;
-    cities: Record<string, number>;
-  };
-}
-
-export interface FacebookReelVideoMetrics {
-  reelId: string;
-  totalPlayTime: number;
-  averagePlayTime: number;
-  replays: number;
-  watchTimeBreakdown: {
-    "0-3s": number;
-    "3-10s": number;
-    "10-15s": number;
-    "15-30s": number;
-    "30s+": number;
-  };
-  dropoffPoints: Array<{
-    timestamp: number;
-    percentage: number;
-  }>;
-}
-
 export interface FacebookReelTrending {
   hashtags: Array<{
     hashtag: string;
@@ -131,7 +87,19 @@ export class FacebookReelsApi {
   }
 
   /**
-   * Create and publish a Facebook Reel
+   * @method createReel
+   * @description Uploads the video (resumable upload above 50 MB), uploads the cover image as
+   *   unpublished media when one is given, then creates the reel with a POST to the page's
+   *   `/video_reels` edge. The description carries the hashtags and the mentions as text; the
+   *   audience, interaction flags, place, music, effects and scheduled time are sent when set.
+   *   A scheduled time marks the reel as unpublished. When cross-posting is requested and the
+   *   credentials carry an Instagram business account, a failed Instagram request is logged
+   *   and does not fail the call.
+   * @param options - The video URL and the optional description, cover, audience, interaction
+   *   flags, location, hashtags, mentions, music, effects, schedule and cross-post flag
+   * @returns The reel id, its permalink (a facebook.com reel URL when the response has none),
+   *   a creation time taken from the local clock, the uploaded video id, and the status
+   *   `processing`; the promise rejects when an upload or the reel request fails.
    */
   async createReel(options: FacebookReelOptions): Promise<FacebookReelResponse> {
     // First upload the video
@@ -401,7 +369,12 @@ export class FacebookReelsApi {
   }
 
   /**
-   * Get reel details and status
+   * @method getReelDetails
+   * @description Reads a reel with a GET on its Graph API node, requesting the id, permalink,
+   *   creation time, description, status, length and thumbnails.
+   * @param reelId - The Graph API id of the reel
+   * @returns The reel fields from the response, with the status `ready` when the API reports
+   *   `ready` and `processing` otherwise; the promise rejects when the request fails.
    */
   async getReelDetails(reelId: string): Promise<FacebookReelResponse> {
     const response = await this.apiClient.makeApiRequest(
@@ -423,157 +396,10 @@ export class FacebookReelsApi {
   }
 
   /**
-   * Get reel insights and analytics
-   */
-  async getReelInsights(
-    reelId: string,
-    period?: { since?: Date; until?: Date }
-  ): Promise<FacebookReelInsights> {
-    const metrics = [
-      "video_views",
-      "video_views_unique",
-      "video_views_10s",
-      "video_avg_time_watched",
-      "video_complete_views_30s",
-      "post_reactions_like_total",
-      "post_comments",
-      "post_shares",
-      "reach",
-      "impressions",
-      "saves",
-      "profile_views",
-    ];
-
-    const params = new URLSearchParams({
-      metric: metrics.join(","),
-      period: "lifetime",
-    });
-
-    if (period?.since) {
-      params.append("since", Math.floor(period.since.getTime() / 1000).toString());
-    }
-    if (period?.until) {
-      params.append("until", Math.floor(period.until.getTime() / 1000).toString());
-    }
-
-    const response = await this.apiClient.makeApiRequest(`/${reelId}/insights?${params}`);
-
-    const data = await response.json();
-
-    // Parse insights data
-    const insights: Partial<FacebookReelInsights> = {
-      reelId,
-      views: 0,
-      likes: 0,
-      comments: 0,
-      shares: 0,
-      saves: 0,
-      reach: 0,
-      impressions: 0,
-      profileVisits: 0,
-      averageWatchTime: 0,
-      completionRate: 0,
-    };
-
-    if (data.data && Array.isArray(data.data)) {
-      for (const metric of data.data) {
-        const value = metric.values?.[0]?.value || 0;
-
-        switch (metric.name) {
-          case "video_views":
-            insights.views = value;
-            break;
-          case "video_avg_time_watched":
-            insights.averageWatchTime = value;
-            break;
-          case "video_complete_views_30s":
-            insights.completionRate = insights.views ? (value / insights.views) * 100 : 0;
-            break;
-          case "post_reactions_like_total":
-            insights.likes = value;
-            break;
-          case "post_comments":
-            insights.comments = value;
-            break;
-          case "post_shares":
-            insights.shares = value;
-            break;
-          case "reach":
-            insights.reach = value;
-            break;
-          case "impressions":
-            insights.impressions = value;
-            break;
-          case "saves":
-            insights.saves = value;
-            break;
-          case "profile_views":
-            insights.profileVisits = value;
-            break;
-        }
-      }
-    }
-
-    return insights as FacebookReelInsights;
-  }
-
-  /**
-   * Get video-specific metrics for reel
-   */
-  async getReelVideoMetrics(reelId: string): Promise<FacebookReelVideoMetrics> {
-    const metrics = [
-      "video_view_time",
-      "video_view_time_avg",
-      "video_repeat_views",
-      "video_view_time_by_age_bucket_and_gender",
-      "video_view_time_by_country_id",
-    ];
-
-    const response = await this.apiClient.makeApiRequest(
-      `/${reelId}/video_insights?metric=${metrics.join(",")}`
-    );
-
-    const data = await response.json();
-
-    const metrics_data: Partial<FacebookReelVideoMetrics> = {
-      reelId,
-      totalPlayTime: 0,
-      averagePlayTime: 0,
-      replays: 0,
-      watchTimeBreakdown: {
-        "0-3s": 0,
-        "3-10s": 0,
-        "10-15s": 0,
-        "15-30s": 0,
-        "30s+": 0,
-      },
-      dropoffPoints: [],
-    };
-
-    // Process video metrics data
-    if (data.data && Array.isArray(data.data)) {
-      for (const metric of data.data) {
-        const value = metric.values?.[0]?.value || 0;
-
-        switch (metric.name) {
-          case "video_view_time":
-            metrics_data.totalPlayTime = value;
-            break;
-          case "video_view_time_avg":
-            metrics_data.averagePlayTime = value;
-            break;
-          case "video_repeat_views":
-            metrics_data.replays = value;
-            break;
-        }
-      }
-    }
-
-    return metrics_data as FacebookReelVideoMetrics;
-  }
-
-  /**
-   * Get trending hashtags and audio for reels
+   * @method getTrendingContent
+   * @description Returns the trending hashtags, audio tracks and effects for reels. The Graph
+   *   API exposes no such data, so it makes no request and every list is empty.
+   * @returns A trending result whose three lists are empty.
    */
   async getTrendingContent(): Promise<FacebookReelTrending> {
     // Future: Facebook Graph API does not yet provide a public trending Reels endpoint.
@@ -586,7 +412,12 @@ export class FacebookReelsApi {
   }
 
   /**
-   * Delete a reel
+   * @method deleteReel
+   * @description Deletes a reel with a DELETE on its Graph API node. A failure is logged and
+   *   reported as `false` instead of being raised.
+   * @param reelId - The Graph API id of the reel
+   * @returns `true` when the response reports success, `false` otherwise or when the request
+   *   fails.
    */
   async deleteReel(reelId: string): Promise<boolean> {
     try {
@@ -603,48 +434,14 @@ export class FacebookReelsApi {
   }
 
   /**
-   * Get reel comments
-   */
-  async getReelComments(
-    reelId: string,
-    limit = 25
-  ): Promise<
-    Array<{
-      id: string;
-      message: string;
-      from: { id: string; name: string };
-      createdTime: string;
-      likeCount: number;
-      replyCount: number;
-    }>
-  > {
-    const response = await this.apiClient.makeApiRequest(
-      `/${reelId}/comments?fields=id,message,from,created_time,like_count,comment_count&limit=${limit}`
-    );
-
-    const data = await response.json();
-
-    return (data.data || []).map(
-      (comment: {
-        id: string;
-        message: string;
-        from: unknown;
-        created_time: string;
-        like_count?: number;
-        comment_count?: number;
-      }) => ({
-        id: comment.id,
-        message: comment.message,
-        from: comment.from,
-        createdTime: comment.created_time,
-        likeCount: comment.like_count || 0,
-        replyCount: comment.comment_count || 0,
-      })
-    );
-  }
-
-  /**
-   * Update reel settings (privacy, comments, etc.)
+   * @method updateReelSettings
+   * @description Updates a reel's privacy, comment permission and sharing permission with a
+   *   POST on its Graph API node; only the settings that are given are sent. A failure is
+   *   logged and reported as `false` instead of being raised.
+   * @param reelId - The Graph API id of the reel
+   * @param settings - The new privacy and the comment and sharing flags, each optional
+   * @returns `true` when the response reports success, `false` otherwise or when the request
+   *   fails.
    */
   async updateReelSettings(
     reelId: string,

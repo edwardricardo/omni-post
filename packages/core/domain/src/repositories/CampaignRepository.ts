@@ -27,12 +27,6 @@ export interface CampaignRepository {
   findById(id: CampaignId): Promise<Result<Campaign, EntityNotFoundError>>;
 
   /**
-   * @method delete
-   * @description Delete a Campaign by its ID.
-   */
-  delete(id: CampaignId): Promise<Result<void, EntityNotFoundError>>;
-
-  /**
    * @method addPost
    * @description Tag a post with this campaign.
    */

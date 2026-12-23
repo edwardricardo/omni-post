@@ -74,29 +74,20 @@ export class CampaignStatus {
 
   // Factory methods
 
+  /**
+   * @method draft
+   * @description Factory for the DRAFT status, where every campaign starts.
+   * @returns The DRAFT status
+   */
   static draft(): CampaignStatus {
     return new CampaignStatus(CAMPAIGN_STATUS.DRAFT);
-  }
-
-  static active(): CampaignStatus {
-    return new CampaignStatus(CAMPAIGN_STATUS.ACTIVE);
-  }
-
-  static paused(): CampaignStatus {
-    return new CampaignStatus(CAMPAIGN_STATUS.PAUSED);
-  }
-
-  static completed(): CampaignStatus {
-    return new CampaignStatus(CAMPAIGN_STATUS.COMPLETED);
-  }
-
-  static archived(): CampaignStatus {
-    return new CampaignStatus(CAMPAIGN_STATUS.ARCHIVED);
   }
 
   /**
    * @method canTransitionTo
    * @description Check if transition to target status is valid.
+   * @param target - The status to move to
+   * @returns Whether the lifecycle allows the move
    */
   canTransitionTo(target: CampaignStatusValue): boolean {
     return VALID_TRANSITIONS[this._value].includes(target);
@@ -105,6 +96,8 @@ export class CampaignStatus {
   /**
    * @method transitionTo
    * @description Transition to a new status (returns new immutable instance).
+   * @param target - The status to move to
+   * @returns The new status, or InvalidStateTransitionError when the lifecycle forbids the move
    */
   transitionTo(target: CampaignStatusValue): Result<CampaignStatus, InvalidStateTransitionError> {
     if (!this.canTransitionTo(target)) {
@@ -115,22 +108,38 @@ export class CampaignStatus {
 
   // Status predicates
 
+  /**
+   * @method isDraft
+   * @description Returns true if the status is DRAFT.
+   * @returns Whether the status is DRAFT
+   */
   isDraft(): boolean {
     return this._value === CAMPAIGN_STATUS.DRAFT;
   }
 
-  isActive(): boolean {
-    return this._value === CAMPAIGN_STATUS.ACTIVE;
-  }
-
+  /**
+   * @method isPaused
+   * @description Returns true if the status is PAUSED.
+   * @returns Whether the status is PAUSED
+   */
   isPaused(): boolean {
     return this._value === CAMPAIGN_STATUS.PAUSED;
   }
 
+  /**
+   * @method isCompleted
+   * @description Returns true if the status is COMPLETED.
+   * @returns Whether the status is COMPLETED
+   */
   isCompleted(): boolean {
     return this._value === CAMPAIGN_STATUS.COMPLETED;
   }
 
+  /**
+   * @method isArchived
+   * @description Returns true if the status is ARCHIVED.
+   * @returns Whether the status is ARCHIVED
+   */
   isArchived(): boolean {
     return this._value === CAMPAIGN_STATUS.ARCHIVED;
   }
@@ -138,6 +147,7 @@ export class CampaignStatus {
   /**
    * @method isTerminal
    * @description Check if status is terminal (no further transitions possible).
+   * @returns Whether the status allows no further transition
    */
   isTerminal(): boolean {
     return VALID_TRANSITIONS[this._value].length === 0;
@@ -146,19 +156,36 @@ export class CampaignStatus {
   /**
    * @method validNextStatuses
    * @description Get list of valid next statuses.
+   * @returns A copy of the statuses this one may move to
    */
   validNextStatuses(): CampaignStatusValue[] {
     return [...VALID_TRANSITIONS[this._value]];
   }
 
+  /**
+   * @method equals
+   * @description Value equality of two statuses.
+   * @param other - The status to compare
+   * @returns True when both hold the same value
+   */
   equals(other: CampaignStatus): boolean {
     return this._value === other._value;
   }
 
+  /**
+   * @method toString
+   * @description Returns the raw status value.
+   * @returns The status value
+   */
   toString(): string {
     return this._value;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the status as its raw value.
+   * @returns The status value
+   */
   toJSON(): string {
     return this._value;
   }

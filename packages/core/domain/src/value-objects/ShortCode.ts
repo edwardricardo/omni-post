@@ -47,7 +47,9 @@ export class ShortCode {
   }
 
   /**
-   * Generate a random short code
+   * @method generate
+   * @description Generate a random short code from a cryptographic source.
+   * @returns The new ShortCode
    */
   static generate(): ShortCode {
     let code = "";
@@ -58,7 +60,11 @@ export class ShortCode {
   }
 
   /**
-   * Create a ShortCode from an existing string (validated)
+   * @method fromString
+   * @description Create a ShortCode from an existing string (validated): trimmed, of the allowed
+   *   length and characters.
+   * @param value - The candidate code
+   * @returns The ShortCode, or InvalidShortCodeError naming the rule it breaks
    */
   static fromString(value: string): Result<ShortCode, InvalidShortCodeError> {
     const trimmed = value.trim();
@@ -81,28 +87,28 @@ export class ShortCode {
   }
 
   /**
-   * Create without validation (use only when value is known to be valid)
-   */
-  static fromStringUnsafe(value: string): ShortCode {
-    return new ShortCode(value);
-  }
-
-  /**
-   * Check equality
+   * @method equals
+   * @description Value equality of two codes.
+   * @param other - The code to compare
+   * @returns True when both hold the same code
    */
   equals(other: ShortCode): boolean {
     return this._value === other._value;
   }
 
   /**
-   * String representation
+   * @method toString
+   * @description String representation
+   * @returns The code
    */
   toString(): string {
     return this._value;
   }
 
   /**
-   * JSON serialization
+   * @method toJSON
+   * @description JSON serialization
+   * @returns The code
    */
   toJSON(): string {
     return this._value;

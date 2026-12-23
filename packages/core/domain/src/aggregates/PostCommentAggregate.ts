@@ -42,6 +42,11 @@ export class CommentAdded extends BaseDomainEvent {
     super(version);
   }
 
+  /**
+   * @method toPayload
+   * @description Serialises the new comment's post, author, mentions and parent.
+   * @returns Primitive-only payload for the outbox
+   */
   toPayload(): Record<string, unknown> {
     return {
       commentId: this.aggregateId,
@@ -49,52 +54,6 @@ export class CommentAdded extends BaseDomainEvent {
       authorId: this.authorId,
       mentions: this.mentions,
       ...(this.parentId !== undefined && { parentId: this.parentId }),
-    };
-  }
-}
-
-/**
- * Event raised when a comment body is edited
- */
-export class CommentEdited extends BaseDomainEvent {
-  readonly eventType = "CommentEdited";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly authorId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      authorId: this.authorId,
-    };
-  }
-}
-
-/**
- * Event raised when a comment is soft-deleted
- */
-export class CommentDeleted extends BaseDomainEvent {
-  readonly eventType = "CommentDeleted";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly deleterId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      deleterId: this.deleterId,
     };
   }
 }
@@ -371,8 +330,6 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     this._editedAt = new Date();
     this.markUpdated();
 
-    this.addDomainEvent(new CommentEdited(this._id.value, authorId));
-
     return ok(undefined);
   }
 
@@ -398,18 +355,7 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     this._deletedAt = new Date();
     this.markUpdated();
 
-    this.addDomainEvent(new CommentDeleted(this._id.value, deleterId));
-
     return ok(undefined);
-  }
-
-  /**
-   * @method isDeleted
-   * @description Checks whether this comment has been soft-deleted.
-   * @returns true if deletedAt is set
-   */
-  isDeleted(): boolean {
-    return this._deletedAt !== undefined;
   }
 
   /**
@@ -421,6 +367,11 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
     return this._parentId !== undefined;
   }
 
+  /**
+   * @method toJSON
+   * @description Serialises the comment to primitives, its thread and edit state included.
+   * @returns Plain object of the comment's state
+   */
   toJSON(): Record<string, unknown> {
     return {
       id: this._id.toString(),

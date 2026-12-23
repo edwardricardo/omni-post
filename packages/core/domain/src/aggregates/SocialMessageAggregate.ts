@@ -72,30 +72,6 @@ export class SocialMessageReceived extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a social message is marked as read.
- */
-export class SocialMessageRead extends BaseDomainEvent {
-  readonly eventType = "SocialMessageRead";
-  readonly aggregateType = "SocialMessage";
-
-  constructor(
-    readonly aggregateId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serializes event data for outbox persistence.
-   * @returns The id of the message the event concerns
-   */
-  toPayload(): Record<string, unknown> {
-    return { messageId: this.aggregateId };
-  }
-}
-
-/**
  * Event raised when a social message is replied to.
  */
 export class SocialMessageReplied extends BaseDomainEvent {
@@ -148,38 +124,10 @@ export class SocialMessageAssigned extends BaseDomainEvent {
 }
 
 /**
- * Event raised when a social message is archived.
- */
-export class SocialMessageArchived extends BaseDomainEvent {
-  readonly eventType = "SocialMessageArchived";
-  readonly aggregateType = "SocialMessage";
-
-  constructor(
-    readonly aggregateId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serializes event data for outbox persistence.
-   * @returns The id of the message the event concerns
-   */
-  toPayload(): Record<string, unknown> {
-    return { messageId: this.aggregateId };
-  }
-}
-
-/**
  * Union type of all SocialMessage domain events.
  */
 export type SocialMessageEvent =
-  | SocialMessageReceived
-  | SocialMessageRead
-  | SocialMessageReplied
-  | SocialMessageAssigned
-  | SocialMessageArchived;
+  SocialMessageReceived | SocialMessageReplied | SocialMessageAssigned;
 
 // ---------------------------------------------------------------------------
 // Interfaces
@@ -519,11 +467,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
     return this._status.isUnread();
   }
 
-  /** @method isRead @description Returns true if the message is in READ status. */
-  get isRead(): boolean {
-    return this._status.isRead();
-  }
-
   /** @method isReplied @description Returns true if the message is in REPLIED status. */
   get isReplied(): boolean {
     return this._status.isReplied();
@@ -541,7 +484,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   /**
    * @method markAsRead
    * @description Transitions message status from UNREAD to READ.
-   *   Emits a SocialMessageRead domain event on success.
    * @returns Result<void> on success, InvalidStateTransitionError if transition is invalid
    */
   markAsRead(): Result<void, DomainError> {
@@ -562,8 +504,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
 
     this._status = transitionResult.value;
     this.markUpdated();
-
-    this.addDomainEvent(new SocialMessageRead(this._id.value));
 
     return ok(undefined);
   }
@@ -601,7 +541,7 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
   /**
    * @method archive
    * @description Transitions message status to ARCHIVED from any non-terminal state.
-   *   Sets the isArchived flag and emits a SocialMessageArchived domain event.
+   *   Sets the isArchived flag.
    * @returns Result<void> on success, InvalidStateTransitionError if already archived
    */
   archive(): Result<void, DomainError> {
@@ -623,8 +563,6 @@ export class SocialMessageAggregate extends AggregateRoot<SocialMessageId> {
     this._status = transitionResult.value;
     this._isArchived = true;
     this.markUpdated();
-
-    this.addDomainEvent(new SocialMessageArchived(this._id.value));
 
     return ok(undefined);
   }

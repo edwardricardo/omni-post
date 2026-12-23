@@ -10,8 +10,6 @@ import type {
   ProjectQueryRepositoryPort,
   ProjectQueryOptions,
   PostWithContent,
-  PostWithAnalytics,
-  PublishedPost,
   MediaTypeCount,
   ChannelRefDto,
   PostExportRowDto,
@@ -32,8 +30,11 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
-   * Return all post IDs belonging to a project.
-   * Replaces the repeated `prisma.post.findMany({ select: { id: true } })` pattern.
+   * @method getPostIds
+   * @description Return all post IDs belonging to a project.
+   *   Replaces the repeated `prisma.post.findMany({ select: { id: true } })` pattern.
+   * @param projectId - The project's id
+   * @returns The ids of the project's posts
    */
   async getPostIds(projectId: string): Promise<string[]> {
     const posts = await this.prisma.post.findMany({
@@ -44,7 +45,11 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return posts with their localised content and media for a project.
+   * @method getPostsWithContent
+   * @description Return posts with their localised content and media for a project.
+   * @param projectId - The project's id
+   * @param options - The paging and date options
+   * @returns The posts with their content and media
    */
   async getPostsWithContent(
     projectId: string,
@@ -65,53 +70,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return posts with their analytics records (ordered by capturedAt desc) for a project.
-   */
-  async getPostsWithAnalytics(
-    projectId: string,
-    options: ProjectQueryOptions = {}
-  ): Promise<PostWithAnalytics[]> {
-    const rows = await this.prisma.post.findMany({
-      where: { projectId, deletedAt: null },
-      include: {
-        analytics: {
-          orderBy: { capturedAt: "desc" },
-        },
-      },
-      ...(options.take !== undefined && { take: options.take }),
-      ...(options.skip !== undefined && { skip: options.skip }),
-      orderBy: options.orderBy ?? { createdAt: "desc" },
-    });
-    // Prisma enum values are identical string literals at runtime — safe cast.
-    return rows as unknown as PostWithAnalytics[];
-  }
-
-  /**
-   * Return published posts (publishedAt IS NOT NULL) for a project.
-   */
-  async getPublishedPosts(
-    projectId: string,
-    options: ProjectQueryOptions = {}
-  ): Promise<PublishedPost[]> {
-    const rows = await this.prisma.post.findMany({
-      where: {
-        projectId,
-        deletedAt: null,
-        publishedAt: { not: null },
-      },
-      include: {
-        contents: true,
-        media: true,
-      },
-      ...(options.take !== undefined && { take: options.take }),
-      ...(options.skip !== undefined && { skip: options.skip }),
-      orderBy: options.orderBy ?? { publishedAt: "desc" },
-    });
-    return rows as unknown as PublishedPost[];
-  }
-
-  /**
-   * Count all posts in a project.
+   * @method countPosts
+   * @description Count all posts in a project.
+   * @param projectId - The project's id
+   * @returns How many posts the project holds
    */
   async countPosts(projectId: string): Promise<number> {
     return this.prisma.post.count({
@@ -120,7 +82,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return all projects belonging to an account, ordered by createdAt desc.
+   * @method getByAccountId
+   * @description Return all projects belonging to an account, ordered by createdAt desc.
+   * @param accountId - The account's id
+   * @returns The account's projects, newest first
    */
   async getByAccountId(accountId: string): Promise<ProjectDto[]> {
     const rows = await this.prisma.project.findMany({
@@ -132,7 +97,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Count all projects belonging to an account.
+   * @method countByAccountId
+   * @description Count all projects belonging to an account.
+   * @param accountId - The account's id
+   * @returns How many projects the account holds
    */
   async countByAccountId(accountId: string): Promise<number> {
     return this.prisma.project.count({
@@ -141,7 +109,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return media-attachment counts grouped by type across an account's projects.
+   * @method getMediaCountsByAccount
+   * @description Return media-attachment counts grouped by type across an account's projects.
+   * @param accountId - The account's id
+   * @returns The count of media attachments per type
    */
   async getMediaCountsByAccount(accountId: string): Promise<MediaTypeCount[]> {
     const groups = await this.prisma.postMedia.groupBy({
@@ -153,7 +124,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return a single project by ID, or null if not found.
+   * @method findById
+   * @description Return a single project by ID, or null if not found.
+   * @param projectId - The project's id
+   * @returns The project, or null when none has that id
    */
   async findById(projectId: string): Promise<ProjectDto | null> {
     // findFirst (not findUnique): a soft-deleted project must read as absent, and
@@ -165,7 +139,11 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return whether the given account owns the given project.
+   * @method getProjectAccess
+   * @description Return whether the given account owns the given project.
+   * @param accountId - The account's id
+   * @param projectId - The project's id
+   * @returns True when the account owns the project
    */
   async getProjectAccess(accountId: string, projectId: string): Promise<boolean> {
     // Access gate for 11 analytics routes: a soft-deleted project must deny access
@@ -177,7 +155,10 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return all channels belonging to a project as flat DTOs.
+   * @method getChannelsByProject
+   * @description Return all channels belonging to a project as flat DTOs.
+   * @param projectId - The project's id
+   * @returns The project's channels
    */
   async getChannelsByProject(projectId: string): Promise<ChannelDto[]> {
     const rows = await this.prisma.channel.findMany({
@@ -188,12 +169,15 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return a project's live channels as narrow references.
+   * @method listChannelRefsByProject
+   * @description Return a project's live channels as narrow references.
    *
-   * The select is the security boundary, not a performance nicety: the channel
-   * row carries encrypted credential material, and the caller spreads this
-   * result into a payload the tenant downloads. Narrowing after the query would
-   * leave the wide row one spread away from that payload.
+   *   The select is the security boundary, not a performance nicety: the channel
+   *   row carries encrypted credential material, and the caller spreads this
+   *   result into a payload the tenant downloads. Narrowing after the query would
+   *   leave the wide row one spread away from that payload.
+   * @param projectId - The project's id
+   * @returns The references of the project's live channels
    */
   async listChannelRefsByProject(projectId: string): Promise<ChannelRefDto[]> {
     const rows = await this.prisma.channel.findMany({
@@ -205,7 +189,11 @@ export class PrismaProjectQueryRepository implements ProjectQueryRepositoryPort 
   }
 
   /**
-   * Return a project's live posts as export rows, newest first, capped at `take`.
+   * @method listPostExportRows
+   * @description Return a project's live posts as export rows, newest first, capped at `take`.
+   * @param projectId - The project's id
+   * @param take - The most rows to return
+   * @returns The export rows, newest first
    */
   async listPostExportRows(projectId: string, take: number): Promise<PostExportRowDto[]> {
     return this.prisma.post.findMany({

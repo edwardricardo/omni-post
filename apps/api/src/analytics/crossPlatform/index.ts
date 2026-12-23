@@ -49,7 +49,14 @@ export class CrossPlatformAnalyticsEngine {
   ) {}
 
   /**
-   * Generate comprehensive cross-platform analytics
+   * @method generateCrossPlatformMetrics
+   * @description Returns the cross-platform metrics for the options, read through the cache under a key built
+   *              from the account, project, time range and providers; on a miss it computes them (summary,
+   *              per-provider metrics, content insights, trends, benchmarking and recommendations) and caches
+   *              them for 300 seconds under the `analytics:cross-platform` tag.
+   * @param options - Account, optional project and providers, time range and whether competitive data is included
+   * @returns The cross-platform metrics
+   * @throws The error of a failed computation, after it is logged
    */
   async generateCrossPlatformMetrics(
     options: CrossPlatformAnalyticsOptions
@@ -129,7 +136,11 @@ export class CrossPlatformAnalyticsEngine {
   }
 
   /**
-   * Generate cache key for analytics options
+   * @method generateCacheKey
+   * @description Builds the cache key from the account id, the project id (or "all"), the time range and the
+   *              providers joined by commas (or "all"). Dates of a custom range and the competitive flag are not part of the key.
+   * @param options - Analytics options
+   * @returns The cache key
    */
   public generateCacheKey(options: CrossPlatformAnalyticsOptions): string {
     const key = `${this.cachePrefix}${options.accountId}_${options.projectId || "all"}_${options.timeRange}_${options.providers?.join(",") || "all"}`;
@@ -137,36 +148,11 @@ export class CrossPlatformAnalyticsEngine {
   }
 
   /**
-   * Group analytics data by provider
-   *
-   * Delegates to the summaryGenerator module.
-   * Exposed as a public method for testability.
-   *
-   * @param analyticsData - Array of analytics records with at minimum a `provider` field
-   * @returns Analytics records grouped by provider name
-   */
-  public groupByProvider(
-    analyticsData: Array<{ provider: string | { toString(): string } }>
-  ): Record<string, Array<{ provider: string | { toString(): string } }>> {
-    const groups: Record<string, Array<{ provider: string | { toString(): string } }>> = {};
-    analyticsData.forEach((analytics) => {
-      const provider = analytics.provider.toString();
-      if (!groups[provider]) {
-        groups[provider] = [];
-      }
-      groups[provider]!.push(analytics);
-    });
-    return groups;
-  }
-
-  /**
-   * Find the top performing provider by engagement rate
-   *
-   * Delegates to the summaryGenerator module.
-   * Exposed as a public method for testability.
-   *
+   * @method findTopPerformingProvider
+   * @description Finds the provider with the highest engagement rate, computed as likes, comments and shares
+   *              over views, in percent. A provider with no views has a rate of 0. Exposed as a public method for testability.
    * @param providerPerformance - Analytics records grouped by provider name
-   * @returns Name of the provider with the highest engagement rate
+   * @returns Name of the provider with the highest engagement rate; "twitter" when no provider has a rate above 0
    */
   public findTopPerformingProvider(
     providerPerformance: Record<
@@ -200,7 +186,14 @@ export class CrossPlatformAnalyticsEngine {
   }
 
   /**
-   * Calculate date range from time range option
+   * @method calculateDateRange
+   * @description Resolves the period to query. The end is the given end date or now; the start is 7, 30, 90 or 365
+   *              days before the end for "7d", "30d", "90d" and "1y". For "custom" it is the given start date, or 30 days
+   *              before the end without one. Any other time range uses 30 days.
+   * @param timeRange - Requested time range
+   * @param startDate - Start used by the "custom" range
+   * @param endDate - End of the period; defaults to now
+   * @returns The start and end dates of the period
    */
   public calculateDateRange(
     timeRange: TimeRange,

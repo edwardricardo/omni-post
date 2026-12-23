@@ -3,8 +3,7 @@
  * @description Fastify plugin for the 2-phase bulk CSV scheduling API.
  *   POST /bulk-scheduling/parse  — stateless CSV parse; returns row preview.
  *   POST /bulk-scheduling/confirm — confirm; persists batch + outbox events atomically.
- *   GET  /bulk-scheduling/batches/:batchId — per-row manifest poll (unchanged).
- *   POST /bulk-scheduling/imports — 410 Gone (retired single-step endpoint).
+ *   GET  /bulk-scheduling/batches/:batchId — per-row manifest poll.
  * @layer infrastructure
  */
 
@@ -276,26 +275,6 @@ const bulkScheduleRoutes: FastifyPluginAsync = async (app) => {
       schema: { tags: ["Bulk Scheduling"], summary: "Get a bulk-scheduling batch manifest" },
     },
     (request: FastifyRequest, reply: FastifyReply) => handler.getBatch(request, reply)
-  );
-
-  // Retired legacy endpoint — 410 Gone.
-  app.post(
-    "/bulk-scheduling/imports",
-    {
-      preHandler: [requireClientAuth],
-      schema: {
-        tags: ["Bulk Scheduling"],
-        summary: "RETIRED — use /bulk-scheduling/parse then /bulk-scheduling/confirm",
-        deprecated: true,
-      },
-    },
-    (_request: FastifyRequest, reply: FastifyReply) => {
-      reply.code(410).send({
-        ok: false,
-        error:
-          "This endpoint has been retired. Use POST /bulk-scheduling/parse followed by POST /bulk-scheduling/confirm.",
-      });
-    }
   );
 };
 

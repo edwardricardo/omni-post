@@ -138,10 +138,6 @@ class RecordingLockStore implements SemanticLockPort {
     return ok(true);
   }
 
-  async release(): Promise<Result<void, SemanticLockError>> {
-    return ok(undefined);
-  }
-
   async releaseAllForSaga(sagaId: string): Promise<Result<void, SemanticLockError>> {
     this.releasedSagaIds.push(sagaId);
     return ok(undefined);

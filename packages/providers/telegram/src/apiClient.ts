@@ -45,19 +45,6 @@ export interface TelegramMessage {
   caption?: string;
 }
 
-export interface TelegramMessageResponse {
-  ok: boolean;
-  result: {
-    message_id: number;
-    chat: { id: number; type: string };
-    date: number;
-    text?: string;
-    document?: { file_id: string; file_name?: string };
-    audio?: { file_id: string; duration: number };
-    poll?: { id: string; question: string; options: Array<{ text: string; voter_count: number }> };
-  };
-}
-
 export interface TelegramInlineKeyboard {
   inline_keyboard: Array<
     Array<{
@@ -646,32 +633,10 @@ export class TelegramApiClient {
   // ----------------------------------------------------------
 
   /**
-   * @method getCircuitBreakerStatus
-   * @description Get current circuit breaker status for all Telegram API operations.
-   */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /**
-   * @method getMetricsRegistry
-   * @description Get Prometheus metrics registry for monitoring.
-   */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /**
-   * @method clearCache
-   * @description Clear cached API responses.
-   */
-  clearCache(): void {
-    circuitBreaker.clearCache("telegram-api");
-  }
-
-  /**
    * @method forceCircuitBreakerOpen
    * @description Force circuit breaker to OPEN state (for testing/emergency).
+   * @param operation - Operation name the breaker is registered under for `telegram-api`.
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("telegram-api", operation);
@@ -680,6 +645,8 @@ export class TelegramApiClient {
   /**
    * @method forceCircuitBreakerClose
    * @description Force circuit breaker to CLOSED state (for testing/emergency).
+   * @param operation - Operation name the breaker is registered under for `telegram-api`.
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
    */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("telegram-api", operation);

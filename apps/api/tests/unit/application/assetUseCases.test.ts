@@ -94,7 +94,6 @@ function makeAssetFolderRepo(
         createdAt: new Date("2026-01-01T00:00:00Z"),
       } satisfies AssetFolderDTO,
     })),
-    delete: vi.fn(async () => ({ ok: true as const, value: undefined })),
     ...overrides,
   };
 }

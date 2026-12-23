@@ -460,11 +460,8 @@ describe("Customer-user write API — each command writes exactly the columns it
       const entity = makeEntity({
         passwordHash: "$argon2id$v=19$entity-hash-that-must-not-win",
         mfaEnabled: true,
-        mfaSecret: "ENTITY-MFA-SECRET",
-        resetToken: "entity-reset-token",
         resetTokenExpiry: TOKEN_EXPIRY,
         lastLoginAt: LOGIN_AT,
-        deletedAt: new Date("2026-02-02T02:02:02.000Z"),
       });
 
       const result = await withSystemContext(SEAM_REASON, () => repo.create(entity, CREATED_HASH));

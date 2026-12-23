@@ -1,9 +1,9 @@
 /**
  * @file adminUserAdminService.test.ts
  * @description Unit tests for AdminUserAdminService — the admin-user CRUD
- *              orchestrator over AdminUserRepository/RoleRepository/AdminSession
+ *              orchestrator over the AdminUserRepository and RoleRepository
  *              ports. Verifies email-uniqueness, role resolution, the
- *              last-SUPER_ADMIN safety guard, and the (de)activation/detail flows
+ *              last-SUPER_ADMIN safety guard, and the (de)activation flows
  *              with in-memory port fakes.
  * @layer infrastructure
  */
@@ -16,7 +16,6 @@ import type {
   AdminUserUpdate,
 } from "@core/domain/repositories/AdminUserRepository.js";
 import type { RoleRepository, RoleDto } from "@core/domain/repositories/RoleRepository.js";
-import type { AdminSessionRepository } from "@core/domain/repositories/AdminSessionRepository.js";
 import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
 
 /** The temporary password a caller supplies when it creates an administrator. */
@@ -95,20 +94,13 @@ function makeRoleRepo(roles: Record<string, string>): RoleRepository {
   } as unknown as RoleRepository;
 }
 
-function makeSessionRepo(count: number): AdminSessionRepository {
-  return {
-    findByUserId: async () => Array.from({ length: count }, (_, i) => ({ id: `s-${i}` })),
-  } as unknown as AdminSessionRepository;
-}
-
 describe("AdminUserAdminService", () => {
   let service: AdminUserAdminService;
 
   beforeEach(() => {
     service = new AdminUserAdminService(
       makeAdminUserRepo([makeDto()]),
-      makeRoleRepo({ ADMIN: "role-admin", SUPPORT: "role-support", SUPER_ADMIN: "role-super" }),
-      makeSessionRepo(2)
+      makeRoleRepo({ ADMIN: "role-admin", SUPPORT: "role-support", SUPER_ADMIN: "role-super" })
     );
   });
 
@@ -147,19 +139,6 @@ describe("AdminUserAdminService", () => {
     );
   });
 
-  describe("getDetail", () => {
-    it("returns the user plus the session count", async () => {
-      const result = await service.getDetail("u-1");
-      expect(result.ok).toBe(true);
-      if (result.ok) expect(result.value.sessionsCount).toBe(2);
-    });
-
-    it("returns NOT_FOUND for an unknown id", async () => {
-      const result = await service.getDetail("nope");
-      expect(!result.ok && result.error).toBe("NOT_FOUND");
-    });
-  });
-
   describe("update", () => {
     it("returns INVALID_ROLE for an unknown role name", async () => {
       const result = await service.update("u-1", { role: "WIZARD" });
@@ -187,8 +166,7 @@ describe("AdminUserAdminService", () => {
       // resolve to the seeded SUPER_ADMIN (AdminUserDto.role is the role name).
       const svc = new AdminUserAdminService(
         makeAdminUserRepo([makeDto({ id: "su-1", role: "SUPER_ADMIN", isActive: true })]),
-        makeRoleRepo({ SUPER_ADMIN: "SUPER_ADMIN" }),
-        makeSessionRepo(0)
+        makeRoleRepo({ SUPER_ADMIN: "SUPER_ADMIN" })
       );
       const result = await svc.deactivate("su-1");
       expect(!result.ok && result.error).toBe("LAST_SUPER_ADMIN");
@@ -197,8 +175,7 @@ describe("AdminUserAdminService", () => {
     it("returns ALREADY_INACTIVE when the user is not active", async () => {
       const svc = new AdminUserAdminService(
         makeAdminUserRepo([makeDto({ id: "u-2", isActive: false })]),
-        makeRoleRepo({}),
-        makeSessionRepo(0)
+        makeRoleRepo({})
       );
       const result = await svc.deactivate("u-2");
       expect(!result.ok && result.error).toBe("ALREADY_INACTIVE");

@@ -27,8 +27,6 @@ function makeProjectRepo(
   return {
     getPostIds: vi.fn(async () => []),
     getPostsWithContent: vi.fn(async () => []),
-    getPostsWithAnalytics: vi.fn(async () => []),
-    getPublishedPosts: vi.fn(async () => []),
     countPosts: vi.fn(async () => 0),
     getByAccountId: vi.fn(async () => []),
     countByAccountId: vi.fn(async () => 0),
@@ -46,7 +44,6 @@ function makeAnalyticsRepo(
   return {
     getByPostIds: vi.fn(async () => []),
     getByProjectId: vi.fn(async () => []),
-    getByChannelId: vi.fn(async () => []),
     getLatestForPosts: vi.fn(async () => []),
     aggregateEngagement: vi.fn(() => ({
       totalViews: 0,
@@ -56,10 +53,8 @@ function makeAnalyticsRepo(
       totalEngagement: 0,
       avgEngagementRate: 0,
     })),
-    getPostsWithAnalytics: vi.fn(async () => []),
     getDailySummary: vi.fn(async () => []),
     getMonthlySummary: vi.fn(async () => []),
-    getHistoricalTrends: vi.fn(async () => []),
     ...overrides,
   };
 }

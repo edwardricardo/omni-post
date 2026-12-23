@@ -19,7 +19,6 @@ import { PrismaPostQueryRepository } from "../repositories/PrismaPostQueryReposi
 import { PrismaAccountRepository } from "../repositories/PrismaAccountRepository.js";
 import { PrismaAccountQueryRepository } from "../repositories/PrismaAccountQueryRepository.js";
 import { PrismaProjectRepository } from "../repositories/PrismaProjectRepository.js";
-import { PrismaAnalyticsQueryRepository } from "../repositories/PrismaAnalyticsQueryRepository.js";
 import { PrismaProjectQueryRepository } from "../repositories/PrismaProjectQueryRepository.js";
 import { PrismaAnalyticsReadRepository } from "../repositories/PrismaAnalyticsReadRepository.js";
 import { PrismaThreadReadRepository } from "../repositories/PrismaThreadReadRepository.js";
@@ -33,7 +32,6 @@ import type { PostRepository, PostQueryRepository } from "@core/domain/index.js"
 import type { AccountRepositoryPort } from "@core/domain/repositories/AccountRepository.js";
 import type { AccountQueryRepositoryPort } from "@core/domain/repositories/AccountQueryRepository.js";
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
-import type { AnalyticsQueryRepository } from "@core/domain/repositories/AnalyticsQueryRepository.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import type { OutboxWriter } from "@core/domain/repositories/OutboxWriter.js";
 import type { UnitOfWork } from "@core/domain/index.js";
@@ -133,12 +131,6 @@ export function setupRepositories(container: Container): void {
   container.register<ProjectRepositoryPort>(
     TOKENS.ProjectRepository,
     () => new PrismaProjectRepository(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
-
-  container.register<AnalyticsQueryRepository>(
-    TOKENS.AnalyticsQueryRepository,
-    () => new PrismaAnalyticsQueryRepository(container.resolve(TOKENS.PrismaClient)),
     true
   );
 

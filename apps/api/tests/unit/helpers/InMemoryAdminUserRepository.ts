@@ -104,28 +104,6 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
   }
 
   /**
-   * @method findActiveUser
-   * @description Find a user by id (default) or by e-mail, compared without case, and
-   *   check that it is active.
-   * @param identifier - User ID or email address
-   * @param type - Lookup type: "id" (default) or "email"
-   * @returns Ok(user) when found and active, Err("NOT_FOUND") or Err("USER_INACTIVE")
-   */
-  async findActiveUser(
-    identifier: string,
-    type: "email" | "id" = "id"
-  ): Promise<Result<AdminUserDto, "NOT_FOUND" | "USER_INACTIVE">> {
-    const user =
-      type === "email"
-        ? [...this.users.values()].find((u) => u.email.toLowerCase() === identifier.toLowerCase())
-        : this.users.get(identifier);
-
-    if (!user) return err("NOT_FOUND");
-    if (!user.isActive) return err("USER_INACTIVE");
-    return ok(toPublic(user));
-  }
-
-  /**
    * @method findById
    * @description Find a user by id, active or not.
    * @param id - The user's id
@@ -149,18 +127,6 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
     );
     if (!user) return err("NOT_FOUND");
     return ok(toPublic(user));
-  }
-
-  /**
-   * @method findCredentialsById
-   * @description Find a user by id with its credential material.
-   * @param id - The user's id
-   * @returns Ok(user with credentials) when found, Err("NOT_FOUND") otherwise
-   */
-  async findCredentialsById(id: string): Promise<Result<AdminUserCredentialsDto, "NOT_FOUND">> {
-    const user = this.users.get(id);
-    if (!user) return err("NOT_FOUND");
-    return ok(user);
   }
 
   /**
@@ -188,19 +154,6 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
   validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE"> {
     if (!user.isActive) return err("USER_INACTIVE");
     return ok(undefined);
-  }
-
-  /**
-   * @method findManyByIds
-   * @description Find the users with the given ids, active or not; unknown ids are omitted.
-   * @param ids - The ids to look up
-   * @returns The users found, in the order of `ids`
-   */
-  async findManyByIds(ids: string[]): Promise<AdminUserDto[]> {
-    return ids
-      .map((id) => this.users.get(id))
-      .filter((u): u is AdminUserCredentialsDto => u !== undefined)
-      .map(toPublic);
   }
 
   /**

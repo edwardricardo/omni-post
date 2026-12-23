@@ -363,7 +363,7 @@ grep -rnE "\.\\\$(queryRaw|executeRaw|queryRawUnsafe|executeRawUnsafe)\(" \
 #     because it turns live the day SMELL-111 closes the regex; deleting it instead needs
 #     authorisation (the plan row FITNESS-INERT-TERMS, docs/product/plan/cross-cutting.md, owns it).
 #   - packages/adapters/db-prisma/src entered this scope with that relocation. Measured at
-#     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:308
+#     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:326
 #     (prisma.$queryRaw`SELECT 1`, a connection probe touching no tenant table), is
 #     invisible to this regex for the same reason and gets NO exception line — a second
 #     inert line would be fat, not coverage; SMELL-111's closure enrols it.
@@ -1507,7 +1507,7 @@ SRC_BAD=$(invocations | grep "^apps/api/src/" | grep -v "apiMetrics" | grep -c .
 TST_BAD=$(invocations | grep "^apps/api/tests/" | grep -vE "^($SEAM|$SEAMTEST|$PIN):" | grep -c . || true)
 echo "${SRC_BAD:-0}"   # expect 0 — the production root still passes the bootstrap instance
 echo "${TST_BAD:-0}"   # expect 0 — every harness goes through the seam
-# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:280` (1), the seam's own
+# FLOOR measured at 6 when the gate landed: `apps/api/src/index.ts:313` (1), the seam's own
 # internal call (1), the seam suite's case that a container without the collector is refused
 # (1), and the pin's three directions (3) — omission, explicit-undefined, and the positive
 # control. The floor

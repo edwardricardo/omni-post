@@ -49,14 +49,6 @@ export interface PostMedia {
   alt?: string;
 }
 
-export interface PostThread {
-  id: string;
-  postId: string;
-  strategy: "AUTO" | "MANUAL" | "SINGLE";
-  segments?: string[];
-  createdAt: string;
-}
-
 export interface Provider {
   id: string;
   name: string;

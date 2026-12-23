@@ -454,26 +454,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
   }
 
   /**
-   * @method delete
-   * @description Deletes one customer user's row.
-   * @param userId - The user to delete.
-   * @returns Ok, or EntityNotFoundError when the delete failed.
-   */
-  async delete(userId: string): Promise<Result<void, DomainError>> {
-    try {
-      await this.getClient().customerUser.delete({ where: { id: userId } });
-      return ok(undefined);
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerUser",
-          `${userId} (delete failed: ${error instanceof Error ? error.message : String(error)})`
-        )
-      );
-    }
-  }
-
-  /**
    * Map a Prisma row (with joined CustomerRole + permissions) to a CustomerUser
    * domain entity. If the role join is missing (data integrity issue or a row
    * with a null roleId), fall back to a "VIEWER-like" snapshot with no
@@ -500,12 +480,8 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       permissions,
       isActive: row.isActive,
       isEmailVerified: row.isEmailVerified,
-      ...(row.emailVerifyToken !== null && { emailVerifyToken: row.emailVerifyToken }),
-      ...(row.emailVerifyExpiry !== null && { emailVerifyExpiry: row.emailVerifyExpiry }),
-      ...(row.resetToken !== null && { resetToken: row.resetToken }),
       ...(row.resetTokenExpiry !== null && { resetTokenExpiry: row.resetTokenExpiry }),
       mfaEnabled: row.mfaEnabled,
-      ...(row.mfaSecret !== null && { mfaSecret: row.mfaSecret }),
       ...(row.lastLoginAt !== null && { lastLoginAt: row.lastLoginAt }),
       ...(row.invitedBy !== null && { invitedBy: row.invitedBy }),
       ...(row.inviteToken !== null && { inviteToken: row.inviteToken }),
@@ -513,7 +489,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       joinedAt: row.joinedAt,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
-      ...(row.deletedAt !== null && { deletedAt: row.deletedAt }),
     };
 
     return CustomerUser.reconstitute(props);

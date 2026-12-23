@@ -5,8 +5,9 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeEach, vi } from "vitest";
+import { describe, it, beforeEach, afterEach, vi } from "vitest";
 import assert from "node:assert/strict";
+import { fixedClock } from "@packages/vitest-shared/determinism";
 import {
   OidcConfiguration,
   type CreateOidcConfigurationInput,
@@ -121,12 +122,17 @@ describe("OidcConfiguration entity", () => {
       assert.ok(!result.ok, "should fail with null mapping");
     });
 
-    it("sets createdAt and updatedAt", () => {
-      const before = new Date();
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("sets updatedAt to the creation time", () => {
+      vi.useFakeTimers({ now: fixedClock(), toFake: ["Date"] });
+
       const result = OidcConfiguration.create(makeValidInput());
+
       assert.ok(result.ok);
-      assert.ok(result.value.createdAt >= before);
-      assert.ok(result.value.updatedAt >= before);
+      assert.deepStrictEqual(result.value.updatedAt, fixedClock());
     });
   });
 
@@ -184,15 +190,6 @@ describe("OidcConfiguration entity", () => {
   });
 
   describe("getters return defensive copies", () => {
-    it("createdAt returns a new Date instance", () => {
-      const result = OidcConfiguration.create(makeValidInput());
-      assert.ok(result.ok);
-      const d1 = result.value.createdAt;
-      const d2 = result.value.createdAt;
-      assert.notEqual(d1, d2, "should return different Date instances");
-      assert.equal(d1.getTime(), d2.getTime(), "but same time value");
-    });
-
     it("updatedAt returns a new Date instance", () => {
       const result = OidcConfiguration.create(makeValidInput());
       assert.ok(result.ok);

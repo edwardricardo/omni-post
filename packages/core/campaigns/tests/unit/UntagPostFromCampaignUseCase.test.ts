@@ -41,7 +41,6 @@ function makeMockRepo(campaignResolves: boolean): MockCampaignRepo {
     addPost: vi.fn(async () => ok(undefined)),
     save: vi.fn(async () => ok(undefined)),
     findByProjectId: vi.fn(async () => ok([])),
-    delete: vi.fn(async () => ok(undefined)),
   } as unknown as MockCampaignRepo;
 }
 

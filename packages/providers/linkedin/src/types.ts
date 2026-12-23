@@ -156,18 +156,3 @@ export interface LinkedInPollContent {
     duration: LinkedInPollDuration;
   };
 }
-
-// ============================================================
-// Extended Post Payload (with document + poll support)
-// ============================================================
-
-export interface LinkedInDocumentContent {
-  media: {
-    title?: string;
-    id: string;
-  };
-}
-
-export interface LinkedInPollPostContent {
-  poll: LinkedInPollContent;
-}

@@ -19,5 +19,4 @@ export type {
   SnapchatMediaUploadResponse,
   SnapchatStoryResponse,
   SnapchatStoryAnalytics,
-  SnapchatTokenRefreshResponse,
 } from "./types.js";

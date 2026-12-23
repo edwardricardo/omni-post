@@ -1,7 +1,7 @@
 /**
  * @file value-objects.content.test.ts
  * @description Mutation-killing tests for Content value object.
- * Covers creation, validation, platform limits, immutable updates, equality.
+ * Covers creation, validation, immutable updates, equality.
  * @layer infrastructure
  */
 
@@ -103,23 +103,10 @@ describe("Content value object", () => {
       assert.equal(result.value.summary, "Summary");
     });
 
-    it("sets mediaIds when provided", () => {
-      const mediaId = MediaId.generate();
-      const result = Content.create({ body: "Body", mediaIds: [mediaId] });
-      assert.ok(result.ok);
-      assert.equal(result.value.mediaIds.length, 1);
-    });
-
     it("defaults to empty tags when not provided", () => {
       const result = Content.create({ body: "Test" });
       assert.ok(result.ok);
       assert.equal(result.value.tags.length, 0);
-    });
-
-    it("defaults to empty mediaIds when not provided", () => {
-      const result = Content.create({ body: "Test" });
-      assert.ok(result.ok);
-      assert.equal(result.value.mediaIds.length, 0);
     });
   });
 
@@ -155,105 +142,6 @@ describe("Content value object", () => {
         locale: "en",
       });
       assert.equal(content.body, "");
-    });
-  });
-
-  // =========================================================================
-  // fitsInPlatform
-  // =========================================================================
-
-  describe("fitsInPlatform", () => {
-    it("returns error for body > 280 chars on X", () => {
-      const longBody = "a".repeat(281);
-      const result = Content.create({ body: longBody });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("X");
-      assert.ok(!fits.ok);
-    });
-
-    it("accepts exactly 280 chars on X", () => {
-      const exactBody = "a".repeat(280);
-      const result = Content.create({ body: exactBody });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("X");
-      assert.ok(fits.ok);
-    });
-
-    it("returns error for title > 100 chars on YouTube", () => {
-      const result = Content.create({ body: "Body", title: "a".repeat(101) });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("YOUTUBE");
-      assert.ok(!fits.ok);
-    });
-
-    it("accepts body up to 5000 chars on YouTube", () => {
-      const result = Content.create({ body: "a".repeat(5000) });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("YOUTUBE");
-      assert.ok(fits.ok);
-    });
-
-    it("accepts long body on Facebook (63206 limit)", () => {
-      const result = Content.create({ body: "a".repeat(10000) });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("FACEBOOK");
-      assert.ok(fits.ok);
-    });
-
-    it("accepts 2200 chars on Instagram", () => {
-      const result = Content.create({ body: "a".repeat(2200) });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("INSTAGRAM");
-      assert.ok(fits.ok);
-    });
-
-    it("rejects 2201 chars on Instagram", () => {
-      const result = Content.create({ body: "a".repeat(2201) });
-      assert.ok(result.ok);
-      const fits = result.value.fitsInPlatform("INSTAGRAM");
-      assert.ok(!fits.ok);
-    });
-  });
-
-  // =========================================================================
-  // Computed properties
-  // =========================================================================
-
-  describe("computed properties", () => {
-    it("characterCount includes body length", () => {
-      const result = Content.create({ body: "Hello" });
-      assert.ok(result.ok);
-      assert.equal(result.value.characterCount, 5);
-    });
-
-    it("characterCount includes title + body", () => {
-      const result = Content.create({ body: "Body", title: "Title" });
-      assert.ok(result.ok);
-      assert.equal(result.value.characterCount, 9); // 4 + 5
-    });
-
-    it("wordCount counts words correctly", () => {
-      const result = Content.create({ body: "Hello beautiful world" });
-      assert.ok(result.ok);
-      assert.equal(result.value.wordCount, 3);
-    });
-
-    it("wordCount includes title words", () => {
-      const result = Content.create({ body: "body text", title: "My Title" });
-      assert.ok(result.ok);
-      assert.equal(result.value.wordCount, 4);
-    });
-
-    it("hasMedia returns false when no media", () => {
-      const result = Content.create({ body: "No media" });
-      assert.ok(result.ok);
-      assert.equal(result.value.hasMedia, false);
-    });
-
-    it("hasMedia returns true when media present", () => {
-      const result = Content.create({ body: "With media", mediaIds: [MediaId.generate()] });
-      assert.ok(result.ok);
-      assert.equal(result.value.hasMedia, true);
     });
   });
 
@@ -305,15 +193,6 @@ describe("Content value object", () => {
       assert.ok(original.ok);
       const updated = original.value.withTags(["a", "a", "b"]);
       assert.equal(updated.tags.length, 2);
-    });
-
-    it("withMedia appends media to existing", () => {
-      const id1 = MediaId.generate();
-      const id2 = MediaId.generate();
-      const original = Content.create({ body: "Body", mediaIds: [id1] });
-      assert.ok(original.ok);
-      const updated = original.value.withMedia([id2]);
-      assert.equal(updated.mediaIds.length, 2);
     });
   });
 

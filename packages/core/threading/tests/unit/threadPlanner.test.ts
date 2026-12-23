@@ -1,13 +1,13 @@
 /**
  * @file threadPlanner.test.ts
  * @description Unit tests for threadPlanner pure functions — planThread with SINGLE/AUTO
- *   strategies, estimateThreadReach reach tiers, and validateThreadPlan constraints.
+ *   strategies and validateThreadPlan constraints.
  * @layer infrastructure
  */
 
 import { describe, it } from "vitest";
 import assert from "node:assert/strict";
-import { planThread, estimateThreadReach, validateThreadPlan } from "../../src/threadPlanner.js";
+import { planThread, validateThreadPlan } from "../../src/threadPlanner.js";
 import type { CanonicalPost } from "@shared/types";
 
 function makePost(body: string, media?: CanonicalPost["media"]): CanonicalPost {
@@ -99,32 +99,6 @@ describe("planThread", () => {
         assert.match(first.threadIndicator!, /1\//);
       }
     });
-  });
-});
-
-describe("estimateThreadReach", () => {
-  it("returns 1.0 for a single tweet", () => {
-    assert.strictEqual(estimateThreadReach(1), 1.0);
-  });
-
-  it("returns 1.2 for 2 tweets", () => {
-    assert.strictEqual(estimateThreadReach(2), 1.2);
-  });
-
-  it("returns 1.2 for 3 tweets", () => {
-    assert.strictEqual(estimateThreadReach(3), 1.2);
-  });
-
-  it("returns 1.4 for 5 tweets (mid-tier boost)", () => {
-    assert.strictEqual(estimateThreadReach(5), 1.4);
-  });
-
-  it("returns 1.3 for 10 tweets (diminishing returns)", () => {
-    assert.strictEqual(estimateThreadReach(10), 1.3);
-  });
-
-  it("returns 1.1 for 25 tweets (very long — lowest multiplier)", () => {
-    assert.strictEqual(estimateThreadReach(25), 1.1);
   });
 });
 

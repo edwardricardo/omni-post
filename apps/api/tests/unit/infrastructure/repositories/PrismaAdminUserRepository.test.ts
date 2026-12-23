@@ -2,9 +2,9 @@
  * @file PrismaAdminUserRepository.test.ts
  * @description Unit tests for the Prisma adapter of the AdminUserRepository port.
  *              Locks in the credential-separation contract: the public reads
- *              (findById/findByEmail/findActiveUser/findManyByIds/findByRoleId/
- *              create/update) return objects with NO credential columns, while
- *              findCredentialsById/findCredentialsByEmail return them. Also pins
+ *              (findById/findByEmail/findByRoleId/create/update) return objects
+ *              with NO credential columns, while findCredentialsByEmail returns
+ *              them. Also pins
  *              the query that says whether any administrator exists, the
  *              `mustChangePassword` write of `create`, the guarded
  *              replacement of a single-use password, and that each runs on
@@ -122,43 +122,11 @@ describe("PrismaAdminUserRepository credential separation", () => {
     }
   });
 
-  it("findActiveUser strips credentials and enforces active status", async () => {
-    prisma.adminUser.findUnique.mockResolvedValue(makeRow({ isActive: false }));
-    const inactive = await repo.findActiveUser("u-1");
-    expect(inactive.ok).toBe(false);
-    if (!inactive.ok) expect(inactive.error).toBe("USER_INACTIVE");
-
-    prisma.adminUser.findUnique.mockResolvedValue(makeRow());
-    const active = await repo.findActiveUser("u-1");
-    expect(active.ok).toBe(true);
-    if (active.ok) {
-      for (const key of CREDENTIAL_KEYS) expect(key in active.value).toBe(false);
-    }
-  });
-
-  it("findManyByIds and findByRoleId strip credentials", async () => {
-    prisma.adminUser.findMany.mockResolvedValue([makeRow(), makeRow({ id: "u-2" })]);
-    const many = await repo.findManyByIds(["u-1", "u-2"]);
-    expect(many).toHaveLength(2);
-    for (const dto of many) {
-      for (const key of CREDENTIAL_KEYS) expect(key in dto).toBe(false);
-    }
-
+  it("findByRoleId strips credentials", async () => {
     prisma.adminUser.findMany.mockResolvedValue([makeRow()]);
     const byRole = await repo.findByRoleId("role-admin");
+    expect(byRole).toHaveLength(1);
     for (const key of CREDENTIAL_KEYS) expect(key in (byRole[0] ?? {})).toBe(false);
-  });
-
-  it("findCredentialsById returns the DTO WITH credential columns", async () => {
-    prisma.adminUser.findUnique.mockResolvedValue(makeRow());
-    const result = await repo.findCredentialsById("u-1");
-    expect(result.ok).toBe(true);
-    if (result.ok) {
-      expect(result.value.passwordHash).toBe("argon2-hash");
-      expect(result.value.mfaSecret).toBe("totp-secret");
-      expect(result.value.passwordResetToken).toBe("reset-token");
-      expect(result.value.role).toBe("ADMIN");
-    }
   });
 
   it("findCredentialsByEmail lowercases the email and returns credentials", async () => {
@@ -169,13 +137,6 @@ describe("PrismaAdminUserRepository credential separation", () => {
     );
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.value.passwordHash).toBe("argon2-hash");
-  });
-
-  it("findCredentialsById returns NOT_FOUND when absent", async () => {
-    prisma.adminUser.findUnique.mockResolvedValue(null);
-    const result = await repo.findCredentialsById("missing");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_FOUND");
   });
 
   it("create returns a public DTO with NO credential columns", async () => {

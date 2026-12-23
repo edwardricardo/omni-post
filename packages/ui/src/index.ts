@@ -33,11 +33,7 @@ export * from "./components/toast";
 export * from "./components/toaster";
 export * from "./components/tooltip";
 export * from "./components/use-toast";
-export {
-  VirtualScrollList,
-  memoizeVirtualItem,
-  useVirtualScroll,
-} from "./components/VirtualScrollList";
+export { VirtualScrollList } from "./components/VirtualScrollList";
 
 // Business Components
 export * from "./components/business/ChannelMultiSelect";

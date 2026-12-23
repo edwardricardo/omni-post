@@ -86,31 +86,6 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
   }
 
   /**
-   * @method findActiveUser
-   * @description Find an admin user and verify they are active. Looks up by ID
-   *   (default) or email. Email is reduced to its canonical identity form before
-   *   the query so the caller does not need to pre-normalize.
-   * @param identifier - User ID or email address
-   * @param type - Lookup type: "id" (default) or "email"
-   * @returns Ok(user) when found and active, Err("NOT_FOUND") when no user
-   *   matches, Err("USER_INACTIVE") when the user is not active
-   */
-  async findActiveUser(
-    identifier: string,
-    type: "email" | "id" = "id"
-  ): Promise<Result<AdminUserDto, "NOT_FOUND" | "USER_INACTIVE">> {
-    const user = await this.getClient().adminUser.findUnique({
-      where: type === "email" ? { email: normalizeEmail(identifier) } : { id: identifier },
-      include: { role: true },
-    });
-
-    if (!user) return err("NOT_FOUND");
-    if (!user.isActive) return err("USER_INACTIVE");
-
-    return ok(toDto(user));
-  }
-
-  /**
    * @method findById
    * @description Find an admin user by ID without performing an active-status check.
    * @param id - AdminUser primary key
@@ -144,23 +119,6 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
   }
 
   /**
-   * @method findCredentialsById
-   * @description Find an admin user by ID including credential material. For
-   *   the authentication and MFA flows only.
-   * @param id - AdminUser primary key
-   * @returns Ok(user with credentials) when found, Err("NOT_FOUND") otherwise
-   */
-  async findCredentialsById(id: string): Promise<Result<AdminUserCredentialsDto, "NOT_FOUND">> {
-    const user = await this.getClient().adminUser.findUnique({
-      where: { id },
-      include: { role: true },
-    });
-
-    if (!user) return err("NOT_FOUND");
-    return ok(toCredentialsDto(user));
-  }
-
-  /**
    * @method findCredentialsByEmail
    * @description Find an admin user by email including credential material.
    *   Email is reduced to its canonical identity form before the query. For the
@@ -191,22 +149,6 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
   validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE"> {
     if (!user.isActive) return err("USER_INACTIVE");
     return ok(undefined);
-  }
-
-  /**
-   * @method findManyByIds
-   * @description Retrieve multiple users by their IDs in a single query. Both
-   *   active and inactive users are returned. Non-existent IDs are silently
-   *   omitted.
-   * @param ids - Array of AdminUser primary keys
-   * @returns The matching users mapped to AdminUserDto, order not guaranteed
-   */
-  async findManyByIds(ids: string[]): Promise<AdminUserDto[]> {
-    const users = await this.getClient().adminUser.findMany({
-      where: { id: { in: ids } },
-      include: { role: true },
-    });
-    return users.map(toDto);
   }
 
   /**

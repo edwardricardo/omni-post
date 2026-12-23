@@ -2,7 +2,7 @@
  * @file responseParsers.test.ts
  * @description Mutation-killing tests for Snapchat response parsing functions.
  * Covers extractMediaId, parseOrganizationsResponse, parseStoryResponse,
- * parseAnalyticsResponse, parseTokenResponse, and EMPTY_ANALYTICS constant.
+ * parseAnalyticsResponse, and EMPTY_ANALYTICS constant.
  * @layer infrastructure
  */
 
@@ -14,7 +14,6 @@ import {
   parseOrganizationsResponse,
   parseStoryResponse,
   parseAnalyticsResponse,
-  parseTokenResponse,
 } from "../src/responseParsers.js";
 
 // ============================================================================
@@ -391,86 +390,5 @@ describe("parseAnalyticsResponse", () => {
     const result = parseAnalyticsResponse(data);
     assert.equal(result.total_views, 1500);
     assert.equal(result.avg_view_time_seconds, 4.5);
-  });
-});
-
-// ============================================================================
-// parseTokenResponse
-// ============================================================================
-
-describe("parseTokenResponse", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("parses complete token response", () => {
-    const data = {
-      access_token: "new-token-abc",
-      token_type: "Bearer",
-      expires_in: 7200,
-      refresh_token: "new-refresh-xyz",
-      scope: "snapchat-marketing-api",
-    };
-
-    const result = parseTokenResponse(data);
-    assert.equal(result.access_token, "new-token-abc");
-    assert.equal(result.token_type, "Bearer");
-    assert.equal(result.expires_in, 7200);
-    assert.equal(result.refresh_token, "new-refresh-xyz");
-    assert.equal(result.scope, "snapchat-marketing-api");
-  });
-
-  it("throws when data is null", () => {
-    assert.throws(() => parseTokenResponse(null), /Invalid token refresh response/);
-  });
-
-  it("throws when data is undefined", () => {
-    assert.throws(() => parseTokenResponse(undefined), /Invalid token refresh response/);
-  });
-
-  it("throws when data is not an object", () => {
-    assert.throws(() => parseTokenResponse(42), /Invalid token refresh response/);
-  });
-
-  it("defaults access_token to empty string when missing", () => {
-    const data = {};
-    const result = parseTokenResponse(data);
-    assert.equal(result.access_token, "");
-  });
-
-  it("defaults token_type to bearer when missing", () => {
-    const data = {};
-    const result = parseTokenResponse(data);
-    assert.equal(result.token_type, "bearer");
-  });
-
-  it("defaults expires_in to 3600 when missing", () => {
-    const data = {};
-    const result = parseTokenResponse(data);
-    assert.equal(result.expires_in, 3600);
-  });
-
-  it("defaults refresh_token to empty string when missing", () => {
-    const data = {};
-    const result = parseTokenResponse(data);
-    assert.equal(result.refresh_token, "");
-  });
-
-  it("defaults scope to empty string when missing", () => {
-    const data = {};
-    const result = parseTokenResponse(data);
-    assert.equal(result.scope, "");
-  });
-
-  it("converts numeric strings to appropriate types", () => {
-    const data = {
-      access_token: "tok",
-      token_type: "bearer",
-      expires_in: "1800",
-      refresh_token: "ref",
-      scope: "api",
-    };
-    const result = parseTokenResponse(data);
-    assert.equal(result.expires_in, 1800);
   });
 });

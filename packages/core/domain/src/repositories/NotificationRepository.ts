@@ -43,14 +43,6 @@ export interface NotificationPaginatedResult {
  */
 export interface NotificationRepository {
   /**
-   * @method findById
-   * @description Finds a notification by its unique identifier.
-   * @param id - The notification ID string
-   * @returns Result containing the entity on success, EntityNotFoundError if not found
-   */
-  findById(id: string): Promise<Result<NotificationEntity, EntityNotFoundError>>;
-
-  /**
    * @method findByRecipient
    * @description Retrieves notifications for a recipient with cursor-based pagination.
    * @param recipientId - The recipient's team member ID

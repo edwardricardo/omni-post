@@ -2,10 +2,7 @@
  * @file AccountQueryRepository.integration.test.ts
  * @description Integration tests for PrismaAccountQueryRepository (CQRS read
  *              side) against a real PostgreSQL database. Covers findWithProjects,
- *              findById, findByEmail (case-normalised), findManyWithProjects,
- *              getExpiringTrials, and edge cases. The `updateSubscription`
- *              capability is intentionally NOT covered here — see backlog
- *              SMELL-28 (it writes a non-existent `Account.subscription` column).
+ *              findById and edge cases.
  * @layer infrastructure
  */
 
@@ -15,8 +12,8 @@ import { PrismaAccountQueryRepository } from "../../../src/infrastructure/reposi
 import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 
 /**
- * Fixture AND subject channel. The suite proves the read model's query shape — joins,
- * case-normalised lookups, trial windows — not row security, and the repository under test is
+ * Fixture AND subject channel. The suite proves the read model's query shape — joins and
+ * lookups by id — not row security, and the repository under test is
  * constructed from this same client. Isolation for these models is proved by the
  * `integration:tenant-isolation` batch, on the application role, with the guard composed.
  */
@@ -213,197 +210,6 @@ describe("AccountQueryRepository - findById", () => {
       // findById returns the flat AccountDto — no projects relation.
       assert.equal((result.value as { projects?: unknown }).projects, undefined);
     }
-  });
-});
-
-// ========================================
-// TESTS: findByEmail
-// ========================================
-
-describe("AccountQueryRepository - findByEmail", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns account when email matches", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const account = await prisma.account.findUnique({
-      where: { id: testAccountIds[0]! },
-    });
-
-    const result = await repo.findByEmail(account!.email);
-
-    assert.ok(result.ok);
-    if (result.ok) {
-      assert.equal(result.value.id, testAccountIds[0]);
-      assert.equal(result.value.email, account!.email);
-    }
-  });
-
-  it("normalizes email to lowercase", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const account = await prisma.account.findUnique({
-      where: { id: testAccountIds[0]! },
-    });
-
-    const uppercaseEmail = account!.email.toUpperCase();
-    const result = await repo.findByEmail(uppercaseEmail);
-
-    assert.ok(result.ok);
-    if (result.ok) {
-      assert.equal(result.value.id, testAccountIds[0]);
-    }
-  });
-
-  it("returns NOT_FOUND error when email does not exist", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const result = await repo.findByEmail("nonexistent@example.com");
-
-    assert.equal(result.ok, false);
-    if (!result.ok) {
-      assert.equal(result.error, "NOT_FOUND");
-    }
-  });
-});
-
-// ========================================
-// TESTS: findManyWithProjects
-// ========================================
-
-describe("AccountQueryRepository - findManyWithProjects", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns multiple accounts with projects", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accountIds = [testAccountIds[0]!, testAccountIds[1]!];
-    const accounts = await repo.findManyWithProjects(accountIds);
-
-    assert.ok(Array.isArray(accounts));
-    assert.equal(accounts.length, 2);
-
-    accounts.forEach((account) => {
-      assert.ok(Array.isArray(account.projects));
-    });
-  });
-
-  it("returns empty array when no account IDs provided", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.findManyWithProjects([]);
-
-    assert.ok(Array.isArray(accounts));
-    assert.equal(accounts.length, 0);
-  });
-
-  it("only returns accounts that exist", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accountIds = [testAccountIds[0]!, "non-existent-id", testAccountIds[1]!];
-    const accounts = await repo.findManyWithProjects(accountIds);
-
-    assert.equal(accounts.length, 2);
-  });
-
-  it("returns accounts in correct order", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.findManyWithProjects(testAccountIds.slice(0, 3));
-
-    assert.ok(accounts.length > 0);
-    // Verify all requested accounts are returned
-    const returnedIds = accounts.map((a) => a.id);
-    testAccountIds.slice(0, 3).forEach((id) => {
-      assert.ok(returnedIds.includes(id));
-    });
-  });
-});
-
-// ========================================
-// TESTS: getExpiringTrials
-// ========================================
-
-describe("AccountQueryRepository - getExpiringTrials", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns trials expiring within threshold", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.getExpiringTrials(3); // 3 days threshold
-
-    assert.ok(Array.isArray(accounts));
-    assert.ok(accounts.length > 0);
-
-    // Should include account with trial ending in 2 days
-    const hasExpiringAccount = accounts.some((a) => a.id === testAccountIds[1]);
-    assert.ok(hasExpiringAccount);
-  });
-
-  it("does not return trials expiring beyond threshold", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.getExpiringTrials(5); // 5 days threshold
-
-    // Should not include account expiring in 10 days
-    const hasLaterAccount = accounts.some((a) => a.id === testAccountIds[2]);
-    assert.ok(!hasLaterAccount);
-  });
-
-  it("does not return already expired trials", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.getExpiringTrials(7);
-
-    // Should not include account that already expired
-    const hasExpiredAccount = accounts.some((a) => a.id === testAccountIds[3]);
-    assert.ok(!hasExpiredAccount);
-  });
-
-  it("does not return accounts not on trial", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.getExpiringTrials(30);
-
-    // Should not include account 1 which is not on trial
-    const hasNonTrialAccount = accounts.some((a) => a.id === testAccountIds[0]);
-    assert.ok(!hasNonTrialAccount);
-  });
-
-  it("returns accounts ordered by trial end date ascending", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-    const accounts = await repo.getExpiringTrials(15);
-
-    // Verify ascending order
-    for (let i = 0; i < accounts.length - 1; i++) {
-      if (accounts[i]!.trialEndDate && accounts[i + 1]!.trialEndDate) {
-        const currentTime = accounts[i]!.trialEndDate!.getTime();
-        const nextTime = accounts[i + 1]!.trialEndDate!.getTime();
-        assert.ok(currentTime <= nextTime);
-      }
-    }
-  });
-
-  it("returns correct accounts for different thresholds", async () => {
-    const repo = new PrismaAccountQueryRepository(prisma);
-
-    // Threshold 1: Should only get trials expiring tomorrow
-    const accounts1Day = await repo.getExpiringTrials(1);
-    assert.ok(Array.isArray(accounts1Day));
-
-    // Threshold 14: Should get multiple trials
-    const accounts14Days = await repo.getExpiringTrials(14);
-    assert.ok(Array.isArray(accounts14Days));
-
-    // 14 days should have more results than 1 day
-    assert.ok(accounts14Days.length >= accounts1Day.length);
   });
 });
 

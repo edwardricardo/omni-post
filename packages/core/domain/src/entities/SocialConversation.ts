@@ -13,57 +13,6 @@ import { type AccountId } from "../value-objects/EntityId.js";
 import { type ProjectId } from "../value-objects/EntityId.js";
 import { type ChannelId } from "../value-objects/EntityId.js";
 import { InvalidValueError } from "../errors/index.js";
-import { BaseDomainEvent } from "../events/DomainEvent.js";
-
-// ── Domain Events ──────────────────────────────────────────────────────
-
-/**
- * @class ConversationResolved
- * @description Emitted when a conversation is marked as resolved.
- */
-export class ConversationResolved extends BaseDomainEvent {
-  readonly eventType = "ConversationResolved";
-  readonly aggregateType = "SocialConversation";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly resolvedById: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      conversationId: this.aggregateId,
-      resolvedById: this.resolvedById,
-    };
-  }
-}
-
-/**
- * @class ConversationReopened
- * @description Emitted when a resolved conversation is reopened.
- */
-export class ConversationReopened extends BaseDomainEvent {
-  readonly eventType = "ConversationReopened";
-  readonly aggregateType = "SocialConversation";
-
-  constructor(
-    readonly aggregateId: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  toPayload(): Record<string, unknown> {
-    return {
-      conversationId: this.aggregateId,
-    };
-  }
-}
-
-export type SocialConversationEvent = ConversationResolved | ConversationReopened;
 
 // ── State interfaces ───────────────────────────────────────────────────
 
@@ -110,7 +59,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
   private _resolvedAt: Date | null;
   private _resolvedById: string | null;
   private _rootProviderMessageId: string | null;
-  private _events: (ConversationResolved | ConversationReopened)[] = [];
 
   private constructor(
     id: SocialConversationId,
@@ -144,10 +92,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
   }
 
   // ── Getters ────────────────────────────────────────────────────────
-
-  get entityType(): string {
-    return "SocialConversation";
-  }
 
   get accountId(): AccountId {
     return this._accountId;
@@ -197,10 +141,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
     return this._rootProviderMessageId;
   }
 
-  get domainEvents(): readonly (ConversationResolved | ConversationReopened)[] {
-    return [...this._events];
-  }
-
   // ── Factory methods ────────────────────────────────────────────────
 
   /**
@@ -239,7 +179,7 @@ export class SocialConversation extends Entity<SocialConversationId> {
 
   /**
    * @method reconstitute
-   * @description Rebuilds a SocialConversation from persisted state (no events emitted).
+   * @description Rebuilds a SocialConversation from persisted state.
    * @param state - The persisted state snapshot
    * @returns A SocialConversation instance
    */
@@ -286,7 +226,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
     this._resolvedAt = new Date();
     this._resolvedById = resolvedById;
     this.markUpdated();
-    this._events.push(new ConversationResolved(this.id.value, resolvedById));
     return ok(undefined);
   }
 
@@ -305,7 +244,6 @@ export class SocialConversation extends Entity<SocialConversationId> {
     this._resolvedAt = null;
     this._resolvedById = null;
     this.markUpdated();
-    this._events.push(new ConversationReopened(this.id.value));
     return ok(undefined);
   }
 
@@ -332,13 +270,10 @@ export class SocialConversation extends Entity<SocialConversationId> {
   }
 
   /**
-   * @method clearDomainEvents
-   * @description Clears all uncommitted domain events after persistence.
+   * @method toJSON
+   * @description Serialises the conversation to primitives, its resolution state included.
+   * @returns Plain object of the conversation's state
    */
-  clearDomainEvents(): void {
-    this._events = [];
-  }
-
   toJSON(): Record<string, unknown> {
     return {
       id: this.id.value,

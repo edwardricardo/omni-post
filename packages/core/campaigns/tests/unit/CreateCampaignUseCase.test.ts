@@ -34,7 +34,6 @@ function makeMockRepo(saveFails = false): CampaignRepository & { save: ReturnTyp
     findByProjectId: vi.fn(async () => ok([])),
     addPost: vi.fn(async () => ok(undefined)),
     removePost: vi.fn(async () => ok(undefined)),
-    delete: vi.fn(async () => ok(undefined)),
   } as unknown as CampaignRepository & { save: ReturnType<typeof vi.fn> };
 }
 

@@ -15,7 +15,6 @@ import {
   resetContainer,
 } from "../../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
-import { createTestContainer } from "../../../src/infrastructure/container/setup.js";
 
 describe("Container", () => {
   let container: Container;
@@ -103,7 +102,6 @@ describe("Container", () => {
         container.registerInstance(token, undefined as never);
       }).toThrow(`Cannot register undefined as an instance: ${token.toString()}`);
 
-      expect(container.has(token)).toBe(false);
       expect(() => container.resolve(token)).toThrow(/Service not registered/);
       expect(container.tryResolve(token)).toBeUndefined();
     });
@@ -135,18 +133,6 @@ describe("Container", () => {
     });
   });
 
-  describe("has", () => {
-    it("should return true for registered service", () => {
-      container.register(TOKENS.PostRepository, () => ({}));
-
-      expect(container.has(TOKENS.PostRepository)).toBeTruthy();
-    });
-
-    it("should return false for unregistered service", () => {
-      expect(container.has(Symbol.for("Unknown"))).toBeFalsy();
-    });
-  });
-
   describe("createChild", () => {
     it("should create child that inherits from parent", () => {
       const parentService = { id: "parent" };
@@ -169,26 +155,6 @@ describe("Container", () => {
 
       expect(container.resolve(TOKENS.PostRepository)).toBe(parentService);
       expect(child.resolve(TOKENS.PostRepository)).toBe(childService);
-    });
-
-    it("should check parent for has()", () => {
-      container.register(TOKENS.PostRepository, () => ({}));
-
-      const child = container.createChild();
-
-      expect(child.has(TOKENS.PostRepository)).toBeTruthy();
-    });
-  });
-
-  describe("clear", () => {
-    it("should remove all registrations", () => {
-      container.register(TOKENS.PostRepository, () => ({}));
-      container.register(TOKENS.EventDispatcher, () => ({}));
-
-      container.clear();
-
-      expect(container.has(TOKENS.PostRepository)).toBeFalsy();
-      expect(container.has(TOKENS.EventDispatcher)).toBeFalsy();
     });
   });
 
@@ -263,24 +229,6 @@ describe("Container", () => {
       expect(container.peekInstance(Symbol.for("UnknownPeek"))).toBe(undefined);
     });
   });
-
-  describe("resetSingletons", () => {
-    it("should clear singleton instances", () => {
-      let callCount = 0;
-      container.register(TOKENS.PostRepository, () => {
-        callCount++;
-        return { id: callCount };
-      });
-
-      const first = container.resolve(TOKENS.PostRepository);
-      expect((first as { id: number }).id).toBe(1);
-
-      container.resetSingletons();
-
-      const second = container.resolve(TOKENS.PostRepository);
-      expect((second as { id: number }).id).toBe(2);
-    });
-  });
 });
 
 describe("Global Container", () => {
@@ -305,45 +253,7 @@ describe("Global Container", () => {
       resetContainer();
 
       const second = getContainer();
-      expect(second.has(TOKENS.PostRepository)).toBeFalsy();
+      expect(second.tryResolve(TOKENS.PostRepository)).toBeUndefined();
     });
-  });
-});
-
-describe("createTestContainer", () => {
-  it("should create container with EventDispatcher by default", () => {
-    const container = createTestContainer();
-
-    expect(container.has(TOKENS.EventDispatcher)).toBeTruthy();
-  });
-
-  it("should apply symbol overrides", () => {
-    const mockRepo = { id: "mock" };
-    const overrides: Record<symbol, unknown> = {};
-    overrides[TOKENS.PostRepository] = mockRepo;
-
-    const container = createTestContainer(overrides);
-
-    const resolved = container.resolve(TOKENS.PostRepository);
-    expect(resolved).toBe(mockRepo);
-  });
-
-  it("should register a string-keyed override under its global symbol", () => {
-    const mockRepo = { id: "mock" };
-    // canon-exception: test-fixture
-    const overrides = { StringKeyedOverride: mockRepo } as never;
-
-    const container = createTestContainer(overrides);
-
-    expect(container.resolve(Symbol.for("StringKeyedOverride"))).toBe(mockRepo);
-  });
-
-  it("should skip a string-keyed override whose value is undefined", () => {
-    // canon-exception: test-fixture
-    const overrides = { SkippedOverride: undefined } as never;
-
-    const container = createTestContainer(overrides);
-
-    expect(container.has(Symbol.for("SkippedOverride"))).toBe(false);
   });
 });

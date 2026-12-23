@@ -17,13 +17,11 @@ import type {
 import type {
   CanonicalPost,
   RenderedContent,
-  ThreadPlan,
   ThreadPublishInput,
   ThreadReceipt,
   Result,
   RenderError,
   PublishError,
-  ThreadError,
 } from "@shared/types";
 import { ok, err } from "@shared/types";
 import {
@@ -125,7 +123,13 @@ export class TelegramAdapter implements ProviderAdapter {
    * @method render
    * @description Render a canonical post into Telegram message format.
    *              Always returns a single-type rendered content since Telegram
-   *              does not support threading.
+   *              does not support threading. A `poll:` tag turns the body into a poll
+   *              question, and with media attached the body is limited to the caption length.
+   * @param canonical - The canonical post to render
+   * @returns A `single` content with the body, media and metadata; `CONTENT_TOO_LONG` when the
+   *   body exceeds the message limit, or the caption limit when media is attached,
+   *   `VALIDATION_ERROR` when it carries more media than the limit allows, otherwise the
+   *   result of the poll rendering when a `poll:` tag is present.
    */
   render(canonical: CanonicalPost): Result<RenderedContent, RenderError> {
     const body = canonical.body || "";
@@ -211,16 +215,11 @@ export class TelegramAdapter implements ProviderAdapter {
   // ============================================================
 
   /**
-   * @method planThread
-   * @description Telegram does not support threading. Always returns an error.
-   */
-  planThread(_canonical: CanonicalPost): Result<ThreadPlan, ThreadError> {
-    return err("THREAD_PLANNING_FAILED");
-  }
-
-  /**
    * @method publishThread
    * @description Telegram does not support threading. Always returns an error.
+   * @param _input - Thread publish input, unused
+   * @param _credentials - Raw credential payload, unused
+   * @returns Always `err("THREAD_INTERRUPTED")`.
    */
   async publishThread(
     _input: ThreadPublishInput,
@@ -237,6 +236,10 @@ export class TelegramAdapter implements ProviderAdapter {
    * @method validateCredentials
    * @description Validate bot token via getMe and verify the bot is an admin
    *              of the target chat via getChatMember.
+   * @param credentials - Raw credential payload; it must carry botToken and chatId
+   * @returns `ok` when the bot is a creator or administrator of the chat; `AUTH_INVALID` when
+   *   the structure is invalid, the bot has another status or a call fails, `AUTH_EXPIRED` when
+   *   a call fails with status 401.
    */
   async validateCredentials(
     credentials: unknown
@@ -297,7 +300,13 @@ export class TelegramAdapter implements ProviderAdapter {
    * @method publish
    * @description Publish a rendered post to Telegram. Routes to sendMessage,
    *              sendPhoto, sendVideo, sendMediaGroup, or sendPoll depending
-   *              on the meta + media attachments.
+   *              on the meta + media attachments. Two or more media items are sent as one
+   *              media group, and the receipt points at its first message.
+   * @param input - The post to publish, with its body, media and meta
+   * @param credentials - Raw credential payload; it must carry botToken and chatId
+   * @returns The provider message id, its t.me URL and the message date; `AUTH` when the
+   *   credential structure is invalid, `NETWORK` when the circuit breaker is open or a media
+   *   group returns no message, otherwise the publish error mapped from the failure.
    */
   async publish(
     input: PublishInput,
@@ -473,7 +482,12 @@ export class TelegramAdapter implements ProviderAdapter {
    * @method fetchAnalytics
    * @description Fetches basic analytics for a Telegram channel. Uses
    *              getChatMemberCount as a member count proxy since Telegram
-   *              Bot API does not expose detailed analytics.
+   *              Bot API does not expose detailed analytics. The `since` and `until` bounds
+   *              are echoed back as ISO strings and do not filter the data.
+   * @param q - The channel id and the optional window bounds
+   * @param credentials - Raw credential payload; it must carry botToken and chatId
+   * @returns The provider name, the channel id, the member count and the window; `AUTH` when
+   *   the credential structure is invalid, otherwise `NETWORK` on any failure.
    */
   async fetchAnalytics(
     q: { channelId: string; since?: Date; until?: Date },
@@ -535,6 +549,8 @@ export class TelegramAdapter implements ProviderAdapter {
  * @function createTelegramAdapter
  * @description Factory used by the composition root to instantiate the adapter
  *   with explicit dependencies (logger, optional apiClient factory for tests).
+ * @param deps - Optional logger and API client factory
+ * @returns A new TelegramAdapter that uses the given dependencies.
  */
 export function createTelegramAdapter(deps: TelegramAdapterDeps = {}): TelegramAdapter {
   return new TelegramAdapter(deps);

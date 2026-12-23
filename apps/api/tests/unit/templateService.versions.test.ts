@@ -1,7 +1,7 @@
 /**
- * Unit Tests for TemplateService - Versioning, Duplication, Compilation, A/B Testing
+ * Unit Tests for TemplateService - Versioning, Duplication, A/B Testing
  *
- * Covers: Duplicate Template, Compile Template, Version Management, A/B Testing
+ * Covers: Duplicate Template, Version Management, A/B Testing
  *
  * @file templateService.versions.test.ts
  * @description Tests for TemplateService - Duplicate Template
@@ -212,38 +212,6 @@ describe("TemplateService - Duplicate Template", () => {
     );
 
     await service.duplicateTemplate("project-123", "original", "Custom Name");
-  });
-});
-
-describe("TemplateService - Compile Template", () => {
-  let service: TemplateService;
-  const mocks: any[] = [];
-
-  beforeEach(() => {
-    service = new TemplateService(prisma);
-    for (const m of mocks) {
-      restoreMock(m);
-    }
-    mocks.length = 0;
-  });
-
-  afterEach(() => {
-    for (const m of mocks) {
-      restoreMock(m);
-    }
-    mocks.length = 0;
-  });
-
-  it("should return null for non-existent template", async () => {
-    const findFirst = mockPrismaMethod(prisma.template, "findFirst");
-    mocks.push(findFirst);
-
-    findFirst.mockImplementationOnce(() => Promise.resolve(null));
-
-    const result = await service.compileTemplate("project-123", "nonexistent", {});
-
-    expect(result.ok).toBe(true);
-    expect(result.value).toBe(null);
   });
 });
 

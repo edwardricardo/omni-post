@@ -9,18 +9,17 @@ import { DefaultBackgroundTaskScheduler } from "@observability/background-schedu
 import type { Logger } from "@observability/logger";
 
 /**
- * @description Builds a task scheduler whose error, info and debug lines go to `logger`.
+ * @description Builds a task scheduler whose error and info lines go to `logger`.
  * @param logger - The worker module's logger.
  * @returns The scheduler; its owner calls `shutdownAll()` on teardown.
  */
 export function createWorkerTaskScheduler(
-  logger: Pick<Logger, "error" | "info" | "debug">
+  logger: Pick<Logger, "error" | "info">
 ): DefaultBackgroundTaskScheduler {
   return new DefaultBackgroundTaskScheduler({
     logger: {
       error: (msg, data) => logger.error({ data }, msg),
       info: (msg, data) => logger.info({ data }, msg),
-      debug: (msg, data) => logger.debug({ data }, msg),
     },
   });
 }

@@ -15,12 +15,11 @@ export type {
   CacheOptions,
   CacheStats,
   AccessPattern,
-  CacheInvalidationStrategy,
   InternalCacheStats,
 } from "./types.js";
 
 // Constants
-export { CacheKeys, CacheTTL } from "./constants.js";
+export { CacheTTL } from "./constants.js";
 
 // Core cache manager
 export { RedisCacheManager } from "./cache-manager.js";

@@ -31,33 +31,14 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     super();
   }
 
-  async getAccountSubscription(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<{
-      params: z.infer<typeof ParamsWithAccountIdSchema>;
-    }>(ctx, {
-      params: ParamsWithAccountIdSchema,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid account ID");
-    }
-
-    const { accountId } = validated.value.params;
-    const subscription = await this.subscriptionService.getProviderSubscription(accountId);
-
-    if (!subscription) {
-      return this.sendError(ctx, 404, "Account subscription not found");
-    }
-
-    this.logInfo(ctx, "Retrieved account subscription", { accountId });
-    return this.sendSuccess(ctx, {
-      subscription,
-      timestamp: new Date().toISOString(),
-    });
-  }
-
+  /**
+   * @method updateAccountSubscription
+   * @description Runs the change-subscription use case for the account in the path with the bundle id, providers and
+   *              cancel-at-period-end flag of the body that are present. Answers 400 for invalid parameters, 404 when
+   *              the use case reports NOT_FOUND and 400 with its message for any other use case error.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async updateAccountSubscription(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -100,6 +81,14 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     });
   }
 
+  /**
+   * @method listSubscriptions
+   * @description Lists provider subscriptions through the subscription service with the query filters, one page at a
+   *              time, and answers the page with its pagination (total, total pages, next and previous flags). Answers
+   *              400 for an invalid query.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async listSubscriptions(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -140,6 +129,14 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     });
   }
 
+  /**
+   * @method validateLimits
+   * @description Checks the subscription limits of the account in the path for an operation and amount of the body
+   *              through the subscription service. Answers 400 for invalid parameters, 404 when the account is not found
+   *              and 500 with a generic message for any other service error.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async validateLimits(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -180,6 +177,14 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     });
   }
 
+  /**
+   * @method suspendSubscription
+   * @description Suspends the subscription of the account in the path through the subscription service, with the reason
+   *              of the body and the id of the authenticated user when there is one. Answers 400 for invalid
+   *              parameters, 404 when the account is not found and 500 with a generic message for any other service error.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async suspendSubscription(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 
@@ -219,6 +224,15 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     });
   }
 
+  /**
+   * @method bulkUpgrade
+   * @description Runs the change-subscription use case once per account id of the body, with the account id as its only
+   *              input, and answers how many runs succeeded and failed. The new tier of the body is echoed in the
+   *              response and the log; the new tier, the billing cycle and the reason are not passed to the use case.
+   *              Answers 400 for invalid parameters.
+   * @param request - Fastify request
+   * @param reply - Fastify reply the response is written to
+   */
   async bulkUpgrade(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
 

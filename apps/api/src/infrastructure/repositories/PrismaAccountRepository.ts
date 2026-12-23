@@ -520,18 +520,6 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
   }
 
   /**
-   * Joins the active Unit of Work transaction when one is open.
-   *
-   * @method exists
-   * @description Answers whether a live account carries the id.
-   * @param id - Identity of the account to probe.
-   * @returns True when a live account carries the id.
-   */
-  async exists(id: AccountId): Promise<boolean> {
-    return this.existsOn(id, this.getClient());
-  }
-
-  /**
    * The probe itself, against an explicit client. Private so the port signature
    * stays free of infrastructure types: only `delete` needs to name the client,
    * because only it must guarantee its probe and its write share one.
@@ -541,21 +529,5 @@ export class PrismaAccountRepository implements AccountRepositoryPort {
       where: { id: id.value, deletedAt: null },
     });
     return count > 0;
-  }
-
-  /**
-   * The returned Account entities include projectCount from the DB aggregate.
-   *
-   * @method findAll
-   * @description Lists every live account, newest first.
-   * @returns The live accounts ordered by creation date descending.
-   */
-  async findAll(): Promise<Account[]> {
-    const rows = await this.prisma.account.findMany({
-      where: { deletedAt: null },
-      orderBy: { createdAt: "desc" },
-      include: { _count: { select: { projects: { where: { deletedAt: null } } } } },
-    });
-    return rows.map(toDomain);
   }
 }

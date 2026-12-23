@@ -60,8 +60,9 @@ export const LONG_BODY =
 let tweetCounter = 0;
 
 /**
- * Create a minimal mock X API Client for happy-path tests.
- * Supports call-count assertions via vi.fn.
+ * @description Creates a minimal mock X API client for happy-path tests; every method is a `vi.fn`,
+ *              so a test can assert on its calls.
+ * @returns The mock client
  */
 export function createMockApiClient() {
   tweetCounter = 0;
@@ -108,8 +109,6 @@ export function createMockApiClient() {
     })),
     searchReplies: vi.fn(async () => ({ data: [], meta: { result_count: 0 } })),
     searchMentions: vi.fn(async () => ({ data: [], meta: { result_count: 0 } })),
-    getCircuitBreakerStatus: vi.fn(() => ({})),
-    clearCache: vi.fn(() => undefined),
     forceCircuitBreakerOpen: vi.fn(() => true),
     forceCircuitBreakerClose: vi.fn(() => true),
   };
@@ -118,8 +117,11 @@ export function createMockApiClient() {
 export type MockApiClient = ReturnType<typeof createMockApiClient>;
 
 /**
- * Create an API client that throws on all operations.
- * Used for error-handling / circuit-breaker tests.
+ * @description Creates an API client whose every operation rejects, for error-handling and
+ *              circuit-breaker tests.
+ * @param errorMessage - The message of the error each operation rejects with
+ * @param statusCode - The HTTP status the error carries, when given
+ * @returns The failing client
  */
 export function createFailingApiClient(errorMessage = "API error", statusCode?: number) {
   const makeError = () => {
@@ -152,8 +154,6 @@ export function createFailingApiClient(errorMessage = "API error", statusCode?: 
     searchMentions: vi.fn(async () => {
       throw makeError();
     }),
-    getCircuitBreakerStatus: vi.fn(() => ({})),
-    clearCache: vi.fn(() => undefined),
     forceCircuitBreakerOpen: vi.fn(() => true),
     forceCircuitBreakerClose: vi.fn(() => true),
   };
@@ -164,8 +164,9 @@ export function createFailingApiClient(errorMessage = "API error", statusCode?: 
 // ============================================================================
 
 /**
- * Build an `XAdapter` whose `apiClientFactory` returns the supplied fake.
- * Returns both the adapter and the client so tests can assert on the client.
+ * @description Builds an `XAdapter` whose `apiClientFactory` returns the supplied fake.
+ * @param client - The fake client the adapter talks to
+ * @returns The adapter and the client, so a test can assert on the client
  */
 export function makeAdapter(client: MockApiClient = createMockApiClient()) {
   const factory: XApiClientFactory = () => client as unknown as XApiClient;
@@ -176,6 +177,11 @@ export function makeAdapter(client: MockApiClient = createMockApiClient()) {
 // CanonicalPost / PublishInput / ThreadPlan factories
 // ============================================================================
 
+/**
+ * @description Builds a canonical post with test defaults.
+ * @param overrides - Fields that replace the defaults
+ * @returns The canonical post
+ */
 export function createTestCanonicalPost(overrides: Partial<CanonicalPost> = {}): CanonicalPost {
   return {
     id: `post-${Date.now()}`,
@@ -186,6 +192,11 @@ export function createTestCanonicalPost(overrides: Partial<CanonicalPost> = {}):
   };
 }
 
+/**
+ * @description Builds a rendered post with a short body and empty meta.
+ * @param overrides - Fields that replace the defaults
+ * @returns The rendered post
+ */
 export function createTestRenderedPost(overrides: Partial<RenderedPost> = {}): RenderedPost {
   return {
     body: SHORT_BODY,
@@ -194,6 +205,11 @@ export function createTestRenderedPost(overrides: Partial<RenderedPost> = {}): R
   };
 }
 
+/**
+ * @description Builds a publish input for a test channel, with a fresh dedupe key.
+ * @param postOverrides - Fields that replace the rendered post's defaults
+ * @returns The publish input
+ */
 export function createTestPublishInput(postOverrides: Partial<RenderedPost> = {}): PublishInput {
   return {
     channelId: "channel-x-123",
@@ -202,6 +218,11 @@ export function createTestPublishInput(postOverrides: Partial<RenderedPost> = {}
   };
 }
 
+/**
+ * @description Builds a thread plan of numbered tweets that needs threading.
+ * @param tweetCount - How many tweets the plan holds
+ * @returns The thread plan
+ */
 export function createTestThreadPlan(tweetCount = 3): ThreadPlan {
   const tweets: TweetFragment[] = [];
   for (let i = 1; i <= tweetCount; i++) {
@@ -222,6 +243,11 @@ export function createTestThreadPlan(tweetCount = 3): ThreadPlan {
   };
 }
 
+/**
+ * @description Builds a thread publish input for a test channel, with a fresh dedupe key.
+ * @param tweetCount - How many tweets the thread plan holds
+ * @returns The thread publish input
+ */
 export function createTestThreadPublishInput(tweetCount = 3): ThreadPublishInput {
   return {
     channelId: "channel-x-123",

@@ -53,32 +53,14 @@ export interface RouteCacheOptions extends CacheOptions {
  * never its value.
  */
 export const CACHE_CONFIG: Record<string, RouteCacheOptions> = {
-  // Provider endpoints (rarely change, cache aggressively). `/providers` is the
-  // one public route here; the others sit behind `requireClientAuth`.
+  // Provider endpoints (rarely change, cache aggressively). `/providers` is a
+  // public route.
   "GET:/providers": {
     enabled: true,
     ttl: CacheTTL.LONG, // 1 hour
     tags: ["providers", "static"],
     varyBy: [],
     public: true,
-  },
-  "GET:/providers/active": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM],
-  },
-  "GET:/providers/by-capability/:capability": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM, "capability"],
-  },
-  "GET:/providers/:id": {
-    enabled: true,
-    ttl: CacheTTL.LONG, // 1 hour
-    tags: ["providers", "static"],
-    varyBy: [PRINCIPAL_VARY_PARAM, "id"],
   },
 
   // Template endpoints (moderate change frequency)
@@ -326,24 +308,6 @@ export function getInvalidationTags(method: string, route: string): string[] {
   return CACHE_INVALIDATION_RULES[key] || [];
 }
 
-/**
- * @method shouldCacheRoute
- * @description Tells whether the responses of a route are cached: only a GET route with an
- *   enabled rule is.
- * @param method - The HTTP method
- * @param route - The route pattern as Fastify registered it
- * @returns True when the route has an enabled GET rule
- */
-export function shouldCacheRoute(method: string, route: string): boolean {
-  // Only cache GET requests
-  if (method !== "GET") {
-    return false;
-  }
-
-  const config = getCacheConfig(method, route);
-  return config?.enabled === true;
-}
-
 /** Hex characters of the sha256 digest a header value is reduced to in a key. */
 const HEADER_DIGEST_HEX_LENGTH = 32;
 
@@ -438,16 +402,6 @@ export function generateApiCacheKey(
 
   return keyParts.join(":");
 }
-
-/**
- * Default cache TTL by endpoint type
- */
-export const DEFAULT_TTL_BY_TYPE = {
-  static: CacheTTL.LONG, // 1 hour - providers, capabilities
-  moderate: CacheTTL.MEDIUM, // 30 minutes - templates, channels
-  dynamic: CacheTTL.SHORT, // 5 minutes - posts, analytics
-  realtime: 60, // 1 minute - live data
-} as const;
 
 /**
  * Cache statistics configuration

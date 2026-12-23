@@ -103,7 +103,11 @@ export class TrackedLink extends Entity<TrackedLinkId> {
   }
 
   /**
-   * Create a new TrackedLink
+   * @method create
+   * @description Builds a new active link with no clicks, after checking the URL; its short code
+   *   is the vanity slug when one is given, otherwise a generated one.
+   * @param props - The link's account, project, original URL and optional vanity slug
+   * @returns The new TrackedLink, or InvalidUrlError for an invalid URL or vanity slug
    */
   static create(props: TrackedLinkCreateProps): Result<TrackedLink, InvalidUrlError> {
     // Validate URL
@@ -138,7 +142,10 @@ export class TrackedLink extends Entity<TrackedLinkId> {
   }
 
   /**
-   * Reconstitute from persistence
+   * @method fromPersistence
+   * @description Rebuilds a link from its persisted state without validation.
+   * @param props - The stored fields of the link
+   * @returns The reconstituted TrackedLink
    */
   static fromPersistence(props: TrackedLinkProps): TrackedLink {
     return new TrackedLink(props);
@@ -278,15 +285,8 @@ export class TrackedLink extends Entity<TrackedLinkId> {
   }
 
   /**
-   * Record a click on this link
-   */
-  recordClick(): void {
-    this._clicks += 1;
-    this.markUpdated();
-  }
-
-  /**
-   * Deactivate the link (stops redirects)
+   * @method deactivate
+   * @description Deactivate the link (stops redirects)
    */
   deactivate(): void {
     this._isActive = false;
@@ -294,7 +294,8 @@ export class TrackedLink extends Entity<TrackedLinkId> {
   }
 
   /**
-   * Reactivate the link
+   * @method activate
+   * @description Reactivate the link
    */
   activate(): void {
     this._isActive = true;
@@ -302,7 +303,9 @@ export class TrackedLink extends Entity<TrackedLinkId> {
   }
 
   /**
-   * Serialize to JSON
+   * @method toJSON
+   * @description Serialises the link to primitives, its click count and dates included.
+   * @returns Plain object of the link's state
    */
   toJSON(): Record<string, unknown> {
     return {

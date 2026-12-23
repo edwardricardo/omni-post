@@ -51,11 +51,6 @@ export type CreateAccountInput = {
   maxProjects?: number;
 };
 
-export type UpdateAccountInput = {
-  name?: string;
-  maxProjects?: number;
-};
-
 /**
  * The languages a post's content is written in: the ones the product supports end to end, from
  * the composer through the API and the AI prompts to the stored rows. Every layer derives its type,
@@ -298,12 +293,6 @@ export function isProviderName(value: string): value is ProviderName {
 
 /** Admin user roles — now DB-driven via the Role table */
 export type AdminRole = string;
-
-/** Subscription status matching the Prisma SubscriptionStatus enum */
-export type SubscriptionStatus = "TRIALING" | "ACTIVE" | "PAST_DUE" | "CANCELED" | "GRANDFATHERED";
-
-/** Billing cycle matching the Prisma BillingCycle enum */
-export type BillingCycle = "MONTHLY" | "YEARLY";
 
 /** Plan type derived from AccountSubscription shape */
 export type PlanType = "custom" | "bundle" | "none";

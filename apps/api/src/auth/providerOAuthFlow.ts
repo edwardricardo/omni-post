@@ -1,7 +1,6 @@
 /**
  * @file providerOAuthFlow.ts
- * @description Route handler implementation for OAuth initiation, callback, connection
- *              management, and disconnection flows.
+ * @description Route handler implementation for the OAuth initiation and callback flows.
  * @layer infrastructure
  */
 import { FastifyRequest, FastifyReply } from "fastify";
@@ -21,7 +20,7 @@ import { env } from "../config/env.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import type { ProjectRepositoryPort } from "@core/domain/repositories/ProjectRepository.js";
 import { Channel } from "@core/domain/entities/Channel.js";
-import { ProjectId, ChannelId, AccountId } from "@core/domain/value-objects/EntityId.js";
+import { ProjectId, AccountId } from "@core/domain/value-objects/EntityId.js";
 import { Provider as DomainProvider } from "@core/domain/value-objects/Provider.js";
 import { withTenantContext } from "../security/tenantContext.js";
 
@@ -51,14 +50,6 @@ const OAuthCallbackSchema = z.object({
     state: z.string().min(1),
     error: z.string().optional(),
   }),
-});
-
-const GetConnectionsSchema = z.object({
-  params: z.object({ projectId: IdSchema }),
-});
-
-const DisconnectProviderSchema = z.object({
-  params: z.object({ connectionId: IdSchema }),
 });
 
 // ===========================
@@ -357,141 +348,6 @@ export class ProviderOAuthHandler extends BaseRouteHandler {
       return reply.redirect(
         `${clientUrl}/dashboard/connections?error=${encodeURIComponent(errorMessage)}`
       );
-    }
-  }
-
-  /**
-   * @method getConnections
-   * @description Route GET /auth/connections/:projectId: lists the provider connections of one of
-   *   the authenticated customer's projects.
-   * @param request - The request, with the project in its path.
-   * @param reply - The reply that carries the connections, or the refusal.
-   * @returns Resolves once the reply is sent.
-   */
-  async getConnections(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      if (!request.customerUser) {
-        return this.sendError(ctx, 401, "Authentication required");
-      }
-
-      const accountId = request.customerUser.accountId;
-
-      const validated = await this.validateRequest<z.infer<typeof GetConnectionsSchema>>(ctx, {
-        params: GetConnectionsSchema.shape.params,
-      });
-
-      if (!validated.ok) {
-        return this.sendError(ctx, 400, "Invalid parameters");
-      }
-
-      const { projectId } = validated.value.params;
-
-      // The output shape preserves the field names the frontend expects
-      // (providerId, providerName, accountName, profileImage, status,
-      // connectedAt, lastUsedAt). Account scoping happens via
-      // Channel.project.accountId — only return channels whose project
-      // belongs to the authenticated account (enforced inside the repository).
-      const projectIdVo = ProjectId.fromString(projectId);
-      const accountIdVo = AccountId.fromString(accountId);
-      if (!projectIdVo.ok || !accountIdVo.ok) {
-        return this.sendError(ctx, 400, "Invalid parameters");
-      }
-
-      const channels = await this.channelRepository.findConnectionViewsByProjectScopedToAccount(
-        projectIdVo.value,
-        accountIdVo.value
-      );
-
-      const connections = channels.map((c) => ({
-        id: c.id,
-        providerId: c.provider,
-        providerName: c.provider.charAt(0) + c.provider.slice(1).toLowerCase(),
-        accountName: c.accountName ?? c.handle,
-        profileImage: c.profileImage,
-        status: c.expiredAt ? "EXPIRED" : c.needsReauth ? "ERROR" : "CONNECTED",
-        connectedAt: c.connectedAt ?? null,
-        lastUsedAt: c.lastUsedAt,
-      }));
-
-      this.logInfo(ctx, "Connections fetched", { accountId, projectId, count: connections.length });
-
-      return this.sendSuccess(ctx, { connections }, 200);
-    } catch (error) {
-      return this.handleUnexpectedError(ctx, error);
-    }
-  }
-
-  /**
-   * @method disconnectProvider
-   * @description Route DELETE /auth/connections/:connectionId: disconnects a provider connection
-   *   the authenticated customer's account owns.
-   * @param request - The request, with the connection in its path.
-   * @param reply - The reply that confirms the disconnection, or the refusal.
-   * @returns Resolves once the reply is sent.
-   */
-  async disconnectProvider(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    try {
-      if (!request.customerUser) {
-        return this.sendError(ctx, 401, "Authentication required");
-      }
-
-      const accountId = request.customerUser.accountId;
-
-      const validated = await this.validateRequest<z.infer<typeof DisconnectProviderSchema>>(ctx, {
-        params: DisconnectProviderSchema.shape.params,
-      });
-
-      if (!validated.ok) {
-        return this.sendError(ctx, 400, "Invalid connection ID");
-      }
-
-      const { connectionId } = validated.value.params;
-
-      // connectionId identifies a Channel. Ownership check climbs
-      // Channel.project.accountId so tenants can only disconnect their own.
-      // Soft-delete via the deletedAt column — credentials stay encrypted
-      // at rest; the tenant just loses visibility / publishing access. The
-      // audit trail (`expiredAt`, prior `connectedAt`) survives soft-delete.
-      const channelIdVo = ChannelId.fromString(connectionId);
-      if (!channelIdVo.ok) {
-        return this.sendError(ctx, 404, "Connection not found");
-      }
-
-      const ownerResult = await this.channelRepository.findOwnerAccountIdByChannelId(
-        channelIdVo.value
-      );
-
-      if (!ownerResult.ok) {
-        return this.sendError(ctx, 404, "Connection not found");
-      }
-
-      if (ownerResult.value !== accountId) {
-        this.logInfo(ctx, "Unauthorized disconnect attempt", {
-          connectionId,
-          connectionAccountId: ownerResult.value,
-          requestAccountId: accountId,
-        });
-        return this.sendError(ctx, 403, "Not authorized to disconnect this connection");
-      }
-
-      const deleteResult = await this.channelRepository.delete(channelIdVo.value);
-      if (!deleteResult.ok) {
-        return this.sendError(ctx, 404, "Connection not found");
-      }
-
-      this.logInfo(ctx, "Provider disconnected", { connectionId, accountId });
-
-      return this.sendSuccess(
-        ctx,
-        { success: true, message: "Provider disconnected successfully" },
-        200
-      );
-    } catch (error) {
-      return this.handleUnexpectedError(ctx, error);
     }
   }
 }

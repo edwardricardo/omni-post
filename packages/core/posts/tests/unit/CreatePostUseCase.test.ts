@@ -24,16 +24,7 @@ function makeMockRepo(): PostRepository {
   return {
     save: vi.fn(async () => ok(undefined)),
     findById: vi.fn(),
-    findByProjectId: vi.fn(),
-    findByStatus: vi.fn(),
-    findReadyForPublishing: vi.fn(),
-    findWithFilters: vi.fn(),
-    countByProjectId: vi.fn(),
-    countByStatus: vi.fn(),
-    getProjectStats: vi.fn(),
-    bulkUpdateStatus: vi.fn(),
     delete: vi.fn(),
-    hardDelete: vi.fn(),
     // Creation resolves the target project's tenant before building anything; a
     // double answering null would NOT_FOUND every case in this file.
     findProjectOwnerAccountId: vi.fn(async () => AccountId.fromStringUnsafe("acc-owner-fixture")),

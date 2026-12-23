@@ -18,7 +18,6 @@ function makeMockCredentialService(
     setCredential: vi.fn().mockResolvedValue({ ok: true, value: undefined }),
     getCredential: vi.fn().mockResolvedValue({ ok: true, value: null }),
     deleteCredential: vi.fn().mockResolvedValue({ ok: true, value: undefined }),
-    isGroupConfigured: vi.fn().mockResolvedValue({ ok: true, value: false }),
     listConfiguredGroups: vi.fn().mockResolvedValue({ ok: true, value: [] }),
     setAccountCredential: vi.fn().mockResolvedValue({ ok: true, value: undefined }),
     getAccountCredential: vi.fn().mockResolvedValue({ ok: true, value: null }),

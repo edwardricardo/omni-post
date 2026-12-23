@@ -114,30 +114,6 @@ export class PrismaCampaignRepository implements CampaignRepository {
   }
 
   /**
-   * @method delete
-   * @description Deletes a Campaign by its ID. CampaignPost records are
-   *   cascade-deleted by the database foreign key constraint.
-   * @param id - The CampaignId to delete
-   * @returns Result<void> on success, EntityNotFoundError if not found
-   */
-  async delete(id: CampaignId): Promise<Result<void, EntityNotFoundError>> {
-    const exists = await this.prisma.campaign.findUnique({
-      where: { id: id.value },
-      select: { id: true },
-    });
-
-    if (!exists) {
-      return err(new EntityNotFoundError("Campaign", id.value));
-    }
-
-    await this.prisma.campaign.delete({
-      where: { id: id.value },
-    });
-
-    return ok(undefined);
-  }
-
-  /**
    * @method addPost
    * @description Tags a post with the given campaign by creating a CampaignPost
    *   join table record.

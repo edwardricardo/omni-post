@@ -541,37 +541,15 @@ escape closed; refusal holding while the connecting role has `BYPASSRLS`) and
 including the two direct child-read paths, the create-path 404, and child tenant
 inheritance).
 
-#### Named residual — three collection reads that reach posts without a scope
+#### Scope-first collection read
 
-The scope-first conversion covers EIGHT members of the trio's collection surface. Three are
-deliberately NOT converted, and they are named here rather than left in a task annotation
-because a residual recorded only in a change record is a residual nobody finds again:
-
-| Member                                         | Why it carries no scope                                         |
-| ---------------------------------------------- | --------------------------------------------------------------- |
-| `findByStatus(status, pagination?)`            | cross-tenant sweep by shape — no project of its own             |
-| `findReadyForPublishing(limit?)`               | the publish sweep; a required scope would misstate what it does |
-| `findWithFilters(filters, pagination?, sort?)` | straddles both shapes — its `projectId` filter is OPTIONAL      |
-
-`findWithFilters({ projectId })` therefore reaches exactly the rows
-`findByProjectId(scope, projectId)` reaches, and it compiles without naming a tenant.
-
-**This is a compile-time gap, not a runtime one, and the distinction was measured rather
-than asserted.** On the application role, under tenant A's bound context:
-`findWithFilters({ projectId: B })` returns **0 rows** (control: the same call under B's
-context returns 1 row), and `findByStatus("DRAFT")` returns **0 rows** and does not contain
-B's post (same control). Layer 1 injects `accountId` from the bound context for every read
-through the guarded client, and `20260909000500`'s policy re-checks it in the engine. What
-is absent is the third layer the other eight members have — a signature a wrong call cannot
-be written against.
-
-**Owner: Slice 2 / the FK slices.** The honest fix is a SPLIT (a scope-first per-project
-form beside a sweep that names its cross-tenant intent), not a signature bump, and a split
-needs the surrounding surface settled. Tracked as **SMELL-92**, the plan row
-POST-UNSCOPED-READS (`docs/product/plan/off-the-map.md`). The other half, a compile-time pin in an ordinary suite, was
-inert while no tsconfig opened `apps/api/tests/**`; `apps/api/scripts/typecheck-tests-ratchet.mjs`
-compiles that tree under `tsconfig.tests.json` now, held to its ledger of known errors, so a
-pin written there is compiled and a new error fails the ratchet.
+`PostQueryRepository.listByProject` (`packages/core/domain/src/repositories/PostRepository.ts`) takes a
+`TenantScope` as its required first parameter, so a call that names no tenant does not compile.
+`apps/api/tests/unit/security/tenantScopedQueryContract.type-test.ts` pins that with
+`@ts-expect-error`, and `apps/api/scripts/typecheck-tests-ratchet.mjs` compiles that tree under
+`tsconfig.tests.json`, held to its ledger of known errors, so a pin written there is compiled and a
+new error fails the ratchet. The other reads of that port take the caller's `accountId` (`getById`,
+`getByIdWithThread` and `listGlobal`).
 
 #### Per-table index exemption for `PostContent` / `PostMedia`, with its revisit trigger
 
@@ -625,7 +603,6 @@ accepted from a caller.
 | `PrismaPostRepository.doUpdate` (content upsert, media upsert) | the `accountId` returned by the `Post` update itself                                            |
 | `PrismaApproveVariantAdapter.createDraftPost`                  | the resolved `Project` row's `accountId`                                                        |
 | `packages/adapters/db-prisma` `createPost` (worker-side)       | `Project.accountId`, read inside the transaction                                                |
-| `packages/adapters/db-prisma` `addMediaToPost`                 | the parent `Post` row's `accountId`                                                             |
 | Nested relation creates (`contents: { create: … }`)            | supplied by Prisma from the composite relation — a nested child cannot name a tenant of its own |
 | `infra/prisma/seed.ts`                                         | writes no trio rows (verified, zero matches)                                                    |
 | `scripts/rls-ab-measurement.ts` (evidence harness)             | the seeded tenant id, identical for parent and child by construction                            |
@@ -669,7 +646,6 @@ records nothing at runtime, see §"How to use `withSystemContext()`").
 | Boundary                                                       | Seam                                                                                                                                                                                                                                                                                            | Context                                                  |
 | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
 | SSO SAML/OIDC public routes (`/auth/{saml,oidc}/:accountId/*`) | `makeTenantParamPreHandler("accountId")` (`security/tenantParamPreHandler.ts`)                                                                                                                                                                                                                  | tenant — `accountId` from the URL path param             |
-| Tenant health route (`/health/tenant/:tenantId/...`)           | `makeTenantParamPreHandler("tenantId")` — `tenantId` IS the account id (health monitor resolves projects by `accountId`)                                                                                                                                                                        | tenant — guarded since `433b92b6`, no two-tenant proof   |
 | Integration API-key auth (Zapier/Make)                         | `integrationAuthMiddleware`: key lookup + verify under `system:integration-key-auth`, then `enterTenantContext({accountId})` on match                                                                                                                                                           | system → tenant                                          |
 | Billing webhooks (Stripe/Paddle)                               | `billingWebhookRoutes`: handler body wrapped in `system:billing-webhook`                                                                                                                                                                                                                        | system (declared)                                        |
 | Inbound provider webhooks (BullMQ)                             | `webhookJobProcessor`: job fns + status listeners wrapped in `system:inbound-webhook`; left the tree on 2026-12-04 with the inbound webhook pipeline, and WEBHOOK-INGEST rebuilds the boundary                                                                                                  | removed on 2026-12-04                                    |
@@ -1472,23 +1448,22 @@ or admin-scoped:
 
 ### `AuditLog` design note (2026-05-30)
 
-`AuditLog` has an `accountId` column for **searchability** (customer
-queries via `AuditLogRepository.findByAccount(accountId, ...)`) but
-remains in this denylist by design. Three reasons converging:
+`AuditLog` has an `accountId` column for **searchability** (a reader
+that filters by account) but remains in this denylist by design. Three reasons converging:
 
 1. **Immutable evidence canon**: industry best practice (AWS SaaS
    Factory, ClickHouse, GSoft Consulting, AWS Prescriptive Guidance)
    keeps audit logs outside RLS so admin / compliance teams query
    cross-account unfiltered when a customer disputes an event.
-2. **Compliance flows are already cross-account**: 5 admin readers
+2. **Compliance flows are already cross-account**: 4 admin readers
    (`AnalyticsComplianceHandlers`, `AnalyticsDashboardHandlers`,
-   `auditRoutes`, `auditService`, `activityFeedService`) read across
+   `auditRoutes`, `auditService`) read across
    all accounts to surface system-wide health, audit trails, and
    forensic data. Wrapping them in `withSystemContext` would be
    ceremonial — RLS bypass is the canonical state for AuditLog
    reads.
-3. **Customer scope is opt-in**: customer-facing endpoints filter
-   explicitly via `findByAccount(accountId)`; the `accountId` column
+3. **Customer scope is opt-in**: a customer-facing reader filters
+   explicitly on `accountId`; the `accountId` column
    makes that filter efficient (indexed at `[accountId, createdAt]`)
    without conferring isolation guarantees.
 
@@ -1782,7 +1757,6 @@ tenant scope, so each such read was inspected:
 | --------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `analyticsRoutes` overview                                            | SAFE                     | explicit `getProjectAccess` gate; channels come from a guarded `findMany({ projectId })`; analytics are keyed by `post:{projectId}`, never a raw channelId                                                                                                                                        |
 | `analyticsRoutes` export                                              | SAFE                     | same shape; the preceding `project.findUnique` proves a tenant context is bound (that model is already enrolled)                                                                                                                                                                                  |
-| `PrismaAnalyticsReadRepository.getHistoricalTrends`                   | SAFE                     | resolves its channelIds from a guarded `channel.findMany({ projectId })` first                                                                                                                                                                                                                    |
 | `PrismaAnalyticsAggregationQuery.findSummaries`                       | SAFE                     | its channelId set comes from `findChannelIdsByAccount(accountId)` (`PrismaAnalyticsAggregationQuery.ts:17-25`), a guarded `channel.findMany({ project: { accountId, deletedAt: null } })` — the parent account filter is explicit, so the summary read can only ever see channels of that account |
 | `AnalyticsDashboardHandlers` admin `channel.groupBy`                  | SAFE (parity)            | runs in the same `Promise.all` as a `project.count` on the same injected client — enrollment cannot introduce a failure mode the already-enrolled `project` does not have                                                                                                                         |
 | `PrismaChannelRepository.hardDelete` cascades                         | SAFE                     | the child `deleteMany` calls run after a guarded channel resolve, under the caller's context                                                                                                                                                                                                      |
@@ -1806,11 +1780,10 @@ site to that proof:
   `PII` or `benign`. A `secret` or `PII` provider site carries an end-to-end anchor
   with a same-tenant fetch count: two identical reads make exactly one network call
   (for example
-  `packages/providers/snapchat/tests/SnapchatApiClient.cacheIsolation.test.ts:98`).
+  `packages/providers/snapchat/tests/SnapchatApiClient.cacheIsolation.test.ts:101`).
 - **These operations stay uncached**, because they carry per-call secrets or are
-  writes: Snapchat `refresh-token` (`packages/providers/snapchat/src/apiClient.ts:314`), and Facebook
-  `upload-media` and `post-to-page` (`packages/providers/facebook/src/apiClient.ts:378`,
-  `:456`). Caching any of them would reintroduce the cross-tenant leak on the most
+  writes: Facebook `upload-media` and `post-to-page`
+  (`packages/providers/facebook/src/apiClient.ts:378`, `:486`). Caching either of them would reintroduce the cross-tenant leak on the most
   sensitive paths.
 
 No check gates these rules: the docblock of `call` says only that the discriminant
@@ -1871,10 +1844,10 @@ Recorded here so they cannot be lost; none is a live exploit today.
    `customer-mfa-login` (`apps/api/src/auth/customerAuthRoutes.ts:209`, `:287`;
    MFA login also states no extent), and the Admin MFA force-disable builds
    `` `admin-mfa-force-disable:customer:${userId}` ``
-   (`apps/api/src/auth/mfaRoutes.ts:392`). The other eight interpolated reasons
+   (`apps/api/src/auth/mfaRoutes.ts:394`). The other eight interpolated reasons
    are `system:account-restore:` and `system:account-hard-delete:` plus the account
    id (`apps/api/src/accounts/accountRoutes.ts:394`, `:482`), the project restore
-   and hard delete (`apps/api/src/projects/projectRoutes.ts:593`, `:763`), the
+   and hard delete (`apps/api/src/projects/projectRoutes.ts:539`, `:709`), the
    channel hard delete (`apps/api/src/channels/channelRoutes.ts:605`), the post
    batch hard delete (`apps/api/src/posts/postRoutes.ts:506`), the channel force
    re-authentication (`apps/api/src/admin/channelReauthRoutes.ts:56`) and the
@@ -1885,8 +1858,8 @@ Recorded here so they cannot be lost; none is a live exploit today.
    `system:integration-key-auth` (`apps/api/src/auth/integrationAuthMiddleware.ts:134`),
    `public-link-redirect` (`apps/api/src/links/linkRoutes.ts:211`),
    `shortcode-uniqueness-probe`
-   (`apps/api/src/infrastructure/repositories/PrismaTrackedLinkRepository.ts:286`)
-   and `recurrence-sweep` (`apps/api/src/recurring/RecurrenceScheduler.ts:82`).
+   (`apps/api/src/infrastructure/repositories/PrismaTrackedLinkRepository.ts:282`)
+   and `recurrence-sweep` (`apps/api/src/recurring/RecurrenceScheduler.ts:74`).
    Two of these left on 2026-12-05 with the webhook dashboard surface: the
    interpolated reason of the webhook secret rotation, whose route is gone, and one
    of the ten scheduler ticks, the dead-letter archival; the counts and the lines of

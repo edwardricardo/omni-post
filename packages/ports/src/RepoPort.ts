@@ -1,7 +1,7 @@
 /**
  * @file RepoPort.ts
  * @description Repository port (interface) for persistence operations across accounts, posts,
- *              channels, publish logs, threads, tweets, and analytics.
+ *              channels, publish logs, threads and tweets.
  * @layer domain
  */
 import type {
@@ -12,7 +12,6 @@ import type {
   Media,
   Account,
   CreateAccountInput,
-  UpdateAccountInput,
   Thread,
   Tweet,
   ThreadStrategy,
@@ -82,38 +81,6 @@ export type PostsPage = {
   offset: number;
 };
 
-export type Analytics = {
-  id: string;
-  postId: string | null;
-  channelId: string;
-  provider: ProviderId;
-  views?: number;
-  likes?: number;
-  comments?: number;
-  shares?: number;
-  capturedAt: Date;
-};
-
-export type AnalyticsQuery = {
-  postId?: string;
-  channelId?: string;
-  provider?: ProviderId;
-  since?: Date;
-  until?: Date;
-  limit?: number;
-  offset?: number;
-};
-
-export type AnalyticsInput = {
-  postId?: string;
-  channelId: string;
-  provider: ProviderId;
-  views?: number;
-  likes?: number;
-  comments?: number;
-  shares?: number;
-};
-
 // Threading types
 export type CreateThreadInput = {
   postId: string;
@@ -146,15 +113,8 @@ export interface RepoPort {
   createAccount(
     input: CreateAccountInput
   ): Promise<Result<Account, "EMAIL_TAKEN" | "DATABASE_ERROR">>;
-  /** Load an account by primary key. `NOT_FOUND` if absent. */
-  getAccountById(id: string): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">>;
   /** Load an account by unique email. `NOT_FOUND` if no match. */
   getAccountByEmail(email: string): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">>;
-  /** Patch mutable fields on an account. `NOT_FOUND` if the id is unknown. */
-  updateAccount(
-    id: string,
-    input: UpdateAccountInput
-  ): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">>;
   /** Delete an account by id. Cascades to projects per the schema. */
   deleteAccount(id: string): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">>;
 
@@ -225,17 +185,6 @@ export interface RepoPort {
   createPost(input: CreatePostInput): Promise<Result<CanonicalPost, "DATABASE_ERROR">>;
   /** Paginated post listing scoped to a project. */
   listPosts(query: ListPostsQuery): Promise<Result<PostsPage, "DATABASE_ERROR">>;
-  /** Attach a media object to a post. `NOT_FOUND` if the post id is unknown. */
-  addMediaToPost(
-    postId: string,
-    media: Media
-  ): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">>;
-
-  // Analytics methods
-  /** Paginated analytics records filtered by post/channel/provider/time window. */
-  listAnalytics(query: AnalyticsQuery): Promise<Result<Analytics[], "DATABASE_ERROR">>;
-  /** Append a new analytics snapshot. Idempotency is the caller's responsibility. */
-  addAnalytics(input: AnalyticsInput): Promise<Result<Analytics, "DATABASE_ERROR">>;
 
   // Thread management methods
   /**
@@ -247,10 +196,6 @@ export interface RepoPort {
   ): Promise<Result<Thread, "POST_NOT_FOUND" | "THREAD_EXISTS" | "DATABASE_ERROR">>;
   /** Look up the thread attached to a post; ok(null) if none exists. */
   getThreadByPostId(postId: string): Promise<Result<Thread | null, "DATABASE_ERROR">>;
-  /** Load a thread by id. */
-  getThreadById(threadId: string): Promise<Result<Thread, "NOT_FOUND" | "DATABASE_ERROR">>;
-  /** Delete a thread and its tweets. */
-  deleteThread(threadId: string): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">>;
 
   // Tweet management methods
   /**
@@ -267,6 +212,4 @@ export interface RepoPort {
   ): Promise<Result<Tweet, "NOT_FOUND" | "DATABASE_ERROR">>;
   /** Return every tweet in a thread, ordered by `sequenceNumber`. */
   getTweetsByThread(threadId: string): Promise<Result<Tweet[], "DATABASE_ERROR">>;
-  /** Load a single tweet by id. */
-  getTweetById(tweetId: string): Promise<Result<Tweet, "NOT_FOUND" | "DATABASE_ERROR">>;
 }

@@ -18,7 +18,6 @@ function makeMockRepo(dto = { id: "r-1", accountId: "acc-1", isShared: false }) 
     update: vi.fn().mockResolvedValue(ok(undefined)),
     delete: vi.fn().mockResolvedValue(ok(undefined)),
     saveSchedule: vi.fn().mockResolvedValue(ok("id")),
-    findSchedulesByReportId: vi.fn().mockResolvedValue([]),
   };
 }
 

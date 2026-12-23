@@ -1,7 +1,7 @@
 /**
  * @file console-adapter.test.ts
  * @description Tests for the ConsoleLoggerAdapter. Covers level routing,
- *              SSR safety, child context binding, error overload parsing,
+ *              SSR safety, error overload parsing,
  *              and boundContext merge semantics.
  * @layer infrastructure
  */
@@ -109,26 +109,6 @@ describe("ConsoleLoggerAdapter", () => {
       new ConsoleLoggerAdapter("t").error("failed", { code: "X" });
       const ctx = errorSpy.mock.calls[0]?.[1] as Record<string, unknown>;
       expect(ctx).toEqual({ code: "X" });
-    });
-  });
-
-  describe("child", () => {
-    it("returns a new instance with merged bindings", () => {
-      const parent = new ConsoleLoggerAdapter("t", {
-        boundContext: { app: "admin" },
-      });
-      const child = parent.child({ userId: "u1" });
-      child.info("msg");
-      expect(infoSpy.mock.calls[0]?.[1]).toEqual({ app: "admin", userId: "u1" });
-    });
-
-    it("does not mutate the parent context", () => {
-      const parent = new ConsoleLoggerAdapter("t", {
-        boundContext: { app: "admin" },
-      });
-      parent.child({ userId: "u1" });
-      parent.info("msg");
-      expect(infoSpy.mock.calls[0]?.[1]).toEqual({ app: "admin" });
     });
   });
 

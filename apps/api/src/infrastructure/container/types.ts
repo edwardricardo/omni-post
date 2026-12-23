@@ -38,7 +38,6 @@ export const TOKENS = {
   // Repositories
   AccountRepository: Symbol.for("AccountRepository"),
   ProjectRepository: Symbol.for("ProjectRepository"),
-  AnalyticsQueryRepository: Symbol.for("AnalyticsQueryRepository"),
   ChannelRepository: Symbol.for("ChannelRepository"),
 
   // Account query read-model repository (billing services)
@@ -59,7 +58,6 @@ export const TOKENS = {
   // Use Cases
   CreatePostUseCase: Symbol.for("CreatePostUseCase"),
   UpdatePostUseCase: Symbol.for("UpdatePostUseCase"),
-  GetPostUseCase: Symbol.for("GetPostUseCase"),
   ListPostsUseCase: Symbol.for("ListPostsUseCase"),
   DeletePostUseCase: Symbol.for("DeletePostUseCase"),
   ArchivePostsBatchUseCase: Symbol.for("ArchivePostsBatchUseCase"),
@@ -126,7 +124,6 @@ export const TOKENS = {
   RoleManagementRepository: Symbol.for("RoleManagementRepository"),
   RbacCacheInvalidatorPort: Symbol.for("RbacCacheInvalidatorPort"),
   AuditService: Symbol.for("AuditService"),
-  ActivityFeedService: Symbol.for("ActivityFeedService"),
   AIService: Symbol.for("AIService"),
   AIServicePort: Symbol.for("AIServicePort"),
   AgentOrchestrationPort: Symbol.for("AgentOrchestrationPort"),
@@ -154,7 +151,6 @@ export const TOKENS = {
 
   // Billing Use Cases (provider-based model)
   ChangeAccountSubscriptionUseCase: Symbol.for("ChangeAccountSubscriptionUseCase"),
-  UpdatePricingConfigUseCase: Symbol.for("UpdatePricingConfigUseCase"),
   ProviderService: Symbol.for("ProviderService"),
 
   // Analytics Services (M-8c — DI route migration)
@@ -273,7 +269,6 @@ export const TOKENS = {
   SetFirstCommentUseCase: Symbol.for("SetFirstCommentUseCase"),
   RemoveFirstCommentUseCase: Symbol.for("RemoveFirstCommentUseCase"),
   GetFirstCommentQuery: Symbol.for("GetFirstCommentQuery"),
-  PublishFirstCommentUseCase: Symbol.for("PublishFirstCommentUseCase"),
 
   // Historical Analytics
   GetHistoricalAnalyticsQuery: Symbol.for("GetHistoricalAnalyticsQuery"),
@@ -306,7 +301,6 @@ export const TOKENS = {
   ListExternalNotificationsQuery: Symbol.for("ListExternalNotificationsQuery"),
   DeleteExternalNotificationUseCase: Symbol.for("DeleteExternalNotificationUseCase"),
   TestExternalNotificationUseCase: Symbol.for("TestExternalNotificationUseCase"),
-  ExternalNotificationDispatcher: Symbol.for("ExternalNotificationDispatcher"),
 
   // AI Image Generation (Step 8)
   GeneratedImageRepository: Symbol.for("GeneratedImageRepository"),
@@ -343,13 +337,11 @@ export const TOKENS = {
   UpsertBrandVoiceUseCase: Symbol.for("UpsertBrandVoiceUseCase"),
   DeleteBrandVoiceUseCase: Symbol.for("DeleteBrandVoiceUseCase"),
   // Brand Kit
-  BrandKitRepository: Symbol.for("BrandKitRepository"),
   GetBrandKitQuery: Symbol.for("GetBrandKitQuery"),
   UpsertBrandKitUseCase: Symbol.for("UpsertBrandKitUseCase"),
   DeleteBrandKitUseCase: Symbol.for("DeleteBrandKitUseCase"),
 
   // Secrets Rotation Tracking
-  SecretRotationLogReadRepository: Symbol.for("SecretRotationLogReadRepository"),
   GetSecretRotationStatusQuery: Symbol.for("GetSecretRotationStatusQuery"),
 
   // Channel Admin (force re-auth)
@@ -393,7 +385,6 @@ export const TOKENS = {
   CreateAssetTagUseCase: Symbol.for("CreateAssetTagUseCase"),
   ListAssetTagsQuery: Symbol.for("ListAssetTagsQuery"),
   CreateAssetFolderUseCase: Symbol.for("CreateAssetFolderUseCase"),
-  ImportFromGoogleDriveUseCase: Symbol.for("ImportFromGoogleDriveUseCase"),
 
   // SAML SSO
   SamlConfigurationRepository: Symbol.for("SamlConfigurationRepository"),
@@ -410,7 +401,6 @@ export const TOKENS = {
   GetOidcConfigurationQuery: Symbol.for("GetOidcConfigurationQuery"),
 
   // Custom Report Builder
-  CustomReportRepository: Symbol.for("CustomReportRepository"),
   CreateCustomReportUseCase: Symbol.for("CreateCustomReportUseCase"),
   UpdateCustomReportUseCase: Symbol.for("UpdateCustomReportUseCase"),
   DeleteCustomReportUseCase: Symbol.for("DeleteCustomReportUseCase"),
@@ -430,9 +420,7 @@ export const TOKENS = {
   ResetPasswordUseCase: Symbol.for("ResetPasswordUseCase"),
 
   // Queue (shared)
-  QueuePort: Symbol.for("QueuePort"),
-  // Multi-queue routing. Use this in preference to TOKENS.QueuePort —
-  // the latter resolves to the PUBLISH queue only.
+  // Multi-queue routing: the producer port of each queue, by name.
   QueuePortRegistry: Symbol.for("QueuePortRegistry"),
   // Producer-side DLQ port (archive only).
   DeadLetterQueuePort: Symbol.for("DeadLetterQueuePort"),
@@ -449,9 +437,6 @@ export const TOKENS = {
   // Distributed-counter connection for ROICalculator (hgetall/hmset/expire —
   // not BullMQ, not pub/sub; finite retries + commandTimeout).
   AnalyticsRedisConnection: Symbol.for("AnalyticsRedisConnection"),
-
-  // Analytics Aggregation
-  AnalyticsAggregationQuery: Symbol.for("AnalyticsAggregationQuery"),
 
   // Analytics Ingestion
   AnalyticsWriteRepository: Symbol.for("AnalyticsWriteRepository"),
@@ -482,9 +467,6 @@ export const TOKENS = {
   BulkScheduleDispatchEventHandler: Symbol.for("BulkScheduleDispatchEventHandler"),
   BulkScheduleReconciliationService: Symbol.for("BulkScheduleReconciliationService"),
 
-  // Payment Billing
-  PaymentAdapter: Symbol.for("PaymentAdapter"),
-
   // Gateway Switching
   GatewayAdapterRegistry: Symbol.for("GatewayAdapterRegistry"),
   GatewayBillingService: Symbol.for("GatewayBillingService"),
@@ -508,7 +490,6 @@ export const TOKENS = {
   // AI Differentiation
   TopPerformersQueryPort: Symbol.for("TopPerformersQueryPort"),
   GetTopPerformersContextUseCase: Symbol.for("GetTopPerformersContextUseCase"),
-  GeneratePlatformVariantsUseCase: Symbol.for("GeneratePlatformVariantsUseCase"),
 
   // Referral Use Cases
   ConvertReferralRepository: Symbol.for("ConvertReferralRepository"),
@@ -559,7 +540,6 @@ export const TOKENS = {
   RejectRepurposeVariantUseCase: Symbol.for("RejectRepurposeVariantUseCase"),
   DetectRepurposeCandidatesUseCase: Symbol.for("DetectRepurposeCandidatesUseCase"),
   DispatchDetectRepurposeUseCase: Symbol.for("DispatchDetectRepurposeUseCase"),
-  GenerateRepurposeVariantsUseCase: Symbol.for("GenerateRepurposeVariantsUseCase"),
   ListRepurposeProposalsQuery: Symbol.for("ListRepurposeProposalsQuery"),
 
   // Platform Encryption

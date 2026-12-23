@@ -5,10 +5,9 @@
  *              guarantee and maps native errors to the port's discrete
  *              error union (`TIMEOUT` / `NETWORK` / `BAD_RESPONSE`).
  *
- *              Implements 5 verbs (get/head/post/put/delete) via private
- *              `request()` helper — DRY core that centralises timeout +
- *              error mapping. POST/PUT default Content-Type to JSON;
- *              GET/HEAD/DELETE send no body.
+ *              Implements the port's one verb, `post`, through the private
+ *              `request()` helper that holds the timeout and the error
+ *              mapping. Content-Type defaults to JSON; the caller's headers win.
  * @layer infrastructure
  */
 
@@ -26,13 +25,12 @@ export class FetchHttpClient implements HttpClientPort {
   private async request(
     method: string,
     url: string,
-    body: string | undefined,
+    body: string,
     options?: HttpRequestOptions
   ): Promise<Result<HttpResponse, HttpError>> {
     const timeoutMs = options?.timeoutMs ?? DEFAULT_TIMEOUT_MS;
-    const hasJsonBody = body !== undefined && (method === "POST" || method === "PUT");
     const headers: Record<string, string> = {
-      ...(hasJsonBody && { "Content-Type": "application/json" }),
+      "Content-Type": "application/json",
       ...(options?.headers ?? {}),
     };
 
@@ -40,7 +38,7 @@ export class FetchHttpClient implements HttpClientPort {
       const response = await fetch(url, {
         method,
         headers,
-        ...(body !== undefined && { body }),
+        body,
         signal: AbortSignal.timeout(timeoutMs),
       });
       const responseBody = await response.text().catch(() => undefined);
@@ -69,34 +67,20 @@ export class FetchHttpClient implements HttpClientPort {
     }
   }
 
-  async get(url: string, options?: HttpRequestOptions): Promise<Result<HttpResponse, HttpError>> {
-    return this.request("GET", url, undefined, options);
-  }
-
-  async head(url: string, options?: HttpRequestOptions): Promise<Result<HttpResponse, HttpError>> {
-    return this.request("HEAD", url, undefined, options);
-  }
-
+  /**
+   * @method post
+   * @description Sends the body to the URL with the POST method, within the timeout.
+   * @param url - The address the request goes to
+   * @param body - The request body, sent as JSON unless the caller's headers say otherwise
+   * @param options - The caller's headers and timeout
+   * @returns The response's status, body and headers for any status, or TIMEOUT, NETWORK or
+   *   BAD_RESPONSE when no response arrives
+   */
   async post(
     url: string,
     body: string,
     options?: HttpRequestOptions
   ): Promise<Result<HttpResponse, HttpError>> {
     return this.request("POST", url, body, options);
-  }
-
-  async put(
-    url: string,
-    body: string,
-    options?: HttpRequestOptions
-  ): Promise<Result<HttpResponse, HttpError>> {
-    return this.request("PUT", url, body, options);
-  }
-
-  async delete(
-    url: string,
-    options?: HttpRequestOptions
-  ): Promise<Result<HttpResponse, HttpError>> {
-    return this.request("DELETE", url, undefined, options);
   }
 }

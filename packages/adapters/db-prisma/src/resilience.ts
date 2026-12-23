@@ -312,32 +312,6 @@ export class DatabaseMetricsCollector {
       performanceMetrics: { ...this.metrics.performanceMetrics },
     };
   }
-
-  /**
-   * @method reset
-   * @description Sets every metric back to its initial value and empties the response-time
-   *   history.
-   */
-  reset(): void {
-    this.metrics = {
-      circuitBreakerState: "CLOSED",
-      totalOperations: 0,
-      successfulOperations: 0,
-      failedOperations: 0,
-      rejectedOperations: 0,
-      averageResponseTime: 0,
-      connectionHealth: {
-        isHealthy: true,
-        lastCheck: new Date(),
-        errors: 0,
-      },
-      performanceMetrics: {
-        slowQueries: 0,
-        queryTimeouts: 0,
-      },
-    };
-    this.responseTimes = [];
-  }
 }
 
 /**
@@ -355,16 +329,4 @@ export async function checkDatabaseConnection(prisma: {
     logger.error({ err: error }, "Database connection check failed");
     return false;
   }
-}
-
-/**
- * @description The connection pool settings, read from the environment or their defaults.
- * @returns The connection limit, the pool timeout and the idle timeout
- */
-export function getDatabaseConnectionConfig() {
-  return {
-    connectionLimit: parseInt(process.env.DATABASE_CONNECTION_LIMIT || "10"),
-    poolTimeout: parseInt(process.env.DATABASE_POOL_TIMEOUT || "10000"),
-    idleTimeout: parseInt(process.env.DATABASE_IDLE_TIMEOUT || "600000"),
-  };
 }

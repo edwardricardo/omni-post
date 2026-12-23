@@ -564,7 +564,7 @@ jobs:
           #     because it turns live the day SMELL-111 closes the regex; deleting it instead needs
           #     authorisation (the plan row FITNESS-INERT-TERMS, docs/product/plan/cross-cutting.md, owns it).
           #   - packages/adapters/db-prisma/src entered this scope with that relocation. Measured at
-          #     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:308
+          #     entry: 0 paren-form calls. Its one tagged-template site, resilience.ts:326
           #     (prisma.$queryRaw`SELECT 1`, a connection probe touching no tenant table), is
           #     invisible to this regex for the same reason and gets NO exception line — a second
           #     inert line would be fat, not coverage; SMELL-111's closure enrols it.

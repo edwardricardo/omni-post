@@ -36,13 +36,9 @@
  *
  * @layer infrastructure
  */
-import type {
-  PostRepository,
-  PostQueryRepository,
-} from "@core/domain/repositories/PostRepository.js";
+import type { PostQueryRepository } from "@core/domain/repositories/PostRepository.js";
 import type { ProjectId } from "@core/domain/index.js";
 
-declare const postRepository: PostRepository;
 declare const postQueryRepository: PostQueryRepository;
 declare const projectId: ProjectId;
 
@@ -51,18 +47,6 @@ declare const projectId: ProjectId;
  *   the compiler; the directive above it is what proves the rejection happened.
  */
 export async function unscopedTrioCollectionQueriesMustNotCompile(): Promise<void> {
-  // @ts-expect-error tenant scope is a required first parameter — a count with no tenant must not compile
-  await postRepository.countByProjectId(projectId);
-
-  // @ts-expect-error tenant scope is a required first parameter — a status count with no tenant must not compile
-  await postRepository.countByStatus(projectId, "DRAFT");
-
-  // @ts-expect-error tenant scope is a required first parameter — an upcoming listing with no tenant must not compile
-  await postQueryRepository.getUpcoming(projectId);
-
-  // @ts-expect-error tenant scope is a required first parameter — a recently-published listing with no tenant must not compile
-  await postQueryRepository.getRecentlyPublished(projectId);
-
   // @ts-expect-error tenant scope is a required first parameter — a project listing with no tenant must not compile
   await postQueryRepository.listByProject(projectId);
 }

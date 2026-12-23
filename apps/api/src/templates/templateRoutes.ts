@@ -5,8 +5,8 @@
  * @layer infrastructure
  *
  * Route groups:
- *   - Template CRUD      GET|POST /projects/:projectId/templates[/:templateId]
- *   - Template actions   POST .../duplicate | compile | validate | usage
+ *   - Template CRUD      GET|POST /projects/:projectId/templates, PUT|DELETE .../:templateId
+ *   - Template actions   POST .../duplicate | usage
  *   - Template versions  GET|POST .../versions[/:versionId/restore]
  *   - Analytics          GET .../analytics, POST .../usage
  *   - A/B testing        GET|POST .../ab-tests[/:testId/start|stop|results]
@@ -38,15 +38,6 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Templates"], summary: "List templates for project" },
     },
     (request, reply) => handler.getTemplates(request, reply)
-  );
-
-  fastify.get(
-    "/projects/:projectId/templates/:templateId",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Templates"], summary: "Get template by ID" },
-    },
-    (request, reply) => handler.getTemplate(request, reply)
   );
 
   fastify.post(
@@ -85,24 +76,6 @@ const templateRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Templates"], summary: "Duplicate template" },
     },
     (request, reply) => handler.duplicateTemplate(request, reply)
-  );
-
-  fastify.post(
-    "/projects/:projectId/templates/:templateId/compile",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Templates"], summary: "Compile template" },
-    },
-    (request, reply) => handler.compileTemplate(request, reply)
-  );
-
-  fastify.post(
-    "/projects/:projectId/templates/:templateId/validate",
-    {
-      preHandler: [requireClientAuth],
-      schema: { tags: ["Templates"], summary: "Validate template" },
-    },
-    (request, reply) => handler.validateTemplate(request, reply)
   );
 
   // ── Template versions ──────────────────────────────────────────────────────

@@ -125,19 +125,4 @@ describe("useProviders", () => {
 
     expect(typeof result.current.getProviderConfig).toBe("function");
   });
-
-  it("validates content correctly for a provider", async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: async () => makeProvidersEnvelope([]),
-    });
-
-    const { result } = renderHook(() => useProviders(), { wrapper: createWrapper() });
-
-    await waitFor(() => expect(result.current.isLoading).toBe(false));
-
-    const validation = result.current.validateContent("x", "Hello!", []);
-    expect(typeof validation.valid).toBe("boolean");
-    expect(Array.isArray(validation.errors)).toBe(true);
-  });
 });

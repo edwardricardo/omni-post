@@ -216,19 +216,8 @@ export class MentionAggregate extends AggregateRoot<MentionId> {
   get mediaUrls(): readonly string[] {
     return [...this._mediaUrls];
   }
-  get sentimentScore(): number | null {
-    return this._sentimentScore;
-  }
-  get sentimentLabel(): MentionSentimentLabel | null {
-    return this._sentimentLabel;
-  }
   get providerCreatedAt(): Date {
     return this._providerCreatedAt;
-  }
-
-  /** @method entityType @description Returns the aggregate type name for logging. */
-  get entityType(): string {
-    return "Mention";
   }
 
   /**

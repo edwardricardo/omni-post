@@ -23,28 +23,9 @@ const FIXED_NOW_MS = Date.parse("2026-01-01T00:00:00.000Z");
 const fixedNow = (): Date => new Date(FIXED_NOW_MS);
 const afterFixedNow = (ms: number): Date => new Date(FIXED_NOW_MS + ms);
 
-/**
- * Builds a Date constructor whose clock moves forward one millisecond on every read, so code that
- * reads the clock twice measures from two different instants.
- */
-const tickingDateFrom = (startMs: number) => {
-  let nextMs = startMs;
-  const read = (): number => nextMs++;
-  return class TickingDate extends Date {
-    constructor(...args: [] | [number | string | Date]) {
-      super(args.length === 0 ? read() : args[0]);
-    }
-
-    static override now(): number {
-      return read();
-    }
-  };
-};
-
 describe("ScheduledTime", () => {
   afterEach(() => {
     vi.useRealTimers();
-    vi.unstubAllGlobals();
   });
 
   describe("create — valid inputs", () => {
@@ -101,7 +82,7 @@ describe("ScheduledTime", () => {
     it("returns ok when the date is exactly five minutes after the given now", () => {
       const r = ScheduledTime.create({ dateTime: afterFixedNow(FIVE_MINUTES) }, fixedNow());
       assert.ok(r.ok);
-      assert.strictEqual(r.value.timestamp, FIXED_NOW_MS + FIVE_MINUTES);
+      assert.strictEqual(r.value.dateTime.getTime(), FIXED_NOW_MS + FIVE_MINUTES);
     });
 
     it("returns a lead time error when the date is one millisecond short of five minutes after the given now", () => {
@@ -129,42 +110,11 @@ describe("ScheduledTime", () => {
     });
   });
 
-  describe("fromISOString", () => {
-    it("rejects a non-date ISO string", () => {
-      const r = ScheduledTime.fromISOString("bananas");
-      assert.ok(!r.ok);
-      assert.match(r.error.message, /invalid iso date string/i);
-    });
-  });
-
-  describe("fromNowPlusMinutes", () => {
-    it("rejects when minutes < 5", () => {
-      const r = ScheduledTime.fromNowPlusMinutes(3);
-      assert.ok(!r.ok);
-      assert.match(r.error.message, /at least 5/i);
-    });
-
-    it("returns a time exactly five minutes after the clock when given 5 on a fixed clock", () => {
-      vi.useFakeTimers();
-      vi.setSystemTime(FIXED_NOW_MS);
-      const r = ScheduledTime.fromNowPlusMinutes(5);
-      assert.ok(r.ok);
-      assert.strictEqual(r.value.timestamp, FIXED_NOW_MS + FIVE_MINUTES);
-    });
-
-    it("returns a time exactly five minutes after the first clock read when given 5 on a clock that advances between reads", () => {
-      vi.stubGlobal("Date", tickingDateFrom(FIXED_NOW_MS));
-      const r = ScheduledTime.fromNowPlusMinutes(5);
-      assert.ok(r.ok);
-      assert.strictEqual(r.value.timestamp, FIXED_NOW_MS + FIVE_MINUTES);
-    });
-  });
-
   describe("reconstitute (bypass validation)", () => {
     it("reconstitutes from a past date without error (DB load scenario)", () => {
       const pastDate = new Date("2020-01-01T00:00:00Z");
       const st = ScheduledTime.reconstitute(pastDate, "UTC");
-      assert.strictEqual(st.toISOString(), pastDate.toISOString());
+      assert.strictEqual(st.dateTime.toISOString(), pastDate.toISOString());
     });
   });
 
@@ -172,10 +122,10 @@ describe("ScheduledTime", () => {
     it("mutating the returned dateTime does not affect the internal value", () => {
       const r = ScheduledTime.create({ dateTime: future(TEN_MINUTES) });
       assert.ok(r.ok);
-      const original = r.value.toISOString();
+      const original = r.value.dateTime.toISOString();
       const dateRef = r.value.dateTime;
       dateRef.setFullYear(2000); // mutate the returned copy
-      assert.strictEqual(r.value.toISOString(), original);
+      assert.strictEqual(r.value.dateTime.toISOString(), original);
     });
   });
 
@@ -197,22 +147,6 @@ describe("ScheduledTime", () => {
       });
       assert.ok(a.ok && b.ok);
       assert.ok(!a.value.equals(b.value));
-    });
-  });
-
-  describe("compareTo", () => {
-    it("returns -1 when this is before other", () => {
-      const a = ScheduledTime.create({ dateTime: future(TEN_MINUTES) });
-      const b = ScheduledTime.create({ dateTime: future(TWO_DAYS) });
-      assert.ok(a.ok && b.ok);
-      assert.strictEqual(a.value.compareTo(b.value), -1);
-    });
-
-    it("returns 1 when this is after other", () => {
-      const a = ScheduledTime.create({ dateTime: future(TWO_DAYS) });
-      const b = ScheduledTime.create({ dateTime: future(TEN_MINUTES) });
-      assert.ok(a.ok && b.ok);
-      assert.strictEqual(a.value.compareTo(b.value), 1);
     });
   });
 });

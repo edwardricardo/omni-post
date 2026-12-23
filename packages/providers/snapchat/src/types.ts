@@ -79,15 +79,3 @@ export interface SnapchatStoryAnalytics {
   shares: number;
   avg_view_time_seconds: number;
 }
-
-/**
- * @interface SnapchatTokenRefreshResponse
- * @description Response from the OAuth token refresh endpoint.
- */
-export interface SnapchatTokenRefreshResponse {
-  access_token: string;
-  token_type: string;
-  expires_in: number;
-  refresh_token: string;
-  scope: string;
-}

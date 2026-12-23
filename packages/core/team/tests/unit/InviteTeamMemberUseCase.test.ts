@@ -53,7 +53,6 @@ function makeMockUserRepo(
     findById: vi.fn(async () => err(new DomainError("not found", "NOT_FOUND"))),
     findByEmailAcrossAccounts: vi.fn(async () => []),
     listByAccount: vi.fn(async () => ok([])),
-    delete: vi.fn(async () => ok(undefined)),
   } as unknown as CustomerUserRepository;
 }
 
@@ -62,7 +61,6 @@ function makeMockRoleRepo(roleFound = true): CustomerRoleRepository {
     getSnapshotByName: vi.fn(async () =>
       roleFound ? ok(ROLE_SNAPSHOT) : err(new DomainError("Role not found", "NOT_FOUND"))
     ),
-    getSnapshotById: vi.fn(async () => ok(ROLE_SNAPSHOT)),
     listAll: vi.fn(async () => []),
   } as unknown as CustomerRoleRepository;
 }

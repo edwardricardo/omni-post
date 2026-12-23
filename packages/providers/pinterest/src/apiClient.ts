@@ -87,11 +87,6 @@ export interface PinterestBoardSectionResponse {
   name: string;
 }
 
-export interface PinterestApiError {
-  code: number;
-  message: string;
-}
-
 // ============================================================
 // Circuit Breaker Setup
 // ============================================================
@@ -371,32 +366,10 @@ export class PinterestApiClient {
   // ----------------------------------------------------------
 
   /**
-   * @method getCircuitBreakerStatus
-   * @description Returns the current state of all Pinterest circuit breakers.
-   */
-  getCircuitBreakerStatus(): Record<string, unknown> {
-    return circuitBreaker.getAllStatuses();
-  }
-
-  /**
-   * @method getMetricsRegistry
-   * @description Returns the Prometheus metrics registry for monitoring.
-   */
-  static getMetricsRegistry(): client.Registry {
-    return registry;
-  }
-
-  /**
-   * @method clearCache
-   * @description Clears all cached Pinterest API responses.
-   */
-  clearCache(): void {
-    circuitBreaker.clearCache("pinterest-api");
-  }
-
-  /**
    * @method forceCircuitBreakerOpen
    * @description Forces the circuit breaker open for a specific operation.
+   * @param operation - Operation name the breaker is registered under for `pinterest-api`.
+   * @returns `true` when at least one breaker matched and was opened, `false` otherwise.
    */
   forceCircuitBreakerOpen(operation: string): boolean {
     return circuitBreaker.forceOpen("pinterest-api", operation);
@@ -405,6 +378,8 @@ export class PinterestApiClient {
   /**
    * @method forceCircuitBreakerClose
    * @description Forces the circuit breaker closed for a specific operation.
+   * @param operation - Operation name the breaker is registered under for `pinterest-api`.
+   * @returns `true` when at least one breaker matched and was closed, `false` otherwise.
    */
   forceCircuitBreakerClose(operation: string): boolean {
     return circuitBreaker.forceClose("pinterest-api", operation);

@@ -20,7 +20,10 @@ import { ScheduleCustomReportUseCase } from "@core/custom-reports/ScheduleCustom
 import { PrismaAnalyticsAggregationQuery } from "../repositories/PrismaAnalyticsAggregationQuery.js";
 
 /**
- * Register all Custom Report use cases in the container
+ * @description Registers the custom report queries (list, get, run) as ready instances and the create, update,
+ *   delete and schedule use cases as lazily built singletons. They share one custom report repository and one
+ *   analytics aggregation query, both built on the container's Prisma client.
+ * @param container - Container the registrations are added to
  */
 export function setupCustomReportUseCases(container: Container): void {
   // The container's client, never the `@infra/prisma` singleton — `setup.ts` applies the tenant
@@ -31,9 +34,6 @@ export function setupCustomReportUseCases(container: Container): void {
   const repo = new PrismaCustomReportRepository(prisma);
   const uow = () => container.resolve<UnitOfWork>(TOKENS.UnitOfWork);
   const analyticsAggQuery = new PrismaAnalyticsAggregationQuery(prisma);
-
-  container.registerInstance(TOKENS.CustomReportRepository, repo);
-  container.registerInstance(TOKENS.AnalyticsAggregationQuery, analyticsAggQuery);
 
   container.registerInstance(TOKENS.ListCustomReportsQuery, new ListCustomReportsQuery(repo));
 
