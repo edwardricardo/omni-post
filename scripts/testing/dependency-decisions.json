@@ -798,6 +798,22 @@
       "replacement": "None: the single-version and literal-range gate of the workspace's manifests.",
       "decidedOn": "2026-12-09",
       "note": "Declared in the root manifest (devDependencies)."
+    },
+    "opossum": {
+      "status": "kept",
+      "grounds": "in-use",
+      "utility": "The circuit breaker of the external API adapter, which every platform client and the S3 storage go through, and of the BullMQ queue adapter: two import sites, each reached by production callers.",
+      "replacement": "None: no other package of the tree opens a circuit, and a breaker of our own would be delicate code to maintain.",
+      "decidedOn": "2026-12-23",
+      "note": "The Product Owner's decision of 2026-12-23, when the database adapter's breakers left and with them the third import site: a package is justified by a real production use with callers, not by a number of sites. Declared in packages/adapters/external-apis and packages/adapters/queue-bullmq (dependencies)."
+    },
+    "@types/opossum": {
+      "status": "kept",
+      "grounds": "types",
+      "utility": "The types of opossum, which ships none.",
+      "replacement": "None while opossum stays; it leaves with it.",
+      "decidedOn": "2026-12-23",
+      "note": "Follows opossum. Declared in packages/adapters/external-apis and packages/adapters/queue-bullmq (devDependencies)."
     }
   }
 }
