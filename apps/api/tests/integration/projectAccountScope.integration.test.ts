@@ -25,7 +25,11 @@ import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { createApp } from "../../src/index.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 /** The body the handler answers for an account that does not exist. */
 const ACCOUNT_NOT_FOUND = { ok: false, error: "Account not found" };
@@ -36,27 +40,15 @@ interface SeededTenant {
   bearer: string;
 }
 
-/**
- * @param accountId - The account the token's principal belongs to.
- * @returns A customer Bearer token whose verified principal is a customer of `accountId`.
- */
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `project-scope-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("account scope of /accounts/:accountId/projects (CWE-639)", () => {
   let app: FastifyInstance;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   const seededAccountIds: string[] = [];
 
   /**
    * Seeds one tenant on the owner channel: an account with room for more projects, one live
-   * project, and a token for a customer of that account.
+   * project, and a customer of that account with its token.
    * @param label - Names the tenant in its rows, readable in a failure message.
    * @returns The tenant's account and project ids and its customer's Bearer token.
    */
@@ -72,7 +64,8 @@ describe("account scope of /accounts/:accountId/projects (CWE-639)", () => {
     const project = await prisma.project.create({
       data: { accountId: account.id, name: `Project Scope ${label} ${randomUUID()}` },
     });
-    return { accountId: account.id, projectId: project.id, bearer: bearerFor(account.id) };
+    const bearer = memberBearerOf(await members.create(account.id));
+    return { accountId: account.id, projectId: project.id, bearer };
   }
 
   /**
@@ -86,6 +79,7 @@ describe("account scope of /accounts/:accountId/projects (CWE-639)", () => {
 
   before(async () => {
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     app = await createApp();
     await app.ready();
   });
@@ -93,6 +87,7 @@ describe("account scope of /accounts/:accountId/projects (CWE-639)", () => {
   afterEach(async () => {
     const accountIds = seededAccountIds.splice(0);
     await prisma.project.deleteMany({ where: { accountId: { in: accountIds } } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
   });
 

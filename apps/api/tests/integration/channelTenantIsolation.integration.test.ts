@@ -67,10 +67,14 @@ import { channelRoutes } from "../../src/channels/channelRoutes.js";
 import { registerOAuthRoutes } from "../../src/auth/providerOAuth.js";
 import { oauthProviders } from "../../src/auth/providerOAuthConfigs.js";
 import { OAuthFlowStore } from "../../src/auth/oauth/OAuthFlowStore.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import { TokenService } from "../../src/admin/auth/TokenService.js";
 import { generateAdminToken } from "../unit/admin/adminTestHelper.js";
-import { registerLiveSessions } from "../unit/helpers/sessionStateDouble.js";
+import { makeSessionStateDouble } from "../unit/helpers/sessionStateDouble.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 const TAG = `chan-iso-${Date.now()}`;
 
@@ -86,15 +90,6 @@ interface Seeded {
   projectId: string;
   channelId: string;
 }
-
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `chan-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 
 // Admin bearer for the hard-delete route (`requireAdminAuth` +
 // `requirePermission(ACCOUNT_MANAGE)`). Signed with the same admin JWT config
@@ -113,9 +108,13 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
   let guarded: PrismaClient;
   let channelRepo: PrismaChannelRepository;
   let oauthCache: InMemoryCacheAdapter;
+  let members: MemberFixtures;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   async function seedTenant(name: string): Promise<Seeded> {
     const account = await base.account.create({
@@ -125,6 +124,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
         slug: `${TAG}-${name}-${randomUUID()}`,
       },
     });
+    await members.create(account.id);
     const project = await base.project.create({
       data: { accountId: account.id, name: `${TAG}-${name}-project` },
     });
@@ -152,6 +152,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
 
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
@@ -187,11 +188,12 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     container.registerInstance(TOKENS.RbacService, {
       hasAnyPermission: async (role: string) => role === "SUPER_ADMIN",
     });
-    // The tenant boundary is the subject here, not the session: every session is live.
-    registerLiveSessions(container);
+    // The administrator has no row, so its session is always live; a Member's is read for real.
+    container.registerInstance(TOKENS.AdminSessionState, makeSessionStateDouble());
 
     app = Fastify();
     app.decorate("container", container);
+    registerMemberSessionState(app, container);
     await app.register(channelRoutes);
 
     // OAuth routes: the callback is public and consumes a flow record from the
@@ -215,6 +217,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     await base.project
       .deleteMany({ where: { accountId: { in: accountIds } } })
       .catch(() => undefined);
+    await members.remove().catch(() => undefined);
     await base.account.deleteMany({ where: { id: { in: accountIds } } }).catch(() => undefined);
     await base.$disconnect();
   });

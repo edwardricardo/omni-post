@@ -47,7 +47,11 @@ import {
 import { GenerateUTMLinksUseCase } from "@core/utm/index.js";
 import { linkRoutes } from "../../src/links/linkRoutes.js";
 import { utmRoutes } from "../../src/utm/utmRoutes.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 const TAG = `linkiso${Date.now()}`;
 
@@ -58,15 +62,6 @@ interface Seeded {
   shortCode: string;
   originalUrl: string;
 }
-
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `link-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 
 /**
  * Minimal in-memory RateLimiterPort test double — a monotonic per-key counter
@@ -92,9 +87,13 @@ class CountingRateLimiter implements RateLimiterPort {
 describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
   let base: PrismaClient;
   let app: FastifyInstance;
+  let members: MemberFixtures;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   async function seedLink(
     owner: Pick<Seeded, "accountId" | "projectId">,
@@ -134,6 +133,7 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
         slug: `${TAG}-${name}-${randomUUID()}`,
       },
     });
+    await members.create(account.id);
     const project = await base.project.create({
       data: { accountId: account.id, name: `${TAG}-${name}-project` },
     });
@@ -156,6 +156,7 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
 
     tenantA = await seedTenant("A", false);
     tenantB = await seedTenant("B", true); // B has linkClick rows
@@ -208,6 +209,7 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
 
     app = Fastify();
     app.decorate("container", container);
+    registerMemberSessionState(app, container);
     await app.register(linkRoutes);
     await app.register(utmRoutes);
     await app.ready();
@@ -226,6 +228,7 @@ describe("TrackedLink — two-tenant isolation (MERGE-BLOCKING)", () => {
     await base.project
       .deleteMany({ where: { accountId: { in: accountIds } } })
       .catch(() => undefined);
+    await members.remove().catch(() => undefined);
     await base.account.deleteMany({ where: { id: { in: accountIds } } }).catch(() => undefined);
     await base.$disconnect();
   });

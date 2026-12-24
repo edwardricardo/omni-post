@@ -8,38 +8,28 @@
  * @layer infrastructure
  */
 
-import { describe, it, beforeEach, afterEach } from "node:test";
+import { describe, it, before, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { FastifyInstance } from "fastify";
+import type { PrismaClient } from "@infra/prisma";
 import type { CachePort, CacheWriteOptions } from "@ports/core";
 import { until } from "@packages/vitest-shared/determinism";
 import { createApp } from "../src/index.js";
 import { RedisCacheManager } from "@adapters/cache-redis";
 import { TOKENS } from "../src/infrastructure/container/types.js";
-import { signCustomerAccessToken } from "../src/auth/customerJwt.js";
 import { createCaseScope } from "./integration/helpers/caseScope.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./integration/helpers/memberFixtures.js";
+import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
 import {
   getCacheConfig,
   getInvalidationTags,
   generateApiCacheKey,
 } from "../src/lib/cache/cacheConfig.js";
-
-/**
- * Customer Bearer header for cache-behavior tests that hit auth-gated GET routes
- * (`/posts`). The `/posts` cache key now varies by `header:authorization` (the
- * CWE-639 account-isolation fix), so each account gets its own entry — but a
- * single static token still exercises MISS/HIT/invalidation deterministically
- * (same token → same key) while `requireClientAuth` returns 200. The `accountId`
- * MUST be a valid UUID: the read use cases parse it via `AccountId.fromString`,
- * which rejects a non-UUID with a 400 (Validation failed) before caching runs.
- */
-const AUTH_HEADER = `Bearer ${signCustomerAccessToken({
-  sub: "cache-test-user",
-  accountId: "00000000-0000-4000-8000-000000000001",
-  roleId: "role-test",
-  roleName: "OWNER",
-  permissions: [],
-})}`;
 
 /** Hosts that name this machine; any other Redis may hold data that is not the suite's. */
 const LOOPBACK_HOSTS = new Set(["localhost", "127.0.0.1", "::1", "[::1]"]);
@@ -114,6 +104,35 @@ describe("API Response Caching", { concurrency: 1 }, () => {
    * Redis in the middle of a later case.
    */
   const caseScope = createCaseScope();
+
+  let prisma: PrismaClient;
+  let members: MemberFixtures;
+  let accountId: string | undefined;
+  /**
+   * Customer Bearer header for cache-behavior tests that hit auth-gated GET routes
+   * (`/posts`). The `/posts` cache key varies by `header:authorization`, so each account
+   * gets its own entry, and one token for the whole suite exercises MISS/HIT/invalidation
+   * deterministically (same token → same key) while `requireClientAuth` returns 200.
+   */
+  let AUTH_HEADER: string;
+
+  before(async () => {
+    prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
+    const account = await prisma.account.create({
+      data: { email: `cache-suite-${randomUUID()}@test.invalid`, name: "Cache Suite Account" },
+    });
+    accountId = account.id;
+    AUTH_HEADER = memberBearerOf(await members.create(account.id));
+  });
+
+  after(async () => {
+    await members.remove();
+    if (accountId !== undefined) {
+      await prisma.account.deleteMany({ where: { id: accountId } });
+    }
+    await prisma.$disconnect();
+  });
 
   beforeEach(async () => {
     const caseToken = caseScope.enter();

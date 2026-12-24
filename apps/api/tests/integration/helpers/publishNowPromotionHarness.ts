@@ -50,6 +50,13 @@ import { PrismaProjectRepository } from "../../../src/infrastructure/repositorie
 import { ChannelCredentialsCrypto } from "../../../src/security/ChannelCredentialsCrypto.js";
 import { EncryptionService } from "../../../src/security/EncryptionService.js";
 import { signCustomerAccessToken } from "../../../src/auth/customerJwt.js";
+import { Container } from "../../../src/infrastructure/container/Container.js";
+import { TOKENS } from "../../../src/infrastructure/container/types.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./memberFixtures.js";
 import { createSeedPrismaClient } from "./seedPrismaClient.js";
 import { RecordingQueue, ThrowingOutboxWriter } from "./publishNowPromotionDoubles.js";
 import {
@@ -129,6 +136,7 @@ export class PublishNowPromotionHarness {
 
   private base!: PrismaClient;
   private guarded!: PrismaClient;
+  private members!: MemberFixtures;
   private redis!: Redis;
   private eventService!: EventService;
   private postRepository!: PrismaPostRepository;
@@ -154,6 +162,7 @@ export class PublishNowPromotionHarness {
    */
   async setUp(): Promise<void> {
     this.base = createSeedPrismaClient();
+    this.members = makeMemberFixtures(this.base);
     this.guarded = this.base.$extends(
       tenantGuardWithGucBindingExtension(this.base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
@@ -189,23 +198,8 @@ export class PublishNowPromotionHarness {
     });
     this.accountId = account.id;
 
-    const customerUser = await this.base.customerUser.create({
-      data: {
-        accountId: this.accountId,
-        email: `${this.tag}-user-${randomUUID()}@test.local`,
-        passwordHash: "ignored-for-test",
-        firstName: "Promotion",
-        lastName: "Harness",
-      },
-    });
-    this.customerUserId = customerUser.id;
-    this.accessToken = signCustomerAccessToken({
-      sub: this.customerUserId,
-      accountId: this.accountId,
-      roleId: `${this.tag}-role`,
-      roleName: "OWNER",
-      permissions: [],
-    });
+    this.customerUserId = (await this.members.create(this.accountId)).id;
+    this.accessToken = signCustomerAccessToken(this.members.claimsFor(this.accountId));
 
     const project = await this.base.project.create({
       data: { name: `${this.tag}-project`, accountId: this.accountId, locale: "en" },
@@ -317,7 +311,7 @@ export class PublishNowPromotionHarness {
     if (this.accountId !== "") {
       const scope = { where: { accountId: this.accountId } };
       await this.base.channel.deleteMany(scope).catch(() => undefined);
-      await this.base.customerUser.deleteMany(scope).catch(() => undefined);
+      await this.members.remove().catch(() => undefined);
       await this.base.project.deleteMany(scope).catch(() => undefined);
       await this.base.account.deleteMany({ where: { id: this.accountId } }).catch(() => undefined);
     }
@@ -339,6 +333,12 @@ export class PublishNowPromotionHarness {
     const subscriber = new Redis(REDIS_URL, { maxRetriesPerRequest: null, lazyConnect: true });
     this.openFastify.push(fastify);
     this.openSubscribers.push(subscriber);
+
+    // The saga routes authenticate a Member, whose session the guard reads through the container.
+    const container = new Container();
+    container.registerInstance(TOKENS.PrismaClient, this.guarded);
+    fastify.decorate("container", container);
+    registerMemberSessionState(fastify, container);
 
     const cqrsBus = new CQRSBusImpl({
       eventService: this.eventService,

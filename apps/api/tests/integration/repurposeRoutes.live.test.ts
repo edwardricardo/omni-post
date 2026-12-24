@@ -22,7 +22,11 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -36,15 +40,6 @@ interface Fixture {
   authHeader: string;
   otherAuthHeader: string;
 }
-
-const tokenFor = (sub: string, accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 
 async function getJson(path: string, authHeader?: string) {
   const response = await fetch(`${API_URL}${path}`, {
@@ -67,6 +62,7 @@ async function post(path: string, authHeader?: string) {
 
 describe("Client repurpose routes integration", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -77,6 +73,7 @@ describe("Client repurpose routes integration", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `repurpose-int-${Date.now()}`;
 
     const account = await prisma.account.create({
@@ -89,6 +86,7 @@ describe("Client repurpose routes integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Repurpose",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
     const project = await prisma.project.create({
@@ -122,6 +120,7 @@ describe("Client repurpose routes integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Other",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
     const otherProject = await prisma.project.create({
@@ -134,8 +133,8 @@ describe("Client repurpose routes integration", () => {
       projectId: project.id,
       otherProjectId: otherProject.id,
       proposalId: proposal.id,
-      authHeader: tokenFor(customerUser.id, account.id),
-      otherAuthHeader: tokenFor(otherCustomerUser.id, otherAccount.id),
+      authHeader: memberBearerOf(customerUser),
+      otherAuthHeader: memberBearerOf(otherCustomerUser),
     };
   });
 
@@ -150,6 +149,7 @@ describe("Client repurpose routes integration", () => {
     await prisma.post.deleteMany({ where: { projectId: { in: projectIds } } });
     await prisma.project.deleteMany({ where: { accountId: { in: accountIds } } });
     await prisma.customerUser.deleteMany({ where: { accountId: { in: accountIds } } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
     await prisma.$disconnect();
   });

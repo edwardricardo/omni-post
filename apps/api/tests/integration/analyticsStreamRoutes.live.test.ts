@@ -12,22 +12,18 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
 
-const tokenFor = (sub: string, accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("Analytics realtime stream (SSE) integration", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let accountAId: string;
   let projectAId: string;
   let accountBId: string;
@@ -42,6 +38,7 @@ describe("Analytics realtime stream (SSE) integration", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `analytics-stream-int-${Date.now()}`;
 
     const accountA = await prisma.account.create({
@@ -59,9 +56,10 @@ describe("Analytics realtime stream (SSE) integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Stream",
         lastName: "Owner",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
-    authHeaderA = tokenFor(customerA.id, accountA.id);
+    authHeaderA = memberBearerOf(customerA);
 
     const accountB = await prisma.account.create({
       data: { email: `b-${tag}@test.com`, name: "Stream Account B" },
@@ -79,6 +77,7 @@ describe("Analytics realtime stream (SSE) integration", () => {
     await prisma.customerUser.deleteMany({
       where: { accountId: { in: [accountAId, accountBId] } },
     });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: [accountAId, accountBId] } } });
     await prisma.$disconnect();
   });

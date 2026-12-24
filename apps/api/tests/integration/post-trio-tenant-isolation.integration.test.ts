@@ -39,7 +39,6 @@ import type { PrismaClient } from "@infra/prisma";
 import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
 import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { createApp } from "../../src/index.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import {
   ambientTenantContextProvider,
   getTenantContext,
@@ -60,6 +59,7 @@ import {
 } from "@core/domain/index.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import { makeAdministratorFixtures } from "./helpers/administratorFixtures.js";
+import { makeMemberFixtures, type MemberFixtures } from "./helpers/memberFixtures.js";
 import { assertSeedChannelConfigured, createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import {
   countRows,
@@ -80,15 +80,6 @@ import {
 assertSeedChannelConfigured();
 
 const TAG = `trio-iso-${Date.now()}`;
-
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `trio-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 
 // Admin bearer for `DELETE /posts/batch`, which is `requireAdminAuth` +
 // `requirePermission(ACCOUNT_MANAGE)`: an administrator signed in through the live sign-in,
@@ -129,10 +120,14 @@ describe("Post trio — data-layer tenant isolation", () => {
   let guarded: PrismaClient;
   let app: FastifyInstance;
   let administrators: ReturnType<typeof makeAdministratorFixtures> | undefined;
+  let members: MemberFixtures;
   let columns: TrioTenantColumns;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   const controlBefore: Record<string, number> = {};
 
@@ -182,6 +177,7 @@ describe("Post trio — data-layer tenant isolation", () => {
 
   async function seedTenant(name: string): Promise<Seeded> {
     const accountId = await insertAccount(base, { tag: `${TAG}-${name}` });
+    await members.create(accountId);
     const projectId = await insertProject(base, {
       accountId,
       name: `${TAG}-${name}-project`,
@@ -202,6 +198,7 @@ describe("Post trio — data-layer tenant isolation", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
     columns = await readTrioTenantColumns(base);
 
     for (const table of ["Account", "Project", "Post", "PostContent", "PostMedia"]) {
@@ -227,6 +224,7 @@ describe("Post trio — data-layer tenant isolation", () => {
   after(async () => {
     await app?.close();
     await administrators?.remove();
+    await members.remove();
     await deleteAccountsCascade(base, [tenantA.accountId, tenantB.accountId]);
     for (const table of ["Account", "Project", "Post", "PostContent", "PostMedia"]) {
       const now = await countRows(base, table);
