@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1205  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13062 |
+| Blocks                  | 13063 |
 | Blocks with a criterion | 195   |
 
 ## Slice 2.6a
@@ -1132,7 +1132,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/client/tests/integration/SetPrimaryChannelButton.test.tsx`                                   | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/TrendsPage.test.tsx`                                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/authApiErrorBody.test.ts`                                           | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/client/tests/integration/authContext.test.tsx`                                               | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/client/tests/integration/authContext.test.tsx`                                               | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/bulkSchedulingCsvParser.test.ts`                                    | test             | 34     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/requestErrorBody.test.ts`                                           | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/client/tests/integration/requestsNameNoActor.test.ts`                                        | test             | 11     | 0          | KEEP       | machine                         | behavioural          |

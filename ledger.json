@@ -27,7 +27,7 @@
       "total": 1213
     },
     "blocks": {
-      "total": 13062,
+      "total": 13063,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12862
+        "BEHAVIOURAL": 12863
       }
     },
     "deleted": {
@@ -88968,53 +88968,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/client/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::starts in loading state while checking session",
-          "line": 55,
+          "line": 60,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "e8e5e93a661ff82ced213dadbdccbdb07449084e3d372554d5f18b5091352ab4"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::sets authenticated when session exists",
-          "line": 64,
+          "line": 69,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1add5d17957c636ae6f865199e1151bef47f55dc1f0cd63dba772ac3465f1b03"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::sets unauthenticated when no session",
-          "line": 81,
+          "line": 86,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "05101cf07a5f956a08a5c1164720f8eab758cfd657b5e9fedb9e98d88044e8a8"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::completeMfaLogin sets the user on success",
-          "line": 92,
+          "line": 97,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "b322f9c79512c0aa038ab1b6e740d60e569c3f03b37c6e8db9e994eb056adc47"
         },
         {
+          "id": "apps/client/tests/integration/authContext.test.tsx::forgets every cached answer when the API %s",
+          "line": 120,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "5a4613baec37f24fd747e512b4a2c6d42a7a1a3a949c784150349edeb06145e3"
+        },
+        {
           "id": "apps/client/tests/integration/authContext.test.tsx::clears user on logout",
-          "line": 115,
+          "line": 144,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "78387c0b5d4cb3cb2ef53ed97365842ffb226f8d072903bf87e4d38b077dda92"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::clears state even if logout API fails",
-          "line": 137,
+          "line": 166,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "02db2cc4081f0b05bf8f1e80dbed84a3feed7389fbe33bb9752f15db3e2f6597"
         },
         {
           "id": "apps/client/tests/integration/authContext.test.tsx::exposes all expected functions",
-          "line": 160,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ce360ab061ea00beb7a39ca7000eedd2839fae63fb2b1e49c2eab27ed619be0"
