@@ -527,14 +527,6 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/api (dependencies)."
     },
-    "openid-client": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "Runs the OIDC single sign-on flow of oidcRoutes.ts (discovery, PKCE, code exchange with ID-token validation) and the client-credentials handshake OpenidClientHandshakeProbe.ts makes when an administrator replaces an OIDC client secret. None of its entry points is reached today: no portal links to the OIDC login, the client's SSO settings are a dashboard body behind the F-12 gate, and no page links to the Admin /security/oidc page.",
-      "replacement": "None: discovery, PKCE and ID-token validation are not written by hand.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan rows A-TEAM-08, A-TEAM-09 and A-TEAM-10 (docs/product/plan/areas.md) describe its feature; no open row connects a caller. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in apps/api (dependencies)."
-    },
     "otplib": {
       "status": "kept",
       "grounds": "in-use",

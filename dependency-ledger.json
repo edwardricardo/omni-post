@@ -10,9 +10,9 @@
     "underFloor": 102,
     "atZero": 12,
     "underFloorWithSites": 90,
-    "kept": 100,
+    "kept": 101,
     "remove": 0,
-    "pending": 2
+    "pending": 1
   },
   "names": [
     {
@@ -4605,7 +4605,7 @@
       "bins": [],
       "verdict": "under-floor",
       "real": 1,
-      "decision": "pending",
+      "decision": "kept",
       "sites": {
         "runtime-import": {
           "production": ["packages/egress/src/guardedAgent.ts"],
