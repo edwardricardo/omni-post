@@ -1,10 +1,9 @@
 /**
  * @file offeredPlatformOptions.test.tsx
- * @description Pins the Platforms the admin portal's two plan pickers offer: the custom tab of
- *   the change-plan dialog and the bundle form of the pricing page list the Platforms the shared
- *   catalog marks `active`, in the catalog's order, and no Platform in another status. Mocks
- *   `global.fetch` for the pricing-tiers request both pickers send; next-intl's navigation is a
- *   stand-in.
+ * @description Pins the Platforms the admin portal's plan picker offers: the bundle form of the
+ *   pricing page lists the Platforms the shared catalog marks `active`, in the catalog's order, and
+ *   no Platform in another status. Mocks `global.fetch` for the pricing-tiers request the page
+ *   sends; next-intl's navigation is a stand-in.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -15,7 +14,6 @@ import type { AnchorHTMLAttributes, ReactElement } from "react";
 import { PROVIDER_NAMES } from "@shared/types";
 import enMessages from "@/messages/en.json";
 import PricingPage from "@/app/[locale]/(dashboard)/pricing/page";
-import { ChangePlanDialog } from "@/components/subscriptions/ChangePlanDialog";
 
 vi.mock("@/i18n/navigation", () => ({
   Link: ({ children, href, ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) => (
@@ -88,23 +86,6 @@ afterEach(() => {
 });
 
 describe("Platforms the admin plan pickers offer", () => {
-  it("lists only the active Platforms in the custom tab of the change-plan dialog", async () => {
-    renderWithProviders(
-      <ChangePlanDialog
-        accountId="acc-1"
-        accountName="Acme"
-        open
-        onOpenChange={vi.fn()}
-        onSuccess={vi.fn()}
-      />
-    );
-
-    await screen.findByText(enMessages.changePlan.selectPlatforms);
-
-    expect(platformButtonLabels()).toEqual(OFFERED_PLATFORMS);
-    expect(screen.getByText(`0 / ${String(OFFERED_PLATFORMS.length)}`)).toBeInTheDocument();
-  });
-
   it("lists only the active Platforms in the bundle form of the pricing page", async () => {
     renderWithProviders(<PricingPage />);
 

@@ -1,44 +1,20 @@
 /**
  * @file CustomerAccountBillingService.ts
- * @description Customer-account status + billing operations for the admin console:
- *              toggle account status (with audit), compute the per-account billing
- *              breakdown via PricingCalculator, and adjust grandfathering windows.
- *              Receives PrismaClient by injection (admin-config tables have no
- *              dedicated ports yet — backlog: hexagonal pricing/billing ports) and
- *              writes audit through the AuditLogRepository port (spine canon).
+ * @description Customer-account billing operations for the admin console: computes the
+ *              per-account billing breakdown via PricingCalculator and adjusts
+ *              grandfathering windows. It reads and writes the admin-config tables, which
+ *              have no port, through the PrismaClient it receives.
  * @layer infrastructure
  */
 
 import type { PrismaClient } from "@infra/prisma";
 import { ok, err, type Result } from "@shared/types";
 import {
-  AUDIT_ACTOR_TYPE,
-  type AuditLogRepository,
-} from "@core/domain/repositories/AuditLogRepository.js";
-import {
   PricingCalculator,
   type ProviderTier,
   type AccountTier,
   type BundleDef,
 } from "@core/domain/billing/PricingCalculator.js";
-
-/** Account status fields editable by an admin. */
-export interface UpdateAccountStatusInput {
-  isActive?: boolean;
-  name?: string;
-  email?: string;
-  phone?: string;
-}
-
-/** Public projection returned after an account-status update. */
-export interface AccountStatusView {
-  id: string;
-  email: string;
-  name: string;
-  phone: string | null;
-  isActive: boolean;
-  updatedAt: Date;
-}
 
 /** Error carrying a calculator/code + message for billing computations. */
 export interface BillingError {
@@ -84,62 +60,7 @@ export interface AccountBillingView {
  * TOKENS.CustomerAccountBillingService.
  */
 export class CustomerAccountBillingService {
-  constructor(
-    private readonly prisma: PrismaClient,
-    private readonly auditLog: AuditLogRepository
-  ) {}
-
-  /**
-   * @method updateAccountStatus
-   * @description Apply admin edits to a customer account and audit the change.
-   * @param accountId - Customer Account ID
-   * @param body - Editable status fields
-   * @param adminUserId - Acting admin (for the audit trail), if present
-   * @returns Ok(view) or Err("NOT_FOUND")
-   */
-  async updateAccountStatus(
-    accountId: string,
-    body: UpdateAccountStatusInput,
-    adminUserId?: string
-  ): Promise<Result<AccountStatusView, "NOT_FOUND">> {
-    const account = await this.prisma.account.findUnique({ where: { id: accountId } });
-    if (!account) {
-      return err("NOT_FOUND");
-    }
-
-    const updatedAccount = await this.prisma.account.update({
-      where: { id: accountId },
-      data: {
-        ...(body.isActive !== undefined && { isActive: body.isActive }),
-        ...(body.name !== undefined && { name: body.name }),
-        ...(body.email !== undefined && { email: body.email }),
-        ...(body.phone !== undefined && { phone: body.phone }),
-      },
-      select: { id: true, email: true, name: true, phone: true, isActive: true, updatedAt: true },
-    });
-
-    if (adminUserId) {
-      await this.auditLog.create({
-        action: "ACCOUNT_UPDATE",
-        actorType: AUDIT_ACTOR_TYPE.ADMIN,
-        resource: "Account",
-        resourceId: accountId,
-        userId: adminUserId,
-        success: true,
-        details: {
-          changes: {
-            ...(body.isActive !== undefined && {
-              isActive: { from: account.isActive, to: body.isActive },
-            }),
-            ...(body.name !== undefined && { name: { from: account.name, to: body.name } }),
-          },
-          updatedBy: adminUserId,
-        },
-      });
-    }
-
-    return ok(updatedAccount);
-  }
+  constructor(private readonly prisma: PrismaClient) {}
 
   /**
    * @method getAccountBilling

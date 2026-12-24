@@ -392,11 +392,7 @@ export function setupServices(container: Container): void {
   );
   container.register<CustomerAccountBillingService>(
     TOKENS.CustomerAccountBillingService,
-    () =>
-      new CustomerAccountBillingService(
-        container.resolve(TOKENS.PrismaClient),
-        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository)
-      ),
+    () => new CustomerAccountBillingService(container.resolve(TOKENS.PrismaClient)),
     true
   );
   container.register<PricingAdminService>(
