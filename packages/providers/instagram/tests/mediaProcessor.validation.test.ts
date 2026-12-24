@@ -24,6 +24,7 @@ const { execFileMockFn, probeDataRef } = vi.hoisted(() => {
     (
       cmd: string,
       _args: string[],
+      _options: { timeout: number },
       callback: (error: Error | null, result: { stdout: string; stderr: string }) => void
     ) => {
       if (cmd === "ffprobe") {
@@ -147,6 +148,7 @@ describe("InstagramMediaProcessor (validation)", { concurrent: false }, () => {
       (
         cmd: string,
         args: string[],
+        _options: { timeout: number },
         callback: (error: Error | null, result: { stdout: string; stderr: string }) => void
       ) => {
         if (cmd === "ffprobe") {

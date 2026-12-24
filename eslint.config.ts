@@ -37,12 +37,19 @@ const typeAwareBackendPaths = [
   "apps/api/src/infrastructure/**/*.ts",
 ];
 
-// The servers' code: everything that runs outside a browser and answers for an address someone gave.
+// The servers' code: every package but the ones named here, so a new one is read from its first file.
 const serverPaths = [
-  "apps/api/src/**/*.ts",
-  "apps/workers/src/**/*.ts",
-  "packages/{api-common,ports}/src/**/*.ts",
-  "packages/{adapters,core,monitoring,observability,providers}/*/src/**/*.ts",
+  "apps/{api,workers}/{src,scripts}/**/*.ts",
+  "infra/**/*.ts",
+  "packages/*/src/**/*.ts",
+  "packages/*/*/src/**/*.ts",
+];
+
+// The guard itself, and the packages that run in a browser, where the user's own machine asks.
+const notServerPaths = [
+  "packages/egress/**",
+  "packages/{query-client,ui}/**",
+  "packages/observability/{browser-logger,sentry-next}/**",
 ];
 
 const EGRESS_MESSAGE =
@@ -461,14 +468,19 @@ export default defineConfig([
   // ones to a fixed host too, so there is no exception to argue: the platform's fetch and the
   // modules that open a connection of their own are refused. A type import opens nothing, and a
   // server that only listens takes createServer. It reads names: an SDK that carries a transport of
-  // its own, or a child process that opens a connection, is outside its sight, and the ADR of the
-  // guarded egress lists them. The block may leave when the runtime itself refuses a connection to
-  // a private address. guardedEgressLint.test.ts holds each way around it.
+  // its own, a child process that opens a connection, a module imported at run time and an alias of
+  // the global object are outside its sight, and the ADR of the guarded egress lists them. The
+  // blocks may leave when the runtime itself refuses a connection to a private address.
+  // guardedEgressLint.test.ts holds each way around it. The kernel's globals are in its own block.
   {
     files: serverPaths,
-    ignores: [...testFiles, "packages/observability/{browser-logger,sentry-next}/**"],
+    ignores: [...testFiles, ...notServerPaths, "packages/shared/**"],
+    rules: { "no-restricted-globals": ["error", ...EGRESS_GLOBALS] },
+  },
+  {
+    files: serverPaths,
+    ignores: [...testFiles, ...notServerPaths],
     rules: {
-      "no-restricted-globals": ["error", ...EGRESS_GLOBALS],
       "no-restricted-properties": [
         "error",
         ...["globalThis", "global"].map((object) => ({
@@ -487,9 +499,25 @@ export default defineConfig([
               allowTypeImports: true,
               message: EGRESS_MESSAGE,
             })),
-            ...["node:net", "net", "node:tls", "tls", "undici", "axios", "got", "node-fetch"].map(
-              (name) => ({ name, allowTypeImports: true, message: EGRESS_MESSAGE })
-            ),
+            ...[
+              "node:net",
+              "net",
+              "node:tls",
+              "tls",
+              "node:dgram",
+              "dgram",
+              "undici",
+              "axios",
+              "got",
+              "node-fetch",
+            ].map((name) => ({ name, allowTypeImports: true, message: EGRESS_MESSAGE })),
+          ],
+          patterns: [
+            {
+              group: ["undici/*", "**/egress/src/**"],
+              allowTypeImports: true,
+              message: EGRESS_MESSAGE,
+            },
           ],
         },
       ],

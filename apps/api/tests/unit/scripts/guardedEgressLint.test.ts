@@ -48,12 +48,30 @@ describe("the lint block of the servers' outgoing requests", () => {
     "packages/observability/logger/src/zzFixture.ts",
     "packages/providers/x/src/features/zzFixture.ts",
     "packages/shared/src/zzFixture.ts",
+    "packages/api-errors/src/zzFixture.ts",
+    "packages/i18n/src/zzFixture.ts",
+    "packages/one-added-tomorrow/src/zzFixture.ts",
+    "infra/prisma/src/zzFixture.ts",
+    "apps/api/scripts/zzFixture.ts",
   ])("reads %s", async (file) => {
     expect(await reportedLines(file, REQUEST)).toEqual([1]);
   });
 
   it.each([
     ["the platform's fetch as a value", "export const send = fetch;\n"],
+    ["an event stream", 'export const s = new EventSource("https://example.com/");\n'],
+    [
+      "a module that sends datagrams",
+      'import { createSocket } from "node:dgram";\nexport const s = createSocket;\n',
+    ],
+    [
+      "undici by a path inside it",
+      'import { request } from "undici/index.js";\nexport const s = request;\n',
+    ],
+    [
+      "the guard's own parts, which take another policy",
+      'import { createGuardedFetch } from "../../../packages/egress/src/guardedFetch.js";\nexport const s = createGuardedFetch;\n',
+    ],
     ["fetch through globalThis", 'export const a = globalThis.fetch("https://example.com/");\n'],
     ["fetch through global", 'export const a = global.fetch("https://example.com/");\n'],
     ["fetch by a computed name", 'export const send = globalThis["fetch"];\n'],

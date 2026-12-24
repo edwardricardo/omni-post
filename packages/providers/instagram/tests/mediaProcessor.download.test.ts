@@ -19,7 +19,15 @@ import {
 type ExecFileCallback = (error: Error | null, result: { stdout: string; stderr: string }) => void;
 
 const { execFile } = vi.hoisted(() => ({
-  execFile: vi.fn<(program: string, args: string[], done: ExecFileCallback) => void>(),
+  execFile:
+    vi.fn<
+      (
+        program: string,
+        args: string[],
+        options: { timeout: number },
+        done: ExecFileCallback
+      ) => void
+    >(),
 }));
 
 vi.mock("node:child_process", () => ({ execFile }));
@@ -84,7 +92,7 @@ describe("InstagramMediaProcessor, the video its programs read", () => {
         request.url === VIDEO_URL ? mediaAnswer() : new Response(null, { status: 204 })
       )
     );
-    execFile.mockImplementation((program, args, done) => {
+    execFile.mockImplementation((program, args, _options, done) => {
       const input = inputOf(program, args);
       const run = async (): Promise<string> => {
         const bytes = existsSync(input) ? await readFile(input, "utf8") : "";
@@ -120,16 +128,28 @@ describe("InstagramMediaProcessor, the video its programs read", () => {
     expect(started.flatMap(({ args }) => args).join(" ")).not.toContain("media.example.com");
   });
 
-  it("closes both programs to every protocol but file, ahead of the input it governs", async () => {
+  it.each([
+    ["every protocol but file", "-protocol_whitelist", "file"],
+    ["every container but MP4 and QuickTime", "-format_whitelist", "mov"],
+  ])("closes both programs to %s, ahead of the input it governs", async (_what, name, value) => {
     await processor.optimizeForReels(VIDEO_URL);
 
-    const whitelists = started.map(({ program, args }) => {
-      const option = args.indexOf("-protocol_whitelist");
+    const options = started.map(({ program, args }) => {
+      const option = args.indexOf(name);
       return [args[option + 1], option >= 0 && option < args.indexOf(inputOf(program, args))];
     });
-    expect(whitelists).toEqual([
-      ["file", true],
-      ["file", true],
+    expect(options).toEqual([
+      [value, true],
+      [value, true],
+    ]);
+  });
+
+  it("bounds both programs in time", async () => {
+    await processor.optimizeForReels(VIDEO_URL);
+
+    expect(execFile.mock.calls.map(([program, , options]) => [program, options])).toEqual([
+      ["ffprobe", { timeout: 30_000 }],
+      ["ffmpeg", { timeout: 180_000 }],
     ]);
   });
 

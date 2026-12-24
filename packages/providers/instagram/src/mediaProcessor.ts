@@ -38,8 +38,19 @@ const execFileAsync = promisify(execFile);
  */
 const FILE_PROTOCOL_ONLY = ["-protocol_whitelist", "file"] as const;
 
-/** Bounds a download, so a server that never ends its answer holds neither the call nor the disk. */
+/**
+ * The one container the two programs read: MP4 and QuickTime, the two Instagram takes for a video,
+ * which one demuxer opens. A playlist names files of the machine that reads it, so its demuxers
+ * stay closed (`format_whitelist`, https://ffmpeg.org/ffmpeg-formats.html, "Format Options").
+ */
+const VIDEO_CONTAINER_ONLY = ["-format_whitelist", "mov"] as const;
+
+/** Bounds a download in time, so a server that never ends its answer does not hold the call. */
 const DOWNLOAD_TIMEOUT_MS = 120_000;
+
+/** Bounds each program, so a file that hangs one leaves neither the program nor the file behind. */
+const PROBE_TIMEOUT_MS = 30_000;
+const ENCODE_TIMEOUT_MS = 180_000;
 
 interface VideoMetadata {
   duration: number;
@@ -93,16 +104,21 @@ export class InstagramMediaProcessor {
    * Reads the metadata of a video on the disk with ffprobe.
    */
   private async probeVideo(videoPath: string): Promise<VideoMetadata> {
-    const { stdout } = await execFileAsync("ffprobe", [
-      "-v",
-      "quiet",
-      "-print_format",
-      "json",
-      "-show_streams",
-      "-show_format",
-      ...FILE_PROTOCOL_ONLY,
-      videoPath,
-    ]);
+    const { stdout } = await execFileAsync(
+      "ffprobe",
+      [
+        "-v",
+        "quiet",
+        "-print_format",
+        "json",
+        "-show_streams",
+        "-show_format",
+        ...FILE_PROTOCOL_ONLY,
+        ...VIDEO_CONTAINER_ONLY,
+        videoPath,
+      ],
+      { timeout: PROBE_TIMEOUT_MS }
+    );
 
     const probeData = JSON.parse(stdout);
     const videoStream = (probeData.streams as Record<string, unknown>[]).find(
@@ -143,7 +159,7 @@ export class InstagramMediaProcessor {
 
     return circuitBreaker.call("media-analysis", "get-metadata", metadataCall, [], {
       // The whole download, and the seconds ffprobe takes over the file.
-      timeout: DOWNLOAD_TIMEOUT_MS + 30000,
+      timeout: DOWNLOAD_TIMEOUT_MS + PROBE_TIMEOUT_MS,
       maxRetries: 2,
       baseDelay: 1000,
       jitterEnabled: true,
@@ -194,6 +210,7 @@ export class InstagramMediaProcessor {
 
       const args: string[] = [
         ...FILE_PROTOCOL_ONLY,
+        ...VIDEO_CONTAINER_ONLY,
         "-i",
         videoPath,
         "-t",
@@ -216,7 +233,7 @@ export class InstagramMediaProcessor {
         outputPath,
       ];
 
-      await execFileAsync("ffmpeg", args);
+      await execFileAsync("ffmpeg", args, { timeout: ENCODE_TIMEOUT_MS });
 
       // Upload optimized video to storage
       const { createS3StorageAdapter } = await import("@adapters/storage-s3");

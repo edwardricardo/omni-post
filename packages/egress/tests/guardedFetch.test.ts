@@ -8,6 +8,7 @@
  */
 import { createServer, type Server } from "node:http";
 import type { AddressInfo } from "node:net";
+import { Agent } from "undici";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { HTTP_ERRORS } from "@shared/types";
 import type { ConnectionPolicy } from "../src/guardedAgent.js";
@@ -161,6 +162,11 @@ describe("guardedFetch", () => {
     "http://2130706433:PORT/",
     "http://0x7f000001:PORT/",
     "http://0177.0.0.1:PORT/",
+    "http://127.0.0.1.:PORT/",
+    "http://\uFF11\uFF12\uFF17.0.0.1:PORT/",
+    "http://[::7f00:1]:PORT/",
+    "http://[64:ff9b::7f00:1]:PORT/",
+    "http://[2002:7f00:1::]:PORT/",
     "http://169.254.169.254/latest/meta-data/",
     "http://10.0.0.1/",
   ])("refuses %s, and nothing on this machine is asked", async (address) => {
@@ -176,6 +182,22 @@ describe("guardedFetch", () => {
       await expect(guardedFetch(address)).rejects.toMatchObject(REFUSED);
     }
   );
+
+  it("refuses the address when the caller brings a dispatcher of its own", async () => {
+    const dispatcher = new Agent();
+    const address = `http://127.0.0.1:${port}/`;
+    requests = 0;
+
+    await expect(guardedFetch(address, { dispatcher } as RequestInit)).rejects.toMatchObject(
+      REFUSED
+    );
+    await expect(
+      guardedFetch(new Request(address, { dispatcher } as RequestInit))
+    ).rejects.toMatchObject(REFUSED);
+
+    expect(requests).toBe(0);
+    await dispatcher.close();
+  });
 
   it("refuses the address of a Request object too", async () => {
     const request = new Request(`http://127.0.0.1:${port}/`, { method: "POST", body: "x" });

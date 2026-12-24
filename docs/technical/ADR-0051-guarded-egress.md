@@ -44,8 +44,9 @@ nothing of where a name resolves nor of where a redirection leads.
    in the log.
 8. The core imports no transport: a service of the core that sends a request receives the function,
    or `HttpClientPort`, from the composition root.
-9. A lint rule refuses the platform's `fetch` and the modules that open connections in the servers'
-   code (`eslint.config.ts`; `guardedEgressLint.test.ts` holds its red path).
+9. A lint rule refuses the platform's `fetch` and the modules that open connections in every package
+   and every script of the servers but the ones it names, which are the guard itself and the packages
+   that run in a browser (`eslint.config.ts`; `guardedEgressLint.test.ts` holds its red path).
 
 ## Rationale
 
@@ -68,7 +69,9 @@ nothing of where a name resolves nor of where a redirection leads.
   YouTube, the AWS client of the storage, Sentry and the OpenTelemetry exporter. An SDK whose
   address someone gives receives `guardedFetch` through its own option, as `openid-client` does.
 - **`ffmpeg` and `ffprobe`**, child processes: they open no connection of ours to guard, so they are
-  given a local file and never an address.
+  given a local file and never an address, one container format and a limit of time.
+- **What the lint rule cannot read**, because it reads names: a module imported at run time, an alias
+  of the global object and a plain JavaScript script. The review of a change holds those.
 - **PostgreSQL and Redis**, which are internal by design.
 - **The portals**: their servers send to the backend alone, whose address is the operator's.
 - **An address of ours that is public.** The guard knows ranges, not owners.
