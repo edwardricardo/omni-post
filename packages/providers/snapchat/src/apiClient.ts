@@ -1,7 +1,7 @@
 /**
  * @file apiClient.ts
  * @description Snapchat API client for interacting with the Snapchat Ads/Public Profile API.
- *              Uses fetch() with circuit breaker protection for all API calls.
+ *              Every API call goes through the guarded fetch, with circuit breaker protection.
  *              Handles media uploads, story creation, credential validation, and analytics.
  * @layer infrastructure
  */
@@ -11,6 +11,8 @@ import {
   ANALYTICS_CB_OPTIONS,
   hashCallScope,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
+import { downloadMedia } from "@providers/shared";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 import type {
@@ -41,7 +43,7 @@ const SNAPCHAT_API_BASE = "https://adsapi.snapchat.com/v1";
 /**
  * @class SnapchatApiClient
  * @description Client for the Snapchat Ads API. All methods use circuit breaker
- *              protection and return structured responses. Uses native fetch().
+ *              protection and return structured responses.
  */
 export class SnapchatApiClient {
   private credentials: SnapchatCredentials;
@@ -57,7 +59,7 @@ export class SnapchatApiClient {
    */
   async validateCredentials(): Promise<SnapchatOrganizationsResponse> {
     const apiCall = async (): Promise<SnapchatOrganizationsResponse> => {
-      const response = await fetch(`${SNAPCHAT_API_BASE}/me/organizations`, {
+      const response = await guardedFetch(`${SNAPCHAT_API_BASE}/me/organizations`, {
         method: "GET",
         headers: this.buildHeaders(),
       });
@@ -101,17 +103,17 @@ export class SnapchatApiClient {
     mediaType: string = "image/jpeg"
   ): Promise<SnapchatMediaUploadResponse> {
     const apiCall = async (): Promise<SnapchatMediaUploadResponse> => {
-      const mediaResponse = await fetch(mediaUrl);
-      if (!mediaResponse.ok) {
+      const download = await downloadMedia(mediaUrl);
+      if (!download.ok) {
         throw new Error(
-          `Failed to fetch media: ${mediaResponse.status} ${mediaResponse.statusText}`
+          `Failed to fetch media: ${download.error.status} ${download.error.statusText}`
         );
       }
 
-      const mediaBuffer = await mediaResponse.arrayBuffer();
-      const resolvedType = mediaResponse.headers.get("content-type") || mediaType;
+      const mediaBuffer = download.value.data;
+      const resolvedType = download.value.contentType || mediaType;
 
-      const createResponse = await fetch(
+      const createResponse = await guardedFetch(
         `${SNAPCHAT_API_BASE}/organizations/${this.credentials.organizationId}/media`,
         {
           method: "POST",
@@ -135,7 +137,7 @@ export class SnapchatApiClient {
       const createData: unknown = await createResponse.json();
       const mediaId = extractMediaId(createData);
 
-      const uploadResponse = await fetch(`${SNAPCHAT_API_BASE}/media/${mediaId}/upload`, {
+      const uploadResponse = await guardedFetch(`${SNAPCHAT_API_BASE}/media/${mediaId}/upload`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${this.credentials.accessToken}`,
@@ -190,7 +192,7 @@ export class SnapchatApiClient {
         ...(caption && { headline: caption.substring(0, 250) }),
       };
 
-      const response = await fetch(
+      const response = await guardedFetch(
         `${SNAPCHAT_API_BASE}/organizations/${this.credentials.organizationId}/creatives`,
         {
           method: "POST",
@@ -232,7 +234,7 @@ export class SnapchatApiClient {
    */
   async getStoryAnalytics(creativeId: string): Promise<SnapchatStoryAnalytics> {
     const apiCall = async (): Promise<SnapchatStoryAnalytics> => {
-      const response = await fetch(
+      const response = await guardedFetch(
         `${SNAPCHAT_API_BASE}/creatives/${creativeId}/stats` +
           `?granularity=TOTAL&fields=total_views,unique_views,screenshots,swipe_ups,shares`,
         { method: "GET", headers: this.buildHeaders() }

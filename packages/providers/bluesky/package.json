@@ -24,6 +24,7 @@
   },
   "dependencies": {
     "@atproto/api": "0.33.3",
+    "@packages/egress": "workspace:*",
     "@ports/core": "workspace:*",
     "@providers/shared": "workspace:*",
     "@shared/types": "workspace:*",

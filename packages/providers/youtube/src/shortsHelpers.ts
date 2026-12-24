@@ -8,6 +8,7 @@
 import { Readable } from "stream";
 import { youtube_v3 } from "@googleapis/youtube";
 import { createLogger } from "@observability/logger";
+import { downloadMedia } from "@providers/shared";
 
 const logger = createLogger("provider:youtube:shorts");
 
@@ -97,11 +98,10 @@ export async function uploadCustomThumbnail(
   thumbnailUrl: string
 ): Promise<void> {
   try {
-    const thumbnailResponse = await fetch(thumbnailUrl);
-    if (!thumbnailResponse.ok) return;
+    const thumbnail = await downloadMedia(thumbnailUrl);
+    if (!thumbnail.ok) return;
 
-    const thumbnailBuffer = await thumbnailResponse.arrayBuffer();
-    const thumbnailStream = Readable.from(Buffer.from(thumbnailBuffer));
+    const thumbnailStream = Readable.from(Buffer.from(thumbnail.value.data));
 
     await youtube.thumbnails.set({
       videoId,

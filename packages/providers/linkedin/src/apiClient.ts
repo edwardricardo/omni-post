@@ -11,6 +11,7 @@ import {
   METADATA_CB_OPTIONS,
   hashCallScope,
 } from "@adapters/external-apis";
+import { guardedFetch } from "@packages/egress";
 import client from "prom-client";
 import { createLogger } from "@observability/logger";
 import type {
@@ -123,7 +124,7 @@ export class LinkedInApiClient {
    */
   async createPost(payload: LinkedInPostPayload): Promise<LinkedInPostResponse> {
     const apiCall = async (): Promise<LinkedInPostResponse> => {
-      const response = await fetch(`${LINKEDIN_API_BASE}/rest/posts`, {
+      const response = await guardedFetch(`${LINKEDIN_API_BASE}/rest/posts`, {
         method: "POST",
         headers: { ...COMMON_HEADERS, Authorization: `Bearer ${this.credentials.accessToken}` },
         body: JSON.stringify(payload),
@@ -212,7 +213,7 @@ export class LinkedInApiClient {
     contentType: string
   ): Promise<void> {
     const apiCall = async (): Promise<void> => {
-      const response = await fetch(uploadUrl, {
+      const response = await guardedFetch(uploadUrl, {
         method: "PUT",
         headers: {
           "Content-Type": contentType,
@@ -415,7 +416,7 @@ export class LinkedInApiClient {
       Authorization: `Bearer ${this.credentials.accessToken}`,
     };
 
-    const response = await fetch(url, {
+    const response = await guardedFetch(url, {
       method,
       headers,
       ...(body !== undefined ? { body: JSON.stringify(body) } : {}),

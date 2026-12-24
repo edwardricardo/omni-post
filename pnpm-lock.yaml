@@ -842,6 +842,9 @@ importers:
       '@packages/api-common':
         specifier: workspace:*
         version: link:../../packages/api-common
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../packages/egress
       '@paddle/paddle-node-sdk':
         specifier: 3.13.0
         version: 3.13.0
@@ -3057,6 +3060,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3072,6 +3078,9 @@ importers:
       '@atproto/api':
         specifier: 0.33.3
         version: 0.33.3
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3164,6 +3173,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3204,6 +3216,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3241,6 +3256,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3278,6 +3296,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3309,6 +3330,9 @@ importers:
 
   packages/providers/shared:
     dependencies:
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3343,6 +3367,9 @@ importers:
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3377,6 +3404,9 @@ importers:
       '@adapters/external-apis':
         specifier: workspace:*
         version: link:../../adapters/external-apis
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports
@@ -3408,6 +3438,9 @@ importers:
 
   packages/providers/threads:
     dependencies:
+      '@packages/egress':
+        specifier: workspace:*
+        version: link:../../egress
       '@ports/core':
         specifier: workspace:*
         version: link:../../ports

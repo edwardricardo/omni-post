@@ -8,7 +8,7 @@ import { youtube, youtube_v3 } from "@googleapis/youtube";
 import { OAuth2Client } from "google-auth-library";
 import { Readable } from "stream";
 import { hashCallScope } from "@adapters/external-apis";
-import { ProviderError } from "@providers/shared";
+import { downloadMedia, ProviderError } from "@providers/shared";
 
 // ─── Re-export types so existing consumers keep working ──────────────────────
 export type { ShortsUploadRequest, ShortsResponse } from "./shortsTypes.js";
@@ -75,16 +75,15 @@ export class YouTubeShortsService {
       await this.refreshTokenIfNeeded();
 
       // Fetch the video file
-      const videoResponse = await fetch(request.videoUrl);
-      if (!videoResponse.ok) {
+      const video = await downloadMedia(request.videoUrl);
+      if (!video.ok) {
         throw ProviderError.externalService(
           "youtube",
-          `Failed to fetch video: ${videoResponse.status} ${videoResponse.statusText}`
+          `Failed to fetch video: ${video.error.status} ${video.error.statusText}`
         );
       }
 
-      const videoBuffer = await videoResponse.arrayBuffer();
-      const videoStream = Readable.from(Buffer.from(videoBuffer));
+      const videoStream = Readable.from(Buffer.from(video.value.data));
 
       const optimizedTitle = optimizeTitleForShorts(request.title);
       const optimizedDescription = optimizeDescriptionForShorts(request.description);

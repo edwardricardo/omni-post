@@ -10,6 +10,7 @@ import {
   METADATA_CB_OPTIONS,
   hashCallScope,
 } from "@adapters/external-apis";
+import { downloadMedia } from "@providers/shared";
 import client from "prom-client";
 import { TwitterApi, type SendTweetV2Params, type TweetV2, type UserV2 } from "twitter-api-v2";
 import { createLogger } from "@observability/logger";
@@ -238,15 +239,15 @@ export class XApiClient {
   async uploadMedia(mediaUrl: string): Promise<XUploadResponse> {
     const apiCall = async (): Promise<XUploadResponse> => {
       // First, fetch the media from the URL
-      const mediaResponse = await fetch(mediaUrl);
-      if (!mediaResponse.ok) {
+      const download = await downloadMedia(mediaUrl);
+      if (!download.ok) {
         throw new Error(
-          `Failed to fetch media: ${mediaResponse.status} ${mediaResponse.statusText}`
+          `Failed to fetch media: ${download.error.status} ${download.error.statusText}`
         );
       }
 
-      const mediaBuffer = await mediaResponse.arrayBuffer();
-      const mediaType = mediaResponse.headers.get("content-type") || "image/jpeg";
+      const mediaBuffer = download.value.data;
+      const mediaType = download.value.contentType || "image/jpeg";
 
       // Upload using twitter-api-v2 library (automatically handles v2 endpoints)
       const mediaId = await this.twitterApi.v1.uploadMedia(Buffer.from(mediaBuffer), {

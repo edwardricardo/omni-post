@@ -6,6 +6,7 @@
  */
 import { FacebookApiClient, FacebookCredentials } from "../apiClient.js";
 import { createLogger } from "@observability/logger";
+import { guardedFetch } from "@packages/egress";
 
 const logger = createLogger("provider:facebook:reels");
 
@@ -206,7 +207,7 @@ export class FacebookReelsApi {
     description?: string
   ): Promise<{ id: string; uploadSessionId?: string }> {
     // For large videos, use resumable upload
-    const videoResponse = await fetch(videoUrl);
+    const videoResponse = await guardedFetch(videoUrl);
     const videoSize = parseInt(videoResponse.headers.get("content-length") || "0");
 
     if (videoSize > 50 * 1024 * 1024) {
@@ -252,7 +253,7 @@ export class FacebookReelsApi {
     const uploadSessionId = initResult.upload_session_id;
 
     // Step 2: Upload video chunks
-    const videoResponse = await fetch(videoUrl);
+    const videoResponse = await guardedFetch(videoUrl);
     const videoBuffer = await videoResponse.arrayBuffer();
     const chunkSize = 4 * 1024 * 1024; // 4MB chunks
     let offset = 0;
@@ -301,7 +302,7 @@ export class FacebookReelsApi {
    * Get file size from URL
    */
   private async getFileSize(url: string): Promise<number> {
-    const response = await fetch(url, { method: "HEAD" });
+    const response = await guardedFetch(url, { method: "HEAD" });
     return parseInt(response.headers.get("content-length") || "0");
   }
 
