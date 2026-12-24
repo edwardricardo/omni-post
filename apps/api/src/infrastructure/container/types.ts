@@ -277,6 +277,9 @@ export const TOKENS = {
   EmailPort: Symbol.for("EmailPort"),
   PasswordHasher: Symbol.for("PasswordHasher"),
   CustomerTokenService: Symbol.for("CustomerTokenService"),
+  // `SessionStatePort` over the Members' sessions, and the marker of a closed one it reads.
+  CustomerSessionState: Symbol.for("CustomerSessionState"),
+  SessionRevocationPort: Symbol.for("SessionRevocationPort"),
   ReferralRewardMailer: Symbol.for("ReferralRewardMailer"),
   WelcomeMailer: Symbol.for("WelcomeMailer"),
   TeamInvitationMailer: Symbol.for("TeamInvitationMailer"),

@@ -5,11 +5,10 @@
  */
 
 import { type Result, ok, err } from "@shared/types";
-import type { CachePort } from "@ports/core";
+import type { SessionRevocationPort } from "@ports/core";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { CustomerTokenService } from "@core/domain/repositories/CustomerTokenService.js";
 import { randomBytes } from "crypto";
-import { CUSTOMER_REVOKED_SESSION_PREFIX } from "./LogoutCustomerUseCase.js";
 
 /** Error code union */
 export type RefreshCustomerTokenError =
@@ -33,13 +32,18 @@ export interface RefreshCustomerTokenOutput {
 export class RefreshCustomerTokenUseCase {
   constructor(
     private readonly customerUserRepo: CustomerUserRepository,
-    private readonly cache: CachePort,
+    private readonly revocations: SessionRevocationPort,
     private readonly tokenService: CustomerTokenService
   ) {}
 
   /**
    * @method execute
-   * @description Verifies the refresh token and issues new token pair.
+   * @description Verifies the refresh token, that its session was not revoked and that its user is
+   *   active, and issues a new token pair.
+   * @param input - The refresh token presented
+   * @returns The new pair; `INVALID_TOKEN` for a token that does not verify or a revoked session,
+   *   `USER_NOT_FOUND`, `USER_INACTIVE`, or `INTERNAL_ERROR` when the session's marker cannot be
+   *   read or a dependency raises
    */
   async execute(
     input: RefreshCustomerTokenInput
@@ -52,11 +56,11 @@ export class RefreshCustomerTokenUseCase {
       }
       const payload = verifyResult.value;
 
-      // Reject if the session was revoked via logout — gates token reissue
-      // on the cache-backed blacklist set by `LogoutCustomerUseCase`.
-      const revoked = await this.cache.has(CUSTOMER_REVOKED_SESSION_PREFIX + payload.sessionId);
-      if (revoked) {
-        return err("INVALID_TOKEN");
+      // Reject a session `LogoutCustomerUseCase` marked, and one whose marker could not be
+      // read: a store that does not answer has not said that the session is open.
+      const revoked = await this.revocations.isRevoked(payload.sessionId);
+      if (!revoked.ok || revoked.value) {
+        return err(revoked.ok ? "INVALID_TOKEN" : "INTERNAL_ERROR");
       }
 
       // Verify user still exists and is active

@@ -41,7 +41,7 @@ function makeChallengeStore(): MfaChallengeStorePort {
 }
 import { Argon2PasswordHasher } from "../../src/infrastructure/adapters/Argon2PasswordHasher.js";
 import { CustomerTokenServiceAdapter } from "../../src/infrastructure/adapters/CustomerTokenServiceAdapter.js";
-import { InMemoryCacheAdapter } from "@adapters/cache-redis";
+import { InMemorySessionRevocationAdapter } from "@adapters/cache-redis";
 import { CustomerUser } from "@core/domain/entities/CustomerUser.js";
 import { Account } from "@core/domain/entities/Account.js";
 import { AccountId } from "@core/domain/value-objects/EntityId.js";
@@ -772,13 +772,13 @@ describe("LoginCustomerUseCase", () => {
 describe("RefreshCustomerTokenUseCase", () => {
   let useCase: RefreshCustomerTokenUseCase;
   let customerUserRepo: ReturnType<typeof makeCustomerUserRepo>;
-  let cache: InMemoryCacheAdapter;
+  let revocations: InMemorySessionRevocationAdapter;
 
   beforeEach(() => {
     vi.clearAllMocks();
     customerUserRepo = makeCustomerUserRepo();
-    cache = new InMemoryCacheAdapter();
-    useCase = new RefreshCustomerTokenUseCase(customerUserRepo, cache, tokenService);
+    revocations = new InMemorySessionRevocationAdapter();
+    useCase = new RefreshCustomerTokenUseCase(customerUserRepo, revocations, tokenService);
   });
 
   it("returns INVALID_TOKEN for garbage input", async () => {
@@ -832,7 +832,7 @@ describe("RefreshCustomerTokenUseCase", () => {
     const { signCustomerRefreshToken } = await import("../../src/auth/customerJwt.js");
     const token = signCustomerRefreshToken("user-123", "session-revoked");
     // Revoke the session before the refresh attempt
-    const logoutUseCase = new LogoutCustomerUseCase(cache, tokenService);
+    const logoutUseCase = new LogoutCustomerUseCase(revocations, tokenService);
     await logoutUseCase.execute({ refreshToken: token });
 
     const result = await useCase.execute({ refreshToken: token });
@@ -843,12 +843,12 @@ describe("RefreshCustomerTokenUseCase", () => {
 });
 
 describe("LogoutCustomerUseCase", () => {
-  let cache: InMemoryCacheAdapter;
+  let revocations: InMemorySessionRevocationAdapter;
   let useCase: LogoutCustomerUseCase;
 
   beforeEach(() => {
-    cache = new InMemoryCacheAdapter();
-    useCase = new LogoutCustomerUseCase(cache, tokenService);
+    revocations = new InMemorySessionRevocationAdapter();
+    useCase = new LogoutCustomerUseCase(revocations, tokenService);
   });
 
   it("returns ok and is a no-op when refreshToken is null", async () => {
@@ -862,8 +862,8 @@ describe("LogoutCustomerUseCase", () => {
     const result = await useCase.execute({ refreshToken: "not-a-jwt" });
 
     assert.ok(result.ok);
-    // Cache should be empty — nothing to revoke from a malformed token
-    expect(await cache.has("customer-session-revoked:any")).toBe(false);
+    // No marker — nothing to revoke from a malformed token
+    expect(await revocations.isRevoked("any")).toEqual(ok(false));
   });
 
   it("revokes the session id encoded in a valid refresh token", async () => {
@@ -873,7 +873,7 @@ describe("LogoutCustomerUseCase", () => {
     const result = await useCase.execute({ refreshToken: token });
 
     assert.ok(result.ok);
-    expect(await cache.has("customer-session-revoked:session-abc")).toBe(true);
+    expect(await revocations.isRevoked("session-abc")).toEqual(ok(true));
   });
 });
 

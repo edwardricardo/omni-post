@@ -36,7 +36,7 @@ import { type PrismaClient } from "@infra/prisma";
 import type { TenantContextProvider } from "@infra/prisma/extensions/tenantGuard.js";
 import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { ok } from "@shared/types";
-import { InMemoryCacheAdapter } from "@adapters/cache-redis";
+import { InMemorySessionRevocationAdapter } from "@adapters/cache-redis";
 import { RegisterCustomerUseCase } from "@core/customer-auth/RegisterCustomerUseCase.js";
 import type { DeletedAccountNoticeMailer } from "@core/domain/repositories/DeletedAccountNoticeMailer.js";
 import { LoginCustomerUseCase } from "@core/customer-auth/LoginCustomerUseCase.js";
@@ -255,7 +255,11 @@ describe("Customer password reset — persisted outcomes through the guarded cli
     );
     container.registerInstance(
       TOKENS.RefreshCustomerTokenUseCase,
-      new RefreshCustomerTokenUseCase(customerUserRepo, new InMemoryCacheAdapter(), tokenService)
+      new RefreshCustomerTokenUseCase(
+        customerUserRepo,
+        new InMemorySessionRevocationAdapter(),
+        tokenService
+      )
     );
     container.registerInstance(
       TOKENS.RequestPasswordResetUseCase,
