@@ -365,6 +365,7 @@ describe("commentRoutes Integration Tests", () => {
       // Moderation does not exist yet: only the comment author can delete.
       authorToken = signCustomerAccessToken({
         sub: testMemberId,
+        sid: "fixture-session",
         accountId: "test-account",
         roleId: "role-member",
         roleName: "MEMBER",
@@ -372,6 +373,7 @@ describe("commentRoutes Integration Tests", () => {
       });
       strangerToken = signCustomerAccessToken({
         sub: "stranger-user-id",
+        sid: "fixture-session",
         accountId: "test-account",
         roleId: "role-owner",
         roleName: "OWNER",

@@ -381,7 +381,8 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method refresh
-   * @description POST /auth/customer/refresh - Issues new token pair.
+   * @description POST /auth/customer/refresh - Issues a new token pair in the same session. A
+   *   store that does not answer is a 503.
    * @param request - The refresh body carrying the refresh token.
    * @param reply - The reply the new token pair or the refusal is sent on.
    */
@@ -417,6 +418,10 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
         INVALID_TOKEN: { code: 401, message: "Invalid or expired refresh token" },
         USER_NOT_FOUND: { code: 401, message: "User not found" },
         USER_INACTIVE: { code: 403, message: "Account is inactive" },
+        UNAVAILABLE: {
+          code: 503,
+          message: "Unable to renew the session right now. Please try again.",
+        },
         INTERNAL_ERROR: { code: 500, message: "Internal server error" },
       };
       return this.sendMappedError(ctx, errorMap, result.error);

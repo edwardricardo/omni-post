@@ -14,6 +14,11 @@ import { type Result } from "@shared/types";
 export interface CustomerAccessClaims {
   /** CustomerUser.id */
   sub: string;
+  /**
+   * The session the token is issued in, the same id its refresh token carries: the guards refuse
+   * the token once that session is closed.
+   */
+  sid: string;
   /** Account ID — always present for multi-tenant isolation */
   accountId: string;
   /** CustomerRole.id */

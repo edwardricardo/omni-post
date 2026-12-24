@@ -199,7 +199,7 @@ describe("requireAdminAuth and the customers' portal", () => {
       roleId: "role-owner",
       roleName: "OWNER",
       permissions: [],
-    } as Parameters<typeof signCustomerAccessToken>[0]);
+    });
 
     expect(new TokenService().verifyAccessToken(customerToken)).toEqual({
       ok: false,

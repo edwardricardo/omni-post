@@ -114,6 +114,7 @@ async function makeTenant(label: string, role: SeededRole): Promise<Tenant> {
   const snapshot = makeCustomerRoleSnapshot(role);
   const token = signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId: account.id,
     roleId: snapshot.roleId,
     roleName: snapshot.roleName,

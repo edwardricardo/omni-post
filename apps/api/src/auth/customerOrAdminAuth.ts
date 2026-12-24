@@ -11,23 +11,21 @@
  *   like `requireClientAuth`), so downstream tenant-guarded queries run scoped to that account. On
  *   an admin token it populates `request.auth` (like `requireAdminAuth`); the handler is then
  *   responsible for running any tenant-guarded work under `withSystemContext`, because admin auth
- *   binds no tenant scope. When neither verifies it replies 401 and the handler never runs. The
- *   admin arm admits a token through `admitAdministrator`, the check `requireAdminAuth` makes: a
- *   session that is no longer live is refused 401 with that guard's code, and a store that does not
- *   answer, 503.
+ *   binds no tenant scope. When neither verifies it replies 401 and the handler never runs. Each
+ *   arm makes the check of the session its dedicated middleware makes, through `admitMember` and
+ *   `admitAdministrator`: a session that is no longer live is refused 401, and a store that does
+ *   not answer, 503.
  * @layer infrastructure
  */
 
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { verifyCustomerToken } from "./customerJwt.js";
-import type { CustomerRequestUser } from "./customerAuthMiddleware.js";
-import { enterTenantContext } from "../security/tenantContext.js";
+import { verifyCustomerToken, type CustomerJwtPayload } from "./customerJwt.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import type { AdminAuthService } from "../admin/auth/AdminAuthService.js";
 import type { AuthErrorCode } from "../admin/auth/adminAuthTypes.js";
 import { sendProblem } from "../lib/errors/sendProblem.js";
 import { authLogger } from "../lib/logger.js";
-import { ADMISSION, admitAdministrator } from "./sessionStateGuard.js";
+import { ADMISSION, admitAdministrator, admitMember } from "./sessionStateGuard.js";
 
 /**
  * @function extractBearerToken
@@ -42,6 +40,24 @@ function extractBearerToken(request: FastifyRequest): string | null {
   }
   const token = authHeader.substring(7);
   return token.length > 0 ? token : null;
+}
+
+/** The claims of a Member's access token, or null for a token that is not one. */
+function verifiedMemberClaimsOf(token: string): CustomerJwtPayload | null {
+  try {
+    return verifyCustomerToken(token);
+  } catch {
+    // A signature, issuer or audience mismatch: the token may still be an administrator's.
+    return null;
+  }
+}
+
+/** Answers a refused token with 401 and its code. */
+async function refuse(reply: FastifyReply, code: AuthErrorCode): Promise<void> {
+  await reply.code(401).send({
+    ok: false,
+    error: { code, message: "Invalid or expired token" },
+  });
 }
 
 /**
@@ -67,24 +83,18 @@ export async function requireCustomerOrAdminAuth(
     return;
   }
 
-  // 1) Customer token (owner self-service). A signature/issuer/audience mismatch
-  //    throws — that just means "not a customer token", so fall through to admin.
-  try {
-    const payload = verifyCustomerToken(token);
-    const customerUser: CustomerRequestUser = {
-      id: payload.sub,
-      accountId: payload.accountId,
-      roleId: payload.roleId,
-      roleName: payload.roleName,
-      permissions: payload.permissions,
-    };
-    request.customerUser = customerUser;
-    // Bind tenant context so downstream tenant-guarded queries run scoped to
-    // this account — same as requireClientAuth.
-    enterTenantContext({ accountId: payload.accountId });
+  // 1) Customer token (owner self-service). A token that verifies as a Member's is answered here,
+  //    refused or not: it is never offered to the administrators' verifier.
+  const member = verifiedMemberClaimsOf(token);
+  if (member !== null) {
+    const admission = await admitMember(request, member);
+    if (admission.outcome === ADMISSION.UNANSWERED) {
+      await sendProblem(request, reply, admission.error, request.log);
+    } else if (admission.outcome === ADMISSION.REFUSED) {
+      authLogger.warn({ state: admission.state }, "Customer session refused");
+      await refuse(reply, "INVALID_TOKEN");
+    }
     return;
-  } catch {
-    // Not a customer token — try the admin path.
   }
 
   // 2) Admin token (support recovery). Resolve the same service requireAdminAuth
@@ -107,8 +117,5 @@ export async function requireCustomerOrAdminAuth(
   }
 
   authLogger.warn({ code }, "customer-or-admin authentication failed for both token kinds");
-  await reply.code(401).send({
-    ok: false,
-    error: { code, message: "Invalid or expired token" },
-  });
+  await refuse(reply, code);
 }

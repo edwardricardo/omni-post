@@ -12,7 +12,11 @@ import { isUniqueViolationOf } from "@infra/prisma/extensions/constraintViolatio
 import { type Result, ok, err } from "@shared/types";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import { CustomerUser, type CustomerUserProps } from "@core/domain/entities/CustomerUser.js";
-import { EntityNotFoundError, type DomainError } from "@core/domain/errors/index.js";
+import {
+  EntityNotFoundError,
+  RepositoryFailureError,
+  type DomainError,
+} from "@core/domain/errors/index.js";
 import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
 import { authLogger } from "../../lib/logger.js";
@@ -119,7 +123,8 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
    * @method findById
    * @description Reads one live customer user, with its role snapshot, by id.
    * @param id - The customer user's id.
-   * @returns The user, or EntityNotFoundError when no live row has that id or the read failed.
+   * @returns The user; EntityNotFoundError when no live row has that id; RepositoryFailureError,
+   *   whose cause is what the client raised, when the read failed.
    */
   async findById(id: string): Promise<Result<CustomerUser, DomainError>> {
     try {
@@ -130,12 +135,7 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
       if (!row) return err(new EntityNotFoundError("CustomerUser", id));
       return ok(this.toDomain(row as unknown as PrismaCustomerUserRowWithRole));
     } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerUser",
-          `${id} (query failed: ${error instanceof Error ? error.message : String(error)})`
-        )
-      );
+      return err(new RepositoryFailureError("Reading a customer user by id failed", error));
     }
   }
 

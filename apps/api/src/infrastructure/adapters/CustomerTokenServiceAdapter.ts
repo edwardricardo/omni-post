@@ -32,9 +32,16 @@ import {
  *   module-level customer JWT helper functions.
  */
 export class CustomerTokenServiceAdapter implements CustomerTokenService {
+  /**
+   * @method signAccessToken
+   * @description Signs an access token bound to the session the claims name.
+   * @param claims - The Member's claims and session
+   * @returns The signed token
+   */
   signAccessToken(claims: CustomerAccessClaims): string {
     return signCustomerAccessToken({
       sub: claims.sub,
+      sid: claims.sid,
       accountId: claims.accountId,
       roleId: claims.roleId,
       roleName: claims.roleName,
@@ -42,10 +49,23 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
     });
   }
 
+  /**
+   * @method signRefreshToken
+   * @description Signs the refresh token of a session.
+   * @param userId - The Member the session belongs to
+   * @param sessionId - The session the token renews
+   * @returns The signed token
+   */
   signRefreshToken(userId: string, sessionId: string): string {
     return signCustomerRefreshToken(userId, sessionId);
   }
 
+  /**
+   * @method verifyRefreshToken
+   * @description Verifies a refresh token's signature, expiry and kind.
+   * @param token - The token presented
+   * @returns The claims, or `INVALID_TOKEN`
+   */
   verifyRefreshToken(token: string): Result<CustomerRefreshClaims, TokenVerifyError> {
     try {
       const payload = verifyCustomerRefreshToken(token);
@@ -55,6 +75,12 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
     }
   }
 
+  /**
+   * @method decodeRefreshToken
+   * @description Reads a refresh token without verifying its signature or expiry.
+   * @param token - The token presented
+   * @returns The claims, or null when it cannot be parsed into them
+   */
   decodeRefreshToken(token: string): CustomerRefreshClaims | null {
     const payload = decodeCustomerRefreshToken(token);
     if (payload === null) {
@@ -63,6 +89,12 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
     return { sub: payload.sub, sessionId: payload.sessionId };
   }
 
+  /**
+   * @method signMfaChallengeToken
+   * @description Signs the challenge of a sign-in that needs a second factor.
+   * @param claims - The challenge's claims
+   * @returns The signed token
+   */
   signMfaChallengeToken(claims: CustomerMfaChallengeClaims): string {
     return signCustomerMfaChallengeToken({
       sub: claims.sub,
@@ -73,6 +105,12 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
     });
   }
 
+  /**
+   * @method verifyMfaChallengeToken
+   * @description Verifies a challenge's signature, expiry, audience and kind.
+   * @param token - The token presented
+   * @returns The claims, or `INVALID_TOKEN`
+   */
   verifyMfaChallengeToken(token: string): Result<CustomerMfaChallengeClaims, TokenVerifyError> {
     try {
       const payload = verifyCustomerMfaChallengeToken(token);

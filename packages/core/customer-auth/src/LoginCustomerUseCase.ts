@@ -287,6 +287,7 @@ export class LoginCustomerUseCase {
       const sessionId = randomBytes(16).toString("hex");
       const accessToken = this.tokenService.signAccessToken({
         sub: targetUser.id,
+        sid: sessionId,
         accountId: targetUser.accountId,
         roleId: targetUser.roleId,
         roleName: targetUser.roleName,

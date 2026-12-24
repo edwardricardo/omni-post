@@ -222,6 +222,7 @@ function customerHeaders(
 ): { authorization: string } {
   const token = signCustomerAccessToken({
     sub: CUSTOMER_PRINCIPAL.id,
+    sid: "fixture-session",
     accountId: overrides.accountId ?? CUSTOMER_PRINCIPAL.accountId,
     roleId: CUSTOMER_PRINCIPAL.roleId,
     roleName: CUSTOMER_PRINCIPAL.roleName,

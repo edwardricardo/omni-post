@@ -1,6 +1,7 @@
 /**
  * @file RefreshCustomerTokenUseCase.ts
- * @description Verifies a customer refresh token and issues new access + refresh tokens.
+ * @description Verifies a customer refresh token and issues new access + refresh tokens in the same
+ *   session, so that ending the session ends every token it ever issued.
  * @layer application
  */
 
@@ -8,11 +9,11 @@ import { type Result, ok, err } from "@shared/types";
 import type { SessionRevocationPort } from "@ports/core";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { CustomerTokenService } from "@core/domain/repositories/CustomerTokenService.js";
-import { randomBytes } from "crypto";
+import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 /** Error code union */
 export type RefreshCustomerTokenError =
-  "INVALID_TOKEN" | "USER_NOT_FOUND" | "USER_INACTIVE" | "INTERNAL_ERROR";
+  "INVALID_TOKEN" | "USER_NOT_FOUND" | "USER_INACTIVE" | "UNAVAILABLE" | "INTERNAL_ERROR";
 
 /** Input DTO */
 export interface RefreshCustomerTokenInput {
@@ -39,11 +40,11 @@ export class RefreshCustomerTokenUseCase {
   /**
    * @method execute
    * @description Verifies the refresh token, that its session was not revoked and that its user is
-   *   active, and issues a new token pair.
+   *   active, and issues a new token pair that names the same session.
    * @param input - The refresh token presented
    * @returns The new pair; `INVALID_TOKEN` for a token that does not verify or a revoked session,
-   *   `USER_NOT_FOUND`, `USER_INACTIVE`, or `INTERNAL_ERROR` when the session's marker cannot be
-   *   read or a dependency raises
+   *   `USER_NOT_FOUND`, `USER_INACTIVE`, `UNAVAILABLE` when the session's marker or the user
+   *   cannot be read, or `INTERNAL_ERROR` when a dependency raises
    */
   async execute(
     input: RefreshCustomerTokenInput
@@ -60,13 +61,14 @@ export class RefreshCustomerTokenUseCase {
       // read: a store that does not answer has not said that the session is open.
       const revoked = await this.revocations.isRevoked(payload.sessionId);
       if (!revoked.ok || revoked.value) {
-        return err(revoked.ok ? "INVALID_TOKEN" : "INTERNAL_ERROR");
+        return err(revoked.ok ? "INVALID_TOKEN" : "UNAVAILABLE");
       }
 
       // Verify user still exists and is active
       const userResult = await this.customerUserRepo.findById(payload.sub);
       if (!userResult.ok) {
-        return err("USER_NOT_FOUND");
+        const missing = userResult.error instanceof EntityNotFoundError;
+        return err(missing ? "USER_NOT_FOUND" : "UNAVAILABLE");
       }
 
       const user = userResult.value;
@@ -74,10 +76,10 @@ export class RefreshCustomerTokenUseCase {
         return err("USER_INACTIVE");
       }
 
-      // Issue new tokens
-      const sessionId = randomBytes(16).toString("hex");
+      const { sessionId } = payload;
       const accessToken = this.tokenService.signAccessToken({
         sub: user.id,
+        sid: sessionId,
         accountId: user.accountId,
         roleId: user.roleId,
         roleName: user.roleName,

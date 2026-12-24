@@ -6,10 +6,17 @@
  * @layer infrastructure
  */
 
-import jwt from "jsonwebtoken";
+import jwt, { type Algorithm } from "jsonwebtoken";
 
 import { env } from "../config/env.js";
 import { CUSTOMER_MFA_CHALLENGE_TTL_SECONDS } from "@core/domain/repositories/CustomerTokenService.js";
+
+/**
+ * The one algorithm the customers' tokens are signed with and verified under. The verifiers name
+ * it instead of taking the token's own header at its word: RFC 8725 §3.1, "Perform Algorithm
+ * Verification", https://datatracker.ietf.org/doc/html/rfc8725#section-3.1
+ */
+const ALGORITHM: Algorithm = "HS256";
 
 /**
  * Payload embedded in customer access tokens.
@@ -17,6 +24,8 @@ import { CUSTOMER_MFA_CHALLENGE_TTL_SECONDS } from "@core/domain/repositories/Cu
 export interface CustomerJwtPayload {
   /** CustomerUser.id */
   sub: string;
+  /** The session the token was issued in, the id its refresh token carries as `sessionId` */
+  sid: string;
   /** Account ID -- always present for multi-tenant isolation */
   accountId: string;
   /** CustomerRole.id (FK on CustomerUser) */
@@ -70,12 +79,21 @@ const CUSTOMER_JWT_EXPIRY = 15 * 60; // 15 minutes
  */
 const CUSTOMER_MFA_CHALLENGE_AUDIENCE = "omnipost-customer-mfa";
 
+/** Whether an access token names the session it was issued in; without one it is invalid. */
+function namesSession({ sid }: { readonly sid?: unknown }): boolean {
+  return typeof sid === "string" && sid.length > 0;
+}
+
 /**
  * @function signCustomerAccessToken
- * @description Creates a short-lived access token for a customer user.
+ * @description Creates a short-lived access token for a customer user, bound to the session it is
+ *   issued in.
+ * @param payload - The token's claims, its session among them
+ * @returns The signed token
  */
 export function signCustomerAccessToken(payload: Omit<CustomerJwtPayload, "type">): string {
   return jwt.sign({ ...payload, type: "customer" }, CUSTOMER_JWT_SECRET, {
+    algorithm: ALGORITHM,
     expiresIn: CUSTOMER_JWT_EXPIRY,
     issuer: "omnipost-customer",
     audience: "omnipost-customer-api",
@@ -84,17 +102,21 @@ export function signCustomerAccessToken(payload: Omit<CustomerJwtPayload, "type"
 
 /**
  * @function verifyCustomerToken
- * @description Verifies and decodes a customer access token. Rejects non-customer tokens.
+ * @description Verifies and decodes a customer access token. It throws for a token that does not
+ *   verify, is of another kind or names no session. It does not say whether that session is still
+ *   open.
+ * @param token - The token presented
+ * @returns The token's claims
  */
 export function verifyCustomerToken(token: string): CustomerJwtPayload {
   const decoded = jwt.verify(token, CUSTOMER_JWT_SECRET, {
-    algorithms: ["HS256"],
+    algorithms: [ALGORITHM],
     issuer: "omnipost-customer",
     audience: "omnipost-customer-api",
   }) as CustomerJwtPayload;
 
-  if (decoded.type !== "customer") {
-    throw new Error("Not a customer token");
+  if (decoded.type !== "customer" || !namesSession(decoded)) {
+    throw new Error("Not a customer token that names its session");
   }
 
   return decoded;
@@ -103,20 +125,27 @@ export function verifyCustomerToken(token: string): CustomerJwtPayload {
 /**
  * @function signCustomerRefreshToken
  * @description Creates a long-lived refresh token (7 days) for session renewal.
+ * @param userId - The customer user the session belongs to
+ * @param sessionId - The session the token renews
+ * @returns The signed token
  */
 export function signCustomerRefreshToken(userId: string, sessionId: string): string {
   return jwt.sign({ sub: userId, sessionId, type: "customer-refresh" }, CUSTOMER_JWT_SECRET, {
+    algorithm: ALGORITHM,
     expiresIn: "7d",
   });
 }
 
 /**
  * @function verifyCustomerRefreshToken
- * @description Verifies and decodes a customer refresh token.
+ * @description Verifies and decodes a customer refresh token. It throws for a token that does not
+ *   verify or is of another kind.
+ * @param token - The token presented
+ * @returns The token's claims
  */
 export function verifyCustomerRefreshToken(token: string): CustomerRefreshPayload {
   const decoded = jwt.verify(token, CUSTOMER_JWT_SECRET, {
-    algorithms: ["HS256"],
+    algorithms: [ALGORITHM],
   }) as CustomerRefreshPayload;
 
   if (decoded.type !== "customer-refresh") {
@@ -130,7 +159,8 @@ export function verifyCustomerRefreshToken(token: string): CustomerRefreshPayloa
  * @function decodeCustomerRefreshToken
  * @description Decodes a customer refresh token WITHOUT verifying its signature
  *   or expiry. Used to revoke a session even for expired/malformed tokens.
- *   Returns null when the token cannot be parsed into a refresh payload.
+ * @param token - The token presented
+ * @returns The token's claims, or null when it cannot be parsed into a refresh payload
  */
 export function decodeCustomerRefreshToken(token: string): CustomerRefreshPayload | null {
   const decoded = jwt.decode(token);
@@ -152,13 +182,15 @@ export function decodeCustomerRefreshToken(token: string): CustomerRefreshPayloa
  * @description Creates a short-lived (180s) customer login MFA challenge token.
  *   Pins issuer + a DEDICATED audience so it cannot be presented as an access or
  *   refresh token. Same HS256 secret as the other customer kinds — the single
- *   issuer IS the single verifier, so asymmetric keys buy nothing (design
- *   Decision 4).
+ *   issuer IS the single verifier, so asymmetric keys buy nothing.
+ * @param payload - The challenge's claims
+ * @returns The signed token
  */
 export function signCustomerMfaChallengeToken(
   payload: Omit<CustomerMfaChallengePayload, "type">
 ): string {
   return jwt.sign({ ...payload, type: "customer-mfa-challenge" }, CUSTOMER_JWT_SECRET, {
+    algorithm: ALGORITHM,
     expiresIn: CUSTOMER_MFA_CHALLENGE_TTL_SECONDS,
     issuer: "omnipost-customer",
     audience: CUSTOMER_MFA_CHALLENGE_AUDIENCE,
@@ -170,11 +202,13 @@ export function signCustomerMfaChallengeToken(
  * @description Verifies and decodes a customer login MFA challenge token. Pins
  *   the algorithm (HS256), issuer, and the dedicated audience, then re-checks the
  *   payload `type` — an access/refresh token fails the `aud` check first, a
- *   token of any other `type` is rejected explicitly.
+ *   token of any other `type` is rejected explicitly. It throws for a token it refuses.
+ * @param token - The token presented
+ * @returns The challenge's claims
  */
 export function verifyCustomerMfaChallengeToken(token: string): CustomerMfaChallengePayload {
   const decoded = jwt.verify(token, CUSTOMER_JWT_SECRET, {
-    algorithms: ["HS256"],
+    algorithms: [ALGORITHM],
     issuer: "omnipost-customer",
     audience: CUSTOMER_MFA_CHALLENGE_AUDIENCE,
   }) as CustomerMfaChallengePayload;

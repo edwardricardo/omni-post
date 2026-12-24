@@ -132,6 +132,7 @@ async function seedMember(roleName: RoleName, tag: string): Promise<string> {
 function tokenOf(memberId: string, roleName: RoleName): string {
   return signCustomerAccessToken({
     sub: memberId,
+    sid: "fixture-session",
     accountId: testAccountId,
     roleId: getCustomerRoleId(roleName),
     roleName,

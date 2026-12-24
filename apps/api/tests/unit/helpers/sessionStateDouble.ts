@@ -28,12 +28,13 @@ export const FIXTURE_SESSION_ID = "fixture-session";
 
 /**
  * @function registerLiveSessions
- * @description Makes every session live in one test container, for a suite that runs the real
- *   guards and whose cases are not about sessions.
+ * @description Makes every session live in one test container, an administrator's and a Member's,
+ *   for a suite that runs the real guards and whose cases are not about sessions.
  * @param container - The suite's own container
  */
 export function registerLiveSessions(container: Pick<Container, "registerInstance">): void {
   container.registerInstance(TOKENS.AdminSessionState, makeSessionStateDouble());
+  container.registerInstance(TOKENS.CustomerSessionState, makeSessionStateDouble());
 }
 
 /**

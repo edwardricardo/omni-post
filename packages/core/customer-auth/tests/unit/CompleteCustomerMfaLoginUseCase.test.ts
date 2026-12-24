@@ -166,6 +166,15 @@ describe("CompleteCustomerMfaLoginUseCase", () => {
       expect(uow.executeInTransaction).toHaveBeenCalledTimes(1);
     });
 
+    it("names in the access token the session of the refresh token", async () => {
+      await build().execute(INPUT_BASE);
+
+      const [claims] = vi.mocked(tokenService.signAccessToken).mock.calls[0] ?? [];
+      const [, sessionId] = vi.mocked(tokenService.signRefreshToken).mock.calls[0] ?? [];
+      expect(claims?.sid).toMatch(/^[0-9a-f]{32}$/);
+      expect(claims?.sid).toBe(sessionId);
+    });
+
     it("mints a session and burns the challenge when the second factor is a backup code", async () => {
       mfaVerification = makeMfaVerification(ok({ verified: true, usedBackupCode: true }));
 

@@ -25,6 +25,8 @@ import {
 import { adminAuthContextOf } from "../admin/auth/adminAuthContext.js";
 import type { AccessTokenPayload, AuthErrorCode } from "../admin/auth/adminAuthTypes.js";
 import { TOKENS } from "../infrastructure/container/types.js";
+import { enterTenantContext } from "../security/tenantContext.js";
+import type { CustomerJwtPayload } from "./customerJwt.js";
 
 /** How the check of a request ended. */
 export const ADMISSION = {
@@ -40,6 +42,12 @@ export const ADMISSION = {
 export type AdministratorAdmission =
   | { readonly outcome: typeof ADMISSION.ADMITTED }
   | { readonly outcome: typeof ADMISSION.REFUSED; readonly code: AuthErrorCode }
+  | { readonly outcome: typeof ADMISSION.UNANSWERED; readonly error: RegisteredError };
+
+/** The outcome of a Member's check, for its guard to answer. */
+export type MemberAdmission =
+  | { readonly outcome: typeof ADMISSION.ADMITTED }
+  | { readonly outcome: typeof ADMISSION.REFUSED; readonly state: RefusingState }
   | { readonly outcome: typeof ADMISSION.UNANSWERED; readonly error: RegisteredError };
 
 /** A state that refuses the request: every one but `LIVE`. */
@@ -103,5 +111,43 @@ export async function admitAdministrator(
     return { outcome: ADMISSION.REFUSED, code: ADMINISTRATOR_REFUSALS[state.value] };
   }
   request.auth = adminAuthContextOf(payload, request);
+  return { outcome: ADMISSION.ADMITTED };
+}
+
+/**
+ * @function admitMember
+ * @description Checks the session of a verified Member's access token and, only when it is live,
+ *   sets the request's principal. It binds the tenant context of the token's Organization first,
+ *   for the read of the Member's row and for the handler: a context entered after an `await` does
+ *   not reach the handler, so nothing here may be awaited before it.
+ * @param request - The request the token came with
+ * @param payload - The claims of the verified access token
+ * @returns How the check ended; for any outcome but `ADMITTED` the request carries no principal
+ *   and the guard answers it, without telling the Member which state refused it
+ */
+export async function admitMember(
+  request: FastifyRequest,
+  payload: CustomerJwtPayload
+): Promise<MemberAdmission> {
+  enterTenantContext({ accountId: payload.accountId });
+  const state = await readSessionState(request, TOKENS.CustomerSessionState, {
+    sessionId: payload.sid,
+    subjectId: payload.sub,
+    role: payload.roleId,
+    accountId: payload.accountId,
+  });
+  if (!state.ok) {
+    return { outcome: ADMISSION.UNANSWERED, error: state.error };
+  }
+  if (state.value !== SESSION_STATE.LIVE) {
+    return { outcome: ADMISSION.REFUSED, state: state.value };
+  }
+  request.customerUser = {
+    id: payload.sub,
+    accountId: payload.accountId,
+    roleId: payload.roleId,
+    roleName: payload.roleName,
+    permissions: payload.permissions,
+  };
   return { outcome: ADMISSION.ADMITTED };
 }

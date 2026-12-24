@@ -241,6 +241,7 @@ export class CompleteCustomerMfaLoginUseCase {
       const sessionId = randomBytes(16).toString("hex");
       const accessToken = this.tokenService.signAccessToken({
         sub: user.id,
+        sid: sessionId,
         accountId: user.accountId,
         roleId: user.roleId,
         roleName: user.roleName,

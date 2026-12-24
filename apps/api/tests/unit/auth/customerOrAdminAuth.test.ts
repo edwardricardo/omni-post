@@ -90,7 +90,8 @@ function fakeRequest(
       container: {
         resolve: (token: symbol) => {
           if (token === TOKENS.AdminAuthService) return adminAuthService;
-          return token === TOKENS.AdminSessionState ? makeSessionStateDouble() : null;
+          const sessions: symbol[] = [TOKENS.AdminSessionState, TOKENS.CustomerSessionState];
+          return sessions.includes(token) ? makeSessionStateDouble() : null;
         },
       },
     },
@@ -102,6 +103,7 @@ function fakeRequest(
 function customerToken(): string {
   return signCustomerAccessToken({
     sub: "customer-1",
+    sid: FIXTURE_SESSION_ID,
     accountId: CUSTOMER_ACCOUNT_ID,
     roleId: "role-owner",
     roleName: "OWNER",

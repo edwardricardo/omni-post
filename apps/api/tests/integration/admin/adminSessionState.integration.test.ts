@@ -172,7 +172,7 @@ describe("The state of an administrator's session on every request (integration)
       roleId: "role",
       roleName: "OWNER",
       permissions: [],
-    } as Parameters<typeof signCustomerAccessToken>[0]);
+    });
 
     const refused = {
       withoutSession: await request(sign(withoutSession)),

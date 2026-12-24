@@ -24,11 +24,11 @@ export interface LogoutCustomerInput {
 }
 
 /**
- * How long the marker is kept. Must outlive the longest possible refresh
- * token (`signCustomerRefreshToken` issues `7d`). After this TTL the JWT is
- * naturally expired anyway, so dropping the marker costs nothing.
+ * How long the marker is kept: the seven days a refresh token lives (`signCustomerRefreshToken`
+ * issues `7d`) and an hour more. The hour covers a renewal in flight during the sign-out, which
+ * can sign its tokens just after the marker is written; without it they would outlive the marker.
  */
-const REVOKED_TTL_SECONDS = 7 * 24 * 60 * 60;
+const REVOKED_TTL_SECONDS = (7 * 24 + 1) * 60 * 60;
 
 const SIGNED_OUT = { message: "Logged out successfully" } as const;
 

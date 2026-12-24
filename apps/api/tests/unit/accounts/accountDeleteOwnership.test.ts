@@ -151,6 +151,7 @@ async function makeTenant(label: string): Promise<Tenant> {
   // The permission gate itself is pinned in `accountDeletePermission.test.ts`.
   const token = signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId: account.id,
     roleId: "role-owner",
     roleName: "OWNER",

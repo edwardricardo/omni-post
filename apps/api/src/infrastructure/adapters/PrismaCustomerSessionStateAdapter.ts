@@ -60,7 +60,9 @@ export class PrismaCustomerSessionStateAdapter implements SessionStatePort {
       if (!member.isActive) {
         return ok(SESSION_STATE.SUBJECT_INACTIVE);
       }
-      return ok(member.roleId === query.role ? SESSION_STATE.LIVE : SESSION_STATE.ROLE_CHANGED);
+      // A Member may hold no role; the sign-in writes an empty id in its token then.
+      const role = member.roleId ?? "";
+      return ok(role === query.role ? SESSION_STATE.LIVE : SESSION_STATE.ROLE_CHANGED);
     } catch (error: unknown) {
       logger.error(
         { err: error, layer: "infrastructure", operation: "readCustomerSessionState" },

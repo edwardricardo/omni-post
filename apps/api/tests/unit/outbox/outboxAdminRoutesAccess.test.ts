@@ -133,6 +133,7 @@ function makeCustomerAccessClaims(
 ): CustomerAccessClaims {
   return {
     sub: "customer-owner-1",
+    sid: "session-1",
     accountId: "account-1",
     roleId: "customer-role-owner",
     roleName: "OWNER",

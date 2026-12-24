@@ -196,6 +196,7 @@ describe("mfaRoutes Unit Tests", () => {
     reseedCustomer();
     customerToken = signCustomerAccessToken({
       sub: customerId,
+      sid: "fixture-session",
       accountId: customerAccountId,
       roleId: "role-owner",
       roleName: "OWNER",

@@ -61,6 +61,12 @@ describe("PrismaCustomerSessionStateAdapter", () => {
     expect(await adapter.read(QUERY)).toEqual(ok(state));
   });
 
+  it("answers LIVE for a Member that never held a role, whose token carries an empty one", async () => {
+    const { adapter } = makeAdapter(async () => ({ isActive: true, roleId: null }));
+
+    expect(await adapter.read({ ...QUERY, role: "" })).toEqual(ok(SESSION_STATE.LIVE));
+  });
+
   it("answers SESSION_CLOSED for a session that carries the marker, without reading the Member", async () => {
     const revocations = new InMemorySessionRevocationAdapter();
     await revocations.revoke(QUERY.sessionId, 60);

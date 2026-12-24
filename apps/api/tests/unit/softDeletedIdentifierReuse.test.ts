@@ -124,6 +124,7 @@ async function makeTenant(label: string): Promise<{ accountId: string; token: st
 
   const token = signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId: account.id,
     roleId: "role-owner",
     roleName: "OWNER",

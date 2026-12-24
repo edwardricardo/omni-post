@@ -1,14 +1,15 @@
 /**
- * @file requireClientAuth.ts
+ * @file customerAuthMiddleware.ts
  * @description Fastify preHandler middleware that authenticates customer users.
- *   Validates Bearer tokens issued by the customer JWT system and rejects
- *   admin tokens (type !== 'customer').
+ *   Validates Bearer tokens issued by the customer JWT system, rejects admin tokens
+ *   (type !== 'customer') and checks that the session a token names is live.
  * @layer infrastructure
  */
 
 import type { FastifyRequest, FastifyReply } from "fastify";
-import { verifyCustomerToken } from "./customerJwt.js";
-import { enterTenantContext } from "../security/tenantContext.js";
+import { verifyCustomerToken, type CustomerJwtPayload } from "./customerJwt.js";
+import { ADMISSION, admitMember } from "./sessionStateGuard.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
 import { authLogger } from "../lib/logger.js";
 
 /**
@@ -32,44 +33,51 @@ declare module "fastify" {
   }
 }
 
+/** The one answer to a token that is refused, whatever refused it. */
+const REFUSED_TOKEN = { error: "Invalid or expired token" } as const;
+
+/** The claims of a Member's access token, or null when it does not verify. */
+function verifiedClaimsOf(token: string): CustomerJwtPayload | null {
+  try {
+    return verifyCustomerToken(token);
+  } catch (error: unknown) {
+    authLogger.warn({ err: error }, "Customer authentication failed");
+    return null;
+  }
+}
+
 /**
  * @function requireClientAuth
- * @description Fastify preHandler that validates customer Bearer tokens.
- *   Rejects admin tokens by checking the `type` discriminator.
+ * @description Fastify preHandler that requires a Member's access token whose session is live: it
+ *   verifies the Bearer token, reads the state of its session and only then sets the request's
+ *   principal. The handler runs inside the tenant context of the token's Organization. A token
+ *   that does not verify, a closed session, a Member that is gone or inactive and a changed role
+ *   get one and the same 401; a store that does not answer, 503.
+ * @param request - The incoming request, whose `Authorization` header carries the bearer token
+ * @param reply - The reply, used to answer when the request is refused
  */
 export async function requireClientAuth(
   request: FastifyRequest,
   reply: FastifyReply
 ): Promise<void> {
-  try {
-    const authHeader = request.headers.authorization;
+  const authHeader = request.headers.authorization;
+  const token = authHeader?.startsWith("Bearer ") ? authHeader.substring(7) : "";
+  if (!token) {
+    return reply.code(401).send({ error: "Authorization token required" });
+  }
 
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return reply.code(401).send({ error: "Authorization token required" });
-    }
+  const payload = verifiedClaimsOf(token);
+  if (payload === null) {
+    return reply.code(401).send(REFUSED_TOKEN);
+  }
 
-    const token = authHeader.substring(7);
-
-    if (!token) {
-      return reply.code(401).send({ error: "Authorization token required" });
-    }
-
-    const payload = verifyCustomerToken(token);
-
-    request.customerUser = {
-      id: payload.sub,
-      accountId: payload.accountId,
-      roleId: payload.roleId,
-      roleName: payload.roleName,
-      permissions: payload.permissions,
-    };
-
-    // Bind tenant context for the rest of the async chain (handlers, hooks,
-    // Prisma queries). The tenant guard extension reads this on every
-    // query to a tenant-scoped table.
-    enterTenantContext({ accountId: payload.accountId });
-  } catch (error: unknown) {
-    authLogger.warn({ err: error }, "Customer authentication failed");
-    return reply.code(401).send({ error: "Invalid or expired token" });
+  const admission = await admitMember(request, payload);
+  if (admission.outcome === ADMISSION.UNANSWERED) {
+    await sendProblem(request, reply, admission.error, request.log);
+    return;
+  }
+  if (admission.outcome === ADMISSION.REFUSED) {
+    authLogger.warn({ state: admission.state }, "Customer session refused");
+    return reply.code(401).send(REFUSED_TOKEN);
   }
 }
