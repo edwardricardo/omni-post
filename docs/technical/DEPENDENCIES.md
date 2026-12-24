@@ -13,7 +13,7 @@
 | Tool       | Version | Purpose                                   |
 | ---------- | ------- | ----------------------------------------- |
 | pnpm       | 12.29.0 | Package manager with workspace support    |
-| Turbo      | 2.11.14 | Monorepo build orchestration with caching |
+| Turbo      | 2.11.17 | Monorepo build orchestration with caching |
 | Node.js    | 26      | Runtime (LTS from 2026-10-28; ADR-0038)   |
 | TypeScript | 6.0.3   | Language — strict mode throughout         |
 
@@ -308,8 +308,8 @@ Built with: radix-ui 1.8.4, class-variance-authority 0.7.1, clsx 2.1.1, tailwind
 | @testing-library/react    | 16.3.3  | Component testing                    |
 | @testing-library/dom      | 10.4.2  | DOM utilities                        |
 | @testing-library/jest-dom | 8.0.0   | Custom matchers                      |
-| jsdom                     | 31.0.1  | Browser environment simulation       |
-| @playwright/test          | 1.65.2  | E2E testing                          |
+| jsdom                     | 31.3.0  | Browser environment simulation       |
+| @playwright/test          | 1.66.0  | E2E testing                          |
 | @faker-js/faker           | 10.6.0  | Test data generation                 |
 | fast-check                | 4.11.0  | Property-based testing               |
 | yaml                      | 2.9.1   | Workflow parsing in the reach engine |

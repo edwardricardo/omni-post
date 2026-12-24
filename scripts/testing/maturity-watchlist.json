@@ -197,14 +197,14 @@
     },
     {
       "kind": "date",
-      "id": "repository-advisories-wait-for-maturity",
-      "title": "Are the releases that close the repository advisories left open on 2026-12-16 mature, so they are taken?",
-      "due": "2026-12-22",
+      "id": "repository-advisories-next-intl-minimatch",
+      "title": "Are next-intl 4.17.5 and minimatch 11.0.14, which close the repository advisories left open on 2026-12-24, mature, so they are taken?",
+      "due": "2026-12-29",
       "refs": [
-        "Opened 2026-12-16 by #1143, which raised every floor whose fix was mature or whose hole the product reaches. These two wait, because nothing the product runs reaches them",
-        "mysql2 (the Prisma command line alone; the lockfile holds 3.26.4 by an override band): GHSA-c6cg-h79r-5wjp, medium, fixed in 3.26.5, mature from 2026-12-17T00:35Z. Nothing starts a MySQL server or connects to one",
-        "next-intl: GHSA-xccw-x2vr-f6qm, medium, fixed in 4.17.3, mature from 2026-12-21T08:59Z. Both proxies send every form of path the advisory names to the sign-in page when there is no session (probed on 2026-12-16)",
-        "The review, on the due date: take each at its newest mature release in the weekly window, raise its row of docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with that change"
+        "Opened 2026-12-24 by the sweep of the repository advisories of vercel/next.js, fastify/fastify, sidorares/node-mysql2, amannn/next-intl, nodejs/undici and isaacs/minimatch, read at 05:37Z. next 16.5.2, fastify 5.12.10, mysql2 3.27.0 and undici 8.14.1 are outside every range published since 2026-10-01; the four advisories below reach an installed version, and nothing the product runs reaches them",
+        "next-intl (installed 4.17.3): GHSA-j99w-3q5v-q2cw, GHSA-j58q-rphr-6j2w and GHSA-c642-j4jg-pf7h, medium, `<= 4.17.4`, fixed in 4.17.5, mature from 2026-12-30T09:51Z. Each needs a localized pathname, a `pathnames` map in the routing; `apps/admin/i18n/routing.ts` and `apps/client/i18n/routing.ts` declare none",
+        "minimatch (installed 11.0.13): GHSA-x3pc-7mcg-p4r2, medium, `>= 11.0.8, < 11.0.14`, fixed in 11.0.14, mature from 2026-12-24T17:22Z. It needs a caller's patterns in the top-level `minimatch()` with `optimizationLevel: 2`. In the production graph `glob` 14.0.9 builds its own `Minimatch` objects, outside that function's cache, and `@fastify/otel` loads minimatch for its `ignorePaths` option alone, which `packages/observability/opentelemetry/src/index.ts` does not set; its other callers are lint tools, which read the repository's own patterns",
+        "The review, on the due date: take minimatch 11.0.14 through its override band; next-intl 4.17.5 matures the day after, so it is taken on 2026-12-30, inside the same window, or this entry's `due` moves with a dated line. Raise the row of each in docs/security/DEPENDENCY_AUDIT_RECORD.md, run the sweep of repository advisories again, and delete this entry with the change that takes the last of the two"
       ],
       "reviews": {}
     }
