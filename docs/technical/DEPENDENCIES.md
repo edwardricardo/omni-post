@@ -44,7 +44,7 @@
 
 | Package                   | Version | Purpose                 | Why Chosen                                                    |
 | ------------------------- | ------- | ----------------------- | ------------------------------------------------------------- |
-| fastify                   | 5.12.9  | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
+| fastify                   | 5.12.10 | HTTP server             | 2x Express throughput, native TypeScript, schema-first routes |
 | fastify-plugin            | 6.0.1   | Plugin system           |                                                               |
 | fastify-type-provider-zod | 7.0.0   | Zod schema integration  | Type-safe request/response validation                         |
 | @fastify/cookie           | 11.1.5  | Cookie handling         | httpOnly cookies for auth sessions                            |
@@ -361,10 +361,10 @@ A pass that moves a package the portals' build uses (`pnpm why <name> --filter @
 | Tool                             | Version | Purpose                                                     |
 | -------------------------------- | ------- | ----------------------------------------------------------- |
 | eslint                           | 9.39.5  | Static analysis (flat config, v9)                           |
-| eslint-plugin-jsdoc              | 65.7.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
-| @typescript-eslint/parser        | 8.75.0  | TypeScript parser for ESLint                                |
-| @typescript-eslint/eslint-plugin | 8.75.0  | TypeScript lint rules; moves with the parser as one pair    |
-| prettier                         | 3.10.2  | Code formatting                                             |
+| eslint-plugin-jsdoc              | 65.8.5  | JSDoc rules for the touched-files gate (`pnpm check:jsdoc`) |
+| @typescript-eslint/parser        | 8.76.0  | TypeScript parser for ESLint                                |
+| @typescript-eslint/eslint-plugin | 8.76.0  | TypeScript lint rules; moves with the parser as one pair    |
+| prettier                         | 3.10.3  | Code formatting                                             |
 | husky                            | 9.1.7   | Git hooks                                                   |
 | lint-staged                      | 17.7.0  | Pre-commit staged file linting                              |
 | knip                             | 6.52.0  | Dead code detection                                         |
