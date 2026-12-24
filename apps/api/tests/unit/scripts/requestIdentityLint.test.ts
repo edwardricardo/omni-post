@@ -54,6 +54,16 @@ describe("the lint block of the identity in a request", () => {
       "export const S = z.object({ query: z.object({ actorId: IdSchema }) });\n",
     ],
     ["a read of the body", "export const who = (request) => request.body.createdById;\n"],
+    [
+      "a query whose schema is named after its parameters",
+      "export const ListQueryParamsSchema = z.object({ accountId: IdSchema });\n",
+    ],
+    [
+      "a read of a cast body",
+      "export const who = (request) => (request.body as Body).accountId;\n",
+    ],
+    ["a read by a computed name", 'export const who = (request) => request.body["authorId"];\n'],
+    ["a header", 'export const who = (request) => request.headers["x-account-id"];\n'],
     ["a read of the query", "export const who = (request) => request.query.accountId;\n"],
     [
       "a body taken apart",
@@ -76,6 +86,7 @@ describe("the lint block of the identity in a request", () => {
       "who receives",
       "export const S = z.object({ assigneeId: IdSchema, recipientId: IdSchema });\n",
     ],
+    ["another header", 'export const from = (request) => request.headers["user-agent"];\n'],
     ["the session", "export const who = (request) => request.customerUser.accountId;\n"],
     ["an object that is no schema", "export const row = { accountId: principal.accountId };\n"],
   ])("leaves alone %s", async (_what, source) => {

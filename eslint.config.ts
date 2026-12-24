@@ -429,9 +429,9 @@ export default defineConfig([
   // leaves alone a schema of path parameters, which `requireCallerOwnsAccountParam` holds to the
   // session, and a name that says who receives (`assigneeId`, `recipientId`). A field that filters
   // what an administrator reads, or names the target of an administrator's action, carries a disable
-  // with its reason. It reads names: an identity under another one is not seen. The block may leave
-  // when the schemas of the requests are generated from a contract that has no identity field.
-  // requestIdentityLint.test.ts holds its red.
+  // with its reason. It reads names and shapes: an identity under another name, or read off a value
+  // already taken from the request, is not seen. The block may leave when the schemas of the requests
+  // are generated from a contract that has no identity field. requestIdentityLint.test.ts holds its red.
   {
     files: ["apps/api/src/**/*.ts"],
     ignores: testFiles,
@@ -439,11 +439,18 @@ export default defineConfig([
       "no-restricted-syntax": [
         "error",
         {
-          selector: `CallExpression[callee.property.name=/^(object|strictObject|looseObject|extend|safeExtend)$/] > ObjectExpression > Property[key.name=${REQUEST_IDENTITY}]:not(VariableDeclarator[id.name=/Param/] Property, Property[key.name='params'] Property)`,
+          selector: `CallExpression[callee.property.name=/^(object|strictObject|looseObject|extend|safeExtend)$/] > ObjectExpression > Property[key.name=${REQUEST_IDENTITY}]:not(VariableDeclarator[id.name=/^(?!.*(Query|Body|Header)).*Param/] Property, Property[key.name='params'] Property)`,
           message: REQUEST_IDENTITY_MESSAGE,
         },
+        ...["object", "object.expression"].flatMap((read) =>
+          ["property.name", "property.value"].map((name) => ({
+            selector: `MemberExpression[${read}.property.name=/^(body|query|headers)$/][${name}=${REQUEST_IDENTITY}]`,
+            message: REQUEST_IDENTITY_MESSAGE,
+          }))
+        ),
         {
-          selector: `MemberExpression[object.property.name=/^(body|query|headers)$/][property.name=${REQUEST_IDENTITY}]`,
+          selector:
+            "MemberExpression[object.property.name='headers'][property.value=/^x-(account|organization|tenant|user|member|customer|actor)(-id)?$/i]",
           message: REQUEST_IDENTITY_MESSAGE,
         },
         {

@@ -69,6 +69,7 @@ It is read by whoever starts the next application, by whoever writes that prompt
 | FP-024 | Security and tenancy | The API document is off unless a typed flag opts in; relative server                  | construction and gate |
 | FP-054 | Security and tenancy | One module holds the cipher; a cross-process test writes and reads by the real paths  | construction and gate |
 | FP-065 | Security and tenancy | A guard reads the session on every request; a store that does not answer is a refusal | construction          |
+| FP-067 | Security and tenancy | A request never names who acts or its Organization, and a lint rule refuses the field | gate                  |
 | FP-009 | Dependencies         | A dependency check reads a checked list for what the fields cannot say                | construction and gate |
 | FP-010 | Dependencies         | A freshness gate covers every tool in the manifests, families in lockstep             | gate                  |
 | FP-022 | Dependencies         | Every dependency proves its use with real sites or an owner's decision                | gate                  |
@@ -487,6 +488,13 @@ The "Foundation practices flow" paragraph of [CLAUDE.md](../../CLAUDE.md) §Docu
 - **Loosen if:** a surface whose data is public to whoever holds the token accepts the token's own lifetime as the bound, written with the longest time a closed session may live. A store that does not answer never becomes an admission.
 
 ## Dependencies
+
+### FP-067 — A request never names who acts or for which Organization: both come from the session, and a lint rule refuses the field in every route
+
+- **Practice:** A route takes the acting person and the Organization from the principal its guard set, and passes both to the use case as required arguments. No body, query or header has a field for either, so there is nothing to compare and nothing to forget. A resource is found inside the Organization by the same query that reads it, and one of another Organization answers as one that does not exist. A person a request does name is who receives (an assignee, a recipient), and the use case checks that it belongs.
+- **Why:** omni-post's customer routes grew with `accountId`, `authorId`, `reviewerId` and their kin in the body, required by the schema and sent by the portal, so a Member could sign as a colleague; five models with no Organization of their own were read by their bare id. Each was a small repair, and together they were one unit over some thirty files of the API and nearly forty of the portal (plan row N-AUTH-3 in [cross-cutting.md](../product/plan/cross-cutting.md)).
+- **Day-one enforcement:** gate. The lint rule lands with the first route: it refuses an identity field in a Zod object and in a direct read of a request, leaves path parameters to the guard that compares them with the session, and an exception is a disable with its reason on the line. A route's test calls it as a Member of a second Organization and compares the whole answer with an unknown id's. Carry-over: the rule and `requestIdentityLint.test.ts`.
+- **Loosen if:** the schemas of the requests are generated from a contract that has no identity field; the rule then leaves and the contract holds it.
 
 ### FP-009 — A check that derives facts from dependency fields reads a checked list for what the fields cannot say, so no package bends a field to suit it
 

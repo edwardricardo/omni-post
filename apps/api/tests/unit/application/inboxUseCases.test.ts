@@ -641,7 +641,7 @@ describe("AssignMessageUseCase", () => {
     const aggregate = createTestAggregate();
     memberRepo.findById.mockResolvedValueOnce({
       ok: true,
-      value: { accountId: aggregate.accountId.value },
+      value: { accountId: aggregate.accountId.value, isActive: true },
     });
 
     const r = await assign(aggregate);
@@ -653,11 +653,18 @@ describe("AssignMessageUseCase", () => {
   });
 
   it.each([
-    ["a Member of another Organization", { ok: true, value: { accountId: "another-account" } }],
-    ["nobody", { ok: false, error: new Error("no such Member") }],
+    [
+      "a Member of another Organization",
+      () => ({ ok: true, value: { accountId: "another-account", isActive: true } }),
+    ],
+    [
+      "a deactivated Member",
+      (accountId: string) => ({ ok: true, value: { accountId, isActive: false } }),
+    ],
+    ["nobody", () => ({ ok: false, error: new Error("no such Member") })],
   ])("answers NOT_FOUND and saves nothing when the assignee is %s", async (_who, found) => {
     const aggregate = createTestAggregate();
-    memberRepo.findById.mockResolvedValueOnce(found);
+    memberRepo.findById.mockResolvedValueOnce(found(aggregate.accountId.value));
 
     const r = await assign(aggregate);
 
