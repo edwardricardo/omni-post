@@ -441,11 +441,6 @@
       "count": 1
     }
   },
-  "apps/api/src/auth/samlRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 18
-    }
-  },
   "apps/api/src/billing/adminBillingRoutes.ts": {
     "errors/no-inline-error": {
       "count": 7
@@ -937,11 +932,6 @@
   "apps/api/src/infrastructure/repositories/PrismaRoleManagementRepository.ts": {
     "errors/no-inline-error": {
       "count": 8
-    }
-  },
-  "apps/api/src/infrastructure/repositories/PrismaSamlConfigurationRepository.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaScheduledReportRepository.ts": {
@@ -1926,7 +1916,7 @@
   },
   "apps/client/hooks/api/useSso/api.ts": {
     "errors/no-runtime-error": {
-      "count": 7
+      "count": 4
     }
   },
   "apps/client/hooks/api/useTasks/api.ts": {
@@ -2451,17 +2441,7 @@
       "count": 6
     }
   },
-  "packages/core/auth/src/ConfigureSamlUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
   "packages/core/auth/src/DisableOidcSsoUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
-  "packages/core/auth/src/DisableSsoUseCase.ts": {
     "errors/no-inline-error": {
       "count": 3
     }
@@ -2471,17 +2451,7 @@
       "count": 5
     }
   },
-  "packages/core/auth/src/EnableSsoUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
   "packages/core/auth/src/GetOidcConfigurationQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/auth/src/GetSamlConfigurationQuery.ts": {
     "errors/no-inline-error": {
       "count": 1
     }
@@ -2853,11 +2823,6 @@
   "packages/core/domain/src/entities/RecurringPost.ts": {
     "errors/no-inline-error": {
       "count": 10
-    }
-  },
-  "packages/core/domain/src/entities/SamlConfiguration.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/core/domain/src/entities/ScheduledReport.ts": {

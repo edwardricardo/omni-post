@@ -1452,7 +1452,7 @@
       },
       "ssoBanner": {
         "notConfigured": "SSO is not configured",
-        "notConfiguredHint": "Configure SAML 2.0 or OpenID Connect below to enable single sign-on.",
+        "notConfiguredHint": "Configure OpenID Connect below to enable single sign-on.",
         "active": "SSO is active ({provider})",
         "activeHint": "Team members must log in via your identity provider.",
         "disable": "Disable SSO",
@@ -1480,26 +1480,6 @@
         "saveConfiguration": "Save Configuration",
         "enabling": "Enabling...",
         "enableSso": "Enable OIDC SSO"
-      },
-      "saml": {
-        "spInfo": "Service Provider Information",
-        "spInfoHint": "Copy these values to your Identity Provider configuration.",
-        "spEntityId": "SP Entity ID",
-        "acsUrl": "ACS URL (Callback)",
-        "idpConfig": "Identity Provider Configuration",
-        "idpEntityId": "IdP Entity ID *",
-        "idpSsoUrl": "IdP SSO URL *",
-        "mustUseHttps": "Must use HTTPS",
-        "idpCertificate": "IdP Certificate (PEM) *",
-        "attributeMapping": "Attribute Mapping",
-        "email": "Email *",
-        "firstName": "First Name",
-        "lastName": "Last Name",
-        "saving": "Saving...",
-        "saved": "Saved!",
-        "saveConfiguration": "Save Configuration",
-        "enabling": "Enabling...",
-        "enableSso": "Enable SAML SSO"
       }
     }
   },

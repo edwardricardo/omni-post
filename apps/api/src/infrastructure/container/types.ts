@@ -374,13 +374,6 @@ export const TOKENS = {
   ListAssetTagsQuery: Symbol.for("ListAssetTagsQuery"),
   CreateAssetFolderUseCase: Symbol.for("CreateAssetFolderUseCase"),
 
-  // SAML SSO
-  SamlConfigurationRepository: Symbol.for("SamlConfigurationRepository"),
-  ConfigureSamlUseCase: Symbol.for("ConfigureSamlUseCase"),
-  EnableSsoUseCase: Symbol.for("EnableSsoUseCase"),
-  DisableSsoUseCase: Symbol.for("DisableSsoUseCase"),
-  GetSamlConfigurationQuery: Symbol.for("GetSamlConfigurationQuery"),
-
   // OIDC SSO
   OidcConfigurationRepository: Symbol.for("OidcConfigurationRepository"),
   ConfigureOidcUseCase: Symbol.for("ConfigureOidcUseCase"),

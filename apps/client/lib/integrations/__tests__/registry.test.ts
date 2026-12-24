@@ -25,14 +25,13 @@ function pageFileOf(settingsPath: string): string {
 }
 
 describe("INTEGRATIONS", () => {
-  it("offers exactly zapier, make, google-drive, saml-sso, oidc, slack and notion, in that order and with their categories", () => {
+  it("offers exactly zapier, make, google-drive, oidc, slack and notion, in that order and with their categories", () => {
     const cards = INTEGRATIONS.map(({ id, category }) => [id, category]);
 
     expect(cards).toStrictEqual([
       ["zapier", "automation"],
       ["make", "automation"],
       ["google-drive", "storage"],
-      ["saml-sso", "security"],
       ["oidc", "security"],
       ["slack", "coming_soon"],
       ["notion", "coming_soon"],

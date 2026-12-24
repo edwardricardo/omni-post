@@ -1,29 +1,13 @@
 /**
  * @file mutations.ts
- * @description Mutation hooks for SSO — configure/enable SAML, configure/enable
- *              OIDC, and disable either provider.
+ * @description Mutation hooks for SSO: configure, enable and disable OIDC.
  * @layer infrastructure
  */
 
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { configureOidc, configureSaml, disableSso, enableOidc, enableSaml } from "./api";
-
-/**
- * @hook useConfigureSaml
- * @description Mutation hook for saving SAML SSO configuration.
- * @returns TanStack Query mutation that invalidates the SAML config on success
- */
-export function useConfigureSaml() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: configureSaml,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sso", "saml"] });
-    },
-  });
-}
+import { configureOidc, disableSso, enableOidc } from "./api";
 
 /**
  * @hook useConfigureOidc
@@ -36,21 +20,6 @@ export function useConfigureOidc() {
     mutationFn: configureOidc,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["sso", "oidc"] });
-    },
-  });
-}
-
-/**
- * @hook useEnableSaml
- * @description Mutation hook for enabling SAML SSO for the account.
- * @returns TanStack Query mutation that invalidates all SSO queries on success
- */
-export function useEnableSaml() {
-  const queryClient = useQueryClient();
-  return useMutation({
-    mutationFn: enableSaml,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["sso"] });
     },
   });
 }
@@ -72,7 +41,7 @@ export function useEnableOidc() {
 
 /**
  * @hook useDisableSso
- * @description Mutation hook for disabling SSO (SAML or OIDC) for the account.
+ * @description Mutation hook for disabling OIDC SSO for the account.
  * @returns TanStack Query mutation that invalidates all SSO queries on success
  */
 export function useDisableSso() {

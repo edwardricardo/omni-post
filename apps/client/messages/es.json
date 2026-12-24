@@ -1452,7 +1452,7 @@
       },
       "ssoBanner": {
         "notConfigured": "El SSO no está configurado",
-        "notConfiguredHint": "Configura SAML 2.0 u OpenID Connect a continuación para habilitar el inicio de sesión único.",
+        "notConfiguredHint": "Configura OpenID Connect a continuación para habilitar el inicio de sesión único.",
         "active": "El SSO está activo ({provider})",
         "activeHint": "Los miembros del equipo deben iniciar sesión a través de tu proveedor de identidad.",
         "disable": "Deshabilitar SSO",
@@ -1480,26 +1480,6 @@
         "saveConfiguration": "Guardar configuración",
         "enabling": "Habilitando...",
         "enableSso": "Habilitar OIDC SSO"
-      },
-      "saml": {
-        "spInfo": "Información del proveedor de servicios",
-        "spInfoHint": "Copia estos valores en la configuración de tu proveedor de identidad.",
-        "spEntityId": "ID de entidad del SP",
-        "acsUrl": "URL ACS (callback)",
-        "idpConfig": "Configuración del proveedor de identidad",
-        "idpEntityId": "ID de entidad del IdP *",
-        "idpSsoUrl": "URL SSO del IdP *",
-        "mustUseHttps": "Debe usar HTTPS",
-        "idpCertificate": "Certificado del IdP (PEM) *",
-        "attributeMapping": "Mapeo de atributos",
-        "email": "Correo *",
-        "firstName": "Nombre",
-        "lastName": "Apellido",
-        "saving": "Guardando...",
-        "saved": "¡Guardado!",
-        "saveConfiguration": "Guardar configuración",
-        "enabling": "Habilitando...",
-        "enableSso": "Habilitar SAML SSO"
       }
     }
   },

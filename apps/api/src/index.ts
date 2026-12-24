@@ -185,7 +185,6 @@ import { assetRoutes } from "./assets/assetRoutes.js";
 import { zapierRoutes } from "./integrations/zapierRoutes.js";
 import { makeRoutes } from "./integrations/makeRoutes.js";
 import { taskRoutes } from "./tasks/taskRoutes.js";
-import { samlRoutes } from "./auth/samlRoutes.js";
 import { oidcRoutes } from "./auth/oidcRoutes.js";
 import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
@@ -599,7 +598,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(zapierRoutes);
   await typedApp.register(makeRoutes);
   await typedApp.register(taskRoutes);
-  await typedApp.register(samlRoutes);
   await typedApp.register(oidcRoutes);
   await typedApp.register(customReportRoutes);
   await typedApp.register(schedulingClientRoutes);

@@ -1,6 +1,6 @@
 /**
  * @file types.ts
- * @description Public types for SAML and OIDC SSO configuration hooks.
+ * @description Public types for OIDC SSO configuration hooks.
  * @layer infrastructure
  */
 
@@ -9,17 +9,6 @@ interface AttributeMapping {
   firstName?: string;
   lastName?: string;
   displayName?: string;
-}
-
-export interface SamlConfig {
-  id: string;
-  accountId: string;
-  entityId: string;
-  idpEntityId: string;
-  idpSsoUrl: string;
-  idpCertificate: string;
-  attributeMapping: AttributeMapping;
-  isActive: boolean;
 }
 
 export interface OidcConfig {
@@ -33,13 +22,6 @@ export interface OidcConfig {
   isActive: boolean;
 }
 
-export interface ConfigureSamlInput {
-  idpEntityId: string;
-  idpSsoUrl: string;
-  idpCertificate: string;
-  attributeMapping: AttributeMapping;
-}
-
 export interface ConfigureOidcInput {
   issuerUrl: string;
   clientId: string;
@@ -47,5 +29,3 @@ export interface ConfigureOidcInput {
   scopes?: string[];
   attributeMapping: AttributeMapping;
 }
-
-export type SsoProvider = "saml" | "oidc";

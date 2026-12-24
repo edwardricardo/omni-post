@@ -2,21 +2,13 @@
  * @file ssoCallbackAddress.test.ts
  * @description The callback addresses single sign-on hands an identity provider are built on
  *   `API_BASE_URL` and the account in the path, never on a host the request names: the OIDC
- *   `redirect_uri` given to the library at login and used again for the token exchange, and the
- *   SAML ACS URL published in the service provider's metadata and sent in an AuthnRequest. The
- *   route plugins run as `helpers/ssoApp.ts` builds them; `openid-client` is a double that echoes what
- *   it is given, and the SAML library is the real one.
+ *   `redirect_uri` given to the library at login and used again for the token exchange. The
+ *   route plugin runs as `helpers/ssoApp.ts` builds it; `openid-client` is a double that echoes what
+ *   it is given.
  * @layer infrastructure
  */
-import { inflateRawSync } from "node:zlib";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import {
-  ACCOUNT_ID,
-  callbackOn,
-  closeSsoApp,
-  makeSamlConfiguration,
-  makeSsoApp,
-} from "../helpers/ssoApp.js";
+import { ACCOUNT_ID, callbackOn, closeSsoApp, makeSsoApp } from "../helpers/ssoApp.js";
 
 // `env.ts` calls `process.loadEnvFile()` on import, which would add an env file's variables to the
 // fixture; vi.hoisted installs the spy before any import of this file can load env.ts.
@@ -97,39 +89,5 @@ describe("the callback addresses single sign-on hands an identity provider", () 
       code: current.searchParams.get("code"),
       state: current.searchParams.get("state"),
     }).toEqual({ at: callbackOn("oidc"), code: "code-1", state });
-  });
-
-  it("publishes the SAML ACS URL on API_BASE_URL in the metadata, whatever host the request names", async () => {
-    const { app } = await makeSsoApp();
-
-    const response = await app.inject({
-      method: "GET",
-      url: `/auth/saml/${ACCOUNT_ID}/metadata`,
-      headers: FOREIGN_HEADERS,
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.headers["content-type"]).toContain("application/xml");
-    expect(response.body).toContain(`Location="${callbackOn("saml")}"`);
-    expect(response.body).not.toContain(FOREIGN_HOST);
-  });
-
-  it("sends the SAML ACS URL on API_BASE_URL in the AuthnRequest, whatever host the request names", async () => {
-    const { app } = await makeSsoApp();
-
-    const response = await app.inject({
-      method: "GET",
-      url: `/auth/saml/${ACCOUNT_ID}/login`,
-      headers: FOREIGN_HEADERS,
-    });
-
-    const location = new URL(response.headers.location ?? "");
-    const request = inflateRawSync(
-      Buffer.from(location.searchParams.get("SAMLRequest") ?? "", "base64")
-    ).toString("utf8");
-    expect(response.statusCode).toBe(302);
-    expect(`${location.origin}${location.pathname}`).toBe(makeSamlConfiguration().idpSsoUrl);
-    expect(request).toContain(`AssertionConsumerServiceURL="${callbackOn("saml")}"`);
-    expect(request).not.toContain(FOREIGN_HOST);
   });
 });

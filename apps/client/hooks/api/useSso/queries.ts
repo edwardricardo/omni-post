@@ -1,26 +1,13 @@
 /**
  * @file queries.ts
- * @description Read-only hooks for SSO configuration (SAML + OIDC).
+ * @description Read-only hook for the OIDC SSO configuration.
  * @layer infrastructure
  */
 
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
-import { fetchOidcConfig, fetchSamlConfig } from "./api";
-
-/**
- * @hook useSamlConfig
- * @description Fetches the current SAML SSO configuration for the account.
- * @returns TanStack Query result with SAML config or null
- */
-export function useSamlConfig() {
-  return useQuery({
-    queryKey: ["sso", "saml"],
-    queryFn: fetchSamlConfig,
-    staleTime: 60_000,
-  });
-}
+import { fetchOidcConfig } from "./api";
 
 /**
  * @hook useOidcConfig

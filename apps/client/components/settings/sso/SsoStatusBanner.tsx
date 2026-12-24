@@ -14,21 +14,21 @@ import { Shield, ShieldAlert } from "lucide-react";
 import { useDisableSso } from "@/hooks/api/useSso";
 
 interface SsoStatusBannerProps {
-  provider: "NONE" | "SAML" | "OIDC";
+  provider: "NONE" | "OIDC";
   isActive: boolean;
 }
 
+/** Shows whether single sign-on is active and, when it is, the control that disables it. */
 export function SsoStatusBanner({ provider, isActive }: SsoStatusBannerProps) {
   const t = useTranslations("settings.components");
   const [showConfirm, setShowConfirm] = useState(false);
   const disableMutation = useDisableSso();
 
   const handleDisable = useCallback(() => {
-    const target = provider === "SAML" ? "saml" : "oidc";
-    disableMutation.mutate(target as "saml" | "oidc", {
+    disableMutation.mutate(undefined, {
       onSuccess: () => setShowConfirm(false),
     });
-  }, [provider, disableMutation]);
+  }, [disableMutation]);
 
   if (!isActive || provider === "NONE") {
     return (

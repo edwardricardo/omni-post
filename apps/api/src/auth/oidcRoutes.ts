@@ -115,9 +115,7 @@ function cleanExpiredPkce(): void {
  * administrator rather than a tenant — so on the guarded client the composition root now hands
  * the repository, a context-less read fails closed. Each handler therefore binds the SAME
  * identifier it already passes to its use case as the account scope, which is narrower than a
- * cross-tenant bypass and leaves the rows these endpoints return exactly as they were. The
- * identifier question is the one recorded on `SamlAdminHandler`, and it is left visible here for
- * the same reason.
+ * cross-tenant bypass and leaves the rows these endpoints return exactly as they were.
  */
 class OidcAdminHandler extends BaseRouteHandler {
   protected routeName = "oidc";
