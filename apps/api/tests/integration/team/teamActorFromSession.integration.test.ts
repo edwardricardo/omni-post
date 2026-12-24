@@ -158,6 +158,16 @@ describe("the acting Member of a team change is the session's", () => {
     assert.equal((await readMember(ownerId)).isActive, true);
   });
 
+  it("answers 403 and keeps the Member active when a VIEWER removes it in the Owner's name", async () => {
+    // No rule but the level protects this Member: the entity refuses every removal of an Owner.
+    const targetId = await seedMember("MEMBER", "outranking-target");
+
+    const answer = await remove(viewerBearer, targetId, { changerMemberId: ownerId });
+
+    assert.equal(answer.status, 403, answer.body);
+    assert.equal((await readMember(targetId)).isActive, true);
+  });
+
   it("changes the role when the Owner asks for it", async () => {
     const targetId = await seedMember("MEMBER", "role-target");
 
