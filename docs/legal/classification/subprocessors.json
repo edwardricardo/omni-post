@@ -135,15 +135,6 @@
       "productionPath": "yes",
       "note": "The Admin `reset-password` page renders the widget; the API verifies its token (`fetch:cloudflare-turnstile`)."
     },
-    "@node-saml/node-saml": {
-      "status": "service",
-      "vendor": "The SAML identity provider an account configures",
-      "purpose": "Single sign-on",
-      "envToggle": "an account's `SamlConfiguration`",
-      "dataSent": "SAML authentication requests; the identity provider returns the user's identity attributes",
-      "productionPath": "yes",
-      "note": "`apps/api/src/auth/samlRoutes.ts`."
-    },
     "@opentelemetry/api": {
       "status": "library",
       "note": "In-process OpenTelemetry instrumentation of the API and the workers; it exports through `@opentelemetry/exporter-trace-otlp-http` and reaches no endpoint of its own."

@@ -263,14 +263,6 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/admin (dependencies)."
     },
-    "@node-saml/node-saml": {
-      "status": "kept",
-      "grounds": "planned",
-      "utility": "samlRoutes.ts builds one SAML client per request from the stored identity-provider configuration, for the metadata, the redirect URL and the validation of the posted response. Nothing reaches it today: the only portal surface is the client's SSO settings, a dashboard body the F-12 gate keeps from rendering, and a validated response still signs nobody in, since the callback logs in with a fixed password (samlRoutes.ts:358).",
-      "replacement": "None: SAML signature validation is security-critical and is not written by hand.",
-      "decidedOn": "2026-11-13",
-      "note": "Plan rows A-TEAM-08 and A-TEAM-09 (docs/product/plan/areas.md) describe its feature; ARCH-17 (areas.md) and 6.S1 (cross-cutting.md) touch its routes without making a Member's SAML sign-in work, so no open row connects a caller. Kept as planned with no date by the Maintainer's decision of 2026-11-13: its exit is decided with its feature (a row that connects a caller, or the feature retired with its code), not by the package. Declared in apps/api (dependencies)."
-    },
     "@opentelemetry/auto-instrumentations-node": {
       "status": "kept",
       "grounds": "planned",

@@ -2,15 +2,15 @@
   "version": 1,
   "floor": 3,
   "summary": {
-    "names": 146,
-    "production": 88,
+    "names": 145,
+    "production": 87,
     "devOnly": 58,
     "types": 6,
     "aboveFloor": 44,
-    "underFloor": 102,
+    "underFloor": 101,
     "atZero": 13,
-    "underFloorWithSites": 89,
-    "kept": 101,
+    "underFloorWithSites": 88,
+    "kept": 100,
     "remove": 0,
     "pending": 1
   },
@@ -260,16 +260,8 @@
           "production": ["apps/api/src/index.ts"],
           "test": [
             "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts",
-            "apps/api/tests/unit/accountLifecycleRoutes.test.ts",
             "apps/api/tests/unit/analyticsRoutes.test.ts",
-            "apps/api/tests/unit/approvals/approvalRoutes.test.ts",
-            "apps/api/tests/unit/authRoutes.test.ts",
-            "apps/api/tests/unit/channelRoutes.test.ts",
-            "apps/api/tests/unit/comments/commentRoutes.test.ts",
-            "apps/api/tests/unit/dashboardRoutes.test.ts",
-            "apps/api/tests/unit/notifications/notificationRoutes.test.ts",
-            "apps/api/tests/unit/schedulingRoutes.test.ts",
-            "apps/api/tests/unit/team/teamRoutes.test.ts"
+            "apps/api/tests/unit/schedulingRoutes.test.ts"
           ]
         }
       }
@@ -547,27 +539,6 @@
       "sites": {
         "runtime-import": {
           "production": ["apps/admin/app/[locale]/reset-password/page.tsx"]
-        }
-      }
-    },
-    {
-      "name": "@node-saml/node-saml",
-      "scope": "production",
-      "typedTarget": null,
-      "declarations": [
-        {
-          "manifest": "apps/api/package.json",
-          "block": "dependencies",
-          "specifier": "literal"
-        }
-      ],
-      "bins": [],
-      "verdict": "under-floor",
-      "real": 1,
-      "decision": "kept",
-      "sites": {
-        "runtime-import": {
-          "production": ["apps/api/src/auth/samlRoutes.ts"]
         }
       }
     },
@@ -1018,7 +989,6 @@
       "sites": {
         "type-only": {
           "test": [
-            "apps/admin/components/accounts/AccountStatusBadge.stories.tsx",
             "apps/admin/components/outbox/OutboxDeadLetterPanel.stories.tsx",
             "apps/admin/components/ui/Badge.stories.tsx",
             "apps/admin/components/users/ChangePasswordDialog.stories.tsx",
@@ -2741,7 +2711,6 @@
             "apps/api/tests/unit/adminAuthRoutes.resetConfirm.test.ts",
             "apps/api/tests/unit/auditRoutes.test.ts",
             "apps/api/tests/unit/auth/rbacRoleWrites.test.ts",
-            "apps/api/tests/unit/authRoutes.test.ts",
             "apps/api/tests/unit/dashboardRoutes.test.ts",
             "apps/api/tests/unit/errorHandler.inject.test.ts",
             "apps/api/tests/unit/health/healthRoutesReadiness.test.ts",
@@ -2759,7 +2728,6 @@
         "type-only": {
           "production": ["apps/api/src/security/securityHeaders.ts"],
           "test": [
-            "apps/api/tests/unit/accountLifecycleRoutes.test.ts",
             "apps/api/tests/unit/accountRoutes.test.ts",
             "apps/api/tests/unit/accounts/accountDeleteOwnership.test.ts",
             "apps/api/tests/unit/accounts/accountDeletePermission.test.ts",
@@ -3160,6 +3128,8 @@
             "apps/api/tests/unit/auth/providerOAuthX.pilot.test.ts",
             "apps/client/app/[locale]/dashboard/channels/page.test.tsx",
             "apps/client/app/[locale]/dashboard/settings/integrations/page.test.tsx",
+            "apps/client/components/team/InviteMemberModal.test.tsx",
+            "apps/client/hooks/api/__tests__/useTeam.test.tsx",
             "apps/client/tests/integration/ListeningPage.test.tsx",
             "apps/client/tests/integration/PredictiveAnalyticsBestTimesLink.test.tsx",
             "apps/client/tests/integration/SchedulingPageTabFromUrl.test.tsx",
