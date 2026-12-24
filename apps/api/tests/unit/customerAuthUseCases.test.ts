@@ -871,12 +871,10 @@ describe("LogoutCustomerUseCase", () => {
     assert.strictEqual(result.value.message, "Logged out successfully");
   });
 
-  it("returns ok and is a no-op when refreshToken is malformed", async () => {
+  it("returns UNAUTHORIZED when refreshToken is malformed", async () => {
     const result = await useCase.execute({ refreshToken: "not-a-jwt" });
 
-    assert.ok(result.ok);
-    // No marker — nothing to revoke from a malformed token
-    expect(await revocations.isRevoked("any")).toEqual(ok(false));
+    expect(result).toMatchObject({ ok: false, error: { code: "UNAUTHORIZED" } });
   });
 
   it("revokes the session id encoded in a valid refresh token", async () => {

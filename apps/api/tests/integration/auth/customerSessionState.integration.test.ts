@@ -22,6 +22,11 @@ import { env } from "../../../src/config/env.js";
 import { createApp } from "../../../src/index.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
 import {
+  makeMemberFixtures,
+  type MemberFixture,
+  type MemberRoleName,
+} from "../helpers/memberFixtures.js";
+import {
   assertSeedChannelConfigured,
   createSeedPrismaClient,
 } from "../helpers/seedPrismaClient.js";
@@ -31,9 +36,6 @@ assertSeedChannelConfigured();
 
 const TAG = `member-session-${Date.now()}`;
 const PASSWORD = "Fixture-Member-Pw-8r!";
-const ROLE_LEVELS = { OWNER: 100, MEMBER: 20, VIEWER: 10 } as const;
-
-type RoleName = keyof typeof ROLE_LEVELS;
 
 /** The claims of an access token, as the application signs them. */
 type Claims = Record<string, unknown>;
@@ -44,21 +46,15 @@ interface Tokens {
   readonly refreshToken: string;
 }
 
-/** One Member the suite created. */
-interface Member {
-  readonly id: string;
-  readonly email: string;
-}
-
 describe("The state of a Member's session on every request (integration)", () => {
   const prisma: PrismaClient = createSeedPrismaClient();
+  const members = makeMemberFixtures(prisma);
   const accountIds: string[] = [];
-  const createdRoleIds: string[] = [];
   let app: FastifyInstance;
   let passwordHash: string;
   let requests = 0;
   let accountId: string;
-  let member: Member;
+  let member: MemberFixture;
   let session: Tokens;
 
   before(async () => {
@@ -77,9 +73,8 @@ describe("The state of a Member's session on every request (integration)", () =>
   after(async () => {
     await app?.close();
     await prisma.auditLog.deleteMany({ where: { accountId: { in: accountIds } } });
-    await prisma.customerUser.deleteMany({ where: { accountId: { in: accountIds } } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
-    await prisma.customerRole.deleteMany({ where: { id: { in: createdRoleIds } } });
     await prisma.$disconnect();
   });
 
@@ -90,30 +85,8 @@ describe("The state of a Member's session on every request (integration)", () =>
     return id;
   }
 
-  async function roleIdOf(name: RoleName): Promise<string> {
-    const existing = await prisma.customerRole.findUnique({ where: { name } });
-    if (existing) return existing.id;
-    const created = await prisma.customerRole.create({
-      data: { name, description: `${TAG} ${name}`, level: ROLE_LEVELS[name] },
-    });
-    createdRoleIds.push(created.id);
-    return created.id;
-  }
-
-  async function seedMember(organizationId: string, role: RoleName): Promise<Member> {
-    const email = `${TAG}-${randomUUID()}@test.invalid`;
-    const { id } = await prisma.customerUser.create({
-      data: {
-        accountId: organizationId,
-        email,
-        passwordHash,
-        firstName: "Fixture",
-        lastName: role,
-        roleId: await roleIdOf(role),
-      },
-    });
-    return { id, email };
-  }
+  const seedMember = (organizationId: string, roleName: MemberRoleName): Promise<MemberFixture> =>
+    members.create(organizationId, { roleName, passwordHash });
 
   /** Sends one request, each from an address of its own so that no case spends another's rate limit. */
   async function send(
@@ -132,7 +105,7 @@ describe("The state of a Member's session on every request (integration)", () =>
     return { status: res.statusCode, body: res.json() as { data?: unknown } };
   }
 
-  async function signIn({ email }: Member): Promise<Tokens> {
+  async function signIn({ email }: MemberFixture): Promise<Tokens> {
     const res = await send("POST", "/auth/customer/login", {
       payload: { email, password: PASSWORD },
     });
@@ -188,6 +161,24 @@ describe("The state of a Member's session on every request (integration)", () =>
     assert.equal(await statusOf(current.accessToken), 401);
     assert.equal((await renew(session)).status, 401);
     assert.equal((await renew(current)).status, 401);
+  });
+
+  it("closes the session with the refresh token alone, and nothing with a forged one", async () => {
+    const forged = jwt.sign(
+      jwt.decode(session.refreshToken) as Claims,
+      "not-the-secret-of-the-api"
+    );
+
+    const refused = await send("POST", "/auth/customer/logout", {
+      payload: { refreshToken: forged },
+    });
+    const stillLive = await statusOf(session.accessToken);
+    const signedOut = await send("POST", "/auth/customer/logout", {
+      payload: { refreshToken: session.refreshToken },
+    });
+
+    assert.deepEqual([refused.status, stillLive, signedOut.status], [401, 200, 200]);
+    assert.equal(await statusOf(session.accessToken), 401);
   });
 
   it("leaves another session of the same Member open when one signs out", async () => {

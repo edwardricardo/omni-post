@@ -348,16 +348,6 @@
       "count": 6
     }
   },
-  "apps/api/src/auth/authServiceCore.ts": {
-    "errors/no-inline-error": {
-      "count": 12
-    }
-  },
-  "apps/api/src/auth/authServiceSession.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
   "apps/api/src/auth/customerAuthMiddleware.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -365,7 +355,7 @@
   },
   "apps/api/src/auth/customerAuthRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 17
+      "count": 16
     }
   },
   "apps/api/src/auth/customerJwt.ts": {
@@ -598,7 +588,7 @@
   },
   "apps/api/src/infrastructure/adapters/CustomerTokenServiceAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/adapters/ExternalNotificationDispatcher.ts": {
@@ -1456,11 +1446,6 @@
   "apps/api/tests/unit/auditService.query.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/authService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 18
     }
   },
   "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts": {
@@ -2688,11 +2673,6 @@
   "packages/core/customer-auth/src/LoginCustomerUseCase.ts": {
     "errors/no-inline-error": {
       "count": 10
-    }
-  },
-  "packages/core/customer-auth/src/LogoutCustomerUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
     }
   },
   "packages/core/customer-auth/src/RefreshCustomerTokenUseCase.ts": {

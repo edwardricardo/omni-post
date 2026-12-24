@@ -50,16 +50,15 @@ export function makeSessionRevocation({ answers = true }: { readonly answers?: b
  * @returns The token service
  */
 export function makeTokenService(sessionIds: readonly string[]): CustomerTokenService {
-  const claimsOf = (token: string) =>
-    sessionIds.includes(token) ? { sub: MEMBER_ID, sessionId: token } : null;
+  const verified = (token: string) =>
+    sessionIds.includes(token)
+      ? ok({ sub: MEMBER_ID, sessionId: token })
+      : err("INVALID_TOKEN" as const);
   return {
     signAccessToken: ({ sub }) => `access-token-of-${sub}`,
     signRefreshToken: (_userId, sessionId) => sessionId,
-    verifyRefreshToken: (token) => {
-      const claims = claimsOf(token);
-      return claims === null ? err("INVALID_TOKEN") : ok(claims);
-    },
-    decodeRefreshToken: claimsOf,
+    verifyRefreshToken: verified,
+    verifyRefreshTokenToClose: verified,
     signMfaChallengeToken: () => "challenge",
     verifyMfaChallengeToken: () => err("INVALID_TOKEN"),
   };

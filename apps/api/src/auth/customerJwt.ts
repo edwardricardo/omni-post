@@ -136,16 +136,11 @@ export function signCustomerRefreshToken(userId: string, sessionId: string): str
   });
 }
 
-/**
- * @function verifyCustomerRefreshToken
- * @description Verifies and decodes a customer refresh token. It throws for a token that does not
- *   verify or is of another kind.
- * @param token - The token presented
- * @returns The token's claims
- */
-export function verifyCustomerRefreshToken(token: string): CustomerRefreshPayload {
+/** The claims of a refresh token under the given expiry rule; it throws for any other token. */
+function verifiedRefreshPayload(token: string, ignoreExpiration: boolean): CustomerRefreshPayload {
   const decoded = jwt.verify(token, CUSTOMER_JWT_SECRET, {
     algorithms: [ALGORITHM],
+    ignoreExpiration,
   }) as CustomerRefreshPayload;
 
   if (decoded.type !== "customer-refresh") {
@@ -156,25 +151,26 @@ export function verifyCustomerRefreshToken(token: string): CustomerRefreshPayloa
 }
 
 /**
- * @function decodeCustomerRefreshToken
- * @description Decodes a customer refresh token WITHOUT verifying its signature
- *   or expiry. Used to revoke a session even for expired/malformed tokens.
+ * @function verifyCustomerRefreshToken
+ * @description Verifies and decodes a customer refresh token. It throws for a token that does not
+ *   verify, has expired or is of another kind.
  * @param token - The token presented
- * @returns The token's claims, or null when it cannot be parsed into a refresh payload
+ * @returns The token's claims
  */
-export function decodeCustomerRefreshToken(token: string): CustomerRefreshPayload | null {
-  const decoded = jwt.decode(token);
-  if (
-    decoded === null ||
-    typeof decoded === "string" ||
-    decoded.type !== "customer-refresh" ||
-    typeof decoded.sessionId !== "string" ||
-    decoded.sessionId.length === 0 ||
-    typeof decoded.sub !== "string"
-  ) {
-    return null;
-  }
-  return { sub: decoded.sub, sessionId: decoded.sessionId, type: "customer-refresh" };
+export function verifyCustomerRefreshToken(token: string): CustomerRefreshPayload {
+  return verifiedRefreshPayload(token, false);
+}
+
+/**
+ * @function verifyCustomerRefreshTokenToClose
+ * @description Verifies and decodes a customer refresh token whether or not it has expired, for the
+ *   sign-out alone: the session it names may have a newer token that still renews it. It throws for
+ *   a token that does not verify or is of another kind.
+ * @param token - The token presented
+ * @returns The token's claims
+ */
+export function verifyCustomerRefreshTokenToClose(token: string): CustomerRefreshPayload {
+  return verifiedRefreshPayload(token, true);
 }
 
 /**

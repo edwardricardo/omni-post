@@ -1,11 +1,12 @@
 /**
  * @file LogoutCustomerUseCase.test.ts
  * @description Unit tests for the sign-out: it marks the session of the refresh token for longer
- *   than any refresh token of it lives, and it does not report a sign-out whose marker was not
- *   stored.
+ *   than any refresh token of it lives, and it does not report a sign-out of a token that does
+ *   not verify or whose marker was not stored.
  * @layer infrastructure
  */
 import { describe, expect, it } from "vitest";
+import { COMMON_ERRORS } from "@shared/types";
 import { LogoutCustomerUseCase } from "../../src/LogoutCustomerUseCase.js";
 import { makeSessionRevocation, makeTokenService } from "./sessionRevocationDouble.js";
 
@@ -25,23 +26,31 @@ describe("LogoutCustomerUseCase", () => {
     expect(markers).toEqual([{ sessionId: SESSION_ID, ttlSeconds: MARKER_SECONDS }]);
   });
 
-  it("returns INTERNAL_ERROR when the marker cannot be stored", async () => {
+  it("returns TRANSIENT_FAILURE when the marker cannot be stored", async () => {
     const { revocations } = makeSessionRevocation({ answers: false });
     const useCase = new LogoutCustomerUseCase(revocations, makeTokenService([SESSION_ID]));
 
     const signedOut = await useCase.execute({ refreshToken: SESSION_ID });
 
-    expect(signedOut).toEqual({ ok: false, error: "INTERNAL_ERROR" });
+    expect(signedOut).toMatchObject({
+      ok: false,
+      error: { code: COMMON_ERRORS.TRANSIENT_FAILURE.code },
+    });
   });
 
   it.each([
-    ["no refresh token", null],
-    ["a text that is no refresh token", "not-a-token"],
-  ])("signs out and marks nothing when it is given %s", async (_case, refreshToken) => {
+    ["signs out", "no refresh token", null, SIGNED_OUT],
+    [
+      "returns UNAUTHORIZED",
+      "a refresh token that does not verify",
+      "not-a-token",
+      { ok: false, error: { code: COMMON_ERRORS.UNAUTHORIZED.code } },
+    ],
+  ])("%s and marks nothing when it is given %s", async (_does, _case, refreshToken, outcome) => {
     const { revocations, markers } = makeSessionRevocation();
     const useCase = new LogoutCustomerUseCase(revocations, makeTokenService([SESSION_ID]));
 
-    expect(await useCase.execute({ refreshToken })).toEqual(SIGNED_OUT);
+    expect(await useCase.execute({ refreshToken })).toMatchObject(outcome);
     expect(markers).toEqual([]);
   });
 });

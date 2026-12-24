@@ -21,10 +21,25 @@ import {
   signCustomerAccessToken,
   signCustomerRefreshToken,
   verifyCustomerRefreshToken,
-  decodeCustomerRefreshToken,
+  verifyCustomerRefreshTokenToClose,
   signCustomerMfaChallengeToken,
   verifyCustomerMfaChallengeToken,
+  type CustomerRefreshPayload,
 } from "../../auth/customerJwt.js";
+
+/** The claims a verification returns, or `INVALID_TOKEN` when it throws. */
+function claimsOf<T>(verify: () => T): Result<T, TokenVerifyError> {
+  try {
+    return ok(verify());
+  } catch {
+    return err("INVALID_TOKEN");
+  }
+}
+
+/** The claims of a refresh token the application reads. */
+function refreshClaimsOf({ sub, sessionId }: CustomerRefreshPayload): CustomerRefreshClaims {
+  return { sub, sessionId };
+}
 
 /**
  * @class CustomerTokenServiceAdapter
@@ -67,26 +82,17 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
    * @returns The claims, or `INVALID_TOKEN`
    */
   verifyRefreshToken(token: string): Result<CustomerRefreshClaims, TokenVerifyError> {
-    try {
-      const payload = verifyCustomerRefreshToken(token);
-      return ok({ sub: payload.sub, sessionId: payload.sessionId });
-    } catch {
-      return err("INVALID_TOKEN");
-    }
+    return claimsOf(() => refreshClaimsOf(verifyCustomerRefreshToken(token)));
   }
 
   /**
-   * @method decodeRefreshToken
-   * @description Reads a refresh token without verifying its signature or expiry.
+   * @method verifyRefreshTokenToClose
+   * @description Verifies a refresh token's signature and kind, whether or not it has expired.
    * @param token - The token presented
-   * @returns The claims, or null when it cannot be parsed into them
+   * @returns The claims, or `INVALID_TOKEN`
    */
-  decodeRefreshToken(token: string): CustomerRefreshClaims | null {
-    const payload = decodeCustomerRefreshToken(token);
-    if (payload === null) {
-      return null;
-    }
-    return { sub: payload.sub, sessionId: payload.sessionId };
+  verifyRefreshTokenToClose(token: string): Result<CustomerRefreshClaims, TokenVerifyError> {
+    return claimsOf(() => refreshClaimsOf(verifyCustomerRefreshTokenToClose(token)));
   }
 
   /**
@@ -112,17 +118,9 @@ export class CustomerTokenServiceAdapter implements CustomerTokenService {
    * @returns The claims, or `INVALID_TOKEN`
    */
   verifyMfaChallengeToken(token: string): Result<CustomerMfaChallengeClaims, TokenVerifyError> {
-    try {
-      const payload = verifyCustomerMfaChallengeToken(token);
-      return ok({
-        sub: payload.sub,
-        accountId: payload.accountId,
-        jti: payload.jti,
-        iph: payload.iph,
-        uah: payload.uah,
-      });
-    } catch {
-      return err("INVALID_TOKEN");
-    }
+    return claimsOf(() => {
+      const { sub, accountId, jti, iph, uah } = verifyCustomerMfaChallengeToken(token);
+      return { sub, accountId, jti, iph, uah };
+    });
   }
 }

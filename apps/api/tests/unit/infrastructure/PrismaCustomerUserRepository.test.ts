@@ -30,9 +30,10 @@ describe("PrismaCustomerUserRepository.findById", () => {
   }
 
   it("returns EntityNotFoundError when no live user has the id", async () => {
-    expect(await readOver(async () => null)).toEqual(
-      new EntityNotFoundError("CustomerUser", "member-1")
-    );
+    const missing = await readOver(async () => null);
+
+    expect(missing).toBeInstanceOf(EntityNotFoundError);
+    expect((missing as EntityNotFoundError).entityId).toBe("member-1");
   });
 
   it("returns RepositoryFailureError carrying what the client raised when the read fails", async () => {

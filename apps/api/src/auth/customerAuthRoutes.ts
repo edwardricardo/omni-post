@@ -18,6 +18,7 @@ import {
   CUSTOMER_RESET_PASSWORD_SYSTEM_REASON,
 } from "./customerAuthSystemReasons.js";
 import { resolveClientIp } from "../security/resolveClientIp.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
 import { authLogger } from "../lib/logger.js";
 import type {
   RegisterCustomerUseCase,
@@ -432,11 +433,11 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
 
   /**
    * @method logout
-   * @description POST /auth/customer/logout — revokes the active session by
-   *   blacklisting its `sessionId` in the cache. The refresh token is read
-   *   from the request body (Next.js proxy forwards it from the
-   *   `customer-refresh` httpOnly cookie). Missing token still returns 200
-   *   so the frontend can always finalize logout client-side.
+   * @description POST /auth/customer/logout. Ends the session of the refresh token the body
+   *   carries, which the portal's proxy forwards from its httpOnly cookie. The refresh token is
+   *   the credential of the call: no access token is asked for, since it may have expired by the
+   *   time the Member signs out. A body with none has no session to close and is answered 200, so
+   *   the portal can always finish.
    * @param request - The logout body, carrying the refresh token when the proxy forwarded one.
    * @param reply - The reply the logout confirmation is sent on.
    */
@@ -449,7 +450,8 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
     const result = await this.logoutUseCase.execute({ refreshToken });
 
     if (!result.ok) {
-      return this.sendError(ctx, 500, "Internal server error");
+      sendProblem(request, reply, result.error, request.log);
+      return;
     }
 
     return this.sendSuccess(ctx, result.value, 200);
@@ -645,11 +647,10 @@ const customerAuthRoutes: FastifyPluginAsync = async (fastify) => {
     }
   );
 
-  // POST /auth/customer/logout — authenticated
+  // POST /auth/customer/logout — the refresh token in the body is its credential
   fastify.post(
     "/auth/customer/logout",
     {
-      preHandler: [requireClientAuth],
       schema: { tags: ["Customer Auth"], summary: "Customer logout" },
     },
     async (request, reply) => {
