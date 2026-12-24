@@ -1,7 +1,7 @@
 /**
  * @file subscriptionSchemas.ts
  * @description Zod validation schemas for subscription-related requests.
- *   Supports both new provider-based model and legacy tier-based model.
+ *   Covers the provider-based model and the read of a plan by its tier.
  * @layer infrastructure
  */
 
@@ -10,7 +10,7 @@ import { IdSchema } from "@packages/api-common";
 import { SecureSchemas } from "../security/inputValidation.js";
 
 // ═══════════════════════════════════════════════════════════════
-// New provider-based schemas
+// Provider-based schemas
 // ═══════════════════════════════════════════════════════════════
 
 const StatusSchema = z.enum(["TRIALING", "ACTIVE", "PAST_DUE", "CANCELED", "GRANDFATHERED"]);
@@ -18,13 +18,6 @@ const BillingCycleSchema = z.enum(["monthly", "yearly"]);
 
 export const ParamsWithAccountIdSchema = z.object({
   accountId: IdSchema,
-});
-
-/** Change subscription: switch providers, bundle, or cancel */
-export const ChangeSubscriptionSchema = z.object({
-  providers: z.array(z.string()).optional(),
-  bundleId: z.string().nullable().optional(),
-  cancelAtPeriodEnd: z.boolean().optional(),
 });
 
 /** Start trial for an account */
@@ -53,23 +46,12 @@ export const ExportQuerySchema = z.object({
 });
 
 // ═══════════════════════════════════════════════════════════════
-// Legacy tier-based schemas (kept for backward compatibility)
+// Tier-based schemas
 // ═══════════════════════════════════════════════════════════════
 
-/** @deprecated Use ChangeSubscriptionSchema instead */
-const TierSchema = z.enum(["BASIC", "PRO", "ENTERPRISE"]);
-
-/** @deprecated Use ParamsWithAccountIdSchema */
+/** The path of the read of one plan, named by its tier. */
 export const ParamsWithTierSchema = z.object({
-  tier: TierSchema,
-});
-
-/** The body of a bulk tier upgrade: one to fifty accounts, the new tier and its billing cycle. */
-export const BulkUpgradeSchema = z.object({
-  accountIds: z.array(IdSchema).min(1).max(50),
-  newTier: TierSchema,
-  billingCycle: BillingCycleSchema,
-  reason: z.string().optional(),
+  tier: z.enum(["BASIC", "PRO", "ENTERPRISE"]),
 });
 
 // ═══════════════════════════════════════════════════════════════

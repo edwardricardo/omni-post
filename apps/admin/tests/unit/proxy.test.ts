@@ -150,6 +150,30 @@ describe("admin proxy with the declared routing (en, es)", () => {
     expect(response.status).toBe(307);
     expect(response.headers.get("location")).toBe(`${ORIGIN}/en/login`);
   });
+
+  it.each([
+    ["a path that only begins like the sign-in", "/en/loginx"],
+    ["a page under the sign-in that is not public", "/en/login/other"],
+    ["the sign-in followed by an encoded separator", "/en/login%2f..%2fposts"],
+    ["a page under the required password change", "/en/login/change-password/other"],
+  ])("redirects an anonymous visitor on %s to /en/login", async (_case: string, path: string) => {
+    const proxy = await loadProxy();
+
+    const response = proxy(requestTo(path));
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get("location")).toBe(`${ORIGIN}/en/login`);
+    expect(i18nMiddleware.handledPaths).toEqual([]);
+  });
+
+  it("hands a signed-in user's path that only begins like the sign-in to the locale routing", async () => {
+    const proxy = await loadProxy();
+
+    const response = proxy(requestTo("/en/loginx", SESSION_COOKIE));
+
+    expect(response.headers.get("location")).toBeNull();
+    expect(i18nMiddleware.handledPaths).toEqual(["/en/loginx"]);
+  });
 });
 
 describe("admin proxy with a routing that declares a third locale (fr)", () => {

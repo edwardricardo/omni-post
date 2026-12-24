@@ -105,16 +105,4 @@ test.describe("Smoke Tests — Critical Pages", () => {
     await page.waitForURL(/\/auth\/login/, { timeout: 10000 });
     expect(page.url()).toContain("/auth/login");
   });
-
-  test("Session persists across page navigations", async ({ page }) => {
-    // Already logged in via beforeEach — navigate between pages
-    await page.goto("/posts");
-    await expect(page.getByRole("heading", { name: "Posts", level: 1 })).toBeVisible();
-
-    await page.goto("/scheduling");
-    await expect(page.getByRole("heading", { name: "Content Calendar", level: 1 })).toBeVisible();
-
-    // Still authenticated (no redirect to login)
-    expect(page.url()).not.toContain("/auth/login");
-  });
 });

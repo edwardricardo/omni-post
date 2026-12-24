@@ -13,8 +13,10 @@ The platform uses a dual-token JWT authentication system with comprehensive sess
 - **Access Tokens**: Short-lived JWT tokens (15 minutes) containing user claims
 - **Refresh Tokens**: Long-lived secure tokens (7 days) stored with session metadata
 - **Session Management**: Database-backed sessions with IP and user agent tracking
-- **Token Rotation**: Automatic refresh token rotation on each use
-- **Session Revocation**: Support for single and bulk session termination
+- **Token Rotation**: a customer refresh issues a new refresh token; an administrator refresh
+  returns the same one
+- **Session Revocation**: an administrator's sign-out ends that session, and a password change or
+  reset ends every session of the administrator
 
 ```typescript
 // Token payload structure
@@ -215,14 +217,14 @@ throttles outbound AI provider calls (one rate-limiting canon, two instances).
   path prefixes the matched route pattern; capacity + window passed per call from
   that rule.
 
-  | Preset               | Limit        | Window     | Route patterns it governs                                                                                  |
-  | -------------------- | ------------ | ---------- | ---------------------------------------------------------------------------------------------------------- |
-  | `STANDARD` (default) | 100 requests | 1 minute   | every route no rule matches                                                                                |
-  | `HEALTH`             | 120 requests | 1 minute   | `/health*`                                                                                                 |
-  | `AUTH`               | 5 requests   | 15 minutes | `/auth/login*`, `/auth/refresh*`, `/auth/customer/login*` (MFA step 2 included), `/auth/customer/refresh*` |
-  | `CRITICAL_EXPENSIVE` | 5 requests   | 1 minute   | `/analytics/cross-platform*`, `/analytics/roi*`, `/admin/accounts/export*`, `/admin/audit/export*`         |
-  | `HEAVY_EXPENSIVE`    | 10 requests  | 1 minute   | `/threads/:threadId/performance*`, every other `/admin/accounts/*`                                         |
-  | `REDIRECT`           | 60 requests  | 1 minute   | `/r/:shortCode`, through its own route preHandler: one per-IP bucket for every short code                  |
+  | Preset               | Limit        | Window     | Route patterns it governs                                                                          |
+  | -------------------- | ------------ | ---------- | -------------------------------------------------------------------------------------------------- |
+  | `STANDARD` (default) | 100 requests | 1 minute   | every route no rule matches                                                                        |
+  | `HEALTH`             | 120 requests | 1 minute   | `/health*`                                                                                         |
+  | `AUTH`               | 5 requests   | 15 minutes | `/auth/customer/login*` (MFA step 2 included), `/auth/customer/refresh*`                           |
+  | `CRITICAL_EXPENSIVE` | 5 requests   | 1 minute   | `/analytics/cross-platform*`, `/analytics/roi*`, `/admin/accounts/export*`, `/admin/audit/export*` |
+  | `HEAVY_EXPENSIVE`    | 10 requests  | 1 minute   | `/threads/:threadId/performance*`, every other `/admin/accounts/*`                                 |
+  | `REDIRECT`           | 60 requests  | 1 minute   | `/r/:shortCode`, through its own route preHandler: one per-IP bucket for every short code          |
 
 - **Per-IP + per-resource-path bucket** (the matched route pattern with its parsed
   parameters, never the raw URL, so a query string or URL variant does not mint a
@@ -331,14 +333,6 @@ class SecurityManager {
       payment: ["self"],
     },
   };
-
-  // Request validation for security threats
-  validateRequest(request: FastifyRequest): {
-    isValid: boolean;
-    violations: string[];
-  } {
-    // Detects suspicious user agents, oversized headers, malicious URL patterns
-  }
 }
 ```
 
@@ -414,14 +408,14 @@ const AuditActions = {
 ### Session Management ✅ IMPLEMENTED
 
 - **Database-Backed Sessions**: Persistent session storage with metadata tracking
-- **Session Security**: Secure session tokens with proper expiration and rotation
-- **Multi-Session Support**: Multiple concurrent sessions per user with individual revocation,
+- **Session Security**: Secure session tokens with proper expiration
+- **Multi-Session Support**: Multiple concurrent sessions per user,
   capped: an admin login at `AdminUser.maxConcurrentSessions` (default 3) revokes the least
   recently active sessions as `MAX_SESSIONS_EXCEEDED` (`SessionManager.enforceMaxSessions`),
   and a login through `apps/api/src/auth/authServiceCore.ts` with 5 active sessions is refused
   as `TOO_MANY_SESSIONS` (counted in Redis, so the cap applies only when Redis is configured)
 - **Session Monitoring**: IP address and user agent tracking for suspicious activity
-- **Bulk Revocation**: Admin capability to revoke all sessions for security incidents
+- **Bulk Revocation**: A password change or reset revokes every session of the administrator
 - **Session Analytics**: Active session tracking and usage patterns
 
 ### Monitoring & Metrics ✅ IMPLEMENTED
@@ -451,16 +445,16 @@ adding a variable are in
 [SECURITY_CANON.md §Secrets and Environment](../security/SECURITY_CANON.md#secrets-and-environment).
 The security-relevant names it declares:
 
-| Concern                     | Variables                                                                                                                                                                                                                                                                                                                                            |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Token signing (required)    | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CUSTOMER_JWT_SECRET`, `ADMIN_JWT_ACCESS_SECRET`, `ADMIN_JWT_REFRESH_SECRET`                                                                                                                                                                                                                              |
-| Cookie signing (required)   | `COOKIE_SECRET`                                                                                                                                                                                                                                                                                                                                      |
-| Encryption keys             | `PLATFORM_ENCRYPTION_KEY`, `DELETION_NAME_DIGEST_KEY_RING` (required); `PLATFORM_ENCRYPTION_KEY_VERSION` (default 1) and `PLATFORM_ENCRYPTION_KEY_V1` to `_V3` (optional prior keys), spread in from `packages/shared/src/platformEncryptionKeyEnv.ts`                                                                                               |
-| Data stores (required)      | `DATABASE_URL`, `REDIS_URL` (the rate limiter, the brute-force counters and the cache run on Redis)                                                                                                                                                                                                                                                  |
-| Client-IP trust             | `TRUSTED_PROXY_MODE`, `TRUSTED_PROXY_RANGES` (SECURITY_CANON.md, Rate Limiting)                                                                                                                                                                                                                                                                      |
-| Public addresses (required) | `CLIENT_URL` and `API_BASE_URL`, each an `http` or `https` origin with no credentials, path, query or fragment, and no default: the reset and referral links, the payment returns, the redirect after a provider connection, the webhook URL, the OIDC `redirect_uri` and the SAML ACS URL start with one of them, never with a host a request names |
-| Media origins               | `ALLOWED_MEDIA_HOSTS`                                                                                                                                                                                                                                                                                                                                |
-| Logging and metrics         | `LOG_LEVEL`, `METRICS_PORT`                                                                                                                                                                                                                                                                                                                          |
+| Concern                     | Variables                                                                                                                                                                                                                                                                                                                          |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Token signing (required)    | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `CUSTOMER_JWT_SECRET`, `ADMIN_JWT_ACCESS_SECRET`, `ADMIN_JWT_REFRESH_SECRET`                                                                                                                                                                                                            |
+| Cookie signing (required)   | `COOKIE_SECRET`                                                                                                                                                                                                                                                                                                                    |
+| Encryption keys             | `PLATFORM_ENCRYPTION_KEY`, `DELETION_NAME_DIGEST_KEY_RING` (required); `PLATFORM_ENCRYPTION_KEY_VERSION` (default 1) and `PLATFORM_ENCRYPTION_KEY_V1` to `_V3` (optional prior keys), spread in from `packages/shared/src/platformEncryptionKeyEnv.ts`                                                                             |
+| Data stores (required)      | `DATABASE_URL`, `REDIS_URL` (the rate limiter, the brute-force counters and the cache run on Redis)                                                                                                                                                                                                                                |
+| Client-IP trust             | `TRUSTED_PROXY_MODE`, `TRUSTED_PROXY_RANGES` (SECURITY_CANON.md, Rate Limiting)                                                                                                                                                                                                                                                    |
+| Public addresses (required) | `CLIENT_URL` and `API_BASE_URL`, each an `http` or `https` origin with no credentials, path, query or fragment, and no default: the reset and referral links, the payment returns, the redirect after a provider connection, the webhook URL and the OIDC `redirect_uri` start with one of them, never with a host a request names |
+| Media origins               | `ALLOWED_MEDIA_HOSTS`                                                                                                                                                                                                                                                                                                              |
+| Logging and metrics         | `LOG_LEVEL`, `METRICS_PORT`                                                                                                                                                                                                                                                                                                        |
 
 It also refuses to boot while a variable it no longer reads is still set, naming the variable and
 never its value (`REMOVED_VARIABLES`): `OAUTH_ENCRYPTION_KEY` and `JWT_SECRET` are among them,
@@ -513,7 +507,7 @@ interface SecurityMetrics {
 2. **Login Throttling**: exponential backoff, account lockout and IP blocking on repeated login
    failures (`BruteForceProtectionPort`); the HTTP rate limiter applies a fixed preset and does
    not escalate
-3. **Session Revocation**: Immediate session termination for compromised accounts
+3. **Session Revocation**: a password change or reset ends every session of the administrator
 4. **Audit Logging**: Comprehensive security event logging for forensic analysis
 5. **Alert Generation**: Prometheus metrics triggering monitoring alerts
 
@@ -528,7 +522,7 @@ interface SecurityMetrics {
 
 ### Current Implementation Status ✅
 
-- ✅ JWT Authentication with refresh token rotation
+- ✅ JWT Authentication with access and refresh tokens
 - ✅ Multi-Factor Authentication (TOTP + backup codes)
 - ✅ Role-Based Access Control (47 permissions, 3 roles)
 - ✅ Token-bucket rate limiting over Redis, plus login backoff and lockout

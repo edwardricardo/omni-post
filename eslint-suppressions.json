@@ -134,7 +134,7 @@
   },
   "apps/api/src/admin/CustomerAccountBillingService.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/admin/PricingAdminService.ts": {
@@ -452,7 +452,7 @@
   },
   "apps/api/src/billing/handlers/SubscriptionAccountHandler.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 7
     }
   },
   "apps/api/src/billing/handlers/SubscriptionAnalyticsHandler.ts": {
@@ -2444,11 +2444,6 @@
   "packages/core/auth/src/singleUsePassword.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "packages/core/billing/src/ChangeAccountSubscriptionUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
     }
   },
   "packages/core/billing/src/GatewayBillingService.ts": {

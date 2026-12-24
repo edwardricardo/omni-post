@@ -209,22 +209,22 @@ export default function Dashboard() {
 **Pattern — Server Component fetching, Client Component interacting:**
 
 ```tsx
-// app/(dashboard)/accounts/page.tsx — Server Component
-import { AccountsTable } from "@/components/accounts/AccountsTable";
+// app/(dashboard)/subscriptions/page.tsx — Server Component
+import { SubscriptionsTable } from "@/components/subscriptions/SubscriptionsTable";
 
-export default async function AccountsPage() {
-  const accounts = await fetchAccountsOnServer(); // direct DB call
-  return <AccountsTable initialData={accounts} />;
+export default async function SubscriptionsPage() {
+  const subscriptions = await fetchSubscriptionsOnServer(); // direct DB call
+  return <SubscriptionsTable initialData={subscriptions} />;
 }
 
-// components/accounts/AccountsTable.tsx — Client Component
+// components/subscriptions/SubscriptionsTable.tsx — Client Component
 ("use client");
 import { useQuery } from "@tanstack/react-query";
 
-export function AccountsTable({ initialData }: Props) {
+export function SubscriptionsTable({ initialData }: Props) {
   const { data } = useQuery({
-    queryKey: ["accounts"],
-    queryFn: fetchAccounts,
+    queryKey: ["subscriptions"],
+    queryFn: fetchSubscriptions,
     initialData, // hydrate from SSR
   });
   // ... interactive UI
@@ -380,7 +380,7 @@ export function useUpdateAccount() {
 
   return useMutation({
     mutationFn: async ({ id, data }: { id: string; data: UpdateAccountData }) => {
-      const response = await fetch(`/api/backend/admin/accounts/${id}`, {
+      const response = await fetch(`/api/backend/admin/accounts/${id}/settings`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
