@@ -171,6 +171,7 @@ vi.mock("../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { projectRoutes } = await import("../../src/projects/projectRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
+const { FIXTURE_SESSION_ID } = await import("./helpers/sessionStateDouble.js");
 const { prisma } = await import("@infra/prisma");
 const { TokenService } = await import("../../src/admin/auth/TokenService.js");
 const { signCustomerAccessToken } = await import("../../src/auth/customerJwt.js");
@@ -179,12 +180,15 @@ const { signCustomerAccessToken } = await import("../../src/auth/customerJwt.js"
 // `requireAdminAuth` verifies against. The hard-delete route must attribute the
 // destruction to exactly this principal (read from `request.auth.user.id`).
 const ADMIN_PRINCIPAL_ID = "admin-user-777";
-const adminAccessToken = new TokenService().generateAccessToken({
-  id: ADMIN_PRINCIPAL_ID,
-  email: "admin-seven@omnipost.test",
-  name: "Admin Seven",
-  role: "SUPER_ADMIN",
-} as never);
+const adminAccessToken = new TokenService().generateAccessToken(
+  {
+    id: ADMIN_PRINCIPAL_ID,
+    email: "admin-seven@omnipost.test",
+    name: "Admin Seven",
+    role: "SUPER_ADMIN",
+  } as never,
+  FIXTURE_SESSION_ID
+);
 const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
 
 // A genuine admin token for a STAFF role that does NOT hold `account:manage`.
@@ -192,12 +196,15 @@ const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
 // this the honest shape of the threat: not a forged token, but a legitimate
 // lower-privilege employee reaching an endpoint that crosses every tenant.
 const SUPPORT_PRINCIPAL_ID = "admin-support-31";
-const supportAccessToken = new TokenService().generateAccessToken({
-  id: SUPPORT_PRINCIPAL_ID,
-  email: "support-one@omnipost.test",
-  name: "Support One",
-  role: "SUPPORT",
-} as never);
+const supportAccessToken = new TokenService().generateAccessToken(
+  {
+    id: SUPPORT_PRINCIPAL_ID,
+    email: "support-one@omnipost.test",
+    name: "Support One",
+    role: "SUPPORT",
+  } as never,
+  FIXTURE_SESSION_ID
+);
 const supportAuthHeaders = { authorization: `Bearer ${supportAccessToken}` };
 
 /**

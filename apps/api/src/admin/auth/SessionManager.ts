@@ -101,6 +101,7 @@ export class SessionManager {
 
     const accessToken = this.tokenService.generateAccessToken(
       user.value,
+      session.id,
       device.deviceId,
       sessionTimeoutMinutes
     );

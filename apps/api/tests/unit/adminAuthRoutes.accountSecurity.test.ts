@@ -33,11 +33,14 @@ const { serializerCompiler, validatorCompiler } = await import("fastify-type-pro
 const { adminAuthRoutes } = await import("../../src/admin/auth/adminAuthRoutes.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
+const { FIXTURE_SESSION_ID, registerLiveSessions } =
+  await import("./helpers/sessionStateDouble.js");
 
 const ACCESS_TOKEN = "fixture-access-token-of-the-signed-in-admin";
 const FORGED_ACCESS_TOKEN = "fixture-access-token-nobody-signed";
 const ADMIN = {
   sub: "admin-route-signed-in",
+  sid: FIXTURE_SESSION_ID,
   email: "route.admin@account-security.test",
   name: "Route Admin",
   role: "ADMIN",
@@ -139,6 +142,7 @@ async function makeHarness(overrides: Partial<Answers> = {}) {
   container.registerInstance(TOKENS.PlatformCredentialService, credentials);
   container.registerInstance(TOKENS.EmailPort, email);
   container.registerInstance(TOKENS.HttpRateLimiter, limiter);
+  registerLiveSessions(container);
   app.decorate("container", container);
   app.register(adminAuthRoutes);
   await app.ready();

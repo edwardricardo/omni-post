@@ -35,6 +35,8 @@ export const TOKENS = {
 
   // AdminSession + admin Role + AuditLog repositories (admin-auth DI)
   AdminSessionRepository: Symbol.for("AdminSessionRepository"),
+  // `SessionStatePort` over the administrators' sessions, which the guards read on every request.
+  AdminSessionState: Symbol.for("AdminSessionState"),
   RoleRepository: Symbol.for("RoleRepository"),
   AuditLogRepository: Symbol.for("AuditLogRepository"),
   AuditEmitterPort: Symbol.for("AuditEmitterPort"),

@@ -70,6 +70,7 @@ import { OAuthFlowStore } from "../../src/auth/oauth/OAuthFlowStore.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import { TokenService } from "../../src/admin/auth/TokenService.js";
 import { generateAdminToken } from "../unit/admin/adminTestHelper.js";
+import { registerLiveSessions } from "../unit/helpers/sessionStateDouble.js";
 
 const TAG = `chan-iso-${Date.now()}`;
 
@@ -97,8 +98,8 @@ const bearerFor = (accountId: string): string =>
 
 // Admin bearer for the hard-delete route (`requireAdminAuth` +
 // `requirePermission(ACCOUNT_MANAGE)`). Signed with the same admin JWT config
-// the middleware verifies against — no DB row is required because verification
-// is pure JWT (see the AdminAuthService stub wired into the container below).
+// the middleware verifies against — no DB row is required because the container
+// below verifies the JWT alone and answers for the state of its session.
 const adminBearer = `Bearer ${generateAdminToken({
   id: "chan-iso-admin",
   email: "chan-iso-admin@test.local",
@@ -174,7 +175,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     container.registerInstance(TOKENS.SetPrimaryChannelUseCase, setPrimaryUseCase);
     container.registerInstance(TOKENS.ChannelCredentialsCrypto, credentialsCrypto);
 
-    // Admin-route dependencies for the hard-delete path. `requireAdminAuth`
+    // Admin-route dependencies for the hard-delete path. Of the auth service `requireAdminAuth`
     // only calls `verifyAccessToken` (which the real AdminAuthService delegates
     // verbatim to TokenService), so a TokenService-backed verifier is
     // behaviorally identical for the token path without the heavy service graph.
@@ -186,6 +187,8 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     container.registerInstance(TOKENS.RbacService, {
       hasAnyPermission: async (role: string) => role === "SUPER_ADMIN",
     });
+    // The tenant boundary is the subject here, not the session: every session is live.
+    registerLiveSessions(container);
 
     app = Fastify();
     app.decorate("container", container);

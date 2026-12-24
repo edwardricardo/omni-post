@@ -44,6 +44,8 @@ const { RbacCacheInvalidatorAdapter } =
 const { RoleManagementService } = await import("@core/auth/RoleManagementService.js");
 const { Container } = await import("../../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
+const { FIXTURE_SESSION_ID, registerLiveSessions } =
+  await import("../helpers/sessionStateDouble.js");
 
 const CREATED_AT = new Date("2026-11-02T08:00:00.000Z");
 
@@ -103,11 +105,11 @@ const DRAFTS_ROLE = makeRole({
   permissions: [Permission.ANALYTICS_READ],
 });
 
-/** The access tokens the fixture issued, each naming an administrator and a role. */
-const SIGNED: Record<string, { sub: string; role: string }> = {
-  "token-super-admin": { sub: "admin-super", role: "SUPER_ADMIN" },
-  "token-support": { sub: "admin-support", role: "SUPPORT" },
-  "token-reviewer": { sub: "admin-reviewer", role: "REVIEWER" },
+/** The access tokens the fixture issued, each naming an administrator, a session and a role. */
+const SIGNED: Record<string, { sub: string; sid: string; role: string }> = {
+  "token-super-admin": { sub: "admin-super", sid: FIXTURE_SESSION_ID, role: "SUPER_ADMIN" },
+  "token-support": { sub: "admin-support", sid: FIXTURE_SESSION_ID, role: "SUPPORT" },
+  "token-reviewer": { sub: "admin-reviewer", sid: FIXTURE_SESSION_ID, role: "REVIEWER" },
 };
 
 /**
@@ -215,6 +217,7 @@ async function makeHarness() {
   container.registerInstance(TOKENS.AdminAuthService, adminAuth);
   container.registerInstance(TOKENS.RbacService, rbacService);
   container.registerInstance(TOKENS.RoleManagementService, roleManagement);
+  registerLiveSessions(container);
   app.decorate("container", container);
   await app.register(rbacRoutes);
   await app.ready();

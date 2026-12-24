@@ -37,6 +37,7 @@ export interface AdminUserProfile {
  */
 export interface AccessTokenPayload {
   sub: string; // User ID
+  sid: string; // Session ID, whose state the guards read on every request
   email: string;
   name: string;
   role: AdminRole;

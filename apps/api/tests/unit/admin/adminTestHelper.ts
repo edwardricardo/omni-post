@@ -17,25 +17,34 @@ import jwt from "jsonwebtoken";
 import argon2 from "argon2";
 import { prisma } from "@infra/prisma";
 import { adminAuthConfig } from "../../../src/admin/auth/adminAuthConfig.js";
+import { FIXTURE_SESSION_ID } from "../helpers/sessionStateDouble.js";
 
 /**
  * @function generateAdminToken
  * @description Generates a valid admin access token for testing. It matches the payload of
  *   TokenService.generateAccessToken():
- *   - sub, email, name, role, type="access", iat, exp
+ *   - sub, sid, email, name, role, type="access", iat, exp
  *   - Signed with adminAuthConfig.jwt.accessTokenSecret
  *   - issuer: "omnipost-admin", audience: "omnipost-admin-api"
+ *   The guard reads the state of the session the token names, so the app under test needs a
+ *   store that answers for it: `registerLiveSessions` in a unit suite, a stored session of the
+ *   administrator over a database.
  * @param user - The administrator the token names: id, e-mail, name and role name
+ * @param sessionId - The session the token names
  * @returns A signed access token that expires 15 minutes after it is issued
  */
-export function generateAdminToken(user: {
-  id: string;
-  email: string;
-  name: string;
-  role: string;
-}): string {
+export function generateAdminToken(
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    role: string;
+  },
+  sessionId: string = FIXTURE_SESSION_ID
+): string {
   const payload = {
     sub: user.id,
+    sid: sessionId,
     email: user.email,
     name: user.name,
     role: user.role,

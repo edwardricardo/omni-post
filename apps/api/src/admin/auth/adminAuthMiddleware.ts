@@ -14,7 +14,12 @@ import type { RateLimiterPort } from "@ports/core";
 import type { AdminAuthService } from "./AdminAuthService.js";
 import { TOKENS } from "../../infrastructure/container/types.js";
 import { resolveClientIp } from "../../security/resolveClientIp.js";
-import { adminAuthContextOf } from "./adminAuthContext.js";
+import { sendProblem } from "../../lib/errors/sendProblem.js";
+import {
+  ADMISSION,
+  admitAdministrator,
+  type AdministratorAdmission,
+} from "../../auth/sessionStateGuard.js";
 import type { AuthContext, AuthErrorCode } from "./adminAuthTypes.js";
 
 // ============================================================================
@@ -45,11 +50,12 @@ function extractBearerToken(request: FastifyRequest): string | null {
 }
 
 /**
- * @description Requires an administrator's access token: it validates the bearer token and
- *   attaches the auth context to the request. A missing, invalid or expired token is answered
- *   401.
+ * @description Requires an administrator's access token whose session is live: it verifies the
+ *   bearer token, reads the state of its session and only then attaches the auth context to the
+ *   request. A missing, invalid or expired token, and a closed session, an inactive administrator
+ *   or a changed role, are answered 401; a store that does not answer, 503.
  * @param request - The incoming request, whose `Authorization` header carries the bearer token
- * @param reply - The reply, used to answer 401 when the token is refused
+ * @param reply - The reply, used to answer when the request is refused
  * @example
  * fastify.addHook("onRequest", requireAdminAuth);
  */
@@ -82,10 +88,17 @@ export async function requireAdminAuth(
     });
   }
 
-  // Verify access token
-  const result = adminAuthService.verifyAccessToken(token);
+  const verified = adminAuthService.verifyAccessToken(token);
+  const admission: AdministratorAdmission = verified.ok
+    ? await admitAdministrator(request, verified.value)
+    : { outcome: ADMISSION.REFUSED, code: verified.error };
 
-  if (!result.ok) {
+  if (admission.outcome === ADMISSION.UNANSWERED) {
+    await sendProblem(request, reply, admission.error, request.log);
+    return;
+  }
+
+  if (admission.outcome === ADMISSION.REFUSED) {
     const errorMessages: Record<AuthErrorCode, string> = {
       TOKEN_EXPIRED: "Access token has expired. Please refresh your token.",
       INVALID_TOKEN: "Invalid access token. Please login again.",
@@ -112,7 +125,7 @@ export async function requireAdminAuth(
       PASSWORD_CHANGE_REQUIRED: "Password change required",
     };
 
-    const errorCode = result.error as AuthErrorCode;
+    const errorCode = admission.code;
     return reply.status(401).send({
       ok: false,
       error: {
@@ -121,8 +134,6 @@ export async function requireAdminAuth(
       },
     });
   }
-
-  request.auth = adminAuthContextOf(result.value, request);
 }
 
 // ============================================================================

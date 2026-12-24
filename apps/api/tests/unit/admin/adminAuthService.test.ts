@@ -493,6 +493,7 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
         name: "Test Admin",
         role: "ADMIN",
         type: "access",
+        sid: randomUUID(),
         iat: Math.floor(Date.now() / 1000),
         exp: Math.floor(Date.now() / 1000) + 15 * 60,
       };
@@ -696,6 +697,33 @@ describe("AdminAuthService (Unit - Mocked Prisma)", () => {
       });
 
       expect(result.ok).toBeFalsy();
+    });
+
+    it("refuses to renew for a deactivated administrator, and closes nothing", async () => {
+      stores.adminUsers[0]!.isActive = false;
+
+      const renewed = await authService.refreshToken({
+        refreshToken: validRefreshToken,
+        csrfToken,
+      });
+
+      expect(renewed).toEqual({ ok: false, error: "ACCOUNT_INACTIVE" });
+      expect(stores.adminSessions.map(({ isActive }) => isActive)).toEqual([true]);
+    });
+
+    it("names the stored session in the access token of the sign-in and of the renewal", async () => {
+      const signedIn = await authService.login(
+        { email: TEST_EMAIL, password: TEST_PASSWORD, rememberMe: false },
+        { ...testDevice, deviceId: randomUUID() }
+      );
+      if (!signedIn.ok) throw new Error(`the sign-in must succeed, got ${signedIn.error}`);
+      const { accessToken, refreshToken, csrfToken: ownCsrf } = signedIn.value.tokens;
+      const renewed = await authService.refreshToken({ refreshToken, csrfToken: ownCsrf });
+      if (!renewed.ok) throw new Error(`the renewal must succeed, got ${renewed.error}`);
+
+      const sessionId = stores.adminSessions.at(-1)?.id;
+      expect(jwt.decode(accessToken)).toMatchObject({ sid: sessionId });
+      expect(jwt.decode(renewed.value.tokens.accessToken)).toMatchObject({ sid: sessionId });
     });
   });
 

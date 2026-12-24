@@ -59,7 +59,7 @@ import {
   type PostRepository,
 } from "@core/domain/index.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
-import { generateAdminToken } from "../unit/admin/adminTestHelper.js";
+import { makeAdministratorFixtures } from "./helpers/administratorFixtures.js";
 import { assertSeedChannelConfigured, createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import {
   countRows,
@@ -91,15 +91,9 @@ const bearerFor = (accountId: string): string =>
   })}`;
 
 // Admin bearer for `DELETE /posts/batch`, which is `requireAdminAuth` +
-// `requirePermission(ACCOUNT_MANAGE)`. Signed with the admin JWT config the real
-// AdminAuthService verifies against, and SUPER_ADMIN short-circuits the RBAC
-// check — so no admin row is needed for the token path.
-const adminBearer = `Bearer ${generateAdminToken({
-  id: "trio-iso-admin",
-  email: "trio-iso-admin@test.local",
-  name: "Trio Iso Admin",
-  role: "SUPER_ADMIN",
-})}`;
+// `requirePermission(ACCOUNT_MANAGE)`: an administrator signed in through the live sign-in,
+// since the guard reads the stored session. SUPER_ADMIN short-circuits the RBAC check.
+let adminBearer: string;
 
 /**
  * Bind a tenant and AWAIT the query INSIDE the binding.
@@ -134,6 +128,7 @@ describe("Post trio — data-layer tenant isolation", () => {
   let base: PrismaClient;
   let guarded: PrismaClient;
   let app: FastifyInstance;
+  let administrators: ReturnType<typeof makeAdministratorFixtures> | undefined;
   let columns: TrioTenantColumns;
 
   let tenantA: Seeded;
@@ -222,10 +217,16 @@ describe("Post trio — data-layer tenant isolation", () => {
 
     app = await createApp();
     await app.ready();
+
+    administrators = makeAdministratorFixtures(base);
+    const administrator = await administrators.create("SUPER_ADMIN");
+    const { accessToken } = await administrators.signIn(app, administrator);
+    adminBearer = `Bearer ${accessToken}`;
   });
 
   after(async () => {
     await app?.close();
+    await administrators?.remove();
     await deleteAccountsCascade(base, [tenantA.accountId, tenantB.accountId]);
     for (const table of ["Account", "Project", "Post", "PostContent", "PostMedia"]) {
       const now = await countRows(base, table);

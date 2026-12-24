@@ -11,7 +11,10 @@
  *   like `requireClientAuth`), so downstream tenant-guarded queries run scoped to that account. On
  *   an admin token it populates `request.auth` (like `requireAdminAuth`); the handler is then
  *   responsible for running any tenant-guarded work under `withSystemContext`, because admin auth
- *   binds no tenant scope. When neither verifies it replies 401 and the handler never runs.
+ *   binds no tenant scope. When neither verifies it replies 401 and the handler never runs. The
+ *   admin arm admits a token through `admitAdministrator`, the check `requireAdminAuth` makes: a
+ *   session that is no longer live is refused 401 with that guard's code, and a store that does not
+ *   answer, 503.
  * @layer infrastructure
  */
 
@@ -20,9 +23,11 @@ import { verifyCustomerToken } from "./customerJwt.js";
 import type { CustomerRequestUser } from "./customerAuthMiddleware.js";
 import { enterTenantContext } from "../security/tenantContext.js";
 import { TOKENS } from "../infrastructure/container/types.js";
-import { adminAuthContextOf } from "../admin/auth/adminAuthContext.js";
 import type { AdminAuthService } from "../admin/auth/AdminAuthService.js";
+import type { AuthErrorCode } from "../admin/auth/adminAuthTypes.js";
+import { sendProblem } from "../lib/errors/sendProblem.js";
 import { authLogger } from "../lib/logger.js";
+import { ADMISSION, admitAdministrator } from "./sessionStateGuard.js";
 
 /**
  * @function extractBearerToken
@@ -83,21 +88,27 @@ export async function requireCustomerOrAdminAuth(
   }
 
   // 2) Admin token (support recovery). Resolve the same service requireAdminAuth
-  //    uses; a failed verification is a real 401.
+  //    uses, and make the same check of the session; a failed verification is a real 401.
+  let code: AuthErrorCode = "INVALID_TOKEN";
   const adminAuthService = request.server.container?.resolve<AdminAuthService>(
     TOKENS.AdminAuthService
   );
-  if (adminAuthService) {
-    const result = adminAuthService.verifyAccessToken(token);
-    if (result.ok) {
-      request.auth = adminAuthContextOf(result.value, request);
+  const verified = adminAuthService?.verifyAccessToken(token);
+  if (verified?.ok) {
+    const admission = await admitAdministrator(request, verified.value);
+    if (admission.outcome === ADMISSION.ADMITTED) {
       return;
     }
+    if (admission.outcome === ADMISSION.UNANSWERED) {
+      await sendProblem(request, reply, admission.error, request.log);
+      return;
+    }
+    code = admission.code;
   }
 
-  authLogger.warn("customer-or-admin authentication failed for both token kinds");
+  authLogger.warn({ code }, "customer-or-admin authentication failed for both token kinds");
   await reply.code(401).send({
     ok: false,
-    error: { code: "INVALID_TOKEN", message: "Invalid or expired token" },
+    error: { code, message: "Invalid or expired token" },
   });
 }

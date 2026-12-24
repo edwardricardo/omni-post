@@ -149,6 +149,7 @@ const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { postRoutes } = await import("../../src/posts/postRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
+const { FIXTURE_SESSION_ID } = await import("./helpers/sessionStateDouble.js");
 const { TokenService } = await import("../../src/admin/auth/TokenService.js");
 
 import type { FastifyInstance } from "fastify";
@@ -157,12 +158,15 @@ import type { ZodTypeProvider } from "fastify-type-provider-zod";
 // A genuine admin access token, signed with the same secret the real
 // `requireAdminAuth` verifies against — not a hand-set `request.auth`, which would
 // prove an authentication the running system never performs.
-const adminAccessToken = new TokenService().generateAccessToken({
-  id: "admin-user-batch-1",
-  email: "admin-batch@omnipost.test",
-  name: "Admin Batch",
-  role: "SUPER_ADMIN",
-} as never);
+const adminAccessToken = new TokenService().generateAccessToken(
+  {
+    id: "admin-user-batch-1",
+    email: "admin-batch@omnipost.test",
+    name: "Admin Batch",
+    role: "SUPER_ADMIN",
+  } as never,
+  FIXTURE_SESSION_ID
+);
 const adminAuthHeaders = { authorization: `Bearer ${adminAccessToken}` };
 
 async function createTestApp(): Promise<FastifyInstance> {

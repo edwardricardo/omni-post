@@ -18,7 +18,8 @@ import { MfaService } from "../../admin/auth/MfaService.js";
 import { PrismaAdminMfaUserRepository } from "../adapters/PrismaAdminMfaUserRepository.js";
 import { PrismaCustomerMfaUserRepository } from "../adapters/PrismaCustomerMfaUserRepository.js";
 import { RedisMfaChallengeStoreAdapter } from "../adapters/RedisMfaChallengeStoreAdapter.js";
-import type { MfaUserRepositoryPort } from "@ports/core";
+import { PrismaAdminSessionStateAdapter } from "../adapters/PrismaAdminSessionStateAdapter.js";
+import type { MfaUserRepositoryPort, SessionStatePort } from "@ports/core";
 import { RbacService } from "../../auth/rbacService.js";
 import { RoleManagementService } from "@core/auth/RoleManagementService.js";
 import { PrismaRoleManagementRepository } from "../repositories/PrismaRoleManagementRepository.js";
@@ -368,6 +369,11 @@ export function setupServices(container: Container): void {
     true
   );
 
+  container.register<SessionStatePort>(
+    TOKENS.AdminSessionState,
+    () => new PrismaAdminSessionStateAdapter(container.resolve(TOKENS.PrismaClient)),
+    true
+  );
   container.register<AdminAuthService>(
     TOKENS.AdminAuthService,
     () =>
