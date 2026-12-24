@@ -1,7 +1,7 @@
 /**
  * Smoke Tests — Critical Admin Pages
  *
- * Verifies that the 4 most critical admin pages render correctly
+ * Verifies that the 3 most critical admin pages render correctly
  * after authentication. These tests run fast and catch regressions
  * before more comprehensive test suites.
  *
@@ -9,7 +9,6 @@
  * - Dashboard   (/)
  * - Posts        (/posts)
  * - Scheduling   (/scheduling)
- * - Accounts     (/accounts)
  *
  * @file smoke.spec.ts
  * @description Tests for Smoke Tests — Critical Pages
@@ -94,27 +93,6 @@ test.describe("Smoke Tests — Critical Pages", () => {
     await expect(page.getByRole("button", { name: /schedule post/i })).toBeVisible();
   });
 
-  // ─── Accounts ───────────────────────────────────────────────────────────────
-
-  test("Accounts: renders Account Management heading", async ({ page }) => {
-    await page.goto("/accounts");
-    await page.waitForLoadState("networkidle");
-
-    await expect(page.getByRole("heading", { name: "Account Management", level: 1 })).toBeVisible();
-  });
-
-  test("Accounts: filter controls are rendered", async ({ page }) => {
-    await page.goto("/accounts");
-    await page.waitForLoadState("networkidle");
-
-    await expect(page.getByRole("heading", { name: "Account Management", level: 1 })).toBeVisible();
-
-    // Filter inputs (always rendered, regardless of API availability)
-    await expect(page.locator("#search-input")).toBeVisible();
-    await expect(page.locator("#subscription-filter")).toBeVisible();
-    await expect(page.locator("#status-filter")).toBeVisible();
-  });
-
   // ─── Auth protection ────────────────────────────────────────────────────────
 
   test("Protected routes redirect to login when unauthenticated", async ({ page }) => {
@@ -133,8 +111,8 @@ test.describe("Smoke Tests — Critical Pages", () => {
     await page.goto("/posts");
     await expect(page.getByRole("heading", { name: "Posts", level: 1 })).toBeVisible();
 
-    await page.goto("/accounts");
-    await expect(page.getByRole("heading", { name: "Account Management", level: 1 })).toBeVisible();
+    await page.goto("/scheduling");
+    await expect(page.getByRole("heading", { name: "Content Calendar", level: 1 })).toBeVisible();
 
     // Still authenticated (no redirect to login)
     expect(page.url()).not.toContain("/auth/login");

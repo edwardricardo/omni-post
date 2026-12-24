@@ -18,7 +18,6 @@ const CATALOGS = { en: enMessages, es: esMessages } as const;
 /** The sections the page lists, by their key in the help namespace, in the page's order. */
 const LISTED_SECTIONS = [
   "dashboard",
-  "accounts",
   "subscriptions",
   "pricing",
   "analytics",

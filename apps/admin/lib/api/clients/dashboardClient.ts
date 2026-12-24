@@ -1,8 +1,8 @@
 /**
  * @file dashboardClient.ts
  * @description Admin dashboard, accounts, and subscriptions endpoints.
- *              Powers the admin home page, the accounts table, and the
- *              subscriptions overview.
+ *              Powers the admin home page, the administrators' list of the
+ *              MFA page, and the subscriptions overview.
  * @layer infrastructure
  */
 

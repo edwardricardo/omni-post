@@ -11,7 +11,6 @@
   "nav": {
     "dashboard": "Dashboard",
     "platform": "Platform",
-    "accounts": "Accounts",
     "subscriptions": "Subscriptions",
     "pricing": "Pricing",
     "gatewaySwitches": "Gateway Switches",
@@ -40,7 +39,6 @@
     "cancel": "Cancel",
     "edit": "Edit",
     "delete": "Delete",
-    "create": "Create",
     "refresh": "Refresh",
     "loading": "Loading...",
     "error": "Error",
@@ -64,7 +62,6 @@
     "suspend": "Suspend",
     "activate": "Activate",
     "account": "Account",
-    "plan": "Plan",
     "provider": "Provider",
     "noData": "No data available",
     "tryAgain": "Try again",
@@ -144,8 +141,6 @@
       },
       "quickActions": {
         "title": "Quick Actions",
-        "manageAccounts": "Manage Accounts",
-        "manageAccountsDesc": "View and edit user accounts",
         "subscriptions": "Subscriptions",
         "subscriptionsDesc": "Manage billing and trials",
         "analytics": "Analytics",
@@ -153,153 +148,6 @@
         "systemLogs": "System Logs",
         "systemLogsDesc": "Monitor system activity"
       }
-    }
-  },
-  "accounts": {
-    "title": "Account Management",
-    "loadingAccounts": "Loading accounts...",
-    "retryLoading": "Retry loading accounts",
-    "refreshData": "Refresh accounts data",
-    "loadError": "Error: {message}",
-    "createAccount": "Create Account",
-    "accountCreated": "Account created",
-    "createFailed": "Failed to create account",
-    "accountUpdated": "Account updated",
-    "filterAccounts": "Filter accounts",
-    "searchPlaceholder": "Search by email or name...",
-    "searchLabel": "Search accounts by email or name",
-    "subscription": "Subscription",
-    "allSubscriptions": "All Subscriptions",
-    "filterBySubscription": "Filter by subscription type",
-    "allStatuses": "All Statuses",
-    "filterByStatus": "Filter by account status",
-    "onTrial": "On Trial",
-    "sortBy": "Sort By",
-    "sortAccounts": "Sort accounts",
-    "newestFirst": "Newest First",
-    "oldestFirst": "Oldest First",
-    "emailAZ": "Email A-Z",
-    "emailZA": "Email Z-A",
-    "lastLogin": "Last Login",
-    "selectAll": "Select all accounts",
-    "selectAccount": "Select account {email}",
-    "table": {
-      "account": "Account",
-      "subscription": "Subscription",
-      "status": "Status",
-      "usage": "Usage",
-      "lastLogin": "Last Login",
-      "actions": "Actions",
-      "label": "User accounts",
-      "noPlan": "None"
-    },
-    "created": "Created {date}",
-    "projects": "{used} / {total} projects",
-    "noResults": "No accounts found matching your criteria",
-    "showingCount": "Showing {count} account",
-    "showingCountPlural": "Showing {count} accounts",
-    "bulkActions": {
-      "title": "Bulk actions",
-      "selected": "{count} account selected",
-      "selectedPlural": "{count} accounts selected",
-      "activate": "Activate",
-      "suspend": "Suspend",
-      "export": "Export",
-      "suspendResult": "{successful} suspended, {failed} failed",
-      "activateResult": "{successful} activated, {failed} failed",
-      "suspendFailed": "Bulk suspend failed",
-      "activateFailed": "Bulk activate failed",
-      "exportFailed": "Failed to export accounts"
-    },
-    "actions": {
-      "view": "View",
-      "edit": "Edit",
-      "suspend": "Suspend",
-      "activate": "Activate",
-      "viewDetails": "View details for {email}",
-      "editAccount": "Edit {email}",
-      "suspendAccount": "Suspend {email}",
-      "activateAccount": "Activate {email}"
-    },
-    "badges": {
-      "suspended": "Suspended",
-      "trial": "Trial ({days}d)",
-      "active": "Active"
-    },
-    "csv": {
-      "id": "ID",
-      "email": "Email",
-      "name": "Name",
-      "subscription": "Subscription",
-      "status": "Status",
-      "createdAt": "Created At",
-      "lastLogin": "Last Login",
-      "onTrial": "On Trial",
-      "trialDaysRemaining": "Trial Days Remaining",
-      "projectsUsed": "Projects Used",
-      "projectsRemaining": "Projects Remaining",
-      "utilization": "Utilization %"
-    },
-    "editForm": {
-      "name": "Name",
-      "email": "Email",
-      "phone": "Phone",
-      "optional": "Optional",
-      "active": "Active",
-      "onTrial": "On Trial",
-      "trialEndDate": "Trial End Date",
-      "autoRenewal": "Auto-Renewal"
-    },
-    "resetPassword": {
-      "title": "Reset Customer Password",
-      "description": "Enter a new password (minimum 8 characters).",
-      "placeholder": "New password",
-      "button": "Reset Password"
-    },
-    "billing": {
-      "title": "Billing",
-      "customPlan": "Custom Plan",
-      "bundleName": "Bundle: {name}",
-      "noPlan": "No Active Plan",
-      "grandfathered": "Grandfathered",
-      "grandfatheredUntil": "Grandfathered until {date}",
-      "lastLogin": "Last Login:",
-      "trialRemaining": "Trial: {days} days remaining",
-      "trialEnds": "Ends {date}",
-      "providerBreakdown": "Provider Breakdown",
-      "noProviders": "No providers connected.",
-      "platform": "Platform",
-      "pricePerProvider": "Price/Provider",
-      "calculation": "Calculation",
-      "uniqueProviders": "Unique providers",
-      "basePrice": "Base price/account",
-      "volumeSavings": "Volume savings",
-      "totalMonthly": "Total monthly",
-      "editPlan": "Edit Plan",
-      "finishEditing": "Finish editing the account first",
-      "changePlan": "Change subscription plan",
-      "activeSessions": "Active Sessions ({count})",
-      "revokeAll": "Revoke All",
-      "revokeAllLabel": "Revoke all sessions",
-      "unknownDevice": "Unknown device",
-      "unknownIpAddress": "N/A",
-      "adjust": "Adjust",
-      "loadingBilling": "Loading billing data...",
-      "failedBilling": "Failed to load billing data:",
-      "updated": "Updated",
-      "grandfatheringAdjusted": "Grandfathering expiry adjusted",
-      "sessionsRevoked": "All sessions revoked",
-      "failedRevoke": "Failed to revoke sessions",
-      "lockedAt": "Locked at",
-      "wouldSave": "would save",
-      "bundleComparison": "(bundle: {bundleTotal} vs custom: {customTotal})",
-      "perMonth": "/mo",
-      "currentList": "current list:",
-      "saving": "saving"
-    },
-    "detail": {
-      "email": "Email:",
-      "phone": "Phone:"
     }
   },
   "subscriptions": {
@@ -1069,32 +917,6 @@
         {
           "term": "Active Trials",
           "definition": "Accounts currently in a free trial period before converting to paid"
-        }
-      ]
-    },
-    "accounts": {
-      "title": "Accounts",
-      "shows": [
-        "All tenant accounts with plan, status, and usage",
-        "Trial status with days remaining",
-        "Project utilization percentage"
-      ],
-      "actions": [
-        "Create new accounts",
-        "Edit account details (name, email, trial settings)",
-        "Suspend or activate accounts (single and bulk)",
-        "View billing breakdown per account",
-        "Reset customer passwords",
-        "Export account data to CSV"
-      ],
-      "concepts": [
-        {
-          "term": "Account",
-          "definition": "A tenant organization that owns projects and subscribes to a plan"
-        },
-        {
-          "term": "Utilization",
-          "definition": "Percentage of allowed projects currently in use"
         }
       ]
     },
