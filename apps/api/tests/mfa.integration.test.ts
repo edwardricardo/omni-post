@@ -41,7 +41,6 @@ const mfaService = new MfaService(
   new PrismaAuditLogRepository(prisma)
 );
 const authService = new AuthService(
-  prisma,
   adminUserRepo,
   mfaService,
   roleRepo,

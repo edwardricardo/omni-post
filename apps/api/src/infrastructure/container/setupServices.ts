@@ -190,13 +190,11 @@ export function setupServices(container: Container): void {
     TOKENS.AuthService,
     () =>
       new AuthService(
-        container.resolve(TOKENS.PrismaClient),
         container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
         container.resolve<MfaService>(TOKENS.MfaService),
         container.resolve<RoleRepository>(TOKENS.RoleRepository),
         container.resolve<AdminSessionRepository>(TOKENS.AdminSessionRepository),
-        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository),
-        container.resolve<ApiMetrics>(TOKENS.ApiMetrics)
+        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository)
       ),
     true
   );

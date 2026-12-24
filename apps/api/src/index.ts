@@ -124,7 +124,6 @@ import {
   StorageHealthChecker,
 } from "@monitoring/health-checks";
 import { providerRegistry } from "./providers/providerRegistry.js";
-import { authRoutes } from "./auth/authRoutes.js";
 import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
@@ -538,7 +537,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(billingWebhookRoutes);
 
   // Register all route modules
-  await typedApp.register(authRoutes);
   await typedApp.register(auditRoutes);
   await typedApp.register(mfaRoutes);
   await typedApp.register(rbacRoutes);

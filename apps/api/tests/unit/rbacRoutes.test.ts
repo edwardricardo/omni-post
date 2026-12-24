@@ -81,7 +81,6 @@ const mfaService = new MfaService(
   new InMemoryAuditLogRepository()
 );
 const authService = new AuthService(
-  mockPrisma.prisma,
   adminUserRepo,
   mfaService,
   roleRepo,

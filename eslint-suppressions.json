@@ -378,11 +378,6 @@
       "count": 6
     }
   },
-  "apps/api/src/auth/authRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 10
-    }
-  },
   "apps/api/src/auth/authServiceCore.ts": {
     "errors/no-inline-error": {
       "count": 12
@@ -390,7 +385,7 @@
   },
   "apps/api/src/auth/authServiceSession.ts": {
     "errors/no-inline-error": {
-      "count": 16
+      "count": 5
     }
   },
   "apps/api/src/auth/customerAuthMiddleware.ts": {
@@ -1520,7 +1515,7 @@
   },
   "apps/api/tests/unit/authService.test.ts": {
     "vitest/no-conditional-expect": {
-      "count": 28
+      "count": 18
     }
   },
   "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts": {

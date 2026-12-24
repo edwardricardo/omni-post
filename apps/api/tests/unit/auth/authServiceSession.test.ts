@@ -267,15 +267,6 @@ describe("AuthServiceSession.verifyAccessToken", () => {
     expect(result).toEqual(err("SESSION_EXPIRED"));
   });
 
-  it("returns SESSION_EXPIRED when the token's session was logged out", async () => {
-    const opened = await openSession();
-    await session.logout(opened.tokens.refreshToken);
-
-    const result = await session.verifyAccessToken(opened.tokens.accessToken);
-
-    expect(result).toEqual(err("SESSION_EXPIRED"));
-  });
-
   // Issuer and audience are verified only while Redis is configured. The double is put in
   // place after the session opens: it answers the blacklist read and nothing else, and
   // opening a session under Redis would also write the device fingerprint.

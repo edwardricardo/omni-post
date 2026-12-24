@@ -3,7 +3,7 @@
  * @description Tests for Authentication Service
  * @layer infrastructure
  */
-import { describe, it, before, after, beforeEach, afterEach } from "node:test";
+import { describe, it, after, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
 import { AuthService } from "../src/auth/authService.js";
 import { MfaService } from "../src/admin/auth/MfaService.js";
@@ -30,7 +30,6 @@ const mfaService = new MfaService(
   new PrismaAuditLogRepository(prisma)
 );
 const authService = new AuthService(
-  prisma,
   adminUserRepo,
   mfaService,
   roleRepo,
@@ -40,7 +39,7 @@ const authService = new AuthService(
 
 /**
  * Authentication Service Tests
- * Tests core authentication flows including registration, login, token management, and sessions
+ * Tests core authentication flows: registration and login
  */
 
 describe("Authentication Service", () => {
@@ -153,146 +152,6 @@ describe("Authentication Service", () => {
       );
 
       assert.ok(!result.ok, "Login with non-existent email should fail");
-    });
-  });
-
-  describe("Token Refresh", () => {
-    let refreshToken: string;
-    let testUserId: string;
-
-    before(async () => {
-      const email = `refresh-${Date.now()}@test.com`;
-      const registerResult = await authService.registerAdmin(
-        email,
-        "password123",
-        "Refresh Test User",
-        "ADMIN"
-      );
-      assert.ok(registerResult.ok);
-      testUserId = registerResult.value.id;
-      testUsers.push(testUserId);
-
-      const loginResult = await authService.login(
-        { email, password: "password123" },
-        "127.0.0.1",
-        "Test-User-Agent"
-      );
-      assert.ok(loginResult.ok && "user" in loginResult.value);
-      refreshToken = loginResult.value.tokens.refreshToken;
-    });
-
-    after(async () => {
-      if (testUserId) {
-        await prisma.adminUser.delete({ where: { id: testUserId } }).catch(() => {});
-      }
-    });
-
-    it("should refresh tokens with valid refresh token", async () => {
-      // No sleep: the per-mint id makes every refresh JWT unique, so the assertion below
-      // holds when the login and the refresh land inside one second. This test used to wait
-      // a full second for the iat to move, which was the tree's own record of the defect.
-      const result = await authService.refreshTokens(refreshToken, "127.0.0.1");
-
-      assert.ok(result.ok, `Token refresh failed: ${result.ok ? "" : result.error}`);
-      assert.ok(result.value.accessToken);
-      assert.ok(result.value.refreshToken);
-      assert.notEqual(result.value.refreshToken, refreshToken, "Should return new refresh token");
-    });
-
-    it("should reject invalid refresh token", async () => {
-      const result = await authService.refreshTokens("invalid.refresh.token", "127.0.0.1");
-
-      assert.ok(!result.ok, "Invalid refresh token should be rejected");
-    });
-
-    it("should reject refresh token after logout", async () => {
-      const email = `refresh-logout-${Date.now()}@test.com`;
-      const registerResult = await authService.registerAdmin(
-        email,
-        "password123",
-        "Refresh Logout Test",
-        "ADMIN"
-      );
-      assert.ok(registerResult.ok);
-      const userId = registerResult.value.id;
-      testUsers.push(userId);
-
-      const loginResult = await authService.login(
-        { email, password: "password123" },
-        "127.0.0.1",
-        "Test-User-Agent"
-      );
-      assert.ok(loginResult.ok && "user" in loginResult.value);
-      const testRefreshToken = loginResult.value.tokens.refreshToken;
-
-      // Logout
-      await authService.logout(testRefreshToken);
-
-      // Try to refresh after logout
-      const refreshResult = await authService.refreshTokens(testRefreshToken, "127.0.0.1");
-      assert.ok(!refreshResult.ok, "Refresh token should be invalid after logout");
-
-      await prisma.adminUser.delete({ where: { id: userId } }).catch(() => {});
-    });
-  });
-
-  describe("User Sessions", () => {
-    let testUserId: string;
-    let testEmail: string;
-
-    before(async () => {
-      testEmail = `sessions-${Date.now()}@test.com`;
-      const registerResult = await authService.registerAdmin(
-        testEmail,
-        "password123",
-        "Sessions Test User",
-        "ADMIN"
-      );
-      assert.ok(registerResult.ok);
-      testUserId = registerResult.value.id;
-      testUsers.push(testUserId);
-    });
-
-    after(async () => {
-      if (testUserId) {
-        await prisma.adminUser.delete({ where: { id: testUserId } }).catch(() => {});
-      }
-    });
-
-    it("should retrieve user sessions", async () => {
-      // Create a session by logging in
-      const loginResult = await authService.login(
-        { email: testEmail, password: "password123" },
-        "127.0.0.1",
-        "Test-User-Agent"
-      );
-      assert.ok(loginResult.ok && "user" in loginResult.value);
-
-      // Get sessions
-      const sessionsResult = await authService.getUserSessions(testUserId);
-
-      assert.ok(sessionsResult.ok, "Get sessions should succeed");
-      assert.ok(sessionsResult.value.length > 0, "Should have at least one active session");
-    });
-
-    it("should return empty array when no sessions exist", async () => {
-      const email = `no-sessions-${Date.now()}@test.com`;
-      const registerResult = await authService.registerAdmin(
-        email,
-        "password123",
-        "No Sessions Test",
-        "ADMIN"
-      );
-      assert.ok(registerResult.ok);
-      const userId = registerResult.value.id;
-      testUsers.push(userId);
-
-      const sessionsResult = await authService.getUserSessions(userId);
-
-      assert.ok(sessionsResult.ok, "Get sessions should succeed");
-      assert.equal(sessionsResult.value.length, 0, "Should have no sessions");
-
-      await prisma.adminUser.delete({ where: { id: userId } }).catch(() => {});
     });
   });
 

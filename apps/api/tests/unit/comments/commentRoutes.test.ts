@@ -7,8 +7,6 @@
 
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
-import { InMemoryAuditLogRepository } from "../helpers/InMemoryAuditLogRepository.js";
-import type { ApiMetrics } from "../../../src/metrics/apiMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -82,26 +80,10 @@ vi.mock("../../../src/lib/logger.js", () => {
 // ---------------------------------------------------------------------------
 
 const Fastify = (await import("fastify")).default;
-const fastifyCookie = (await import("@fastify/cookie")).default;
 const { commentRoutes } = await import("../../../src/comments/commentRoutes.js");
-const { authRoutes } = await import("../../../src/auth/authRoutes.js");
 const { createRouteTestContainer } = await import("../helpers/testContainer.js");
-const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
-const { AuthService, setRedisInstance } = await import("../../../src/auth/authService.js");
-const { MfaService } = await import("../../../src/admin/auth/MfaService.js");
-const { PrismaAdminMfaUserRepository } =
-  await import("../../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
-const { PrismaCustomerMfaUserRepository } =
-  await import("../../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js");
-const { PrismaAdminUserRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
-const { PrismaRoleRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
+const { generateAdminToken } = await import("../admin/adminTestHelper.js");
 const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
-
-setRedisInstance(null as never);
 
 // ---------------------------------------------------------------------------
 // Test setup
@@ -109,7 +91,6 @@ setRedisInstance(null as never);
 
 const timestamp = Date.now();
 const adminEmail = `comment-admin-${timestamp}@example.com`;
-const testPassword = "TestPassword123";
 
 let app: import("fastify").FastifyInstance;
 let adminToken: string;
@@ -120,43 +101,16 @@ async function createTestApp() {
   const localApp = Fastify({ logger: false });
   const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
 
-  const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
-  const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-  const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
-  const metrics = container.resolve<ApiMetrics>(TOKENS.ApiMetrics);
-  const mfaSvc = new MfaService(
-    new PrismaAdminMfaUserRepository(mockPrisma.prisma as never),
-    new PrismaCustomerMfaUserRepository(mockPrisma.prisma as never),
-    new InMemoryAuditLogRepository(),
-    undefined,
-    metrics
-  );
-  const authSvc = new AuthService(
-    mockPrisma.prisma,
-    adminUserRepo,
-    mfaSvc,
-    roleRepo,
-    sessionRepo,
-    new InMemoryAuditLogRepository(),
-    metrics
-  );
-  container.registerInstance(TOKENS.AuthService, authSvc);
-
   localApp.decorate("container", container);
-  await localApp.register(fastifyCookie);
-  await localApp.register(authRoutes);
   await localApp.register(commentRoutes);
   await localApp.ready();
-  return { app: localApp, authSvc };
+  return { app: localApp };
 }
 
 describe("commentRoutes Integration Tests", () => {
-  let authSvc: InstanceType<typeof AuthService>;
-
   beforeAll(async () => {
     const result = await createTestApp();
     app = result.app;
-    authSvc = result.authSvc;
 
     // Create account
     const account = await (mockPrisma.prisma.account as { create: Function }).create({
@@ -201,15 +155,12 @@ describe("commentRoutes Integration Tests", () => {
     });
     testMemberId = member.id;
 
-    // Register admin user and get token
-    await authSvc.registerAdmin(adminEmail, testPassword, "Comment Admin", "ADMIN");
-    const loginRes = await app.inject({
-      method: "POST",
-      url: "/auth/login",
-      payload: { email: adminEmail, password: testPassword },
+    adminToken = generateAdminToken({
+      id: `admin-${timestamp}`,
+      email: adminEmail,
+      name: "Comment Admin",
+      role: "ADMIN",
     });
-    const loginBody = JSON.parse(loginRes.body);
-    adminToken = loginBody.data?.accessToken ?? "";
   });
 
   afterAll(async () => {

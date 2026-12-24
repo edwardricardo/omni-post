@@ -116,21 +116,6 @@ describe("createHttpRateLimitPreHandler", () => {
     expect(calls[0]?.opts?.capacity).toBe(RateLimitConfigs.CRITICAL_EXPENSIVE.maxRequests);
   });
 
-  it("applies the AUTH preset (5 / 15 min) to /auth/login and /auth/refresh", async () => {
-    const { port, calls } = limiterReturning(ALLOW);
-    const handler = createHttpRateLimitPreHandler(port, {
-      defaultConfig: RateLimitConfigs.STANDARD,
-      rules: [...STANDARD_ROUTE_RULES, ...EXPENSIVE_ENDPOINT_RULES],
-    });
-
-    await handler(fakeReq("/auth/login"), fakeReply());
-    await handler(fakeReq("/auth/refresh"), fakeReply());
-
-    expect(calls[0]?.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
-    expect(calls[0]?.opts?.refillWindowMs).toBe(RateLimitConfigs.AUTH.windowMs);
-    expect(calls[1]?.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
-  });
-
   it("applies the AUTH preset (5 / 15 min) to the client-portal credential paths, NOT the STANDARD 100/min", async () => {
     const { port, calls } = limiterReturning(ALLOW);
     const handler = createHttpRateLimitPreHandler(port, {
@@ -150,7 +135,7 @@ describe("createHttpRateLimitPreHandler", () => {
     expect(calls[0]?.opts?.refillWindowMs).toBe(RateLimitConfigs.AUTH.windowMs);
     expect(calls[0]?.opts?.refillWindowMs).toBe(900_000);
     expect(calls[0]?.opts?.capacity).not.toBe(RateLimitConfigs.STANDARD.maxRequests);
-    // /auth/customer/refresh → AUTH cap too (aligned with /auth/refresh).
+    // /auth/customer/refresh → AUTH cap too.
     expect(calls[1]?.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
     expect(calls[1]?.opts?.refillWindowMs).toBe(RateLimitConfigs.AUTH.windowMs);
   });
@@ -241,8 +226,8 @@ describe("createHttpRateLimitPreHandler", () => {
   });
 
   it("returns the route's bucket and rule when the request target is in absolute form", async () => {
-    // Node hands an absolute-form target (`POST http://host/auth/login`) to the
-    // router verbatim, and the router still reaches the `/auth/login` handler.
+    // Node hands an absolute-form target (`POST http://host/auth/customer/login`) to the
+    // router verbatim, and the router still reaches the `/auth/customer/login` handler.
     const { port, calls } = limiterReturning(ALLOW);
     const handler = createHttpRateLimitPreHandler(port, {
       defaultConfig: RateLimitConfigs.STANDARD,
@@ -250,11 +235,11 @@ describe("createHttpRateLimitPreHandler", () => {
     });
 
     await handler(
-      fakeReq("http://api.example:3000/auth/login?n=1", { route: "/auth/login" }),
+      fakeReq("http://api.example:3000/auth/customer/login?n=1", { route: "/auth/customer/login" }),
       fakeReply()
     );
 
-    expect(calls[0]?.key).toBe("9.9.9.9:/auth/login");
+    expect(calls[0]?.key).toBe("9.9.9.9:/auth/customer/login");
     expect(calls[0]?.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
   });
 
@@ -266,9 +251,12 @@ describe("createHttpRateLimitPreHandler", () => {
       rules: [...STANDARD_ROUTE_RULES, ...EXPENSIVE_ENDPOINT_RULES],
     });
 
-    await handler(fakeReq("/auth/login#n=1", { route: "/auth/login" }), fakeReply());
+    await handler(
+      fakeReq("/auth/customer/login#n=1", { route: "/auth/customer/login" }),
+      fakeReply()
+    );
 
-    expect(calls[0]?.key).toBe("9.9.9.9:/auth/login");
+    expect(calls[0]?.key).toBe("9.9.9.9:/auth/customer/login");
     expect(calls[0]?.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
   });
 
@@ -324,8 +312,8 @@ describe("createHttpRateLimitPreHandler behind Fastify's router", () => {
         rules: [...STANDARD_ROUTE_RULES, ...EXPENSIVE_ENDPOINT_RULES],
       })
     );
-    app.post("/auth/login", async () => ({ ok: true }));
-    app.get("/auth/:provider", async () => ({ ok: true }));
+    app.post("/auth/customer/login", async () => ({ ok: true }));
+    app.get("/auth/:provider/login", async () => ({ ok: true }));
     app.get("/health", async () => ({ ok: true }));
     app.get("/posts/:id", async () => ({ ok: true }));
     await app.ready();
@@ -335,26 +323,35 @@ describe("createHttpRateLimitPreHandler behind Fastify's router", () => {
     await app.close();
   });
 
-  it("returns one /auth/login bucket under the AUTH rule when each attempt adds a query string", async () => {
-    for (const url of ["/auth/login", "/auth/login?n=1", "/auth/login?n=2", "/auth/login?"]) {
+  it("returns one /auth/customer/login bucket under the AUTH rule when each attempt adds a query string", async () => {
+    for (const url of [
+      "/auth/customer/login",
+      "/auth/customer/login?n=1",
+      "/auth/customer/login?n=2",
+      "/auth/customer/login?",
+    ]) {
       const response = await app.inject({ method: "POST", url, payload: {} });
       expect(response.statusCode).toBe(200);
     }
 
-    expect(calls.map((c) => c.key)).toEqual(Array(4).fill("127.0.0.1:/auth/login"));
+    expect(calls.map((c) => c.key)).toEqual(Array(4).fill("127.0.0.1:/auth/customer/login"));
     for (const call of calls) {
       expect(call.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
       expect(call.opts?.refillWindowMs).toBe(RateLimitConfigs.AUTH.windowMs);
     }
   });
 
-  it("returns one /auth/login bucket under the AUTH rule when the path is percent-encoded", async () => {
-    for (const url of ["/auth/l%6Fgin", "/%61uth/login", "/auth/%6C%6F%67%69%6E"]) {
+  it("returns one /auth/customer/login bucket under the AUTH rule when the path is percent-encoded", async () => {
+    for (const url of [
+      "/auth/customer/l%6Fgin",
+      "/%61uth/customer/login",
+      "/auth/customer/%6C%6F%67%69%6E",
+    ]) {
       const response = await app.inject({ method: "POST", url, payload: {} });
       expect(response.statusCode).toBe(200);
     }
 
-    expect(calls.map((c) => c.key)).toEqual(Array(3).fill("127.0.0.1:/auth/login"));
+    expect(calls.map((c) => c.key)).toEqual(Array(3).fill("127.0.0.1:/auth/customer/login"));
     for (const call of calls) {
       expect(call.opts?.capacity).toBe(RateLimitConfigs.AUTH.maxRequests);
     }
@@ -383,17 +380,17 @@ describe("createHttpRateLimitPreHandler behind Fastify's router", () => {
   });
 
   it("returns the rule of the route pattern, whatever a parameter value spells", async () => {
-    // `GET /auth/login` reaches an OAuth start route `/auth/:provider`, not the
-    // credential endpoint, so the AUTH rule written for `/auth/login` does not apply.
-    const response = await app.inject({ method: "GET", url: "/auth/login" });
+    // `GET /auth/customer/login` reaches the parameter route `/auth/:provider/login`, not the
+    // credential endpoint, so the AUTH rule written for `/auth/customer/login` does not apply.
+    const response = await app.inject({ method: "GET", url: "/auth/customer/login" });
 
     expect(response.statusCode).toBe(200);
-    expect(calls[0]?.key).toBe("127.0.0.1:/auth/login");
+    expect(calls[0]?.key).toBe("127.0.0.1:/auth/customer/login");
     expect(calls[0]?.opts?.capacity).toBe(RateLimitConfigs.STANDARD.maxRequests);
   });
 
   it("returns one per-IP bucket under the default rule for every URL no route matches", async () => {
-    for (const url of ["/nope", "/nope?n=1", "/auth/login/", "//auth/login"]) {
+    for (const url of ["/nope", "/nope?n=1", "/auth/customer/login/", "//auth/customer/login"]) {
       const response = await app.inject({ method: "POST", url, payload: {} });
       expect(response.statusCode).toBe(404);
     }

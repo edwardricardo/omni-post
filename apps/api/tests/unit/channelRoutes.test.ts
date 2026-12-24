@@ -19,8 +19,6 @@ import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { ChannelId, ProjectId } from "@core/domain/index.js";
 import type { ChannelRepository } from "@core/domain/repositories/ChannelRepository.js";
 import { createMockPrismaModule, createStore, buildModelMock } from "./helpers/mockPrisma.js";
-import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
-import type { ApiMetrics } from "../../src/metrics/apiMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -112,25 +110,10 @@ vi.mock("../../src/lib/logger.js", () => {
 // ---------------------------------------------------------------------------
 
 const Fastify = (await import("fastify")).default;
-const fastifyCookie = (await import("@fastify/cookie")).default;
 const { channelRoutes } = await import("../../src/channels/channelRoutes.js");
-const { authRoutes } = await import("../../src/auth/authRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
-const { AuthService, setRedisInstance } = await import("../../src/auth/authService.js");
-const { MfaService } = await import("../../src/admin/auth/MfaService.js");
-const { PrismaAdminMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
-const { PrismaCustomerMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js");
-const { PrismaAdminUserRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
-const { PrismaRoleRepository } =
-  await import("../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
-
-setRedisInstance(null as never);
+const { generateAdminToken } = await import("./admin/adminTestHelper.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
@@ -138,7 +121,6 @@ setRedisInstance(null as never);
 
 const timestamp = Date.now();
 const adminEmail = `channel-admin-${timestamp}@example.com`;
-const testPassword = "TestPassword123";
 const NONEXISTENT_UUID = "a0000000-0000-4000-8000-000000000000";
 
 let app: import("fastify").FastifyInstance;
@@ -150,35 +132,10 @@ async function createTestApp() {
   const localApp = Fastify({ logger: false });
   const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
 
-  // Wire up AuthService so auth routes work for hard-delete SUPER_ADMIN test
-  const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
-  const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-  const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
-  const metrics = container.resolve<ApiMetrics>(TOKENS.ApiMetrics);
-  const mfaSvc = new MfaService(
-    new PrismaAdminMfaUserRepository(mockPrisma.prisma as never),
-    new PrismaCustomerMfaUserRepository(mockPrisma.prisma as never),
-    new InMemoryAuditLogRepository(),
-    undefined,
-    metrics
-  );
-  const authSvc = new AuthService(
-    mockPrisma.prisma,
-    adminUserRepo,
-    mfaSvc,
-    roleRepo,
-    sessionRepo,
-    new InMemoryAuditLogRepository(),
-    metrics
-  );
-  container.registerInstance(TOKENS.AuthService, authSvc);
-
   localApp.decorate("container", container);
-  await localApp.register(fastifyCookie);
-  await localApp.register(authRoutes);
   await localApp.register(channelRoutes);
   await localApp.ready();
-  return { app: localApp, authSvc, container };
+  return { app: localApp, container };
 }
 
 /**
@@ -203,14 +160,12 @@ function fakeCustomerToken(opts: { sub: string; accountId: string; roleName?: st
 }
 
 describe("channelRoutes", () => {
-  let authSvc: InstanceType<typeof AuthService>;
   let customerToken: string;
   let channelRepo: ChannelRepository;
 
   beforeAll(async () => {
     const result = await createTestApp();
     app = result.app;
-    authSvc = result.authSvc;
     channelRepo = result.container.resolve<ChannelRepository>(TOKENS.ChannelRepository);
 
     // Create account and project via mock prisma
@@ -238,9 +193,6 @@ describe("channelRoutes", () => {
       accountId: testAccountId,
       roleName: "OWNER",
     });
-
-    // Register SUPER_ADMIN via AuthService
-    await authSvc.registerAdmin(adminEmail, testPassword, "Channel Super Admin", "SUPER_ADMIN");
   });
 
   afterAll(async () => {
@@ -852,14 +804,12 @@ describe("channelRoutes", () => {
     let superAdminToken: string;
 
     beforeAll(async () => {
-      // Login as SUPER_ADMIN
-      const loginRes = await injectCustomer({
-        method: "POST",
-        url: "/auth/login",
-        payload: { email: adminEmail, password: testPassword },
+      superAdminToken = generateAdminToken({
+        id: `admin-${timestamp}`,
+        email: adminEmail,
+        name: "Channel Super Admin",
+        role: "SUPER_ADMIN",
       });
-      const loginBody = JSON.parse(loginRes.body);
-      superAdminToken = loginBody.data?.accessToken ?? "";
 
       // Create a channel to hard-delete
       const res = await injectCustomer({

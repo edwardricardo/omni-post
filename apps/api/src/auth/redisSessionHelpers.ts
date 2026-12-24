@@ -1,6 +1,6 @@
 /**
  * @file redisSessionHelpers.ts
- * @description Redis-backed session management utilities: token blacklisting,
+ * @description Redis-backed session management utilities: token blacklist reads,
  *              session fingerprint storage and active session tracking.
  * @layer infrastructure
  */
@@ -47,22 +47,6 @@ export async function isTokenBlacklisted(token: string): Promise<boolean> {
 }
 
 /**
- * @description Adds a token to the blacklist until its expiration. A token already expired is not
- *   stored.
- * @param token - The token, stored by its SHA-256 hash
- * @param exp - The token's expiration, in seconds since the epoch
- */
-export async function blacklistToken(token: string, exp: number): Promise<void> {
-  if (!redisInstance) return;
-  const tokenHash = createHash("sha256").update(token).digest("hex");
-  const ttl = Math.max(0, exp - Math.floor(Date.now() / 1000));
-
-  if (ttl > 0) {
-    await redisInstance.setex(`${TOKEN_BLACKLIST_PREFIX}${tokenHash}`, ttl, "1");
-  }
-}
-
-/**
  * @description Stores a session fingerprint hash in Redis with the given TTL.
  * @param sessionId - The session the fingerprint belongs to
  * @param fingerprintHash - The hash of the device fingerprint
@@ -79,25 +63,6 @@ export async function storeSessionFingerprint(
     ttlSeconds,
     fingerprintHash
   );
-}
-
-/**
- * @description Retrieves the stored fingerprint hash for a session.
- * @param sessionId - The session whose fingerprint is read
- * @returns The hash, or `null` when none is stored or without Redis
- */
-export async function getStoredFingerprint(sessionId: string): Promise<string | null> {
-  if (!redisInstance) return null;
-  return redisInstance.get(`${SESSION_FINGERPRINT_PREFIX}${sessionId}`);
-}
-
-/**
- * @description Removes a session fingerprint from Redis.
- * @param sessionId - The session whose fingerprint is removed
- */
-export async function removeSessionFingerprint(sessionId: string): Promise<void> {
-  if (!redisInstance) return;
-  await redisInstance.del(`${SESSION_FINGERPRINT_PREFIX}${sessionId}`);
 }
 
 /**
@@ -124,13 +89,4 @@ export async function trackActiveSession(
 export async function getActiveSessionCount(userId: string): Promise<number> {
   if (!redisInstance) return 0;
   return redisInstance.scard(`${ACTIVE_SESSIONS_PREFIX}${userId}`);
-}
-
-/**
- * @description Deletes all active session tracking for a user (used during bulk revocation).
- * @param userId - The user whose session set is deleted
- */
-export async function deleteActiveSessionsKey(userId: string): Promise<void> {
-  if (!redisInstance) return;
-  await redisInstance.del(`${ACTIVE_SESSIONS_PREFIX}${userId}`);
 }

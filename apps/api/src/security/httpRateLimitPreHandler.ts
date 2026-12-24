@@ -69,25 +69,21 @@ export const EXPENSIVE_ENDPOINT_RULES: readonly HttpRateLimitRule[] = [
  *  govern at least one registered route.
  *  The credential-verification endpoints carry the strict AUTH preset
  *  (5 / 15 min) to blunt brute-force:
- *   - `/auth/login`, `/auth/refresh` — admin/backend credential endpoints.
  *   - `/auth/customer/login`, `/auth/customer/refresh` — client-portal
  *     credential endpoints (the Next client relays browser calls here). The
  *     MFA step-2 route `/auth/customer/login/mfa` is covered by the
  *     `/auth/customer/login` rule via `startsWith` prefix matching — do not
- *     add a separate (redundant) rule for it. These
- *     do NOT prefix-match `/auth/login` / `/auth/refresh` under `startsWith`,
- *     so they need their own rules or they fall through to the 100/min default
- *     and client login stays brute-forceable. A route declares no cap of its
- *     own: this table is the only one, because the limit has to key on the
- *     trusted client IP of `resolveClientIp` and hold its buckets in the
- *     shared `RateLimiterPort`, so every pod counts the same requests.
+ *     add a separate (redundant) rule for it. Without these rules they fall
+ *     through to the 100/min default and client login stays brute-forceable.
+ *     A route declares no cap of its own: this table is the only one, because
+ *     the limit has to key on the trusted client IP of `resolveClientIp` and
+ *     hold its buckets in the shared `RateLimiterPort`, so every pod counts the
+ *     same requests.
  *  The full-path prefixes replace the historical `/accounts$` rule, whose
  *  literal `$` never prefix-matched a real URL — so the AUTH preset was DEAD.
  *  Each prefix stays scoped to its own endpoint (no cross-shadowing). */
 export const STANDARD_ROUTE_RULES: readonly HttpRateLimitRule[] = [
   { path: "/health", config: RateLimitConfigs.HEALTH },
-  { path: "/auth/login", config: RateLimitConfigs.AUTH },
-  { path: "/auth/refresh", config: RateLimitConfigs.AUTH },
   { path: "/auth/customer/login", config: RateLimitConfigs.AUTH },
   { path: "/auth/customer/refresh", config: RateLimitConfigs.AUTH },
 ];

@@ -93,7 +93,6 @@ const adminMfaRepo = new PrismaAdminMfaUserRepository(mockPrisma.prisma as never
 const customerMfaRepo = new InMemoryMfaUserRepository();
 const mfaService = new MfaService(adminMfaRepo, customerMfaRepo, new InMemoryAuditLogRepository());
 const authService = new AuthService(
-  mockPrisma.prisma,
   adminUserRepo,
   mfaService,
   roleRepo,
