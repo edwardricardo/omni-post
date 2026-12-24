@@ -271,7 +271,7 @@ An administrator who has signed in and lost the password is not served by this c
 
 ## Related documents
 
-- Endpoints: [API.md §Administrator Authentication](../architecture/API.md#administrator-authentication) and [§Login](../architecture/API.md#login).
+- Endpoints: [API.md §Administrator Authentication](../architecture/API.md#administrator-authentication).
 - Deployment: the row "The first admin user" of [DEPLOYMENT_CHECKLIST.md §Infrastructure](../deployment/DEPLOYMENT_CHECKLIST.md#infrastructure).
 - Development: [getting-started.md §The first administrator](../development/getting-started.md#the-first-administrator).
 - Plan: F-02 in [chain.md](../product/plan/chain.md).

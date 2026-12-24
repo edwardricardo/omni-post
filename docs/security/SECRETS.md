@@ -356,11 +356,11 @@ and [T0A §10](./T0A_SECRETS_ROTATION_RUNBOOK.md#10-re-encryption-procedure-when
 | `CustomerUser.passwordHash`     | Argon2id  | Same                              | Customer-facing                              |
 | `AdminSession.refreshTokenHash` | SHA-256   | Single-pass                       | Looked up by hash; plaintext never persisted |
 
-Rotation is implicit: every successful login re-hashes via the
+Rotation is implicit for customers: a successful customer login re-hashes via the
 `needsRehash` path in
 [apps/api/src/auth/passwordHashing.ts](../../apps/api/src/auth/passwordHashing.ts).
-Argon2id parameters change in one place; user credentials transparently
-upgrade on next login.
+Argon2id parameters change in one place; a customer credential upgrades on the
+next login, and an administrator credential when its password is next set.
 
 ### 6.3 Class D — HMAC / webhook signing secrets
 
