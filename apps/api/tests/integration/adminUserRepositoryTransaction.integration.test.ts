@@ -1,9 +1,10 @@
 /**
  * @file adminUserRepositoryTransaction.integration.test.ts
  * @description The administrators' and their sessions' Prisma repositories inside a Unit of
- *              Work, against the test database. An administrator, or a session, the open
- *              transaction created and has not committed is found by every read of its repository
- *              made in that transaction, while a connection outside it finds none. The work then
+ *              Work, against the test database. An administrator the open transaction created
+ *              and has not committed is found by every read of its repository made in that
+ *              transaction, and a session by the revocation, while a connection outside it finds
+ *              none. The work then
  *              returns an `err`, so the Unit of Work rolls the transaction back and each case
  *              leaves no row behind.
  * @layer infrastructure
@@ -15,6 +16,7 @@ import { randomBytes } from "node:crypto";
 import { err, type Result } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import { ADMIN_SESSION_REVOKE_REASONS } from "@core/domain/repositories/AdminSessionRepository.js";
 import { ambientTenantContextProvider } from "../../src/security/tenantContext.js";
 import { PrismaAdminUserRepository } from "../../src/infrastructure/repositories/PrismaAdminUserRepository.js";
 import { PrismaAdminSessionRepository } from "../../src/infrastructure/repositories/PrismaAdminSessionRepository.js";
@@ -98,7 +100,7 @@ describe("The administrators' repositories inside a Unit of Work", { concurrency
     assert.equal(await base.role.findUnique({ where: { name: roleName } }), null);
   });
 
-  it("finds the session its transaction created and has not committed through the sessions' read, while a connection outside the transaction finds none", async () => {
+  it("revokes the session its transaction created and has not committed, while a connection outside the transaction finds none", async () => {
     assert.ok(client, "a client of the test database was built");
     const base = client;
     const suffix = randomBytes(6).toString("hex");
@@ -118,14 +120,20 @@ describe("The administrators' repositories inside a Unit of Work", { concurrency
         name: "uow.sessions",
         roleId: role.id,
       });
-      const session = await sessions.create({
-        userId: administrator.id,
-        refreshTokenHash: `fixture-refresh-hash-${suffix}`,
-        expiresAt: new Date(Date.now() + 3_600_000),
+      const session = await transaction.adminSession.create({
+        data: {
+          userId: administrator.id,
+          refreshTokenHash: `fixture-refresh-hash-${suffix}`,
+          expiresAt: new Date(Date.now() + 3_600_000),
+        },
+        select: { id: true },
       });
       const observed = {
         sessionId: session.id,
-        found: (await sessions.findByUserId(administrator.id)).map(({ id }) => id),
+        revoked: await sessions.revokeAllForUser(
+          administrator.id,
+          ADMIN_SESSION_REVOKE_REASONS.ACCOUNT_SUSPENDED
+        ),
         outside: (await base.adminSession.findMany({ where: { id: session.id } })).map(
           ({ id }) => id
         ),
@@ -136,9 +144,9 @@ describe("The administrators' repositories inside a Unit of Work", { concurrency
 
     assert.equal(outcome.ok, false, "the work returned its observations as an err");
     if (outcome.ok) return;
-    const { sessionId, found, outside } = outcome.error;
-    assert.deepEqual(found, [sessionId]);
-    assert.deepEqual(outside, [], "the session was not committed while the read ran");
+    const { sessionId, revoked, outside } = outcome.error;
+    assert.equal(revoked, 1);
+    assert.deepEqual(outside, [], "the session was not committed while the revocation ran");
     assert.equal(await base.adminSession.findUnique({ where: { id: sessionId } }), null);
     assert.equal(await base.adminUser.findUnique({ where: { email } }), null);
   });

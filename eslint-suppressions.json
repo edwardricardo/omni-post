@@ -711,7 +711,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaAdminUserRepository.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaAiTokenUsageRepository.ts": {

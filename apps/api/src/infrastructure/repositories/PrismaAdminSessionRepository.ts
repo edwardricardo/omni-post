@@ -1,9 +1,8 @@
 /**
  * @file PrismaAdminSessionRepository.ts
  * @description Prisma adapter implementing AdminSessionRepository.
- *              Receives PrismaClient via constructor injection; every query, read
- *              or write, resolves the active UoW transaction client per call, so a
- *              read inside a transaction sees what it wrote.
+ *              Receives PrismaClient via constructor injection; every write resolves
+ *              the active UoW transaction client per call.
  * @layer infrastructure
  */
 
@@ -11,9 +10,6 @@ import type { PrismaClient, Prisma } from "@infra/prisma";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
 import type {
   AdminSessionRepository,
-  AdminSessionDto,
-  AdminSessionCreateInput,
-  AdminSessionFindOptions,
   AdminSessionRevokeReason,
 } from "@core/domain/repositories/AdminSessionRepository.js";
 
@@ -28,26 +24,6 @@ export class PrismaAdminSessionRepository implements AdminSessionRepository {
   /** Resolve the active UoW transaction client, or the base client. */
   private getClient(): PrismaClient | Prisma.TransactionClient {
     return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
-  }
-
-  /**
-   * @method create
-   * @description Persist a new session.
-   * @param input - Session fields; ipAddress/userAgent default to null when omitted
-   * @returns The created session row as an AdminSessionDto
-   */
-  async create(input: AdminSessionCreateInput): Promise<AdminSessionDto> {
-    const row = await this.getClient().adminSession.create({
-      data: {
-        userId: input.userId,
-        refreshTokenHash: input.refreshTokenHash,
-        expiresAt: input.expiresAt,
-        ...(input.ipAddress !== undefined && { ipAddress: input.ipAddress }),
-        ...(input.userAgent !== undefined && { userAgent: input.userAgent }),
-      },
-    });
-    // Prisma `location` is Json, compatible with domain JsonValue — safe cast.
-    return row as unknown as AdminSessionDto;
   }
 
   /**
@@ -66,26 +42,6 @@ export class PrismaAdminSessionRepository implements AdminSessionRepository {
       where: { id },
       data: { refreshTokenHash },
     });
-  }
-
-  /**
-   * @method findByUserId
-   * @description List a user's sessions, newest first.
-   * @param userId - Owning AdminUser id
-   * @param options - Optional active-only filter and result limit
-   * @returns Matching session rows as AdminSessionDto records
-   */
-  async findByUserId(
-    userId: string,
-    options?: AdminSessionFindOptions
-  ): Promise<AdminSessionDto[]> {
-    const rows = await this.getClient().adminSession.findMany({
-      where: { userId, ...(options?.activeOnly && { isActive: true }) },
-      orderBy: { createdAt: "desc" },
-      ...(options?.limit !== undefined && { take: options.limit }),
-    });
-    // Prisma `location` is Json, compatible with domain JsonValue — safe cast.
-    return rows as unknown as AdminSessionDto[];
   }
 
   /**

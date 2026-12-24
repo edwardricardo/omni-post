@@ -138,19 +138,6 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
   }
 
   /**
-   * @method validateActive
-   * @description Validate that a given user record is active (synchronous
-   *   guard). Does not perform any I/O — operates on the already-fetched user
-   *   object.
-   * @param user - AdminUserDto record already retrieved from storage
-   * @returns Ok(undefined) when active, Err("USER_INACTIVE") when not
-   */
-  validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE"> {
-    if (!user.isActive) return err("USER_INACTIVE");
-    return ok(undefined);
-  }
-
-  /**
    * @method existsAny
    * @description Says whether any admin user row exists, active or not: the
    *   query filters on nothing and reads one id. It runs on the Unit of Work's
@@ -185,7 +172,6 @@ export class PrismaAdminUserRepository implements AdminUserRepositoryPort {
         passwordHash: input.passwordHash,
         name: input.name,
         roleId: input.roleId,
-        ...(input.emailVerified !== undefined && { emailVerified: input.emailVerified }),
         ...(input.mustChangePassword !== undefined && {
           mustChangePassword: input.mustChangePassword,
         }),

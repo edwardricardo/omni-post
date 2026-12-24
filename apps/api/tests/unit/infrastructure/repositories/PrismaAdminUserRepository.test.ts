@@ -146,7 +146,6 @@ describe("PrismaAdminUserRepository credential separation", () => {
       passwordHash: "argon2-hash",
       name: "Admin",
       roleId: "role-admin",
-      emailVerified: true,
     });
     for (const key of CREDENTIAL_KEYS) expect(key in dto).toBe(false);
     expect(dto.role).toBe("ADMIN");
