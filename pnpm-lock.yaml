@@ -2059,6 +2059,9 @@ importers:
 
   packages/core/customer-auth:
     dependencies:
+      '@core/application':
+        specifier: workspace:*
+        version: link:../application
       '@core/domain':
         specifier: workspace:*
         version: link:../domain
