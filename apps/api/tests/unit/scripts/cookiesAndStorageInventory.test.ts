@@ -209,7 +209,7 @@ describe("the classification", () => {
 describe("the real tree", () => {
   // The byte equality is the gate's content by design: a committed page that no longer matches
   // the code is exactly the drift the legal register must not carry.
-  it("reports no problem, lists the API refresh and admin session cookies, equals the page", async () => {
+  it("reports no problem, lists the session cookies of both portals and none of the API, equals the page", async () => {
     const printed: string[] = [];
     vi.spyOn(process.stdout, "write").mockImplementation((chunk) => printed.push(`${chunk}`) > 0);
 
@@ -221,7 +221,8 @@ describe("the real tree", () => {
       ),
     ]);
     expect(problems).toEqual([]);
-    expect(markdown).toMatch(/\| api +\| cookie +\| `refreshToken` +\| essential /);
+    expect(markdown).not.toMatch(/\| api +\| cookie /);
+    expect(markdown).toMatch(/\| client +\| cookie +\| `customer-session` +\| essential /);
     expect(markdown).toMatch(/\| admin +\| cookie +\| `admin-session` +\| essential /);
     expect(markdown).toBe(readFileSync(path.join(REPO_ROOT, PAGE), "utf8"));
   });
