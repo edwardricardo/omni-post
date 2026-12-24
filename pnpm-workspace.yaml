@@ -328,12 +328,12 @@ overrides:
   # GHSA-c2rc-mfgr-7g6v, fixed 14.0.9. Measured on each consumer, with the remove-when, in
   # DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `glob`.
   "glob@<14.0.9": 14.0.9
-  # CVE floor added 2026-12-16 for ten sidorares/node-mysql2 repository advisories published
+  # CVE floor of ten sidorares/node-mysql2 repository advisories published
   # 2026-11-30 to 2026-12-10 (one critical, five high), which neither OSV nor GitHub's global
-  # database listed. prisma 7.10.1 pins mysql2 3.24.4 exactly, so the band forces it to 3.26.4, the
+  # database listed. prisma 7.10.1 pins mysql2 3.24.4 exactly, so the band forces it to 3.27.0, the
   # newest mature 3.x; this project is PostgreSQL-only and never opens a MySQL connection. Measured,
-  # with what stays open and the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `mysql2`.
-  "mysql2@<3.26.4": 3.26.4
+  # with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `mysql2`.
+  "mysql2@<3.27.0": 3.27.0
   # CVE floor for six advisories, each fixed by 11.0.12 at the latest: GHSA-cf2h-pxjq-68xw (high,
   # CVE-2026-140008, quadratic compile time of long wildcard patterns, >=11.0.0 <=11.0.6),
   # GHSA-c859-jr93-m5j4 (moderate, CVE-2026-140006, escape() output that matches more or less than
