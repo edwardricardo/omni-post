@@ -132,11 +132,6 @@
       "count": 26
     }
   },
-  "apps/api/src/admin/AccountSessionService.ts": {
-    "errors/no-inline-error": {
-      "count": 7
-    }
-  },
   "apps/api/src/admin/AdminUserAdminService.ts": {
     "errors/no-inline-error": {
       "count": 9
@@ -179,17 +174,12 @@
   },
   "apps/api/src/admin/accountLifecycleQueryService.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/admin/accountLifecycleRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 35
-    }
-  },
-  "apps/api/src/admin/accountLifecycleService.ts": {
-    "errors/no-inline-error": {
-      "count": 16
+      "count": 10
     }
   },
   "apps/api/src/admin/adminUserRoutes.ts": {
@@ -1331,11 +1321,6 @@
   "apps/api/tests/unit/ServerTemplateEngine.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/accountLifecycleService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 20
     }
   },
   "apps/api/tests/unit/admin/AdminUserAdminService.test.ts": {

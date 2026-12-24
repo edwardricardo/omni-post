@@ -61,7 +61,6 @@ export const analyticsRoutes: FastifyPluginAsync = async (fastify) => {
   );
 
   // PUT /admin/accounts/:id/settings - Update Account model (trial, maxProjects, billing)
-  // Separate from PUT /admin/accounts/:id which updates AdminUser in accountLifecycleRoutes
   const accountHandler = new AnalyticsAccountHandler(prisma);
   fastify.put(
     "/admin/accounts/:id/settings",

@@ -419,17 +419,10 @@ export class PasswordService {
       // tokens are `crypto.randomUUID()` is NOT what caps the count either;
       // collision resistance bounds the odds, it does not bound the rows.
       //
-      // The missing index is the SMALL half of the "CHANGE_REQUIRED" problem
-      // (SMELL-110). The large half is an AUTHENTICATION HAZARD:
-      // `AccountSessionService.resetPassword` stores that literal string in this
-      // very column with a 24h expiry, so it is a guessable, shared, non-secret
-      // value that satisfies every term of the predicate below — anyone reaching
-      // this method with the token `"CHANGE_REQUIRED"` would claim a real admin's
-      // password. Nothing HERE stops that: the method takes an unconstrained
-      // `string`. The only thing standing in the way is the route's
-      // `z.string().uuid()` on `resetPasswordConfirmSchema`, one layer out and one
-      // caller away, which is why a second caller of this method — a CLI, a job, a
-      // test harness — reintroduces the hole in full.
+      // This method takes an unconstrained `string`, and any value stored in that
+      // column with a live expiry satisfies the predicate below, so what is stored
+      // must be unguessable. The only shape check is the route's `z.string().uuid()`
+      // on `resetPasswordConfirmSchema`, one layer out and one caller away.
       //
       // Typed `StringNullableListFilter` equality — no raw SQL.
       const { count } = await this.prisma.adminUser.updateMany({

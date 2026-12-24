@@ -1,40 +1,25 @@
 /**
  * @file accountLifecycleRoutes.test.ts
- * @description Unit tests for accountLifecycleRoutes.
+ * @description Unit tests for the `/admin/accounts` routes of accountLifecycleRoutes and
+ *              analyticsRoutes: the administrators' list, and a customer account's billing,
+ *              grandfathering and settings, with the permission each one asks for.
  *              Uses in-memory mocked Prisma stores — no real database needed.
  * @layer infrastructure
  */
 
-import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
+import { describe, it, beforeEach, afterEach, expect, vi } from "vitest";
+import { err, ok } from "@shared/types";
 import { createMockPrismaModule } from "./helpers/mockPrisma.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup — must come BEFORE any SUT imports
 // ---------------------------------------------------------------------------
 
-const { mockPrisma } = createMockPrismaModule();
+const { mockPrisma, stores } = createMockPrismaModule();
 
 vi.mock("@infra/prisma", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   return { ...original, prisma: mockPrisma.prisma };
-});
-
-vi.mock("../../src/lib/logger.js", () => {
-  const noop = vi.fn();
-  const noopLogger = {
-    info: noop,
-    warn: noop,
-    error: noop,
-    debug: noop,
-    trace: noop,
-    fatal: noop,
-    child: () => noopLogger,
-  };
-  return {
-    logger: noopLogger,
-    authLogger: noopLogger,
-    createLogger: () => noopLogger,
-  };
 });
 
 // ---------------------------------------------------------------------------
@@ -43,232 +28,57 @@ vi.mock("../../src/lib/logger.js", () => {
 
 const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
-const fastifyCookie = (await import("@fastify/cookie")).default;
 const { accountLifecycleRoutes } = await import("../../src/admin/accountLifecycleRoutes.js");
+const { analyticsRoutes } = await import("../../src/admin/analyticsRoutes.js");
+const { TOKENS } = await import("../../src/infrastructure/container/types.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { createTestAdminUser, cleanupTestAdminUsersByEmail } =
-  await import("./admin/adminTestHelper.js");
+const { generateAdminToken } = await import("./admin/adminTestHelper.js");
 
 import type { FastifyInstance } from "fastify";
-import type { ZodTypeProvider } from "fastify-type-provider-zod";
 
-// ---------------------------------------------------------------------------
-// Helper
-// ---------------------------------------------------------------------------
+const ACCOUNT_ID = "a0000000-0000-4000-8000-000000000001";
+const FUTURE = "2099-01-01T00:00:00.000Z";
+const BILLING_VIEW = { accountId: ACCOUNT_ID, totalMonthly: 42 };
 
-async function createTestApp(): Promise<FastifyInstance> {
-  const app = Fastify({ logger: false });
-
-  const typedApp = app.withTypeProvider<ZodTypeProvider>();
-  typedApp.setValidatorCompiler(validatorCompiler);
-  typedApp.setSerializerCompiler(serializerCompiler);
-
-  const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
-  typedApp.decorate("container", container);
-
-  await typedApp.register(fastifyCookie);
-  await typedApp.register(accountLifecycleRoutes);
-
-  return typedApp;
+/** A bearer header for an administrator of the named role. */
+function bearer(role: string): { authorization: string } {
+  const name = role.toLowerCase();
+  const token = generateAdminToken({ id: name, email: `${name}@example.com`, name, role });
+  return { authorization: `Bearer ${token}` };
 }
 
-// ---------------------------------------------------------------------------
-// Test suite
-// ---------------------------------------------------------------------------
-
-const timestamp = Date.now();
-const superAdminEmail = `superadmin-lifecycle-${timestamp}@example.com`;
-const adminEmail = `admin-lifecycle-${timestamp}@example.com`;
-const supportEmail = `support-lifecycle-${timestamp}@example.com`;
-const testPassword = "TestPassword123!";
-
-let app: FastifyInstance;
-let superAdminToken: string;
-let adminToken: string;
-let supportToken: string;
-let testAccountId: string;
-
 describe("accountLifecycleRoutes Unit Tests", () => {
-  beforeAll(async () => {
-    app = await createTestApp();
+  let app: FastifyInstance;
+  let adminToken: string;
+  const billing = {
+    getAccountBilling: vi.fn(),
+    updateGrandfathering: vi.fn(),
+  };
 
-    // Create super admin user with valid admin JWT token
-    const superAdminResult = await createTestAdminUser({
-      email: superAdminEmail,
-      name: "Super Admin",
-      password: testPassword,
-      role: "SUPER_ADMIN",
-    });
-    superAdminToken = superAdminResult.token;
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    billing.getAccountBilling.mockResolvedValue(ok(BILLING_VIEW));
+    billing.updateGrandfathering.mockResolvedValue(ok({ effectiveAt: FUTURE }));
 
-    // Create admin user with valid admin JWT token
-    const adminResult = await createTestAdminUser({
-      email: adminEmail,
+    app = Fastify({ logger: false });
+    app.setValidatorCompiler(validatorCompiler);
+    app.setSerializerCompiler(serializerCompiler);
+    const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
+    container.registerInstance(TOKENS.CustomerAccountBillingService, billing);
+    app.decorate("container", container);
+    await app.register(accountLifecycleRoutes);
+    await app.register(analyticsRoutes);
+
+    adminToken = generateAdminToken({
+      id: "admin",
+      email: "admin@example.com",
       name: "Admin User",
-      password: testPassword,
       role: "ADMIN",
     });
-    adminToken = adminResult.token;
-
-    // Create support user (lacks account:manage permission)
-    const supportResult = await createTestAdminUser({
-      email: supportEmail,
-      name: "Support User",
-      password: testPassword,
-      role: "SUPPORT",
-    });
-    supportToken = supportResult.token;
   });
 
-  afterAll(async () => {
-    try {
-      await cleanupTestAdminUsersByEmail(`lifecycle-${timestamp}`);
-      await cleanupTestAdminUsersByEmail(`support-lifecycle-${timestamp}`);
-      await cleanupTestAdminUsersByEmail(`bulk1-${timestamp}`);
-      await cleanupTestAdminUsersByEmail(`bulk2-${timestamp}`);
-      await cleanupTestAdminUsersByEmail(`new-account-${timestamp}`);
-      await cleanupTestAdminUsersByEmail(`removal-${timestamp}`);
-    } catch (_err) {
-      // cleanup best-effort
-    }
+  afterEach(async () => {
     await app.close();
-  });
-
-  describe("POST /admin/accounts", () => {
-    it("should create account as super admin", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `new-account-${timestamp}@example.com`,
-          password: testPassword,
-          name: "New Admin Account",
-          role: "ADMIN",
-        },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(201);
-      expect(body.ok).toBe(true);
-      expect(body.data?.account?.id).toBeTruthy();
-      expect(body.data?.account?.role).toBe("ADMIN");
-
-      testAccountId = body.data?.account?.id || "";
-    });
-
-    it("should reject creation without authentication", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        payload: {
-          email: `unauth-${timestamp}@example.com`,
-          password: testPassword,
-          name: "Unauthorized",
-        },
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("should not allow admin role to create account with role assignment", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          email: `admin-create-${timestamp}@example.com`,
-          password: testPassword,
-          name: "Admin Created",
-          role: "ADMIN",
-        },
-      });
-
-      // Admin passes RBAC (has account:manage) but the handler rejects
-      // role assignment for non-SUPER_ADMIN users (400 validation or 403)
-      expect([400, 403].includes(response.statusCode)).toBeTruthy();
-    });
-
-    it("should reject duplicate email", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `new-account-${timestamp}@example.com`,
-          password: testPassword,
-          name: "Duplicate",
-        },
-      });
-
-      expect(response.statusCode).toBe(409);
-    });
-
-    it("should reject weak password", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `weak-pw-${timestamp}@example.com`,
-          password: "weak",
-          name: "Weak Password",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-
-    it("should reject invalid email format", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: "invalid-email",
-          password: testPassword,
-          name: "Invalid Email",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-  });
-
-  describe("GET /admin/accounts/:accountId", () => {
-    it("should get account as admin", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/accounts/${testAccountId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-      expect(body.data?.account?.id).toBe(testAccountId);
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/accounts/${testAccountId}`,
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
-
-    it("should return 404 for non-existent account", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/accounts/a0000000-0000-4000-8000-000000000000",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(response.statusCode).toBe(404);
-    });
   });
 
   describe("GET /admin/accounts", () => {
@@ -322,350 +132,124 @@ describe("accountLifecycleRoutes Unit Tests", () => {
     });
   });
 
-  describe("PUT /admin/accounts/:accountId", () => {
-    it("should update account name as admin", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: `/admin/accounts/${testAccountId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          name: "Updated Name",
-        },
-      });
+  describe("GET /admin/accounts/:accountId/billing", () => {
+    const url = `/admin/accounts/${ACCOUNT_ID}/billing`;
 
-      const body = JSON.parse(response.body);
+    it("returns the account's billing breakdown when the administrator may read billing", async () => {
+      const response = await app.inject({ method: "GET", url, headers: bearer("SUPER_ADMIN") });
 
       expect(response.statusCode).toBe(200);
-      expect(body.data?.account?.name).toBe("Updated Name");
+      expect(response.json()).toMatchObject({ ok: true, data: BILLING_VIEW });
+      expect(billing.getAccountBilling.mock.calls).toEqual([[ACCOUNT_ID]]);
     });
 
-    it("should update account role as super admin", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: `/admin/accounts/${testAccountId}`,
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          role: "SUPPORT",
-        },
-      });
+    it("returns 404 when the account does not exist", async () => {
+      billing.getAccountBilling.mockResolvedValue(
+        err({ code: "NOT_FOUND", message: "Account not found" })
+      );
 
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.data?.account?.role).toBe("SUPPORT");
-    });
-
-    it("should reject role change by admin (not super admin)", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: `/admin/accounts/${testAccountId}`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          role: "ADMIN",
-        },
-      });
-
-      expect(response.statusCode).toBe(403);
-    });
-
-    it("should return 404 for non-existent account", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: "/admin/accounts/a0000000-0000-4000-8000-000000000000",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          name: "Updated",
-        },
-      });
+      const response = await app.inject({ method: "GET", url, headers: bearer("SUPER_ADMIN") });
 
       expect(response.statusCode).toBe(404);
     });
+
+    it("returns 401 and reads nothing when no token is presented", async () => {
+      const response = await app.inject({ method: "GET", url });
+
+      expect(response.statusCode).toBe(401);
+      expect(billing.getAccountBilling).not.toHaveBeenCalled();
+    });
+
+    it("returns 403 naming billing:read when the role lacks it", async () => {
+      const response = await app.inject({ method: "GET", url, headers: bearer("NO_BILLING") });
+
+      expect(response.statusCode).toBe(403);
+      expect(response.body).toContain("billing:read");
+      expect(billing.getAccountBilling).not.toHaveBeenCalled();
+    });
   });
 
-  describe("POST /admin/accounts/:accountId/suspend", () => {
-    it("should suspend account as admin", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reason: "Policy violation",
-        },
-      });
+  describe("PATCH /admin/accounts/:accountId/grandfathering", () => {
+    const url = `/admin/accounts/${ACCOUNT_ID}/grandfathering`;
 
-      const body = JSON.parse(response.body);
+    it("returns the new expiry when the administrator may manage billing", async () => {
+      const response = await app.inject({
+        method: "PATCH",
+        url,
+        headers: bearer("SUPER_ADMIN"),
+        payload: { effectiveAt: FUTURE },
+      });
 
       expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
+      expect(response.json()).toMatchObject({ ok: true, data: { effectiveAt: FUTURE } });
+      expect(billing.updateGrandfathering.mock.calls).toEqual([[ACCOUNT_ID, new Date(FUTURE)]]);
     });
 
-    it("should reject suspending already suspended account", async () => {
+    it("returns 400 and writes nothing when the date is in the past", async () => {
       const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          reason: "Already suspended",
-        },
-      });
-
-      expect(response.statusCode).toBe(409);
-    });
-
-    it("should reject without reason", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/suspend`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {},
+        method: "PATCH",
+        url,
+        headers: bearer("SUPER_ADMIN"),
+        payload: { effectiveAt: "2000-01-01T00:00:00.000Z" },
       });
 
       expect(response.statusCode).toBe(400);
+      expect(billing.updateGrandfathering).not.toHaveBeenCalled();
     });
-  });
 
-  describe("POST /admin/accounts/:accountId/reactivate", () => {
-    it("should reactivate account as admin", async () => {
+    it("returns 403 naming billing:manage when the role lacks it", async () => {
       const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/reactivate`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-    });
-
-    it("should reject reactivating already active account", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/reactivate`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(response.statusCode).toBe(409);
-    });
-  });
-
-  describe("POST /admin/accounts/:accountId/reset-password", () => {
-    it("should reset password as admin", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/reset-password`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          newPassword: "NewSecurePassword123!",
-          requirePasswordChange: true,
-        },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-    });
-
-    it("should reject weak new password", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/reset-password`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          newPassword: "weak",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-  });
-
-  describe("GET /admin/accounts/:accountId/sessions", () => {
-    it("should get account sessions as admin", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: `/admin/accounts/${testAccountId}/sessions`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(Array.isArray(body.data?.sessions)).toBeTruthy();
-    });
-
-    it("should return 404 for non-existent account", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/accounts/a0000000-0000-4000-8000-000000000000/sessions",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      expect(response.statusCode).toBe(404);
-    });
-  });
-
-  describe("POST /admin/accounts/:accountId/revoke-sessions", () => {
-    it("should revoke all sessions as admin", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: `/admin/accounts/${testAccountId}/revoke-sessions`,
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(typeof body.data?.revokedCount).toBe("number");
-    });
-  });
-
-  describe("GET /admin/accounts/stats", () => {
-    it("should get account statistics", async () => {
-      const response = await app.inject({
-        method: "GET",
-        url: "/admin/accounts/stats",
-        headers: { authorization: `Bearer ${adminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.data?.stats).toBeTruthy();
-    });
-  });
-
-  describe("POST /admin/accounts/bulk/suspend", () => {
-    let bulkAccountId1: string;
-    let bulkAccountId2: string;
-
-    beforeAll(async () => {
-      // Create accounts for bulk operations
-      const response1 = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `bulk1-${timestamp}@example.com`,
-          password: testPassword,
-          name: "Bulk 1",
-        },
-      });
-      bulkAccountId1 = JSON.parse(response1.body).data?.account?.id || "";
-
-      const response2 = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `bulk2-${timestamp}@example.com`,
-          password: testPassword,
-          name: "Bulk 2",
-        },
-      });
-      bulkAccountId2 = JSON.parse(response2.body).data?.account?.id || "";
-    });
-
-    it("should bulk suspend accounts as super admin", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts/bulk/suspend",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          accountIds: [bulkAccountId1, bulkAccountId2],
-          reason: "Bulk suspension test",
-        },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.data?.successful).toBe(2);
-    });
-
-    it("should reject bulk suspend without account:manage permission", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts/bulk/suspend",
-        headers: { authorization: `Bearer ${supportToken}` },
-        payload: {
-          accountIds: [bulkAccountId1],
-          reason: "Test",
-        },
+        method: "PATCH",
+        url,
+        headers: bearer("NO_BILLING"),
+        payload: { effectiveAt: FUTURE },
       });
 
       expect(response.statusCode).toBe(403);
+      expect(response.body).toContain("billing:manage");
+      expect(billing.updateGrandfathering).not.toHaveBeenCalled();
     });
   });
 
-  describe("POST /admin/accounts/bulk/reactivate", () => {
-    it("should bulk reactivate accounts as super admin", async () => {
-      // Get suspended accounts from previous test
-      const listResponse = await app.inject({
-        method: "GET",
-        url: "/admin/accounts?isActive=false",
-        headers: { authorization: `Bearer ${superAdminToken}` },
+  describe("PUT /admin/accounts/:id/settings", () => {
+    const url = `/admin/accounts/${ACCOUNT_ID}/settings`;
+    const projectLimit = () => stores.account.all().find((a) => a.id === ACCOUNT_ID)?.maxProjects;
+
+    beforeEach(() => {
+      stores.account.clear();
+      stores.account.add({
+        id: ACCOUNT_ID,
+        email: "customer@example.com",
+        name: "Customer",
+        maxProjects: 1,
+        deletedAt: null,
       });
+    });
 
-      const listBody = JSON.parse(listResponse.body);
-      const suspendedIds = listBody.data?.accounts?.map((a: Record<string, unknown>) => a.id) || [];
-
+    it("stores and returns the new project limit when the administrator may manage accounts", async () => {
       const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts/bulk/reactivate",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          accountIds: suspendedIds.slice(0, 2),
-        },
+        method: "PUT",
+        url,
+        headers: bearer("SUPER_ADMIN"),
+        payload: { maxProjects: 7 },
       });
-
-      const body = JSON.parse(response.body);
 
       expect(response.statusCode).toBe(200);
-      expect(typeof body.data?.successful === "number").toBeTruthy();
-    });
-  });
-
-  describe("DELETE /admin/accounts/:accountId", () => {
-    let deleteAccountId: string;
-
-    beforeAll(async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/accounts",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          email: `removal-${timestamp}@example.com`,
-          password: testPassword,
-          name: "To Remove",
-        },
-      });
-
-      deleteAccountId = JSON.parse(response.body).data?.account?.id || "";
+      expect(response.body).toContain('"maxProjects":7');
+      expect(projectLimit()).toBe(7);
     });
 
-    it("should delete account as super admin", async () => {
+    it("returns 403 naming account:manage and changes nothing when the role lacks it", async () => {
       const response = await app.inject({
-        method: "DELETE",
-        url: `/admin/accounts/${deleteAccountId}`,
-        headers: { authorization: `Bearer ${superAdminToken}` },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-    });
-
-    it("should reject deletion without account:manage permission", async () => {
-      const response = await app.inject({
-        method: "DELETE",
-        url: `/admin/accounts/${testAccountId}`,
-        headers: { authorization: `Bearer ${supportToken}` },
+        method: "PUT",
+        url,
+        headers: bearer("SUPPORT"),
+        payload: { maxProjects: 7 },
       });
 
       expect(response.statusCode).toBe(403);
+      expect(response.body).toContain("account:manage");
+      expect(projectLimit()).toBe(1);
     });
   });
 });

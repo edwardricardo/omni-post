@@ -1,6 +1,6 @@
 /**
  * @file accountLifecycleTypes.ts
- * @description Type definitions and interfaces for the account lifecycle management system.
+ * @description The administrator profile the administrators' list returns, and its filters.
  * @layer infrastructure
  */
 
@@ -21,26 +21,6 @@ export interface AccountProfile {
   lastActivity: Date | null;
 }
 
-export interface CreateAccountRequest {
-  email: string;
-  password: string;
-  name: string;
-  role?: AdminRole;
-  sendWelcomeEmail?: boolean;
-}
-
-export interface UpdateAccountRequest {
-  name?: string;
-  role?: AdminRole;
-  isActive?: boolean;
-  emailVerified?: boolean;
-}
-
-export interface ResetPasswordRequest {
-  newPassword: string;
-  requirePasswordChange?: boolean;
-}
-
 export interface AccountFilters {
   role?: AdminRole;
   isActive?: boolean;
@@ -51,15 +31,4 @@ export interface AccountFilters {
   createdAfter?: Date;
   createdBefore?: Date;
   search?: string; // Search by email or name
-}
-
-export interface AccountStats {
-  totalAccounts: number;
-  activeAccounts: number;
-  inactiveAccounts: number;
-  emailVerifiedAccounts: number;
-  mfaEnabledAccounts: number;
-  accountsByRole: Record<string, number>;
-  recentLogins: number; // Last 7 days
-  recentRegistrations: number; // Last 30 days
 }

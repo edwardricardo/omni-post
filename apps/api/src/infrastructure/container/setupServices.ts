@@ -11,7 +11,6 @@ import type { AdminSessionRepository } from "@core/domain/repositories/AdminSess
 import type { RoleRepository } from "@core/domain/repositories/RoleRepository.js";
 import type { AuditLogRepository } from "@core/domain/repositories/AuditLogRepository.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
-import { AccountLifecycleQueryService } from "../../admin/accountLifecycleQueryService.js";
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { ThreadReadRepositoryPort } from "@core/domain/repositories/ThreadReadRepository.js";
 import { AuthService } from "../../auth/authService.js";
@@ -38,8 +37,7 @@ import { RedisTokenBucketRateLimiter } from "../../ai/providers/RedisTokenBucket
 import type { RateLimiterPort } from "@ports/core";
 import type { AIRequestExecutorPort } from "@core/domain/repositories/AIRequestExecutorPort.js";
 import { DashboardService } from "../../admin/dashboardService.js";
-import { AccountLifecycleService } from "../../admin/accountLifecycleService.js";
-import { AccountSessionService } from "../../admin/AccountSessionService.js";
+import { AccountLifecycleQueryService } from "../../admin/accountLifecycleQueryService.js";
 import { AdminAuthService } from "../../admin/auth/AdminAuthService.js";
 import { AdminUserAdminService } from "../../admin/AdminUserAdminService.js";
 import { CustomerAccountBillingService } from "../../admin/CustomerAccountBillingService.js";
@@ -367,30 +365,6 @@ export function setupServices(container: Container): void {
   container.register<AccountLifecycleQueryService>(
     TOKENS.AccountLifecycleQueryService,
     () => new AccountLifecycleQueryService(container.resolve(TOKENS.PrismaClient)),
-    true
-  );
-  container.register<AccountSessionService>(
-    TOKENS.AccountSessionService,
-    () =>
-      new AccountSessionService(
-        container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
-        container.resolve<AdminSessionRepository>(TOKENS.AdminSessionRepository),
-        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository)
-      ),
-    true
-  );
-  container.register<AccountLifecycleService>(
-    TOKENS.AccountLifecycleService,
-    () =>
-      new AccountLifecycleService(
-        container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
-        container.resolve<AdminSessionRepository>(TOKENS.AdminSessionRepository),
-        container.resolve<RoleRepository>(TOKENS.RoleRepository),
-        container.resolve<AuditLogRepository>(TOKENS.AuditLogRepository),
-        container.resolve<AccountLifecycleQueryService>(TOKENS.AccountLifecycleQueryService),
-        container.resolve<AccountSessionService>(TOKENS.AccountSessionService),
-        container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
-      ),
     true
   );
 
