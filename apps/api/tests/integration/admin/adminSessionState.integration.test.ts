@@ -128,8 +128,10 @@ describe("The state of an administrator's session on every request (integration)
     await prisma.adminUser.update({ where: { id: administrator.id }, data: { isActive: false } });
 
     assert.deepEqual(await request(session.accessToken), { status: 401, code: "ACCOUNT_INACTIVE" });
-    const renewed = await renew();
-    assert.deepEqual(renewed.body, { ok: false, error: "ACCOUNT_INACTIVE" });
+    assert.deepEqual(await renew(), {
+      status: 403,
+      body: { ok: false, error: "ACCOUNT_INACTIVE" },
+    });
   });
 
   it("refuses the access token after the role changes, and the renewed one carries the new role", async () => {

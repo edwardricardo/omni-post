@@ -424,6 +424,7 @@ describe("POST /admin/auth/refresh", () => {
 
   it.each([
     { code: "CSRF_TOKEN_MISMATCH", status: 403 },
+    { code: "ACCOUNT_INACTIVE", status: 403 },
     { code: "SESSION_EXPIRED", status: 401 },
     { code: "INVALID_TOKEN", status: 401 },
     { code: "TOKEN_EXPIRED", status: 401 },
