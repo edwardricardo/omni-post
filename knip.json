@@ -68,6 +68,10 @@
       "project": ["src/**/*.ts"],
       "ignore": ["tests/**"]
     },
+    "packages/egress": {
+      "project": ["src/**/*.ts"],
+      "ignore": ["tests/**"]
+    },
     "packages/providers/shared": {
       "project": ["src/**/*.ts"],
       "ignore": ["tests/**"]
