@@ -11,9 +11,9 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `auth`        | 33    |
 | `common`      | 10    |
 | `credentials` | 4     |
-| `http`        | 23    |
+| `http`        | 24    |
 | `platform`    | 2     |
-| **Total**     | 72    |
+| **Total**     | 73    |
 
 ## Domain `auth`
 
@@ -86,6 +86,7 @@ Every code of the error registry, `packages/shared/src/error-registry/`, by doma
 | `CONTENT_LENGTH_REPEATED`                         | validation       | 400    | The request sends its Content-Length header more than once, a shape used to smuggle a request, which the server refuses: send it once                                  | none       | logs only |
 | `CONTENT_TYPE_MISSING`                            | validation       | 400    | A request of this method must declare the content type of its body                                                                                                     | none       | logs only |
 | `DATA_AFTER_REQUEST_UNEXPECTED`                   | validation       | 400    | Data that is not a request follows a complete request: check the body's length against its Content-Length, and send nothing after a request that closes the connection | none       | logs only |
+| `EGRESS_DESTINATION_REFUSED`                      | validation       | 422    | The address is not one of the public internet, so no request is sent to it                                                                                             | none       | logs only |
 | `EXPECTATION_UNSUPPORTED`                         | validation       | 417    | The request's Expect header asks for something other than 100-continue, which the server does not support: send the request without it                                 | none       | logs only |
 | `JSON_BODY_EMPTY`                                 | validation       | 400    | The request declares a JSON body and sends an empty one                                                                                                                | none       | logs only |
 | `JSON_BODY_NOT_PARSABLE`                          | validation       | 400    | The request body is not valid JSON                                                                                                                                     | none       | logs only |

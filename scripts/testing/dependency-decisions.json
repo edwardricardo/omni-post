@@ -47,6 +47,14 @@
       "decidedOn": "2026-10-25",
       "note": "Declared in apps/client."
     },
+    "undici": {
+      "status": "kept",
+      "grounds": "in-use",
+      "utility": "Builds the connections of guardedFetch (packages/egress/src/guardedAgent.ts): its Agent and buildConnector let the address be checked where the socket opens, for every outgoing request of the API, the workers and the providers.",
+      "replacement": "None: Node ships its own copy and exports neither Agent nor buildConnector, and a check made before the request can read another DNS answer than the one the socket uses.",
+      "decidedOn": "2026-12-24",
+      "note": "One module holds it and every server request runs through it. Kept by the Maintainer's rule of 2026-12-23: a package is justified by a use in production that has callers, not by a count of sites. Declared in packages/egress (dependencies)."
+    },
     "vite": {
       "status": "kept",
       "grounds": "peer",

@@ -708,6 +708,10 @@
       "status": "library",
       "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
     },
+    "undici": {
+      "status": "library",
+      "note": "Opens the connections of the servers' own outgoing requests (`@packages/egress`, ADR-0051). It sends nothing to its maintainers: each request goes to the service its caller names, which has its own entry."
+    },
     "vite": {
       "status": "library",
       "note": "Build, lint, format or type-check tooling: it runs on developer machines and in CI, and the product sends no data through it."
