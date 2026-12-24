@@ -18,6 +18,7 @@ import React, {
   useMemo,
   type ReactNode,
 } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { authApi, type CompleteMfaLoginParams, type User } from "./authApi";
 
@@ -42,6 +43,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const router = useRouter();
+  const queryClient = useQueryClient();
 
   const logout = useCallback(async () => {
     try {
@@ -49,11 +51,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       // Logout API call failed — still clear client state
     } finally {
-      // Clear client-side state only -- cookies are cleared by the proxy
+      // Clear client-side state only -- cookies are cleared by the proxy. The answers kept in
+      // memory outlive the navigation, and who signs in next in this tab must read none of them.
       setUser(null);
+      queryClient.clear();
       router.push("/login");
     }
-  }, [router]);
+  }, [router, queryClient]);
 
   const refreshSession = useCallback(async () => {
     try {
