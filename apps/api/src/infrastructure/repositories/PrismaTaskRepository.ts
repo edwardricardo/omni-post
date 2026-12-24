@@ -5,7 +5,8 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient } from "@infra/prisma";
+import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import type { Prisma, PrismaClient } from "@infra/prisma";
 import { type Result, ok, err } from "@shared/types";
 import type { TaskRepository, TaskFilters } from "@core/domain/repositories/TaskRepository.js";
 import {
@@ -54,6 +55,15 @@ export class PrismaTaskRepository implements TaskRepository {
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
+   * The client of the unit of work in progress, else the base one. A write on the base client while
+   * a unit of work is open runs on another connection, which holds no tenant scope: the row policy
+   * refuses it, and it would not roll back with the rest.
+   */
+  private getClient(): PrismaClient | Prisma.TransactionClient {
+    return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
+  }
+
+  /**
    * @method findById
    * @description Finds a task by its unique identifier.
    * @param id - The task ID
@@ -61,7 +71,7 @@ export class PrismaTaskRepository implements TaskRepository {
    */
   async findById(id: string): Promise<Result<Task, Error>> {
     try {
-      const row = await this.prisma.task.findUnique({
+      const row = await this.getClient().task.findUnique({
         where: { id },
       });
 
@@ -106,7 +116,7 @@ export class PrismaTaskRepository implements TaskRepository {
       where.projectId = filters.projectId;
     }
 
-    const rows = await this.prisma.task.findMany({
+    const rows = await this.getClient().task.findMany({
       where,
       orderBy: [{ createdAt: "desc" }],
       ...(filters?.limit !== undefined && { take: filters.limit }),
@@ -150,7 +160,7 @@ export class PrismaTaskRepository implements TaskRepository {
         ...(json.postId !== null && { postId: json.postId }),
       };
 
-      await this.prisma.task.upsert({
+      await this.getClient().task.upsert({
         where: { id: json.id },
         create: {
           id: json.id,
@@ -176,7 +186,7 @@ export class PrismaTaskRepository implements TaskRepository {
    */
   async softDelete(id: string): Promise<Result<void, Error>> {
     try {
-      const existing = await this.prisma.task.findUnique({
+      const existing = await this.getClient().task.findUnique({
         where: { id },
       });
 
@@ -184,7 +194,7 @@ export class PrismaTaskRepository implements TaskRepository {
         return err(new Error(`Task not found: ${id}`));
       }
 
-      await this.prisma.task.update({
+      await this.getClient().task.update({
         where: { id },
         data: { deletedAt: new Date() },
       });

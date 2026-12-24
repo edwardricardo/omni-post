@@ -6,7 +6,8 @@
  * @layer infrastructure
  */
 
-import type { PrismaClient } from "@infra/prisma";
+import { PrismaUnitOfWork } from "@adapters/db-prisma";
+import type { Prisma, PrismaClient } from "@infra/prisma";
 import { type $Enums } from "@infra/prisma";
 import { type Result, ok, err } from "@shared/types";
 
@@ -53,6 +54,15 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
   constructor(private readonly prisma: PrismaClient) {}
 
   /**
+   * The client of the unit of work in progress, else the base one. A write on the base client while
+   * a unit of work is open runs on another connection, which holds no tenant scope: the row policy
+   * refuses it, and it would not roll back with the rest.
+   */
+  private getClient(): PrismaClient | Prisma.TransactionClient {
+    return PrismaUnitOfWork.getTransactionClient() ?? this.prisma;
+  }
+
+  /**
    * @method findById
    * @description Finds a SocialConversation entity by its domain ID.
    * @param id - The SocialConversationId to look up
@@ -61,7 +71,7 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
   async findById(
     id: SocialConversationId
   ): Promise<Result<SocialConversation, EntityNotFoundError>> {
-    const row = await this.prisma.socialConversation.findUnique({
+    const row = await this.getClient().socialConversation.findUnique({
       where: { id: id.value },
     });
 
@@ -93,7 +103,7 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
     }
   ): Promise<Result<SocialConversation, Error>> {
     try {
-      const existing = await this.prisma.socialConversation.findFirst({
+      const existing = await this.getClient().socialConversation.findFirst({
         where: {
           provider: provider as $Enums.Provider,
           rootProviderMessageId,
@@ -160,7 +170,7 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
         }),
       };
 
-      await this.prisma.socialConversation.upsert({
+      await this.getClient().socialConversation.upsert({
         where: { id: entity.id.value },
         create: {
           id: entity.id.value,
@@ -196,7 +206,7 @@ export class PrismaSocialConversationRepository implements SocialConversationRep
     const effectiveLimit = limit ?? 50;
     const effectiveOffset = offset ?? 0;
 
-    const rows = await this.prisma.socialConversation.findMany({
+    const rows = await this.getClient().socialConversation.findMany({
       where: {
         projectId,
         ...(isResolved !== undefined && { isResolved }),
