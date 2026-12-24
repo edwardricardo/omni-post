@@ -596,11 +596,6 @@
       "count": 1
     }
   },
-  "apps/api/src/infrastructure/adapters/FetchHttpClient.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
   "apps/api/src/infrastructure/adapters/NodeCryptoSingleUsePasswordGenerator.ts": {
     "errors/no-runtime-error": {
       "count": 1

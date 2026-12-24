@@ -15,6 +15,7 @@ import { ACCOUNT_ID, callbackOn, closeSsoApp, makeSsoApp } from "../helpers/ssoA
 vi.hoisted(() => vi.spyOn(process, "loadEnvFile").mockImplementation(() => undefined));
 
 vi.mock("openid-client", () => ({
+  customFetch: Symbol("customFetch"),
   discovery: vi.fn(async () => ({ issuer: "https://idp.example.test" })),
   randomPKCECodeVerifier: vi.fn(() => "verifier-1"),
   calculatePKCECodeChallenge: vi.fn(async () => "challenge-1"),

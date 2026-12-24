@@ -23,7 +23,7 @@ Each module validates `process.env` with Zod once, at module load, and the app r
 - **Add a variable (Next.js):** server-only in `server`, browser-exposed in `client` (the key starts with `NEXT_PUBLIC_`), and every key in `runtimeEnv`.
 - **No fallback for a secret** (CWE-798), in either form: `process.env.X || "dev"`, or `env.X ?? ""` on a secret the schema marks optional, which boots with an empty string that reads as configured. An unconfigured secret is an absent optional field, never `""`.
 - **Conditional secret** (Stripe): the schema marks it optional, and the factory that needs it throws at construction.
-- **Runtime-mutable allowlist (non-secret):** a factory function that takes the allowlist as a parameter (`makeMediaUrlSchema`).
+- **Runtime-mutable allowlist (non-secret):** a factory function that takes the allowlist as a parameter.
 - **Tests:** values come from the root `.env.test`; a test does not assign `process.env` at run time.
 - **On disk:** the root `.env` for development and the root `.env.test` for tests. No per-app env file.
 - **Browser bundle:** a server-only variable read from a client component throws at run time (`@t3-oss/env-nextjs`), so the leak surfaces before it reaches a user.
@@ -119,6 +119,12 @@ The portals (`apps/admin`, `apps/client`) call the backend server-side, so the b
 3. **A stripping edge.** The trusted edge strips or overwrites inbound `X-Forwarded-For`, `X-Real-IP` and `Forwarded`.
 
 Under `socket-only` the invariant is not needed for correctness: that model is spoof-safe on any topology.
+
+---
+
+## Outgoing requests
+
+**A server sends every request, to a fixed host too, through `guardedFetch` (`@packages/egress`, ADR-0051).** A webhook follows no redirect.
 
 ---
 
