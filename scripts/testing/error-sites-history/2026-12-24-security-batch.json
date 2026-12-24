@@ -2,12 +2,15 @@
   "version": 1,
   "fixed": {
     "admin": 3,
-    "api/admin": 49,
-    "api/auth": 39,
-    "api/infrastructure": 2,
+    "api/admin": 72,
+    "api/auth": 57,
+    "api/billing": 4,
+    "api/infrastructure": 4,
     "api/security": 1,
     "client": 3,
     "core/auth": 15,
+    "core/billing": 6,
+    "core/customer-auth": 1,
     "core/domain": 3
   }
 }

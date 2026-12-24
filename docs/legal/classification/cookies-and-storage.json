@@ -33,11 +33,6 @@
       "lifetime": "until cleared",
       "note": "The light or dark theme the admin chose; `ThemeProvider` writes and reads it."
     },
-    "api:cookie:refreshToken": {
-      "status": "essential",
-      "lifetime": "7000 days as written: `maxAge` is 604800000, which @fastify/cookie reads as seconds, while the code comment says 7 days",
-      "note": "The refresh token issued at `/auth` login and the SAML and OIDC callbacks, httpOnly and scoped to `/auth`; token refresh and logout read it, and a failed refresh, logout and revoke-all clear it."
-    },
     "client:cookie:NEXT_LOCALE": {
       "status": "functional",
       "manual": true,
