@@ -21,6 +21,7 @@ import {
 import type { BruteForceProtectionPort, MfaChallengeStorePort } from "@ports/core";
 import { randomBytes } from "crypto";
 import { sha256Hex } from "./challengeBinding.js";
+import { newSessionId, signMemberSession } from "./memberSession.js";
 
 /** Error code union */
 export type LoginCustomerError =
@@ -284,22 +285,12 @@ export class LoginCustomerUseCase {
       const accountJson: Record<string, unknown> = liveAccount.toJSON();
 
       // Sign tokens
-      const sessionId = randomBytes(16).toString("hex");
-      const accessToken = this.tokenService.signAccessToken({
-        sub: targetUser.id,
-        sid: sessionId,
-        accountId: targetUser.accountId,
-        roleId: targetUser.roleId,
-        roleName: targetUser.roleName,
-        permissions: [...targetUser.permissions],
-      });
-      const refreshToken = this.tokenService.signRefreshToken(targetUser.id, sessionId);
+      const session = signMemberSession(this.tokenService, targetUser, newSessionId());
 
       return ok({
         user: { ...targetUser.toJSON() } as Record<string, unknown>,
         account: accountJson,
-        accessToken,
-        refreshToken,
+        ...session,
         ...(check.captchaRequired && { captchaRequired: true }),
       });
     } catch (_error: unknown) {

@@ -18,7 +18,6 @@ export interface AdminUserCreateInput {
   passwordHash: string;
   name: string;
   roleId: string;
-  emailVerified?: boolean;
   /**
    * When true, the administrator must set a new password before doing anything else: the
    * password sign-in refuses to open a session until it is changed. That refusal is the only
@@ -101,14 +100,6 @@ export interface AdminUserRepositoryPort {
    * @returns Ok(user) when found, Err("NOT_FOUND") otherwise
    */
   findCredentialsByEmail(email: string): Promise<Result<AdminUserCredentialsDto, "NOT_FOUND">>;
-
-  /**
-   * Validate that a given user is active (synchronous guard).
-   *
-   * @param user - AdminUserDto record already retrieved from storage
-   * @returns Ok(undefined) when active, Err("USER_INACTIVE") when not
-   */
-  validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE">;
 
   /**
    * List every admin user (active and inactive), oldest first. For the admin

@@ -2,7 +2,8 @@
  * @file recordCoverageGate.test.ts
  * @description Pins `scripts/testing/record-coverage-gate.mjs`, fitness #54, the gate behind
  *   `pnpm check:record-coverage`: every test block a pull request deletes or rewrites, read from
- *   the base and head `ledger.json`, is moved, a live-tier or no-collector block, a behaviour change by a direct
+ *   the base and head `ledger.json`, is moved, a live-tier or no-collector block, a deletion only
+ *   Playwright ran, a behaviour change by a direct
  *   import of a changed source (a portal's own `@/` alias included, no other mapping of a portal
  *   config, each mapping read on the side the block is read at) or by one hop through a test
  *   helper of the base ledger that the change modifies or deletes, covered by a committed
@@ -59,7 +60,13 @@ const { retiredClassesOf } = (await import(
 )) as {
   /** The classes the head ledger no longer needs; the count is typed loosely to hand it a wrong one. */
   readonly retiredClassesOf: (
-    head: { readonly tiers: { readonly live: number; readonly noCollector: number } },
+    head: {
+      readonly tiers: {
+        readonly live: number;
+        readonly noCollector: number;
+        readonly playwright: number;
+      };
+    },
     selfContainedTests: unknown
   ) => string[];
 };
@@ -107,6 +114,7 @@ const git = (...args: string[]): string =>
 const VITEST = "vitest:pkg/vitest.config.ts";
 const INTEGRATION = "node:apps/api/scripts/run-tests.sh#integration";
 const LIVE_TIER = "node:apps/api/scripts/run-tests.sh#live";
+const PLAYWRIGHT = "playwright:pkg/playwright.config.ts";
 
 const row = (
   blocks: Readonly<Record<string, string>>,
@@ -127,6 +135,9 @@ const row = (
  *  self-contained text, so a head ledger built from either keeps the self-contained class alive. */
 const LIVE_ROW = row({ live: H4 }, LIVE_TEST, [LIVE_TIER]);
 const QUARANTINED_ROW = row({ quarantined: H5 }, QUARANTINED_TEST, []);
+/** A row Playwright runs, the population that keeps the playwright class; it holds no block, so the
+ *  retire check reads no file of it. */
+const PLAYWRIGHT_ROW = row({}, "pkg/e2e/flow.spec.ts", [PLAYWRIGHT]);
 const helperRow = (file: string): HelperRow => ({
   path: file,
   shape: "helper",
@@ -210,13 +221,13 @@ const plant = (head: Tree, base: Tree = BASE): string => {
 
 const summary = (
   base: string,
-  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "b" | "s" | "r", number>>>
+  counts: Readonly<Partial<Record<"c" | "m" | "l" | "q" | "p" | "b" | "s" | "r", number>>>
 ): string => {
-  const { c = 0, m = 0, l = 0, q = 0, b = 0, s = 0, r = 0 } = counts;
+  const { c = 0, m = 0, l = 0, q = 0, p = 0, b = 0, s = 0, r = 0 } = counts;
   return (
-    `record-coverage-gate: ${c + m + l + q + b + s + r} bound blocks against ${base} (${base}): ` +
-    `${c} covered, ${m} moved, ${l} live, ${q} no-collector, ${b} behaviour change, ` +
-    `${s} self-contained, ${r} refused`
+    `record-coverage-gate: ${c + m + l + q + p + b + s + r} bound blocks against ${base} (${base}): ` +
+    `${c} covered, ${m} moved, ${l} live, ${q} no-collector, ${p} playwright, ` +
+    `${b} behaviour change, ${s} self-contained, ${r} refused`
   );
 };
 const line = (text: string): string => `record-coverage-gate: ${text}`;
@@ -404,6 +415,12 @@ describe("record-coverage-gate: exclusions", () => {
       { q: 1 },
       "counted, not refused: no collector runs it, so mutation-diff cannot",
     ],
+    [
+      "playwright",
+      [PLAYWRIGHT],
+      { p: 1 },
+      "counted, not refused: Playwright runs it against a built portal, which mutation-diff does not start",
+    ],
   ] as const)("lists a %s block, counted, never refused", (cls, collectors, counts, detail) => {
     const base = plant(
       { [LEDGER]: ledger([row({ one: H1 }, TEST, collectors)]) },
@@ -416,16 +433,46 @@ describe("record-coverage-gate: exclusions", () => {
     });
   });
 
+  it("refuses a rewritten block that Playwright runs with no record, exit 1", () => {
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1, two: H3 }, TEST, [PLAYWRIGHT])]) },
+      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, [PLAYWRIGHT])]) }
+    );
+
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (rewrite): no-record`)],
+    });
+  });
+
+  it("refuses a deleted block with no record when another runner beside Playwright runs its file", () => {
+    const collectors = [PLAYWRIGHT, VITEST];
+    const base = plant(
+      { [LEDGER]: ledger([row({ one: H1 }, TEST, collectors)]) },
+      { ...BASE, [LEDGER]: ledger([row({ one: H1, two: H2 }, TEST, collectors)]) }
+    );
+
+    expect(runGate({ root, baseRef: base })).toEqual({
+      exitCode: 1,
+      lines: [summary(base, { r: 1 }), line(`refused: ${TWO} (deletion): no-record`)],
+    });
+  });
+
   it.each([
     [
       "live",
-      [QUARANTINED_ROW],
+      [QUARANTINED_ROW, PLAYWRIGHT_ROW],
       "the live class matches no ledger row: delete it (its tier left the tree)",
     ],
     [
       "no-collector",
-      [LIVE_ROW],
+      [LIVE_ROW, PLAYWRIGHT_ROW],
       "the no-collector class matches no ledger row: delete it (its files left the quarantine)",
+    ],
+    [
+      "playwright",
+      [LIVE_ROW, QUARANTINED_ROW],
+      "the playwright class matches no ledger row: delete it (no test of the ledger runs under Playwright alone)",
     ],
   ] as const)(
     "fails under --retire-check, exit 1, once the head ledger holds no row of the %s class",
@@ -438,9 +485,9 @@ describe("record-coverage-gate: exclusions", () => {
     }
   );
 
-  it("passes under --retire-check a head ledger that holds a live-tier row and a row no collector runs", () => {
+  it("passes under --retire-check a head ledger that holds a live-tier row, a row no collector runs and a row Playwright runs", () => {
     const base = plant({
-      [LEDGER]: ledger([row({ one: H1, two: H2 })], [LIVE_ROW, QUARANTINED_ROW]),
+      [LEDGER]: ledger([row({ one: H1, two: H2 })], [LIVE_ROW, QUARANTINED_ROW, PLAYWRIGHT_ROW]),
     });
 
     const result = main(["--retire-check"], { root, env: { FITNESS_BASE_REF: base } });
@@ -1180,12 +1227,14 @@ describe("record-coverage-gate: the mappings of the side a block is read at", ()
 });
 
 /**
- * A live-tier row and a row no collector runs that hold no block, so the retire check reads no
- * file of theirs and `TEST` alone decides whether the self-contained class stays.
+ * A live-tier row, a row no collector runs and a row Playwright runs that hold no block, so the
+ * retire check reads no file of theirs and `TEST` alone decides whether the self-contained class
+ * stays.
  */
 const BLOCKLESS_POPULATION: readonly Row[] = [
   row({}, "pkg/tests/live-tier.test.ts", [LIVE_TIER]),
   row({}, "pkg/tests/no-collector.test.ts", []),
+  PLAYWRIGHT_ROW,
 ];
 /** What the gate says of a deleted block of `file` that the self-contained class takes. */
 const selfContainedDetail = (file: string): string =>
@@ -1286,7 +1335,7 @@ const retireCheckWith = (file: string, prepare: () => void = () => undefined): R
   const base = plant({
     [LEDGER]: ledger(
       [row({ one: H1, two: H2 }), row({ x: H9 }, file)],
-      [LIVE_ROW, QUARANTINED_ROW]
+      [LIVE_ROW, QUARANTINED_ROW, PLAYWRIGHT_ROW]
     ),
   });
   prepare();
@@ -1592,7 +1641,9 @@ describe("record-coverage-gate: a deleted block of a test that reaches nothing o
   it.each([[undefined], [-1], [1.5], ["2"]])(
     "refuses %j as the count of self-contained test files, where a count left out would read as a class still in use",
     (count) => {
-      expect(() => retiredClassesOf({ tiers: { live: 1, noCollector: 1 } }, count)).toThrow(
+      expect(() =>
+        retiredClassesOf({ tiers: { live: 1, noCollector: 1, playwright: 1 } }, count)
+      ).toThrow(
         new TypeError(
           `retiredClassesOf needs the count of self-contained test files, a whole number from zero up, and got ${String(count)}`
         )

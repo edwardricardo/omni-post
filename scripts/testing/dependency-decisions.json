@@ -559,6 +559,14 @@
       "decidedOn": "2026-12-23",
       "note": "Declared in apps/admin and apps/client; it moves with react."
     },
+    "jsonwebtoken": {
+      "status": "kept",
+      "grounds": "in-use",
+      "utility": "Signs and verifies every access, refresh and second-factor token of both portals: apps/api/src/auth/customerJwt.ts for Members and apps/api/src/admin/auth/TokenService.ts for administrators, each naming its one algorithm.",
+      "replacement": "None is needed: two modules hold it, one per kind of subject, and every authenticated request runs one of them.",
+      "decidedOn": "2026-12-24",
+      "note": "Under the floor since the old administrator sign-in left with its own token code. Kept by the Maintainer's rule of 2026-12-23: a package is justified by a use in production that has callers, not by a count of sites. Declared in apps/api (dependencies)."
+    },
     "stripe": {
       "status": "kept",
       "grounds": "planned",

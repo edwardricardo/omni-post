@@ -290,7 +290,7 @@
       "status": "personal",
       "category": "contact",
       "subject": "admin-user",
-      "note": "Free JSON. Rows written by `apps/api/src/auth/authServiceCore.ts` hold an administrator's e-mail, or one a sign-in typed; other writers are not inventoried.",
+      "note": "Free JSON. The row of an administrator's role change holds that administrator's e-mail (`apps/api/src/auth/rbacService.ts`); the administrators' sign-in and management rows hold none; other writers are not inventoried.",
       "manual": true
     },
     "AuditLog.ipAddress": {

@@ -210,6 +210,8 @@ Fork 1 and questions 3 to 6 were decided by the Maintainer on 2026-11-20; fork 2
 
 The origin of `type` is `https://omnipost.app`, as the SAML entity id already uses it (`packages/core/auth/src/ConfigureSamlUseCase.ts:49`), and the codes of the required password change belong to slice 2: both are decided too.
 
+> Read on 2026-12-24: the SAML entity id left the tree with `ConfigureSamlUseCase.ts`. The origin of `type` stands, in `PROBLEM_TYPE_BASE` of `apps/api/src/lib/errors/problem.ts`.
+
 ## Rationale
 
 - **A code is the contract and the text is not.** RFC 9457 makes `type` the primary identifier and tells consumers not to parse `detail`. Google's AIP-193 makes the pair of domain and reason the machine identifier and keeps the message developer-facing. Azure's guidelines make the code string the contract and nothing else of the body. The W3C asks protocols for "language independent identifiers for errors". Every one of them separates the identifier from the wording, which is what lets each front own its wording.

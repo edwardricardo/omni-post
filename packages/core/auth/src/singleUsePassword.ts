@@ -13,7 +13,12 @@ import {
   AUDIT_ACTOR_TYPE,
   type AuditLogRepository,
 } from "@core/domain/repositories/AuditLogRepository.js";
+import type {
+  AdminUserCreateInput,
+  AdminUserRepositoryPort,
+} from "@core/domain/repositories/AdminUserRepository.js";
 import type { PasswordHasher } from "@core/domain/repositories/PasswordHasher.js";
+import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import type { SingleUsePasswordGenerator } from "@ports/core";
 
@@ -86,6 +91,25 @@ export async function issueSingleUseCredential(
     return err(
       UseCaseError.of(AUTH_ERRORS.SINGLE_USE_PASSWORD_HASH_FAILED, { cause: asCause(error) })
     );
+  }
+}
+
+/**
+ * @function persistAdministrator
+ * @description Creates an administrator, whose repository signals a failure by raising.
+ * @param administrators - The administrators' repository
+ * @param fields - The creation fields
+ * @returns The administrator; ADMINISTRATOR_CREATE_FAILED carrying the original error when the
+ *   repository raises
+ */
+export async function persistAdministrator(
+  administrators: Pick<AdminUserRepositoryPort, "create">,
+  fields: AdminUserCreateInput
+): Promise<Result<AdminUserDto, UseCaseError>> {
+  try {
+    return ok(await administrators.create(fields));
+  } catch (error: unknown) {
+    return err(UseCaseError.of(AUTH_ERRORS.ADMINISTRATOR_CREATE_FAILED, { cause: asCause(error) }));
   }
 }
 

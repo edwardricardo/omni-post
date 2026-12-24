@@ -34,7 +34,6 @@ describe("Account Lifecycle Management", () => {
       passwordHash: "not-a-hash-nobody-signs-in",
       name: "Test User",
       roleId,
-      emailVerified: true,
     });
     createdAccountIds.push(created.id);
     return created;

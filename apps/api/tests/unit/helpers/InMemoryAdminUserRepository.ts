@@ -146,17 +146,6 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
   }
 
   /**
-   * @method validateActive
-   * @description Check that an already-read user is active.
-   * @param user - The user to check
-   * @returns Ok when active, Err("USER_INACTIVE") when not
-   */
-  validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE"> {
-    if (!user.isActive) return err("USER_INACTIVE");
-    return ok(undefined);
-  }
-
-  /**
    * @method create
    * @description Store a new active user; an omitted optional field takes the column's default.
    * @param input - The creation fields
@@ -171,7 +160,7 @@ export class InMemoryAdminUserRepository implements AdminUserRepositoryPort {
       name: input.name,
       role: input.roleId,
       isActive: true,
-      emailVerified: input.emailVerified ?? false,
+      emailVerified: false,
       lastLoginAt: null,
       passwordResetToken: null,
       passwordResetExpires: null,

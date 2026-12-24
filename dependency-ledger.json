@@ -6,11 +6,11 @@
     "production": 87,
     "devOnly": 58,
     "types": 6,
-    "aboveFloor": 44,
-    "underFloor": 101,
+    "aboveFloor": 43,
+    "underFloor": 102,
     "atZero": 12,
-    "underFloorWithSites": 89,
-    "kept": 100,
+    "underFloorWithSites": 90,
+    "kept": 101,
     "remove": 0,
     "pending": 1
   },
@@ -261,6 +261,7 @@
           "test": [
             "apps/api/tests/integration/adminRequiredPasswordChange.integration.test.ts",
             "apps/api/tests/unit/analyticsRoutes.test.ts",
+            "apps/api/tests/unit/helpers/ssoApp.ts",
             "apps/api/tests/unit/schedulingRoutes.test.ts"
           ]
         }
@@ -787,7 +788,10 @@
           ]
         },
         "config-string": {
-          "test": ["apps/api/tests/unit/scripts/holdsGate.test.ts"]
+          "test": [
+            "apps/api/tests/integration/admin/adminSessionState.integration.test.ts",
+            "apps/api/tests/unit/scripts/holdsGate.test.ts"
+          ]
         }
       }
     },
@@ -3032,10 +3036,31 @@
         }
       ],
       "bins": [],
-      "verdict": "above-floor",
-      "real": null,
-      "decision": null,
-      "sites": null
+      "verdict": "under-floor",
+      "real": 2,
+      "decision": "kept",
+      "sites": {
+        "runtime-import": {
+          "production": [
+            "apps/api/src/admin/auth/TokenService.ts",
+            "apps/api/src/auth/customerJwt.ts"
+          ],
+          "test": [
+            "apps/api/tests/integration/admin/adminSessionState.integration.test.ts",
+            "apps/api/tests/integration/auth/customerSessionState.integration.test.ts",
+            "apps/api/tests/integration/cacheHitBeforeAuth.integration.test.ts",
+            "apps/api/tests/integration/customerLoginMfaE2e.live.test.ts",
+            "apps/api/tests/unit/admin/adminAuthMiddleware.sessionState.test.ts",
+            "apps/api/tests/unit/admin/adminAuthService.test.ts",
+            "apps/api/tests/unit/admin/adminTestHelper.ts",
+            "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts",
+            "apps/api/tests/unit/auth/customerSignOutRoute.test.ts",
+            "apps/api/tests/unit/customerAuthUseCases.test.ts",
+            "apps/api/tests/unit/infrastructure/adapters/CustomerTokenServiceAdapter.test.ts",
+            "apps/api/tests/unit/outbox/outboxAdminRoutesAccess.test.ts"
+          ]
+        }
+      }
     },
     {
       "name": "knip",
@@ -3300,6 +3325,7 @@
         },
         "test-mock": {
           "test": [
+            "apps/api/tests/unit/auth/oidcCallbackAnswer.test.ts",
             "apps/api/tests/unit/auth/ssoCallbackAddress.test.ts",
             "apps/api/tests/unit/infrastructure/auth/OpenidClientHandshakeProbe.test.ts"
           ]

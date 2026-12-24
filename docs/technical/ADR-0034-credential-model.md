@@ -269,6 +269,8 @@ unification is decision 3 below, which PR 2 applies and cites instead of recordi
      approximate; the plaintext travels only in the email or link. `CustomReport.shareToken` and
      `DsarRequest.verificationToken` are hashed when a reader is built. The `"CHANGE_REQUIRED"` sentinel that
      `admin/AccountSessionService.ts:79` writes into `passwordResetToken` moves to its own flag first (SMELL-110).
+     _Read on 2026-12-24:_ that service and the Redis blacklist left the tree, so nothing writes the sentinel and
+     `passwordResetToken` holds a reset token alone; the hash is still owed.
    - **Fitness #41's consumption markers name these columns** (`passwordResetToken: null`, `resetToken: null`); the
      unit that renames a column renames its marker, re-measures `SITE_FLOOR` and proves the red path in the same change.
    - Low-entropy values stay on Argon2id through `passwordHashing.ts`; the seed's two parameter copies

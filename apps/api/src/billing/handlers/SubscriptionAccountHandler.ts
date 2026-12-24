@@ -1,7 +1,7 @@
 /**
  * @file SubscriptionAccountHandler.ts
- * @description Route handler for account subscription management including plan changes,
- *              filtering, limit validation, suspension, and bulk upgrades.
+ * @description Route handler for account subscription management: filtered listing, limit
+ *              validation and suspension.
  * @layer infrastructure
  */
 
@@ -9,76 +9,20 @@ import { FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
 import { BaseRouteHandler, type RouteContext } from "../../lib/route-handler/index.js";
 import type { SubscriptionService } from "@core/billing/index.js";
-import type { ChangeAccountSubscriptionUseCase } from "@core/billing/ChangeAccountSubscriptionUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import { removeUndefinedProperties } from "../../utils/typeUtils.js";
 import {
   ParamsWithAccountIdSchema,
-  ChangeSubscriptionSchema,
   SubscriptionFiltersSchema,
   ValidateLimitsSchema,
   SuspendSubscriptionSchema,
-  BulkUpgradeSchema,
 } from "../subscriptionSchemas.js";
 
 export class SubscriptionAccountHandler extends BaseRouteHandler {
   protected routeName = "subscription-account";
 
-  constructor(
-    private readonly subscriptionService: SubscriptionService,
-    private readonly changeSubscriptionUseCase: ChangeAccountSubscriptionUseCase
-  ) {
+  constructor(private readonly subscriptionService: SubscriptionService) {
     super();
-  }
-
-  /**
-   * @method updateAccountSubscription
-   * @description Runs the change-subscription use case for the account in the path with the bundle id, providers and
-   *              cancel-at-period-end flag of the body that are present. Answers 400 for invalid parameters, 404 when
-   *              the use case reports NOT_FOUND and 400 with its message for any other use case error.
-   * @param request - Fastify request
-   * @param reply - Fastify reply the response is written to
-   */
-  async updateAccountSubscription(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<{
-      params: z.infer<typeof ParamsWithAccountIdSchema>;
-      body: z.infer<typeof ChangeSubscriptionSchema>;
-    }>(ctx, {
-      params: ParamsWithAccountIdSchema,
-      body: ChangeSubscriptionSchema,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid request parameters");
-    }
-
-    const { accountId } = validated.value.params;
-    const changeRequest = validated.value.body;
-
-    const result = await this.changeSubscriptionUseCase.execute({
-      accountId,
-      ...(changeRequest.bundleId !== undefined && { bundleId: changeRequest.bundleId }),
-      ...(changeRequest.providers !== undefined && { providers: changeRequest.providers }),
-      ...(changeRequest.cancelAtPeriodEnd !== undefined && {
-        cancelAtPeriodEnd: changeRequest.cancelAtPeriodEnd,
-      }),
-    });
-
-    if (!result.ok) {
-      const error = result.error;
-      if (error.code === "NOT_FOUND") {
-        return this.sendError(ctx, 404, error.message);
-      }
-      return this.sendError(ctx, 400, error.message);
-    }
-
-    this.logInfo(ctx, "Updated account subscription", { accountId });
-    return this.sendSuccess(ctx, {
-      subscription: result.value,
-      timestamp: new Date().toISOString(),
-    });
   }
 
   /**
@@ -220,63 +164,6 @@ export class SubscriptionAccountHandler extends BaseRouteHandler {
     this.logInfo(ctx, "Suspended subscription", { accountId, reason });
     return this.sendSuccess(ctx, {
       message: "Subscription suspended successfully",
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  /**
-   * @method bulkUpgrade
-   * @description Runs the change-subscription use case once per account id of the body, with the account id as its only
-   *              input, and answers how many runs succeeded and failed. The new tier of the body is echoed in the
-   *              response and the log; the new tier, the billing cycle and the reason are not passed to the use case.
-   *              Answers 400 for invalid parameters.
-   * @param request - Fastify request
-   * @param reply - Fastify reply the response is written to
-   */
-  async bulkUpgrade(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const validated = await this.validateRequest<{
-      body: z.infer<typeof BulkUpgradeSchema>;
-    }>(ctx, {
-      body: BulkUpgradeSchema,
-    });
-
-    if (!validated.ok) {
-      return this.sendError(ctx, 400, "Invalid request parameters");
-    }
-
-    const {
-      accountIds,
-      newTier,
-      billingCycle: _billingCycle,
-      reason: _reason,
-    } = validated.value.body;
-    const _upgradedByUserId = request.auth?.user?.id;
-
-    const results = await Promise.allSettled(
-      accountIds.map((accountId) =>
-        this.changeSubscriptionUseCase.execute({
-          accountId,
-        })
-      )
-    );
-
-    const successful = results.filter((r) => r.status === "fulfilled" && r.value.ok).length;
-    const failed = results.length - successful;
-
-    this.logInfo(ctx, "Bulk upgrade completed", {
-      total: accountIds.length,
-      successful,
-      failed,
-      newTier,
-    });
-
-    return this.sendSuccess(ctx, {
-      total: accountIds.length,
-      successful,
-      failed,
-      newTier,
       timestamp: new Date().toISOString(),
     });
   }

@@ -34,16 +34,16 @@ The API answers in three shapes, depending on who sends the response.
 An error reaches Fastify's error handler when it is a schema or framework error, an `AppError` thrown by a service, or an unexpected failure. A path no route matches answers the same body, through the not-found handler.
 
 ```json
-{ "ok": true, "data": { "message": "Logged out successfully" } }
+{ "ok": true, "data": { "message": "Password changed. Sign in with the new password." } }
 ```
 
-`POST /auth/logout`, 200.
+`POST /admin/auth/password/change-required`, 200.
 
 ```json
-{ "ok": false, "error": "Invalid email or password" }
+{ "ok": false, "error": "INVALID_CREDENTIALS" }
 ```
 
-`POST /auth/login` with a wrong password, 401.
+`POST /admin/auth/login` with a wrong password, 401.
 
 ```json
 {
@@ -125,78 +125,6 @@ GET /metrics
 ```
 
 **Response**: Prometheus metrics format
-
-### Authentication System
-
-#### Login
-
-```http
-POST /auth/login
-Content-Type: application/json
-
-{
-  "email": "user@example.com",
-  "password": "password123"
-}
-```
-
-`mfaToken` (6 to 8 characters of `0-9A-F`, a TOTP code or a backup code) is optional.
-
-**Response**: the refresh token is not in the body; it is set as the HTTP-only cookie `refreshToken` (path `/auth`, `SameSite=Strict`, 7 days). The access token lives 15 minutes. `expiresAt` is not its expiry: it is when the refresh token and its session expire, 7 days after they are issued.
-
-```json
-{
-  "ok": true,
-  "data": {
-    "user": {
-      "id": "uuid",
-      "email": "user@example.com",
-      "name": "User Name",
-      "role": "<role>",
-      "isActive": true,
-      "emailVerified": true,
-      "lastLoginAt": "2026-11-14T10:00:00.000Z",
-      "mfaEnabled": false
-    },
-    "accessToken": "<jwt-access-token>",
-    "expiresAt": "2026-11-21T10:00:00.000Z"
-  }
-}
-```
-
-An account that has MFA enabled and sent no `mfaToken` gets `{ "ok": true, "data": { "mfaRequired": true, "userId": "uuid", "message": "MFA token required to complete login" } }` and no cookie. Refusals: 400 for an invalid body, 401 for a wrong e-mail, password or MFA token, 403 when the account is inactive, and 403 with `{ "ok": false, "error": "Password change required" }` when the account's password is marked to be changed (`mustChangePassword`): every check, the MFA token included, has passed, no session is opened and no cookie is set, and the password is changed through [`POST /admin/auth/password/change-required`](#change-a-password-that-must-be-changed) (`apps/api/src/auth/authServiceCore.ts`, `apps/api/src/auth/authRoutes.ts`).
-
-#### Token Refresh
-
-```http
-POST /auth/refresh
-```
-
-The refresh token is read from the `refreshToken` cookie, and from the body (`{ "refreshToken": "<token>" }`) only when the cookie is absent.
-
-**Response**: the cookie is rotated, and the body carries the new access token.
-
-```json
-{
-  "ok": true,
-  "data": {
-    "accessToken": "<jwt-access-token>",
-    "expiresAt": "2026-11-21T10:05:00.000Z"
-  }
-}
-```
-
-`expiresAt` is the expiry of the rotated refresh token, as in the login response. A missing token answers 401, an invalid, expired or revoked one 401 and clears the cookie, and an inactive account 403.
-
-#### Logout
-
-```http
-POST /auth/logout
-```
-
-The refresh token is read the same way as in `POST /auth/refresh`; without one the route answers 400.
-
-**Response**: `{ ok: true, data: { message: "Logged out successfully" } }`. The cookie is cleared, and a session that no longer exists still logs out successfully.
 
 ### Multi-Factor Authentication
 
@@ -706,53 +634,6 @@ Requires the `DASHBOARD_VIEW` permission. The route takes no query parameters an
 ```
 
 `phone` is present when the account has one, `trial.trialEndDate` when it has a trial end date, and `plan.type` is `bundle`, `custom` or `none`.
-
-#### Create Admin Account
-
-```http
-POST /admin/accounts
-Authorization: Bearer <admin-token>
-Content-Type: application/json
-
-{
-  "email": "new@example.com",
-  "password": "at-least-8-characters",
-  "name": "New User",
-  "role": "<role>",
-  "sendWelcomeEmail": true
-}
-```
-
-Requires the `ACCOUNT_MANAGE` permission. `role` and `sendWelcomeEmail` are optional, and `password` takes at least 8 characters.
-
-**Response**: 201 with `{ ok: true, data: { account } }`. An e-mail that is already registered answers 409 with `"Email already exists"`.
-
-#### Suspend Account
-
-```http
-POST /admin/accounts/{accountId}/suspend
-Authorization: Bearer <admin-token>
-Content-Type: application/json
-
-{
-  "reason": "Terms violation"
-}
-```
-
-Requires the `ACCOUNT_MANAGE` permission.
-
-**Response**: `{ ok: true, data: { message: "Account suspended successfully" } }`. An unknown account answers 404, and an account that is already suspended 409.
-
-#### Delete Account
-
-```http
-DELETE /admin/accounts/{accountId}
-Authorization: Bearer <admin-token>
-```
-
-Requires the `ACCOUNT_MANAGE` permission. The route takes no body.
-
-**Response**: `{ ok: true, data: { message: "Account deleted successfully" } }`. An unknown account answers 404, and the caller's own account 409 with `"Cannot delete your own account"`.
 
 ### Subscription Management
 
