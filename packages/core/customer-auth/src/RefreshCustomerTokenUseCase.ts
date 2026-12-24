@@ -10,6 +10,7 @@ import type { SessionRevocationPort } from "@ports/core";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { CustomerTokenService } from "@core/domain/repositories/CustomerTokenService.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
+import { signMemberSession } from "./memberSession.js";
 
 /** Error code union */
 export type RefreshCustomerTokenError =
@@ -76,18 +77,7 @@ export class RefreshCustomerTokenUseCase {
         return err("USER_INACTIVE");
       }
 
-      const { sessionId } = payload;
-      const accessToken = this.tokenService.signAccessToken({
-        sub: user.id,
-        sid: sessionId,
-        accountId: user.accountId,
-        roleId: user.roleId,
-        roleName: user.roleName,
-        permissions: [...user.permissions],
-      });
-      const refreshToken = this.tokenService.signRefreshToken(user.id, sessionId);
-
-      return ok({ accessToken, refreshToken });
+      return ok(signMemberSession(this.tokenService, user, payload.sessionId));
     } catch (_error: unknown) {
       return err("INTERNAL_ERROR");
     }

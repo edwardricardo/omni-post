@@ -104,6 +104,12 @@ class AdminUserHandler extends BaseRouteHandler {
     return this.sendError(ctx, 500, "Internal server error");
   }
 
+  /** Answers an administrator whose state changed, with the fields that identify it. */
+  private sendState(ctx: RouteContext, administrator: AdminUserDto): void {
+    const { id, email, name, role, isActive } = administrator;
+    return this.sendSuccess(ctx, { user: { id, email, name, role, isActive } });
+  }
+
   /**
    * @method listUsers
    * @description Returns all AdminUser records with safe fields (no password hashes).
@@ -281,16 +287,7 @@ class AdminUserHandler extends BaseRouteHandler {
       });
     }
 
-    const user = result.value;
-    return this.sendSuccess(ctx, {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        isActive: user.isActive,
-      },
-    });
+    return this.sendState(ctx, result.value);
   }
 
   /**
@@ -321,16 +318,7 @@ class AdminUserHandler extends BaseRouteHandler {
       });
     }
 
-    const user = result.value;
-    return this.sendSuccess(ctx, {
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name,
-        role: user.role,
-        isActive: user.isActive,
-      },
-    });
+    return this.sendState(ctx, result.value);
   }
 
   /**

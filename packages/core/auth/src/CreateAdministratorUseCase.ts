@@ -8,9 +8,8 @@
  * @layer application
  */
 
-import { AUTH_ERRORS, COMMON_ERRORS, type Result, ok, err } from "@shared/types";
+import { COMMON_ERRORS, type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError } from "@core/application/UseCase.js";
-import type { AdminUserCreateInput } from "@core/domain/repositories/AdminUserRepository.js";
 import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import type { SingleUsePasswordGenerator } from "@ports/core";
@@ -24,8 +23,8 @@ import {
   type ManagedAdministratorRepository,
 } from "./administratorManagement.js";
 import {
-  asCause,
   issueSingleUseCredential,
+  persistAdministrator,
   type SingleUseCredential,
   type SingleUsePasswordHasher,
 } from "./singleUsePassword.js";
@@ -119,7 +118,7 @@ export class CreateAdministratorUseCase implements UseCase<
     if (!role.ok) {
       return role;
     }
-    const created = await this.createAdministrator({
+    const created = await persistAdministrator(this.administrators, {
       email: input.email,
       name: input.name,
       roleId: role.value.id,
@@ -139,18 +138,5 @@ export class CreateAdministratorUseCase implements UseCase<
       return recorded;
     }
     return ok({ administrator: created.value, temporaryPassword: credential.password });
-  }
-
-  /** Creates the administrator; the port signals a failure by raising. */
-  private async createAdministrator(
-    fields: AdminUserCreateInput
-  ): Promise<Result<AdminUserDto, UseCaseError>> {
-    try {
-      return ok(await this.administrators.create(fields));
-    } catch (error: unknown) {
-      return err(
-        UseCaseError.of(AUTH_ERRORS.ADMINISTRATOR_CREATE_FAILED, { cause: asCause(error) })
-      );
-    }
   }
 }
