@@ -60101,11 +60101,11 @@
           "bodyHash": "067e7a6ec6db27d8f780cc80c64d913ecf229e66ce0c65d802f83f191c98ad07"
         },
         {
-          "id": "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts::reports no problem, lists the API refresh and admin session cookies, equals the page",
+          "id": "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts::reports no problem, lists the session cookies of both portals and none of the API, equals the page",
           "line": 212,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "14f0623717d87a3af3935377316f69ee5eb897b56cc38b870bd2b68bf884a6b5"
+          "bodyHash": "fa55827c8cb4567983b9d0478a0ae96ea086a9fc9e77c2e3a4fd6377b1f5da27"
         }
       ],
       "verdict": "KEEP",

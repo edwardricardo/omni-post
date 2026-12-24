@@ -1,0 +1,31 @@
+{
+  "base": "3cb6aa8d16e3c0cf8681aaadb6a26091e485070c",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "14f0623717d87a3af3935377316f69ee5eb897b56cc38b870bd2b68bf884a6b5",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts::reports no problem, lists the API refresh and admin session cookies, equals the page"
+        }
+      ],
+      "id": "api-writes-no-cookie",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts::the real tree > reports no problem, lists the API refresh and admin session cookies, equals the page"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts"],
+        "head": ["apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}
