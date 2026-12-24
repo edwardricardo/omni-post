@@ -3,6 +3,7 @@
  * @description Unit tests for NotifyMentionedUsersService.
  *   Validates notification creation for @mentions with deduplication
  *   and self-mention filtering.
+ * @layer infrastructure
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -11,7 +12,9 @@ import {
   MENTION_CONTEXT,
 } from "@core/mentions/NotifyMentionedUsersService.js";
 import type { NotificationDispatchPort } from "@ports/core";
+import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import { ok } from "@shared/types";
+import { createFakeLoggerPort } from "../helpers/fakeLoggerPort.js";
 
 /**
  * Factory for creating a mock NotificationDispatchPort.
@@ -20,6 +23,18 @@ function makeMockNotificationDispatch(): NotificationDispatchPort {
   return {
     dispatch: vi.fn().mockResolvedValue(ok({ id: "notif-001" })),
   };
+}
+
+/**
+ * Factory for a member repository whose Organization holds every recipient the texts name.
+ */
+function makeMemberRepo(): CustomerUserRepository {
+  return {
+    findByAccountId: vi.fn().mockResolvedValue([
+      { id: "member-1", isActive: true },
+      { id: "member-2", isActive: true },
+    ]),
+  } as unknown as CustomerUserRepository;
 }
 
 function makeInput(overrides?: Partial<Parameters<NotifyMentionedUsersService["notify"]>[0]>) {
@@ -41,7 +56,11 @@ describe("NotifyMentionedUsersService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     notificationDispatch = makeMockNotificationDispatch();
-    service = new NotifyMentionedUsersService(notificationDispatch);
+    service = new NotifyMentionedUsersService(
+      notificationDispatch,
+      makeMemberRepo(),
+      createFakeLoggerPort()
+    );
   });
 
   it("notifies each unique mentioned member", async () => {
@@ -150,7 +169,11 @@ describe("NotifyMentionedUsersService", () => {
     const failingPort: NotificationDispatchPort = {
       dispatch: vi.fn().mockResolvedValue({ ok: false, error: new Error("DB error") }),
     };
-    const failService = new NotifyMentionedUsersService(failingPort);
+    const failService = new NotifyMentionedUsersService(
+      failingPort,
+      makeMemberRepo(),
+      createFakeLoggerPort()
+    );
 
     const input = makeInput();
     const result = await failService.notify(input);
