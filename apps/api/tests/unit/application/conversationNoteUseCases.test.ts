@@ -67,9 +67,10 @@ function makeConversationRepo(accountId: AccountId | null = ACCOUNT) {
 }
 
 function makeUnitOfWork() {
+  const run = <T>(work: () => Promise<T>): Promise<T> => work();
   return {
-    executeInTransaction: vi.fn(async (fn: () => Promise<unknown>) => fn()),
-    executeResultInTransaction: vi.fn(async (fn: () => Promise<unknown>) => fn()),
+    executeInTransaction: vi.fn(run) as typeof run & ReturnType<typeof vi.fn>,
+    executeResultInTransaction: vi.fn(run) as typeof run & ReturnType<typeof vi.fn>,
   };
 }
 
