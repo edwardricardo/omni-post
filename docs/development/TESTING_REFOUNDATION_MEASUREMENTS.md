@@ -18,9 +18,9 @@ At the baseline (2026-09-27T17:55:14Z) the 52 rows below accounted for themselve
 already at their latest mature, 1 candidate that is not installed at all, and k6, whose floating
 container tag makes the maturity rule inapplicable rather than satisfied.
 
-**CURRENT, re-measured 2026-12-23T19:36:17Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
+**CURRENT, re-measured 2026-12-24T05:45:06Z by `node scripts/testing/holds-gate.mjs` under Node 26.15.0,
 exit 0 with EMPTY stderr: of the 46 packages in `scripts/testing/toolchain-population.json` (45 direct, 1
-named transitive, no declared-absent candidate left), 15 sit below latest mature: 13 within the 30-day
+named transitive, no declared-absent candidate left), 14 sit below latest mature: 12 within the 30-day
 budget of ADR-0036, 0 past it unheld, 2 held.**
 
 The count's history, one measurement per line, oldest first — the instant, the number below latest mature,
@@ -111,6 +111,7 @@ and what moved it. A slice that moves the count appends its own line, re-measure
 82. `2026-12-23T19:35:47Z` — **18** (16 within budget, 2 held, 0 undocumented): `@testing-library/user-event` 14.6.14 → 14.6.15, `latest`; no other package moves, and the admin suite passes 406 of 406 tests in 40 files.
 83. `2026-12-23T19:36:02Z` — **16** (14 within budget, 2 held, 0 undocumented): the `@typescript-eslint` pair 8.75.0 → 8.76.0, two lags at once, with the eight packages they pin at their own version and nothing else; `pnpm exec eslint . --max-warnings 0` exits 0, and the pair still peers `typescript >=4.8.4 <6.1.0`.
 84. `2026-12-23T19:36:17Z` — **15** (13 within budget, 2 held, 0 undocumented): `eslint-plugin-jsdoc` 65.7.5 → 65.8.5, the newest release mature at the read (65.9.3 is `latest`), with `@es-joy/jsdoccomment` 1.2.7 → 1.2.11; `jsdocRules.test.ts` passes with no change, and `check:jsdoc --all` prints the same 482 of 1889 files and 2613 violations, line by line, on both versions.
+85. `2026-12-24T05:45:06Z` — **14** (12 within budget, 2 held, 0 undocumented): `@playwright/test` and `playwright` 1.65.2 → 1.66.0, two lags at once, with `playwright-core` 1.66.0, one copy each, the newest release mature at the read (1.66.1 matures `2026-12-24T23:42Z`); nothing else moves. It drives Chromium revision 1259, a new browser download. Since entry 84, `fast-check` 5.0.0 matured and is a lag within budget.
 
 **The `documented hold` column cites each row by PACKAGE IDENTITY — the first name in the canon row's own
 `Package` cell — and never by canon line number.** A line number is wrong the next time anything above the
