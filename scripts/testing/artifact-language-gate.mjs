@@ -181,7 +181,6 @@ export const ALLOWLIST = Object.freeze([
     reason: "the client portal's Spanish catalog: product locale data",
   },
   ...[
-    "apps/admin/tests/unit/accounts/accountsLocaleFormatting.test.tsx",
     "apps/admin/tests/unit/billing/gatewaySwitchesDates.test.tsx",
     "apps/admin/tests/unit/shared/SidebarNav.test.tsx",
     "apps/admin/tests/unit/subscriptions/subscriptionsLocaleFormatting.test.tsx",

@@ -320,17 +320,6 @@
   },
   {
     "type": "dependency",
-    "from": "apps/api/src/auth/authRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
     "from": "apps/api/src/auth/customerAuthRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",
@@ -365,17 +354,6 @@
   {
     "type": "dependency",
     "from": "apps/api/src/auth/rbacRoutes.ts",
-    "to": "apps/api/src/infrastructure/container/types.ts",
-    "unresolvedTo": "../infrastructure/container/types.js",
-    "dependencyTypes": ["local", "import"],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-container"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/auth/samlRoutes.ts",
     "to": "apps/api/src/infrastructure/container/types.ts",
     "unresolvedTo": "../infrastructure/container/types.js",
     "dependencyTypes": ["local", "import"],
@@ -1319,24 +1297,6 @@
     "from": "apps/api/src/auth/oidcRoutes.ts",
     "to": "packages/core/domain/src/repositories/OidcConfigurationRepository.ts",
     "unresolvedTo": "@core/domain/repositories/OidcConfigurationRepository.js",
-    "dependencyTypes": [
-      "aliased",
-      "aliased-tsconfig",
-      "aliased-tsconfig-paths",
-      "local",
-      "type-only",
-      "import"
-    ],
-    "rule": {
-      "severity": "error",
-      "name": "routes-no-repositories"
-    }
-  },
-  {
-    "type": "dependency",
-    "from": "apps/api/src/auth/samlRoutes.ts",
-    "to": "packages/core/domain/src/repositories/SamlConfigurationRepository.ts",
-    "unresolvedTo": "@core/domain/repositories/SamlConfigurationRepository.js",
     "dependencyTypes": [
       "aliased",
       "aliased-tsconfig",

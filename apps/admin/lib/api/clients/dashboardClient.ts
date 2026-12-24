@@ -9,7 +9,6 @@
 import type {
   AccountListFilters,
   AccountListResponse,
-  AccountSummary,
   DashboardStats,
   SubscriptionSummary,
 } from "../types";
@@ -23,11 +22,6 @@ import { http } from "./http";
 export const dashboardClient = {
   getDashboardStats: () =>
     http<{ ok: boolean; stats: DashboardStats; timestamp: string }>("/admin/dashboard/stats"),
-
-  getAccountSummary: () =>
-    http<{ ok: boolean; accounts: AccountSummary[]; total: number; timestamp: string }>(
-      "/admin/accounts/summary"
-    ),
 
   getAccounts: (filters?: AccountListFilters) => {
     const p = new URLSearchParams();

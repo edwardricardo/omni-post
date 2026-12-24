@@ -50,33 +50,6 @@ export interface DashboardStats {
 // Accounts
 // ---------------------------------------------------------------------------
 
-export interface AccountSummary {
-  id: string;
-  email: string;
-  name: string;
-  phone?: string;
-  isActive: boolean;
-  createdAt: string;
-  lastLoginAt?: string | null;
-  plan: {
-    type: PlanType;
-    name: string;
-    status: string;
-    providers: string[];
-    pricePerMonth: number;
-  };
-  trial: {
-    isOnTrial: boolean;
-    trialDaysRemaining: number;
-    trialExpired: boolean;
-  };
-  usage: {
-    projectsUsed: number;
-    projectsRemaining: number;
-    utilizationPercent: number;
-  };
-}
-
 interface AccountListItem {
   id: string;
   email: string;
