@@ -5,7 +5,7 @@
  * @layer application
  */
 
-import { type Result, ok, err } from "@shared/types";
+import { COMMON_ERRORS, type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
@@ -20,8 +20,8 @@ export interface RemoveTeamMemberInput {
 
 /**
  * @class RemoveTeamMemberUseCase
- * @description Deactivates a team member (CustomerUser) after verifying they
- *   can be removed (the domain entity refuses to deactivate OWNERs).
+ * @description Deactivates a team member (CustomerUser) in the name of another. The domain
+ *   entity refuses an OWNER, and a remover whose role does not outrank the member's.
  */
 export class RemoveTeamMemberUseCase implements UseCase<RemoveTeamMemberInput, void, UseCaseError> {
   constructor(
@@ -31,13 +31,21 @@ export class RemoveTeamMemberUseCase implements UseCase<RemoveTeamMemberInput, v
 
   /**
    * @method execute
-   * @description Loads the member, deactivates through the domain entity, and persists.
+   * @description Loads the member and the remover, deactivates through the domain entity, and
+   *   persists.
+   * @param input - The member to remove and the member who removes it
+   * @returns Ok; VALIDATION_FAILED for a blank id, NOT_FOUND when either is no member,
+   *   FORBIDDEN when the entity refuses, INTERNAL_ERROR when the write fails
    */
   async execute(input: RemoveTeamMemberInput): Promise<Result<void, UseCaseError>> {
     if (!input.memberId || input.memberId.trim().length === 0) {
       return err(
         new UseCaseError(`Invalid member ID: ${input.memberId}`, USE_CASE_ERRORS.VALIDATION_FAILED)
       );
+    }
+
+    if (!input.changerMemberId || input.changerMemberId.trim().length === 0) {
+      return err(UseCaseError.of(COMMON_ERRORS.VALIDATION_FAILED));
     }
 
     const memberResult = await this.customerUserRepo.findById(input.memberId);
@@ -47,7 +55,12 @@ export class RemoveTeamMemberUseCase implements UseCase<RemoveTeamMemberInput, v
       );
     }
 
-    const deactivateResult = memberResult.value.deactivate();
+    const changerResult = await this.customerUserRepo.findById(input.changerMemberId);
+    if (!changerResult.ok) {
+      return err(UseCaseError.of(COMMON_ERRORS.NOT_FOUND));
+    }
+
+    const deactivateResult = memberResult.value.deactivate(changerResult.value.roleLevel);
     if (!deactivateResult.ok) {
       return err(new UseCaseError(deactivateResult.error.message, USE_CASE_ERRORS.FORBIDDEN));
     }

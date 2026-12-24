@@ -8,11 +8,13 @@
 import { randomBytes } from "node:crypto";
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "../helpers/mockPrisma.js";
-import { InMemoryAuditLogRepository } from "../helpers/InMemoryAuditLogRepository.js";
-import type { ApiMetrics } from "../../../src/metrics/apiMetrics.js";
+import type { InviteTeamMemberUseCase } from "@core/team/InviteTeamMemberUseCase.js";
+import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
+import type { RemoveTeamMemberUseCase } from "@core/team/RemoveTeamMemberUseCase.js";
 import {
   createCustomerRoleMocks,
   decorateCustomerUserMockWithRoleHydration,
+  getCustomerRoleId,
 } from "../helpers/seedCustomerRoles.js";
 
 // Provide a valid 256-bit key so EncryptionService (resolved transitively by
@@ -82,80 +84,68 @@ vi.mock("../../../src/lib/logger.js", () => {
 // ---------------------------------------------------------------------------
 
 const Fastify = (await import("fastify")).default;
-const fastifyCookie = (await import("@fastify/cookie")).default;
 const { teamRoutes } = await import("../../../src/team/teamRoutes.js");
-const { authRoutes } = await import("../../../src/auth/authRoutes.js");
 const { createRouteTestContainer } = await import("../helpers/testContainer.js");
 const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
-const { AuthService, setRedisInstance } = await import("../../../src/auth/authService.js");
-const { MfaService } = await import("../../../src/admin/auth/MfaService.js");
-const { PrismaAdminMfaUserRepository } =
-  await import("../../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
-const { PrismaCustomerMfaUserRepository } =
-  await import("../../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js");
-const { PrismaAdminUserRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
-const { PrismaRoleRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
-
-setRedisInstance(null as never);
+const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
 // ---------------------------------------------------------------------------
 
 const timestamp = Date.now();
-const adminEmail = `team-admin-${timestamp}@example.com`;
-const testPassword = "TestPassword123";
 
 let app: import("fastify").FastifyInstance;
 let adminToken: string;
 let testAccountId: string;
+let principalId: string;
 let _testMemberId: string;
 
 async function createTestApp() {
   const localApp = Fastify({ logger: false });
   const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
 
-  const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
-  const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-  const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
-  const metrics = container.resolve<ApiMetrics>(TOKENS.ApiMetrics);
-  const mfaSvc = new MfaService(
-    new PrismaAdminMfaUserRepository(mockPrisma.prisma as never),
-    new PrismaCustomerMfaUserRepository(mockPrisma.prisma as never),
-    new InMemoryAuditLogRepository(),
-    undefined,
-    metrics
-  );
-  const authSvc = new AuthService(
-    mockPrisma.prisma,
-    adminUserRepo,
-    mfaSvc,
-    roleRepo,
-    sessionRepo,
-    new InMemoryAuditLogRepository(),
-    metrics
-  );
-  container.registerInstance(TOKENS.AuthService, authSvc);
-
   localApp.decorate("container", container);
-  await localApp.register(fastifyCookie);
-  await localApp.register(authRoutes);
   await localApp.register(teamRoutes);
   await localApp.ready();
-  return { app: localApp, authSvc };
+  return { app: localApp, container };
+}
+
+type RoleName = Parameters<typeof getCustomerRoleId>[0];
+
+/** Writes a Member of the test account straight to the store: no invitation makes an Owner. */
+async function seedMember(roleName: RoleName, tag: string): Promise<string> {
+  const member = await customerUserMock.create({
+    data: {
+      accountId: testAccountId,
+      email: `${tag}-${timestamp}@example.com`,
+      firstName: tag,
+      lastName: "Member",
+      passwordHash: "stored-hash",
+      roleId: getCustomerRoleId(roleName),
+    },
+  });
+  return member.id as string;
+}
+
+/** The access token of a signed-in Member of the test account. */
+function tokenOf(memberId: string, roleName: RoleName): string {
+  return signCustomerAccessToken({
+    sub: memberId,
+    accountId: testAccountId,
+    roleId: getCustomerRoleId(roleName),
+    roleName,
+    permissions: [],
+  });
 }
 
 describe("teamRoutes Unit Tests", () => {
-  let authSvc: InstanceType<typeof AuthService>;
+  let container: ReturnType<typeof createRouteTestContainer>;
 
   beforeAll(async () => {
     const result = await createTestApp();
     app = result.app;
-    authSvc = result.authSvc;
+    container = result.container;
 
     // Create account via mock prisma
     const account = await (mockPrisma.prisma.account as { create: Function }).create({
@@ -168,15 +158,8 @@ describe("teamRoutes Unit Tests", () => {
     });
     testAccountId = account.id;
 
-    // Register admin user and get token
-    await authSvc.registerAdmin(adminEmail, testPassword, "Team Admin", "ADMIN");
-    const loginRes = await app.inject({
-      method: "POST",
-      url: "/auth/login",
-      payload: { email: adminEmail, password: testPassword },
-    });
-    const loginBody = JSON.parse(loginRes.body);
-    adminToken = loginBody.data?.accessToken ?? "";
+    principalId = await seedMember("OWNER", "principal");
+    adminToken = tokenOf(principalId, "OWNER");
   });
 
   afterAll(async () => {
@@ -284,6 +267,44 @@ describe("teamRoutes Unit Tests", () => {
       expect(response.statusCode).toBe(201);
       expect(body.ok).toBe(true);
     });
+
+    it("answers 400 when the invitation names the owner role", async () => {
+      const response = await app.inject({
+        method: "POST",
+        url: "/team/invite",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: {
+          accountId: testAccountId,
+          email: `second-owner-${timestamp}@example.com`,
+          name: "Second Owner",
+          role: "OWNER",
+        },
+      });
+
+      expect(response.statusCode).toBe(400);
+    });
+
+    it("passes the signed-in Member to the use case as the inviter, whatever the body names", async () => {
+      const execute = vi.spyOn(
+        container.resolve<InviteTeamMemberUseCase>(TOKENS.InviteTeamMemberUseCase),
+        "execute"
+      );
+      const invitation = {
+        accountId: testAccountId,
+        email: `invited-by-${timestamp}@example.com`,
+        name: "Invited Member",
+      };
+
+      await app.inject({
+        method: "POST",
+        url: "/team/invite",
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { ...invitation, invitedBy: "c3d4e5f6-a7b8-4c9d-8e0f-2a3b4c5d6e7f" },
+      });
+
+      expect(execute.mock.calls).toEqual([[{ ...invitation, invitedBy: principalId }]]);
+      execute.mockRestore();
+    });
   });
 
   describe("GET /team", () => {
@@ -331,24 +352,12 @@ describe("teamRoutes Unit Tests", () => {
 
   describe("PATCH /team/:id/role", () => {
     let ownerMemberId: string;
+    let viewerMemberId: string;
     let targetMemberId: string;
 
     beforeAll(async () => {
-      // Create an OWNER member for role change tests
-      const ownerEmail = `owner-${timestamp}@example.com`;
-      const ownerResponse = await app.inject({
-        method: "POST",
-        url: "/team/invite",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          accountId: testAccountId,
-          email: ownerEmail,
-          name: "Owner Member",
-          role: "OWNER",
-        },
-      });
-      const ownerBody = JSON.parse(ownerResponse.body);
-      ownerMemberId = ownerBody.data?.id;
+      ownerMemberId = await seedMember("OWNER", "owner");
+      viewerMemberId = await seedMember("VIEWER", "role-viewer");
 
       // Create a target member
       const targetEmail = `target-${timestamp}@example.com`;
@@ -367,14 +376,14 @@ describe("teamRoutes Unit Tests", () => {
       targetMemberId = targetBody.data?.id;
     });
 
-    it("updates role successfully when changer outranks target", async () => {
+    it("updates the role as the signed-in Owner when the body names a changer that may not", async () => {
       const response = await app.inject({
         method: "PATCH",
         url: `/team/${targetMemberId}/role`,
         headers: { authorization: `Bearer ${adminToken}` },
         payload: {
           newRole: "VIEWER",
-          changerMemberId: ownerMemberId,
+          changerMemberId: viewerMemberId,
         },
       });
 
@@ -385,20 +394,31 @@ describe("teamRoutes Unit Tests", () => {
     });
 
     it("rejects role update with insufficient hierarchy", async () => {
-      // targetMemberId is now VIEWER, try to use them as changer
+      // The signed-in Member is a VIEWER; the Owner its body names gives it nothing.
       const response = await app.inject({
         method: "PATCH",
         url: `/team/${ownerMemberId}/role`,
-        headers: { authorization: `Bearer ${adminToken}` },
+        headers: { authorization: `Bearer ${tokenOf(viewerMemberId, "VIEWER")}` },
         payload: {
           newRole: "MEMBER",
-          changerMemberId: targetMemberId,
+          changerMemberId: principalId,
         },
       });
 
       const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(403);
       expect(body.ok).toBe(false);
+    });
+
+    it("answers 403 when a VIEWER raises its own role in the name of an Owner", async () => {
+      const response = await app.inject({
+        method: "PATCH",
+        url: `/team/${viewerMemberId}/role`,
+        headers: { authorization: `Bearer ${tokenOf(viewerMemberId, "VIEWER")}` },
+        payload: { newRole: "MEMBER", changerMemberId: principalId },
+      });
+
+      expect(response.statusCode).toBe(403);
     });
 
     it("returns 404 for non-existent member", async () => {
@@ -431,6 +451,43 @@ describe("teamRoutes Unit Tests", () => {
 
       expect(response.statusCode).toBe(400);
     });
+
+    it("passes the signed-in Member to the use case as the changer", async () => {
+      const execute = vi.spyOn(
+        container.resolve<UpdateTeamMemberRoleUseCase>(TOKENS.UpdateTeamMemberRoleUseCase),
+        "execute"
+      );
+
+      await app.inject({
+        method: "PATCH",
+        url: `/team/${targetMemberId}/role`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { newRole: "VIEWER", changerMemberId: viewerMemberId },
+      });
+
+      expect(execute.mock.calls).toEqual([
+        [{ memberId: targetMemberId, newRoleName: "VIEWER", changerMemberId: principalId }],
+      ]);
+      execute.mockRestore();
+    });
+
+    it("answers the same whether the body names no changer, another Member or a malformed id", async () => {
+      const change = async (extra: Record<string, unknown>) => {
+        const response = await app.inject({
+          method: "PATCH",
+          url: `/team/${targetMemberId}/role`,
+          headers: { authorization: `Bearer ${adminToken}` },
+          payload: { newRole: "VIEWER", ...extra },
+        });
+        return { status: response.statusCode, body: response.body };
+      };
+
+      const absent = await change({});
+
+      expect(absent.status).toBe(200);
+      expect(await change({ changerMemberId: viewerMemberId })).toEqual(absent);
+      expect(await change({ changerMemberId: "not-an-id" })).toEqual(absent);
+    });
   });
 
   describe("DELETE /team/:id", () => {
@@ -438,20 +495,7 @@ describe("teamRoutes Unit Tests", () => {
     let ownerForRemovalId: string;
 
     beforeAll(async () => {
-      // Create an owner for removal operations
-      const ownerEmail = `removal-owner-${timestamp}@example.com`;
-      const ownerRes = await app.inject({
-        method: "POST",
-        url: "/team/invite",
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          accountId: testAccountId,
-          email: ownerEmail,
-          name: "Removal Owner",
-          role: "OWNER",
-        },
-      });
-      ownerForRemovalId = JSON.parse(ownerRes.body).data?.id;
+      ownerForRemovalId = await seedMember("OWNER", "removal-owner");
 
       // Create a member to remove
       const removableEmail = `removable-${timestamp}@example.com`;
@@ -525,6 +569,42 @@ describe("teamRoutes Unit Tests", () => {
       const body = JSON.parse(response.body);
       expect(response.statusCode).toBe(404);
       expect(body.ok).toBe(false);
+    });
+
+    it("passes the signed-in Member to the use case as the changer", async () => {
+      const execute = vi.spyOn(
+        container.resolve<RemoveTeamMemberUseCase>(TOKENS.RemoveTeamMemberUseCase),
+        "execute"
+      );
+
+      await app.inject({
+        method: "DELETE",
+        url: `/team/${removableMemberId}`,
+        headers: { authorization: `Bearer ${adminToken}` },
+        payload: { changerMemberId: ownerForRemovalId },
+      });
+
+      expect(execute.mock.calls).toEqual([
+        [{ memberId: removableMemberId, changerMemberId: principalId }],
+      ]);
+      execute.mockRestore();
+    });
+
+    it("answers the same with no body as with one that names another Member", async () => {
+      const remove = async (payload?: Record<string, unknown>) => {
+        const response = await app.inject({
+          method: "DELETE",
+          url: `/team/${removableMemberId}`,
+          headers: { authorization: `Bearer ${adminToken}` },
+          ...(payload !== undefined && { payload }),
+        });
+        return { status: response.statusCode, body: response.body };
+      };
+
+      const absent = await remove();
+
+      expect(absent.status).toBe(200);
+      expect(await remove({ changerMemberId: ownerForRemovalId })).toEqual(absent);
     });
   });
 });

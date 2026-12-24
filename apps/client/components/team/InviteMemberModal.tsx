@@ -14,14 +14,14 @@ import { useInviteTeamMember } from "@/hooks/api/useTeam";
 
 interface InviteMemberModalProps {
   accountId: string;
-  invitedBy?: string;
   open: boolean;
   onClose: () => void;
 }
 
 const INVITE_ROLES = ["MEMBER", "MANAGER", "VIEWER"] as const;
 
-export function InviteMemberModal({ accountId, invitedBy, open, onClose }: InviteMemberModalProps) {
+/** The invitation form: it sends the invitee and the role, and closes once the backend accepts. */
+export function InviteMemberModal({ accountId, open, onClose }: InviteMemberModalProps) {
   const t = useTranslations("team");
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -51,7 +51,6 @@ export function InviteMemberModal({ accountId, invitedBy, open, onClose }: Invit
         email: email.trim(),
         name: name.trim(),
         role,
-        ...(invitedBy ? { invitedBy } : {}),
       });
 
       setEmail("");
@@ -59,7 +58,7 @@ export function InviteMemberModal({ accountId, invitedBy, open, onClose }: Invit
       setRole("MEMBER");
       onClose();
     },
-    [accountId, email, name, role, invitedBy, canSubmit, inviteMutation, onClose]
+    [accountId, email, name, role, canSubmit, inviteMutation, onClose]
   );
 
   if (!open) return null;

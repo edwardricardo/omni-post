@@ -54,17 +54,34 @@ function makeMember(overrides: Partial<CustomerUserProps> = {}): CustomerUser {
   return CustomerUser.reconstitute(props);
 }
 
+/** The Member who removes: an owner, whose role outranks every other. */
+function makeOwner(overrides: Partial<CustomerUserProps> = {}): CustomerUser {
+  return makeMember({
+    id: CHANGER_ID,
+    roleId: "role-owner",
+    roleName: "OWNER",
+    roleLevel: 100,
+    ...overrides,
+  });
+}
+
 function makeUserRepo(
   opts: {
     member?: CustomerUser | null;
+    changer?: CustomerUser | null;
     deactivateFails?: WriteFailure;
   } = {}
 ): CustomerUserRepository {
-  const { member = makeMember(), deactivateFails } = opts;
+  const { member = makeMember(), changer = makeOwner(), deactivateFails } = opts;
+  const stored = new Map([
+    [MEMBER_ID, member],
+    [CHANGER_ID, changer],
+  ]);
   return {
-    findById: vi.fn(async () =>
-      member ? ok(member) : err(new DomainError("not found", "NOT_FOUND"))
-    ),
+    findById: vi.fn(async (id: string) => {
+      const found = stored.get(id);
+      return found ? ok(found) : err(new DomainError("not found", "NOT_FOUND"));
+    }),
     deactivate: vi.fn(async () => (deactivateFails ? err(deactivateFails) : ok(undefined))),
   } as unknown as CustomerUserRepository;
 }
@@ -123,6 +140,43 @@ describe("RemoveTeamMemberUseCase", () => {
       0,
       "an invariant the domain refused must never reach the database"
     );
+  });
+
+  it.each([
+    { relation: "a lower", roleName: "VIEWER", roleLevel: 5 },
+    { relation: "the same", roleName: "MEMBER", roleLevel: 10 },
+  ])(
+    "returns FORBIDDEN and writes nothing when the remover holds $relation role",
+    async ({ roleName, roleLevel }) => {
+      const userRepo = makeUserRepo({ changer: makeOwner({ roleName, roleLevel }) });
+      const uc = new RemoveTeamMemberUseCase(userRepo, passthroughUow);
+
+      const r = await uc.execute(BASE_INPUT);
+
+      assert.ok(!r.ok);
+      assert.strictEqual(r.error.code, USE_CASE_ERRORS.FORBIDDEN);
+      assert.strictEqual(vi.mocked(userRepo.deactivate).mock.calls.length, 0);
+    }
+  );
+
+  it("returns NOT_FOUND and writes nothing when the remover is no Member", async () => {
+    const userRepo = makeUserRepo({ changer: null });
+    const uc = new RemoveTeamMemberUseCase(userRepo, passthroughUow);
+
+    const r = await uc.execute(BASE_INPUT);
+
+    assert.ok(!r.ok);
+    assert.strictEqual(r.error.code, USE_CASE_ERRORS.NOT_FOUND);
+    assert.strictEqual(vi.mocked(userRepo.deactivate).mock.calls.length, 0);
+  });
+
+  it("returns VALIDATION_FAILED when the remover's id is blank", async () => {
+    const uc = new RemoveTeamMemberUseCase(makeUserRepo(), passthroughUow);
+
+    const r = await uc.execute({ ...BASE_INPUT, changerMemberId: " " });
+
+    assert.ok(!r.ok);
+    assert.strictEqual(r.error.code, USE_CASE_ERRORS.VALIDATION_FAILED);
   });
 
   it("returns INTERNAL_ERROR when the deactivation write fails", async () => {

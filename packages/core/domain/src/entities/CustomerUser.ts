@@ -293,6 +293,13 @@ export class CustomerUser {
 
   // ---- Authorization ----
 
+  /** Refuses a changer whose level is not strictly above this user's. */
+  private requireOutranking(changerRoleLevel: number): Result<void, InvariantViolationError> {
+    return changerRoleLevel > this._roleLevel
+      ? ok(undefined)
+      : err(new InvariantViolationError("Cannot change a user with equal or higher role"));
+  }
+
   // ---- Domain behaviour ----
 
   /**
@@ -318,11 +325,8 @@ export class CustomerUser {
     newPermissions: ReadonlySet<string>,
     changerRoleLevel: number
   ): Result<void, InvariantViolationError> {
-    if (changerRoleLevel <= this._roleLevel) {
-      return err(
-        new InvariantViolationError("Cannot change role of a user with equal or higher role")
-      );
-    }
+    const outranking = this.requireOutranking(changerRoleLevel);
+    if (!outranking.ok) return outranking;
     if (changerRoleLevel <= newRoleLevel) {
       return err(
         new InvariantViolationError("Cannot assign a role equal to or higher than your own")
@@ -357,13 +361,18 @@ export class CustomerUser {
   /**
    * @method deactivate
    * @description Marks the user as inactive (soft disable). OWNERs cannot be
-   *   deactivated to prevent locking out the account.
-   * @returns Ok, or an InvariantViolationError when the user is the account's owner
+   *   deactivated to prevent locking out the account, and nobody deactivates a
+   *   user whose role they do not outrank, themselves included.
+   * @param changerRoleLevel - The level of the user making the change
+   * @returns Ok, or an InvariantViolationError when the user is the account's owner or the
+   *   changer does not outrank the user
    */
-  deactivate(): Result<void, InvariantViolationError> {
+  deactivate(changerRoleLevel: number): Result<void, InvariantViolationError> {
     if (this.isOwner) {
       return err(new InvariantViolationError("Cannot deactivate the account owner"));
     }
+    const outranking = this.requireOutranking(changerRoleLevel);
+    if (!outranking.ok) return outranking;
     this._isActive = false;
     this._updatedAt = new Date();
     return ok(undefined);
