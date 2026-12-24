@@ -1,0 +1,14 @@
+[
+  {
+    "id": "api-writes-no-cookie",
+    "kind": "deletion",
+    "test": "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/scripts/cookiesAndStorageInventory.test.ts::reports no problem, lists the API refresh and admin session cookies, equals the page"
+    ],
+    "subject": "scripts/legal/cookies-and-storage.mjs",
+    "search": "const KINDS = [\"cookie\", \"localStorage\", \"sessionStorage\"];",
+    "replace": "const KINDS = [\"localStorage\", \"sessionStorage\"];",
+    "note": "The block ran the generator over the real tree and expected the refresh cookie of the API, which only the second administrators' sign-in wrote; that sign-in left with this pull request, so the base block fails on the new tree. The head holds the same claims under the title `reports no problem, lists the session cookies of both portals and none of the API, equals the page`: the page equals what the generator prints, no problem is reported, and the session cookie of each portal is listed, with the assertion that the API has none. The gate reads the renamed title as an addition."
+  }
+]

@@ -26,11 +26,17 @@ export const TOKENS = {
   // TOKENS.MfaService typed as MfaVerificationPort (fitness #21: one instance).
   MfaChallengeStore: Symbol.for("MfaChallengeStore"),
   AdminUserAdminService: Symbol.for("AdminUserAdminService"),
+  CreateAdministratorUseCase: Symbol.for("CreateAdministratorUseCase"),
+  UpdateAdministratorUseCase: Symbol.for("UpdateAdministratorUseCase"),
+  DeactivateAdministratorUseCase: Symbol.for("DeactivateAdministratorUseCase"),
+  ReactivateAdministratorUseCase: Symbol.for("ReactivateAdministratorUseCase"),
   CustomerAccountBillingService: Symbol.for("CustomerAccountBillingService"),
   PricingAdminService: Symbol.for("PricingAdminService"),
 
   // AdminSession + admin Role + AuditLog repositories (admin-auth DI)
   AdminSessionRepository: Symbol.for("AdminSessionRepository"),
+  // `SessionStatePort` over the administrators' sessions, which the guards read on every request.
+  AdminSessionState: Symbol.for("AdminSessionState"),
   RoleRepository: Symbol.for("RoleRepository"),
   AuditLogRepository: Symbol.for("AuditLogRepository"),
   AuditEmitterPort: Symbol.for("AuditEmitterPort"),
@@ -117,7 +123,6 @@ export const TOKENS = {
   ROICalculatorAdapter: Symbol.for("ROICalculatorAdapter"),
 
   // Services (DI route migration)
-  AuthService: Symbol.for("AuthService"),
   MfaService: Symbol.for("MfaService"),
   RbacService: Symbol.for("RbacService"),
   RoleManagementService: Symbol.for("RoleManagementService"),
@@ -133,9 +138,7 @@ export const TOKENS = {
   AiRequestService: Symbol.for("AiRequestService"),
   AIRequestExecutorPort: Symbol.for("AIRequestExecutorPort"),
   DashboardService: Symbol.for("DashboardService"),
-  AccountLifecycleService: Symbol.for("AccountLifecycleService"),
   AccountLifecycleQueryService: Symbol.for("AccountLifecycleQueryService"),
-  AccountSessionService: Symbol.for("AccountSessionService"),
   AdminAuthService: Symbol.for("AdminAuthService"),
   TemplateService: Symbol.for("TemplateService"),
   TemplateAnalytics: Symbol.for("TemplateAnalytics"),
@@ -149,8 +152,6 @@ export const TOKENS = {
   AccountSubscriptionQueryRepository: Symbol.for("AccountSubscriptionQueryRepository"),
   SubscriptionStatsQueryRepository: Symbol.for("SubscriptionStatsQueryRepository"),
 
-  // Billing Use Cases (provider-based model)
-  ChangeAccountSubscriptionUseCase: Symbol.for("ChangeAccountSubscriptionUseCase"),
   ProviderService: Symbol.for("ProviderService"),
 
   // Analytics Services (M-8c — DI route migration)
@@ -273,6 +274,9 @@ export const TOKENS = {
   EmailPort: Symbol.for("EmailPort"),
   PasswordHasher: Symbol.for("PasswordHasher"),
   CustomerTokenService: Symbol.for("CustomerTokenService"),
+  // `SessionStatePort` over the Members' sessions, and the marker of a closed one it reads.
+  CustomerSessionState: Symbol.for("CustomerSessionState"),
+  SessionRevocationPort: Symbol.for("SessionRevocationPort"),
   ReferralRewardMailer: Symbol.for("ReferralRewardMailer"),
   WelcomeMailer: Symbol.for("WelcomeMailer"),
   TeamInvitationMailer: Symbol.for("TeamInvitationMailer"),
@@ -375,13 +379,6 @@ export const TOKENS = {
   CreateAssetTagUseCase: Symbol.for("CreateAssetTagUseCase"),
   ListAssetTagsQuery: Symbol.for("ListAssetTagsQuery"),
   CreateAssetFolderUseCase: Symbol.for("CreateAssetFolderUseCase"),
-
-  // SAML SSO
-  SamlConfigurationRepository: Symbol.for("SamlConfigurationRepository"),
-  ConfigureSamlUseCase: Symbol.for("ConfigureSamlUseCase"),
-  EnableSsoUseCase: Symbol.for("EnableSsoUseCase"),
-  DisableSsoUseCase: Symbol.for("DisableSsoUseCase"),
-  GetSamlConfigurationQuery: Symbol.for("GetSamlConfigurationQuery"),
 
   // OIDC SSO
   OidcConfigurationRepository: Symbol.for("OidcConfigurationRepository"),

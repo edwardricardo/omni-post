@@ -16,7 +16,7 @@ import {
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireClientAuth } from "../auth/customerAuthMiddleware.js";
 import { findErrorDefinition } from "@shared/types";
-import type { AuthenticatedUser } from "../auth/authService.js";
+import type { AuthenticatedUser } from "../auth/authTypes.js";
 import type { BackgroundTaskScheduler } from "@observability/background-scheduler";
 import { ThreadAnalytics } from "./threadAnalytics.js";
 import type { RealtimeAnalyticsService } from "./realtimeAnalytics.js";

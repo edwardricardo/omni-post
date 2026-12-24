@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 import type { Container } from "./Container.js";
+import { setupAdministratorUseCases } from "./setupAdministratorUseCases.js";
 import { setupPostUseCases } from "./setupPostUseCases.js";
 import { setupAnalyticsUseCases } from "./setupAnalyticsUseCases.js";
 import { setupLinkUseCases } from "./setupLinkUseCases.js";
@@ -25,7 +26,7 @@ import { setupProviderAdminUseCases } from "./setupProviderAdminUseCases.js";
 import { setupAssetUseCases } from "./setupAssetUseCases.js";
 import { setupIntegrationUseCases } from "./setupIntegrationUseCases.js";
 import { setupTaskUseCases } from "./setupTaskUseCases.js";
-import { setupSamlUseCases } from "./setupSamlUseCases.js";
+import { setupOidcUseCases } from "./setupOidcUseCases.js";
 import { setupCustomReportUseCases } from "./setupCustomReportUseCases.js";
 import { setupCustomerAuthUseCases } from "./setupCustomerAuthUseCases.js";
 import { setupReferralUseCases } from "./setupReferralUseCases.js";
@@ -45,6 +46,7 @@ import { setupLocalizedGenerationUseCases } from "./setupLocalizedGenerationUseC
 export function setupUseCases(container: Container): void {
   // Guardrails first so downstream use cases can resolve the registry.
   setupGuardrailUseCases(container);
+  setupAdministratorUseCases(container);
   setupLocalizedGenerationUseCases(container);
   setupPostUseCases(container);
   setupChannelUseCases(container);
@@ -69,7 +71,7 @@ export function setupUseCases(container: Container): void {
   setupAssetUseCases(container);
   setupIntegrationUseCases(container);
   setupTaskUseCases(container);
-  setupSamlUseCases(container);
+  setupOidcUseCases(container);
   setupCustomReportUseCases(container);
   setupCustomerAuthUseCases(container);
   setupReferralUseCases(container);

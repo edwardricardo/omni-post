@@ -24,3 +24,7 @@ export {
   type ReissueSessionRepository,
 } from "./ReissueAdministratorPasswordUseCase.js";
 export type { SingleUsePasswordHasher, SystemAuditLog } from "./singleUsePassword.js";
+export { CreateAdministratorUseCase } from "./CreateAdministratorUseCase.js";
+export { UpdateAdministratorUseCase } from "./UpdateAdministratorUseCase.js";
+export { DeactivateAdministratorUseCase } from "./DeactivateAdministratorUseCase.js";
+export { ReactivateAdministratorUseCase } from "./ReactivateAdministratorUseCase.js";

@@ -27,8 +27,8 @@ import {
   type MfaChallengeStorePort,
   type MfaVerificationPort,
 } from "@ports/core";
-import { randomBytes } from "crypto";
 import { sha256Hex } from "./challengeBinding.js";
+import { newSessionId, signMemberSession } from "./memberSession.js";
 import type { LoginCustomerOutput } from "./LoginCustomerUseCase.js";
 
 /** Input DTO for customer login step 2. */
@@ -238,21 +238,12 @@ export class CompleteCustomerMfaLoginUseCase {
       const accountJson: Record<string, unknown> = liveAccount.toJSON();
 
       // 11. Mint the fresh session — access + refresh, new sessionId.
-      const sessionId = randomBytes(16).toString("hex");
-      const accessToken = this.tokenService.signAccessToken({
-        sub: user.id,
-        accountId: user.accountId,
-        roleId: user.roleId,
-        roleName: user.roleName,
-        permissions: [...user.permissions],
-      });
-      const refreshToken = this.tokenService.signRefreshToken(user.id, sessionId);
+      const session = signMemberSession(this.tokenService, user, newSessionId());
 
       return ok({
         user: { ...user.toJSON() } as Record<string, unknown>,
         account: accountJson,
-        accessToken,
-        refreshToken,
+        ...session,
         ...(check.captchaRequired && { captchaRequired: true }),
       });
     } catch (_error: unknown) {

@@ -28,3 +28,7 @@ export { RedisCacheManager } from "./cache-manager.js";
 export { RedisCacheAdapter } from "./redis-cache-adapter.js";
 export { InMemoryCacheAdapter } from "./in-memory-cache-adapter.js";
 export type { InMemoryCacheAdapterOptions } from "./in-memory-cache-adapter.js";
+
+// SessionRevocationPort adapters
+export { RedisSessionRevocationAdapter } from "./redis-session-revocation-adapter.js";
+export { InMemorySessionRevocationAdapter } from "./in-memory-session-revocation-adapter.js";

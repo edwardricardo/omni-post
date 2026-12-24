@@ -15,7 +15,8 @@ import type { GetTeamMembersQuery } from "@core/team/GetTeamMembersQuery.js";
 import type { UpdateTeamMemberRoleUseCase } from "@core/team/UpdateTeamMemberRoleUseCase.js";
 import type { RemoveTeamMemberUseCase } from "@core/team/RemoveTeamMemberUseCase.js";
 import type { UseCaseError } from "@core/application/UseCase.js";
-import { findErrorDefinition, type Result } from "@shared/types";
+import { sendProblem } from "../lib/errors/sendProblem.js";
+import { COMMON_ERRORS, RegisteredError, findErrorDefinition, type Result } from "@shared/types";
 
 // --- Zod Schemas ---
 
@@ -23,8 +24,7 @@ const InviteBodySchema = z.object({
   accountId: z.string().uuid(),
   email: z.string().email(),
   name: z.string().min(1).max(200),
-  role: z.enum(["OWNER", "MANAGER", "MEMBER", "VIEWER"]).optional(),
-  invitedBy: z.string().uuid().optional(),
+  role: z.enum(["MANAGER", "MEMBER", "VIEWER"]).optional(),
 });
 
 const ListQuerySchema = z.object({
@@ -37,17 +37,13 @@ const MemberIdParamsSchema = z.object({
 
 const UpdateRoleBodySchema = z.object({
   newRole: z.enum(["OWNER", "MANAGER", "MEMBER", "VIEWER"]),
-  changerMemberId: z.string().uuid(),
-});
-
-const RemoveBodySchema = z.object({
-  changerMemberId: z.string().uuid(),
 });
 
 /**
  * @class TeamRouteHandler
  * @description Route handler for team management endpoints.
- *   All operations delegate to application-layer use cases.
+ *   All operations delegate to application-layer use cases. The Member who invites, changes a
+ *   role or removes a Member is the principal of the access token, never a value of the request.
  */
 class TeamRouteHandler extends BaseRouteHandler {
   protected routeName = "team";
@@ -90,10 +86,10 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method invite
-   * @description POST /team/invite — Invites a new team member; 409 when the e-mail is already
-   *   a member of the account
+   * @description POST /team/invite — Invites a new team member in the name of the signed-in
+   *   Member; 409 when the e-mail is already a member of the account
    * @param request - The request, whose body carries the account, the e-mail, the name, and the
-   *   optional role and inviter
+   *   optional role
    * @param reply - The reply the new member's id is sent on
    */
   async invite(request: FastifyRequest, reply: FastifyReply): Promise<void> {
@@ -106,13 +102,16 @@ class TeamRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
+
     const body = validation.value.body;
     const result = await this.inviteUseCase.execute({
       accountId: body.accountId,
       email: body.email,
       name: body.name,
       ...(body.role !== undefined && { role: body.role }),
-      ...(body.invitedBy !== undefined && { invitedBy: body.invitedBy }),
+      invitedBy: actorId,
     });
 
     if (!result.ok) {
@@ -125,20 +124,33 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method updateRole
-   * @description PATCH /team/:id/role — Updates a team member's role
+   * @description PATCH /team/:id/role — Updates a team member's role in the name of the
+   *   signed-in Member. The id is checked before the body, so a request with both wrong answers
+   *   "Invalid member ID"
    * @param request - The request, whose params name the member and whose body carries the new
-   *   role and the member who changes it
+   *   role
    * @param reply - The reply the outcome is sent on
    */
   async updateRole(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
-    const change = await this.memberChangeRequest(ctx, UpdateRoleBodySchema);
-    if (change === null) return;
+    const memberId = await this.memberIdParam(ctx);
+    if (memberId === null) return;
+
+    const validation = await this.validateRequest<{
+      body: z.infer<typeof UpdateRoleBodySchema>;
+    }>(ctx, { body: UpdateRoleBodySchema });
+
+    if (!validation.ok) {
+      return this.sendError(ctx, 400, "Invalid request body");
+    }
+
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
 
     const result = await this.updateRoleUseCase.execute({
-      memberId: change.id,
-      newRoleName: change.body.newRole,
-      changerMemberId: change.body.changerMemberId,
+      memberId,
+      newRoleName: validation.value.body.newRole,
+      changerMemberId: actorId,
     });
 
     this.answerMemberChange(ctx, result, { updated: true });
@@ -146,49 +158,46 @@ class TeamRouteHandler extends BaseRouteHandler {
 
   /**
    * @method remove
-   * @description DELETE /team/:id — Deactivates a team member
-   * @param request - The request, whose params name the member and whose body names the member
-   *   who removes it
+   * @description DELETE /team/:id — Deactivates a team member in the name of the signed-in
+   *   Member. The request needs no body, and one it carries is not read
+   * @param request - The request, whose params name the member
    * @param reply - The reply the outcome is sent on
    */
   async remove(request: FastifyRequest, reply: FastifyReply): Promise<void> {
     const ctx: RouteContext = { request, reply };
-    const change = await this.memberChangeRequest(ctx, RemoveBodySchema);
-    if (change === null) return;
+    const memberId = await this.memberIdParam(ctx);
+    if (memberId === null) return;
 
-    const result = await this.removeUseCase.execute({
-      memberId: change.id,
-      changerMemberId: change.body.changerMemberId,
-    });
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
+
+    const result = await this.removeUseCase.execute({ memberId, changerMemberId: actorId });
 
     this.answerMemberChange(ctx, result, { removed: true });
   }
 
-  /**
-   * The member id and the body of a request that changes a member, or null once its 400 is sent.
-   * The id is checked before the body, so a request with both wrong answers "Invalid member ID".
-   */
-  private async memberChangeRequest<B>(
-    ctx: RouteContext,
-    bodySchema: z.ZodType<B>
-  ): Promise<{ id: string; body: B } | null> {
-    const paramsValidation = await this.validateRequest<{
+  /** The signed-in Member's id, or null once the 401 of a request with no principal is sent. */
+  private actorId({ request, reply }: RouteContext): string | null {
+    const principal = request.customerUser;
+    if (principal === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return principal.id;
+  }
+
+  /** The member id of the request's params, or null once its 400 is sent. */
+  private async memberIdParam(ctx: RouteContext): Promise<string | null> {
+    const validation = await this.validateRequest<{
       params: z.infer<typeof MemberIdParamsSchema>;
     }>(ctx, { params: MemberIdParamsSchema });
 
-    if (!paramsValidation.ok) {
+    if (!validation.ok) {
       this.sendError(ctx, 400, "Invalid member ID");
       return null;
     }
 
-    const bodyValidation = await this.validateRequest<{ body: B }>(ctx, { body: bodySchema });
-
-    if (!bodyValidation.ok) {
-      this.sendError(ctx, 400, "Invalid request body");
-      return null;
-    }
-
-    return { id: paramsValidation.value.params.id, body: bodyValidation.value.body };
+    return validation.value.params.id;
   }
 
   /**

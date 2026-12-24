@@ -1,12 +1,10 @@
 /**
  * @file ZodAdministratorSignInAddressRule.ts
- * @description Infrastructure adapter implementing `AdministratorSignInAddressRule` with the
- *              schemas of the sign-in paths that authenticate an administrator by e-mail: the
- *              `email` field of `loginSchema`, which `POST /admin/auth/login` validates, and
- *              `SecureSchemas.userEmail`, which `POST /auth/login` validates before its service
- *              reads the administrators' table. Each schema is called, not copied, so the rule
- *              follows any change to either path. An address is accepted only when both accept
- *              it, because an administrator must be able to sign in on either.
+ * @description Infrastructure adapter implementing `AdministratorSignInAddressRule` with two
+ *              address schemas: the `email` field of `loginSchema`, which
+ *              `POST /admin/auth/login` validates, and `SecureSchemas.userEmail`, the screened
+ *              address of the input validation layer. Each schema is called, not copied, so the
+ *              rule follows any change to either. An address is accepted only when both accept it.
  * @layer infrastructure
  */
 
@@ -14,7 +12,7 @@ import type { AdministratorSignInAddressRule } from "@ports/core";
 import { loginSchema } from "../../admin/auth/adminAuthSchemas.js";
 import { SecureSchemas } from "../../security/inputValidation.js";
 
-/** The address schema of every sign-in path that authenticates an administrator. */
+/** The schemas an administrator's address must satisfy. */
 const SIGN_IN_ADDRESS_SCHEMAS = [loginSchema.shape.email, SecureSchemas.userEmail] as const;
 
 /**

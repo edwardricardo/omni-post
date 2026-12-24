@@ -1,7 +1,6 @@
 {
-  "pendingBaseline": 161,
+  "pendingBaseline": 158,
   "entries": {
-    "admin:accounts": { "status": "pending" },
     "admin:analytics": { "status": "pending" },
     "admin:announcements": { "status": "pending" },
     "admin:billing": { "status": "pending" },
@@ -132,13 +131,11 @@
     "route:approvals/approvalWorkflowRoutes.ts": { "status": "pending" },
     "route:assets/assetRoutes.ts": { "status": "pending" },
     "route:audit/auditRoutes.ts": { "status": "pending" },
-    "route:auth/authRoutes.ts": { "status": "pending" },
     "route:auth/customerAuthRoutes.ts": { "status": "pending" },
     "route:auth/mfaRoutes.ts": { "status": "pending" },
     "route:auth/oidcRoutes.ts": { "status": "pending" },
     "route:auth/providerOAuth.ts": { "status": "pending" },
     "route:auth/rbacRoutes.ts": { "status": "pending" },
-    "route:auth/samlRoutes.ts": { "status": "pending" },
     "route:billing/adminBillingRoutes.ts": { "status": "pending" },
     "route:billing/billingWebhookRoutes.ts": { "status": "pending" },
     "route:billing/clientBillingRoutes.ts": { "status": "pending" },

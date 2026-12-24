@@ -22,6 +22,7 @@ import { requireCustomerOrAdminAuth } from "../../../src/auth/customerOrAdminAut
 import { signCustomerAccessToken } from "../../../src/auth/customerJwt.js";
 import { TOKENS } from "../../../src/infrastructure/container/types.js";
 import { getTenantContext } from "../../../src/security/tenantContext.js";
+import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "../helpers/sessionStateDouble.js";
 
 const CUSTOMER_ACCOUNT_ID = "account-owner-1";
 
@@ -61,6 +62,7 @@ function fakeAdminAuthService(acceptedToken: string) {
         ok: true,
         value: {
           sub: "admin-1",
+          sid: FIXTURE_SESSION_ID,
           email: "admin@example.test",
           name: "Admin One",
           role: "SUPER_ADMIN",
@@ -86,7 +88,11 @@ function fakeRequest(
     ip: "203.0.113.10",
     server: {
       container: {
-        resolve: (token: symbol) => (token === TOKENS.AdminAuthService ? adminAuthService : null),
+        resolve: (token: symbol) => {
+          if (token === TOKENS.AdminAuthService) return adminAuthService;
+          const sessions: symbol[] = [TOKENS.AdminSessionState, TOKENS.CustomerSessionState];
+          return sessions.includes(token) ? makeSessionStateDouble() : null;
+        },
       },
     },
     customerUser: undefined as unknown,
@@ -97,6 +103,7 @@ function fakeRequest(
 function customerToken(): string {
   return signCustomerAccessToken({
     sub: "customer-1",
+    sid: FIXTURE_SESSION_ID,
     accountId: CUSTOMER_ACCOUNT_ID,
     roleId: "role-owner",
     roleName: "OWNER",

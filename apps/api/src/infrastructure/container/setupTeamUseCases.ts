@@ -6,6 +6,7 @@
  */
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
+import { createLogger } from "../../lib/logger.js";
 import type { TeamInvitationMailer } from "@core/domain/repositories/TeamInvitationMailer.js";
 import type { PlatformCredentialReader } from "@core/domain/repositories/PlatformCredentialReader.js";
 import type { PostRepository } from "@core/domain/index.js";
@@ -181,7 +182,9 @@ export function setupTeamUseCases(container: Container): void {
       new NotifyMentionedUsersService(
         new NotificationDispatchAdapter(
           container.resolve<CreateNotificationUseCase>(TOKENS.CreateNotificationUseCase)
-        )
+        ),
+        container.resolve<CustomerUserRepository>(TOKENS.CustomerUserRepository),
+        createLogger("mention-notifications")
       ),
     true
   );

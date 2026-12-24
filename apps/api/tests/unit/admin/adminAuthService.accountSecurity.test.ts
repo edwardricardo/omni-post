@@ -460,12 +460,15 @@ describe("AdminAuthService.logout", () => {
     [
       "an access token in the place of the refresh token",
       () =>
-        tokens.generateAccessToken({
-          id: ADMIN_ID,
-          email: ADMIN_EMAIL,
-          name: "Owner Admin",
-          role: "ADMIN",
-        } as Parameters<TokenService["generateAccessToken"]>[0]),
+        tokens.generateAccessToken(
+          {
+            id: ADMIN_ID,
+            email: ADMIN_EMAIL,
+            name: "Owner Admin",
+            role: "ADMIN",
+          } as Parameters<TokenService["generateAccessToken"]>[0],
+          SESSION_ID
+        ),
     ],
   ])(
     "refuses %s with INVALID_TOKEN, closes nothing and records nothing",

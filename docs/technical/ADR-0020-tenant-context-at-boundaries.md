@@ -32,6 +32,11 @@ gaps were found while extending the rollout (engram `tenant-guard/slice6-coverag
    - **Pre-authentication routes** — SSO SAML/OIDC `metadata`/`login`/`callback`
      take `accountId` from the URL; the user is not logged in, so no middleware
      binds a context.
+
+     > Read on 2026-12-24: the SAML routes left the tree. The pre-authentication routes are the two
+     > of OIDC, `/auth/oidc/:accountId/login` and `/callback`, and the decision stands for them and
+     > for SAML when it is built again (plan items A-TEAM-08 and A-TEAM-09).
+
    - **Admin routes** — `adminAuthMiddleware` binds **no** `TenantContext` (verified);
      every admin handler touching an enrolled model is context-less.
    - **Background surfaces** — BullMQ consumers, scheduler ticks, saga steps, worker

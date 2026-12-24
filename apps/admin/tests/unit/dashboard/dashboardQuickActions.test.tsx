@@ -84,7 +84,6 @@ describe("dashboard quick actions", () => {
         .getAllByRole("link")
         .map((link) => [link.getAttribute("aria-label"), link.getAttribute("href")])
     ).toEqual([
-      [quick.manageAccounts, "/accounts"],
       [quick.subscriptions, "/subscriptions"],
       [quick.analytics, "/analytics"],
       [quick.systemLogs, "/logs"],

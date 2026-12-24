@@ -187,9 +187,7 @@ export * from "./repositories/MentionRepository.js";
 
 // Auth / customer-auth: SSO config entities, repository ports
 export * from "./entities/OidcConfiguration.js";
-export * from "./entities/SamlConfiguration.js";
 export * from "./repositories/OidcConfigurationRepository.js";
-export * from "./repositories/SamlConfigurationRepository.js";
 export * from "./repositories/AdminUserRepository.js";
 export * from "./repositories/AdminSessionRepository.js";
 

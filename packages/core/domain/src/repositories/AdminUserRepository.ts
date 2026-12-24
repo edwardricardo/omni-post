@@ -18,10 +18,9 @@ export interface AdminUserCreateInput {
   passwordHash: string;
   name: string;
   roleId: string;
-  emailVerified?: boolean;
   /**
-   * When true, the administrator must set a new password before doing anything else: both
-   * password sign-ins refuse to open a session until it is changed. That refusal is the only
+   * When true, the administrator must set a new password before doing anything else: the
+   * password sign-in refuses to open a session until it is changed. That refusal is the only
    * check of the mark, so code that sets the mark on an administrator who already exists ends
    * that administrator's sessions in the same write: nothing else refuses a session opened
    * before the mark. Marking one who exists is an update: `AdminUserUpdate` states the rule there.
@@ -41,11 +40,9 @@ export interface AdminUserCreateInput {
 export interface AdminUserUpdate {
   name?: string;
   email?: string;
-  passwordHash?: string;
   roleId?: string;
   isActive?: boolean;
   emailVerified?: boolean;
-  lastLoginAt?: Date;
   mfaEnabled?: boolean;
   mfaSecret?: string | null;
   passwordResetToken?: string | null;
@@ -96,21 +93,13 @@ export interface AdminUserRepositoryPort {
   findByEmail(email: string): Promise<Result<AdminUserDto, "NOT_FOUND">>;
 
   /**
-   * Find an admin user by email including credential material. For the login
-   * flow only. Email comparison is case-insensitive.
+   * Find an admin user by email including credential material, for a caller that
+   * compares it. Email comparison is case-insensitive.
    *
    * @param email - Email address to look up
    * @returns Ok(user) when found, Err("NOT_FOUND") otherwise
    */
   findCredentialsByEmail(email: string): Promise<Result<AdminUserCredentialsDto, "NOT_FOUND">>;
-
-  /**
-   * Validate that a given user is active (synchronous guard).
-   *
-   * @param user - AdminUserDto record already retrieved from storage
-   * @returns Ok(undefined) when active, Err("USER_INACTIVE") when not
-   */
-  validateActive(user: AdminUserDto): Result<void, "USER_INACTIVE">;
 
   /**
    * List every admin user (active and inactive), oldest first. For the admin

@@ -131,6 +131,27 @@ The admin access token lasts 15 minutes; two places renew it with the `admin-ref
 - **Page loads**: when the dashboard layout cannot verify the token it redirects to `GET /api/auth/refresh` (`app/api/auth/refresh/route.ts`), which refreshes and redirects to the admin root, or clears every auth cookie and redirects to login. It takes no return target, so no link can send a signed-in admin to another origin (CWE-601).
 - **API calls**: the backend proxy retries a request once after a refresh when the backend answers 401 with error code `TOKEN_EXPIRED`; any other 401, or a failed refresh, is passed through.
 
+The renewal answers the same refresh token, not a new one. It is refused with 401 when the session is closed or has expired, and with 403 when the CSRF token is not the session's or the administrator is inactive.
+
+A Member's session is renewed by a timer in the auth context every twelve minutes, through `POST /auth/customer/refresh`. The renewal issues a new token pair in the same session, and an earlier refresh token keeps renewing until the session closes or that token expires. The client proxy renews on no answer of its own.
+
+## Session State on Every Request
+
+Each access token names its session in the claim `sid`, and one without it is refused. Once the signature verifies, and before the request has a principal, every guard reads the state of that session (`admitAdministrator` and `admitMember`, `apps/api/src/auth/sessionStateGuard.ts`):
+
+| State of the session                          | An administrator is answered | A Member is answered                      |
+| --------------------------------------------- | ---------------------------- | ----------------------------------------- |
+| Open, the subject active and in the same role | the route's answer           | the route's answer                        |
+| Closed                                        | 401 `SESSION_REVOKED`        | 401, the one answer to each refused token |
+| Its subject is inactive                       | 401 `ACCOUNT_INACTIVE`       | the same 401                              |
+| Its subject no longer exists                  | 401 `INVALID_TOKEN`          | the same 401                              |
+| Its subject's role changed                    | 401 `TOKEN_EXPIRED`          | the same 401                              |
+| The store does not answer                     | 503                          | 503                                       |
+
+- **An administrator's session** is its `AdminSession` row, read with the administrator's active flag and role in one query (`PrismaAdminSessionStateAdapter`). `TOKEN_EXPIRED` makes the admin proxy renew, and the renewal reads the new role.
+- **A Member's session** has no row. Its end is a marker in Redis, kept for seven days and an hour, which the guard reads before the Member's row (`PrismaCustomerSessionStateAdapter`). The marker's port tells "no marker" from "no answer" (`SessionRevocationPort`), and the renewal and the sign-out answer 503 too when Redis does not answer.
+- No cached value takes part in the decision.
+
 ## Proxy Pattern
 
 All client-side API calls route through a Next.js API proxy route. This allows the server to read httpOnly cookies and inject authentication headers before forwarding requests to the backend.
@@ -291,12 +312,12 @@ All routes are in `apps/api/src/auth/customerAuthRoutes.ts`; the client app reac
 | `/auth/customer/login`                  | POST   | Authenticate (step 1)         | `{ email, password, accountSlug? }`                                           | `{ ok: true, data: { user, account, accessToken, refreshToken } }` or `{ ok: true, data: { mfaRequired, challengeToken, expiresInSeconds } }` |
 | `/auth/customer/login/mfa`              | POST   | Complete MFA login (step 2)   | `{ challengeToken, code }`                                                    | `{ ok: true, data: { user, account, accessToken, refreshToken } }`                                                                            |
 | `/auth/customer/me`                     | GET    | Get current user              | `Authorization: Bearer <token>`                                               | `{ ok: true, data: { user } }`                                                                                                                |
-| `/auth/customer/logout`                 | POST   | Revoke the session            | `Authorization: Bearer <token>`, `{ refreshToken? }`                          | `{ ok: true, data: { message } }`                                                                                                             |
+| `/auth/customer/logout`                 | POST   | Revoke the session            | `{ refreshToken? }`                                                           | `{ ok: true, data: { message } }`                                                                                                             |
 | `/auth/customer/refresh`                | POST   | Refresh tokens                | `{ refreshToken }`                                                            | `{ ok: true, data: { accessToken, refreshToken } }`                                                                                           |
 | `/auth/customer/request-password-reset` | POST   | Send a password-reset message | `{ email }`                                                                   | `{ ok: true, data: { message } }`                                                                                                             |
 | `/auth/customer/reset-password`         | POST   | Set a new password            | `{ token, newPassword }`                                                      | `{ ok: true, data: { message } }`                                                                                                             |
 
-> **Note:** the public `POST /auth/register` admin-creation endpoint was removed for CWE-269 (privilege escalation via a client-supplied `role`; PR #126). Client-app user registration uses `POST /auth/customer/register`; admin users are provisioned only via `AuthService.registerAdmin` (seed/bootstrap), never a public route.
+> **Note:** the public `POST /auth/register` admin-creation endpoint was removed for CWE-269 (privilege escalation via a client-supplied `role`; PR #126). Client-app user registration uses `POST /auth/customer/register`; the first administrator is created by the command `create-first-admin` (`CreateFirstAdministratorUseCase`) and every other one by an administrator who holds the permission, through `POST /admin/users` (`CreateAdministratorUseCase`), never by a public route.
 
 ### Admin Auth Endpoints
 
@@ -349,12 +370,13 @@ A seed has 160 bits, the length RFC 4226 §4 recommends, and one shorter than 12
 
 ### Accepted residuals of the single-use claims
 
-Each single-use credential is consumed by one compare-and-swap the database serialises. Four costs of that design are accepted, and each is named at its site so a reader meets it where the code is; a change that closes one updates its site and this list.
+Each single-use credential is consumed by one compare-and-swap the database serialises. Three costs of that design are accepted, and each is named at its site so a reader meets it where the code is; a change that closes one updates its site and this list.
 
 - **Admin password reset confirm.** The `PASSWORD_RESET_COMPLETED` security event and the session revocation run after the claim, outside it: a throw in either leaves the password already changed while the caller receives a 500 (`apps/api/src/admin/auth/PasswordService.ts:381-385`).
-- **Admin refresh rotation.** Two concurrent refreshes of one token, the two-tabs case, leave one winner, and the losing tab signs in again. A detected replay is refused without revoking the rest of the session family, so where the loser was the legitimate holder the other pair stays live until it expires (`apps/api/src/auth/authServiceSession.ts:184-190`; [runbook](../runbooks/alert-admin-refresh-token-replay.md)). Family revocation has no owner yet (the plan row DEF-153, `docs/product/plan/chain.md`).
 - **Backup-code sibling claims.** Two concurrent verifications of different backup codes for the same user can collide: the refused one raises the `MFA_BACKUP_CODE_REUSE_REJECTED` audit event and the reuse alarm it did not earn, but its code stays unconsumed and a retry succeeds (`packages/ports/src/MfaUserRepositoryPort.ts:106-112`; [runbook](../runbooks/alert-mfa-backup-code-reuse.md)).
 - **The used-index filter is a cost optimisation, not the control.** `MfaService` skips a backup-code index its snapshot already shows consumed only to save argon2 work; the snapshot predates the hashing window, so it is stale exactly when it would matter. The adapter claim is the single-use authority, and removing the skip changes cost and nothing else (`apps/api/src/admin/auth/MfaService.ts:251-257`).
+
+A refresh token is not a single-use credential in either application: the admin renewal answers the same one, and a Member's earlier ones keep renewing until the session closes. Rotation with reuse detection is the plan rows DEF-164, for administrators, and `core-refresh-no-rotation-02`, for Members (`docs/product/plan/chain.md`).
 
 ### CSRF Protection
 
@@ -402,10 +424,18 @@ const data = body.ok ? body.data : undefined;
 
 The two applications log out through different paths:
 
-- **Client:** the auth context's `logout()` calls `POST /api/backend/auth/customer/logout` (`lib/auth/authApi.ts`); the backend proxy adds the refresh token from `customer-refresh`, forwards the call to `POST /auth/customer/logout`, which revokes the session, and clears both cookies whatever the backend answered.
+- **Client:** the auth context's `logout()` calls `POST /api/backend/auth/customer/logout` (`lib/auth/authApi.ts`); the backend proxy adds the refresh token from `customer-refresh`, forwards the call to `POST /auth/customer/logout`, which verifies who signed that token, asks for no access token and revokes the session, and clears both cookies whatever the backend answered.
 - **Admin:** the sidebar's form posts to the portal's route `POST /api/auth/logout` (`app/api/auth/logout/route.ts`), which sends the refresh token from `admin-refresh` to `POST /admin/auth/logout`, clears the three cookies with `clearAuthCookies()` and redirects to the sign-in. The route is outside the session gate (`proxy.ts`), which redirects every request without the 15-minute `admin-session` cookie, a Server Action's included, so a sign-out closes the session from a page left open longer than that too. It refuses a request whose `Origin` is not the portal's.
 
-Both are idempotent: even if the backend logout fails, the cookies are still deleted, so the user is logged out locally. In both, an access token already issued stays valid until it expires.
+Both are idempotent: even if the backend logout fails, the cookies are still deleted, so the user is logged out locally. When the backend did close the session, the guards refuse every access token already issued in it from the next request on. When it could not (a Member's sign-out answers 503 while Redis does not answer), the tokens stay valid until they expire.
+
+## When an administrator's refresh token is suspected to have leaked
+
+1. **Close every session of the administrator.** Each of these does it, and the guards refuse the access tokens of a closed session from the next request on ([Session State on Every Request](#session-state-on-every-request)):
+   - the administrator changes its password, or resets it;
+   - another administrator deactivates it (Users, in the Admin), and reactivates it once the matter is settled.
+2. **Read what the session did.** The `AuditLog` rows of the administrator hold its sign-ins (`LOGIN_SUCCESS`) with their address and user agent, its sign-outs (`LOGOUT`) and its actions.
+3. **Review its second factor**, and escalate to the security team: the administrators' surface is the most privileged of the system.
 
 ## Troubleshooting
 

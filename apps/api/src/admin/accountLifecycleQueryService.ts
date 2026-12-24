@@ -1,7 +1,6 @@
 /**
  * @file accountLifecycleQueryService.ts
- * @description Handles read-only queries for admin account management:
- *              listing with filters/pagination and aggregate statistics.
+ * @description Lists the administrators' accounts with filters and pagination.
  * @layer infrastructure
  */
 
@@ -11,26 +10,23 @@ import { logger } from "../lib/logger.js";
 
 const adminLogger = logger.child({ module: "admin" });
 import type { AdminRoleKind } from "@core/domain/repositories/ReadModelDtos.js";
-import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
-import type { AdminSessionDto } from "@core/domain/repositories/AdminSessionRepository.js";
 import { BaseService } from "../services/BaseService.js";
-import type { AccountProfile, AccountFilters, AccountStats } from "./accountLifecycleTypes.js";
+import type { AccountProfile, AccountFilters } from "./accountLifecycleTypes.js";
 
 // ---------------------------------------------------------------------------
 // Internal helper — maps a Prisma AdminUser row to the public AccountProfile
-// shape.  Shared with AccountLifecycleService via import so both modules stay
-// in sync without duplicating the logic.
+// shape.
 // ---------------------------------------------------------------------------
 
 /**
  * @function mapAdminUserToProfile
  * @description Maps a Prisma AdminUser row to the public AccountProfile DTO, joining the
- *              required derived fields. Shared between AccountLifecycle services to avoid drift.
+ *              required derived fields.
  * @param prisma - Prisma client (for the derived fields)
  * @param user - Raw AdminUser row
  * @returns AccountProfile DTO
  */
-export async function mapAdminUserToProfile(
+async function mapAdminUserToProfile(
   prisma: PrismaClient,
   user: {
     id: string;
@@ -78,21 +74,12 @@ export class AccountLifecycleQueryService extends BaseService {
   }
 
   /**
-   * Map an admin user (optionally with preloaded sessions) to the public
-   * AccountProfile shape, resolving the active session count when sessions
-   * are not provided.
-   *
-   * @param user - Admin user DTO, optionally carrying preloaded sessions
-   * @returns The mapped AccountProfile
-   */
-  async mapUserToProfile(
-    user: AdminUserDto & { sessions?: AdminSessionDto[] }
-  ): Promise<AccountProfile> {
-    return mapAdminUserToProfile(this.prisma, user);
-  }
-
-  /**
-   * List accounts with filtering and pagination
+   * @method listAccounts
+   * @description Lists the administrators a page at a time, newest first.
+   * @param filters - What the administrators listed must match; none lists them all
+   * @param page - The page, from 1
+   * @param limit - How many administrators a page holds
+   * @returns The page and the total that matches, or `DATABASE_ERROR`
    */
   async listAccounts(
     filters: AccountFilters = {},
@@ -184,65 +171,6 @@ export class AccountLifecycleQueryService extends BaseService {
       });
     } catch (error: unknown) {
       adminLogger.error({ err: error }, "List accounts error");
-      return err("DATABASE_ERROR");
-    }
-  }
-
-  /**
-   * Get account statistics
-   */
-  async getAccountStats(): Promise<Result<AccountStats, "DATABASE_ERROR">> {
-    try {
-      const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
-      const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
-
-      const [
-        totalAccounts,
-        activeAccounts,
-        emailVerifiedAccounts,
-        mfaEnabledAccounts,
-        recentLogins,
-        recentRegistrations,
-        roleStats,
-      ] = await Promise.all([
-        this.prisma.adminUser.count(),
-        this.prisma.adminUser.count({ where: { isActive: true } }),
-        this.prisma.adminUser.count({ where: { emailVerified: true } }),
-        this.prisma.adminUser.count({ where: { mfaEnabled: true } }),
-        this.prisma.adminUser.count({ where: { lastLoginAt: { gte: sevenDaysAgo } } }),
-        this.prisma.adminUser.count({ where: { createdAt: { gte: thirtyDaysAgo } } }),
-        this.prisma.adminUser.groupBy({
-          by: ["roleId"],
-          _count: { id: true },
-        }),
-      ]);
-
-      // Resolve role names from IDs
-      const roles = await this.prisma.role.findMany({ where: { isActive: true } });
-      const roleNameById = new Map(roles.map((r) => [r.id, r.name]));
-
-      const accountsByRole: Record<string, number> = {};
-      for (const role of roles) {
-        accountsByRole[role.name] = 0;
-      }
-
-      roleStats.forEach((stat) => {
-        const roleName = roleNameById.get(stat.roleId) ?? stat.roleId;
-        accountsByRole[roleName] = stat._count.id;
-      });
-
-      return ok({
-        totalAccounts,
-        activeAccounts,
-        inactiveAccounts: totalAccounts - activeAccounts,
-        emailVerifiedAccounts,
-        mfaEnabledAccounts,
-        accountsByRole,
-        recentLogins,
-        recentRegistrations,
-      });
-    } catch (error: unknown) {
-      adminLogger.error({ err: error }, "Get account stats error");
       return err("DATABASE_ERROR");
     }
   }

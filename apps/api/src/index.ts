@@ -124,8 +124,6 @@ import {
   StorageHealthChecker,
 } from "@monitoring/health-checks";
 import { providerRegistry } from "./providers/providerRegistry.js";
-import { authRoutes } from "./auth/authRoutes.js";
-import { setRedisInstance } from "./auth/redisSessionHelpers.js";
 import { auditRoutes } from "./audit/auditRoutes.js";
 import { mfaRoutes } from "./auth/mfaRoutes.js";
 import { rbacRoutes } from "./auth/rbacRoutes.js";
@@ -146,6 +144,7 @@ import { settingsRoutes } from "./settings/settingsRoutes.js";
 import { outboxAdminRoutes } from "./outbox/outboxAdminRoutes.js";
 import { registerOAuthRoutes } from "./auth/providerOAuth.js";
 import { setupContainer } from "./infrastructure/container/setup.js";
+import { resolveAdministratorManagement } from "./infrastructure/container/setupAdministratorUseCases.js";
 import { TOKENS } from "./infrastructure/container/types.js";
 import type { OutboxRelay } from "./infrastructure/outbox/OutboxRelay.js";
 import type { OutboxCleaner } from "./infrastructure/outbox/OutboxCleaner.js";
@@ -186,7 +185,6 @@ import { assetRoutes } from "./assets/assetRoutes.js";
 import { zapierRoutes } from "./integrations/zapierRoutes.js";
 import { makeRoutes } from "./integrations/makeRoutes.js";
 import { taskRoutes } from "./tasks/taskRoutes.js";
-import { samlRoutes } from "./auth/samlRoutes.js";
 import { oidcRoutes } from "./auth/oidcRoutes.js";
 import { customReportRoutes } from "./custom-reports/customReportRoutes.js";
 import { customerAuthRoutes } from "./auth/customerAuthRoutes.js";
@@ -299,9 +297,6 @@ async function createApp(): Promise<FastifyInstance> {
 
   // Initialize Redis for advanced rate limiting
   const redis = createApiRedisConnection(createLogger("redis"));
-
-  // Initialize unified authentication service with Redis
-  setRedisInstance(redis);
 
   // Build the Prometheus-backed metrics collector BEFORE the container so it
   // can be registered as a singleton and resolved by infra wiring that emits
@@ -538,13 +533,12 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(billingWebhookRoutes);
 
   // Register all route modules
-  await typedApp.register(authRoutes);
   await typedApp.register(auditRoutes);
   await typedApp.register(mfaRoutes);
   await typedApp.register(rbacRoutes);
   await typedApp.register(accountLifecycleRoutes);
   await typedApp.register(pricingRoutes);
-  await typedApp.register(adminUserRoutes);
+  await typedApp.register(adminUserRoutes, resolveAdministratorManagement(container));
   await typedApp.register(adminAuthRoutes);
   await typedApp.register(adminAnalyticsRoutes);
   await typedApp.register(schedulingRoutes);
@@ -601,7 +595,6 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(zapierRoutes);
   await typedApp.register(makeRoutes);
   await typedApp.register(taskRoutes);
-  await typedApp.register(samlRoutes);
   await typedApp.register(oidcRoutes);
   await typedApp.register(customReportRoutes);
   await typedApp.register(schedulingClientRoutes);

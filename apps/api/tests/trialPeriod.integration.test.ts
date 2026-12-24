@@ -6,13 +6,6 @@
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { AuthService } from "../src/auth/authService.js";
-import { MfaService } from "../src/admin/auth/MfaService.js";
-import { PrismaAdminMfaUserRepository } from "../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js";
-import { PrismaCustomerMfaUserRepository } from "../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js";
-import { PrismaAdminUserRepository } from "../src/infrastructure/repositories/PrismaAdminUserRepository.js";
-import { PrismaRoleRepository } from "../src/infrastructure/repositories/PrismaRoleRepository.js";
-import { PrismaAdminSessionRepository } from "../src/infrastructure/repositories/PrismaAdminSessionRepository.js";
 import { BillingService } from "@core/billing/BillingService.js";
 import { SubscriptionPlanService } from "@core/billing/SubscriptionPlanService.js";
 import { SubscriptionStatsService } from "@core/billing/SubscriptionStatsService.js";
@@ -27,6 +20,7 @@ import { PrismaSubscriptionStatsQueryRepository } from "../src/infrastructure/re
 import { PrismaProjectQueryRepository } from "../src/infrastructure/repositories/PrismaProjectQueryRepository.js";
 import { PrismaAuditLogRepository } from "../src/infrastructure/repositories/PrismaAuditLogRepository.js";
 import { AuditEmitterAdapter } from "../src/services/AuditEmitterAdapter.js";
+import { makeAdministratorFixtures } from "./integration/helpers/administratorFixtures.js";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
 
 /**
@@ -35,22 +29,7 @@ import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.j
  */
 const prisma = createSeedPrismaClient();
 
-const adminUserRepo = new PrismaAdminUserRepository(prisma);
-const roleRepo = new PrismaRoleRepository(prisma);
-const sessionRepo = new PrismaAdminSessionRepository(prisma);
-const mfaService = new MfaService(
-  new PrismaAdminMfaUserRepository(prisma),
-  new PrismaCustomerMfaUserRepository(prisma),
-  new PrismaAuditLogRepository(prisma)
-);
-const authService = new AuthService(
-  prisma,
-  adminUserRepo,
-  mfaService,
-  roleRepo,
-  sessionRepo,
-  new PrismaAuditLogRepository(prisma)
-);
+const administrators = makeAdministratorFixtures(prisma);
 
 // Build the subscription facade from real Prisma adapters (integration: real DB)
 const auditEmitter = new AuditEmitterAdapter(new PrismaAuditLogRepository(prisma));
@@ -109,19 +88,7 @@ describe("Trial Period Management", () => {
 
   before(async () => {
     // Create super admin user for testing
-    const superAdminResult = await authService.registerAdmin(
-      `super-admin-trial-${Date.now()}@example.com`,
-      "password123",
-      "Super Admin User",
-      "SUPER_ADMIN"
-    );
-
-    assert.ok(
-      superAdminResult.ok,
-      `Failed to create super admin user: ${superAdminResult.ok ? "" : superAdminResult.error}`
-    );
-    if (!superAdminResult.ok) return;
-    superAdminUserId = superAdminResult.value.id;
+    superAdminUserId = (await administrators.create("SUPER_ADMIN")).id;
   });
 
   after(async () => {

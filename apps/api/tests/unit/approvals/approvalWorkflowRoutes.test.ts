@@ -33,6 +33,7 @@ const { approvalWorkflowRoutes } = await import("../../../src/approvals/approval
 const { Container } = await import("../../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../../src/infrastructure/container/types.js");
 const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
+const { registerLiveSessions } = await import("../helpers/sessionStateDouble.js");
 const { UseCaseError, USE_CASE_ERRORS } = await import("@core/application/UseCase.js");
 
 // ---------------------------------------------------------------------------
@@ -85,6 +86,7 @@ function makeUpdateBody(overrides: Record<string, unknown> = {}) {
 function makeBearer(): string {
   return `Bearer ${signCustomerAccessToken({
     sub: "customer-approvals-1",
+    sid: "fixture-session",
     accountId: ACCOUNT_ID,
     roleId: "role-owner",
     roleName: "OWNER",
@@ -101,6 +103,7 @@ async function createTestApp() {
   container.registerInstance(TOKENS.UpdateApprovalWorkflowUseCase, useCases.update);
   container.registerInstance(TOKENS.DeleteApprovalWorkflowUseCase, useCases.remove);
   container.registerInstance(TOKENS.ListApprovalWorkflowsQuery, useCases.list);
+  registerLiveSessions(container);
   localApp.decorate("container", container);
   await localApp.register(approvalWorkflowRoutes);
   await localApp.ready();

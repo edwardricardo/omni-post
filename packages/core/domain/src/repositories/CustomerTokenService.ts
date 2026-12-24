@@ -1,7 +1,7 @@
 /**
  * @file CustomerTokenService.ts
- * @description Port for the customer-facing token lifecycle (issue, verify and
- *              decode refresh tokens). Application use cases depend on this
+ * @description Port for the customer-facing token lifecycle (issue and verify
+ *              tokens). Application use cases depend on this
  *              interface; the infrastructure adapter wraps the concrete JWT
  *              implementation. Scoped to customer tokens — admin tokens use a
  *              separate secret and are out of this contract.
@@ -14,6 +14,11 @@ import { type Result } from "@shared/types";
 export interface CustomerAccessClaims {
   /** CustomerUser.id */
   sub: string;
+  /**
+   * The session the token is issued in, the same id its refresh token carries: the guards refuse
+   * the token once that session is closed.
+   */
+  sid: string;
   /** Account ID — always present for multi-tenant isolation */
   accountId: string;
   /** CustomerRole.id */
@@ -77,11 +82,12 @@ export interface CustomerTokenService {
    */
   verifyRefreshToken(token: string): Result<CustomerRefreshClaims, TokenVerifyError>;
   /**
-   * Decode a refresh token WITHOUT verifying its signature or expiry, used to
-   * revoke a session even for expired/malformed tokens. Returns null when the
-   * token cannot be parsed into refresh claims.
+   * Verify a refresh token's signature and type, whether or not it has expired,
+   * to close the session it names: a newer token of that session may still be
+   * alive. It proves who issued the token and nothing else, so it never backs a
+   * renewal.
    */
-  decodeRefreshToken(token: string): CustomerRefreshClaims | null;
+  verifyRefreshTokenToClose(token: string): Result<CustomerRefreshClaims, TokenVerifyError>;
 
   /**
    * Sign a short-lived customer login MFA challenge token. Pins issuer +

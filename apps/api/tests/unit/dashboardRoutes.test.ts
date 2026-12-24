@@ -7,8 +7,6 @@
 
 import { describe, it, beforeAll, afterAll, expect, vi } from "vitest";
 import { createMockPrismaModule, createStore, buildModelMock } from "./helpers/mockPrisma.js";
-import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
-import type { ApiMetrics } from "../../src/metrics/apiMetrics.js";
 
 // ---------------------------------------------------------------------------
 // Mock setup
@@ -59,27 +57,9 @@ vi.mock("../../src/lib/logger.js", () => {
 
 const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
-const fastifyCookie = (await import("@fastify/cookie")).default;
 const { dashboardRoutes } = await import("../../src/admin/dashboardRoutes.js");
-const { authRoutes } = await import("../../src/auth/authRoutes.js");
 const { createRouteTestContainer } = await import("./helpers/testContainer.js");
-const { TOKENS } = await import("../../src/infrastructure/container/types.js");
-await import("./admin/adminTestHelper.js");
-const { AuthService, setRedisInstance } = await import("../../src/auth/authService.js");
-const { MfaService } = await import("../../src/admin/auth/MfaService.js");
-const { PrismaAdminMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
-const { PrismaCustomerMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js");
-const { PrismaAdminUserRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
-const { PrismaRoleRepository } =
-  await import("../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
-
-// Ensure no Redis for unit tests
-setRedisInstance(null as never);
+const { generateAdminToken } = await import("./admin/adminTestHelper.js");
 
 // ---------------------------------------------------------------------------
 // Test setup
@@ -100,35 +80,10 @@ async function createTestApp() {
 
   const container = createRouteTestContainer({ prisma: mockPrisma.prisma as never });
 
-  // Wire up AuthService so authRoutes can register/login
-  const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
-  const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-  const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
-  const metrics = container.resolve<ApiMetrics>(TOKENS.ApiMetrics);
-  const mfaSvc = new MfaService(
-    new PrismaAdminMfaUserRepository(mockPrisma.prisma as never),
-    new PrismaCustomerMfaUserRepository(mockPrisma.prisma as never),
-    new InMemoryAuditLogRepository(),
-    undefined,
-    metrics
-  );
-  const authSvc = new AuthService(
-    mockPrisma.prisma,
-    adminUserRepo,
-    mfaSvc,
-    roleRepo,
-    sessionRepo,
-    new InMemoryAuditLogRepository(),
-    metrics
-  );
-  container.registerInstance(TOKENS.AuthService, authSvc);
-
   app.decorate("container", container);
-  await app.register(fastifyCookie);
-  await app.register(authRoutes);
   await app.register(dashboardRoutes);
   await app.ready();
-  return { app, authSvc };
+  return { app };
 }
 
 describe("dashboardRoutes Unit Tests", () => {
@@ -136,32 +91,18 @@ describe("dashboardRoutes Unit Tests", () => {
     const result = await createTestApp();
     app = result.app;
 
-    // The public POST /auth/register route was removed (CWE-269). Create the
-    // admin user directly via the service, then log in to obtain a token.
-    await result.authSvc.registerAdmin(
-      adminEmail,
-      "TestPassword123!",
-      "Admin Dashboard User",
-      "ADMIN"
-    );
-    const adminLoginRes = await app.inject({
-      method: "POST",
-      url: "/auth/login",
-      payload: { email: adminEmail, password: "TestPassword123!" },
+    adminToken = generateAdminToken({
+      id: `admin-${timestamp}`,
+      email: adminEmail,
+      name: "Admin Dashboard User",
+      role: "ADMIN",
     });
-    const adminBody = JSON.parse(adminLoginRes.body);
-    adminToken = adminBody.data?.accessToken || "";
-
-    // Create support user via AuthService (SUPPORT role not accepted by register route)
-    await result.authSvc.registerAdmin(supportEmail, "TestPassword123!", "Support User", "SUPPORT");
-    const supportLoginResult = await result.authSvc.login(
-      { email: supportEmail, password: "TestPassword123!" },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (supportLoginResult.ok && "tokens" in supportLoginResult.value) {
-      supportToken = supportLoginResult.value.tokens.accessToken;
-    }
+    supportToken = generateAdminToken({
+      id: `support-${timestamp}`,
+      email: supportEmail,
+      name: "Support User",
+      role: "SUPPORT",
+    });
   });
 
   afterAll(async () => {

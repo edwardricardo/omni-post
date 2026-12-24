@@ -20,7 +20,11 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -30,15 +34,6 @@ interface Fixture {
   messageId: string;
   authHeader: string;
 }
-
-const tokenFor = (sub: string, accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 
 async function postJson(
   path: string,
@@ -70,6 +65,7 @@ function counterValue(metrics: string, line: string): number {
 
 describe("Send reply guardrail integration", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -80,6 +76,7 @@ describe("Send reply guardrail integration", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `guardrail-int-${Date.now()}`;
 
     const account = await prisma.account.create({
@@ -92,6 +89,7 @@ describe("Send reply guardrail integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Guardrail",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
     const project = await prisma.project.create({
@@ -136,7 +134,7 @@ describe("Send reply guardrail integration", () => {
     fixture = {
       accountId: account.id,
       messageId: message.id,
-      authHeader: tokenFor(customerUser.id, account.id),
+      authHeader: memberBearerOf(customerUser),
     };
   });
 
@@ -147,6 +145,7 @@ describe("Send reply guardrail integration", () => {
     await prisma.channel.deleteMany({ where: { project: { accountId: fixture.accountId } } });
     await prisma.project.deleteMany({ where: { accountId: fixture.accountId } });
     await prisma.customerUser.deleteMany({ where: { accountId: fixture.accountId } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: fixture.accountId } });
     await prisma.$disconnect();
   });

@@ -4,24 +4,12 @@
  * @layer infrastructure
  */
 
-import type {
-  ConfigureOidcInput,
-  ConfigureSamlInput,
-  OidcConfig,
-  SamlConfig,
-  SsoProvider,
-} from "./types";
+import type { ConfigureOidcInput, OidcConfig } from "./types";
 
-export async function fetchSamlConfig(): Promise<SamlConfig | null> {
-  const res = await fetch("/api/backend/saml/config", {
-    credentials: "include",
-    cache: "no-store",
-  });
-  if (!res.ok) return null;
-  const body = (await res.json()) as { ok: boolean; data?: SamlConfig };
-  return body.ok && body.data ? body.data : null;
-}
-
+/**
+ * @description Reads the account's OIDC configuration.
+ * @returns The configuration, or `null` when there is none or it cannot be read
+ */
 export async function fetchOidcConfig(): Promise<OidcConfig | null> {
   const res = await fetch("/api/backend/oidc/config", {
     credentials: "include",
@@ -32,19 +20,11 @@ export async function fetchOidcConfig(): Promise<OidcConfig | null> {
   return body.ok && body.data ? body.data : null;
 }
 
-export async function configureSaml(input: ConfigureSamlInput): Promise<SamlConfig> {
-  const res = await fetch("/api/backend/saml/config", {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    credentials: "include",
-    body: JSON.stringify(input),
-  });
-  if (!res.ok) throw new Error("Failed to configure SAML");
-  const body = (await res.json()) as { ok: boolean; data?: SamlConfig };
-  if (!body.ok || !body.data) throw new Error("SAML configuration failed");
-  return body.data;
-}
-
+/**
+ * @description Saves the account's OIDC configuration.
+ * @param input - The provider's address, the client's credentials and the claims to read
+ * @returns The stored configuration; it throws when the API refuses it
+ */
 export async function configureOidc(input: ConfigureOidcInput): Promise<OidcConfig> {
   const res = await fetch("/api/backend/oidc/config", {
     method: "PUT",
@@ -58,14 +38,7 @@ export async function configureOidc(input: ConfigureOidcInput): Promise<OidcConf
   return body.data;
 }
 
-export async function enableSaml(): Promise<void> {
-  const res = await fetch("/api/backend/saml/enable", {
-    method: "POST",
-    credentials: "include",
-  });
-  if (!res.ok) throw new Error("Failed to enable SAML SSO");
-}
-
+/** @description Turns OIDC sign-on on for the account; it throws when the API refuses. */
 export async function enableOidc(): Promise<void> {
   const res = await fetch("/api/backend/oidc/enable", {
     method: "POST",
@@ -74,8 +47,9 @@ export async function enableOidc(): Promise<void> {
   if (!res.ok) throw new Error("Failed to enable OIDC SSO");
 }
 
-export async function disableSso(provider: SsoProvider): Promise<void> {
-  const res = await fetch(`/api/backend/${provider}/disable`, {
+/** @description Turns single sign-on off for the account; it throws when the API refuses. */
+export async function disableSso(): Promise<void> {
+  const res = await fetch("/api/backend/oidc/disable", {
     method: "POST",
     credentials: "include",
   });

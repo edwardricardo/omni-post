@@ -16,6 +16,7 @@ import { TeamPage } from "@/components/team/TeamPage";
 import { InviteMemberModal } from "@/components/team/InviteMemberModal";
 import { useTeamMembers } from "@/hooks/api/useTeam";
 
+/** The Organization's Members and, for the roles that may invite, the invitation form. */
 export default function TeamSettingsPage() {
   const t = useTranslations("settings");
   const { user } = useAuth();
@@ -53,7 +54,6 @@ export default function TeamSettingsPage() {
 
       <InviteMemberModal
         accountId={accountId}
-        invitedBy={userId}
         open={showInvite}
         onClose={() => setShowInvite(false)}
       />

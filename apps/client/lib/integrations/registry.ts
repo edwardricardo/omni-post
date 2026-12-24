@@ -50,18 +50,6 @@ export const INTEGRATIONS: IntegrationDefinition[] = [
     features: ["Import images and videos directly", "Browser-native Google Picker"],
   },
   {
-    id: "saml-sso",
-    name: "SAML 2.0 SSO",
-    description: "Enterprise single sign-on",
-    category: "security",
-    settingsPath: "/dashboard/settings/sso",
-    features: [
-      "Okta, Azure AD, Google Workspace support",
-      "SP-initiated login flow",
-      "Custom attribute mapping",
-    ],
-  },
-  {
     id: "oidc",
     name: "OpenID Connect",
     description: "Modern OAuth 2.0 SSO",

@@ -39,12 +39,16 @@ import assert from "node:assert/strict";
 import { totpCode } from "../unit/helpers/totp.js";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import { PrismaCustomerMfaUserRepository } from "../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js";
 import { PrismaAdminMfaUserRepository } from "../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js";
 import { PrismaAuditLogRepository } from "../../src/infrastructure/repositories/PrismaAuditLogRepository.js";
 import { MfaService } from "../../src/admin/auth/MfaService.js";
 import { MFA_SUBJECT_TYPE } from "@ports/core";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -60,16 +64,6 @@ interface Fixture {
    *  customer A's self-service operations never reach customer B's row. */
   customerBId: string;
   authHeaderB: string;
-}
-
-function tokenFor(sub: string, accountId: string): string {
-  return `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
 }
 
 async function postJson(path: string, authHeader: string, body: Record<string, unknown> = {}) {
@@ -96,7 +90,13 @@ interface SetupResponseBody {
 
 describe("Customer MFA persistence + route correctness (integration)", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
+  let ownerRoleId: string;
   let fixture: Fixture;
+
+  /** The header of a Member of this suite, all of whom hold the OWNER role. */
+  const tokenFor = (id: string, accountId: string): string =>
+    memberBearerOf({ id, accountId, roleId: ownerRoleId });
 
   before(async () => {
     const apiAvailable = await checkApiAvailable();
@@ -106,6 +106,8 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
+    ownerRoleId = await members.roleIdOf("OWNER");
     const tag = `mfa-customer-int-${Date.now()}`;
     const seededResetToken = `pending-reset-${tag}`;
 
@@ -119,6 +121,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
         passwordHash: "ignored-for-test",
         firstName: "MFA",
         lastName: "Tester",
+        roleId: ownerRoleId,
         // Simulate a pending password reset BEFORE MFA setup runs, so the
         // no-clobber scenario can assert it survives untouched.
         resetToken: seededResetToken,
@@ -137,6 +140,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
         passwordHash: "ignored-for-test",
         firstName: "MFA",
         lastName: "TesterB",
+        roleId: ownerRoleId,
       },
     });
 
@@ -155,6 +159,7 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
   after(async () => {
     if (!fixture) return;
     await prisma.customerUser.deleteMany({ where: { accountId: fixture.accountId } });
+    await members.remove();
     await prisma.account.deleteMany({
       where: { id: { in: [fixture.accountId, fixture.otherAccountId] } },
     });
@@ -220,15 +225,14 @@ describe("Customer MFA persistence + route correctness (integration)", () => {
 
   it("rejects a token whose accountId does not match its subject's real account", async () => {
     // The subject id is real (fixture.customerId), but the accountId claim
-    // points at a DIFFERENT account. The tenant guard auto-scopes
-    // `customerUser.findUnique({ where: { id } })` to the bound accountId, so
-    // this must resolve to NOT_FOUND (404) rather than leaking fixture's
-    // enrolled MFA state to a mismatched-account caller.
+    // points at a DIFFERENT account. The guard looks for the subject in the
+    // account the token names and finds none, so the request is refused (401)
+    // before the route could read fixture's enrolled MFA state.
     const spoofedHeader = tokenFor(fixture.customerId, fixture.otherAccountId);
 
     const response = await getJson("/auth/mfa/status", spoofedHeader);
 
-    assert.strictEqual(response.status, 404);
+    assert.strictEqual(response.status, 401);
   });
 
   it("a customer's full setup/disable cycle never reaches a different customer's row (same account)", async () => {

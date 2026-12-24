@@ -47,7 +47,11 @@ import { GenerateImageUseCase } from "@core/ai-image/GenerateImageUseCase.js";
 import { ListGeneratedImagesQuery } from "@core/ai-image/ListGeneratedImagesQuery.js";
 import { IncrementUsageUseCase } from "@core/usage/IncrementUsageUseCase.js";
 import { aiImageRoutes } from "../../src/ai-image/aiImageRoutes.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 const TAG = `genimg-iso-${Date.now()}`;
 const NOW = new Date();
@@ -74,21 +78,16 @@ const sentinelImageGen: ImageGenerationPort = {
   },
 };
 
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `genimg-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
   let base: PrismaClient;
   let app: FastifyInstance;
+  let members: MemberFixtures;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   async function seedTenant(name: string): Promise<Seeded> {
     const account = await base.account.create({
@@ -98,6 +97,7 @@ describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
         slug: `${TAG}-${name}-${randomUUID()}`,
       },
     });
+    await members.create(account.id);
     const project = await base.project.create({
       data: { accountId: account.id, name: `${TAG}-${name}-project` },
     });
@@ -147,6 +147,7 @@ describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
 
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
@@ -191,6 +192,7 @@ describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
 
     app = Fastify();
     app.decorate("container", container);
+    registerMemberSessionState(app, container);
     await app.register(aiImageRoutes);
     await app.ready();
   });
@@ -208,6 +210,7 @@ describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
     await base.project
       .deleteMany({ where: { accountId: { in: accountIds } } })
       .catch(() => undefined);
+    await members.remove().catch(() => undefined);
     await base.account.deleteMany({ where: { id: { in: accountIds } } }).catch(() => undefined);
     await base.$disconnect();
   });

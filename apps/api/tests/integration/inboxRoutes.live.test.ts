@@ -23,7 +23,11 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -41,15 +45,6 @@ interface Fixture {
   otherAuthHeader: string;
 }
 
-const tokenFor = (sub: string, accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 async function getJson(path: string, authHeader?: string) {
   const response = await fetch(`${API_URL}${path}`, {
     headers: authHeader ? { Authorization: authHeader } : {},
@@ -60,6 +55,7 @@ async function getJson(path: string, authHeader?: string) {
 
 describe("Client inbox routes integration (triage exposure)", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -70,6 +66,7 @@ describe("Client inbox routes integration (triage exposure)", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `inbox-int-${Date.now()}`;
 
     const account = await prisma.account.create({
@@ -82,6 +79,7 @@ describe("Client inbox routes integration (triage exposure)", () => {
         passwordHash: "ignored-for-test",
         firstName: "Inbox",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
     const project = await prisma.project.create({
@@ -167,6 +165,7 @@ describe("Client inbox routes integration (triage exposure)", () => {
         passwordHash: "ignored-for-test",
         firstName: "Other",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
     const otherProject = await prisma.project.create({
@@ -182,8 +181,8 @@ describe("Client inbox routes integration (triage exposure)", () => {
       conversationId: conversation.id,
       commentMessageId: commentMessage.id,
       mentionMessageId: mentionMessage.id,
-      authHeader: tokenFor(customerUser.id, account.id),
-      otherAuthHeader: tokenFor(otherCustomerUser.id, otherAccount.id),
+      authHeader: memberBearerOf(customerUser),
+      otherAuthHeader: memberBearerOf(otherCustomerUser),
     };
   });
 
@@ -196,6 +195,7 @@ describe("Client inbox routes integration (triage exposure)", () => {
     await prisma.channel.deleteMany({ where: { projectId: { in: projectIds } } });
     await prisma.project.deleteMany({ where: { accountId: { in: accountIds } } });
     await prisma.customerUser.deleteMany({ where: { accountId: { in: accountIds } } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
     await prisma.$disconnect();
   });

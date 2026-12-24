@@ -23,7 +23,6 @@ import { providersAdminClient } from "./api/clients/providersAdminClient";
 
 // Re-export types so consumers can import them from "@/lib/apiClient".
 export type {
-  AccountSummary,
   AuditLog,
   AuditLogFilters,
   DashboardStats,
@@ -42,7 +41,6 @@ export const api = {
   // Admin Dashboard
   admin: {
     getDashboardStats: dashboardClient.getDashboardStats,
-    getAccountSummary: dashboardClient.getAccountSummary,
     getAccounts: dashboardClient.getAccounts,
     getSubscriptionSummary: dashboardClient.getSubscriptionSummary,
   },

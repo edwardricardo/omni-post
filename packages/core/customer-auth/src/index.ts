@@ -34,7 +34,7 @@ export {
   type RefreshCustomerTokenError,
 } from "./RefreshCustomerTokenUseCase.js";
 
-export { LogoutCustomerUseCase, type LogoutCustomerError } from "./LogoutCustomerUseCase.js";
+export { LogoutCustomerUseCase } from "./LogoutCustomerUseCase.js";
 
 export {
   RequestPasswordResetUseCase,

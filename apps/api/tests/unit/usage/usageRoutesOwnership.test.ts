@@ -169,6 +169,7 @@ function tokenFor(accountId: string, role: SeededRole, label: string): string {
   const snapshot = makeCustomerRoleSnapshot(role);
   return signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId,
     roleId: snapshot.roleId,
     roleName: snapshot.roleName,

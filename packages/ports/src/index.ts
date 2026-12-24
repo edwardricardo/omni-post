@@ -18,6 +18,8 @@ export * from "./QueuePort.js";
 export * from "./QueuePortRegistry.js";
 export * from "./DeadLetterQueuePort.js";
 export * from "./SemanticLockPort.js";
+export * from "./SessionRevocationPort.js";
+export * from "./SessionStatePort.js";
 export * from "./RepoPort.js";
 export * from "./StoragePort.js";
 export * from "./PaymentAdapter.js";

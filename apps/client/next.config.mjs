@@ -30,14 +30,6 @@ const nextConfig = {
   outputFileTracingRoot:
     process.env.NEXT_TURBOPACK_ROOT ?? path.resolve(import.meta.dirname, "../.."),
   reactStrictMode: true,
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "**",
-      },
-    ],
-  },
   // No global `/api/:path*` rewrite. All client→API traffic goes through the
   // explicit Next.js route handler `app/api/backend/[...path]/route.ts`,
   // which injects the customer Bearer token from the httpOnly session

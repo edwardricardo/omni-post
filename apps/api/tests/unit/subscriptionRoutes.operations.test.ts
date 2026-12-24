@@ -139,7 +139,6 @@ const { createTestApp, createTestUsers, cleanupTestUsers, prisma } =
 const timestamp = Date.now();
 let app: FastifyInstance;
 let adminToken: string;
-let superAdminToken: string;
 let supportToken: string;
 let testAccountId: string;
 
@@ -148,7 +147,6 @@ describe("subscriptionRoutes - Account Operations and Billing Analytics", () => 
     app = await createTestApp();
     const users = await createTestUsers(timestamp);
     adminToken = users.adminToken;
-    superAdminToken = users.superAdminToken;
     supportToken = users.supportToken;
     testAccountId = users.testAccountId;
   });
@@ -293,78 +291,18 @@ describe("subscriptionRoutes - Account Operations and Billing Analytics", () => 
 
       expect(response.statusCode).toBe(401);
     });
-  });
 
-  describe("POST /admin/billing/bulk/upgrade", () => {
-    it("should bulk upgrade accounts with super admin", async () => {
+    it("answers 403 to an administrator without billing:manage", async () => {
       const response = await app.inject({
         method: "POST",
-        url: "/admin/billing/bulk/upgrade",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          accountIds: [testAccountId],
-          newTier: "ENTERPRISE",
-          billingCycle: "yearly",
-          reason: "Bulk upgrade for testing",
-        },
-      });
-
-      const body = JSON.parse(response.body);
-
-      expect(response.statusCode).toBe(200);
-      expect(body.ok).toBe(true);
-      expect(typeof body.data?.successful === "number").toBeTruthy();
-      expect(typeof body.data?.failed === "number").toBeTruthy();
-    });
-
-    it("should reject without billing:manage permission", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/billing/bulk/upgrade",
+        url: `/admin/billing/accounts/${testAccountId}/suspend`,
         headers: { authorization: `Bearer ${supportToken}` },
         payload: {
-          accountIds: [testAccountId],
-          newTier: "PRO",
-          billingCycle: "monthly",
+          reason: "Valid reason for suspension",
         },
       });
 
       expect(response.statusCode).toBe(403);
     });
-
-    it("should reject too many accounts", async () => {
-      const manyIds = Array(51)
-        .fill(testAccountId)
-        .map((id, i) => `${id}-${i}`);
-
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/billing/bulk/upgrade",
-        headers: { authorization: `Bearer ${superAdminToken}` },
-        payload: {
-          accountIds: manyIds,
-          newTier: "PRO",
-          billingCycle: "monthly",
-        },
-      });
-
-      expect(response.statusCode).toBe(400);
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({
-        method: "POST",
-        url: "/admin/billing/bulk/upgrade",
-        payload: {
-          accountIds: [testAccountId],
-          newTier: "PRO",
-          billingCycle: "monthly",
-        },
-      });
-
-      expect(response.statusCode).toBe(401);
-    });
   });
-
-  // Revenue analytics tests removed — endpoint deleted (was 100% fake Math.random data)
 });

@@ -4,11 +4,6 @@
       "count": 3
     }
   },
-  "apps/admin/components/accounts/exportAccountsToCSV.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
   "apps/admin/components/security/CreateRoleDialog.tsx": {
     "errors/no-runtime-error": {
       "count": 1
@@ -17,16 +12,6 @@
   "apps/admin/components/security/MfaManager.tsx": {
     "errors/no-runtime-error": {
       "count": 2
-    }
-  },
-  "apps/admin/hooks/api/useAccountBilling.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
-    }
-  },
-  "apps/admin/hooks/api/useAccounts.ts": {
-    "errors/no-runtime-error": {
-      "count": 1
     }
   },
   "apps/admin/hooks/api/useAdminUsers/api.ts": {
@@ -132,16 +117,6 @@
       "count": 26
     }
   },
-  "apps/api/src/admin/AccountSessionService.ts": {
-    "errors/no-inline-error": {
-      "count": 7
-    }
-  },
-  "apps/api/src/admin/AdminUserAdminService.ts": {
-    "errors/no-inline-error": {
-      "count": 9
-    }
-  },
   "apps/api/src/admin/AnalyticsAccountHandlers.ts": {
     "errors/no-inline-error": {
       "count": 5
@@ -159,7 +134,7 @@
   },
   "apps/api/src/admin/CustomerAccountBillingService.ts": {
     "errors/no-inline-error": {
-      "count": 3
+      "count": 2
     }
   },
   "apps/api/src/admin/PricingAdminService.ts": {
@@ -179,22 +154,17 @@
   },
   "apps/api/src/admin/accountLifecycleQueryService.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/admin/accountLifecycleRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 35
-    }
-  },
-  "apps/api/src/admin/accountLifecycleService.ts": {
-    "errors/no-inline-error": {
-      "count": 16
+      "count": 10
     }
   },
   "apps/api/src/admin/adminUserRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 29
+      "count": 18
     }
   },
   "apps/api/src/admin/analyticsRoutes.ts": {
@@ -204,7 +174,7 @@
   },
   "apps/api/src/admin/auth/AdminAuthService.ts": {
     "errors/no-inline-error": {
-      "count": 32
+      "count": 30
     }
   },
   "apps/api/src/admin/auth/MfaService.ts": {
@@ -378,21 +348,6 @@
       "count": 6
     }
   },
-  "apps/api/src/auth/authRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 10
-    }
-  },
-  "apps/api/src/auth/authServiceCore.ts": {
-    "errors/no-inline-error": {
-      "count": 12
-    }
-  },
-  "apps/api/src/auth/authServiceSession.ts": {
-    "errors/no-inline-error": {
-      "count": 16
-    }
-  },
   "apps/api/src/auth/customerAuthMiddleware.ts": {
     "errors/no-inline-error": {
       "count": 3
@@ -400,7 +355,7 @@
   },
   "apps/api/src/auth/customerAuthRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 17
+      "count": 16
     }
   },
   "apps/api/src/auth/customerJwt.ts": {
@@ -471,11 +426,6 @@
       "count": 1
     }
   },
-  "apps/api/src/auth/samlRoutes.ts": {
-    "errors/no-inline-error": {
-      "count": 18
-    }
-  },
   "apps/api/src/billing/adminBillingRoutes.ts": {
     "errors/no-inline-error": {
       "count": 7
@@ -502,7 +452,7 @@
   },
   "apps/api/src/billing/handlers/SubscriptionAccountHandler.ts": {
     "errors/no-inline-error": {
-      "count": 11
+      "count": 7
     }
   },
   "apps/api/src/billing/handlers/SubscriptionAnalyticsHandler.ts": {
@@ -638,7 +588,7 @@
   },
   "apps/api/src/infrastructure/adapters/CustomerTokenServiceAdapter.ts": {
     "errors/no-inline-error": {
-      "count": 2
+      "count": 1
     }
   },
   "apps/api/src/infrastructure/adapters/ExternalNotificationDispatcher.ts": {
@@ -761,7 +711,7 @@
   },
   "apps/api/src/infrastructure/repositories/PrismaAdminUserRepository.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaAiTokenUsageRepository.ts": {
@@ -967,11 +917,6 @@
   "apps/api/src/infrastructure/repositories/PrismaRoleManagementRepository.ts": {
     "errors/no-inline-error": {
       "count": 8
-    }
-  },
-  "apps/api/src/infrastructure/repositories/PrismaSamlConfigurationRepository.ts": {
-    "errors/no-runtime-error": {
-      "count": 2
     }
   },
   "apps/api/src/infrastructure/repositories/PrismaScheduledReportRepository.ts": {
@@ -1185,11 +1130,6 @@
       "count": 1
     }
   },
-  "apps/api/src/security/securityHeaders.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "apps/api/src/security/tenantContext.ts": {
     "errors/no-inline-error": {
       "count": 1
@@ -1336,16 +1276,6 @@
   "apps/api/tests/unit/ServerTemplateEngine.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/accountLifecycleService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 20
-    }
-  },
-  "apps/api/tests/unit/admin/AdminUserAdminService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 5
     }
   },
   "apps/api/tests/unit/admin/CustomerAccountBillingService.test.ts": {
@@ -1516,11 +1446,6 @@
   "apps/api/tests/unit/auditService.query.test.ts": {
     "vitest/no-conditional-expect": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/authService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 28
     }
   },
   "apps/api/tests/unit/autoCacheMiddleware.registration-get.test.ts": {
@@ -1966,7 +1891,7 @@
   },
   "apps/client/hooks/api/useSso/api.ts": {
     "errors/no-runtime-error": {
-      "count": 7
+      "count": 4
     }
   },
   "apps/client/hooks/api/useTasks/api.ts": {
@@ -2491,17 +2416,7 @@
       "count": 6
     }
   },
-  "packages/core/auth/src/ConfigureSamlUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
-    }
-  },
   "packages/core/auth/src/DisableOidcSsoUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 3
-    }
-  },
-  "packages/core/auth/src/DisableSsoUseCase.ts": {
     "errors/no-inline-error": {
       "count": 3
     }
@@ -2511,17 +2426,7 @@
       "count": 5
     }
   },
-  "packages/core/auth/src/EnableSsoUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 5
-    }
-  },
   "packages/core/auth/src/GetOidcConfigurationQuery.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
-  "packages/core/auth/src/GetSamlConfigurationQuery.ts": {
     "errors/no-inline-error": {
       "count": 1
     }
@@ -2539,11 +2444,6 @@
   "packages/core/auth/src/singleUsePassword.ts": {
     "errors/no-runtime-error": {
       "count": 1
-    }
-  },
-  "packages/core/billing/src/ChangeAccountSubscriptionUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 6
     }
   },
   "packages/core/billing/src/GatewayBillingService.ts": {
@@ -2770,11 +2670,6 @@
       "count": 10
     }
   },
-  "packages/core/customer-auth/src/LogoutCustomerUseCase.ts": {
-    "errors/no-inline-error": {
-      "count": 1
-    }
-  },
   "packages/core/customer-auth/src/RefreshCustomerTokenUseCase.ts": {
     "errors/no-inline-error": {
       "count": 5
@@ -2893,11 +2788,6 @@
   "packages/core/domain/src/entities/RecurringPost.ts": {
     "errors/no-inline-error": {
       "count": 10
-    }
-  },
-  "packages/core/domain/src/entities/SamlConfiguration.ts": {
-    "errors/no-inline-error": {
-      "count": 3
     }
   },
   "packages/core/domain/src/entities/ScheduledReport.ts": {

@@ -174,6 +174,7 @@ async function makeTenant(label: string, permissions: readonly string[]): Promis
 
   const token = signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId: account.id,
     roleId: permissions.includes(ACCOUNT_DELETE) ? "role-owner" : "role-member",
     roleName: permissions.includes(ACCOUNT_DELETE) ? "OWNER" : "MEMBER",
@@ -209,6 +210,7 @@ async function makeTenantWithoutPermissionsClaim(label: string): Promise<Tenant>
   // constructing a token that OMITS it is precisely the invalid state under test.
   const token = signCustomerAccessToken({
     sub: `user-${label}`,
+    sid: "fixture-session",
     accountId: account.id,
     roleId: "role-legacy",
     roleName: "OWNER",

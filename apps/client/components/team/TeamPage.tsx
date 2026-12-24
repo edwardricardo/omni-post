@@ -18,6 +18,7 @@ interface TeamPageProps {
   currentUserRole: "OWNER" | "MANAGER" | "MEMBER" | "VIEWER";
 }
 
+/** The active Members of the Organization, each with the role change and removal it allows. */
 export function TeamPage({ accountId, currentUserId, currentUserRole }: TeamPageProps) {
   const t = useTranslations("team");
   const { data: members = [], isLoading } = useTeamMembers(accountId);
@@ -26,16 +27,16 @@ export function TeamPage({ accountId, currentUserId, currentUserRole }: TeamPage
 
   const handleUpdateRole = useCallback(
     (memberId: string, newRole: string) => {
-      updateRoleMutation.mutate({ memberId, newRole, changerMemberId: currentUserId });
+      updateRoleMutation.mutate({ memberId, newRole });
     },
-    [currentUserId, updateRoleMutation]
+    [updateRoleMutation]
   );
 
   const handleRemove = useCallback(
     (memberId: string) => {
-      removeMutation.mutate({ memberId, changerMemberId: currentUserId });
+      removeMutation.mutate({ memberId });
     },
-    [currentUserId, removeMutation]
+    [removeMutation]
   );
 
   const activeMembers = members.filter((m) => m.isActive);

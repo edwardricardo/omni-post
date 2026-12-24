@@ -148,6 +148,24 @@ describe("LoginCustomerUseCase", () => {
   });
 
   describe("invalid credentials — wrong password", () => {
+    it("names in the access token the session of the refresh token", async () => {
+      const useCase = new LoginCustomerUseCase(
+        makeUserRepo([makeUser()]),
+        accountRepo,
+        hasher,
+        tokenService,
+        bruteForce,
+        makeChallengeStore()
+      );
+
+      await useCase.execute(INPUT_BASE);
+
+      const [claims] = vi.mocked(tokenService.signAccessToken).mock.calls[0] ?? [];
+      const [, sessionId] = vi.mocked(tokenService.signRefreshToken).mock.calls[0] ?? [];
+      expect(claims?.sid).toMatch(/^[0-9a-f]{32}$/);
+      expect(claims?.sid).toBe(sessionId);
+    });
+
     it("returns INVALID_CREDENTIALS error when password hash does not match", async () => {
       const wrongPassHasher = makeHasher(false);
       const useCase = new LoginCustomerUseCase(

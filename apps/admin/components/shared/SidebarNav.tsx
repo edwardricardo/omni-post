@@ -14,7 +14,6 @@ import { useTranslations, useLocale } from "next-intl";
 import type enMessages from "@/messages/en.json";
 import {
   LayoutDashboard,
-  Users,
   CreditCard,
   Gauge,
   TrendingUp,
@@ -73,7 +72,6 @@ const NAV_GROUPS: NavGroup[] = [
   {
     translationKey: "platform",
     items: [
-      { translationKey: "accounts", href: "/accounts", icon: Users },
       { translationKey: "subscriptions", href: "/subscriptions", icon: CreditCard },
       { translationKey: "pricing", href: "/pricing", icon: Gauge },
       {

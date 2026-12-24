@@ -8,7 +8,7 @@
  * while delegating specific concerns to specialized services.
  */
 
-import type { AdminUser, PrismaClient } from "@infra/prisma";
+import type { AdminSession, AdminUser, PrismaClient } from "@infra/prisma";
 import { withTenantTransaction } from "../../infrastructure/unitofwork/tenantTransaction.js";
 import { ok, err, type Result } from "@shared/types";
 import {
@@ -333,13 +333,14 @@ export class AdminAuthService {
    *   stored refresh-token hash match the ones presented. The refresh token is not rotated.
    * @param request - The refresh token and the session's CSRF token
    * @returns The new access token with the same refresh token, and the administrator's profile;
-   *   otherwise `SESSION_EXPIRED`, `CSRF_TOKEN_MISMATCH`, `INVALID_TOKEN`, a token verification
-   *   code, or `INTERNAL_ERROR` when the profile cannot be read
+   *   otherwise `SESSION_EXPIRED`, `CSRF_TOKEN_MISMATCH`, `INVALID_TOKEN`, `ACCOUNT_INACTIVE` for
+   *   a deactivated administrator, a token verification code, or `INTERNAL_ERROR` when the profile
+   *   cannot be read
    */
   async refreshToken(
     request: RefreshTokenRequest
   ): Promise<Result<RefreshTokenResponse, AuthErrorCode>> {
-    const { refreshToken, csrfToken } = request;
+    const { refreshToken } = request;
 
     // Verify refresh token
     const tokenResult = this.tokenService.verifyRefreshToken(refreshToken);
@@ -359,16 +360,9 @@ export class AdminAuthService {
       return err("SESSION_EXPIRED");
     }
 
-    // Verify CSRF token
-    if (session.csrfToken !== csrfToken) {
-      return err("CSRF_TOKEN_MISMATCH");
-    }
-
-    // Verify refresh token matches the stored hash. We compare digests
-    // (not raw tokens) so a DB exfiltration leaks only hashes, not bearer
-    // tokens that could be replayed against the API.
-    if (session.refreshTokenHash !== hashRefreshToken(refreshToken)) {
-      return err("INVALID_TOKEN");
+    const refusal = this.renewalRefusalOf(session, request);
+    if (refusal !== null) {
+      return err(refusal);
     }
 
     // Generate new access token (reads session timeout from SecuritySettings)
@@ -384,6 +378,7 @@ export class AdminAuthService {
 
     const accessToken = this.tokenService.generateAccessToken(
       profile.value,
+      session.id,
       session.deviceId || undefined,
       sessionTimeoutMinutes
     );
@@ -406,11 +401,33 @@ export class AdminAuthService {
   }
 
   /**
+   * What an open session's renewal is refused for, or null when nothing refuses it. The
+   * administrator's own state is read last, so only a caller that proved it holds the session
+   * learns of it. The refresh token is compared by digest, since the store keeps no token that
+   * could be replayed against the API.
+   */
+  private renewalRefusalOf(
+    session: Pick<AdminSession, "csrfToken" | "refreshTokenHash"> & {
+      readonly user: Pick<AdminUser, "isActive">;
+    },
+    { refreshToken, csrfToken }: RefreshTokenRequest
+  ): AuthErrorCode | null {
+    if (session.csrfToken !== csrfToken) {
+      return "CSRF_TOKEN_MISMATCH";
+    }
+    if (session.refreshTokenHash !== hashRefreshToken(refreshToken)) {
+      return "INVALID_TOKEN";
+    }
+    return session.user.isActive ? null : "ACCOUNT_INACTIVE";
+  }
+
+  /**
    * @method logout
    * @description Ends the session the refresh token names, and records the sign-out when this
    *   call is the one that ended it. The refresh token is what identifies a session and lives as
    *   long as it does, so a sign-out closes its session after the access token has expired too.
-   *   An access token already issued stays valid until its own expiry.
+   *   The guards read the session on every request, so an access token issued in it is refused
+   *   from then on.
    * @param refreshToken - The refresh token of the session to end
    * @returns `ok(true)` once that session can renew nothing, whether this call ended it or it had
    *   already ended or expired; `INVALID_TOKEN` when the token is not a refresh token of this API
@@ -453,7 +470,7 @@ export class AdminAuthService {
   /**
    * @method verifyAccessToken
    * @description Verifies and decodes an administrator's access token, for the authentication
-   *   middleware.
+   *   guards, which then read the state of the session it names.
    * @param token - The bearer access token
    * @returns The token's payload; otherwise `TOKEN_EXPIRED` or `INVALID_TOKEN`
    */

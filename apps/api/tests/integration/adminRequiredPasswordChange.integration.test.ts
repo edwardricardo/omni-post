@@ -1,16 +1,16 @@
 /**
  * @file adminRequiredPasswordChange.integration.test.ts
- * @description `POST /admin/auth/password/change-required` and the two password sign-ins of an
- *              administrator, `POST /admin/auth/login` and `POST /auth/login`, against a database
- *              of its own, migrated from empty. Each case empties that database back to the state
+ * @description `POST /admin/auth/password/change-required` and the password sign-in of an
+ *              administrator, `POST /admin/auth/login`, against a database of its own, migrated
+ *              from empty. Each case empties that database back to the state
  *              the migration left and creates the first administrator through the composition the
  *              operator command uses, so the administrator holds a single-use password and must
- *              change it. The routes run over the real `AdminAuthService` and `AuthService` on a
- *              client of that database, without Redis; the brute-force port allows every attempt
- *              and records nothing, since the subject is the stored rows. Both sign-ins refuse the
- *              single-use password with one audit row of the refusal, no session and no
- *              `lastLoginAt`; once the password is changed, the administrator signs in with the
- *              new one at both, and the old one is refused.
+ *              change it. The routes run over the real `AdminAuthService` on a client of that
+ *              database, without Redis; the brute-force port allows every attempt and records
+ *              nothing, since the subject is the stored rows. The sign-in refuses the single-use
+ *              password with one audit row of the refusal, no session and no `lastLoginAt`; once
+ *              the password is changed, the administrator signs in with the new one, and the old
+ *              one is refused.
  *
  *              The case of two calls at once does not leave the interleaving to chance: a third
  *              connection holds the administrator's row lock, which plain reads do not wait on,
@@ -41,12 +41,6 @@ import { composeCreateFirstAdministrator } from "../../src/infrastructure/contai
 import { AdminAuthService } from "../../src/admin/auth/AdminAuthService.js";
 import type { MfaService } from "../../src/admin/auth/MfaService.js";
 import { adminAuthRoutes } from "../../src/admin/auth/adminAuthRoutes.js";
-import { AuthService } from "../../src/auth/authService.js";
-import { authRoutes } from "../../src/auth/authRoutes.js";
-import { PrismaAdminUserRepository } from "../../src/infrastructure/repositories/PrismaAdminUserRepository.js";
-import { PrismaRoleRepository } from "../../src/infrastructure/repositories/PrismaRoleRepository.js";
-import { PrismaAdminSessionRepository } from "../../src/infrastructure/repositories/PrismaAdminSessionRepository.js";
-import { PrismaAuditLogRepository } from "../../src/infrastructure/repositories/PrismaAuditLogRepository.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { verifyPassword } from "../../src/auth/passwordHashing.js";
@@ -58,7 +52,6 @@ const TIMING = { timeout: 180_000 } as const;
 
 const ROUTE = "/admin/auth/password/change-required";
 const ADMIN_SIGN_IN = "/admin/auth/login";
-const SIGN_IN = "/auth/login";
 const USER_AGENT = "fixture-integration-agent/1.0";
 const ADMIN_EMAIL = "first.admin@required-change-integration.test";
 const NEW_PASSWORD = "Fixture-Lasting-Pw-4q!";
@@ -168,17 +161,6 @@ describe("The required password change on a migrated database", { concurrency: 1
       TOKENS.AdminAuthService,
       new AdminAuthService(appClient, permissiveBruteForce, noSecondFactor)
     );
-    container.registerInstance(
-      TOKENS.AuthService,
-      new AuthService(
-        appClient,
-        new PrismaAdminUserRepository(appClient),
-        noSecondFactor,
-        new PrismaRoleRepository(appClient),
-        new PrismaAdminSessionRepository(appClient),
-        new PrismaAuditLogRepository(appClient)
-      )
-    );
     container.registerInstance(TOKENS.PlatformCredentialService, {
       getCredential: async () => ok(null),
     });
@@ -191,7 +173,6 @@ describe("The required password change on a migrated database", { concurrency: 1
     // So a sign-in that wrongly succeeded would show its cookie rather than fail to set it.
     await app.register(fastifyCookie);
     await app.register(adminAuthRoutes);
-    await app.register(authRoutes);
     await app.ready();
     return app;
   }
@@ -369,14 +350,26 @@ describe("The required password change on a migrated database", { concurrency: 1
   );
 
   it(
-    "refuses the single-use password at both sign-ins with 403 and no cookie, recording only the refusal, opening no session and leaving the row as it was",
+    "refuses the single-use password at the sign-in with 403 and no cookie, recording only the refusal, opening no session and leaving the row as it was",
     TIMING,
     async () => {
-      const refusals = [
-        {
-          url: ADMIN_SIGN_IN,
-          body: { ok: false, error: "PASSWORD_CHANGE_REQUIRED" },
-          auditRow: {
+      const app = await buildApp();
+      const admin = await firstAdministrator();
+      const rowBefore = await storedAdmin(admin.id);
+
+      const call = await signIn(app, ADMIN_SIGN_IN, admin.password);
+
+      assert.deepEqual(call, {
+        status: 403,
+        body: { ok: false, error: "PASSWORD_CHANGE_REQUIRED" },
+        cookies: [],
+      });
+      assert.deepEqual(await storedAdmin(admin.id), rowBefore);
+      assert.equal(rowBefore.lastLoginAt, null);
+      assert.deepEqual(await sessionsAndAuditRows(admin.id), {
+        sessions: 0,
+        auditRows: [
+          {
             action: "LOGIN_FAILED",
             actorType: "ADMIN",
             resource: "AdminAuth",
@@ -386,49 +379,13 @@ describe("The required password change on a migrated database", { concurrency: 1
             userAgent: USER_AGENT,
             details: null,
           },
-        },
-        {
-          url: SIGN_IN,
-          body: { ok: false, error: "Password change required" },
-          auditRow: {
-            action: "USER_LOGIN",
-            actorType: "ADMIN",
-            resource: null,
-            success: false,
-            error: "PASSWORD_CHANGE_REQUIRED",
-            ipAddress: "127.0.0.1",
-            userAgent: USER_AGENT,
-            details: {
-              email: ADMIN_EMAIL,
-              reason: "PASSWORD_CHANGE_REQUIRED",
-              category: "AUTHENTICATION",
-              severity: "HIGH",
-            },
-          },
-        },
-      ];
-      const app = await buildApp();
-
-      for (const refusal of refusals) {
-        const admin = await firstAdministrator();
-        const rowBefore = await storedAdmin(admin.id);
-
-        const call = await signIn(app, refusal.url, admin.password);
-
-        assert.deepEqual(call, { status: 403, body: refusal.body, cookies: [] }, refusal.url);
-        assert.deepEqual(await storedAdmin(admin.id), rowBefore, refusal.url);
-        assert.equal(rowBefore.lastLoginAt, null, refusal.url);
-        assert.deepEqual(
-          await sessionsAndAuditRows(admin.id),
-          { sessions: 0, auditRows: [refusal.auditRow] },
-          refusal.url
-        );
-      }
+        ],
+      });
     }
   );
 
   it(
-    "signs in at both sign-ins with the new password once it is changed, opening a session at each and setting lastLoginAt, and refuses the single-use one",
+    "signs in with the new password once it is changed, opening a session and setting lastLoginAt, and refuses the single-use one",
     TIMING,
     async () => {
       const admin = await firstAdministrator();
@@ -438,8 +395,6 @@ describe("The required password change on a migrated database", { concurrency: 1
 
       const atAdminSignIn = await signIn(app, ADMIN_SIGN_IN, NEW_PASSWORD);
       const sessionsAfterAdminSignIn = (await sessionsAndAuditRows(admin.id)).sessions;
-      const atSignIn = await signIn(app, SIGN_IN, NEW_PASSWORD);
-      const sessionsAfterSignIn = (await sessionsAndAuditRows(admin.id)).sessions;
       const withOld = await signIn(app, ADMIN_SIGN_IN, admin.password);
 
       assert.equal(atAdminSignIn.status, 200);
@@ -448,25 +403,15 @@ describe("The required password change on a migrated database", { concurrency: 1
       assert.equal(adminSignedIn.data.user.id, admin.id);
       assert.equal(sessionsAfterAdminSignIn, 1);
 
-      assert.equal(atSignIn.status, 200);
-      const signedIn = atSignIn.body as { ok: boolean; data: { user: { id: string } } };
-      assert.equal(signedIn.ok, true);
-      assert.equal(signedIn.data.user.id, admin.id);
-      assert.deepEqual(
-        atSignIn.cookies.map((cookie) => (cookie as { name: string }).name),
-        ["refreshToken"]
-      );
-      assert.equal(sessionsAfterSignIn, 2);
-
       assert.deepEqual(withOld, {
         status: 401,
         body: { ok: false, error: "INVALID_CREDENTIALS" },
         cookies: [],
       });
       const row = await storedAdmin(admin.id);
-      assert.ok(row.lastLoginAt instanceof Date, "the sign-ins wrote lastLoginAt");
+      assert.ok(row.lastLoginAt instanceof Date, "the sign-in wrote lastLoginAt");
       assert.equal(row.mustChangePassword, false);
-      assert.equal((await sessionsAndAuditRows(admin.id)).sessions, 2);
+      assert.equal((await sessionsAndAuditRows(admin.id)).sessions, 1);
     }
   );
 });

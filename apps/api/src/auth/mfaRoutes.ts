@@ -15,7 +15,7 @@ import { requirePermission } from "./rbacMiddleware.js";
 import { Permission } from "@core/domain/auth/Permission.js";
 import { requireClientAuth } from "./customerAuthMiddleware.js";
 import type { AuditService } from "../audit/auditService.js";
-import type { AuthenticatedUser } from "./authService.js";
+import type { AuthenticatedUser } from "./authTypes.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 import { withSystemContext } from "../security/tenantContext.js";
 

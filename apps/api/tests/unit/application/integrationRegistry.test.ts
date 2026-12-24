@@ -39,14 +39,6 @@ const INTEGRATIONS = [
     features: ["a"],
   },
   {
-    id: "saml-sso",
-    name: "SAML 2.0 SSO",
-    category: "security",
-    settingsPath: "/dashboard/settings/sso",
-    isComingSoon: false,
-    features: ["a"],
-  },
-  {
     id: "oidc",
     name: "OpenID Connect",
     category: "security",
@@ -92,10 +84,10 @@ describe("Integration Registry", () => {
     }
   });
 
-  it("has 5 live and 2 coming soon", () => {
+  it("has 4 live and 2 coming soon", () => {
     const live = INTEGRATIONS.filter((i) => !i.isComingSoon);
     const coming = INTEGRATIONS.filter((i) => i.isComingSoon);
-    assert.strictEqual(live.length, 5);
+    assert.strictEqual(live.length, 4);
     assert.strictEqual(coming.length, 2);
   });
 });

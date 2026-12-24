@@ -64,13 +64,12 @@ const PLANTED_HOST = "planted-retired-address-w5r2.example.test";
 
 /** The constraint the refusal of `APP_BASE_URL` states. */
 const APP_BASE_URL_CONSTRAINT =
-  "APP_BASE_URL was removed: API_BASE_URL names the API for the OIDC redirect_uri and the SAML " +
-  "ACS URL, as for every other address of it, so this value is read by nothing. Its value " +
+  "APP_BASE_URL was removed: API_BASE_URL names the API for the OIDC redirect_uri, as for " +
+  "every other address of it, so this value is read by nothing. Its value " +
   "belongs in API_BASE_URL: set API_BASE_URL to the API's public origin, then unset " +
   "APP_BASE_URL. Where the two named different origins, the single sign-on callbacks now start " +
   "with API_BASE_URL: check that each OIDC identity provider registers " +
-  "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI and that each SAML identity " +
-  "provider holds <API_BASE_URL>/auth/saml/<account>/callback as the ACS URL.";
+  "<API_BASE_URL>/auth/oidc/<account>/callback as a redirect URI.";
 
 /**
  * Declared variables that each fail their own rule: a required one missing, a URL that is not one,

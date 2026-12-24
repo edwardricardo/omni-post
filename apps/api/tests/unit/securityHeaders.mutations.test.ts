@@ -1,18 +1,14 @@
 /**
  * @file securityHeaders.mutations.test.ts
  * @description Mutation-killing boundary tests for SecurityManager.
- *              Targets: buildCSPHeader, buildPermissionsPolicyHeader,
- *              validateRequest edge cases, createSecurityMiddleware paths.
+ *              Targets: buildCSPHeader, buildPermissionsPolicyHeader
+ *              and the hook that adds the custom headers.
  * @layer infrastructure
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { SecurityManager } from "../../src/security/securityHeaders.js";
 import type { FastifyRequest, FastifyReply } from "fastify";
-
-vi.mock("../../src/lib/logger.js", () => ({
-  logger: { warn: vi.fn(), error: vi.fn(), info: vi.fn() },
-}));
 
 // ============================================================================
 // Helpers
@@ -61,6 +57,22 @@ function createMockReply(
     getAllHeaders: () => ({ ...headers }),
   };
   return reply;
+}
+
+/**
+ * The hook `register` installs, called with a reply double, so a case can set the time Fastify
+ * measured or a header another plugin left, which a real response does not let it do.
+ */
+async function customHeadersHook(manager: SecurityManager) {
+  const hooks: Array<(request: unknown, reply: unknown, payload: unknown) => Promise<unknown>> = [];
+  const app = {
+    register: async () => undefined,
+    addHook: (_name: string, hook: (typeof hooks)[number]) => hooks.push(hook),
+  };
+  await manager.register(app as unknown as Parameters<SecurityManager["register"]>[0]);
+  const [hook] = hooks;
+  if (!hook) throw new Error("register installed no hook");
+  return (request: FastifyRequest, reply: FastifyReply) => hook(request, reply, "payload");
 }
 
 // ============================================================================
@@ -180,112 +192,13 @@ describe("SecurityManager — mutation-killing boundaries", () => {
   });
 
   // --------------------------------------------------------------------------
-  // validateRequest — boundary conditions
+  // The hook register installs
   // --------------------------------------------------------------------------
 
-  describe("validateRequest boundaries", () => {
-    it("detects masscan user agent", () => {
-      const mgr = new SecurityManager();
-      const req = createMockRequest({ headers: { "user-agent": "masscan/1.3.2" } });
-      const result = mgr.validateRequest(req);
-      expect(result.isValid).toBe(false);
-      expect(result.violations).toContain("Suspicious user agent detected");
-    });
-
-    it("allows normal user agents", () => {
-      const mgr = new SecurityManager();
-      const req = createMockRequest({
-        headers: { "user-agent": "Mozilla/5.0 (X11; Linux x86_64)" },
-      });
-      const result = mgr.validateRequest(req);
-      expect(result.isValid).toBe(true);
-      expect(result.violations).toHaveLength(0);
-    });
-
-    it("passes at exactly maxHeaderSize boundary", () => {
-      const mgr = new SecurityManager();
-      // Headers JSON must be <= 8192 bytes
-      const req = createMockRequest({
-        headers: { "user-agent": "OK", "x-data": "a".repeat(8161) },
-      });
-      expect(JSON.stringify(req.headers).length).toBe(8192);
-      const result = mgr.validateRequest(req);
-      expect(result.violations).toEqual([]);
-      expect(result.isValid).toBe(true);
-    });
-
-    it("fails at maxHeaderSize + 1", () => {
-      const mgr = new SecurityManager();
-      // Headers JSON one byte over 8192
-      const req = createMockRequest({
-        headers: { "user-agent": "OK", "x-data": "a".repeat(8162) },
-      });
-      expect(JSON.stringify(req.headers).length).toBe(8193);
-      const result = mgr.validateRequest(req);
-      expect(result.violations).toContain("Oversized headers detected");
-    });
-
-    it("handles missing user-agent header", () => {
-      const mgr = new SecurityManager();
-      const req = createMockRequest({ headers: {} });
-      const result = mgr.validateRequest(req);
-      // Empty user-agent shouldn't match any suspicious patterns
-      expect(result.violations).not.toContain("Suspicious user agent detected");
-    });
-
-    it("allows clean URL", () => {
-      const mgr = new SecurityManager();
-      const req = createMockRequest({ url: "/api/v1/posts?page=1" });
-      const result = mgr.validateRequest(req);
-      expect(result.violations).not.toContain("Malicious URL pattern detected");
-    });
-
-    it("can detect multiple violations at once", () => {
-      const mgr = new SecurityManager();
-      const req = createMockRequest({
-        url: "/api/../etc/passwd",
-        headers: { "user-agent": "sqlmap", "x-pad": "a".repeat(8200) },
-      });
-      const result = mgr.validateRequest(req);
-      expect(result.isValid).toBe(false);
-      expect(result.violations.length).toBeGreaterThanOrEqual(2);
-    });
-  });
-
-  // --------------------------------------------------------------------------
-  // createSecurityMiddleware — paths
-  // --------------------------------------------------------------------------
-
-  describe("createSecurityMiddleware edge paths", () => {
-    it("does not block on non-serious violations (suspicious UA only)", async () => {
-      const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
-      const req = createMockRequest({
-        headers: { "user-agent": "sqlmap/1.0" },
-      });
-      const reply = createMockReply();
-
-      await middleware(req, reply);
-      // Suspicious UA is not a "serious" violation, should not block
-      expect(reply.sent).toBe(false);
-    });
-
-    it("blocks on serious violation (malicious URL pattern)", async () => {
-      const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
-      const req = createMockRequest({ url: "/api/../../etc/shadow" });
-      const reply = createMockReply();
-
-      await middleware(req, reply);
-      expect(reply.sent).toBe(true);
-      expect(reply.statusCode).toBe(400);
-      expect(reply.body.error).toBe("Bad Request");
-      expect(reply.body.message).toBe("Invalid request format");
-    });
-
+  describe("custom headers hook edge paths", () => {
     it("applies custom headers even when request is valid", async () => {
       const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       const reply = createMockReply();
 
@@ -298,7 +211,7 @@ describe("SecurityManager — mutation-killing boundaries", () => {
 
     it("does not set CSP when disabled", async () => {
       const mgr = new SecurityManager({ contentSecurityPolicy: { enabled: false } });
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       const reply = createMockReply();
 
@@ -308,7 +221,7 @@ describe("SecurityManager — mutation-killing boundaries", () => {
 
     it("skips Permissions-Policy when no policies defined", async () => {
       const mgr = new SecurityManager({ permissionsPolicy: {} });
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       const reply = createMockReply();
 
@@ -318,7 +231,7 @@ describe("SecurityManager — mutation-killing boundaries", () => {
 
     it("sets X-Response-Time from the time Fastify measured for the reply", async () => {
       const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       const reply = createMockReply(50.25);
 
@@ -329,7 +242,7 @@ describe("SecurityManager — mutation-killing boundaries", () => {
 
     it("rounds an answer under a millisecond up to 1ms", async () => {
       const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       const reply = createMockReply(0.04);
 
@@ -340,7 +253,7 @@ describe("SecurityManager — mutation-killing boundaries", () => {
 
     it("writes 0ms when Fastify has not started timing the reply", async () => {
       const mgr = new SecurityManager();
-      const middleware = mgr.createSecurityMiddleware();
+      const middleware = await customHeadersHook(mgr);
       const req = createMockRequest();
       // Fastify's elapsedTime reads 0 for a reply whose timing never started
       const reply = createMockReply(0);
@@ -348,20 +261,6 @@ describe("SecurityManager — mutation-killing boundaries", () => {
       await middleware(req, reply);
 
       expect(reply.getHeader("x-response-time")).toBe("0ms");
-    });
-  });
-
-  // --------------------------------------------------------------------------
-  // getConfig
-  // --------------------------------------------------------------------------
-
-  describe("getConfig", () => {
-    it("getConfig returns a copy, not the original", () => {
-      const mgr = new SecurityManager();
-      const config1 = mgr.getConfig();
-      const config2 = mgr.getConfig();
-      expect(config1).not.toBe(config2);
-      expect(config1).toEqual(config2);
     });
   });
 });

@@ -132,7 +132,7 @@ Pending within this section: the retention period per data class (Product Owner)
 
 The generator scans the source of the API, both portals and `packages/ui` for every cookie and every `localStorage` / `sessionStorage` key, and joins each name with [`classification/cookies-and-storage.json`](classification/cookies-and-storage.json) as `<app>:<kind>:<name>`. Each row is classified `essential`, `functional`, `analytics`, `marketing` or `pending`, with the lifetime the code gives it. A cookie a dependency sets, which no call site names, is a manual addition, such as the `NEXT_LOCALE` cookie that next-intl sets in each portal. The current figures are the page's Summary table.
 
-Each lifetime is stated as the code sets it, not as its comment says. Reading them that way surfaced two defects, tracked in the plan ([chain.md](../product/plan/chain.md)) as **DEF-52** (the lifetime of the API's `refreshToken` cookie) and **DEF-53** (the lifetime of `admin-session` when the Admin backend proxy renews it).
+Each lifetime is stated as the code sets it, not as its comment says. Reading them that way surfaced a defect, tracked in the plan ([chain.md](../product/plan/chain.md)) as **DEF-53** (the lifetime of `admin-session` when the Admin backend proxy renews it).
 
 Pending within this section: whether any of these needs consent, under the consent policy of section 12 (Product Owner).
 

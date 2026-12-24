@@ -10,7 +10,7 @@ import { describe, it, expect, vi } from "vitest";
 import { createMockPrismaModule } from "./helpers/mockPrisma.js";
 import { InMemoryAuditLogRepository } from "./helpers/InMemoryAuditLogRepository.js";
 import type { FastifyRequest, FastifyReply } from "fastify";
-import type { AuthenticatedUser } from "../../src/auth/authService.js";
+import type { AuthenticatedUser } from "../../src/auth/authTypes.js";
 
 // Mock @infra/prisma with in-memory stores (includes seeded roles)
 const { mockPrisma } = createMockPrismaModule();

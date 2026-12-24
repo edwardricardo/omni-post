@@ -31,6 +31,7 @@ import { env } from "../../src/config/env.js";
 import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import { CACHE_CONFIG, generateApiCacheKey } from "../../src/lib/cache/cacheConfig.js";
 import { createRedisConnection } from "../../src/lib/redis.js";
+import { makeMemberFixtures, type MemberFixtures } from "./helpers/memberFixtures.js";
 
 /** How long a case waits for the fire-and-forget cache write of a MISS to land. */
 const CACHE_WRITE_DEADLINE_MS = 2000;
@@ -41,49 +42,6 @@ const CACHE_WRITE_DEADLINE_MS = 2000;
  * wire as `api:tag:<tag>`, and holds each cache key unprefixed as a member.
  */
 const CACHE_WIRE_PREFIX = "api:";
-
-/**
- * @method expiredTokenFor
- * @description Mints a customer access token that expired a minute ago, signed with the
- *   secret, claims, issuer and audience `signCustomerAccessToken` uses, so the only reason
- *   `requireClientAuth` refuses it is its expiry.
- * @param accountId - The account the token authenticates
- * @returns The raw JWT, without the `Bearer ` scheme
- */
-const expiredTokenFor = (accountId: string): string => {
-  const nowSeconds = Math.floor(Date.now() / 1000);
-  return jwt.sign(
-    {
-      sub: `cache-auth-user-${accountId}`,
-      accountId,
-      roleId: "role-test",
-      roleName: "OWNER",
-      permissions: [],
-      type: "customer",
-      iat: nowSeconds - 960,
-      exp: nowSeconds - 60,
-    },
-    env.CUSTOMER_JWT_SECRET,
-    { issuer: "omnipost-customer", audience: "omnipost-customer-api" }
-  );
-};
-
-/**
- * @method tokenFor
- * @description Mints a customer access token bound to the given account. The dashboard
- *   route reads the caller's account from the verified token, so the token IS the
- *   caller identity the cache key has to discriminate.
- * @param accountId - The account the token authenticates
- * @returns The raw JWT, without the `Bearer ` scheme
- */
-const tokenFor = (accountId: string): string =>
-  signCustomerAccessToken({
-    sub: `cache-auth-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  });
 
 /**
  * @method seedPost
@@ -112,6 +70,7 @@ const seedPost = async (prisma: PrismaClient, projectId: string): Promise<string
 describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", () => {
   let app: FastifyInstance;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   /** A plain connection to the cache's Redis, for the tag indexes the cache port does not expose. */
   let redis: ReturnType<typeof createRedisConnection>;
 
@@ -120,6 +79,39 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
   let projectAId: string;
   let tokenA: string;
   let tokenB: string;
+
+  /**
+   * @method expiredTokenFor
+   * @description Mints an access token of the account's Member that expired a minute ago, signed
+   *   with the secret, claims, issuer and audience `signCustomerAccessToken` uses, so the only
+   *   reason `requireClientAuth` refuses it is its expiry.
+   * @param accountId - The account the token authenticates
+   * @returns The raw JWT, without the `Bearer ` scheme
+   */
+  const expiredTokenFor = (accountId: string): string => {
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    return jwt.sign(
+      {
+        ...members.claimsFor(accountId),
+        type: "customer",
+        iat: nowSeconds - 960,
+        exp: nowSeconds - 60,
+      },
+      env.CUSTOMER_JWT_SECRET,
+      { issuer: "omnipost-customer", audience: "omnipost-customer-api" }
+    );
+  };
+
+  /**
+   * @method tokenFor
+   * @description Mints an access token of the account's Member. The dashboard route reads the
+   *   caller's account from the verified token, so the token IS the caller identity the cache
+   *   key has to discriminate.
+   * @param accountId - The account the token authenticates
+   * @returns The raw JWT, without the `Bearer ` scheme
+   */
+  const tokenFor = (accountId: string): string =>
+    signCustomerAccessToken(members.claimsFor(accountId));
 
   /**
    * Every cache key a case caused to be written, with the tags it was indexed under:
@@ -234,6 +226,7 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
 
   before(async () => {
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     redis = createRedisConnection();
 
     const stamp = `${Date.now()}-${randomUUID()}`;
@@ -245,6 +238,8 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
     });
     accountAId = accountA.id;
     accountBId = accountB.id;
+    await members.create(accountAId);
+    await members.create(accountBId);
     tokenA = tokenFor(accountAId);
     tokenB = tokenFor(accountBId);
 
@@ -285,6 +280,7 @@ describe("HTTP response cache versus the route auth gate (CWE-639, CWE-306)", ()
         await prisma.post.deleteMany({ where: { projectId: projectAId } });
         await prisma.project.deleteMany({ where: { id: projectAId } });
       }
+      await members.remove();
       const accountIds = [accountAId, accountBId].filter((id): id is string => id !== undefined);
       await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
       await prisma.$disconnect();

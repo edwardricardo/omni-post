@@ -60,7 +60,7 @@ vi.mock("../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { mfaRoutes } = await import("../../src/auth/mfaRoutes.js");
-const { AuthService, setRedisInstance } = await import("../../src/auth/authService.js");
+const { createTestAdminUser } = await import("./admin/adminTestHelper.js");
 const { MfaService } = await import("../../src/admin/auth/MfaService.js");
 const { PrismaAdminMfaUserRepository } =
   await import("../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
@@ -69,8 +69,6 @@ const { PrismaAdminUserRepository } =
   await import("../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
 const { PrismaRoleRepository } =
   await import("../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
 const { RbacService } = await import("../../src/auth/rbacService.js");
@@ -80,26 +78,15 @@ const { signCustomerAccessToken } = await import("../../src/auth/customerJwt.js"
 // Shared service instances
 // ---------------------------------------------------------------------------
 
-setRedisInstance(null as unknown as import("ioredis").default);
-
 const auditService = new AuditService(mockPrisma.prisma as never);
 const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
 const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
 // Unified MFA service — admin subjects over the Prisma-backed AdminUser adapter
 // (mock store); customer subjects over an in-memory port double, since the
 // mockPrisma helper carries no `customerUser` store.
 const adminMfaRepo = new PrismaAdminMfaUserRepository(mockPrisma.prisma as never);
 const customerMfaRepo = new InMemoryMfaUserRepository();
 const mfaService = new MfaService(adminMfaRepo, customerMfaRepo, new InMemoryAuditLogRepository());
-const authService = new AuthService(
-  mockPrisma.prisma,
-  adminUserRepo,
-  mfaService,
-  roleRepo,
-  sessionRepo,
-  new InMemoryAuditLogRepository()
-);
 
 async function createTestApp() {
   const app = Fastify({ logger: false });
@@ -108,7 +95,6 @@ async function createTestApp() {
   app.setSerializerCompiler(serializerCompiler);
 
   const container = new Container();
-  container.registerInstance(TOKENS.AuthService, authService);
   container.registerInstance(TOKENS.MfaService, mfaService);
   container.registerInstance(TOKENS.AuditService, auditService);
   container.registerInstance(
@@ -136,7 +122,6 @@ let app: ReturnType<typeof Fastify>;
 let adminToken: string;
 let customerToken: string;
 let userId: string;
-let _adminUserId: string;
 let customerId: string;
 const customerAccountId = `account-mfa-${timestamp}`;
 let _mfaSecret: string;
@@ -155,39 +140,23 @@ describe("mfaRoutes Unit Tests", () => {
 
     app = await createTestApp();
 
-    // Create regular user
-    const userResult = await authService.registerAdmin(
-      userEmail,
-      testPassword,
-      "MFA User",
-      "ADMIN"
-    );
-    if (userResult.ok) {
-      userId = userResult.value.id;
-    }
+    // Only the target id of the admin-over-AdminUser routes: the 5 self-service routes run
+    // under the customer subject instead.
+    const target = await createTestAdminUser({
+      email: userEmail,
+      name: "MFA User",
+      password: testPassword,
+      role: "ADMIN",
+    });
+    userId = target.user.id;
 
-    // Create admin user
-    const adminResult = await authService.registerAdmin(
-      adminEmail,
-      testPassword,
-      "MFA Admin",
-      "ADMIN"
-    );
-    if (adminResult.ok) {
-      _adminUserId = adminResult.value.id;
-    }
-
-    // Login to get the admin token (the "regular user" registered above is
-    // only a target id for the admin-over-AdminUser routes now — the 5
-    // self-service routes run under the customer subject instead).
-    const adminLogin = await authService.login(
-      { email: adminEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (adminLogin.ok && "tokens" in adminLogin.value) {
-      adminToken = adminLogin.value.tokens.accessToken;
-    }
+    const admin = await createTestAdminUser({
+      email: adminEmail,
+      name: "MFA Admin",
+      password: testPassword,
+      role: "ADMIN",
+    });
+    adminToken = admin.token;
 
     // Seed a customer subject (in-memory port double — mockPrisma has no
     // customerUser store) and sign a real customer access token for it.
@@ -197,6 +166,7 @@ describe("mfaRoutes Unit Tests", () => {
     reseedCustomer();
     customerToken = signCustomerAccessToken({
       sub: customerId,
+      sid: "fixture-session",
       accountId: customerAccountId,
       roleId: "role-owner",
       roleName: "OWNER",

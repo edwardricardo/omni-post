@@ -11,7 +11,6 @@
   "nav": {
     "dashboard": "Panel",
     "platform": "Plataforma",
-    "accounts": "Cuentas",
     "subscriptions": "Suscripciones",
     "pricing": "Precios",
     "gatewaySwitches": "Cambio de Gateway",
@@ -40,7 +39,6 @@
     "cancel": "Cancelar",
     "edit": "Editar",
     "delete": "Eliminar",
-    "create": "Crear",
     "refresh": "Actualizar",
     "loading": "Cargando...",
     "error": "Error",
@@ -64,7 +62,6 @@
     "suspend": "Suspender",
     "activate": "Activar",
     "account": "Cuenta",
-    "plan": "Plan",
     "provider": "Proveedor",
     "noData": "Sin datos disponibles",
     "tryAgain": "Intentar de nuevo",
@@ -144,8 +141,6 @@
       },
       "quickActions": {
         "title": "Acciones rápidas",
-        "manageAccounts": "Gestionar cuentas",
-        "manageAccountsDesc": "Ver y editar cuentas de usuarios",
         "subscriptions": "Suscripciones",
         "subscriptionsDesc": "Gestionar facturación y pruebas",
         "analytics": "Analíticas",
@@ -153,153 +148,6 @@
         "systemLogs": "Registros del sistema",
         "systemLogsDesc": "Monitorear actividad del sistema"
       }
-    }
-  },
-  "accounts": {
-    "title": "Gestión de cuentas",
-    "loadingAccounts": "Cargando cuentas...",
-    "retryLoading": "Reintentar carga de cuentas",
-    "refreshData": "Actualizar datos de cuentas",
-    "loadError": "Error: {message}",
-    "createAccount": "Crear cuenta",
-    "accountCreated": "Cuenta creada",
-    "createFailed": "No se pudo crear la cuenta",
-    "accountUpdated": "Cuenta actualizada",
-    "filterAccounts": "Filtrar cuentas",
-    "searchPlaceholder": "Buscar por correo o nombre...",
-    "searchLabel": "Buscar cuentas por correo o nombre",
-    "subscription": "Suscripción",
-    "allSubscriptions": "Todas las suscripciones",
-    "filterBySubscription": "Filtrar por tipo de suscripción",
-    "allStatuses": "Todos los estados",
-    "filterByStatus": "Filtrar por estado de cuenta",
-    "onTrial": "En prueba",
-    "sortBy": "Ordenar por",
-    "sortAccounts": "Ordenar cuentas",
-    "newestFirst": "Más recientes",
-    "oldestFirst": "Más antiguos",
-    "emailAZ": "Correo A-Z",
-    "emailZA": "Correo Z-A",
-    "lastLogin": "Último acceso",
-    "selectAll": "Seleccionar todas las cuentas",
-    "selectAccount": "Seleccionar cuenta {email}",
-    "table": {
-      "account": "Cuenta",
-      "subscription": "Suscripción",
-      "status": "Estado",
-      "usage": "Uso",
-      "lastLogin": "Último acceso",
-      "actions": "Acciones",
-      "label": "Cuentas de usuario",
-      "noPlan": "Ninguno"
-    },
-    "created": "Creada el {date}",
-    "projects": "{used} / {total} proyectos",
-    "noResults": "No se encontraron cuentas que coincidan con sus criterios",
-    "showingCount": "Mostrando {count} cuenta",
-    "showingCountPlural": "Mostrando {count} cuentas",
-    "bulkActions": {
-      "title": "Acciones masivas",
-      "selected": "{count} cuenta seleccionada",
-      "selectedPlural": "{count} cuentas seleccionadas",
-      "activate": "Activar",
-      "suspend": "Suspender",
-      "export": "Exportar",
-      "suspendResult": "Suspendidas: {successful}, con error: {failed}",
-      "activateResult": "Activadas: {successful}, con error: {failed}",
-      "suspendFailed": "Falló la suspensión masiva",
-      "activateFailed": "Falló la activación masiva",
-      "exportFailed": "No se pudieron exportar las cuentas"
-    },
-    "actions": {
-      "view": "Ver",
-      "edit": "Editar",
-      "suspend": "Suspender",
-      "activate": "Activar",
-      "viewDetails": "Ver detalles de {email}",
-      "editAccount": "Editar {email}",
-      "suspendAccount": "Suspender {email}",
-      "activateAccount": "Activar {email}"
-    },
-    "badges": {
-      "suspended": "Suspendida",
-      "trial": "Prueba ({days}d)",
-      "active": "Activa"
-    },
-    "csv": {
-      "id": "ID",
-      "email": "Correo",
-      "name": "Nombre",
-      "subscription": "Suscripción",
-      "status": "Estado",
-      "createdAt": "Fecha de creación",
-      "lastLogin": "Último acceso",
-      "onTrial": "En prueba",
-      "trialDaysRemaining": "Días restantes de prueba",
-      "projectsUsed": "Proyectos usados",
-      "projectsRemaining": "Proyectos restantes",
-      "utilization": "Utilización %"
-    },
-    "editForm": {
-      "name": "Nombre",
-      "email": "Correo electrónico",
-      "phone": "Teléfono",
-      "optional": "Opcional",
-      "active": "Activo",
-      "onTrial": "En prueba",
-      "trialEndDate": "Fecha fin de prueba",
-      "autoRenewal": "Renovación automática"
-    },
-    "resetPassword": {
-      "title": "Restablecer contraseña del cliente",
-      "description": "Ingrese una nueva contraseña (mínimo 8 caracteres).",
-      "placeholder": "Nueva contraseña",
-      "button": "Restablecer contraseña"
-    },
-    "billing": {
-      "title": "Facturación",
-      "customPlan": "Plan personalizado",
-      "bundleName": "Paquete: {name}",
-      "noPlan": "Sin plan activo",
-      "grandfathered": "Precio anterior",
-      "grandfatheredUntil": "Precio anterior hasta el {date}",
-      "lastLogin": "Último acceso:",
-      "trialRemaining": "Prueba: {days} días restantes",
-      "trialEnds": "Termina el {date}",
-      "providerBreakdown": "Desglose por proveedor",
-      "noProviders": "Sin proveedores conectados.",
-      "platform": "Plataforma",
-      "pricePerProvider": "Precio/Proveedor",
-      "calculation": "Cálculo",
-      "uniqueProviders": "Proveedores únicos",
-      "basePrice": "Precio base/cuenta",
-      "volumeSavings": "Descuento por volumen",
-      "totalMonthly": "Total mensual",
-      "editPlan": "Editar plan",
-      "finishEditing": "Termine de editar la cuenta primero",
-      "changePlan": "Cambiar plan de suscripción",
-      "activeSessions": "Sesiones activas ({count})",
-      "revokeAll": "Revocar todas",
-      "revokeAllLabel": "Revocar todas las sesiones",
-      "unknownDevice": "Dispositivo desconocido",
-      "unknownIpAddress": "N/D",
-      "adjust": "Ajustar",
-      "loadingBilling": "Cargando datos de facturación...",
-      "failedBilling": "Error al cargar datos de facturación:",
-      "updated": "Actualizado",
-      "grandfatheringAdjusted": "Fecha de precio anterior ajustada",
-      "sessionsRevoked": "Todas las sesiones revocadas",
-      "failedRevoke": "Error al revocar sesiones",
-      "lockedAt": "Bloqueado en",
-      "wouldSave": "ahorraría",
-      "bundleComparison": "(paquete: {bundleTotal} frente a personalizado: {customTotal})",
-      "perMonth": "/mes",
-      "currentList": "lista actual:",
-      "saving": "ahorrando"
-    },
-    "detail": {
-      "email": "Correo:",
-      "phone": "Teléfono:"
     }
   },
   "subscriptions": {
@@ -343,7 +191,6 @@
     "manual": "Manual",
     "perMonth": "${amount}/mes",
     "totalValue": "${amount} total",
-    "changePlan": "Cambiar plan",
     "cancel": "Cancelar",
     "convert": "Convertir",
     "extend": "Extender",
@@ -389,26 +236,6 @@
     "startTrialError": "Error al iniciar la prueba",
     "startTrialMissingAccountId": "El ID de cuenta es requerido",
     "startTrialInvalidDays": "La duración de la prueba debe ser al menos 1 día"
-  },
-  "changePlan": {
-    "title": "Editar plan",
-    "customTab": "Personalizado",
-    "bundleTab": "Paquete",
-    "selectPlatforms": "Seleccione plataformas para esta cuenta",
-    "chooseBundle": "Elija un paquete preconfigurado",
-    "noActiveBundles": "Sin paquetes activos",
-    "perAccountMo": "por cuenta/mes",
-    "perMonth": "/mes",
-    "providers": "proveedor",
-    "providersPlural": "proveedores",
-    "providersIncluded": "incluidos",
-    "selectPlanPrompt": "Seleccione un plan para ver precios",
-    "savePlan": "Guardar plan",
-    "planUpdated": "Plan actualizado",
-    "customApplied": "Plan personalizado aplicado con {count} proveedores",
-    "bundleApplied": "Paquete {name} aplicado",
-    "failedLoad": "Error al cargar precios",
-    "failedChange": "Error al cambiar plan"
   },
   "pricing": {
     "title": "Gestión de precios",
@@ -1072,32 +899,6 @@
         {
           "term": "Pruebas activas",
           "definition": "Cuentas actualmente en periodo de prueba gratuita antes de convertirse a pago"
-        }
-      ]
-    },
-    "accounts": {
-      "title": "Cuentas",
-      "shows": [
-        "Todas las cuentas de inquilinos con plan, estado y uso",
-        "Estado de prueba con días restantes",
-        "Porcentaje de utilización de proyectos"
-      ],
-      "actions": [
-        "Crear nuevas cuentas",
-        "Editar detalles de cuenta (nombre, correo, configuración de prueba)",
-        "Suspender o activar cuentas (individual y masivo)",
-        "Ver desglose de facturación por cuenta",
-        "Restablecer contraseñas de clientes",
-        "Exportar datos de cuentas a CSV"
-      ],
-      "concepts": [
-        {
-          "term": "Cuenta",
-          "definition": "Una organización inquilina que posee proyectos y está suscrita a un plan"
-        },
-        {
-          "term": "Utilización",
-          "definition": "Porcentaje de proyectos permitidos actualmente en uso"
         }
       ]
     },

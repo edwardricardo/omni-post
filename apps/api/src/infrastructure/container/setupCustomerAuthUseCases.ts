@@ -7,11 +7,13 @@
 
 import type {
   BruteForceProtectionPort,
-  CachePort,
   MfaChallengeStorePort,
   MfaVerificationPort,
+  SessionRevocationPort,
+  SessionStatePort,
 } from "@ports/core";
 import type { PrismaClient } from "@infra/prisma";
+import { RedisSessionRevocationAdapter, type RedisCacheManager } from "@adapters/cache-redis";
 
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
@@ -30,6 +32,7 @@ import type { PlatformCredentialReader } from "@core/domain/repositories/Platfor
 import { PrismaAccountSubscriptionAdapter } from "../repositories/PrismaAccountSubscriptionAdapter.js";
 import { PrismaCustomerUserRepository } from "../repositories/PrismaCustomerUserRepository.js";
 import { PrismaCustomerRoleRepository } from "../repositories/PrismaCustomerRoleRepository.js";
+import { PrismaCustomerSessionStateAdapter } from "../adapters/PrismaCustomerSessionStateAdapter.js";
 import { createLogger } from "../../lib/logger.js";
 import {
   RegisterCustomerUseCase,
@@ -57,6 +60,26 @@ export function setupCustomerAuthUseCases(container: Container): void {
   container.register<CustomerRoleRepository>(
     TOKENS.CustomerRoleRepository,
     () => new PrismaCustomerRoleRepository(container.resolve(TOKENS.PrismaClient)),
+    true
+  );
+
+  // The marker of a closed session. It goes over the one RedisCacheManager, whose failures its
+  // adapter passes on, and not over CachePort, which answers "absent" when Redis fails.
+  container.register<SessionRevocationPort>(
+    TOKENS.SessionRevocationPort,
+    () =>
+      new RedisSessionRevocationAdapter(
+        container.resolve<RedisCacheManager>(TOKENS.RedisCacheManager)
+      ),
+    true
+  );
+  container.register<SessionStatePort>(
+    TOKENS.CustomerSessionState,
+    () =>
+      new PrismaCustomerSessionStateAdapter(
+        container.resolve<PrismaClient>(TOKENS.PrismaClient),
+        container.resolve<SessionRevocationPort>(TOKENS.SessionRevocationPort)
+      ),
     true
   );
 
@@ -120,19 +143,19 @@ export function setupCustomerAuthUseCases(container: Container): void {
     () =>
       new RefreshCustomerTokenUseCase(
         container.resolve<CustomerUserRepository>(TOKENS.CustomerUserRepository),
-        container.resolve<CachePort>(TOKENS.CachePort),
+        container.resolve<SessionRevocationPort>(TOKENS.SessionRevocationPort),
         container.resolve<CustomerTokenService>(TOKENS.CustomerTokenService)
       ),
     true
   );
 
-  // Logout — receives the refresh token from the caller and revokes its
-  // sessionId via CachePort so subsequent refresh attempts are rejected.
+  // Logout — receives the refresh token from the caller and marks its
+  // sessionId as revoked so subsequent refresh attempts are rejected.
   container.register<LogoutCustomerUseCase>(
     TOKENS.LogoutCustomerUseCase,
     () =>
       new LogoutCustomerUseCase(
-        container.resolve<CachePort>(TOKENS.CachePort),
+        container.resolve<SessionRevocationPort>(TOKENS.SessionRevocationPort),
         container.resolve<CustomerTokenService>(TOKENS.CustomerTokenService)
       ),
     true

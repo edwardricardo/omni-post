@@ -28,7 +28,11 @@ import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@infra/prisma";
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { assertPublishConsumers, checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -45,6 +49,7 @@ const TIMING = { timeout: 180_000 } as const;
 interface Fixture {
   accountId: string;
   customerUserId: string;
+  otherCustomerUserId: string;
   projectId: string;
   channelIds: string[];
   draftPostId: string;
@@ -109,6 +114,7 @@ async function waitForTerminal(
 
 describe("Saga customer flow integration", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -134,6 +140,7 @@ describe("Saga customer flow integration", () => {
     assert.ok(consumers.ok, consumers.message);
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `saga-int-${Date.now()}`;
 
     const account = await prisma.account.create({
@@ -147,6 +154,7 @@ describe("Saga customer flow integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Saga",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
 
@@ -233,29 +241,20 @@ describe("Saga customer flow integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Other",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
-    });
-
-    const accessToken = signCustomerAccessToken({
-      sub: customerUser.id,
-      accountId: account.id,
-      role: "OWNER",
-    });
-    const otherAccessToken = signCustomerAccessToken({
-      sub: otherCustomerUser.id,
-      accountId: otherAccount.id,
-      role: "OWNER",
     });
 
     fixture = {
       accountId: account.id,
       customerUserId: customerUser.id,
+      otherCustomerUserId: otherCustomerUser.id,
       projectId: project.id,
       channelIds: [channel1.id, channel2.id],
       draftPostId: draftPost.id,
       publishedPostId: publishedPost.id,
-      authHeader: `Bearer ${accessToken}`,
-      otherAccountAuthHeader: `Bearer ${otherAccessToken}`,
+      authHeader: memberBearerOf(customerUser),
+      otherAccountAuthHeader: memberBearerOf(otherCustomerUser),
     };
   }, TIMING);
 
@@ -283,6 +282,7 @@ describe("Saga customer flow integration", () => {
       await prisma.channel.deleteMany({ where: { projectId: fixture.projectId } });
       await prisma.project.deleteMany({ where: { id: fixture.projectId } });
       await prisma.customerUser.deleteMany({ where: { accountId: fixture.accountId } });
+      await members.remove([fixture.otherCustomerUserId]);
       await prisma.account.deleteMany({ where: { id: fixture.accountId } });
     } finally {
       await prisma.$disconnect();

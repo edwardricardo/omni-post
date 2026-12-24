@@ -29,6 +29,7 @@ import type { AccountSubscriptionPort } from "@core/domain/repositories/AccountS
 import type { WelcomeMailer } from "@core/domain/repositories/WelcomeMailer.js";
 import type { DeletedAccountNoticeMailer } from "@core/domain/repositories/DeletedAccountNoticeMailer.js";
 import type { PlatformCredentialReader } from "@core/domain/repositories/PlatformCredentialReader.js";
+import { newSessionId, signMemberSession } from "./memberSession.js";
 
 /** Error code union for this use case */
 export type RegisterCustomerError = "VALIDATION_ERROR" | "EMAIL_EXISTS" | "INTERNAL_ERROR";
@@ -59,12 +60,6 @@ export interface RegisterCustomerOutput {
 interface AddressHold {
   readonly taken: boolean;
   readonly deletedHolderAddresses: readonly string[];
-}
-
-/** The tokens of the session a registration opens. */
-interface IssuedTokens {
-  readonly accessToken: string;
-  readonly refreshToken: string;
 }
 
 /** The platform links an e-mail sent from registration points at. */
@@ -238,7 +233,7 @@ export class RegisterCustomerUseCase {
         return ok({
           account: account.toJSON(),
           user: { ...user.toJSON() } as Record<string, unknown>,
-          ...this.issueTokens(user),
+          ...signMemberSession(this.tokenService, user, newSessionId()),
         });
       };
 
@@ -263,27 +258,6 @@ export class RegisterCustomerUseCase {
       );
       return err("INTERNAL_ERROR");
     }
-  }
-
-  /**
-   * @method issueTokens
-   * @description Signs the access and refresh tokens of a new session, so the customer is
-   *   signed in as soon as the registration commits.
-   * @param user - The user just created.
-   * @returns The access token and the refresh token of the new session.
-   */
-  private issueTokens(user: CustomerUser): IssuedTokens {
-    const sessionId = randomBytes(16).toString("hex");
-    return {
-      accessToken: this.tokenService.signAccessToken({
-        sub: user.id,
-        accountId: user.accountId,
-        roleId: user.roleId,
-        roleName: user.roleName,
-        permissions: [...user.permissions],
-      }),
-      refreshToken: this.tokenService.signRefreshToken(user.id, sessionId),
-    };
   }
 
   /**

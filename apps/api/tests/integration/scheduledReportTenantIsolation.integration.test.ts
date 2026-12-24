@@ -42,7 +42,11 @@ import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/Anal
 import type { EmailPort } from "@core/domain/repositories/EmailPort.js";
 import { ok } from "@shared/types";
 import { reportRoutes } from "../../src/reports/reportRoutes.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 const TAG = `schedreport-iso-${Date.now()}`;
 
@@ -52,22 +56,17 @@ interface Seeded {
   reportId: string;
 }
 
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `schedreport-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
   let base: PrismaClient;
   let app: FastifyInstance;
+  let members: MemberFixtures;
   let emailSends = 0;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   async function seedReport(accountId: string, projectId: string): Promise<string> {
     const row = await base.scheduledReport.create({
@@ -92,6 +91,7 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
         slug: `${TAG}-${name}-${randomUUID()}`,
       },
     });
+    await members.create(account.id);
     const project = await base.project.create({
       data: { accountId: account.id, name: `${TAG}-${name}-project` },
     });
@@ -101,6 +101,7 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
 
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
@@ -179,6 +180,7 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
 
     app = Fastify();
     app.decorate("container", container);
+    registerMemberSessionState(app, container);
     await app.register(reportRoutes);
     await app.ready();
   });
@@ -191,6 +193,7 @@ describe("ScheduledReport — two-tenant isolation (MERGE-BLOCKING)", () => {
     await base.project
       .deleteMany({ where: { accountId: { in: [tenantA.accountId, tenantB.accountId] } } })
       .catch(() => undefined);
+    await members.remove().catch(() => undefined);
     await base.account
       .deleteMany({ where: { id: { in: [tenantA.accountId, tenantB.accountId] } } })
       .catch(() => undefined);

@@ -18,6 +18,7 @@ import {
 } from "../../src/admin/auth/adminAuthMiddleware.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
 import { InMemoryTokenBucketRateLimiter } from "./helpers/InMemoryTokenBucketRateLimiter.js";
+import { FIXTURE_SESSION_ID, makeSessionStateDouble } from "./helpers/sessionStateDouble.js";
 
 // Shared limiter the mock container hands back for TOKENS.HttpRateLimiter, so
 // repeated calls in a single test accumulate against the same buckets.
@@ -38,6 +39,7 @@ const mockVerifyAccessToken =
 function makeAccessTokenPayload(overrides?: Partial<AccessTokenPayload>): AccessTokenPayload {
   return {
     sub: "user-001",
+    sid: FIXTURE_SESSION_ID,
     email: "admin@example.com",
     name: "Test Admin",
     role: "ADMIN",
@@ -87,10 +89,11 @@ function createMockRequest(overrides?: Partial<FastifyRequest>): FastifyRequest 
     routeOptions: { url: "/test" },
     server: {
       container: {
-        resolve: (token: symbol) =>
-          token === TOKENS.HttpRateLimiter
-            ? httpRateLimiter
-            : { verifyAccessToken: mockVerifyAccessToken },
+        resolve: (token: symbol) => {
+          if (token === TOKENS.HttpRateLimiter) return httpRateLimiter;
+          if (token === TOKENS.AdminSessionState) return makeSessionStateDouble();
+          return { verifyAccessToken: mockVerifyAccessToken };
+        },
       },
     },
     ...overrides,

@@ -327,16 +327,28 @@ describe("CustomerUser Entity", () => {
 
       assert.strictEqual(user.isActive, true);
 
-      const r = user.deactivate();
+      const r = user.deactivate(ownerRole.roleLevel);
       assert.ok(r.ok);
       assert.strictEqual(user.isActive, false);
+    });
+
+    it("refuses a changer of the same level and leaves the user active", () => {
+      const result = CustomerUser.create(makeInput());
+      assert.ok(result.ok);
+      const user = result.value;
+
+      const r = user.deactivate(user.roleLevel);
+
+      assert.ok(!r.ok);
+      expect(r.error.message).toContain("equal or higher role");
+      assert.strictEqual(user.isActive, true);
     });
 
     it("refuses to deactivate an OWNER", () => {
       const user = CustomerUser.reconstitute(
         makeReconstituteProps({ roleName: "OWNER", roleLevel: 100 })
       );
-      const r = user.deactivate();
+      const r = user.deactivate(user.roleLevel + 1);
       assert.ok(!r.ok);
       expect(r.error.message).toContain("Cannot deactivate the account owner");
       assert.strictEqual(user.isActive, true);

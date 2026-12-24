@@ -23,7 +23,11 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -38,15 +42,6 @@ interface Fixture {
   otherAuthHeader: string;
 }
 
-const tokenFor = (sub: string, accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 async function getJson(path: string, authHeader?: string) {
   const response = await fetch(`${API_URL}${path}`, {
     headers: authHeader ? { Authorization: authHeader } : {},
@@ -57,6 +52,7 @@ async function getJson(path: string, authHeader?: string) {
 
 describe("Client trend radar route integration", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -67,6 +63,7 @@ describe("Client trend radar route integration", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `trend-radar-int-${Date.now()}`;
     const now = new Date();
     const thirtyDays = 30 * 24 * 60 * 60 * 1000;
@@ -81,6 +78,7 @@ describe("Client trend radar route integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "TrendRadar",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
 
@@ -94,6 +92,7 @@ describe("Client trend radar route integration", () => {
         passwordHash: "ignored-for-test",
         firstName: "Other",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
 
@@ -154,8 +153,8 @@ describe("Client trend radar route integration", () => {
       activeRowId: activeRow.id,
       expiredRowId: expiredRow.id,
       otherRowId: otherRow.id,
-      authHeader: tokenFor(customerUser.id, account.id),
-      otherAuthHeader: tokenFor(otherCustomerUser.id, otherAccount.id),
+      authHeader: memberBearerOf(customerUser),
+      otherAuthHeader: memberBearerOf(otherCustomerUser),
     };
   });
 
@@ -164,6 +163,7 @@ describe("Client trend radar route integration", () => {
     const accountIds = [fixture.accountId, fixture.otherAccountId];
     await prisma.trendRadarResult.deleteMany({ where: { accountId: { in: accountIds } } });
     await prisma.customerUser.deleteMany({ where: { accountId: { in: accountIds } } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: { in: accountIds } } });
     await prisma.$disconnect();
   });

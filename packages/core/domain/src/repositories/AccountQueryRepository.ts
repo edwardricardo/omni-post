@@ -81,7 +81,7 @@ export interface AccountQueryRepositoryPort {
   /**
    * Toggle the SSO enabled flag and provider on an account.
    *
-   * Used by SAML/OIDC SSO use cases to enable/disable single sign-on.
+   * Used by the OIDC SSO use cases to enable/disable single sign-on.
    *
    * @param accountId - The account to update
    * @param enabled - Whether SSO is enabled

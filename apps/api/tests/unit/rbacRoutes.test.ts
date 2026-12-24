@@ -50,19 +50,12 @@ vi.mock("../../src/lib/logger.js", () => {
 const Fastify = (await import("fastify")).default;
 const { serializerCompiler, validatorCompiler } = await import("fastify-type-provider-zod");
 const { rbacRoutes } = await import("../../src/auth/rbacRoutes.js");
-const { AuthService, setRedisInstance } = await import("../../src/auth/authService.js");
-const { MfaService } = await import("../../src/admin/auth/MfaService.js");
-const { PrismaAdminMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaAdminMfaUserRepository.js");
-const { PrismaCustomerMfaUserRepository } =
-  await import("../../src/infrastructure/adapters/PrismaCustomerMfaUserRepository.js");
+const { createTestAdminUser } = await import("./admin/adminTestHelper.js");
 const { RbacService } = await import("../../src/auth/rbacService.js");
 const { PrismaAdminUserRepository } =
   await import("../../src/infrastructure/repositories/PrismaAdminUserRepository.js");
 const { PrismaRoleRepository } =
   await import("../../src/infrastructure/repositories/PrismaRoleRepository.js");
-const { PrismaAdminSessionRepository } =
-  await import("../../src/infrastructure/repositories/PrismaAdminSessionRepository.js");
 const { Container } = await import("../../src/infrastructure/container/Container.js");
 const { TOKENS } = await import("../../src/infrastructure/container/types.js");
 
@@ -70,24 +63,8 @@ const { TOKENS } = await import("../../src/infrastructure/container/types.js");
 // Shared service instances
 // ---------------------------------------------------------------------------
 
-setRedisInstance(null as unknown as import("ioredis").default);
-
 const adminUserRepo = new PrismaAdminUserRepository(mockPrisma.prisma as never);
 const roleRepo = new PrismaRoleRepository(mockPrisma.prisma as never);
-const sessionRepo = new PrismaAdminSessionRepository(mockPrisma.prisma as never);
-const mfaService = new MfaService(
-  new PrismaAdminMfaUserRepository(mockPrisma.prisma as never),
-  new PrismaCustomerMfaUserRepository(mockPrisma.prisma as never),
-  new InMemoryAuditLogRepository()
-);
-const authService = new AuthService(
-  mockPrisma.prisma,
-  adminUserRepo,
-  mfaService,
-  roleRepo,
-  sessionRepo,
-  new InMemoryAuditLogRepository()
-);
 const rbacService = new RbacService(adminUserRepo, roleRepo, new InMemoryAuditLogRepository());
 
 async function createTestApp() {
@@ -98,7 +75,6 @@ async function createTestApp() {
 
   const container = new Container();
   container.registerInstance(TOKENS.PrismaClient, mockPrisma.prisma);
-  container.registerInstance(TOKENS.AuthService, authService);
   container.registerInstance(TOKENS.RbacService, rbacService);
   // S4.4 moved RoleManagementService to @core/application; rbacRoutes resolves
   // it at register time. Provide a minimal stub for this test — the role-write
@@ -132,7 +108,6 @@ let app: ReturnType<typeof Fastify>;
 let adminToken: string;
 let superAdminToken: string;
 let supportToken: string;
-let _adminUserId: string;
 let superAdminUserId: string;
 let supportUserId: string;
 
@@ -144,66 +119,31 @@ describe("rbacRoutes Unit Tests", () => {
 
     app = await createTestApp();
 
-    // Create admin user
-    const adminResult = await authService.registerAdmin(
-      adminEmail,
-      testPassword,
-      "Admin User",
-      "ADMIN"
-    );
-    if (adminResult.ok) {
-      _adminUserId = adminResult.value.id;
-    }
+    const admin = await createTestAdminUser({
+      email: adminEmail,
+      name: "Admin User",
+      password: testPassword,
+      role: "ADMIN",
+    });
+    adminToken = admin.token;
 
-    // Create super admin user
-    const superAdminResult = await authService.registerAdmin(
-      superAdminEmail,
-      testPassword,
-      "Super Admin User",
-      "SUPER_ADMIN"
-    );
-    if (superAdminResult.ok) {
-      superAdminUserId = superAdminResult.value.id;
-    }
+    const superAdmin = await createTestAdminUser({
+      email: superAdminEmail,
+      name: "Super Admin User",
+      password: testPassword,
+      role: "SUPER_ADMIN",
+    });
+    superAdminUserId = superAdmin.user.id;
+    superAdminToken = superAdmin.token;
 
-    // Create support user
-    const supportResult = await authService.registerAdmin(
-      supportEmail,
-      testPassword,
-      "Support User",
-      "SUPPORT"
-    );
-    if (supportResult.ok) {
-      supportUserId = supportResult.value.id;
-    }
-
-    // Login to get tokens
-    const adminLogin = await authService.login(
-      { email: adminEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (adminLogin.ok && "tokens" in adminLogin.value) {
-      adminToken = adminLogin.value.tokens.accessToken;
-    }
-
-    const superAdminLogin = await authService.login(
-      { email: superAdminEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (superAdminLogin.ok && "tokens" in superAdminLogin.value) {
-      superAdminToken = superAdminLogin.value.tokens.accessToken;
-    }
-
-    const supportLogin = await authService.login(
-      { email: supportEmail, password: testPassword },
-      "127.0.0.1",
-      "test-agent"
-    );
-    if (supportLogin.ok && "tokens" in supportLogin.value) {
-      supportToken = supportLogin.value.tokens.accessToken;
-    }
+    const support = await createTestAdminUser({
+      email: supportEmail,
+      name: "Support User",
+      password: testPassword,
+      role: "SUPPORT",
+    });
+    supportUserId = support.user.id;
+    supportToken = support.token;
   });
 
   afterAll(async () => {

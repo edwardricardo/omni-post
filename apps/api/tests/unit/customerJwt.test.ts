@@ -31,6 +31,7 @@ const CLAIMS = {
 function makeAccessToken(): string {
   return signCustomerAccessToken({
     sub: "cust-001",
+    sid: "session-1",
     accountId: "acc-001",
     roleId: "role-owner",
     roleName: "OWNER",

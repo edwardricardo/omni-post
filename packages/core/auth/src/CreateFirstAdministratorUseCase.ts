@@ -11,11 +11,7 @@
 
 import { AUTH_ERRORS, type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError } from "@core/application/UseCase.js";
-import type {
-  AdminUserCreateInput,
-  AdminUserRepositoryPort,
-} from "@core/domain/repositories/AdminUserRepository.js";
-import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
+import type { AdminUserRepositoryPort } from "@core/domain/repositories/AdminUserRepository.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
 import {
   SYSTEM_ROLE_COLLISIONS,
@@ -26,10 +22,10 @@ import {
 import { normalizeEmail } from "@core/domain/value-objects/EmailAddress.js";
 import type { AdministratorSignInAddressRule, SingleUsePasswordGenerator } from "@ports/core";
 import {
-  asCause,
   issueSingleUseCredential,
   recordSystemAction,
   runInTransaction,
+  persistAdministrator,
   type SingleUseCredential,
   type SingleUsePasswordHasher,
   type SystemAuditLog,
@@ -181,7 +177,7 @@ export class CreateFirstAdministratorUseCase implements UseCase<
       return err(UseCaseError.of(AUTH_ERRORS.ADMINISTRATOR_ALREADY_EXISTS));
     }
 
-    const created = await this.createAdministrator({
+    const created = await persistAdministrator(this.administrators, {
       email,
       name,
       roleId: this.role.id,
@@ -205,18 +201,5 @@ export class CreateFirstAdministratorUseCase implements UseCase<
       name: created.value.name,
       password: credential.password,
     });
-  }
-
-  /** Creates the administrator; the port signals a failure by raising. */
-  private async createAdministrator(
-    fields: AdminUserCreateInput
-  ): Promise<Result<AdminUserDto, UseCaseError>> {
-    try {
-      return ok(await this.administrators.create(fields));
-    } catch (error: unknown) {
-      return err(
-        UseCaseError.of(AUTH_ERRORS.ADMINISTRATOR_CREATE_FAILED, { cause: asCause(error) })
-      );
-    }
   }
 }

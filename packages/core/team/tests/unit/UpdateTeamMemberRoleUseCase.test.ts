@@ -169,6 +169,17 @@ describe("UpdateTeamMemberRoleUseCase", () => {
     assert.strictEqual(r.error.code, USE_CASE_ERRORS.FORBIDDEN);
   });
 
+  it("returns FORBIDDEN and writes nothing when a Member of the lowest role raises its own role", async () => {
+    const userRepo = makeUserRepo({ member: makeMember({ roleName: "VIEWER", roleLevel: 5 }) });
+    const uc = new UpdateTeamMemberRoleUseCase(userRepo, makeRoleRepo(), passthroughUow);
+
+    const r = await uc.execute({ ...BASE_INPUT, changerMemberId: MEMBER_ID });
+
+    assert.ok(!r.ok);
+    assert.strictEqual(r.error.code, USE_CASE_ERRORS.FORBIDDEN);
+    assert.strictEqual(vi.mocked(userRepo.changeRole).mock.calls.length, 0);
+  });
+
   it("returns INTERNAL_ERROR when the role-change write fails", async () => {
     const uc = new UpdateTeamMemberRoleUseCase(
       makeUserRepo({ changeRoleFails: "INTERNAL_ERROR" }),

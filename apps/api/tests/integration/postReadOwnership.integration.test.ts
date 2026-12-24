@@ -17,21 +17,11 @@ import type { FastifyInstance } from "fastify";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import type { PrismaClient } from "@infra/prisma";
 import { createApp } from "../../src/index.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
-
-/**
- * Mints a customer Bearer token bound to the given account. Every post read route
- * sits behind `requireClientAuth`; the ownership gate reads the account from the
- * verified token principal, so the token accountId is the caller identity.
- */
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `post-read-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 /**
  * Seeds a DRAFT post (with one content row so the read model has a body) under the
@@ -58,11 +48,15 @@ const seedPost = async (prisma: PrismaClient, projectId: string, body: string): 
 describe("GET /posts read ownership gate (CWE-639)", () => {
   let app: FastifyInstance;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
 
   let accountAId: string;
   let accountBId: string;
   let projectAId: string;
   let projectBId: string;
+  // One Member per account. Every post read route sits behind `requireClientAuth`;
+  // the ownership gate reads the account from the verified token principal, so the
+  // token accountId is the caller identity.
   let bearerA: string;
   let bearerB: string;
 
@@ -74,6 +68,7 @@ describe("GET /posts read ownership gate (CWE-639)", () => {
 
   before(async () => {
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
 
     const stamp = Date.now();
     const accountA = await prisma.account.create({
@@ -84,8 +79,8 @@ describe("GET /posts read ownership gate (CWE-639)", () => {
     });
     accountAId = accountA.id;
     accountBId = accountB.id;
-    bearerA = bearerFor(accountA.id);
-    bearerB = bearerFor(accountB.id);
+    bearerA = memberBearerOf(await members.create(accountA.id));
+    bearerB = memberBearerOf(await members.create(accountB.id));
 
     const projectA = await prisma.project.create({
       data: { accountId: accountA.id, name: `Tenant A Project ${stamp}` },
@@ -113,6 +108,7 @@ describe("GET /posts read ownership gate (CWE-639)", () => {
       await prisma.postContent.deleteMany({ where: { post: { projectId: { in: projectIds } } } });
       await prisma.post.deleteMany({ where: { projectId: { in: projectIds } } });
       await prisma.project.deleteMany({ where: { id: { in: projectIds } } });
+      await members.remove();
       await prisma.account.deleteMany({ where: { id: { in: [accountAId, accountBId] } } });
       await prisma.$disconnect();
     }

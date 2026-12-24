@@ -28,7 +28,6 @@ export interface InviteTeamMemberInput {
   email: string;
   name: string;
   role?: "MANAGER" | "MEMBER" | "VIEWER";
-  invitedBy?: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -61,26 +60,20 @@ async function inviteTeamMember(input: InviteTeamMemberInput): Promise<{ id: str
   return body.data;
 }
 
-async function updateTeamMemberRole(
-  memberId: string,
-  newRole: string,
-  changerMemberId: string
-): Promise<void> {
+async function updateTeamMemberRole(memberId: string, newRole: string): Promise<void> {
   const res = await fetch(`/api/backend/team/${memberId}/role`, {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ newRole, changerMemberId }),
+    body: JSON.stringify({ newRole }),
   });
   if (!res.ok) throw new Error("Failed to update role");
 }
 
-async function removeTeamMember(memberId: string, changerMemberId: string): Promise<void> {
+async function removeTeamMember(memberId: string): Promise<void> {
   const res = await fetch(`/api/backend/team/${memberId}`, {
     method: "DELETE",
-    headers: { "Content-Type": "application/json" },
     credentials: "include",
-    body: JSON.stringify({ changerMemberId }),
   });
   if (!res.ok) throw new Error("Failed to remove team member");
 }
@@ -127,15 +120,8 @@ export function useInviteTeamMember() {
 export function useUpdateTeamMemberRole() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({
-      memberId,
-      newRole,
-      changerMemberId,
-    }: {
-      memberId: string;
-      newRole: string;
-      changerMemberId: string;
-    }) => updateTeamMemberRole(memberId, newRole, changerMemberId),
+    mutationFn: ({ memberId, newRole }: { memberId: string; newRole: string }) =>
+      updateTeamMemberRole(memberId, newRole),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["team"] });
     },
@@ -150,8 +136,7 @@ export function useUpdateTeamMemberRole() {
 export function useRemoveTeamMember() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: ({ memberId, changerMemberId }: { memberId: string; changerMemberId: string }) =>
-      removeTeamMember(memberId, changerMemberId),
+    mutationFn: ({ memberId }: { memberId: string }) => removeTeamMember(memberId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["team"] });
     },

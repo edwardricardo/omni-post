@@ -44,7 +44,11 @@ import { PrismaUnitOfWork } from "@adapters/db-prisma";
 import { PrismaProjectRepository } from "../../src/infrastructure/repositories/PrismaProjectRepository.js";
 import { setupExternalNotificationUseCases } from "../../src/infrastructure/container/setupExternalNotificationUseCases.js";
 import { externalNotificationRoutes } from "../../src/external-notifications/externalNotificationRoutes.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  registerMemberSessionState,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 
 const TAG = `extnotif-iso-${Date.now()}`;
 
@@ -54,18 +58,10 @@ interface Seeded {
   configId: string;
 }
 
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `extnotif-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKING)", () => {
   let base: PrismaClient;
   let app: FastifyInstance;
+  let members: MemberFixtures;
   let sink: Server;
   let encryption: EncryptionService;
   const sinkHits = new Map<string, number>();
@@ -74,6 +70,9 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
   let tenantB: Seeded;
   let sinkAUrl = "";
   let sinkBUrl = "";
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   /** Seed one ExternalNotificationConfig row directly (bypasses HTTPS-only
    *  create validation) with an encrypted webhook URL, via the raw client. */
@@ -113,6 +112,7 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
         slug: `${TAG}-${name}-${randomUUID()}`,
       },
     });
+    await members.create(account.id);
     const project = await base.project.create({
       data: { accountId: account.id, name: `${TAG}-${name}-project` },
     });
@@ -123,6 +123,7 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
   before(async () => {
     encryption = new EncryptionService();
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
 
     // Local HTTP sink standing in for the tenants' webhooks. Counts requests
     // per path so we can prove B's webhook is NEVER hit during A's attacks.
@@ -160,6 +161,7 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
 
     app = Fastify();
     app.decorate("container", container);
+    registerMemberSessionState(app, container);
     await app.register(externalNotificationRoutes);
     await app.ready();
   });
@@ -175,6 +177,7 @@ describe("External Notification — two-tenant isolation (Slice 1, MERGE-BLOCKIN
     await base.project
       .deleteMany({ where: { accountId: { in: [tenantA.accountId, tenantB.accountId] } } })
       .catch(() => undefined);
+    await members.remove().catch(() => undefined);
     await base.account
       .deleteMany({ where: { id: { in: [tenantA.accountId, tenantB.accountId] } } })
       .catch(() => undefined);

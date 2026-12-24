@@ -1,13 +1,14 @@
 /**
  * @file NotifyMentionedUsersService.ts
  * @description Application service that parses @mentions from text content
- *   and creates notifications for each uniquely mentioned team member.
- *   Skips self-mentions (when the mentioner mentions themselves).
+ *   and creates notifications for each uniquely mentioned active Member of the
+ *   author's Organization. Skips self-mentions (when the mentioner mentions themselves).
  * @layer application
  */
 
 import { MentionParser } from "@core/domain/services/MentionParser.js";
-import type { NotificationDispatchPort } from "@ports/core";
+import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
+import type { LoggerPort, NotificationDispatchPort } from "@ports/core";
 import { NOTIFICATION_TYPES } from "@core/domain/value-objects/NotificationType.js";
 import {
   MENTION_CONTEXT,
@@ -22,7 +23,7 @@ export { MENTION_CONTEXT, type MentionContextType };
 export interface NotifyMentionedUsersInput {
   /** The text containing @mention markup */
   readonly text: string;
-  /** The account ID for scoping */
+  /** The author's Organization; only its Members are notified */
   readonly accountId: string;
   /** Team member ID of the user who wrote the text */
   readonly mentionedById: string;
@@ -37,15 +38,24 @@ export interface NotifyMentionedUsersInput {
 /**
  * @class NotifyMentionedUsersService
  * @description Parses mentions from text and creates in-app notifications
- *   for each uniquely mentioned team member. Self-mentions are ignored.
+ *   for each uniquely mentioned active Member of the author's Organization.
+ *   Self-mentions are ignored.
  */
 export class NotifyMentionedUsersService {
-  constructor(private readonly notifications: NotificationDispatchPort) {}
+  constructor(
+    private readonly notifications: NotificationDispatchPort,
+    private readonly customerUsers: CustomerUserRepository,
+    private readonly logger: LoggerPort
+  ) {}
 
   /**
    * @method notify
    * @description Parses the text for @mentions, deduplicates them, filters
-   *   out self-mentions, and creates a MENTION notification for each recipient.
+   *   out self-mentions, and creates a MENTION notification for each id that is an
+   *   active Member of the author's Organization. Any other id is dropped without a
+   *   trace in the answer or the logs: the author chose it, and either would tell the
+   *   author whether it exists elsewhere. When the Members cannot be read, nobody is
+   *   notified.
    * @param input - Text, author info, and context details
    * @returns Array of notification IDs that were successfully created
    */
@@ -53,11 +63,14 @@ export class NotifyMentionedUsersService {
     const uniqueIds = MentionParser.extractUniqueIds(input.text);
 
     // Filter out self-mentions
-    const recipientIds = uniqueIds.filter((id) => id !== input.mentionedById);
+    const mentionedIds = uniqueIds.filter((id) => id !== input.mentionedById);
 
-    if (recipientIds.length === 0) {
+    if (mentionedIds.length === 0) {
       return [];
     }
+
+    const memberIds = await this.readActiveMemberIds(input.accountId);
+    const recipientIds = mentionedIds.filter((id) => memberIds.has(id));
 
     const contextLabel = this.formatContextLabel(input.context);
     const notificationIds: string[] = [];
@@ -85,6 +98,32 @@ export class NotifyMentionedUsersService {
     }
 
     return notificationIds;
+  }
+
+  /**
+   * @method readActiveMemberIds
+   * @description Reads the ids of the active Members of one Organization. A failed read
+   *   is logged and answers no id at all, because the callers do not await the
+   *   notification: a rejection would reach nobody.
+   * @param accountId - The Organization whose Members are read
+   * @returns The active Members' ids, empty when the read fails
+   */
+  private async readActiveMemberIds(accountId: string): Promise<ReadonlySet<string>> {
+    try {
+      const members = await this.customerUsers.findByAccountId(accountId);
+      return new Set(members.filter((member) => member.isActive).map((member) => member.id));
+    } catch (error: unknown) {
+      this.logger.warn(
+        {
+          err: error,
+          accountId,
+          layer: "application",
+          operation: "notifyMentionedUsers.readMembers",
+        },
+        "Mentioned Members not notified: the member lookup failed"
+      );
+      return new Set();
+    }
   }
 
   /**

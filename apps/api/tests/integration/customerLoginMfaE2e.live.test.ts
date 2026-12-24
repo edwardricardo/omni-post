@@ -38,8 +38,12 @@ import jwt from "jsonwebtoken";
 import { totpCode } from "../unit/helpers/totp.js";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import { hashPassword } from "../../src/auth/passwordHashing.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
@@ -82,6 +86,7 @@ interface SetupResponseBody {
 
 describe("Customer login MFA — full HTTP E2E (integration)", () => {
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let fixture: Fixture;
 
   before(async () => {
@@ -92,6 +97,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     );
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
     const tag = `mfa-login-e2e-${Date.now()}`;
     const account = await prisma.account.create({
       data: { email: `${tag}@test.com`, name: "Customer Login MFA E2E Account" },
@@ -104,18 +110,13 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
         passwordHash: await hashPassword(KNOWN_PASSWORD),
         firstName: "Login",
         lastName: "Tester",
+        roleId: await members.roleIdOf("OWNER"),
       },
     });
 
     // Enroll MFA through the real HTTP setup routes with a minted access token —
     // exactly how the client portal enrolls a customer.
-    const authHeader = `Bearer ${signCustomerAccessToken({
-      sub: customer.id,
-      accountId: account.id,
-      roleId: "role-e2e",
-      roleName: "OWNER",
-      permissions: [],
-    })}`;
+    const authHeader = memberBearerOf(customer);
     const setup = await post("/auth/mfa/setup", {}, { Authorization: authHeader });
     assert.strictEqual(setup.status, 200, "MFA setup must succeed");
     const setupData = (setup.body as unknown as SetupResponseBody).data.setup;
@@ -139,6 +140,7 @@ describe("Customer login MFA — full HTTP E2E (integration)", () => {
     if (!fixture) return;
     await prisma.auditLog.deleteMany({ where: { accountId: fixture.accountId } });
     await prisma.customerUser.deleteMany({ where: { accountId: fixture.accountId } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: fixture.accountId } });
     await prisma.$disconnect();
   });

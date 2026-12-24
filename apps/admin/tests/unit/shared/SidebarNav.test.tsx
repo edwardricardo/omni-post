@@ -3,14 +3,13 @@
  * @description Pins the sidebar's language switcher to the routing: one button per locale
  *   `routing.locales` declares, labelled with its code, named for assistive tech with the
  *   target's name in the interface's language, the active one pressed; its navigation
- *   labels to the catalog; and its outbox entry to /outbox, beside the logs entry. The
- *   three-locale case mocks
- *   the routing; next-intl's navigation and the theme are stand-ins. The sign-out is a form to the
+ *   labels to the catalog; its entries to the pages the portal has; and its outbox entry to
+ *   /outbox, beside the logs entry. The three-locale case mocks the routing; next-intl's navigation and the theme are stand-ins. The sign-out is a form to the
  *   route outside the session gate, with the interface's locale.
  * @layer infrastructure
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { AnchorHTMLAttributes } from "react";
 import enMessages from "@/messages/en.json";
 import esMessages from "@/messages/es.json";
@@ -23,7 +22,7 @@ vi.mock("@/i18n/navigation", () => ({
       {children}
     </a>
   ),
-  usePathname: () => "/accounts",
+  usePathname: () => "/subscriptions",
   useRouter: () => ({ replace: navigation.replace }),
 }));
 
@@ -99,10 +98,38 @@ describe("SidebarNav labels", () => {
   });
 });
 
+describe("SidebarNav entries", () => {
+  it("links every page of the menu in order, with no accounts entry", async () => {
+    await renderSidebar("en");
+    for (const toggle of screen.getAllByRole("button", { expanded: false })) {
+      fireEvent.click(toggle);
+    }
+
+    const menu = within(screen.getByRole("navigation", { name: "Sidebar navigation" }))
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+
+    expect(menu).toEqual([
+      "/subscriptions",
+      "/pricing",
+      "/billing/gateway-switches",
+      "/analytics",
+      "/security",
+      "/compliance",
+      "/logs",
+      "/outbox",
+      "/maintenance",
+      "/announcements",
+      "/users",
+      "/settings",
+    ]);
+  });
+});
+
 describe("SidebarNav outbox entry", () => {
   it("links the outbox entry to /outbox right after the logs entry, labelled from the English catalog", async () => {
     await renderSidebar("en");
-    // The operations group holds both entries; it opens on a click, since /accounts is in another.
+    // The operations group holds both entries; it opens on a click, since /subscriptions is in another.
     fireEvent.click(screen.getByRole("button", { name: enMessages.nav.operations }));
 
     const links = screen
@@ -170,7 +197,7 @@ describe("SidebarNav language switcher", () => {
     fireEvent.click(screen.getByRole("button", { name: "Switch to Spanish" }));
 
     expect(navigation.replace).toHaveBeenCalledTimes(1);
-    expect(navigation.replace).toHaveBeenCalledWith("/accounts", { locale: "es" });
+    expect(navigation.replace).toHaveBeenCalledWith("/subscriptions", { locale: "es" });
   });
 
   it("renders a button for a third locale the routing declares", async () => {

@@ -1,19 +1,20 @@
 /**
  * @file RefreshCustomerTokenUseCase.ts
- * @description Verifies a customer refresh token and issues new access + refresh tokens.
+ * @description Verifies a customer refresh token and issues new access + refresh tokens in the same
+ *   session, so that ending the session ends every token it ever issued.
  * @layer application
  */
 
 import { type Result, ok, err } from "@shared/types";
-import type { CachePort } from "@ports/core";
+import type { SessionRevocationPort } from "@ports/core";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { CustomerTokenService } from "@core/domain/repositories/CustomerTokenService.js";
-import { randomBytes } from "crypto";
-import { CUSTOMER_REVOKED_SESSION_PREFIX } from "./LogoutCustomerUseCase.js";
+import { EntityNotFoundError } from "@core/domain/errors/index.js";
+import { signMemberSession } from "./memberSession.js";
 
 /** Error code union */
 export type RefreshCustomerTokenError =
-  "INVALID_TOKEN" | "USER_NOT_FOUND" | "USER_INACTIVE" | "INTERNAL_ERROR";
+  "INVALID_TOKEN" | "USER_NOT_FOUND" | "USER_INACTIVE" | "UNAVAILABLE" | "INTERNAL_ERROR";
 
 /** Input DTO */
 export interface RefreshCustomerTokenInput {
@@ -33,13 +34,18 @@ export interface RefreshCustomerTokenOutput {
 export class RefreshCustomerTokenUseCase {
   constructor(
     private readonly customerUserRepo: CustomerUserRepository,
-    private readonly cache: CachePort,
+    private readonly revocations: SessionRevocationPort,
     private readonly tokenService: CustomerTokenService
   ) {}
 
   /**
    * @method execute
-   * @description Verifies the refresh token and issues new token pair.
+   * @description Verifies the refresh token, that its session was not revoked and that its user is
+   *   active, and issues a new token pair that names the same session.
+   * @param input - The refresh token presented
+   * @returns The new pair; `INVALID_TOKEN` for a token that does not verify or a revoked session,
+   *   `USER_NOT_FOUND`, `USER_INACTIVE`, `UNAVAILABLE` when the session's marker or the user
+   *   cannot be read, or `INTERNAL_ERROR` when a dependency raises
    */
   async execute(
     input: RefreshCustomerTokenInput
@@ -52,17 +58,18 @@ export class RefreshCustomerTokenUseCase {
       }
       const payload = verifyResult.value;
 
-      // Reject if the session was revoked via logout — gates token reissue
-      // on the cache-backed blacklist set by `LogoutCustomerUseCase`.
-      const revoked = await this.cache.has(CUSTOMER_REVOKED_SESSION_PREFIX + payload.sessionId);
-      if (revoked) {
-        return err("INVALID_TOKEN");
+      // Reject a session `LogoutCustomerUseCase` marked, and one whose marker could not be
+      // read: a store that does not answer has not said that the session is open.
+      const revoked = await this.revocations.isRevoked(payload.sessionId);
+      if (!revoked.ok || revoked.value) {
+        return err(revoked.ok ? "INVALID_TOKEN" : "UNAVAILABLE");
       }
 
       // Verify user still exists and is active
       const userResult = await this.customerUserRepo.findById(payload.sub);
       if (!userResult.ok) {
-        return err("USER_NOT_FOUND");
+        const missing = userResult.error instanceof EntityNotFoundError;
+        return err(missing ? "USER_NOT_FOUND" : "UNAVAILABLE");
       }
 
       const user = userResult.value;
@@ -70,18 +77,7 @@ export class RefreshCustomerTokenUseCase {
         return err("USER_INACTIVE");
       }
 
-      // Issue new tokens
-      const sessionId = randomBytes(16).toString("hex");
-      const accessToken = this.tokenService.signAccessToken({
-        sub: user.id,
-        accountId: user.accountId,
-        roleId: user.roleId,
-        roleName: user.roleName,
-        permissions: [...user.permissions],
-      });
-      const refreshToken = this.tokenService.signRefreshToken(user.id, sessionId);
-
-      return ok({ accessToken, refreshToken });
+      return ok(signMemberSession(this.tokenService, user, payload.sessionId));
     } catch (_error: unknown) {
       return err("INTERNAL_ERROR");
     }

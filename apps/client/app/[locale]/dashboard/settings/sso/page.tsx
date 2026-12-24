@@ -1,7 +1,7 @@
 /**
  * @file page.tsx
  * @component SsoSettingsPage
- * @description SSO settings page for SAML 2.0 and OpenID Connect configuration.
+ * @description SSO settings page for the OpenID Connect configuration.
  * @layer infrastructure
  */
 
@@ -11,6 +11,7 @@ import { useTranslations } from "next-intl";
 import { useAuth } from "@/lib/auth/authContext";
 import { SsoSettings } from "@/components/settings/sso/SsoSettings";
 
+/** The Organization's single sign-on settings, OpenID Connect alone. */
 export default function SsoSettingsPage() {
   const t = useTranslations("settings");
   const { user } = useAuth();

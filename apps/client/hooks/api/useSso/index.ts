@@ -5,20 +5,8 @@
  * @layer infrastructure
  */
 
-export type {
-  ConfigureOidcInput,
-  ConfigureSamlInput,
-  OidcConfig,
-  SamlConfig,
-  SsoProvider,
-} from "./types";
+export type { ConfigureOidcInput, OidcConfig } from "./types";
 
-export { useOidcConfig, useSamlConfig } from "./queries";
+export { useOidcConfig } from "./queries";
 
-export {
-  useConfigureOidc,
-  useConfigureSaml,
-  useDisableSso,
-  useEnableOidc,
-  useEnableSaml,
-} from "./mutations";
+export { useConfigureOidc, useDisableSso, useEnableOidc } from "./mutations";

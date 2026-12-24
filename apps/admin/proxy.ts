@@ -13,8 +13,8 @@ import { routing } from "./i18n/routing";
 const handleI18nRouting = createMiddleware(routing);
 
 const COOKIE_NAME = "admin-session";
-// Paths compared AFTER stripping the locale prefix.
-const PUBLIC_PATHS = ["/login"];
+// Paths compared, whole, AFTER stripping the locale prefix.
+const PUBLIC_PATHS = ["/login", "/login/change-password"];
 
 // The first path segment: where the "always" prefix mode puts the locale.
 const FIRST_SEGMENT_RE = /^\/([^/]*)/;
@@ -40,7 +40,7 @@ export function proxy(request: NextRequest) {
     : pathname;
 
   const session = request.cookies.get(COOKIE_NAME);
-  const isPublic = PUBLIC_PATHS.some((p) => pathWithoutLocale.startsWith(p));
+  const isPublic = PUBLIC_PATHS.includes(pathWithoutLocale);
 
   if (!session && !isPublic) {
     return NextResponse.redirect(new URL(`/${locale}/login`, request.url));

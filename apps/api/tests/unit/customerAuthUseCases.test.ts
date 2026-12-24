@@ -41,12 +41,14 @@ function makeChallengeStore(): MfaChallengeStorePort {
 }
 import { Argon2PasswordHasher } from "../../src/infrastructure/adapters/Argon2PasswordHasher.js";
 import { CustomerTokenServiceAdapter } from "../../src/infrastructure/adapters/CustomerTokenServiceAdapter.js";
-import { InMemoryCacheAdapter } from "@adapters/cache-redis";
+import { InMemorySessionRevocationAdapter } from "@adapters/cache-redis";
 import { CustomerUser } from "@core/domain/entities/CustomerUser.js";
 import { Account } from "@core/domain/entities/Account.js";
 import { AccountId } from "@core/domain/value-objects/EntityId.js";
 import { AccountEmailTakenError } from "@core/domain/repositories/AccountRepository.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
+import { Container } from "../../src/infrastructure/container/Container.js";
+import { registerLiveSessions } from "./helpers/sessionStateDouble.js";
 
 // ---- Real adapters (stateless; sign/hash with the production implementations
 // so token + password round-trips behave exactly as in production) ----
@@ -286,6 +288,17 @@ describe("RegisterCustomerUseCase", () => {
     await untilMailsReachMailers(1);
     expect(welcomeMailer.sendWelcome).toHaveBeenCalledTimes(1);
     expect(noticeMailer.notifyRegistrationAttemptOnDeletedAccount).not.toHaveBeenCalled();
+  });
+
+  it("names in the access token of a new account the session of its refresh token", async () => {
+    const { verifyCustomerToken, verifyCustomerRefreshToken } =
+      await import("../../src/auth/customerJwt.js");
+
+    const result = await useCase.execute(input({ email: "new@example.com" }));
+
+    assert.ok(result.ok, `Expected ok, got: ${!result.ok ? result.error : ""}`);
+    const { sid } = verifyCustomerToken(result.value.accessToken);
+    expect(sid).toBe(verifyCustomerRefreshToken(result.value.refreshToken).sessionId);
   });
 
   it("returns EMAIL_EXISTS with no notice when a live user of a live account holds the address", async () => {
@@ -772,13 +785,13 @@ describe("LoginCustomerUseCase", () => {
 describe("RefreshCustomerTokenUseCase", () => {
   let useCase: RefreshCustomerTokenUseCase;
   let customerUserRepo: ReturnType<typeof makeCustomerUserRepo>;
-  let cache: InMemoryCacheAdapter;
+  let revocations: InMemorySessionRevocationAdapter;
 
   beforeEach(() => {
     vi.clearAllMocks();
     customerUserRepo = makeCustomerUserRepo();
-    cache = new InMemoryCacheAdapter();
-    useCase = new RefreshCustomerTokenUseCase(customerUserRepo, cache, tokenService);
+    revocations = new InMemorySessionRevocationAdapter();
+    useCase = new RefreshCustomerTokenUseCase(customerUserRepo, revocations, tokenService);
   });
 
   it("returns INVALID_TOKEN for garbage input", async () => {
@@ -816,6 +829,7 @@ describe("RefreshCustomerTokenUseCase", () => {
     expect(customerUserRepo.findById).toHaveBeenCalledWith("user-123");
     expect(verifyCustomerToken(result.value.accessToken)).toMatchObject({
       sub: "user-123",
+      sid: "session-123",
       accountId: "existing-acc-001",
       roleId: "role-owner",
       roleName: "OWNER",
@@ -824,15 +838,14 @@ describe("RefreshCustomerTokenUseCase", () => {
     });
     const refreshed = verifyCustomerRefreshToken(result.value.refreshToken);
     expect(refreshed.sub).toBe("user-123");
-    expect(refreshed.sessionId).toMatch(/^[0-9a-f]{32}$/);
-    expect(refreshed.sessionId).not.toBe("session-123");
+    expect(refreshed.sessionId).toBe("session-123");
   });
 
   it("returns INVALID_TOKEN when the session has been revoked via logout", async () => {
     const { signCustomerRefreshToken } = await import("../../src/auth/customerJwt.js");
     const token = signCustomerRefreshToken("user-123", "session-revoked");
     // Revoke the session before the refresh attempt
-    const logoutUseCase = new LogoutCustomerUseCase(cache, tokenService);
+    const logoutUseCase = new LogoutCustomerUseCase(revocations, tokenService);
     await logoutUseCase.execute({ refreshToken: token });
 
     const result = await useCase.execute({ refreshToken: token });
@@ -843,12 +856,12 @@ describe("RefreshCustomerTokenUseCase", () => {
 });
 
 describe("LogoutCustomerUseCase", () => {
-  let cache: InMemoryCacheAdapter;
+  let revocations: InMemorySessionRevocationAdapter;
   let useCase: LogoutCustomerUseCase;
 
   beforeEach(() => {
-    cache = new InMemoryCacheAdapter();
-    useCase = new LogoutCustomerUseCase(cache, tokenService);
+    revocations = new InMemorySessionRevocationAdapter();
+    useCase = new LogoutCustomerUseCase(revocations, tokenService);
   });
 
   it("returns ok and is a no-op when refreshToken is null", async () => {
@@ -858,12 +871,10 @@ describe("LogoutCustomerUseCase", () => {
     assert.strictEqual(result.value.message, "Logged out successfully");
   });
 
-  it("returns ok and is a no-op when refreshToken is malformed", async () => {
+  it("returns UNAUTHORIZED when refreshToken is malformed", async () => {
     const result = await useCase.execute({ refreshToken: "not-a-jwt" });
 
-    assert.ok(result.ok);
-    // Cache should be empty — nothing to revoke from a malformed token
-    expect(await cache.has("customer-session-revoked:any")).toBe(false);
+    expect(result).toMatchObject({ ok: false, error: { code: "UNAUTHORIZED" } });
   });
 
   it("revokes the session id encoded in a valid refresh token", async () => {
@@ -873,7 +884,7 @@ describe("LogoutCustomerUseCase", () => {
     const result = await useCase.execute({ refreshToken: token });
 
     assert.ok(result.ok);
-    expect(await cache.has("customer-session-revoked:session-abc")).toBe(true);
+    expect(await revocations.isRevoked("session-abc")).toEqual(ok(true));
   });
 });
 
@@ -1118,14 +1129,18 @@ describe("customerAuthMiddleware", () => {
 
     const token = signCustomerAccessToken({
       sub: "user-001",
+      sid: "fixture-session",
       accountId: "acc-001",
       roleId: "role-owner",
       roleName: "OWNER",
       permissions: ["post:read", "billing:manage"],
     });
 
+    const container = new Container();
+    registerLiveSessions(container);
     const request = {
       headers: { authorization: `Bearer ${token}` },
+      server: { container },
     } as Record<string, unknown>;
 
     const reply = {

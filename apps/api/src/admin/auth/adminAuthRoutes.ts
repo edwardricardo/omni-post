@@ -207,6 +207,7 @@ class AdminAuthRouteHandler extends BaseRouteHandler {
         INVALID_TOKEN: 401,
         TOKEN_EXPIRED: 401,
         CSRF_TOKEN_MISMATCH: 403,
+        ACCOUNT_INACTIVE: 403,
       };
       const status = statusMap[result.error] || 500;
       return this.sendError(ctx, status, result.error);

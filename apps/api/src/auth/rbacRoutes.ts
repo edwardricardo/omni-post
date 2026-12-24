@@ -14,7 +14,7 @@ import type { RbacService } from "./rbacService.js";
 import { RoleManagementService } from "@core/auth/RoleManagementService.js";
 import { requireAdminAuth } from "../admin/auth/adminAuthMiddleware.js";
 import { requirePermission } from "./rbacMiddleware.js";
-import type { AuthenticatedUser } from "./authService.js";
+import type { AuthenticatedUser } from "./authTypes.js";
 import { TOKENS } from "../infrastructure/container/types.js";
 
 declare module "fastify" {

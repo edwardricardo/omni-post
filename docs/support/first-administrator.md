@@ -3,9 +3,9 @@ feature: first-administrator
 owner: Maintainer
 status: live
 verified:
-  sha: 010c0d669823dfea4f4d487f79d85d68f9cf68dd
-  date: 2026-11-20
-  by: Maintainer
+  sha: e23dcb66511961d7abbf168c8298c895fd1c4001
+  date: 2026-12-24
+  by: agent session (read against the code, not run)
 paths:
   - apps/api/src/cli/createFirstAdministrator.ts
   - apps/api/src/cli/firstAdministratorCommand.ts
@@ -19,8 +19,6 @@ paths:
   - apps/api/src/admin/auth/adminAuthRoutes.ts
   - apps/api/src/admin/auth/AdminAuthService.ts
   - apps/api/src/admin/auth/PasswordService.ts
-  - apps/api/src/auth/authRoutes.ts
-  - apps/api/src/auth/authServiceCore.ts
   - apps/admin/app/actions/auth.ts
   - apps/admin/lib/auth/
 covers:
@@ -92,10 +90,7 @@ Every other outcome goes to standard error, and its last line is `Code: <CODE>`,
 
 ### 2. The administrator signs in for the first time
 
-The single-use password is right, but the password is marked to be changed. Both password sign-ins run every check (the e-mail, the active flag, the password, the second factor) and then refuse, with no session, no token and no sign-in date:
-
-- `POST /admin/auth/login`, the administration portal's sign-in (`AdminAuthService.login`), answers 403 `{ "ok": false, "error": "PASSWORD_CHANGE_REQUIRED" }`.
-- `POST /auth/login` (`AuthServiceCore.login`) answers 403 `{ "ok": false, "error": "Password change required" }`.
+The single-use password is right, but the password is marked to be changed. The administration portal's sign-in, `POST /admin/auth/login` (`AdminAuthService.login`), runs every check (the e-mail, the active flag, the password, the second factor) and then refuses, with no session, no token and no sign-in date: it answers 403 `{ "ok": false, "error": "PASSWORD_CHANGE_REQUIRED" }`.
 
 In the portal, `loginAction` (`apps/admin/app/actions/auth.ts`) reads that answer through `authenticateAdmin` (`apps/admin/lib/auth/backend-client.ts`) and opens the page `/<locale>/login/change-password`, with nothing in the URL. The sign-in form shows no message. The page reads:
 
@@ -184,13 +179,12 @@ A step that fails is reported as `Failed:` with the step, then its `Cause:` line
 
 ### 4. What is recorded, and what never is
 
-| Event                               | `AuditLog` row                                                                                                                                                                                                                                    |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Creation                            | `action` `FIRST_ADMINISTRATOR_CREATED`, `actorType` `SYSTEM` with no user, `resource` `AdminUser`, `resourceId` the administrator's id, `details` `{ "task": "create-first-admin" }`                                                              |
-| Re-issue                            | `action` `ADMINISTRATOR_PASSWORD_REISSUED`, the same fields, `details` `{ "task": "create-first-admin --reissue" }`                                                                                                                               |
-| Refused sign-in, portal             | `action` `LOGIN_FAILED`, `resource` `AdminAuth`, `userId` the administrator, `success` false, `error` `PASSWORD_CHANGE_REQUIRED`, the caller's address and user agent                                                                             |
-| Refused sign-in, `POST /auth/login` | `action` `USER_LOGIN`, `userId` the administrator, `success` false, `error` `PASSWORD_CHANGE_REQUIRED`, `details` with the e-mail, the reason and, when Redis is available, a hash of the device fingerprint, the caller's address and user agent |
-| Password changed on the page        | `action` `PASSWORD_CHANGED`, `resource` `AdminAuth`, `userId` the administrator                                                                                                                                                                   |
+| Event                        | `AuditLog` row                                                                                                                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Creation                     | `action` `FIRST_ADMINISTRATOR_CREATED`, `actorType` `SYSTEM` with no user, `resource` `AdminUser`, `resourceId` the administrator's id, `details` `{ "task": "create-first-admin" }` |
+| Re-issue                     | `action` `ADMINISTRATOR_PASSWORD_REISSUED`, the same fields, `details` `{ "task": "create-first-admin --reissue" }`                                                                  |
+| Refused sign-in, portal      | `action` `LOGIN_FAILED`, `resource` `AdminAuth`, `userId` the administrator, `success` false, `error` `PASSWORD_CHANGE_REQUIRED`, the caller's address and user agent                |
+| Password changed on the page | `action` `PASSWORD_CHANGED`, `resource` `AdminAuth`, `userId` the administrator                                                                                                      |
 
 These write no `AuditLog` row: a refused or failed creation and a refused or failed re-issue, which roll their transaction back or stop before it (an unknown outcome may have committed, with its row); and the refusals of the required change (the policy, the sign-in's checks, an administrator not marked, a reused password, a lost write), with one exception: a second factor's code that was already used leaves a row, `MFA_TOTP_REPLAY_REJECTED` or `MFA_BACKUP_CODE_REUSE_REJECTED`. A failure of the sign-in's checks other than a lock, the gate's own refusal or a missing second factor is counted as a failed attempt by the brute-force gate instead.
 
@@ -198,7 +192,7 @@ The creation and re-issue rows say what and when, never who ran the command: the
 
 ## Where to look when a ticket opens
 
-**Identify the request.** The command leaves no log line: what the operator saw on the terminal is the only record of a run, so ask for it; its last line, `Code: <CODE>`, names the refusal or the failure, and the tables of sections 1 and 3 give its meaning. In the API, each refusal the sign-ins and the required change answer through `BaseRouteHandler.sendError` is logged with the route name (`admin-auth` or `auth`), the method, the URL and the refusal as `message`; the 429 of the request limit is not.
+**Identify the request.** The command leaves no log line: what the operator saw on the terminal is the only record of a run, so ask for it; its last line, `Code: <CODE>`, names the refusal or the failure, and the tables of sections 1 and 3 give its meaning. In the API, each refusal the sign-in and the required change answer through `BaseRouteHandler.sendError` is logged with the route name (`admin-auth`), the method, the URL and the refusal as `message`; the 429 of the request limit is not.
 
 **Metrics.** None. No series counts the command's runs, the refusals or the changes.
 
@@ -223,7 +217,7 @@ SELECT action, "userId", "ipAddress", "createdAt" FROM "AuditLog"
 WHERE error = 'PASSWORD_CHANGE_REQUIRED' ORDER BY "createdAt" DESC;
 ```
 
-An administrator with `mustChangePassword` true and `lastLoginAt` empty has not set a password yet and, while `isActive` is true, is eligible for `--reissue`. `mustChangePassword` false means the administrator signs in with a password of its own: for the administrator the command created, the password was changed (or reset); the administrator the development seed creates is never marked, and every administrator another administrator creates, through either creation route and whether the password is generated or supplied, is marked.
+An administrator with `mustChangePassword` true and `lastLoginAt` empty has not set a password yet and, while `isActive` is true, is eligible for `--reissue`. `mustChangePassword` false means the administrator signs in with a password of its own: for the administrator the command created, the password was changed (or reset); the administrator the development seed creates is never marked, and every administrator another administrator creates (`POST /admin/users`), whether the password is generated or supplied, is marked.
 
 **Queues and jobs.** None: nothing of this feature is queued.
 
@@ -269,16 +263,16 @@ An administrator who has signed in and lost the password is not served by this c
 ## Data and privacy
 
 - An administrator's e-mail (`AdminUser.email`) is personal data: category `contact`, subject `admin-user`, in the [personal-data inventory](../legal/inventories/personal-data.generated.md). The name the command derives from it (`AdminUser.name`) and the password hash (`AdminUser.passwordHash`) are personal data too. The subjects and categories are [REGISTER.md §4](../legal/REGISTER.md#4-categories-of-data-subjects) and [§5](../legal/REGISTER.md#5-categories-of-personal-data).
-- The creation and re-issue audit rows hold the administrator's id and the task, never the e-mail. A refused sign-in's row holds the administrator's id, address and user agent, and at `POST /auth/login` the e-mail too, in `details`, which the personal-data inventory classifies as personal (`AuditLog.details`).
+- The creation and re-issue audit rows hold the administrator's id and the task, never the e-mail. A refused sign-in's row holds the administrator's id, address and user agent.
 - Audit rows are kept as [REGISTER.md §8](../legal/REGISTER.md#8-retention-and-erasure) and the [retention calendar](../compliance/RETENTION_CALENDAR.md) say.
 
 ## Related documents
 
-- Endpoints: [API.md §Administrator Authentication](../architecture/API.md#administrator-authentication) and [§Login](../architecture/API.md#login).
+- Endpoints: [API.md §Administrator Authentication](../architecture/API.md#administrator-authentication).
 - Deployment: the row "The first admin user" of [DEPLOYMENT_CHECKLIST.md §Infrastructure](../deployment/DEPLOYMENT_CHECKLIST.md#infrastructure).
 - Development: [getting-started.md §The first administrator](../development/getting-started.md#the-first-administrator).
 - Plan: F-02 in [chain.md](../product/plan/chain.md).
 
 ## Verification
 
-Last verified against main 010c0d669823dfea4f4d487f79d85d68f9cf68dd on 2026-11-20 by Maintainer
+Last verified against main e23dcb66511961d7abbf168c8298c895fd1c4001 on 2026-12-24 by agent session (read against the code, not run)

@@ -8,7 +8,7 @@
  */
 
 import { randomUUID } from "node:crypto";
-import { type Result, ok, err } from "@shared/types";
+import { COMMON_ERRORS, type Result, ok, err } from "@shared/types";
 import { type UseCase, UseCaseError, USE_CASE_ERRORS } from "@core/application/UseCase.js";
 import type { CustomerUserRepository } from "@core/domain/repositories/CustomerUserRepository.js";
 import type { CustomerRoleRepository } from "@core/domain/repositories/CustomerRoleRepository.js";
@@ -25,9 +25,9 @@ export interface InviteTeamMemberInput {
   email: string;
   /** Display name; split into firstName + lastName on the first whitespace. */
   name: string;
-  /** Role name (OWNER / MANAGER / MEMBER / VIEWER). Defaults to MEMBER. */
+  /** Role name (MANAGER / MEMBER / VIEWER). Defaults to MEMBER; OWNER is refused. */
   role?: string;
-  /** CustomerUser.id of the inviter (used for audit + email From). */
+  /** CustomerUser.id of the inviter, stored on the invitee and read for the e-mail's name. */
   invitedBy?: string;
 }
 
@@ -49,6 +49,15 @@ export class InviteTeamMemberUseCase implements UseCase<
     private readonly credentialService?: PlatformCredentialReader
   ) {}
 
+  /**
+   * @method execute
+   * @description Creates the invitee's stub in the account and sends the invitation e-mail
+   *   once the stub is stored.
+   * @param input - The account, the invitee's address and name, the role and the inviter
+   * @returns The new member's id; CONFLICT when the address already belongs to a member,
+   *   VALIDATION_FAILED when the role is unknown or the owner's or the data is invalid,
+   *   INTERNAL_ERROR when the write fails
+   */
   async execute(input: InviteTeamMemberInput): Promise<Result<string, UseCaseError>> {
     // Duplicate guard: a CustomerUser with this email already exists in the account.
     const existingResult = await this.customerUserRepo.findByEmail(input.email, input.accountId);
@@ -106,6 +115,12 @@ export class InviteTeamMemberUseCase implements UseCase<
     }
 
     const member = createResult.value;
+
+    // Nobody in the account outranks an owner, so one created here could never be demoted
+    // or removed again.
+    if (member.isOwner) {
+      return err(UseCaseError.of(COMMON_ERRORS.VALIDATION_FAILED));
+    }
 
     const doWork = async (): Promise<Result<string, UseCaseError>> => {
       // Creation, not an upsert. The invitation always meant to create a row —
@@ -175,8 +190,13 @@ export class InviteTeamMemberUseCase implements UseCase<
       }
     }
 
+    const inviter =
+      input.invitedBy === undefined
+        ? undefined
+        : await this.customerUserRepo.findById(input.invitedBy);
+
     await this.mailer.sendTeamInvitation(input.email, {
-      inviterName: input.invitedBy ?? "An admin",
+      inviterName: inviter?.ok ? inviter.value.fullName : "An admin",
       accountName: input.accountId,
       role: roleName,
       acceptUrl: `${baseUrl}/accept-invitation?token=${inviteToken}`,

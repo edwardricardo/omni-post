@@ -8,10 +8,9 @@
  *              defines its own policy for its routes.
  * @layer infrastructure
  */
-import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
+import type { FastifyInstance, FastifyReply } from "fastify";
 import type { ZodTypeProvider } from "fastify-type-provider-zod";
 import helmet from "@fastify/helmet";
-import { logger } from "../lib/logger.js";
 
 export interface SecurityConfig {
   contentSecurityPolicy: {
@@ -220,107 +219,5 @@ export class SecurityManager {
     }
 
     return policies.join(", ");
-  }
-
-  /**
-   * @method validateRequest
-   * @description Checks a request's user agent, header size and URL against
-   *              known attack patterns.
-   * @param request - The request to check
-   * @returns Whether the request is clean, and the violations found
-   */
-  validateRequest(request: FastifyRequest): {
-    isValid: boolean;
-    violations: string[];
-  } {
-    const violations: string[] = [];
-
-    // Check for common attack patterns
-    const userAgent = request.headers["user-agent"] || "";
-    const suspiciousPatterns = [
-      /sqlmap/i,
-      /nmap/i,
-      /nikto/i,
-      /masscan/i,
-      /curl\/7\.[0-9]/i, // Basic curl without custom user agent
-    ];
-
-    if (suspiciousPatterns.some((pattern) => pattern.test(userAgent))) {
-      violations.push("Suspicious user agent detected");
-    }
-
-    // Check for oversized headers
-    const maxHeaderSize = 8192; // 8KB
-    const headerSize = JSON.stringify(request.headers).length;
-    if (headerSize > maxHeaderSize) {
-      violations.push("Oversized headers detected");
-    }
-
-    // Check for malicious URL patterns
-    const url = request.url;
-    const maliciousPatterns = [
-      /\.\./, // Directory traversal
-      /%2e%2e/i, // Encoded directory traversal
-      /<script/i, // XSS attempts
-      /javascript:/i, // JavaScript protocol
-      /data:.*base64/i, // Data URLs
-    ];
-
-    if (maliciousPatterns.some((pattern) => pattern.test(url))) {
-      violations.push("Malicious URL pattern detected");
-    }
-
-    return {
-      isValid: violations.length === 0,
-      violations,
-    };
-  }
-
-  /**
-   * @method createSecurityMiddleware
-   * @description Builds a hook that refuses a request whose URL matches a
-   *              malicious pattern with 400, and adds the custom security
-   *              headers.
-   * @returns The hook
-   */
-  createSecurityMiddleware() {
-    return async (request: FastifyRequest, reply: FastifyReply) => {
-      // Validate request
-      const validation = this.validateRequest(request);
-
-      if (!validation.isValid) {
-        logger.warn(
-          {
-            ip: request.ip,
-            url: request.url,
-            userAgent: request.headers["user-agent"],
-            violations: validation.violations,
-          },
-          "Security validation failed"
-        );
-
-        // For serious violations, block the request
-        const seriousViolations = ["Malicious URL pattern detected"];
-        if (validation.violations.some((v) => seriousViolations.includes(v))) {
-          reply.code(400).send({
-            error: "Bad Request",
-            message: "Invalid request format",
-          });
-          return;
-        }
-      }
-
-      // Apply security headers
-      this.addCustomHeaders(reply);
-    };
-  }
-
-  /**
-   * @method getConfig
-   * @description Returns a shallow copy of the configuration in force.
-   * @returns The current configuration
-   */
-  getConfig(): SecurityConfig {
-    return { ...this.config };
   }
 }

@@ -36,6 +36,7 @@ const { TokenService } = await import("../../../src/admin/auth/TokenService.js")
 const { adminAuthConfig } = await import("../../../src/admin/auth/adminAuthConfig.js");
 const { signCustomerAccessToken } = await import("../../../src/auth/customerJwt.js");
 const { outboxAdminRoutes } = await import("../../../src/outbox/outboxAdminRoutes.js");
+const { registerLiveSessions } = await import("../helpers/sessionStateDouble.js");
 
 // ─── Fixtures ────────────────────────────────────────────────────────────────
 
@@ -106,6 +107,7 @@ const TOKEN_LIFETIME_SECONDS = 15 * 60;
 /** The claims of an administrator's access token, as `TokenService.generateAccessToken` writes them. */
 interface AdminAccessClaims {
   sub: string;
+  sid: string;
   email: string;
   name: string;
   role: string;
@@ -115,6 +117,7 @@ interface AdminAccessClaims {
 function makeAdminAccessClaims(overrides: Partial<AdminAccessClaims> = {}): AdminAccessClaims {
   return {
     sub: "outbox-super-admin",
+    sid: "session-1",
     email: "outbox-super-admin@example.com",
     name: "Outbox Super Admin",
     role: "SUPER_ADMIN",
@@ -130,6 +133,7 @@ function makeCustomerAccessClaims(
 ): CustomerAccessClaims {
   return {
     sub: "customer-owner-1",
+    sid: "session-1",
     accountId: "account-1",
     roleId: "customer-role-owner",
     roleName: "OWNER",
@@ -219,6 +223,8 @@ async function buildApp(): Promise<FastifyInstance> {
     new RbacService(new InMemoryAdminUserRepository(), NO_ROLES, new InMemoryAuditLogRepository())
   );
   container.registerInstance(TOKENS.PrismaClient, mockPrisma.prisma);
+  // Every session is live, so only the token itself decides a refusal here.
+  registerLiveSessions(container);
   app.decorate("container", container);
   await app.register(outboxAdminRoutes);
   await app.ready();

@@ -39,7 +39,6 @@ import type { PrismaClient } from "@infra/prisma";
 import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
 import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { createApp } from "../../src/index.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 import {
   ambientTenantContextProvider,
   getTenantContext,
@@ -59,7 +58,8 @@ import {
   type PostRepository,
 } from "@core/domain/index.js";
 import type { UnitOfWork } from "@core/domain/repositories/Repository.js";
-import { generateAdminToken } from "../unit/admin/adminTestHelper.js";
+import { makeAdministratorFixtures } from "./helpers/administratorFixtures.js";
+import { makeMemberFixtures, type MemberFixtures } from "./helpers/memberFixtures.js";
 import { assertSeedChannelConfigured, createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import {
   countRows,
@@ -81,25 +81,10 @@ assertSeedChannelConfigured();
 
 const TAG = `trio-iso-${Date.now()}`;
 
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `trio-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 // Admin bearer for `DELETE /posts/batch`, which is `requireAdminAuth` +
-// `requirePermission(ACCOUNT_MANAGE)`. Signed with the admin JWT config the real
-// AdminAuthService verifies against, and SUPER_ADMIN short-circuits the RBAC
-// check — so no admin row is needed for the token path.
-const adminBearer = `Bearer ${generateAdminToken({
-  id: "trio-iso-admin",
-  email: "trio-iso-admin@test.local",
-  name: "Trio Iso Admin",
-  role: "SUPER_ADMIN",
-})}`;
+// `requirePermission(ACCOUNT_MANAGE)`: an administrator signed in through the live sign-in,
+// since the guard reads the stored session. SUPER_ADMIN short-circuits the RBAC check.
+let adminBearer: string;
 
 /**
  * Bind a tenant and AWAIT the query INSIDE the binding.
@@ -134,10 +119,15 @@ describe("Post trio — data-layer tenant isolation", () => {
   let base: PrismaClient;
   let guarded: PrismaClient;
   let app: FastifyInstance;
+  let administrators: ReturnType<typeof makeAdministratorFixtures> | undefined;
+  let members: MemberFixtures;
   let columns: TrioTenantColumns;
 
   let tenantA: Seeded;
   let tenantB: Seeded;
+
+  /** The header of the tenant's own Member. */
+  const bearerFor = (accountId: string): string => members.bearerFor(accountId);
 
   const controlBefore: Record<string, number> = {};
 
@@ -187,6 +177,7 @@ describe("Post trio — data-layer tenant isolation", () => {
 
   async function seedTenant(name: string): Promise<Seeded> {
     const accountId = await insertAccount(base, { tag: `${TAG}-${name}` });
+    await members.create(accountId);
     const projectId = await insertProject(base, {
       accountId,
       name: `${TAG}-${name}-project`,
@@ -207,6 +198,7 @@ describe("Post trio — data-layer tenant isolation", () => {
 
   before(async () => {
     base = createSeedPrismaClient();
+    members = makeMemberFixtures(base);
     columns = await readTrioTenantColumns(base);
 
     for (const table of ["Account", "Project", "Post", "PostContent", "PostMedia"]) {
@@ -222,10 +214,17 @@ describe("Post trio — data-layer tenant isolation", () => {
 
     app = await createApp();
     await app.ready();
+
+    administrators = makeAdministratorFixtures(base);
+    const administrator = await administrators.create("SUPER_ADMIN");
+    const { accessToken } = await administrators.signIn(app, administrator);
+    adminBearer = `Bearer ${accessToken}`;
   });
 
   after(async () => {
     await app?.close();
+    await administrators?.remove();
+    await members.remove();
     await deleteAccountsCascade(base, [tenantA.accountId, tenantB.accountId]);
     for (const table of ["Account", "Project", "Post", "PostContent", "PostMedia"]) {
       const now = await countRows(base, table);

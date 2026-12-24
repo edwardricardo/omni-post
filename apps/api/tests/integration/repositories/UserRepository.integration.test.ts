@@ -6,8 +6,7 @@
  * Tests cover:
  * - findById - Basic user lookup without active check
  * - findByEmail - Email-based lookup with case normalization
- * - validateActive - Active status validation
- * - Error handling for inactive/not found users
+ * - Error handling for users that do not exist
  * - Email case normalization
  * - Edge cases and concurrent operations
  *
@@ -15,14 +14,13 @@
  *   tests/integration/repositories/UserRepository.integration.test.ts
  *
  * @file UserRepository.integration.test.ts
- * @description Tests for UserRepository - user lookups and active-status validation
+ * @description Tests for UserRepository - user lookups
  * @layer infrastructure
  */
 
 import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import { PrismaAdminUserRepository } from "../../../src/infrastructure/repositories/PrismaAdminUserRepository.js";
-import type { AdminUserDto } from "@core/domain/repositories/ReadModelDtos.js";
 import { createSeedPrismaClient } from "../helpers/seedPrismaClient.js";
 
 /**
@@ -188,12 +186,8 @@ describe("UserRepository - findById", () => {
       assert.ok(result.value.role);
       assert.ok(typeof result.value.isActive === "boolean");
       // A1 credential-DTO split: findById returns the credential-free
-      // AdminUserDto. Secret material (passwordHash, mfaSecret, …) is exposed
       // ONLY by the credential-bearing reads (findCredentialsByEmail).
-      assert.ok(
-        !("passwordHash" in result.value),
-        "public AdminUserDto must not carry passwordHash"
-      );
+      assert.ok(!("passwordHash" in result.value));
     }
   });
 });
@@ -292,63 +286,6 @@ describe("UserRepository - findByEmail", () => {
 });
 
 // ========================================
-// TESTS: validateActive
-// ========================================
-
-describe("UserRepository - validateActive", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("returns success for active user", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-    const user = await prisma.adminUser.findUnique({
-      where: { id: testUserIds[0]! },
-    });
-
-    const result = repo.validateActive(user! as unknown as AdminUserDto);
-
-    assert.ok(result.ok);
-    if (result.ok) {
-      assert.equal(result.value, undefined);
-    }
-  });
-
-  it("returns USER_INACTIVE error for inactive user", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-    const user = await prisma.adminUser.findUnique({
-      where: { id: testUserIds[2]! },
-    });
-
-    const result = repo.validateActive(user! as unknown as AdminUserDto);
-
-    assert.equal(result.ok, false);
-    if (!result.ok) {
-      assert.equal(result.error, "USER_INACTIVE");
-    }
-  });
-
-  it("detects inactive user after findById", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-
-    const userResult = await repo.findById(testUserIds[2]!);
-    assert.ok(userResult.ok);
-
-    if (userResult.ok) {
-      const validationResult = repo.validateActive(userResult.value);
-      assert.equal(validationResult.ok, false);
-      if (!validationResult.ok) {
-        assert.equal(validationResult.error, "USER_INACTIVE");
-      }
-    }
-  });
-});
-
-// ========================================
 // TESTS: Edge Cases and Concurrent Operations
 // ========================================
 
@@ -385,66 +322,5 @@ describe("UserRepository - Edge Cases", () => {
     const result = await repo.findByEmail("");
 
     assert.equal(result.ok, false);
-  });
-
-  it("handles batch operations with mixed results", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-
-    const found = await Promise.all(testUserIds.map((id) => repo.findById(id)));
-    const users = found.flatMap((result) => (result.ok ? [result.value] : []));
-    const validationResults = users.map((user) => repo.validateActive(user));
-
-    const activeCount = validationResults.filter((r) => r.ok).length;
-    const inactiveCount = validationResults.filter((r) => !r.ok).length;
-
-    assert.ok(activeCount > 0);
-    assert.ok(inactiveCount > 0);
-    assert.equal(activeCount + inactiveCount, users.length);
-  });
-});
-
-// ========================================
-// TESTS: Integration Patterns
-// ========================================
-
-describe("UserRepository - Integration Patterns", () => {
-  before(async () => {
-    await setupTestData();
-  });
-
-  after(async () => {
-    await teardownTestData();
-  });
-
-  it("supports authorization flow pattern", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-
-    // Step 1: Find user by ID (from token)
-    const userResult = await repo.findById(testUserIds[0]!);
-    assert.ok(userResult.ok);
-
-    // Step 2: Check active status
-    if (userResult.ok) {
-      const validationResult = repo.validateActive(userResult.value);
-      assert.ok(validationResult.ok);
-
-      // Step 3: Check role
-      assert.ok(["ADMIN", "SUPER_ADMIN", "SUPPORT"].includes(userResult.value.role));
-    }
-  });
-
-  it("supports user management pattern", async () => {
-    const repo = new PrismaAdminUserRepository(prisma);
-
-    // Get multiple users
-    const found = await Promise.all(testUserIds.map((id) => repo.findById(id)));
-    const users = found.flatMap((result) => (result.ok ? [result.value] : []));
-    assert.ok(users.length > 0);
-
-    // Validate each user's status
-    users.forEach((user) => {
-      const validationResult = repo.validateActive(user);
-      assert.ok(validationResult.ok !== undefined);
-    });
   });
 });

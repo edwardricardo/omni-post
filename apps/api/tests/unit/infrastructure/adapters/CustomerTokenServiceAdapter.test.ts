@@ -1,7 +1,7 @@
 /**
  * @file CustomerTokenServiceAdapter.test.ts
  * @description Tests the customer token-service adapter: sign→verify round-trip,
- *              typed failure on garbage, decode-without-verify, and the RFC 8725
+ *              typed failure on garbage, the expired token a sign-out accepts, and the RFC 8725
  *              algorithm-pin (tokens signed with a non-HS256 algorithm or "none"
  *              are rejected even when the shared secret is correct).
  * @layer infrastructure
@@ -32,17 +32,36 @@ describe("CustomerTokenServiceAdapter", () => {
     assert.strictEqual(result.error, "INVALID_TOKEN");
   });
 
-  it("decodes a valid refresh token without verifying", () => {
-    const token = adapter.signRefreshToken("user-2", "session-2");
-    const claims = adapter.decodeRefreshToken(token);
+  it("verifies an expired refresh token to close its session, and never to renew it", () => {
+    const expired = jwt.sign(
+      { sub: "user-2", sessionId: "session-2", type: "customer-refresh" },
+      env.CUSTOMER_JWT_SECRET,
+      { algorithm: "HS256", expiresIn: -60 }
+    );
 
-    assert.ok(claims !== null);
-    assert.strictEqual(claims.sub, "user-2");
-    assert.strictEqual(claims.sessionId, "session-2");
+    assert.deepStrictEqual(adapter.verifyRefreshTokenToClose(expired), {
+      ok: true,
+      value: { sub: "user-2", sessionId: "session-2" },
+    });
+    assert.deepStrictEqual(adapter.verifyRefreshToken(expired), {
+      ok: false,
+      error: "INVALID_TOKEN",
+    });
   });
 
-  it("returns null when decoding a garbage refresh token", () => {
-    assert.strictEqual(adapter.decodeRefreshToken("not-a-jwt"), null);
+  it("returns INVALID_TOKEN when a token of another secret or algorithm is to close a session", () => {
+    const claims = { sub: "attacker", sessionId: "s", type: "customer-refresh" };
+    const refused = { ok: false, error: "INVALID_TOKEN" };
+
+    assert.deepStrictEqual(
+      [
+        jwt.sign(claims, "fixture-secret-of-someone-else"),
+        jwt.sign(claims, env.CUSTOMER_JWT_SECRET, { algorithm: "HS512" }),
+        jwt.sign(claims, "", { algorithm: "none" }),
+        "not-a-jwt",
+      ].map((token) => adapter.verifyRefreshTokenToClose(token)),
+      [refused, refused, refused, refused]
+    );
   });
 
   it("rejects a refresh token signed with a non-HS256 algorithm (RFC 8725)", () => {

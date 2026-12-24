@@ -18,9 +18,13 @@ import { describe, it, before, after } from "node:test";
 import assert from "node:assert/strict";
 import type { FastifyInstance } from "fastify";
 import type { PrismaClient } from "@infra/prisma";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 import { createApp } from "../../src/index.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
 
 const TAG = `team-invite-duplicate-${Date.now()}`;
 const RETURNING_EMAIL = `${TAG}@example.test`;
@@ -28,36 +32,19 @@ const RETURNING_EMAIL = `${TAG}@example.test`;
 describe("POST /team/invite with an e-mail the account already holds", () => {
   let app: FastifyInstance;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let accountId: string;
   let bearer: string;
-  let memberRoleId: string;
-  let createdMemberRole = false;
 
   before(async () => {
     prisma = createSeedPrismaClient();
-
-    const existingRole = await prisma.customerRole.findUnique({ where: { name: "MEMBER" } });
-    if (existingRole) {
-      memberRoleId = existingRole.id;
-    } else {
-      const created = await prisma.customerRole.create({
-        data: { name: "MEMBER", description: `${TAG} member role`, level: 10 },
-      });
-      memberRoleId = created.id;
-      createdMemberRole = true;
-    }
+    members = makeMemberFixtures(prisma);
 
     const account = await prisma.account.create({
       data: { email: `${TAG}-owner@example.test`, name: TAG },
     });
     accountId = account.id;
-    bearer = `Bearer ${signCustomerAccessToken({
-      sub: `${TAG}-owner`,
-      accountId,
-      roleId: memberRoleId,
-      roleName: "OWNER",
-      permissions: [],
-    })}`;
+    bearer = memberBearerOf(await members.create(accountId));
 
     // The member who left: soft-deleted, so invisible to the invite's live-row lookup, while
     // the account and e-mail pair still holds its slot in the total unique index.
@@ -68,7 +55,7 @@ describe("POST /team/invite with an e-mail the account already holds", () => {
         passwordHash: "",
         firstName: "Former",
         lastName: "Member",
-        roleId: memberRoleId,
+        roleId: await members.roleIdOf("MEMBER"),
         deletedAt: new Date("2026-10-01T00:00:00.000Z"),
       },
     });
@@ -83,10 +70,8 @@ describe("POST /team/invite with an e-mail the account already holds", () => {
       await prisma.customerUser
         .deleteMany({ where: { email: { startsWith: TAG } } })
         .catch(() => undefined);
+      await members.remove().catch(() => undefined);
       await prisma.account.deleteMany({ where: { name: TAG } }).catch(() => undefined);
-      if (createdMemberRole) {
-        await prisma.customerRole.delete({ where: { id: memberRoleId } }).catch(() => undefined);
-      }
       await prisma.$disconnect();
     }
   });

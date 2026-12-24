@@ -16,31 +16,26 @@ import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { until } from "@packages/vitest-shared/determinism";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
 
-/**
- * Mints a customer Bearer token bound to the seeded account. The `/links`
- * endpoints sit behind `requireClientAuth`, and the project lookup is
- * tenant-scoped by the token's accountId, so the token MUST carry the same
- * accountId as the seeded project for the route to resolve it.
- */
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `link-routes-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("Link Tracking Routes Integration", () => {
   let apiAvailable = false;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let testAccountId: string;
   let testProjectId: string;
+  /**
+   * The header of a Member of the seeded account. The `/links` endpoints sit behind
+   * `requireClientAuth`, and the project lookup is tenant-scoped by the token's accountId, so the
+   * Member must belong to the account of the seeded project for the route to resolve it.
+   */
   let authHeader: string;
 
   before(async () => {
@@ -52,6 +47,7 @@ describe("Link Tracking Routes Integration", () => {
     }
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
 
     // Create test account and project
     const account = await prisma.account.create({
@@ -61,7 +57,7 @@ describe("Link Tracking Routes Integration", () => {
       },
     });
     testAccountId = account.id;
-    authHeader = bearerFor(account.id);
+    authHeader = memberBearerOf(await members.create(account.id));
 
     const project = await prisma.project.create({
       data: {
@@ -79,6 +75,7 @@ describe("Link Tracking Routes Integration", () => {
     await prisma.linkClick.deleteMany({});
     await prisma.trackedLink.deleteMany({});
     await prisma.project.deleteMany({ where: { id: testProjectId } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: testAccountId } });
     await prisma.$disconnect();
   });

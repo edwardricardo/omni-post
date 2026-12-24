@@ -15,32 +15,26 @@ import { describe, it, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import type { PrismaClient } from "@infra/prisma";
 import { checkApiAvailable, getBaseUrl } from "../testUtils.js";
-import { signCustomerAccessToken } from "../../src/auth/customerJwt.js";
+import {
+  makeMemberFixtures,
+  memberBearerOf,
+  type MemberFixtures,
+} from "./helpers/memberFixtures.js";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
 
 const API_URL = getBaseUrl();
 
-/**
- * Mints a customer Bearer token bound to the seeded account. The
- * `/projects/:projectId/crisis` endpoints sit behind `requireClientAuth`, and
- * the project lookup is tenant-scoped by the token's accountId, so the token
- * MUST carry the same accountId as the seeded project for the route to resolve
- * it (otherwise the project is invisible and the route returns 404).
- */
-const bearerFor = (accountId: string): string =>
-  `Bearer ${signCustomerAccessToken({
-    sub: `crisis-routes-user-${accountId}`,
-    accountId,
-    roleId: "role-test",
-    roleName: "OWNER",
-    permissions: [],
-  })}`;
-
 describe("Crisis Mode Routes Integration", () => {
   let apiAvailable = false;
   let prisma: PrismaClient;
+  let members: MemberFixtures;
   let testAccountId: string;
   let testProjectId: string;
+  /**
+   * The header of a Member of the seeded account. The `/projects/:projectId/crisis` endpoints sit
+   * behind `requireClientAuth`, and the project lookup is tenant-scoped by the token's accountId,
+   * so a Member of another account would get 404 for the seeded project.
+   */
   let authHeader: string;
 
   before(async () => {
@@ -52,6 +46,7 @@ describe("Crisis Mode Routes Integration", () => {
     }
 
     prisma = createSeedPrismaClient();
+    members = makeMemberFixtures(prisma);
 
     // Create test account and project
     const account = await prisma.account.create({
@@ -61,7 +56,7 @@ describe("Crisis Mode Routes Integration", () => {
       },
     });
     testAccountId = account.id;
-    authHeader = bearerFor(account.id);
+    authHeader = memberBearerOf(await members.create(account.id));
 
     const project = await prisma.project.create({
       data: {
@@ -77,6 +72,7 @@ describe("Crisis Mode Routes Integration", () => {
 
     // Cleanup
     await prisma.project.deleteMany({ where: { id: testProjectId } });
+    await members.remove();
     await prisma.account.deleteMany({ where: { id: testAccountId } });
     await prisma.$disconnect();
   });

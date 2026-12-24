@@ -2,12 +2,14 @@
  * @file PrismaCustomerUserRepository.test.ts
  * @description Tests the read of PrismaCustomerUserRepository that sees soft-deleted users on
  *   purpose: it must look only at deleted rows, by the normalized address, across accounts, and
- *   answer nothing but whether one exists. The write paths have their own suites over a
+ *   answer nothing but whether one exists; and that the read by id tells a user that does not exist
+ *   from a read that failed. The write paths have their own suites over a
  *   stateful fake of the client (`repositories/customerUserWriteInvariants.test.ts`).
  * @layer infrastructure
  */
 
 import { describe, it, beforeEach, afterEach, vi, expect } from "vitest";
+import { EntityNotFoundError, RepositoryFailureError } from "@core/domain/errors/index.js";
 import { PrismaUnitOfWork } from "@adapters/db-prisma";
 import { PrismaCustomerUserRepository } from "../../../src/infrastructure/repositories/PrismaCustomerUserRepository.js";
 
@@ -18,6 +20,33 @@ import { PrismaCustomerUserRepository } from "../../../src/infrastructure/reposi
 function makeClient(count: number) {
   return { customerUser: { count: vi.fn(async () => count) } };
 }
+
+describe("PrismaCustomerUserRepository.findById", () => {
+  /** What the read by id answers over a client whose query behaves as given. */
+  async function readOver(findFirst: () => Promise<unknown>) {
+    const repo = new PrismaCustomerUserRepository({ customerUser: { findFirst } } as never);
+    const found = await repo.findById("member-1");
+    return found.ok ? found.value : found.error;
+  }
+
+  it("returns EntityNotFoundError when no live user has the id", async () => {
+    const missing = await readOver(async () => null);
+
+    expect(missing).toBeInstanceOf(EntityNotFoundError);
+    expect((missing as EntityNotFoundError).entityId).toBe("member-1");
+  });
+
+  it("returns RepositoryFailureError carrying what the client raised when the read fails", async () => {
+    const raised = new Error("fixture: no connection");
+
+    const failure = await readOver(async () => {
+      throw raised;
+    });
+
+    expect(failure).toBeInstanceOf(RepositoryFailureError);
+    expect((failure as RepositoryFailureError).cause).toBe(raised);
+  });
+});
 
 describe("PrismaCustomerUserRepository.existsDeletedByEmailAcrossAccounts", () => {
   let client: ReturnType<typeof makeClient>;

@@ -10,7 +10,6 @@ import { useState, useCallback, useMemo } from "react";
 import { useTranslations, type Messages } from "next-intl";
 import {
   LayoutDashboard,
-  Users,
   CreditCard,
   TrendingUp,
   BarChart3,
@@ -47,7 +46,6 @@ type HelpSectionKey = {
 /** Translation keys in the help namespace, mapped to their icons. */
 const SECTION_KEYS: { key: HelpSectionKey; id: string; icon: LucideIcon }[] = [
   { key: "dashboard", id: "dashboard", icon: LayoutDashboard },
-  { key: "accounts", id: "accounts", icon: Users },
   { key: "subscriptions", id: "subscriptions", icon: CreditCard },
   { key: "pricing", id: "pricing", icon: TrendingUp },
   { key: "analytics", id: "analytics", icon: BarChart3 },
