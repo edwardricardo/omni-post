@@ -385,8 +385,7 @@ export function setupServices(container: Container): void {
     TOKENS.AdminUserAdminService,
     () =>
       new AdminUserAdminService(
-        container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository),
-        container.resolve<RoleRepository>(TOKENS.RoleRepository)
+        container.resolve<AdminUserRepositoryPort>(TOKENS.AdminUserRepository)
       ),
     true
   );

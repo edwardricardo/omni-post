@@ -5,6 +5,7 @@
  * @layer infrastructure
  */
 import type { Container } from "./Container.js";
+import { setupAdministratorUseCases } from "./setupAdministratorUseCases.js";
 import { setupPostUseCases } from "./setupPostUseCases.js";
 import { setupAnalyticsUseCases } from "./setupAnalyticsUseCases.js";
 import { setupLinkUseCases } from "./setupLinkUseCases.js";
@@ -45,6 +46,7 @@ import { setupLocalizedGenerationUseCases } from "./setupLocalizedGenerationUseC
 export function setupUseCases(container: Container): void {
   // Guardrails first so downstream use cases can resolve the registry.
   setupGuardrailUseCases(container);
+  setupAdministratorUseCases(container);
   setupLocalizedGenerationUseCases(container);
   setupPostUseCases(container);
   setupChannelUseCases(container);

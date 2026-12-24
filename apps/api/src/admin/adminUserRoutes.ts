@@ -2,11 +2,23 @@
  * @file adminUserRoutes.ts
  * @description Admin CRUD endpoints for managing AdminUser records.
  *              Protected by admin authentication with role-based access control.
- *              Persistence goes through AdminUserAdminService (ports), never Prisma.
+ *              The reads go through AdminUserAdminService and each write through its use case,
+ *              which the composition root passes as an option and which records the acting
+ *              administrator. Who may change a role, and that nobody deactivates itself, is
+ *              decided here, where the request's principal is known.
  * @layer infrastructure
  */
 import { FastifyPluginAsync, FastifyRequest, FastifyReply } from "fastify";
 import { z } from "zod";
+import { COMMON_ERRORS, RegisteredError } from "@shared/types";
+import type { UseCaseError } from "@core/application/UseCase.js";
+import type {
+  CreateAdministratorUseCase,
+  DeactivateAdministratorUseCase,
+  ReactivateAdministratorUseCase,
+  UpdateAdministratorUseCase,
+} from "@core/auth";
+import { sendProblem } from "../lib/errors/sendProblem.js";
 import { BaseRouteHandler, type RouteContext } from "../lib/route-handler/index.js";
 import { requireAdminAuth } from "./auth/adminAuthMiddleware.js";
 import { requirePermission } from "../auth/rbacMiddleware.js";
@@ -44,18 +56,65 @@ const UpdateAdminUserSchema = z.object({
   avatarUrl: z.string().url().max(2048).nullable().optional(),
 });
 
+/** The use cases that write administrators, the options of the route plugin. */
+export interface AdministratorManagement {
+  readonly createAdministrator: Pick<CreateAdministratorUseCase, "execute">;
+  readonly updateAdministrator: Pick<UpdateAdministratorUseCase, "execute">;
+  readonly deactivateAdministrator: Pick<DeactivateAdministratorUseCase, "execute">;
+  readonly reactivateAdministrator: Pick<ReactivateAdministratorUseCase, "execute">;
+}
+
+/** The status and the text a refusal of a use case is answered with, by its code. */
+type RefusalAnswers = Readonly<Record<string, readonly [status: number, message: string]>>;
+
+const NOT_FOUND_ANSWER = [404, "Admin user not found"] as const;
+const EMAIL_IN_USE_ANSWER = [409, "An admin user with this email already exists"] as const;
+
 // --- Handler ---
 
 class AdminUserHandler extends BaseRouteHandler {
   protected routeName = "admin-users";
 
   constructor(
+    private readonly management: AdministratorManagement,
     private readonly adminUserService: AdminUserAdminService,
     private readonly adminAuthService: AdminAuthService,
     private readonly emailPort: EmailPort,
     private readonly credentialService: PlatformCredentialService
   ) {
     super();
+  }
+
+  /** The acting administrator's id, or null once the 401 of a request with no principal is sent. */
+  private actorId({ request, reply }: RouteContext): string | null {
+    const actorId = request.auth?.user.id;
+    if (actorId === undefined) {
+      sendProblem(request, reply, RegisteredError.of(COMMON_ERRORS.UNAUTHORIZED), request.log);
+      return null;
+    }
+    return actorId;
+  }
+
+  /**
+   * Answers what a use case refused: with the action's own status and text for a code it lists, and
+   * with a 500 for any other. The line names the failure's cause by type and never by its message,
+   * since a message of the data layer can quote the values of a write, a password's hash included.
+   */
+  private refuse(
+    ctx: RouteContext,
+    action: string,
+    error: UseCaseError,
+    answers: RefusalAnswers
+  ): void {
+    const answer = answers[error.code];
+    if (answer !== undefined) {
+      return this.sendError(ctx, ...answer);
+    }
+    this.logError(ctx, `Failed to ${action} admin user`, {
+      code: error.code,
+      ...(error.originalError !== undefined && { cause: error.originalError.name }),
+    });
+    return this.sendError(ctx, 500, "Internal server error");
   }
 
   /**
@@ -102,34 +161,33 @@ class AdminUserHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid request body");
     }
 
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
+
     const { email, name, role, password } = bodyResult.data;
-
-    try {
-      const result = await this.adminUserService.create({
-        email,
-        name,
-        role,
-        ...(password !== undefined && { password }),
+    const result = await this.management.createAdministrator.execute({
+      actorId,
+      email,
+      name,
+      role,
+      ...(password !== undefined && { password }),
+    });
+    if (!result.ok) {
+      return this.refuse(ctx, "create", result.error, {
+        [COMMON_ERRORS.CONFLICT.code]: EMAIL_IN_USE_ANSWER,
+        [COMMON_ERRORS.VALIDATION_FAILED.code]: [400, `Invalid role: ${role}`],
       });
-      if (!result.ok) {
-        return this.sendError(ctx, 409, "An admin user with this email already exists");
-      }
-
-      const { user, temporaryPassword } = result.value;
-      return this.sendSuccess(
-        ctx,
-        {
-          user: { id: user.id, email: user.email, name: user.name, role: user.role },
-          temporaryPassword,
-        },
-        201
-      );
-    } catch (error: unknown) {
-      this.logError(ctx, "Failed to create admin user", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return this.sendError(ctx, 500, "Internal server error");
     }
+
+    const { administrator: user, temporaryPassword } = result.value;
+    return this.sendSuccess(
+      ctx,
+      {
+        user: { id: user.id, email: user.email, name: user.name, role: user.role },
+        temporaryPassword,
+      },
+      201
+    );
   }
 
   /**
@@ -153,59 +211,53 @@ class AdminUserHandler extends BaseRouteHandler {
 
     const { id } = paramsResult.data;
     const updates = bodyResult.data;
-    const currentUserId = request.auth?.user.id;
-    const currentUserRole = request.auth?.user.role;
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
 
     // Role change requires SUPER_ADMIN and cannot target self.
     if (updates.role !== undefined) {
-      if (currentUserRole !== "SUPER_ADMIN") {
+      if (request.auth?.user.role !== "SUPER_ADMIN") {
         return this.sendError(ctx, 403, "Only SUPER_ADMIN can change user roles");
       }
-      if (id === currentUserId) {
+      if (id === actorId) {
         return this.sendError(ctx, 400, "Cannot change your own role");
       }
     }
 
-    try {
-      const result = await this.adminUserService.update(id, {
+    const result = await this.management.updateAdministrator.execute({
+      actorId,
+      administratorId: id,
+      changes: {
         ...(updates.name !== undefined && { name: updates.name }),
         ...(updates.email !== undefined && { email: updates.email }),
         ...(updates.role !== undefined && { role: updates.role }),
         ...(updates.department !== undefined && { department: updates.department }),
         ...(updates.team !== undefined && { team: updates.team }),
         ...(updates.avatarUrl !== undefined && { avatarUrl: updates.avatarUrl }),
+      },
+    });
+    if (!result.ok) {
+      return this.refuse(ctx, "update", result.error, {
+        [COMMON_ERRORS.CONFLICT.code]: EMAIL_IN_USE_ANSWER,
+        [COMMON_ERRORS.VALIDATION_FAILED.code]: [400, `Invalid role: ${updates.role}`],
+        [COMMON_ERRORS.NOT_FOUND.code]: NOT_FOUND_ANSWER,
       });
-      if (!result.ok) {
-        switch (result.error) {
-          case "EMAIL_EXISTS":
-            return this.sendError(ctx, 409, "An admin user with this email already exists");
-          case "INVALID_ROLE":
-            return this.sendError(ctx, 400, `Invalid role: ${updates.role}`);
-          case "NOT_FOUND":
-            return this.sendError(ctx, 404, "Admin user not found");
-        }
-      }
-
-      const user = result.value;
-      return this.sendSuccess(ctx, {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          isActive: user.isActive,
-          department: user.department,
-          team: user.team,
-          avatarUrl: user.avatarUrl,
-          updatedAt: user.updatedAt,
-        },
-      });
-    } catch (error: unknown) {
-      this.logError(ctx, "Failed to update admin user", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return this.sendError(ctx, 500, "Internal server error");
     }
+
+    const user = result.value;
+    return this.sendSuccess(ctx, {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.isActive,
+        department: user.department,
+        team: user.team,
+        avatarUrl: user.avatarUrl,
+        updatedAt: user.updatedAt,
+      },
+    });
   }
 
   /**
@@ -224,39 +276,34 @@ class AdminUserHandler extends BaseRouteHandler {
     }
 
     const { id } = paramsResult.data;
-    if (id === request.auth?.user.id) {
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
+    if (id === actorId) {
       return this.sendError(ctx, 400, "Cannot deactivate yourself");
     }
 
-    try {
-      const result = await this.adminUserService.deactivate(id);
-      if (!result.ok) {
-        switch (result.error) {
-          case "NOT_FOUND":
-            return this.sendError(ctx, 404, "Admin user not found");
-          case "ALREADY_INACTIVE":
-            return this.sendError(ctx, 400, "User is already inactive");
-          case "LAST_SUPER_ADMIN":
-            return this.sendError(ctx, 400, "Cannot deactivate the last active SUPER_ADMIN");
-        }
-      }
-
-      const user = result.value;
-      return this.sendSuccess(ctx, {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          isActive: user.isActive,
-        },
+    const result = await this.management.deactivateAdministrator.execute({
+      actorId,
+      administratorId: id,
+    });
+    if (!result.ok) {
+      return this.refuse(ctx, "deactivate", result.error, {
+        [COMMON_ERRORS.NOT_FOUND.code]: NOT_FOUND_ANSWER,
+        [COMMON_ERRORS.CONFLICT.code]: [400, "User is already inactive"],
+        [COMMON_ERRORS.FORBIDDEN.code]: [400, "Cannot deactivate the last active SUPER_ADMIN"],
       });
-    } catch (error: unknown) {
-      this.logError(ctx, "Failed to deactivate admin user", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return this.sendError(ctx, 500, "Internal server error");
     }
+
+    const user = result.value;
+    return this.sendSuccess(ctx, {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.isActive,
+      },
+    });
   }
 
   /**
@@ -273,33 +320,30 @@ class AdminUserHandler extends BaseRouteHandler {
       return this.sendError(ctx, 400, "Invalid parameters");
     }
 
-    try {
-      const result = await this.adminUserService.activate(paramsResult.data.id);
-      if (!result.ok) {
-        switch (result.error) {
-          case "NOT_FOUND":
-            return this.sendError(ctx, 404, "Admin user not found");
-          case "ALREADY_ACTIVE":
-            return this.sendError(ctx, 400, "User is already active");
-        }
-      }
+    const actorId = this.actorId(ctx);
+    if (actorId === null) return;
 
-      const user = result.value;
-      return this.sendSuccess(ctx, {
-        user: {
-          id: user.id,
-          email: user.email,
-          name: user.name,
-          role: user.role,
-          isActive: user.isActive,
-        },
+    const result = await this.management.reactivateAdministrator.execute({
+      actorId,
+      administratorId: paramsResult.data.id,
+    });
+    if (!result.ok) {
+      return this.refuse(ctx, "activate", result.error, {
+        [COMMON_ERRORS.NOT_FOUND.code]: NOT_FOUND_ANSWER,
+        [COMMON_ERRORS.CONFLICT.code]: [400, "User is already active"],
       });
-    } catch (error: unknown) {
-      this.logError(ctx, "Failed to activate admin user", {
-        error: error instanceof Error ? error.message : String(error),
-      });
-      return this.sendError(ctx, 500, "Internal server error");
     }
+
+    const user = result.value;
+    return this.sendSuccess(ctx, {
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name,
+        role: user.role,
+        isActive: user.isActive,
+      },
+    });
   }
 
   /**
@@ -380,9 +424,13 @@ class AdminUserHandler extends BaseRouteHandler {
 
 // --- Plugin ---
 
-const adminUserRoutes: FastifyPluginAsync = async (fastify) => {
+const adminUserRoutes: FastifyPluginAsync<AdministratorManagement> = async (
+  fastify,
+  management
+) => {
   const container = fastify.container!;
   const handler = new AdminUserHandler(
+    management,
     container.resolve<AdminUserAdminService>(TOKENS.AdminUserAdminService),
     container.resolve<AdminAuthService>(TOKENS.AdminAuthService),
     container.resolve<EmailPort>(TOKENS.EmailPort),

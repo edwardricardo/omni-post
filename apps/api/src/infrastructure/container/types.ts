@@ -26,6 +26,10 @@ export const TOKENS = {
   // TOKENS.MfaService typed as MfaVerificationPort (fitness #21: one instance).
   MfaChallengeStore: Symbol.for("MfaChallengeStore"),
   AdminUserAdminService: Symbol.for("AdminUserAdminService"),
+  CreateAdministratorUseCase: Symbol.for("CreateAdministratorUseCase"),
+  UpdateAdministratorUseCase: Symbol.for("UpdateAdministratorUseCase"),
+  DeactivateAdministratorUseCase: Symbol.for("DeactivateAdministratorUseCase"),
+  ReactivateAdministratorUseCase: Symbol.for("ReactivateAdministratorUseCase"),
   CustomerAccountBillingService: Symbol.for("CustomerAccountBillingService"),
   PricingAdminService: Symbol.for("PricingAdminService"),
 

@@ -117,11 +117,6 @@
       "count": 26
     }
   },
-  "apps/api/src/admin/AdminUserAdminService.ts": {
-    "errors/no-inline-error": {
-      "count": 9
-    }
-  },
   "apps/api/src/admin/AnalyticsAccountHandlers.ts": {
     "errors/no-inline-error": {
       "count": 5
@@ -169,7 +164,7 @@
   },
   "apps/api/src/admin/adminUserRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 29
+      "count": 18
     }
   },
   "apps/api/src/admin/analyticsRoutes.ts": {
@@ -179,7 +174,7 @@
   },
   "apps/api/src/admin/auth/AdminAuthService.ts": {
     "errors/no-inline-error": {
-      "count": 32
+      "count": 30
     }
   },
   "apps/api/src/admin/auth/MfaService.ts": {
@@ -1291,11 +1286,6 @@
   "apps/api/tests/unit/ServerTemplateEngine.test.ts": {
     "testing/no-existence-only-test": {
       "count": 1
-    }
-  },
-  "apps/api/tests/unit/admin/AdminUserAdminService.test.ts": {
-    "vitest/no-conditional-expect": {
-      "count": 5
     }
   },
   "apps/api/tests/unit/admin/CustomerAccountBillingService.test.ts": {

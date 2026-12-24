@@ -145,6 +145,7 @@ import { settingsRoutes } from "./settings/settingsRoutes.js";
 import { outboxAdminRoutes } from "./outbox/outboxAdminRoutes.js";
 import { registerOAuthRoutes } from "./auth/providerOAuth.js";
 import { setupContainer } from "./infrastructure/container/setup.js";
+import { resolveAdministratorManagement } from "./infrastructure/container/setupAdministratorUseCases.js";
 import { TOKENS } from "./infrastructure/container/types.js";
 import type { OutboxRelay } from "./infrastructure/outbox/OutboxRelay.js";
 import type { OutboxCleaner } from "./infrastructure/outbox/OutboxCleaner.js";
@@ -541,7 +542,7 @@ async function createApp(): Promise<FastifyInstance> {
   await typedApp.register(rbacRoutes);
   await typedApp.register(accountLifecycleRoutes);
   await typedApp.register(pricingRoutes);
-  await typedApp.register(adminUserRoutes);
+  await typedApp.register(adminUserRoutes, resolveAdministratorManagement(container));
   await typedApp.register(adminAuthRoutes);
   await typedApp.register(adminAnalyticsRoutes);
   await typedApp.register(schedulingRoutes);
