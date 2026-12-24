@@ -14,7 +14,7 @@
 | unmeasured              | 0     |
 | Machine rows            | 1195  |
 | Confirmed rows          | 8     |
-| Blocks                  | 12950 |
+| Blocks                  | 12952 |
 | Blocks with a criterion | 195   |
 
 ## Slice 2.6a
@@ -474,7 +474,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/integration/sentryPayload.integration.test.ts`                                     | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/sentryRequestPayload.integration.test.ts`                              | integration-test | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/shareOfVoice.integration.test.ts`                                      | integration-test | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/integration/team/teamActorFromSession.integration.test.ts`                         | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/integration/team/teamActorFromSession.integration.test.ts`                         | integration-test | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/teamInviteDuplicateEmail.integration.test.ts`                          | integration-test | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/tenant-composite-fk.integration.test.ts`                               | integration-test | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/integration/tenantGucTransactionBinding.integration.test.ts`                       | integration-test | 6      | 0          | KEEP       | machine                         | behavioural          |
@@ -645,7 +645,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/auditRoutes.test.ts`                                                          | test             | 16     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auditService.log.test.ts`                                                     | test             | 18     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/adminHoldsPermission.test.ts`                                            | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts`                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerAuthSystemReasons.test.ts`                                       | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerOrAdminAuth.test.ts`                                             | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/auth/customerRbacMiddleware.test.ts`                                          | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
