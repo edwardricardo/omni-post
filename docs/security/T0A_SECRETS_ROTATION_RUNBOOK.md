@@ -76,12 +76,12 @@ Table grouped by domain: the secrets a deployment holds, not what the git histor
 
 ### §2.2 Auth / JWT
 
-| Key                   | Service  | Action                 | Priority |
-| --------------------- | -------- | ---------------------- | -------- |
-| `ADMIN_JWT_SECRET`    | Internal | `openssl rand -hex 64` | CRITICAL |
-| `JWT_ACCESS_SECRET`   | Internal | `openssl rand -hex 64` | CRITICAL |
-| `JWT_REFRESH_SECRET`  | Internal | `openssl rand -hex 64` | CRITICAL |
-| `CUSTOMER_JWT_SECRET` | Internal | `openssl rand -hex 64` | CRITICAL |
+| Key                   | Service  | Action                 | Priority                                                 |
+| --------------------- | -------- | ---------------------- | -------------------------------------------------------- |
+| `ADMIN_JWT_SECRET`    | Internal | `openssl rand -hex 64` | CRITICAL                                                 |
+| `JWT_ACCESS_SECRET`   | Internal | `openssl rand -hex 64` | NONE: no code reads it, the API only requires it at boot |
+| `JWT_REFRESH_SECRET`  | Internal | `openssl rand -hex 64` | NONE: no code reads it, the API only requires it at boot |
+| `CUSTOMER_JWT_SECRET` | Internal | `openssl rand -hex 64` | CRITICAL                                                 |
 
 **Side effect:** rotating these secrets invalidates **every active session**. Users and admins must log in again. Announce it in advance or accept downtime.
 
@@ -457,9 +457,12 @@ Parameters (`ARGON2_PARAMS`):
 **Transparent rehash on login.** When `ARGON2_PARAMS` is bumped (server-side
 cost increase, e.g. CPU upgrade allows higher `memoryCost`), `needsRehash`
 returns `true` for any existing hash that uses the previous params. The
-login flow (`authServiceCore.authenticate` for admin, `LoginCustomerUseCase`
-for customer) re-hashes silently while the plaintext is still on the stack,
-then writes the new hash back. Users never see a forced password reset.
+customers' login flow (`LoginCustomerUseCase`) re-hashes silently while the
+plaintext is still on the stack, then writes the new hash back. The
+administrators' login computes the same answer (`needsMigration` in
+`PasswordService.verifyPassword`) and does not act on it: an administrator's
+hash takes the new params when its password is next set. Users never see a
+forced password reset.
 
 **Sources**:
 

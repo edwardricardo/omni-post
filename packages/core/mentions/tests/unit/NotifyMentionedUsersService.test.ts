@@ -53,11 +53,15 @@ function makeMember(overrides: Partial<CustomerUserProps> = {}): CustomerUser {
   });
 }
 
-/** Bob and Carol, the two Members the base text names. */
-const RECIPIENTS = [makeMember(), makeMember({ id: "user-uuid-003" })];
+/** The Organization's Members: Bob and Carol, whom the base text names, and Alice, its author. */
+const MEMBERS = [
+  makeMember(),
+  makeMember({ id: "user-uuid-003" }),
+  makeMember({ id: "user-uuid-001" }),
+];
 
 /** Answers the Members of the Organization asked for, as the real repository does. */
-function makeMemberRepo(members: readonly CustomerUser[] = RECIPIENTS): CustomerUserRepository {
+function makeMemberRepo(members: readonly CustomerUser[] = MEMBERS): CustomerUserRepository {
   return {
     findByAccountId: vi.fn(async (accountId: string) =>
       members.filter((member) => member.accountId === accountId)
@@ -104,13 +108,13 @@ describe("NotifyMentionedUsersService", () => {
 
   it("filters out self-mentions so the author is not notified", async () => {
     // author (mentionedById = user-uuid-001) mentions themselves + one other
-    const svc = new NotifyMentionedUsersService(makeMockDispatch(), makeMemberRepo(), makeLogger());
-    const ids = await svc.notify({
+    const dispatch = makeMockDispatch();
+    const svc = new NotifyMentionedUsersService(dispatch, makeMemberRepo(), makeLogger());
+    await svc.notify({
       ...BASE_INPUT,
       text: "@[Alice](user-uuid-001) check this out @[Bob](user-uuid-002)",
     });
-    // Only user-uuid-002 should receive a notification
-    assert.strictEqual(ids.length, 1);
+    assert.deepStrictEqual(recipientsOf(dispatch), ["user-uuid-002"]);
   });
 
   it("skips failed dispatches and does not include them in the result array", async () => {

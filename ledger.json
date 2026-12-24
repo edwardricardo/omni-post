@@ -27,7 +27,7 @@
       "total": 1203
     },
     "blocks": {
-      "total": 12950,
+      "total": 12952,
       "decorative": 195,
       "byClass": {
         "EMPTY": 5,
@@ -37,7 +37,7 @@
         "SELF-SKIP": 98,
         "PRINTS-SUCCESS": 7,
         "TITLE-CONTRADICTION": 5,
-        "BEHAVIOURAL": 12750
+        "BEHAVIOURAL": 12752
       }
     },
     "deleted": {
@@ -10209,7 +10209,7 @@
       "framework": "node",
       "collectors": ["node:apps/api/scripts/run-tests.sh#integration"],
       "quarantined": null,
-      "blockCount": 6,
+      "blockCount": 7,
       "blocks": [
         {
           "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::answers 403 and keeps the role when a VIEWER raises itself in the name of the Owner",
@@ -10226,29 +10226,36 @@
           "bodyHash": "434de161714a09c1b63e3565e3a1af40639b6f16b0400b3603dc436cd4d7f910"
         },
         {
-          "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::changes the role when the Owner asks for it",
+          "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::answers 403 and keeps the Member active when a VIEWER removes it in the Owner's name",
           "line": 161,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "ba9ba6d92c52e7ff8041add1f4050ce1316bd5febf9a74914762d98e4496472b"
+        },
+        {
+          "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::changes the role when the Owner asks for it",
+          "line": 171,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "47c0b8e193cd5f93ab8162db2d7738154166189d8128358ede9ed2011efea898"
         },
         {
           "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::deactivates the Member when the Owner removes it",
-          "line": 170,
+          "line": 180,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "422e0cd7020ab2f9ad8a78db7439a035c79ecff28f77439641d52a3d041f911a"
         },
         {
           "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::answers a refused role change the same with another Member's id in the body as with none",
-          "line": 179,
+          "line": 189,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "521a5fc538faf529e8da1adf32721675b40084eac3d37138b58e644198b896e4"
         },
         {
           "id": "apps/api/tests/integration/team/teamActorFromSession.integration.test.ts::answers a removal the same with another Member's id in the body as with none",
-          "line": 191,
+          "line": 201,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3d97ce439090dc3de038cfee7c81bb979ff578189c3ae41873bcc0e1876e5fb"
@@ -23829,56 +23836,56 @@
       "blocks": [
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::notifies each unique mentioned member",
-          "line": 66,
+          "line": 68,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ee6753cf3d33a1c171d204b7ec8369c0733d659c42f4044bfbae2d982e8b6caf"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::skips self-mentions",
-          "line": 87,
+          "line": 89,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "58858f5d36da842568fda3a56e0a1dc07baaf63bd7032e120b2f0ce07725f2ee"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::does nothing when no mentions in text",
-          "line": 102,
+          "line": 104,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aebe50eed2e0abe27a93b6118879cec65a026c395ac92c38f668ad2ce9b43a2a"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::deduplicates multiple mentions of the same person",
-          "line": 113,
+          "line": 115,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "739a0f43e4798204d46e8d1c01a5431eea823a6de5623a22052858f3ae60f83a"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::returns empty array when only self-mentions exist",
-          "line": 125,
+          "line": 127,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "401502af361105351d873a33d8757aca6b3f4fe4d34c0f25ef0719f9672d4832"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::includes correct context in notification metadata",
-          "line": 137,
+          "line": 139,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "a9e08cd2e90f082e998a31a1fde913bd45b705a88c4e406d3aca292198d1a29c"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::includes actor name in notification title",
-          "line": 156,
+          "line": 158,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "2b48cff9ad20f08d14bf62e3f9b2558ad6c8fb793a66392af295667692399661"
         },
         {
           "id": "apps/api/tests/unit/application/notifyMentionedUsers.test.ts::handles notification creation failure gracefully",
-          "line": 168,
+          "line": 170,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0eb2bc74dadb03a2ecfc9084951153516cd627e9970d38fe1fed9a9e2999414a"
@@ -27692,53 +27699,60 @@
       "framework": "vitest",
       "collectors": ["vitest:apps/api/vitest.config.ts"],
       "quarantined": null,
-      "blockCount": 7,
+      "blockCount": 8,
       "blocks": [
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::runs the handler with the principal and inside the tenant context when the session is live",
-          "line": 125,
+          "line": 133,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "54fde49cfd7586f3d7ffa7f16cc9296b5aa2a217c24c70b2ddb73a00e2fdb570"
         },
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::reads the state inside the tenant context of the Organization the token names",
-          "line": 146,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "65225b3fc18e7f6f8315fb141c60a2c0c050c7a928f08904d1bcb80db36ded05"
         },
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::refuses the request when the state is %s, as it refuses a forged token",
-          "line": 160,
+          "line": 168,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "75ccc1633d69de2ab92872cb42842ad13eb8a57d47bb510a5736015fb126d3f9"
         },
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::answers 503 and never runs the handler when the store does not answer",
-          "line": 180,
+          "line": 188,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "6c6cc1bbb163ee6a98ff1aed20933c9a53ce2fb48425f48399f7fd3e047c891c"
         },
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::answers 503 and never runs the handler when the read raises",
-          "line": 196,
+          "line": 204,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "16ebff90ef9633c8a34f54effa840a299c07085285487c22eca12012e7f99fb4"
         },
         {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::answers 503 and never runs the handler when no store is registered",
-          "line": 208,
+          "line": 216,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "85ab9d731b88544bdaee27532bbea26826bf33584f1b6682a7e51498f16b3f4e"
         },
         {
+          "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::answers 503 and never runs the handler when the server has no container",
+          "line": 222,
+          "blockClass": "BEHAVIOURAL",
+          "criteria": [],
+          "bodyHash": "db6d63807e1ce8a7257c252fdd6b3a644a89a9f70de64766d1660aa2768d9e3e"
+        },
+        {
           "id": "apps/api/tests/unit/auth/customerAuthMiddleware.sessionState.test.ts::refuses %s before it reads any state",
-          "line": 214,
+          "line": 228,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "ec3f4ef3581f71768405439dd0575d5bfbcaf873a2a52d65cd7d0d3913e4943c"
@@ -100082,63 +100096,63 @@
       "blocks": [
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::returns notification ids for each uniquely mentioned user",
-          "line": 92,
+          "line": 96,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "dce59ddcd4228a3a6afd574b2931e787a3f90a8b90b00b1db24bfbcd76ea0765"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::returns an empty array when no @mentions are present in the text",
-          "line": 99,
+          "line": 103,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "0624741a7ba94d85ffc413d1fac87b124c3602d543cbff2a840119ff729959c1"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::filters out self-mentions so the author is not notified",
-          "line": 105,
+          "line": 109,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
-          "bodyHash": "4ee150932b611ef489e4154e1e7393f3b72f2d7d8788e7226c0b2a6618b2ee0a"
+          "bodyHash": "d6f39fb3f33b7ed5efbfbfe93e1a80d8dd4f55cdfee951cf6f67388a6a076b5b"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::skips failed dispatches and does not include them in the result array",
-          "line": 116,
+          "line": 120,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "500d3efedefd8f1c97b7c32d205466fff6840c3c319597269a93649b4f700d73"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::notifies only the Member of the author's Organization when the text also names a Member of another",
-          "line": 126,
+          "line": 130,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "f7af9d6966e2c57a67ce792ab6f0dfb49785c487101ccf8efa0b9b67d8f22742"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::returns an empty array and notifies nobody when the text names only a Member of another Organization",
-          "line": 139,
+          "line": 143,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "d3d4fd89efbbe25fe6f612f920fe6825063bf9981b741af1bd1f910f8386c5a9"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::does not notify an inactive Member of the author's Organization",
-          "line": 150,
+          "line": 154,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "aeebd196a593ce7f1480dd92b8aa370ba4cd4f2d6a5d9af970f337f70724f619"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::asks once for the Members of the author's Organization, however many ids the text names",
-          "line": 163,
+          "line": 167,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "86f3b02b3991e7401f091b6a865aaa57359e8142c8eeab2fa583ba6452f34403"
         },
         {
           "id": "packages/core/mentions/tests/unit/NotifyMentionedUsersService.test.ts::returns an empty array, notifies nobody and logs the failure when the member lookup rejects",
-          "line": 172,
+          "line": 176,
           "blockClass": "BEHAVIOURAL",
           "criteria": [],
           "bodyHash": "1ff008d7becffea6e5e7158ff6abbe8d451734e0b044b7b58db5705538692897"

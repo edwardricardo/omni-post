@@ -26,7 +26,7 @@ import { setupProviderAdminUseCases } from "./setupProviderAdminUseCases.js";
 import { setupAssetUseCases } from "./setupAssetUseCases.js";
 import { setupIntegrationUseCases } from "./setupIntegrationUseCases.js";
 import { setupTaskUseCases } from "./setupTaskUseCases.js";
-import { setupSamlUseCases } from "./setupSamlUseCases.js";
+import { setupOidcUseCases } from "./setupOidcUseCases.js";
 import { setupCustomReportUseCases } from "./setupCustomReportUseCases.js";
 import { setupCustomerAuthUseCases } from "./setupCustomerAuthUseCases.js";
 import { setupReferralUseCases } from "./setupReferralUseCases.js";
@@ -71,7 +71,7 @@ export function setupUseCases(container: Container): void {
   setupAssetUseCases(container);
   setupIntegrationUseCases(container);
   setupTaskUseCases(container);
-  setupSamlUseCases(container);
+  setupOidcUseCases(container);
   setupCustomReportUseCases(container);
   setupCustomerAuthUseCases(container);
   setupReferralUseCases(container);

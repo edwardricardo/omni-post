@@ -205,7 +205,8 @@ that `packages/ports` carries says otherwise.
   route-dependency convention: about 40. The guards: not yet sized. Sites the classification missed
   and the sizing did not count — `reportRoutes.ts:270`, `providerOAuth.ts:25-35` (repositories as
   parameters, `new OAuthFlowStore` at `:32`) and `samlRoutes.ts:192` (`new SAML`) — are named in
-  their rows.
+  their rows. _Read on 2026-12-24:_ `samlRoutes.ts` left the tree with SAML, so that site needs no
+  slice.
 - **Nine defects found by the sizing and its verification are queued, not fixed here**:
   rows DEF-7 to DEF-15 of [the plan](../product/PLAN.md) ([areas.md](../product/plan/areas.md) and
   [chain.md](../product/plan/chain.md)), which

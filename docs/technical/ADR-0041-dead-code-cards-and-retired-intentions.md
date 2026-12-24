@@ -508,7 +508,8 @@
      Maintainer's decision of 2026-12-03, with their 30 suites and five test helpers, the queues
      `webhook-processing` and `webhook-dead-letter`, the shared type `WebhookEventType` of
      `packages/shared/src/types.ts` and the API's declarations of `xml2js` and `@types/xml2js`,
-     which stay in the lockfile through `@node-saml/node-saml`. Twelve of them were written with the
+     which stay in the lockfile through `@node-saml/node-saml` (_read on 2026-12-24:_ they left the
+     lockfile with SAML). Twelve of them were written with the
      first commit of the tree on 2026-03-08 (`5603d6be8`), the LinkedIn, Snapchat and Telegram
      processors on 2026-03-10 (`8fe977e59`) and the mention enqueue contract,
      `mentionFetchEnqueue.ts`, on 2026-05-22 with the mention-ingest worker (`bb5e6dc08`), read in
@@ -686,7 +687,9 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      today: nothing called the four functions, nothing read the list, and no route referenced a
      security scheme; a failed sign-in at `POST /auth/login` is throttled by the HTTP limiter's
      rule for that route (`apps/api/src/security/httpRateLimitPreHandler.ts`) and audited by the
-     sign-in's own `AuditLog` rows. `requirePermission` stays. `requireAllPermissions` and
+     sign-in's own `AuditLog` rows. _Read on 2026-12-24:_ `POST /auth/login` left with its service.
+     The one sign-in of the administrators, `POST /admin/auth/login`, carries a request limit of its
+     own, and `BruteForceProtectionPort` counts its failed attempts. `requirePermission` stays. `requireAllPermissions` and
      `requireOwnershipOrPermission`, which the card had kept for N-AUTH-3, left with the same pull
      request by the Maintainer's decision of 2026-12-11 (decision D139), with
      `RbacService.hasPermission`, which only the second of them called. The three were written
@@ -875,7 +878,9 @@ log`, with the portal's other Recharts charts, and nothing reached does the same
      the migrations and the schema, and the codemods on 2026-06-15 and 2026-06-16 (`3ce950d93`,
      `24cc6c032`, `205a80952`) for the transpile-only build, read in `git log`. Nothing resolved
      the use case: registration writes each new Organization's subscription and
-     `ChangeAccountSubscriptionUseCase` changes one. Nothing ran the script and nothing live does
+     `ChangeAccountSubscriptionUseCase` changes one (_read on 2026-12-24:_ that use case left with
+     its two routes, and plan row ADMINISTRATOR-PLAN-CHANGE-STAYS-IN-THE-DATABASE holds the
+     requirement). Nothing ran the script and nothing live does
      its job, so RAW-SQL-NOT-CHECKED-AGAINST-THE-MIGRATED-SCHEMA is the requirement to build that
      check from zero. The results of the one-off codemods are in the tree; the generators
      `gen-build-projects.mjs` and `gen-vitest-source-resolution.mjs` no longer reproduced the

@@ -1,5 +1,5 @@
 /**
- * @file setupSamlUseCases.ts
+ * @file setupOidcUseCases.ts
  * @description DI registrations for OIDC single sign-on: its repository adapter and its use
  *              cases, as singletons.
  * @layer infrastructure
@@ -20,11 +20,11 @@ import { ReplaceOidcClientSecretUseCase } from "@core/auth/ReplaceOidcClientSecr
 import { OpenidClientHandshakeProbe } from "../auth/OpenidClientHandshakeProbe.js";
 
 /**
- * @function setupSamlUseCases
+ * @function setupOidcUseCases
  * @description Registers the OIDC repository and use cases into the DI container.
  * @param container - The application DI container
  */
-export function setupSamlUseCases(container: Container): void {
+export function setupOidcUseCases(container: Container): void {
   // The container's client, never the `@infra/prisma` singleton — `setup.ts` applies the tenant
   // guard and the request-scoped GUC binding there. `oidcConfiguration` is
   // guard-enrolled and RLS-covered.

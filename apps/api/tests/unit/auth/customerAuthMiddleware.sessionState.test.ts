@@ -9,7 +9,7 @@
  * @layer infrastructure
  */
 import Fastify, { type FastifyInstance } from "fastify";
-import jwt, { type Algorithm } from "jsonwebtoken";
+import jwt, { type SignOptions } from "jsonwebtoken";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { COMMON_ERRORS, RegisteredError, err, ok } from "@shared/types";
 import { SESSION_STATE, type SessionStatePort } from "@ports/core";
@@ -44,13 +44,14 @@ function makeClaims(overrides: Record<string, unknown> = {}): Record<string, unk
   };
 }
 
-/** Signs claims as a Member's access token. */
-function sign(claims: Record<string, unknown>, algorithm: Algorithm = "HS256"): string {
-  const secret = algorithm === "none" ? "" : env.CUSTOMER_JWT_SECRET;
+/** Signs claims as a Member's access token, with the signer's settings a case changes. */
+function sign(claims: Record<string, unknown>, settings: SignOptions = {}): string {
+  const secret = settings.algorithm === "none" ? "" : env.CUSTOMER_JWT_SECRET;
   return jwt.sign(claims, secret, {
-    algorithm,
+    algorithm: "HS256",
     issuer: "omnipost-customer",
     audience: "omnipost-customer-api",
+    ...settings,
   });
 }
 
@@ -78,8 +79,15 @@ describe.each(GUARDS)("$name reads the state of the Member's session", ({ guard 
     app = undefined;
   });
 
-  /** Sends one request with the token to a route behind the guard. */
-  async function send(token: string, sessionState?: SessionStatePort): Promise<Observed> {
+  /**
+   * Sends one request with the token to a route behind the guard, on a server with a container
+   * unless the case leaves it out.
+   */
+  async function send(
+    token: string,
+    sessionState?: SessionStatePort,
+    { withContainer = true }: { readonly withContainer?: boolean } = {}
+  ): Promise<Observed> {
     const administrators = { verifyAccessToken: vi.fn(() => err("INVALID_TOKEN" as const)) };
     const container = new Container();
     container.registerInstance(TOKENS.AdminAuthService, administrators);
@@ -89,7 +97,7 @@ describe.each(GUARDS)("$name reads the state of the Member's session", ({ guard 
     let handlerRuns = 0;
     let principal = false;
     app = Fastify({ logger: false });
-    app.decorate("container", container);
+    if (withContainer) app.decorate("container", container);
     app.addHook("onSend", async (request, _reply, payload) => {
       principal = request.customerUser !== undefined || request.auth !== undefined;
       return payload;
@@ -211,13 +219,21 @@ describe.each(GUARDS)("$name reads the state of the Member's session", ({ guard 
     expect(observed).toMatchObject({ status: 503, handlerRuns: 0, principal: false });
   });
 
+  it("answers 503 and never runs the handler when the server has no container", async () => {
+    const observed = await send(sign(makeClaims()), undefined, { withContainer: false });
+
+    expect(observed).toMatchObject({ status: 503, handlerRuns: 0, principal: false });
+  });
+
   it.each([
     ["a token with no session", () => sign(makeClaims({ sid: undefined }))],
     ["a token whose session is empty", () => sign(makeClaims({ sid: "" }))],
     ["a token whose session is no string", () => sign(makeClaims({ sid: 7 }))],
-    ["a token signed with HS384", () => sign(makeClaims(), "HS384")],
-    ["a token signed with HS512", () => sign(makeClaims(), "HS512")],
-    ["an unsigned token", () => sign(makeClaims(), "none")],
+    ["a token signed with HS384", () => sign(makeClaims(), { algorithm: "HS384" })],
+    ["a token signed with HS512", () => sign(makeClaims(), { algorithm: "HS512" })],
+    ["an unsigned token", () => sign(makeClaims(), { algorithm: "none" })],
+    ["a token of another issuer", () => sign(makeClaims(), { issuer: "another-issuer" })],
+    ["a token for another audience", () => sign(makeClaims(), { audience: "another-audience" })],
     ["a refresh token", () => signCustomerRefreshToken(MEMBER_ID, SESSION_ID)],
     ["a token of another kind", () => sign(makeClaims({ type: "customer-refresh" }))],
   ])("refuses %s before it reads any state", async (_kind, makeToken) => {

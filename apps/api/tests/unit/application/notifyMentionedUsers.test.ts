@@ -26,13 +26,15 @@ function makeMockNotificationDispatch(): NotificationDispatchPort {
 }
 
 /**
- * Factory for a member repository whose Organization holds every recipient the texts name.
+ * Factory for a member repository whose Organization holds every recipient the texts name, and
+ * their author.
  */
 function makeMemberRepo(): CustomerUserRepository {
   return {
     findByAccountId: vi.fn().mockResolvedValue([
       { id: "member-1", isActive: true },
       { id: "member-2", isActive: true },
+      { id: "member-999", isActive: true },
     ]),
   } as unknown as CustomerUserRepository;
 }

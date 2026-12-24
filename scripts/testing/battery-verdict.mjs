@@ -141,7 +141,7 @@ const COVERAGE_GATE_LOG = "record-coverage.log";
  * the last ` (<kind>): `.
  */
 const COVERAGE_BLOCK_LINE =
-  /^(record-coverage-gate: (?:refused|behaviour change|live|no-collector|playwright|self-contained):[^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
+  /^(record-coverage-gate: (?:refused|behaviour change|live|no-collector|playwright|self-contained): [^:]*::).*( \((?:deletion|rewrite)\): .*)$/;
 /**
  * The gate's `moved` line. The groups are the text before the first title and the text between the
  * two titles; the first title is greedy, so it runs to the last phrase a colon-free path and `::`
