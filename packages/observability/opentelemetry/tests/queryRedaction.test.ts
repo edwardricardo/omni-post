@@ -179,4 +179,45 @@ describe("redactSensitiveQueryAttribute", () => {
     expect(redactSensitiveQueryAttribute("http.response.status_code", 200)).toBe(200);
     expect(redactSensitiveQueryAttribute("app.cached", false)).toBe(false);
   });
+
+  describe("a structured value", () => {
+    const SECRET_URL = "https://h.test/p?access_token=FAKE&page=2";
+    const REDACTED_URL = "https://h.test/p?access_token=REDACTED&page=2";
+
+    it.each([
+      ["a map", { url: SECRET_URL, n: 1 }, { url: REDACTED_URL, n: 1 }],
+      ["a list of mixed values", [SECRET_URL, 1, null], [REDACTED_URL, 1, null]],
+      ["a list in a list", [[SECRET_URL]], [[REDACTED_URL]]],
+      ["a map in a list in a map", { a: [{ b: SECRET_URL }] }, { a: [{ b: REDACTED_URL }] }],
+      [
+        "a query under its own name",
+        { "url.query": "code=FAKE" },
+        { "url.query": "code=REDACTED" },
+      ],
+    ])("is redacted inside: %s", (_shape, value, expected) => {
+      expect(redactSensitiveQueryAttribute("x", value as never)).toEqual(expected);
+    });
+
+    it("is replaced whole when it is bytes, which may hold a text", () => {
+      const bytes = new TextEncoder().encode(SECRET_URL);
+
+      expect(redactSensitiveQueryAttribute("x", { bytes } as never)).toEqual({ bytes: "REDACTED" });
+    });
+
+    it("is replaced below the last depth that is read, however deep it goes", () => {
+      let deep: unknown = SECRET_URL;
+      for (let level = 0; level < 100_000; level += 1) deep = { deep };
+
+      const redacted = JSON.stringify(redactSensitiveQueryAttribute("x", deep as never));
+
+      expect(redacted).toBe(`${'{"deep":'.repeat(8)}"REDACTED"${"}".repeat(8)}`);
+    });
+
+    it.each([
+      ["a map with nothing to redact", { url: "https://h.test/p?page=2" }],
+      ["a list at the last depth that is read", [[[[[[[["https://h.test/p?page=2"]]]]]]]]],
+    ])("comes back itself: %s", (_shape, value) => {
+      expect(redactSensitiveQueryAttribute("x", value as never)).toBe(value);
+    });
+  });
 });

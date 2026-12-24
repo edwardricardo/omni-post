@@ -141,7 +141,7 @@ catalog:
   "@t3-oss/env-nextjs": 0.13.11
   argon2: 0.45.2 # latest stable AND latest mature, measured 2026-12-03T04:10Z: published 2026-11-03T00:10Z, mature since 2026-11-10T00:10Z; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 0.45.0 drops Node 18 and 20 (the runtime is 26), 0.45.1 fixes the hash function's generated types and 0.45.2 the PHC parameter order (ranisalt/node-argon2#562); a hash 0.44.0 wrote verifies on 0.45.2. Its install script stays skipped (`allowBuilds`): it loads the prebuilt N-API binary it ships. Declared by apps/api and infra/prisma. Was 0.44.0
   bullmq: 6.7.13 # latest mature, measured 2026-12-16: published 2026-12-06T20:14Z, mature since 2026-12-13; OSV and its repository list nothing. NOT latest stable: 6.7.14 and 6.7.15, published 2026-12-12 and 2026-12-16, are younger than 7 days. Read and written side by side with 5.58.9 on one Redis: each version runs what the other stored. The one loss measured is a queue that is paused while both run and resumed under 5, so the API and the workers change version together with no queue paused (DEPLOYMENT_CHECKLIST.md, Infrastructure). It pins tslib 2.9.1, so the portals' libraries resolve that copy too, where they held 2.8.1. Declared by apps/api, apps/workers and packages/adapters/{queue-bullmq,dead-letter-queue}. Was 5.58.9
-  ioredis: 5.11.1
+  ioredis: 6.1.1 # latest mature, measured 2026-12-16: published 2026-12-02T10:59Z; OSV and its repository list nothing. NOT latest stable: 6.2.0, published 2026-12-14, is younger than 7 days. It speaks RESP3 by default, and every reply the product reads was the same on both protocols, measured side by side on redis 7.4. Its retries after a lost connection space out to about 5 seconds, where 5 stopped at 2, and it turns TCP keep-alive on after 30 idle seconds. Traced by @opentelemetry/instrumentation-ioredis from 0.70.0, which the OpenTelemetry 3 set brings. Declared by apps/api, apps/workers and four packages/adapters. Was 5.11.1
   date-fns: 4.4.0 # latest stable AND latest mature, measured 2026-12-03T04:16Z: published 2026-05-29T23:23Z, mature since 2026-06-05; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 4.2.0 to 4.4.0 add documentation, restore the modularized-import fallback, fix the `pt` week start and the Chinese month parsing (no locale of either is imported here) and deprecate the CDN scripts; no breaking change. Declared by apps/client and packages/shared. Was 4.1.0
   lucide-react: 1.89.0 # latest mature, measured 2026-12-16T03:38Z: published 2026-12-08T06:14Z, mature since 2026-12-15T06:14Z, with provenance; OSV lists nothing. NOT latest stable: 1.90.0 to 1.92.0, published 2026-12-11, 2026-12-12 and 2026-12-15, are younger than 7 days. Taken in the weekly dependency window (ADR-0036); every icon apps/admin, apps/client and packages/ui import still resolves, measured by their typecheck. 1.81.0 to 1.89.0 add icons, redraw some (send, navigation, mouse-pointer, smartphone, party-popper, app-window) and, from 1.86.0, keep `aria-hidden` on an icon that renders children unless an `aria-*` prop, `role` or `title` is set; no icon here renders children. It peers `@types/react` `*` and has no dependencies. Was 1.80.0 (2026-12-03), and 1.7.0 before it
   recharts: 3.11.3 # latest stable AND latest mature, measured 2026-12-09T02:40Z: published 2026-11-29T12:53Z, mature since 2026-12-06T12:53Z, from its repository's release workflow with provenance; OSV lists nothing. Taken in the weekly dependency window (ADR-0036): 3.11.2 and 3.11.3 are bug-fix releases (Tooltip, Brush keyboard, ReferenceLine, size measurement, arrow keys with a modifier left to the browser) with no breaking change; 3.11.2 drops `clsx` for an internal helper and moves `victory-vendor` to ^38.1.1 (38.1.1, published 2026-11-20T23:35Z with provenance, the same d3 dependencies as 37.3.6). Declared by apps/admin and apps/client. Was 3.11.1, and 3.8.1 before it
@@ -235,13 +235,17 @@ catalogs:
   # No member has been extended to transitive copies by an override since 2026-10-22, when the
   # `core` CVE-floor override left (the overrides header below).
   otel:
-    "@opentelemetry/api": 1.9.1 # the newest release on 2026-10-03
-    "@opentelemetry/auto-instrumentations-node": 0.77.0 # 0.80.0 is newer and mature; was 0.75.0
-    "@opentelemetry/core": 2.8.0 # the CVE floor of GHSA-8988-4f7v-96qf (DEPENDENCY_AUDIT_RECORD row `@opentelemetry/core`); 2.11.0 is newer and mature
-    "@opentelemetry/exporter-prometheus": 0.219.0 # 0.222.0 is newer and mature; was 0.217.0
-    "@opentelemetry/sdk-node": 0.219.0 # 0.222.0 is newer and mature; was 0.217.0
-    "@opentelemetry/exporter-trace-otlp-http": 0.219.0 # 0.222.0 is newer and mature; was 0.214.0
-    "@opentelemetry/resources": 2.12.1 # the CVE floor of GHSA-qrww-3xmv-qhgm (DEPENDENCY_AUDIT_RECORD row `@opentelemetry/resources`), the newest of the 2.x line; was 2.8.0
+    # The OpenTelemetry 3 set, which moves as one: every package of it peers `api` 1.10, and two
+    # copies of the API lose spans without an error. Each is the latest stable release of 2026-12-16,
+    # the line that closes GHSA-773w-m6cf-ww8g; every package it resolves is seven days old on
+    # 2026-12-23T19:40Z.
+    "@opentelemetry/api": 1.10.0 # was 1.9.1
+    "@opentelemetry/auto-instrumentations-node": 0.85.0 # was 0.77.0
+    "@opentelemetry/core": 3.2.0 # was 2.8.0
+    "@opentelemetry/sdk-node": 0.303.0 # was 0.219.0
+    "@opentelemetry/sdk-trace": 3.2.0 # new: `sdk-node` no longer re-exports it
+    "@opentelemetry/exporter-trace-otlp-http": 0.303.0 # was 0.219.0
+    "@opentelemetry/resources": 3.2.0 # was 2.12.1
 
 # Dependency resolution overrides. Migrated verbatim from the package.json `pnpm`
 # field (ADR-0019). `catalog:` / `catalog:otel` values resolve against the catalogs
@@ -271,48 +275,6 @@ overrides:
   # unfixable 3.x line) resolve the patched 4.6.7 instead of 3.25.76. Measured with the bluesky
   # provider suites on the forced major; remove-when in DEPENDENCY_AUDIT_RECORD §CVE-floor pins, row `zod`.
   zod: "catalog:"
-  # CVE floor added 2026-10-06 for GHSA-qqmp-wf37-98f9 (moderate, CWE-532): these eight
-  # instrumentations set the database username as an unconditional `db.user` span attribute. OSV,
-  # GitHub's first_patched_version and the upstream repository advisory agree on every target, all
-  # published 2026-07-23 with open-telemetry/opentelemetry-js-contrib#3585; each band is the minimal
-  # patched version. Their one consumer, @opentelemetry/auto-instrumentations-node 0.77.0, declares
-  # 0.x caret ranges two minors short of all eight. The bands cover the OpenTelemetry SDK the API
-  # starts under TRACING_ENABLED, never Sentry: from 10.54.0 Sentry vendors its own copies, which
-  # still set db.user (seen in 11.25.0), and the API's beforeSendSpan strips the attribute from
-  # Sentry's spans. Until 2026-10-22 @sentry/node 10.48.0 pinned six of the eight EXACTLY and these
-  # bands held them too. The patched releases emit only stable semantic conventions
-  # (`db.query.text`, not `db.statement`); pg 0.73.0 and mongoose 0.67.0 run on @opentelemetry/core
-  # 2.12.0, inside their ^2.9.0. Measured with pg loaded through @prisma/adapter-pg: db.user on
-  # 4 of 4 Sentry spans and 4 of 6 SDK spans before, on none after. See DEPENDENCY_AUDIT_RECORD
-  # §"CVE-floor pins", row `@opentelemetry/instrumentation-*`.
-  "@opentelemetry/instrumentation-cassandra-driver@<0.66.0": 0.66.0
-  "@opentelemetry/instrumentation-knex@<0.65.0": 0.65.0
-  "@opentelemetry/instrumentation-mongoose@<0.67.0": 0.67.0
-  "@opentelemetry/instrumentation-mysql@<0.67.0": 0.67.0
-  "@opentelemetry/instrumentation-mysql2@<0.67.0": 0.67.0
-  "@opentelemetry/instrumentation-oracledb@<0.46.0": 0.46.0
-  "@opentelemetry/instrumentation-pg@<0.73.0": 0.73.0
-  "@opentelemetry/instrumentation-tedious@<0.40.0": 0.40.0
-  "@opentelemetry/propagator-jaeger@<2.9.0": 2.9.0
-  # CVE floor added 2026-12-16 for GHSA-qrww-3xmv-qhgm (high, a repository advisory of
-  # open-telemetry/opentelemetry-js that OSV and GitHub's global database do not list): the host
-  # detector runs `ioreg` (macOS) and `kenv` (BSD) by a name resolved through PATH. 2.12.1 is the
-  # minimal patched version of the 2.x line. The SDK 0.219.0 and its exporters pin 2.8.0 exactly, so
-  # the band is forced over them, until the catalog takes 0.223.1 or later. See DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row
-  # `@opentelemetry/resources`.
-  "@opentelemetry/resources@<2.12.1": 2.12.1
-  # CVE floor added 2026-11-13 for GHSA-3v2p-hm54-8qcq (moderate, CVE-2026-128080, CWE-200 and
-  # CWE-532): server spans write the raw inbound query string into `url.query`, and the
-  # `redactedQueryParams` option reaches client spans only. OSV `introduced 0.204.0, fixed
-  # 0.222.0`, GitHub's first_patched_version and upstream (open-telemetry/opentelemetry-js
-  # e086dec7, release experimental/v0.222.0) agree. Its one consumer,
-  # @opentelemetry/auto-instrumentations-node 0.77.0, declares `^0.219.0`, which on a 0.x line
-  # admits 0.219.x only, so the band forces 0.219.0 -> 0.222.0 and brings @opentelemetry/core
-  # 2.11.0, which 0.222.0 pins exactly. From 0.221.0 the package emits only stable HTTP semantic
-  # conventions (`url.query`, not `http.target`). The patch redacts seven keys and leaves `code`
-  # and `state` raw. Measured, with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row
-  # `instrumentation-http` (OTel).
-  "@opentelemetry/instrumentation-http@<0.222.0": 0.222.0
   # CVE floor, raised 2026-12-16 for GHSA-2xrw-5p2q-h55j (high), a repository advisory of nodeca/js-yaml
   # covering 4.0.0 to 4.3.2. Development only. See DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `js-yaml`.
   js-yaml: 4.3.3
@@ -334,28 +296,6 @@ overrides:
   # newest mature 3.x; this project is PostgreSQL-only and never opens a MySQL connection. Measured,
   # with the remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `mysql2`.
   "mysql2@<3.27.0": 3.27.0
-  # CVE floor for six advisories, each fixed by 11.0.12 at the latest: GHSA-cf2h-pxjq-68xw (high,
-  # CVE-2026-140008, quadratic compile time of long wildcard patterns, >=11.0.0 <=11.0.6),
-  # GHSA-c859-jr93-m5j4 (moderate, CVE-2026-140006, escape() output that matches more or less than
-  # its input, >=7.4.0 <=11.0.7), GHSA-hqmv-qgp3-jx75 (moderate, CVE-2026-140007, the pattern cache
-  # retains large expansions, >=11.0.3 <=11.0.7), GHSA-3924-r96c-gp9w (low, CVE-2026-141514, a
-  # `__proto__` options key poisons the shared matcher cache, >=11.0.6 <=11.0.9), and upstream's
-  # GHSA-2mvf-44v5-7m6v (low, the cache key omits options inherited through defaults(), >=11.0.6
-  # <=11.0.10, fixed 11.0.11) and GHSA-49wm-jrhm-7jr8 (low, the cache key gives null, NaN and the
-  # infinities of a limit option one value, >=11.0.3 <=11.0.11, fixed 11.0.12), which GitHub's
-  # global database and OSV do not list. OSV, GitHub's first_patched_version and the
-  # isaacs/minimatch repository advisories agree on the first four. 11.0.12 is the minimal version
-  # that closes all six; 11.0.13, the latest stable release, adds one fix (an alternative with an
-  # unclosed `[` is not merged into `@(...)`) and is taken inside the maturity buffer by the
-  # Maintainer's decision of 2026-12-14. The band lifts the 10.x copy of @fastify/otel 0.21.2
-  # (`^10.2.4`), a forced major 10 -> 11, while @typescript-eslint/typescript-estree 8.76.0
-  # (`^11.0.1`) and glob 14.0.6 (`^11.0.5`) admit 11.0.13 in their own ranges. It
-  # starts at 9.0.0, not 0: the full band fails
-  # `pnpm lint` (`_minimatch.default is not a function` in eslint-plugin-jsx-a11y 6.10.2), so the
-  # 3.x copy of eslint 9.39.5, @eslint/eslintrc 3.3.7, @eslint/config-array 0.21.2 (`^3.1.5`) and
-  # jsx-a11y (`^3.1.2`) stays on 3.1.5, outside every range above. Measured, with the
-  # remove-when, in DEPENDENCY_AUDIT_RECORD §"CVE-floor pins", row `minimatch`.
-  "minimatch@>=9.0.0 <11.0.13": 11.0.13
   # CVE floor added 2026-11-19 for GHSA-7589-6fvf-x4pw (high, CVE-2026-121707, CWE-1333):
   # Schema.TemplateLiteral decodes each Schema.String span with the lazy wildcard `[\s\S]*?`, so a
   # template with two or more string spans backtracks cubically on an input it does not match.

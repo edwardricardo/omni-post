@@ -96,7 +96,7 @@ The domain layer imports nothing external — no Prisma, no Fastify, no Redis. A
 | Package | Version | Purpose      | Why Chosen                                              |
 | ------- | ------- | ------------ | ------------------------------------------------------- |
 | bullmq  | 6.7.13  | Job queue    | Redis-backed, TypeScript-native, enterprise reliability |
-| ioredis | 5.11.1  | Redis client | Required by BullMQ                                      |
+| ioredis | 6.1.1   | Redis client | Required by BullMQ                                      |
 
 **13 queue names** (`QUEUE_NAMES` in `packages/adapters/queue-bullmq/src/constants.ts`):
 
@@ -162,12 +162,12 @@ Both behind the `PaymentAdapter` port (`packages/ports/src/PaymentAdapter.ts`). 
 
 | Package                                   | Version | Purpose                                           |
 | ----------------------------------------- | ------- | ------------------------------------------------- |
-| @opentelemetry/sdk-node                   | 0.219.0 | OpenTelemetry SDK                                 |
-| @opentelemetry/api                        | 1.9.1   | Tracing API                                       |
-| @fastify/otel                             | 0.21.2  | Fastify route and hook spans                      |
-| @opentelemetry/auto-instrumentations-node | 0.77.0  | HTTP, fs, ioredis and other auto-instrumentations |
-| @opentelemetry/exporter-prometheus        | 0.219.0 | Prometheus metrics export                         |
-| @opentelemetry/exporter-trace-otlp-http   | 0.219.0 | OTLP trace export                                 |
+| @opentelemetry/sdk-node                   | 0.303.0 | OpenTelemetry SDK                                 |
+| @opentelemetry/sdk-trace                  | 3.2.0   | Span processors and exporters, for the redaction  |
+| @opentelemetry/api                        | 1.10.0  | Tracing API                                       |
+| @fastify/otel                             | 1.0.3   | Fastify route and hook spans                      |
+| @opentelemetry/auto-instrumentations-node | 0.85.0  | HTTP, fs, ioredis and other auto-instrumentations |
+| @opentelemetry/exporter-trace-otlp-http   | 0.303.0 | OTLP trace export                                 |
 | pino                                      | 10.4.0  | High-performance structured logging               |
 | prom-client                               | 15.1.3  | Prometheus metrics client                         |
 

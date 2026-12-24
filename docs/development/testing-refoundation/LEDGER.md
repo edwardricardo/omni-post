@@ -6,15 +6,15 @@
 
 | Measure                 | Count |
 | ----------------------- | ----- |
-| Files                   | 1187  |
+| Files                   | 1190  |
 | DELETE                  | 22    |
 | REWRITE                 | 37    |
-| KEEP                    | 1046  |
-| ADJUDICATE              | 82    |
+| KEEP                    | 1048  |
+| ADJUDICATE              | 83    |
 | unmeasured              | 0     |
-| Machine rows            | 1179  |
+| Machine rows            | 1182  |
 | Confirmed rows          | 8     |
-| Blocks                  | 13084 |
+| Blocks                  | 13097 |
 | Blocks with a criterion | 195   |
 
 ## Slice 2.6a
@@ -871,7 +871,7 @@ Deleted: 0 files, 31 blocks.
 | `apps/api/tests/unit/lib/loggerPortContract.test.ts`                                               | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/loggerPortContract.type-test.ts`                                          | helper           | 0      | 0          | KEEP       | machine                         | imported             |
 | `apps/api/tests/unit/lib/loggerRedaction.test.ts`                                                  | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
-| `apps/api/tests/unit/lib/redisSubscriber.test.ts`                                                  | test             | 5      | 0          | KEEP       | machine                         | behavioural          |
+| `apps/api/tests/unit/lib/redisSubscriber.test.ts`                                                  | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/retry/backoff.test.ts`                                                    | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lib/retry/retryAfter.test.ts`                                                 | test             | 20     | 0          | KEEP       | machine                         | behavioural          |
 | `apps/api/tests/unit/lint/architecturePolicies.test.ts`                                            | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
@@ -1288,17 +1288,20 @@ Deleted: 0 files, 31 blocks.
 | `packages/observability/browser-logger/tests/port.test.ts`                                         | test             | 11     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/logger/tests/redaction.test.ts`                                            | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/logger/tests/throttledErrorListener.test.ts`                               | test             | 25     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/customInstrumentation.test.ts`                         | test             | 4      | 0          | ADJUDICATE | machine                         | opaque               |
 | `packages/observability/opentelemetry/tests/fastifyRouteSpans.test.ts`                             | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/fsSpans.test.ts`                                       | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/httpProviderSpans.test.ts`                             | test             | 8      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/providerSpanAttributes.test.ts`                        | test             | 13     | 0          | KEEP       | machine                         | behavioural          |
-| `packages/observability/opentelemetry/tests/queryRedaction.test.ts`                                | test             | 19     | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/queryRedaction.test.ts`                                | test             | 23     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/queryRedactionPure.test.ts`                            | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/querySecretExport.test.ts`                             | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
-| `packages/observability/opentelemetry/tests/querySecretSpans.test.ts`                              | test             | 9      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/querySecretSpans.test.ts`                              | test             | 10     | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/redactionGuard.test.ts`                                | test             | 7      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/sentryDataCollection.test.ts`                          | test             | 4      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/singleApi.test.ts`                                     | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/telemetryResource.test.ts`                             | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
+| `packages/observability/opentelemetry/tests/telemetryTracesOnly.test.ts`                           | test             | 2      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/opentelemetry/tests/telemetryWithoutEndpoint.test.ts`                      | test             | 1      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/sentry-next/tests/GlobalErrorDocument.test.tsx`                            | test             | 3      | 0          | KEEP       | machine                         | behavioural          |
 | `packages/observability/sentry-next/tests/client.test.ts`                                          | test             | 6      | 0          | KEEP       | machine                         | behavioural          |
