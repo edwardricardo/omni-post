@@ -9,7 +9,6 @@ import { describe, it } from "vitest";
 import assert from "node:assert/strict";
 import {
   ValidateLimitsSchema,
-  BulkUpgradeSchema,
   SubscriptionFiltersSchema,
   ExportQuerySchema,
   StartTrialSchema,
@@ -51,61 +50,6 @@ describe("ValidateLimitsSchema", () => {
     });
     assert.ok(result.success);
     if (result.success) assert.equal(result.data.amount, 5);
-  });
-});
-
-describe("BulkUpgradeSchema", () => {
-  it("accepts valid bulk upgrade", () => {
-    const result = BulkUpgradeSchema.safeParse({
-      accountIds: ["550e8400-e29b-41d4-a716-446655440000"],
-      newTier: "PRO",
-      billingCycle: "monthly",
-    });
-    assert.ok(result.success);
-    assert.deepStrictEqual(result.data, {
-      accountIds: ["550e8400-e29b-41d4-a716-446655440000"],
-      newTier: "PRO",
-      billingCycle: "monthly",
-    });
-  });
-
-  it("rejects empty accountIds", () => {
-    assert.ok(
-      !BulkUpgradeSchema.safeParse({
-        accountIds: [],
-        newTier: "PRO",
-        billingCycle: "monthly",
-      }).success
-    );
-  });
-
-  it("rejects more than 50 accountIds", () => {
-    const ids = Array.from({ length: 51 }, () => "550e8400-e29b-41d4-a716-446655440000");
-    assert.ok(
-      !BulkUpgradeSchema.safeParse({
-        accountIds: ids,
-        newTier: "PRO",
-        billingCycle: "monthly",
-      }).success
-    );
-  });
-
-  it("accepts exactly 50 accountIds", () => {
-    const ids = Array.from(
-      { length: 50 },
-      (_, i) => `550e8400-e29b-41d4-a716-${String(i).padStart(12, "0")}`
-    );
-    const result = BulkUpgradeSchema.safeParse({
-      accountIds: ids,
-      newTier: "PRO",
-      billingCycle: "monthly",
-    });
-    assert.ok(result.success);
-    assert.deepStrictEqual(result.data, {
-      accountIds: ids,
-      newTier: "PRO",
-      billingCycle: "monthly",
-    });
   });
 });
 

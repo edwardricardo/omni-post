@@ -1,13 +1,12 @@
 /**
  * @file setupBillingUseCases.ts
- * @description Registers billing use cases with their Prisma repository adapters.
+ * @description Registers the payment gateways, the gateway-switch service and the billing
+ *              repositories they use.
  * @layer infrastructure
  */
 
 import type { Container } from "./Container.js";
 import { TOKENS } from "./types.js";
-import { ChangeAccountSubscriptionUseCase } from "@core/billing/ChangeAccountSubscriptionUseCase.js";
-import { PrismaChangeSubscriptionRepository } from "../repositories/PrismaChangeSubscriptionRepository.js";
 import {
   GatewayAdapterRegistry,
   createGatewayRegistry,
@@ -35,7 +34,7 @@ import { logConnectionErrors } from "@observability/logger";
 
 /**
  * @function setupBillingUseCases
- * @description Registers billing infrastructure (gateway registry, job services, use cases)
+ * @description Registers billing infrastructure (gateway registry, job services, repositories)
  *              and dual-gateway adapters in the container.
  * @param container - DI container
  */
@@ -110,13 +109,5 @@ export function setupBillingUseCases(container: Container): void {
         container.resolve<UnitOfWork>(TOKENS.UnitOfWork)
       ),
     true // singleton
-  );
-
-  container.register<ChangeAccountSubscriptionUseCase>(
-    TOKENS.ChangeAccountSubscriptionUseCase,
-    () =>
-      new ChangeAccountSubscriptionUseCase(
-        new PrismaChangeSubscriptionRepository(container.resolve<PrismaClient>(TOKENS.PrismaClient))
-      )
   );
 }

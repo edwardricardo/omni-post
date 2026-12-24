@@ -147,8 +147,6 @@ export const TOKENS = {
   AccountSubscriptionQueryRepository: Symbol.for("AccountSubscriptionQueryRepository"),
   SubscriptionStatsQueryRepository: Symbol.for("SubscriptionStatsQueryRepository"),
 
-  // Billing Use Cases (provider-based model)
-  ChangeAccountSubscriptionUseCase: Symbol.for("ChangeAccountSubscriptionUseCase"),
   ProviderService: Symbol.for("ProviderService"),
 
   // Analytics Services (M-8c — DI route migration)

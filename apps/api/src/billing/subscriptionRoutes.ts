@@ -6,7 +6,6 @@
  */
 import { FastifyPluginAsync } from "fastify";
 import type { SubscriptionService } from "@core/billing/index.js";
-import type { ChangeAccountSubscriptionUseCase } from "@core/billing/ChangeAccountSubscriptionUseCase.js";
 import { requireAdminAuth } from "../admin/auth/adminAuthMiddleware.js";
 import { requirePermission } from "../auth/rbacMiddleware.js";
 import { Permission } from "@core/domain/auth/Permission.js";
@@ -23,11 +22,8 @@ const subscriptionRoutes: FastifyPluginAsync = async (fastify) => {
   const subscriptionService = fastify.container!.resolve<SubscriptionService>(
     TOKENS.SubscriptionService
   );
-  const changeUseCase = fastify.container!.resolve<ChangeAccountSubscriptionUseCase>(
-    TOKENS.ChangeAccountSubscriptionUseCase
-  );
   const planHandler = new SubscriptionPlanHandler(subscriptionService);
-  const accountHandler = new SubscriptionAccountHandler(subscriptionService, changeUseCase);
+  const accountHandler = new SubscriptionAccountHandler(subscriptionService);
   const trialHandler = new SubscriptionTrialHandler(subscriptionService);
   const analyticsHandler = new SubscriptionAnalyticsHandler(subscriptionService);
 
@@ -49,16 +45,6 @@ const subscriptionRoutes: FastifyPluginAsync = async (fastify) => {
       schema: { tags: ["Billing"], summary: "Get specific subscription plan" },
     },
     async (request, reply) => planHandler.getSpecificPlan(request, reply)
-  );
-
-  // Update account subscription
-  fastify.put(
-    "/admin/billing/accounts/:accountId/subscription",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_MANAGE)],
-      schema: { tags: ["Billing"], summary: "Update account subscription" },
-    },
-    async (request, reply) => accountHandler.updateAccountSubscription(request, reply)
   );
 
   // List all account subscriptions
@@ -100,18 +86,6 @@ const subscriptionRoutes: FastifyPluginAsync = async (fastify) => {
     },
     async (request, reply) => accountHandler.suspendSubscription(request, reply)
   );
-
-  // Bulk upgrade subscriptions (Super Admin only)
-  fastify.post(
-    "/admin/billing/bulk/upgrade",
-    {
-      preHandler: [requireAdminAuth, requirePermission(Permission.BILLING_MANAGE)],
-      schema: { tags: ["Billing"], summary: "Bulk upgrade subscriptions" },
-    },
-    async (request, reply) => accountHandler.bulkUpgrade(request, reply)
-  );
-
-  // Future: Revenue analytics endpoint — requires payment provider integration
 
   // Subscription health endpoint
   fastify.get(

@@ -289,37 +289,6 @@ describe("subscriptionRoutes - Plans and Subscription Management", () => {
     });
   });
 
-  describe("PUT /admin/billing/accounts/:accountId/subscription (deprecated)", () => {
-    it("should return 400 for subscription update (deprecated — Account.subscription removed)", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: `/admin/billing/accounts/${testAccountId}/subscription`,
-        headers: { authorization: `Bearer ${adminToken}` },
-        payload: {
-          newTier: "PRO",
-          billingCycle: "monthly",
-          reason: "Upgrade to PRO tier for testing",
-        },
-      });
-
-      // Route path mismatch or deprecated handler — returns 400 or 404
-      expect([400, 404].includes(response.statusCode)).toBeTruthy();
-    });
-
-    it("should reject without authentication", async () => {
-      const response = await app.inject({
-        method: "PUT",
-        url: `/admin/billing/accounts/${testAccountId}/subscription`,
-        payload: {
-          newTier: "PRO",
-          billingCycle: "monthly",
-        },
-      });
-
-      expect([400, 401, 404].includes(response.statusCode)).toBeTruthy();
-    });
-  });
-
   describe("GET /admin/billing/subscriptions", () => {
     it("should list all subscriptions", async () => {
       const response = await app.inject({
