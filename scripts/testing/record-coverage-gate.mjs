@@ -13,7 +13,11 @@
  *      running API the mutation tool does not start, counted and listed, never refused;
  *   3. no-collector: a block of a ledger row with `collectors: []`, which nothing runs, counted
  *      and listed, never refused;
- *   4. behaviour change: its test imports directly a changed source (a changed file that is no
+ *   4. playwright: a deletion, never a rewrite, of a block of a ledger row whose collectors are
+ *      Playwright configurations and nothing else, which run it against a built portal the mutation
+ *      tool does not start; counted and listed, never refused. A row a second runner also collects
+ *      stays out, since the tool measures it through that runner;
+ *   5. behaviour change: its test imports directly a changed source (a changed file that is no
  *      ledger row), read at the base for a deletion and at the head for a rewrite, by a relative
  *      specifier (with or without its extension, `.js` written for a `.ts` source, or a directory's
  *      index) or a bare specifier `tsconfig.base.json`'s `compilerOptions.paths` maps or, for a test
@@ -37,12 +41,12 @@
  *      `/`, are or end after a `/` with that path (a non-literal argument ends a run;
  *      `path.resolve`, concatenation, a template literal, a call inside a template substitution and
  *      a bare `join` import stay unseen);
- *   5. covered: a case of a committed record under
+ *   6. covered: a case of a committed record under
  *      `docs/development/testing-refoundation/mutations/*.record.json` lists the id with
  *      `bodyHash.base` and `bodyHash.head` equal to the two ledgers (`null` at the head for a
  *      deletion), its kind, and SAFE for a deletion or GAIN for a rewrite; a BEHAVIOUR-CHANGED case
  *      (either kind) is counted and listed as a behaviour change instead;
- *   6. self-contained: a deletion, never a rewrite, that no earlier class takes and that no case
+ *   7. self-contained: a deletion, never a rewrite, that no earlier class takes and that no case
  *      of a committed record names (a record that names it decides it: covered, a behaviour change,
  *      or refused by its reason), whose test file, read at the base, reaches nothing outside
  *      itself; counted and listed with the file, never refused. The file's raw text decides,
@@ -73,14 +77,16 @@
  *        parenthesised or qualified, and no Unicode escape that spells an ASCII letter, a digit,
  *        `_` or `$`, since one can spell any of these names. `require` being a name of this list,
  *        a `require(…)` keeps the file out whatever it names;
- *   7. refused, named by its reason: `no-record`; `stale-record`, a hash differs, so mutation-diff
+ *   8. refused, named by its reason: `no-record`; `stale-record`, a hash differs, so mutation-diff
  *      is run again; `wrong-kind`; or `failing-verdict: <verdict>`.
  *
  *   RETIRES WHEN, held under `--retire-check`, which `pnpm check:record-coverage` passes, on the
  *   head `ledger.json`: the live class once no row's collectors name
  *   node:test's live tier (`the live class matches no ledger row: delete it (its tier left the
  *   tree)`), the no-collector class once no row has `collectors: []` (`the no-collector class
- *   matches no ledger row: delete it (its files left the quarantine)`), the self-contained class
+ *   matches no ledger row: delete it (its files left the quarantine)`), the playwright class once
+ *   no row has Playwright configurations alone for collectors (`the playwright class matches no
+ *   ledger row: delete it (no test of the ledger runs under Playwright alone)`), the self-contained class
  *   once no test file of a row that holds a block, read in the working tree, reaches nothing
  *   outside itself by the same rule, through the working tree's mappings (`the self-contained
  *   class matches no ledger row: delete it
@@ -140,8 +146,9 @@
  *   (5) a file the ledger excludes is invisible; (6) a block's
  *   `bodyHash` covers its callback body only, so a row deleted from an `it.each` table, or an
  *   expected value weakened in one, changes no id and no hash and binds nothing (plan row
- *   RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector or self-contained block is listed,
- *   never measured, and the self-contained class reads names and forms, not what a test does: a
+ *   RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector, playwright or self-contained block
+ *   is listed, never measured, so whether a deleted one took the only check of a behaviour is read
+ *   by the reviewer from the list, and the self-contained class reads names and forms, not what a test does: a
  *   test stays in it that reaches a file or a process through one of four families the rule does
  *   not name: a constructor reached through `.constructor` (an async function's), a global
  *   reached under a computed or an aliased name the second list does not hold (`const p =
@@ -611,8 +618,8 @@ function evaluate({ root, baseRef, retireCheck }) {
   const summary =
     `${bound.length} bound blocks against ${baseRef} (${sha}): ${counts.covered} covered, ` +
     `${counts.moved} moved, ${counts.live} live, ${counts.noCollector} no-collector, ` +
-    `${counts.behaviour} behaviour change, ${counts.selfContained} self-contained, ` +
-    `${counts.refused} refused`;
+    `${counts.playwright} playwright, ${counts.behaviour} behaviour change, ` +
+    `${counts.selfContained} self-contained, ${counts.refused} refused`;
   const listed = listedOf(entries);
   const lines = [
     summary,

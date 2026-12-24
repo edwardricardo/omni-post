@@ -2212,7 +2212,10 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # block id the head lost (a deletion) and each id whose bodyHash changed (a rewrite), and gives each
 # one class, in this order: moved (a deletion whose base bodyHash the head holds under an id the base did not hold); live
 # (a row whose collectors name node:test's live tier, which needs a running API mutation-diff does not
-# start); no-collector (a row with `collectors: []`, which nothing runs); behaviour change (its
+# start); no-collector (a row with `collectors: []`, which nothing runs); playwright (a deletion,
+# never a rewrite, in a row whose collectors are Playwright configurations and nothing else, which
+# run it against a built portal mutation-diff does not start; a row a second runner also collects
+# stays out); behaviour change (its
 # test imports a changed source directly, by a relative specifier or a bare specifier
 # tsconfig.base.json's `paths` maps or, for a test under apps/admin/ or apps/client/, that the portal's
 # own alias `@/*` maps, as its portal's tsconfig.json writes it, and no other mapping of a portal
@@ -2269,11 +2272,13 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # `no-record`; `stale-record` (a bodyHash of the record differs from the ledgers: re-run
 # mutation-diff); `wrong-kind`; `failing-verdict: <verdict>` (NO-GAIN, BROKEN, UNDECIDED, LOST,
 # VACUOUS, or a verdict of the other kind); and a record under mutations/ that is not the tool's
-# shape, named with its file. Moved, live, no-collector, behaviour-change and self-contained blocks
-# are listed, never refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
+# shape, named with its file. Moved, live, no-collector, playwright, behaviour-change and
+# self-contained blocks are listed, never refused. RETIRES WHEN, held by the gate under `--retire-check`, which `pnpm check:record-coverage` passes,
 # on the head ledger.json: the live class once no row's collectors name the live tier, exit 1 with `the live class matches no ledger row: delete it (its tier left the
 # tree)`; the no-collector class once no row has `collectors: []`, exit 1 with `the no-collector class
-# matches no ledger row: delete it (its files left the quarantine)`; the self-contained class once no
+# matches no ledger row: delete it (its files left the quarantine)`; the playwright class once no
+# row has Playwright configurations alone for collectors, exit 1 with `the playwright class matches
+# no ledger row: delete it (no test of the ledger runs under Playwright alone)`; the self-contained class once no
 # test file of a row that holds a block, read in the working tree, reaches nothing outside itself by
 # the same rule, through the working tree's mappings, exit 1 with `the self-contained class matches
 # no ledger row: delete it (every test
@@ -2321,8 +2326,9 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # (5) a file the ledger excludes is
 # invisible; (6) a block's bodyHash covers its callback body only, so a row deleted from an `it.each`
 # table, or an expected value weakened in one, changes no id and no hash and binds nothing (plan
-# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector or self-contained block is listed,
-# never measured, and the self-contained class reads names and forms, not what a test does: a test
+# row RECORD-COVERAGE-EACH-TABLES); (7) a live-tier, no-collector, playwright or self-contained block
+# is listed, never measured, so whether a deleted one took the only check of a behaviour is read by
+# the reviewer from the list, and the self-contained class reads names and forms, not what a test does: a test
 # stays in it that reaches a file or a process through one of four families the rule does not name:
 # a constructor reached through `.constructor` (an async function's), a global reached under a
 # computed or an aliased name the second list does not hold (`const p = process`, `self["fetch"]`),
@@ -2334,7 +2340,7 @@ node scripts/testing/artifact-language-gate.mjs --write   # rewrites the baselin
 # its earlier body; a record cites its base and this gate does not check that the base exists, so that
 # commit stays in the pull request's history (the Maintainer's decision of 2026-11-29).
 pnpm check:record-coverage   # expect exit 0, 0 refused, and first one line:
-#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <b> behaviour change, <s> self-contained, <r> refused
+#   record-coverage-gate: <n> bound blocks against <base> (<sha>): <c> covered, <m> moved, <l> live, <q> no-collector, <p> playwright, <b> behaviour change, <s> self-contained, <r> refused
 
 # 55. The auto-loaded instruction files match their manifest and budget, and the hooks that enforce them are wired.
 # Threat: the instruction content every session loads by itself grows with nothing counting it,

@@ -639,6 +639,10 @@ describe("battery verdict", () => {
         "record-coverage-gate: no-collector: pkg/tests/a.test.ts::Warning banner (deletion): counted, not refused: no collector runs it, so mutation-diff cannot",
       ],
       [
+        "playwright",
+        "record-coverage-gate: playwright: apps/admin/tests/e2e/a.spec.ts::shows a warning (deletion): counted, not refused: Playwright runs it against a built portal, which mutation-diff does not start",
+      ],
+      [
         "moved",
         "record-coverage-gate: moved: pkg/tests/a.test.ts::warns on a stale token (deletion): its bodyHash reappears as pkg/tests/b.test.ts::emits a DeprecationWarning",
       ],

@@ -11,7 +11,9 @@
  *   THE CLASSES, in order: moved (a deleted block whose base `bodyHash` the head holds under
  *   an id the base did not hold), live (a block of a row node:test's live tier runs, which needs a
  *   running API the mutation tool does not start), no-collector (a block of a row with
- *   `collectors: []`, which nothing runs), behaviour change (its test imports a changed source directly, by a relative
+ *   `collectors: []`, which nothing runs), playwright (a deletion, never a rewrite, of a block of a
+ *   row Playwright alone runs, against a built portal the mutation tool does not start),
+ *   behaviour change (its test imports a changed source directly, by a relative
  *   specifier or a bare one the root's mappings or its own portal's alias `@/*` map, or through one
  *   changed row of shape `helper` of the base ledger that itself imports a changed source directly, a test under
  *   `apps/api/tests/unit/scripts/` names a changed `scripts/testing/` file in a string literal or a `path.join` run of literals, or its record says BEHAVIOUR-CHANGED),
@@ -19,7 +21,7 @@
  *   or GAIN for a rewrite), self-contained (a deletion no earlier class takes and no record names,
  *   whose test, read at the base, reaches nothing outside itself as `isSelfContained` reads it),
  *   and refused, named by its reason: `no-record`, `stale-record`, `wrong-kind` or
- *   `failing-verdict: <verdict>`. The three counted classes retire themselves:
+ *   `failing-verdict: <verdict>`. The four counted classes retire themselves:
  *   `retiredClassesOf` names each one no row of the head ledger matches any more.
  * @layer infrastructure
  */
@@ -56,12 +58,16 @@ const CLASS_ORDER = Object.freeze([
   "behaviour change",
   "live",
   "no-collector",
+  "playwright",
   "self-contained",
   "moved",
 ]);
 
 /** node:test's live tier, whose tests need a running API. */
 const LIVE_TIER = /^node:.*#live$/;
+
+/** A Playwright configuration, whose tests need a built portal. */
+const PLAYWRIGHT = /^playwright:/;
 
 /**
  * The modules through which a test reaches nothing outside its own file: the test frameworks and
@@ -142,7 +148,7 @@ const UNICODE_ESCAPE = /\\u(?:\{([0-9a-fA-F]+)\}|([0-9a-fA-F]{4}))/g;
  *   mapping resolves a specifier of a module under that directory only.
  * @typedef {{ base: string | null, head: string | null }} Hashes
  * @typedef {{ id: string, path: string, framework: string, collectors: readonly string[] | null, bodyHash: string }} LedgerBlock
- * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tests: Set<string>, tiers: { live: number, noCollector: number } }} LedgerIndex
+ * @typedef {{ blocks: Map<string, LedgerBlock>, paths: Set<string>, helpers: Set<string>, tests: Set<string>, tiers: { live: number, noCollector: number, playwright: number } }} LedgerIndex
  *   `tests` holds the path of every row that holds a block.
  * @typedef {{ helper: string, sources: string[] }} Hop A changed test helper a test imports, with
  *   the changed sources the helper imports.
@@ -770,9 +776,24 @@ export function isSelfContained(file, text, aliases = []) {
 }
 
 /**
+ * @description Says whether Playwright runs a row and no other collector does: a row a second
+ *   runner also collects is one mutation-diff can measure through that runner.
+ * @param {readonly string[] | null} collectors
+ * @returns {boolean}
+ */
+function isPlaywrightAlone(collectors) {
+  return (
+    collectors !== null &&
+    collectors.length > 0 &&
+    collectors.every((label) => PLAYWRIGHT.test(label))
+  );
+}
+
+/**
  * @description Indexes a parsed `ledger.json`: every block by id with its row's path, framework and
  *   collectors, every row's path, the paths of the rows of shape `helper` and of the rows that hold
- *   a block, and how many rows node:test's live tier runs and no collector runs.
+ *   a block, and how many rows node:test's live tier runs, no collector runs and Playwright alone
+ *   runs.
  * @param {unknown} ledger
  * @returns {{ value: LedgerIndex } | { error: string }}
  */
@@ -785,7 +806,7 @@ export function ledgerIndexOf(ledger) {
     paths: new Set(),
     helpers: new Set(),
     tests: new Set(),
-    tiers: { live: 0, noCollector: 0 },
+    tiers: { live: 0, noCollector: 0, playwright: 0 },
   };
   for (const row of files.filter(isObject)) {
     if (typeof row["path"] !== "string") continue;
@@ -796,6 +817,7 @@ export function ledgerIndexOf(ledger) {
     const collectors = Array.isArray(listed) ? listed.map(String) : null;
     if (collectors !== null && collectors.length === 0) index.tiers.noCollector += 1;
     if (collectors?.some((label) => LIVE_TIER.test(label)) === true) index.tiers.live += 1;
+    if (isPlaywrightAlone(collectors)) index.tiers.playwright += 1;
     const blocks = Array.isArray(row["blocks"]) ? row["blocks"] : [];
     for (const block of blocks.filter(isObject)) {
       const { id, bodyHash } = block;
@@ -949,11 +971,12 @@ export function parseRecord(text) {
 
 /**
  * @description The counted class of a block by its row's collectors: `live` for node:test's live
- *   tier, `no-collector` for a row with `collectors: []`, else `null`.
- * @param {readonly string[] | null} collectors
+ *   tier, `no-collector` for a row with `collectors: []`, `playwright` for a deletion in a row
+ *   Playwright alone runs, else `null`.
+ * @param {Bound} block
  * @returns {{ cls: string, detail: string } | null}
  */
-function countedClassOf(collectors) {
+function countedClassOf({ collectors, kind }) {
   if (collectors === null) return null;
   if (collectors.length === 0) {
     return {
@@ -968,12 +991,19 @@ function countedClassOf(collectors) {
         "counted, not refused: a live-tier test needs a running API, which mutation-diff does not start",
     };
   }
+  if (kind === "deletion" && isPlaywrightAlone(collectors)) {
+    return {
+      cls: "playwright",
+      detail:
+        "counted, not refused: Playwright runs it against a built portal, which mutation-diff does not start",
+    };
+  }
   return null;
 }
 
 /**
- * @description The class a block takes before any record is read: moved, live, no-collector, or
- *   a behaviour change by a direct import, one hop through a changed helper or a string literal;
+ * @description The class a block takes before any record is read: moved, live, no-collector,
+ *   playwright, or a behaviour change by a direct import, one hop through a changed helper or a string literal;
  *   `null` when none of them takes it.
  * @param {Bound} block
  * @param {Reads} reads
@@ -985,7 +1015,7 @@ function earlyEntryOf(block, { imports, hops = new Map(), literals = new Map() }
   if (block.movedTo !== null) {
     return entry("moved", `its bodyHash reappears as ${block.movedTo}`);
   }
-  const counted = countedClassOf(block.collectors);
+  const counted = countedClassOf(block);
   if (counted !== null) return entry(counted.cls, counted.detail);
   const changed = imports.get(block.id) ?? [];
   if (changed.length > 0) {
@@ -1117,7 +1147,7 @@ function settledEntryOf(block, selfContained) {
 /**
  * @description Counts the entries of each class.
  * @param {readonly Entry[]} entries
- * @returns {{ covered: number, moved: number, live: number, noCollector: number, behaviour: number, selfContained: number, refused: number }}
+ * @returns {{ covered: number, moved: number, live: number, noCollector: number, playwright: number, behaviour: number, selfContained: number, refused: number }}
  */
 export function countsOf(entries) {
   /** @type {(cls: string) => number} */
@@ -1127,6 +1157,7 @@ export function countsOf(entries) {
     moved: count("moved"),
     live: count("live"),
     noCollector: count("no-collector"),
+    playwright: count("playwright"),
     behaviour: count("behaviour change"),
     selfContained: count("self-contained"),
     refused: count("refused"),
@@ -1155,6 +1186,11 @@ export function retiredClassesOf(head, selfContainedTests) {
       : []),
     ...(head.tiers.noCollector === 0
       ? ["the no-collector class matches no ledger row: delete it (its files left the quarantine)"]
+      : []),
+    ...(head.tiers.playwright === 0
+      ? [
+          "the playwright class matches no ledger row: delete it (no test of the ledger runs under Playwright alone)",
+        ]
       : []),
     ...(selfContainedTests === 0
       ? [
