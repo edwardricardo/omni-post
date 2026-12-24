@@ -1,6 +1,6 @@
 {
   "_README": "Tracked dead-code debt ledger. The CI gate (scripts/knip-ratchet.mjs) FAILS on any knip finding NOT listed here, so new dead code is prevented. These pre-existing entries must be burned down — never grow this list to silence a new finding. Regenerate after genuine removals: node scripts/knip-ratchet.mjs --write. See docs/development/knip-baseline.md.",
-  "count": 155,
+  "count": 151,
   "keys": [
     "binaries::package.json::k6",
     "exports::apps/api/src/ai/agent/repurposeGraph.ts::RepurposeState",
@@ -19,7 +19,6 @@
     "exports::apps/client/components/editor/previews/index.ts::MediaGrid",
     "exports::apps/client/hooks/api/useAIPromptTemplates/index.ts::useUpdateAIPromptTemplate",
     "exports::apps/client/hooks/api/useAIPromptTemplates/mutations.ts::useUpdateAIPromptTemplate",
-    "exports::apps/client/hooks/api/useApprovals.ts::useSubmitForReview",
     "exports::apps/client/hooks/api/useAssets/index.ts::useAssetTags",
     "exports::apps/client/hooks/api/useAssets/index.ts::useCreateAsset",
     "exports::apps/client/hooks/api/useAssets/mutations.ts::useCreateAsset",
@@ -28,8 +27,6 @@
     "exports::apps/client/hooks/api/useInbox/mutations.ts::useAssignMessage",
     "exports::apps/client/hooks/api/useMultiPlatformScheduling.ts::useBulkCreateSchedules",
     "exports::apps/client/hooks/api/useOnboarding.ts::useCompleteStep",
-    "exports::apps/client/hooks/api/useTasks/index.ts::useUpdateTask",
-    "exports::apps/client/hooks/api/useTasks/mutations.ts::useUpdateTask",
     "exports::apps/client/lib/api/index.ts::apiClient",
     "exports::apps/client/lib/api/index.ts::useApiProviders",
     "files::apps/admin/global.ts::apps/admin/global.ts",
@@ -56,7 +53,6 @@
     "types::apps/api/src/analytics/performanceComparison/types.ts::ProviderMetrics",
     "types::apps/api/src/analytics/roi/types.ts::ROICalculation",
     "types::apps/api/src/analytics/roi/types.ts::TimeRange",
-    "types::apps/api/src/auth/authService.ts::TokenPayload",
     "types::apps/api/src/auth/providerOAuth.ts::OAuthConfig",
     "types::apps/api/src/auth/providerOAuth.ts::OAuthProvider",
     "types::apps/api/src/bulk-scheduling/bulkScheduleWorker.ts::BulkScheduleJobLogger",

@@ -15,7 +15,7 @@ import { useAuth } from "@/lib/auth/authContext";
 // ---------------------------------------------------------------------------
 
 /** One review of an approval request, as the backend answers it. */
-export interface ApprovalReview {
+interface ApprovalReview {
   id: string;
   /** `null` when the reviewer's account was erased. */
   reviewerId: string | null;

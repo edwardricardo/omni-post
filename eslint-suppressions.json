@@ -270,7 +270,7 @@
   },
   "apps/api/src/ai/aiService.ts": {
     "errors/no-inline-error": {
-      "count": 6
+      "count": 5
     }
   },
   "apps/api/src/ai/consumers/repurposeDetectHandler.ts": {
@@ -330,7 +330,7 @@
   },
   "apps/api/src/approvals/approvalRoutes.ts": {
     "errors/no-inline-error": {
-      "count": 12
+      "count": 9
     }
   },
   "apps/api/src/approvals/approvalWorkflowRoutes.ts": {

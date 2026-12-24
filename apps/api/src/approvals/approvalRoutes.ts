@@ -121,47 +121,7 @@ class ApprovalRouteHandler extends BaseRouteHandler {
    * @param reply - The reply the outcome is sent on
    */
   async approve(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
-
-    const paramsValidation = await this.validateRequest<{
-      params: z.infer<typeof ApprovalIdParamsSchema>;
-    }>(ctx, { params: ApprovalIdParamsSchema });
-
-    if (!paramsValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid approval request ID");
-    }
-
-    const bodyValidation = await this.validateRequest<{
-      body: z.infer<typeof ReviewBodySchema>;
-    }>(ctx, { body: ReviewBodySchema });
-
-    if (!bodyValidation.ok) {
-      return this.sendError(ctx, 400, "Invalid request body");
-    }
-
-    const principal = this.principal(ctx);
-    if (principal === null) return;
-
-    const { id } = paramsValidation.value.params;
-    const body = bodyValidation.value.body;
-
-    const result = await this.approveUseCase.execute({
-      requestId: id,
-      accountId: principal.accountId,
-      reviewerId: principal.id,
-      ...(body.comment !== undefined && { comment: body.comment }),
-    });
-
-    if (!result.ok) {
-      const statusMap: Record<string, number> = {
-        NOT_FOUND: 404,
-        VALIDATION_FAILED: 400,
-      };
-      const statusCode = statusMap[result.error.code] ?? 500;
-      return this.sendError(ctx, statusCode, result.error.message);
-    }
-
-    this.sendSuccess(ctx, { approved: true });
+    await this.review({ request, reply }, this.approveUseCase, { approved: true });
   }
 
   /**
@@ -173,8 +133,17 @@ class ApprovalRouteHandler extends BaseRouteHandler {
    * @param reply - The reply the outcome is sent on
    */
   async reject(request: FastifyRequest, reply: FastifyReply): Promise<void> {
-    const ctx: RouteContext = { request, reply };
+    await this.review({ request, reply }, this.rejectUseCase, { rejected: true });
+  }
 
+  /**
+   * Records the signed-in Member's review through the use case of its decision and answers `done`.
+   */
+  private async review(
+    ctx: RouteContext,
+    useCase: ApprovePostUseCase | RejectPostUseCase,
+    done: Record<string, true>
+  ): Promise<void> {
     const paramsValidation = await this.validateRequest<{
       params: z.infer<typeof ApprovalIdParamsSchema>;
     }>(ctx, { params: ApprovalIdParamsSchema });
@@ -197,7 +166,7 @@ class ApprovalRouteHandler extends BaseRouteHandler {
     const { id } = paramsValidation.value.params;
     const body = bodyValidation.value.body;
 
-    const result = await this.rejectUseCase.execute({
+    const result = await useCase.execute({
       requestId: id,
       accountId: principal.accountId,
       reviewerId: principal.id,
@@ -213,7 +182,7 @@ class ApprovalRouteHandler extends BaseRouteHandler {
       return this.sendError(ctx, statusCode, result.error.message);
     }
 
-    this.sendSuccess(ctx, { rejected: true });
+    this.sendSuccess(ctx, done);
   }
 
   /**
