@@ -41,17 +41,3 @@ groups:
           summary: "MFA backup code reuse refused — a consumed recovery code was presented again"
           description: "The backup code claim refused at least one attempt to consume an already consumed code in the last 15 minutes. In the normal state this series stays at zero, so any sustained emission is a sign that recovery credentials are being reused. Read the runbook before escalating: a collision between claims on different indexes of the same user produces a documented false positive."
           runbook: docs/runbooks/alert-mfa-backup-code-reuse.md
-
-      # Same shape as the rule above, for the same reasons: no `for:` (the [15m]
-      # window of `increase()` already smooths a series that is at zero in the
-      # normal state) and no `slo:` (no SLO covers
-      # api_security_threats_total).
-      - alert: AdminRefreshTokenReplayRejected
-        expr: increase(api_security_threats_total{threat_type="admin_refresh_token_replay"}[15m]) > 0
-        labels:
-          severity: warning
-          component: api
-        annotations:
-          summary: "Admin refresh token replay refused — a rotated refresh token was presented again"
-          description: "The rotation claim refused at least one already rotated refresh token in the last 15 minutes. An in-flight revocation (a logout or an administrative revocation between the read and the write) does NOT emit this series: it is audited separately as SESSION_REVOKED_MIDFLIGHT. Read the runbook before escalating: a simultaneous refresh from two tabs produces a documented false positive."
-          runbook: docs/runbooks/alert-admin-refresh-token-replay.md

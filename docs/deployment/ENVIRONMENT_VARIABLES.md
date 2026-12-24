@@ -105,8 +105,8 @@ rediss://:PASSWORD@HOST:PORT         # TLS (managed services)
 
 | Variable                              | Required | Default | Description                                                                                                                                                           |
 | ------------------------------------- | -------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `JWT_ACCESS_SECRET`                   | Yes      | --      | Access token signing secret; 32 characters or more                                                                                                                    |
-| `JWT_REFRESH_SECRET`                  | Yes      | --      | Refresh token signing secret; 32 characters or more                                                                                                                   |
+| `JWT_ACCESS_SECRET`                   | Yes      | --      | No code reads it: the API refuses to boot without it; 32 characters or more                                                                                           |
+| `JWT_REFRESH_SECRET`                  | Yes      | --      | No code reads it: the API refuses to boot without it; 32 characters or more                                                                                           |
 | `ADMIN_JWT_ACCESS_SECRET`             | Yes      | --      | Admin panel access token secret; 32 characters or more                                                                                                                |
 | `ADMIN_JWT_REFRESH_SECRET`            | Yes      | --      | Admin panel refresh token secret; 32 characters or more                                                                                                               |
 | `CUSTOMER_JWT_SECRET`                 | Yes      | --      | Customer-facing JWT secret; 32 characters or more                                                                                                                     |

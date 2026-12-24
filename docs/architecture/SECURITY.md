@@ -10,28 +10,41 @@ This document outlines the comprehensive security measures implemented in the Sa
 
 The platform uses a dual-token JWT authentication system with comprehensive session management:
 
-- **Access Tokens**: Short-lived JWT tokens (15 minutes) containing user claims
-- **Refresh Tokens**: Long-lived secure tokens (7 days) stored with session metadata
-- **Session Management**: Database-backed sessions with IP and user agent tracking
-- **Token Rotation**: a customer refresh issues a new refresh token; an administrator refresh
-  returns the same one
-- **Session Revocation**: an administrator's sign-out ends that session, and a password change or
-  reset ends every session of the administrator
+- **Access Tokens**: Short-lived JWT tokens (15 minutes) containing user claims and `sid`, the
+  session they were issued in; a token that names no session is refused
+- **Refresh Tokens**: Long-lived signed tokens (7 days); an administrator's is stored as a SHA-256
+  hash on its session's row, a Member's is not stored
+- **Session Management**: an administrator's session is an `AdminSession` row with its IP and user
+  agent; no table holds a Member's session
+- **Session State On Every Request**: once the signature verifies, the guards of both portals' APIs
+  read whether the session is open and its subject still active and in the same role
+  (`apps/api/src/auth/sessionStateGuard.ts`). A closed session, a subject that is gone or inactive
+  and a changed role are answered 401; a store that does not answer, 503, and the request never
+  passes
+- **Token Renewal**: a customer refresh issues a new token pair in the same session, and the earlier
+  refresh token keeps renewing until the session closes; an administrator refresh returns the same
+  refresh token
+- **Session Revocation**: a sign-out closes the session its refresh token names, and with it every
+  token issued in it. An administrator's closes the row; a Member's leaves a marker in Redis for
+  seven days and an hour (`LogoutCustomerUseCase`). A password change or reset, or a deactivation,
+  ends every session of the administrator
 
 ```typescript
-// Token payload structure
-interface TokenPayload {
-  userId: string;
+// Claims of an administrator's access token (apps/api/src/admin/auth/adminAuthTypes.ts)
+interface AccessTokenPayload {
+  sub: string; // the administrator
+  sid: string; // the session, whose state the guards read on every request
   email: string;
+  name: string;
   role: AdminRole;
-  sessionId: string;
+  type: "access";
 }
 
 // Session security tracking
 interface AdminSession {
   id: string;
   userId: string;
-  refreshToken: string;
+  refreshTokenHash: string;
   ipAddress?: string;
   userAgent?: string;
   isActive: boolean;
@@ -407,15 +420,16 @@ const AuditActions = {
 
 ### Session Management ✅ IMPLEMENTED
 
-- **Database-Backed Sessions**: Persistent session storage with metadata tracking
-- **Session Security**: Secure session tokens with proper expiration
-- **Multi-Session Support**: Multiple concurrent sessions per user,
-  capped: an admin login at `AdminUser.maxConcurrentSessions` (default 3) revokes the least
-  recently active sessions as `MAX_SESSIONS_EXCEEDED` (`SessionManager.enforceMaxSessions`),
-  and a login through `apps/api/src/auth/authServiceCore.ts` with 5 active sessions is refused
-  as `TOO_MANY_SESSIONS` (counted in Redis, so the cap applies only when Redis is configured)
-- **Session Monitoring**: IP address and user agent tracking for suspicious activity
-- **Bulk Revocation**: A password change or reset revokes every session of the administrator
+- **Database-Backed Sessions**: an administrator's session is a row with its metadata; a Member's
+  has no row, and Redis keeps the marker of the closed ones
+- **Session Security**: Secure session tokens with proper expiration, refused on the next request
+  after the session closes
+- **Multi-Session Support**: Multiple concurrent sessions per user. An administrator's are capped:
+  a login at `AdminUser.maxConcurrentSessions` (default 3) revokes the least recently active ones
+  as `MAX_SESSIONS_EXCEEDED` (`SessionManager.enforceMaxSessions`). A Member's have no cap
+- **Session Monitoring**: IP address and user agent recorded on an administrator's session
+- **Bulk Revocation**: A password change or reset, or a deactivation, revokes every session of the
+  administrator
 - **Session Analytics**: Active session tracking and usage patterns
 
 ### Monitoring & Metrics ✅ IMPLEMENTED

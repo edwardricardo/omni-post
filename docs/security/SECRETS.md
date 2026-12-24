@@ -194,14 +194,14 @@ Rotation procedure: [T0A §2.9](./T0A_SECRETS_ROTATION_RUNBOOK.md#29-redis).
 Six independent JWT and cookie signing keys. Each must be at least 64
 hex bytes (32 bytes of entropy). Generate with `openssl rand -hex 64`.
 
-| Env var                    | Used by                   | Signs                              | Rotation cadence |
-| -------------------------- | ------------------------- | ---------------------------------- | ---------------- |
-| `JWT_ACCESS_SECRET`        | Customer access tokens    | Customer-facing JWT access tokens  | NIST 90 days     |
-| `JWT_REFRESH_SECRET`       | Customer refresh tokens   | Customer-facing JWT refresh tokens | NIST 90 days     |
-| `CUSTOMER_JWT_SECRET`      | Customer SDK / portal API | Customer programmatic JWTs         | NIST 90 days     |
-| `ADMIN_JWT_ACCESS_SECRET`  | Admin app access tokens   | Admin-facing JWT access tokens     | NIST 90 days     |
-| `ADMIN_JWT_REFRESH_SECRET` | Admin app refresh tokens  | Admin-facing JWT refresh tokens    | NIST 90 days     |
-| `COOKIE_SECRET`            | Fastify `@fastify/cookie` | Signed-cookie integrity            | NIST 90 days     |
+| Env var                    | Used by                                                                    | Signs                                                     | Rotation cadence |
+| -------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------- | ---------------- |
+| `JWT_ACCESS_SECRET`        | No code: the API requires it at boot (`config/env.ts`) and nothing uses it | Nothing                                                   | NIST 90 days     |
+| `JWT_REFRESH_SECRET`       | No code: the API requires it at boot (`config/env.ts`) and nothing uses it | Nothing                                                   | NIST 90 days     |
+| `CUSTOMER_JWT_SECRET`      | The customers' sign-in (`apps/api/src/auth/customerJwt.ts`)                | A Member's access, refresh and second-factor login tokens | NIST 90 days     |
+| `ADMIN_JWT_ACCESS_SECRET`  | Admin app access tokens                                                    | Admin-facing JWT access tokens                            | NIST 90 days     |
+| `ADMIN_JWT_REFRESH_SECRET` | Admin app refresh tokens                                                   | Admin-facing JWT refresh tokens                           | NIST 90 days     |
+| `COOKIE_SECRET`            | Fastify `@fastify/cookie`                                                  | Signed-cookie integrity                                   | NIST 90 days     |
 
 Rotation procedure: [T0A §2.2](./T0A_SECRETS_ROTATION_RUNBOOK.md#22-auth--jwt). All
 six rotate independently; the typical pattern is staggered rotation
@@ -354,7 +354,7 @@ and [T0A §10](./T0A_SECRETS_ROTATION_RUNBOOK.md#10-re-encryption-procedure-when
 | `AdminUser.passwordHistory[]`   | Argon2id  | Same                              | Reuse-prevention history                     |
 | `AdminUser.mfaBackupCodes[]`    | Argon2id  | Same                              | Plaintext shown once at generation           |
 | `CustomerUser.passwordHash`     | Argon2id  | Same                              | Customer-facing                              |
-| `AdminSession.refreshTokenHash` | SHA-256   | Single-pass                       | Looked up by hash; plaintext never persisted |
+| `AdminSession.refreshTokenHash` | SHA-256   | Single-pass                       | Compared by hash, and plaintext never stored |
 
 Rotation is implicit for customers: a successful customer login re-hashes via the
 `needsRehash` path in

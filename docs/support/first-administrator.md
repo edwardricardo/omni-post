@@ -3,9 +3,9 @@ feature: first-administrator
 owner: Maintainer
 status: live
 verified:
-  sha: 010c0d669823dfea4f4d487f79d85d68f9cf68dd
-  date: 2026-11-20
-  by: Maintainer
+  sha: e23dcb66511961d7abbf168c8298c895fd1c4001
+  date: 2026-12-24
+  by: agent session (read against the code, not run)
 paths:
   - apps/api/src/cli/createFirstAdministrator.ts
   - apps/api/src/cli/firstAdministratorCommand.ts
@@ -19,7 +19,6 @@ paths:
   - apps/api/src/admin/auth/adminAuthRoutes.ts
   - apps/api/src/admin/auth/AdminAuthService.ts
   - apps/api/src/admin/auth/PasswordService.ts
-  - apps/api/src/auth/authServiceCore.ts
   - apps/admin/app/actions/auth.ts
   - apps/admin/lib/auth/
 covers:
@@ -91,9 +90,7 @@ Every other outcome goes to standard error, and its last line is `Code: <CODE>`,
 
 ### 2. The administrator signs in for the first time
 
-The single-use password is right, but the password is marked to be changed. Both password sign-ins run every check (the e-mail, the active flag, the password, the second factor) and then refuse, with no session, no token and no sign-in date:
-
-- `POST /admin/auth/login`, the administration portal's sign-in (`AdminAuthService.login`), answers 403 `{ "ok": false, "error": "PASSWORD_CHANGE_REQUIRED" }`.
+The single-use password is right, but the password is marked to be changed. The administration portal's sign-in, `POST /admin/auth/login` (`AdminAuthService.login`), runs every check (the e-mail, the active flag, the password, the second factor) and then refuses, with no session, no token and no sign-in date: it answers 403 `{ "ok": false, "error": "PASSWORD_CHANGE_REQUIRED" }`.
 
 In the portal, `loginAction` (`apps/admin/app/actions/auth.ts`) reads that answer through `authenticateAdmin` (`apps/admin/lib/auth/backend-client.ts`) and opens the page `/<locale>/login/change-password`, with nothing in the URL. The sign-in form shows no message. The page reads:
 
@@ -195,7 +192,7 @@ The creation and re-issue rows say what and when, never who ran the command: the
 
 ## Where to look when a ticket opens
 
-**Identify the request.** The command leaves no log line: what the operator saw on the terminal is the only record of a run, so ask for it; its last line, `Code: <CODE>`, names the refusal or the failure, and the tables of sections 1 and 3 give its meaning. In the API, each refusal the sign-ins and the required change answer through `BaseRouteHandler.sendError` is logged with the route name (`admin-auth` or `auth`), the method, the URL and the refusal as `message`; the 429 of the request limit is not.
+**Identify the request.** The command leaves no log line: what the operator saw on the terminal is the only record of a run, so ask for it; its last line, `Code: <CODE>`, names the refusal or the failure, and the tables of sections 1 and 3 give its meaning. In the API, each refusal the sign-in and the required change answer through `BaseRouteHandler.sendError` is logged with the route name (`admin-auth`), the method, the URL and the refusal as `message`; the 429 of the request limit is not.
 
 **Metrics.** None. No series counts the command's runs, the refusals or the changes.
 
@@ -220,7 +217,7 @@ SELECT action, "userId", "ipAddress", "createdAt" FROM "AuditLog"
 WHERE error = 'PASSWORD_CHANGE_REQUIRED' ORDER BY "createdAt" DESC;
 ```
 
-An administrator with `mustChangePassword` true and `lastLoginAt` empty has not set a password yet and, while `isActive` is true, is eligible for `--reissue`. `mustChangePassword` false means the administrator signs in with a password of its own: for the administrator the command created, the password was changed (or reset); the administrator the development seed creates is never marked, and every administrator another administrator creates, through either creation route and whether the password is generated or supplied, is marked.
+An administrator with `mustChangePassword` true and `lastLoginAt` empty has not set a password yet and, while `isActive` is true, is eligible for `--reissue`. `mustChangePassword` false means the administrator signs in with a password of its own: for the administrator the command created, the password was changed (or reset); the administrator the development seed creates is never marked, and every administrator another administrator creates (`POST /admin/users`), whether the password is generated or supplied, is marked.
 
 **Queues and jobs.** None: nothing of this feature is queued.
 
@@ -278,4 +275,4 @@ An administrator who has signed in and lost the password is not served by this c
 
 ## Verification
 
-Last verified against main 010c0d669823dfea4f4d487f79d85d68f9cf68dd on 2026-11-20 by Maintainer
+Last verified against main e23dcb66511961d7abbf168c8298c895fd1c4001 on 2026-12-24 by agent session (read against the code, not run)
