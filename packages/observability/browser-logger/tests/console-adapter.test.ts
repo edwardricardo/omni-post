@@ -36,11 +36,6 @@ describe("ConsoleLoggerAdapter", () => {
       expect(infoSpy).not.toHaveBeenCalled();
     });
 
-    it("info routes to console.info", () => {
-      new ConsoleLoggerAdapter("t").info("msg");
-      expect(infoSpy).toHaveBeenCalledOnce();
-    });
-
     it("warn routes to console.warn", () => {
       new ConsoleLoggerAdapter("t").warn("msg");
       expect(warnSpy).toHaveBeenCalledOnce();
@@ -54,31 +49,31 @@ describe("ConsoleLoggerAdapter", () => {
 
   describe("prefix formatting", () => {
     it("includes timestamp, level, and logger name in the prefix", () => {
-      new ConsoleLoggerAdapter("MyComponent").info("hello");
-      const arg = infoSpy.mock.calls[0]?.[0] as string;
+      new ConsoleLoggerAdapter("MyComponent").warn("hello");
+      const arg = warnSpy.mock.calls[0]?.[0] as string;
       expect(arg).toMatch(
-        /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\] \[INFO\] \[MyComponent\] hello$/
+        /^\[\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z\] \[WARN\] \[MyComponent\] hello$/
       );
     });
   });
 
   describe("context merge", () => {
     it("omits context arg when empty", () => {
-      new ConsoleLoggerAdapter("t").info("msg");
-      expect(infoSpy.mock.calls[0]?.length).toBe(1);
+      new ConsoleLoggerAdapter("t").warn("msg");
+      expect(warnSpy.mock.calls[0]?.length).toBe(1);
     });
 
     it("includes context when per-call data provided", () => {
-      new ConsoleLoggerAdapter("t").info("msg", { userId: "u1" });
-      expect(infoSpy.mock.calls[0]?.[1]).toEqual({ userId: "u1" });
+      new ConsoleLoggerAdapter("t").warn("msg", { userId: "u1" });
+      expect(warnSpy.mock.calls[0]?.[1]).toEqual({ userId: "u1" });
     });
 
     it("merges bound context with per-call data (per-call wins on conflict)", () => {
       const logger = new ConsoleLoggerAdapter("t", {
         boundContext: { userId: "bound", app: "admin" },
       });
-      logger.info("msg", { userId: "override" });
-      expect(infoSpy.mock.calls[0]?.[1]).toEqual({ userId: "override", app: "admin" });
+      logger.warn("msg", { userId: "override" });
+      expect(warnSpy.mock.calls[0]?.[1]).toEqual({ userId: "override", app: "admin" });
     });
   });
 
@@ -125,14 +120,14 @@ describe("ConsoleLoggerAdapter", () => {
     it("skips emission when window is undefined and alwaysEmit is false", () => {
       // Remove window to simulate SSR
       delete (globalThis as { window?: unknown }).window;
-      new ConsoleLoggerAdapter("t").info("msg");
-      expect(infoSpy).not.toHaveBeenCalled();
+      new ConsoleLoggerAdapter("t").warn("msg");
+      expect(warnSpy).not.toHaveBeenCalled();
     });
 
     it("emits when alwaysEmit is true even without window", () => {
       delete (globalThis as { window?: unknown }).window;
-      new ConsoleLoggerAdapter("t", { alwaysEmit: true }).info("msg");
-      expect(infoSpy).toHaveBeenCalledOnce();
+      new ConsoleLoggerAdapter("t", { alwaysEmit: true }).warn("msg");
+      expect(warnSpy).toHaveBeenCalledOnce();
     });
   });
 

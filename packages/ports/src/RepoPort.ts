@@ -1,17 +1,14 @@
 /**
  * @file RepoPort.ts
- * @description Repository port (interface) for persistence operations across accounts, posts,
- *              channels, publish logs, threads and tweets.
+ * @description Repository port (interface) for persistence operations across posts, channels,
+ *              publish logs, threads and tweets.
  * @layer domain
  */
 import type {
   CanonicalPost,
-  ContentLocale,
   RegisteredError,
   Result,
   Media,
-  Account,
-  CreateAccountInput,
   Thread,
   Tweet,
   ThreadStrategy,
@@ -47,40 +44,6 @@ export type LogPublishInput = {
   dedupeKey: string;
 };
 
-export type ListLogsQuery = {
-  postId?: string;
-  channelId?: string;
-  provider?: ProviderId;
-  status?: "QUEUED" | "RUNNING" | "OK" | "ERR";
-  limit?: number;
-  offset?: number;
-};
-
-export type CreatePostInput = {
-  projectId: string;
-  locale: ContentLocale;
-  title?: string;
-  summary?: string;
-  body: string;
-  tags?: string[];
-  media?: Media[];
-  scheduledAt?: Date;
-};
-
-export type ListPostsQuery = {
-  projectId?: string;
-  status?: string;
-  limit?: number;
-  offset?: number;
-};
-
-export type PostsPage = {
-  posts: CanonicalPost[];
-  total: number;
-  limit: number;
-  offset: number;
-};
-
 // Threading types
 export type CreateThreadInput = {
   postId: string;
@@ -107,42 +70,6 @@ export interface RepoPort {
    * when it does not. Its cost is one round trip, whatever the store holds.
    */
   ping(): Promise<Result<void, "DATABASE_ERROR">>;
-
-  // Account management methods
-  /** Persist a new account. Returns `EMAIL_TAKEN` when the email is already in use. */
-  createAccount(
-    input: CreateAccountInput
-  ): Promise<Result<Account, "EMAIL_TAKEN" | "DATABASE_ERROR">>;
-  /** Load an account by unique email. `NOT_FOUND` if no match. */
-  getAccountByEmail(email: string): Promise<Result<Account, "NOT_FOUND" | "DATABASE_ERROR">>;
-  /** Delete an account by id. Cascades to projects per the schema. */
-  deleteAccount(id: string): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">>;
-
-  // Project management methods (now account-aware)
-  /**
-   * Create a project under an account. Enforces per-plan quotas
-   * (`QUOTA_EXCEEDED`) and unique project name per account (`NAME_TAKEN`).
-   */
-  createProject(
-    accountId: string,
-    input: Omit<CreatePostInput, "projectId"> & { name: string }
-  ): Promise<
-    Result<
-      { id: string; name: string; accountId: string },
-      "QUOTA_EXCEEDED" | "NAME_TAKEN" | "ACCOUNT_NOT_FOUND" | "DATABASE_ERROR"
-    >
-  >;
-  /** List every project owned by an account, ordered by creation time. */
-  getProjectsByAccount(
-    accountId: string
-  ): Promise<
-    Result<
-      Array<{ id: string; name: string; accountId: string; createdAt: Date }>,
-      "DATABASE_ERROR"
-    >
-  >;
-  /** Delete a project by id. Cascades to posts, channels, and analytics. */
-  deleteProject(id: string): Promise<Result<void, "NOT_FOUND" | "DATABASE_ERROR">>;
 
   /**
    * Load a single canonical post by id. `SOFT_DELETED` means the row exists but
@@ -177,14 +104,6 @@ export interface RepoPort {
    * publishes before enqueueing.
    */
   getLogByDedupeKey(dedupeKey: string): Promise<Result<PublishLog | null, "DATABASE_ERROR">>;
-  /** Query publish logs by post/channel/provider/status with pagination. */
-  listLogs(query: ListLogsQuery): Promise<Result<PublishLog[], "DATABASE_ERROR">>;
-
-  // Post management methods
-  /** Persist a new canonical post. */
-  createPost(input: CreatePostInput): Promise<Result<CanonicalPost, "DATABASE_ERROR">>;
-  /** Paginated post listing scoped to a project. */
-  listPosts(query: ListPostsQuery): Promise<Result<PostsPage, "DATABASE_ERROR">>;
 
   // Thread management methods
   /**

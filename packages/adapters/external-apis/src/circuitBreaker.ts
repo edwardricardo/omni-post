@@ -586,9 +586,8 @@ export class ExternalApiCircuitBreaker {
    * @method generateCacheKey
    * @description Builds the L1 cache key from a caller-supplied opaque
    *   discriminant. Keeping the `service:operation:` prefix preserves
-   *   `clearCache` prefix-purge and `getCacheStats` enumeration. The raw
-   *   credential is never the key input — the discriminant is a hash folded by
-   *   `hashCallScope` at the call site.
+   *   `clearCache` prefix-purge. The raw credential is never the key input —
+   *   the discriminant is a hash folded by `hashCallScope` at the call site.
    * @param service - Provider/service name.
    * @param operation - Operation name.
    * @param discriminant - Opaque per-tenant/credential scope.
@@ -1184,23 +1183,6 @@ export class ExternalApiCircuitBreaker {
       this.cache.clear();
     }
   }
-
-  /**
-   * @method getCacheStats
-   * @description Reports the L1 response cache's size and the key and expiry of each entry.
-   * @returns The entry count and, per entry, its key and its expiry in epoch milliseconds.
-   */
-  getCacheStats(): { size: number; entries: Array<{ key: string; expires: number }> } {
-    const entries = Array.from(this.cache.entries()).map(([key, value]) => ({
-      key,
-      expires: value.expires,
-    }));
-
-    return {
-      size: this.cache.size,
-      entries,
-    };
-  }
 }
 
 /**
@@ -1208,7 +1190,7 @@ export class ExternalApiCircuitBreaker {
  * @description Folds a caller's credential and any public request parameters into
  *   a short, opaque, deterministic discriminant for the circuit-breaker cache and
  *   STATE keys. The raw credential is NEVER used directly as a key — it is hashed
- *   through SHA-256 so enumerable keys (`getCacheStats`) can never expose a
+ *   through SHA-256 so enumerable keys (`getAllStatuses`) can never expose a
  *   secret. Call sites compute this from `this.credentials` (plus any public
  *   resource id) and pass it as `cacheKeyDiscriminant`.
  * @param credential - The caller's credential (opaque; hashed, never stored raw).

@@ -23,11 +23,11 @@ import { AppError, ConflictError } from "../../src/lib/errors/AppError.js";
 
 describe("AppError - Construction", () => {
   it("should create error with all properties", () => {
-    const error = new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+    const error = new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
       field: "email",
     });
 
-    expect(error.code).toBe(ErrorCode.VALIDATION_ERROR);
+    expect(error.code).toBe(ErrorCode.BAD_REQUEST);
     expect(error.statusCode).toBe(400);
     expect(error.message).toBe("Validation failed");
     expect(error.isOperational).toBe(true);
@@ -149,13 +149,13 @@ describe("AppError - JSON Serialization", () => {
   });
 
   it("should serialize to JSON without details in production", () => {
-    const error = new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+    const error = new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
       field: "email",
     });
 
     const json = error.toJSON();
 
-    expect(json.error.code).toBe(ErrorCode.VALIDATION_ERROR);
+    expect(json.error.code).toBe(ErrorCode.BAD_REQUEST);
     expect(json.error.message).toBe("Validation failed");
     expect(json.error.timestamp).toBeTruthy();
     expect(json.error.details).toBe(undefined);
@@ -164,7 +164,7 @@ describe("AppError - JSON Serialization", () => {
   it("should include details in development", () => {
     process.env.NODE_ENV = "development";
 
-    const error = new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+    const error = new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
       field: "email",
     });
 
@@ -186,10 +186,6 @@ describe("AppError - JSON Serialization", () => {
 describe("AppError - ErrorCode Enum", () => {
   it("should have authentication error codes", () => {
     expect(ErrorCode.AUTH_INVALID_CREDENTIALS).toBe("AUTH_INVALID_CREDENTIALS");
-  });
-
-  it("should have validation error codes", () => {
-    expect(ErrorCode.VALIDATION_ERROR).toBe("VALIDATION_ERROR");
   });
 
   it("should have resource error codes", () => {

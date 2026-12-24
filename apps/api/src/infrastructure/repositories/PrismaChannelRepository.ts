@@ -356,8 +356,8 @@ export class PrismaChannelRepository implements ChannelRepository {
    *   - `PublishLog` and `Analytics` (also deleted explicitly below)
    *   - `SocialMessage` and `SocialConversation` — the channel's ENTIRE inbox
    *     history, every conversation and every message in it
-   *   - `AnalyticsDailySummary` and `AnalyticsMonthlySummary` — the rolled-up
-   *     history, so the loss is not recoverable from the summaries either
+   *   - `AnalyticsDailySummary` — the rolled-up history, so the loss is not
+   *     recoverable from the summaries either
    *
    *   SURVIVES: `Mention` rows, whose `channelId` is set to NULL and which are
    *   therefore kept but left unattributed.

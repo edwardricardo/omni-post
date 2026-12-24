@@ -1,7 +1,7 @@
 /**
  * @file client.ts
  * @description Production PrismaClient singleton wired to the PrismaPg adapter,
- *              with lazy initialization, connection pool tuning, health checks,
+ *              with lazy initialization, connection pool tuning,
  *              and a boot-time auth-failure verifier. Re-exports every model
  *              type, enum, and the `Prisma` namespace from the generated client
  *              so downstream code imports from `@infra/prisma` uniformly.
@@ -34,7 +34,6 @@ export type {
   Analytics,
   Thread,
   Tweet,
-  ContentTemplate,
   SchedulingRule,
   Mention,
   Template,
@@ -66,7 +65,6 @@ export { $Enums } from "../generated/prisma/client/client.js";
 
 const g = globalThis as unknown as {
   prisma?: InstanceType<typeof PrismaClient>;
-  prismaConnectionCount?: number;
 };
 
 /**
@@ -158,11 +156,6 @@ const createPrismaClient = () => {
   return client;
 };
 
-// Track connection count for monitoring
-if (!g.prismaConnectionCount) {
-  g.prismaConnectionCount = 0;
-}
-
 /**
  * Resolve the underlying PrismaClient, creating it lazily on first call.
  * The instance is cached on globalThis to survive hot-reloads in development.
@@ -204,23 +197,6 @@ export const prisma = new Proxy({} as InstanceType<typeof PrismaClient>, {
 });
 
 /**
- * @function getConnectionPoolStats
- * @description Returns the configured pool size + current open-connection count.
- * @returns Snapshot with `configured_limit`, `connect_timeout`, `pool_timeout`,
- *          `socket_timeout`, and `current_connections`.
- */
-export const getConnectionPoolStats = () => {
-  const poolConfig = getConnectionPoolConfig();
-  return {
-    configured_limit: poolConfig.max,
-    connect_timeout: poolConfig.connectionTimeoutMillis,
-    pool_timeout: poolConfig.connectionTimeoutMillis,
-    socket_timeout: poolConfig.idleTimeoutMillis,
-    current_connections: g.prismaConnectionCount || 0,
-  };
-};
-
-/**
  * @function closeDatabaseConnections
  * @description Disconnects the PrismaClient if it was ever initialized. Safe to
  *              call during shutdown even when the singleton was never resolved.
@@ -233,25 +209,6 @@ export const closeDatabaseConnections = async () => {
     console.log("Database connections closed gracefully");
   } catch (error) {
     console.error("Error closing database connections:", error);
-  }
-};
-
-/**
- * @function checkDatabaseHealth
- * @description Runs `SELECT 1` against the configured database and reports the
- *              outcome. Used by `/health` endpoints to surface DB liveness.
- * @returns `{ healthy, timestamp }` on success, `{ healthy: false, error, timestamp }` on failure.
- */
-export const checkDatabaseHealth = async () => {
-  try {
-    await prisma.$queryRaw`SELECT 1 as health_check`;
-    return { healthy: true, timestamp: new Date() };
-  } catch (error) {
-    return {
-      healthy: false,
-      error: error instanceof Error ? error.message : "Unknown error",
-      timestamp: new Date(),
-    };
   }
 };
 

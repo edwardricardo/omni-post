@@ -1,12 +1,11 @@
 /**
  * @file roiCalculator.ts
  * @description Orchestrates the ROI calculation pipeline by delegating to CostCalculator,
- *              RevenueCalculator, ROIMetrics, ROIForecasting, and ROIRecommendations.
+ *              RevenueCalculator, ROIMetrics, and ROIRecommendations.
  * @layer infrastructure
  * All types are defined in ./roi/types.ts and re-exported from here for
  * backwards compatibility with existing consumers.
  */
-import type { Redis } from "ioredis";
 import type { CachePort } from "@ports/core";
 import { createLogger } from "../lib/logger.js";
 
@@ -14,20 +13,14 @@ const analyticsLogger = createLogger("analytics");
 import type { ProjectQueryRepositoryPort } from "@core/domain/repositories/ProjectQueryRepository.js";
 import type { AnalyticsReadRepositoryPort } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { ConversionRepositoryPort } from "@core/domain/repositories/ConversionRepository.js";
-import type {
-  ConversionTypeKind,
-  ConversionAttributionKind,
-} from "@core/domain/repositories/ReadModelDtos.js";
 import { CostCalculator } from "./roi/CostCalculator.js";
 import { RevenueCalculator } from "./roi/RevenueCalculator.js";
 import { ROIMetrics } from "./roi/ROIMetrics.js";
-import { ROIForecasting } from "./roi/ROIForecasting.js";
 import { ROIRecommendations } from "./roi/ROIRecommendations.js";
 import type {
   ROICalculationOptions,
   CostModel,
   RevenueModel,
-  ConversionTracking,
   AnalyticsDataPoint,
   PostDataPoint,
   ConversionDataPoint,
@@ -35,25 +28,15 @@ import type {
 import type { ROICalculation, TimeRange } from "../../../../packages/shared/src/analytics.js";
 
 // Re-export types consumed by external modules (e.g. ROICalculatorAdapter)
-export type {
-  ROICalculationOptions,
-  CostModel,
-  RevenueModel,
-  ConversionTracking,
-} from "./roi/types.js";
+export type { ROICalculationOptions, CostModel, RevenueModel } from "./roi/types.js";
 
 export class ROICalculator {
-  // Redis used for `updateRealTimeROI` hgetall/hmset pattern (distributed
-  // counters — distinct from cache-aside, which uses CachePort). Injected by the
-  // composition root (TOKENS.AnalyticsRedisConnection); never self-constructed.
-  private readonly redis: Redis;
   private readonly cachePrefix = "roi:";
   private readonly cacheTTL = 600; // 10 minutes
 
   private readonly costCalculator: CostCalculator;
   private readonly revenueCalculator: RevenueCalculator;
   private readonly roiMetrics: ROIMetrics;
-  private readonly roiForecasting: ROIForecasting;
   private readonly roiRecommendations: ROIRecommendations;
 
   private readonly defaultCostModel: CostModel;
@@ -63,14 +46,11 @@ export class ROICalculator {
     private readonly projectRepository: ProjectQueryRepositoryPort,
     private readonly analyticsRepository: AnalyticsReadRepositoryPort,
     private readonly conversionRepository: ConversionRepositoryPort,
-    private readonly cache: CachePort,
-    redis: Redis
+    private readonly cache: CachePort
   ) {
-    this.redis = redis;
     this.costCalculator = new CostCalculator();
     this.revenueCalculator = new RevenueCalculator();
     this.roiMetrics = new ROIMetrics(this.revenueCalculator, this.costCalculator);
-    this.roiForecasting = new ROIForecasting();
     this.roiRecommendations = new ROIRecommendations();
 
     this.defaultCostModel = this.costCalculator.getDefaultCostModel();
@@ -82,7 +62,13 @@ export class ROICalculator {
   // ---------------------------------------------------------------------------
 
   /**
-   * Calculate comprehensive ROI metrics.
+   * @method calculateROI
+   * @description Reads the ROI of an account, or of one project, through the cache (600 seconds, tag
+   *              `analytics:roi`): total cost and revenue with their breakdowns, the overall ROI, the ROI by
+   *              provider, content type and time range, and the recommendations. A failed computation is logged
+   *              and thrown.
+   * @param options - Account, optional project, period, providers and cost model
+   * @returns The ROI calculation
    */
   async calculateROI(options: ROICalculationOptions): Promise<ROICalculation> {
     const cacheKey = this.generateCacheKey(options);
@@ -184,30 +170,11 @@ export class ROICalculator {
   }
 
   /**
-   * Track a conversion event.
-   */
-  async trackConversion(conversion: ConversionTracking): Promise<void> {
-    try {
-      await this.conversionRepository.record({
-        accountId: conversion.accountId,
-        source: conversion.source,
-        contentId: conversion.contentId,
-        // Domain literals are lowercase ("sale", "first_click"); the port speaks
-        // the DB-aligned UPPERCASE kinds ("SALE", "FIRST_CLICK").
-        conversionType: conversion.conversionType.toUpperCase() as ConversionTypeKind,
-        value: conversion.value,
-        attribution: conversion.attribution.toUpperCase() as ConversionAttributionKind,
-        occurredAt: conversion.timestamp,
-      });
-      await this.updateRealTimeROI(conversion);
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error tracking conversion");
-      throw error;
-    }
-  }
-
-  /**
-   * Calculate cost attribution for different activities.
+   * @method calculateCostAttribution
+   * @description Attributes the cost of the period to its activities: content creation, personnel, platform
+   *              subscriptions, tools and advertising.
+   * @param options - Account, optional project, period and cost model
+   * @returns The cost of each activity and its share of the total, in percent
    */
   async calculateCostAttribution(
     options: ROICalculationOptions
@@ -222,86 +189,29 @@ export class ROICalculator {
     return this.costCalculator.calculateCostAttribution(postsData, costModel, startDate, endDate);
   }
 
-  /**
-   * Generate ROI forecast based on historical data.
-   */
-  async generateROIForecast(
-    options: ROICalculationOptions,
-    forecastMonths = 6
-  ): Promise<{
-    monthlyForecasts: Array<{
-      month: string;
-      projectedCosts: number;
-      projectedRevenue: number;
-      projectedROI: number;
-      confidence: number;
-    }>;
-    totalProjection: {
-      totalCosts: number;
-      totalRevenue: number;
-      totalROI: number;
-    };
-    keyAssumptions: string[];
-  }> {
-    try {
-      const historicalEndDate = options.startDate ?? new Date();
-      const historicalStartDate = new Date(historicalEndDate.getTime() - 90 * 24 * 60 * 60 * 1000);
-
-      const [historicalAnalytics, historicalPosts, historicalConversions] = await Promise.all([
-        this.getAnalyticsData(
-          { ...options, timeRange: "90d" },
-          historicalStartDate,
-          historicalEndDate
-        ),
-        this.getPostsData({ ...options, timeRange: "90d" }, historicalStartDate, historicalEndDate),
-        this.getConversionsData(
-          { ...options, timeRange: "90d" },
-          historicalStartDate,
-          historicalEndDate
-        ),
-      ]);
-
-      return this.roiForecasting.generateROIForecast(
-        historicalAnalytics,
-        historicalPosts,
-        historicalConversions,
-        forecastMonths
-      );
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error generating ROI forecast");
-      throw error;
-    }
-  }
-
   // ---------------------------------------------------------------------------
   // Public helpers (used by tests and ROICalculatorAdapter)
   // ---------------------------------------------------------------------------
 
-  /** Exposed for backwards compatibility with ROICalculator tests and adapter. */
-  public calculateCosts(
-    postsData: PostDataPoint[],
-    costModel: CostModel,
-    startDate: Date,
-    endDate: Date
-  ) {
-    return this.costCalculator.calculateCosts(postsData, costModel, startDate, endDate);
-  }
-
-  /** Exposed for backwards compatibility. */
-  public calculateRevenue(
-    analyticsData: AnalyticsDataPoint[],
-    conversionsData: ConversionDataPoint[],
-    revenueModel: RevenueModel
-  ) {
-    return this.revenueCalculator.calculateRevenue(analyticsData, conversionsData, revenueModel);
-  }
-
-  /** Generate the Redis cache key for a given set of options. */
+  /**
+   * @method generateCacheKey
+   * @description Builds the cache key of an ROI query from its account, project, time range and providers.
+   * @param options - The options of the ROI query
+   * @returns The cache key
+   */
   public generateCacheKey(options: ROICalculationOptions): string {
     return `${this.cachePrefix}${options.accountId}_${options.projectId ?? "all"}_${options.timeRange}_${options.providers?.join(",") ?? "all"}`;
   }
 
-  /** Compute date range boundaries from a TimeRange identifier. */
+  /**
+   * @method calculateDateRange
+   * @description Computes the boundaries of a time range, counted back from its end. A custom range with no
+   *              start covers 30 days.
+   * @param timeRange - The time range identifier
+   * @param startDate - Start of a custom range; ignored for any other range
+   * @param endDate - End of the range; defaults to now
+   * @returns The start and the end of the range
+   */
   public calculateDateRange(
     timeRange: TimeRange,
     startDate?: Date,
@@ -334,37 +244,9 @@ export class ROICalculator {
     return { startDate: start, endDate: end };
   }
 
-  /** Return the seasonal multiplier for a given month (0 = January). */
-  public getSeasonalFactor(month: number): number {
-    return this.roiForecasting.getSeasonalFactor(month);
-  }
-
   // ---------------------------------------------------------------------------
   // Private helpers
   // ---------------------------------------------------------------------------
-
-  private async updateRealTimeROI(conversion: ConversionTracking): Promise<void> {
-    try {
-      const key = `${this.cachePrefix}realtime:${conversion.source}`;
-      const currentData = await this.redis.hgetall(key);
-
-      const newRevenue = (parseFloat(currentData["revenue"] ?? "0") || 0) + conversion.value;
-      const newConversions = (parseInt(currentData["conversions"] ?? "0") || 0) + 1;
-
-      await this.redis.hmset(
-        key,
-        "revenue",
-        newRevenue.toString(),
-        "conversions",
-        newConversions.toString(),
-        "lastUpdate",
-        Date.now().toString()
-      );
-      await this.redis.expire(key, 3600);
-    } catch (error) {
-      analyticsLogger.error({ err: error }, "Error updating real-time ROI");
-    }
-  }
 
   /** Resolve the post IDs in scope for an ROI query (a single project, or every project of the account). */
   private async resolvePostIds(options: ROICalculationOptions): Promise<string[]> {

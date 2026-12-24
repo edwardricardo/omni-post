@@ -234,8 +234,8 @@ describe("PublishHandler.publishSinglePost", () => {
     );
 
     // After completion, the correlation should be cleaned up
-    const corr = deps.workerMetrics.getCorrelationId(DEDUPE_KEY);
-    assert.strictEqual(corr, undefined);
+    const inFlight = await deps.workerMetrics.metrics.correlationTracker.get();
+    assert.strictEqual(inFlight.values[0]?.value, 0);
   });
 
   it("should remove correlation ID after completion (error)", async () => {
@@ -259,8 +259,8 @@ describe("PublishHandler.publishSinglePost", () => {
       // expected
     }
 
-    const corr = deps.workerMetrics.getCorrelationId(DEDUPE_KEY);
-    assert.strictEqual(corr, undefined);
+    const inFlight = await deps.workerMetrics.metrics.correlationTracker.get();
+    assert.strictEqual(inFlight.values[0]?.value, 0);
   });
 
   it("should pass correct data to provider.publish", async () => {

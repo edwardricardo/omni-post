@@ -102,6 +102,9 @@ countermeasures via `step.countermeasures`:
   version. Saga step emits `expectedVersion` in the command; use
   case rejects with `CONFLICT` if persisted version has advanced.
   Use for retryable post-pivot updates that race with manual writes.
+  _Amended on 2026-12-23:_ the `VersionCheck` type left `StepCountermeasures`,
+  because the engine never read it. The check itself stays in the use
+  cases that take `expectedVersion`.
 
 ### Compensation (Richardson + Azure §3)
 
@@ -157,7 +160,7 @@ checker, event resume, manual re-trigger).
    irreversibility honestly). Post-pivot failure → forward-recovery
    retries until success. Each path is explicit.
 3. **Concurrency is named, not implicit.** Countermeasures
-   (`SemanticLock`, `RereadCheck`, `VersionCheck`) make the
+   (`SemanticLock`, `RereadCheck`) make the
    concurrency hazard visible at the saga definition level — a
    reviewer can see "this saga acquires a lock on Account#id" without
    reading any step body.

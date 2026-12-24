@@ -23,7 +23,7 @@ import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { getTenantContext, getSystemContext } from "../../src/security/tenantContext.js";
 import { Container } from "../../src/infrastructure/container/Container.js";
 import { TOKENS } from "../../src/infrastructure/container/types.js";
@@ -44,7 +44,7 @@ describe("Billing webhook — system-context seam (MERGE-BLOCKING)", () => {
   before(async () => {
     base = createSeedPrismaClient();
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     // Fake adapter: skips real signature crypto, returns a mapped payment event.

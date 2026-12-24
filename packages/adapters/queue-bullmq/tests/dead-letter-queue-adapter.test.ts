@@ -1,9 +1,8 @@
 /**
  * @file dead-letter-queue-adapter.test.ts
  * @description Tests for `BullMQDeadLetterQueueAdapter`.
- *   - `archive()`: serialises the canonical entry shape and enqueues to
- *     the DLQ queue via the supplied `QueuePortRegistry`.
- *   - `list()` / `retry()`: return `NOT_IMPLEMENTED`.
+ *   `archive()` serialises the canonical entry shape and enqueues to the DLQ
+ *   queue via the supplied `QueuePortRegistry`.
  * @layer infrastructure
  */
 
@@ -122,17 +121,5 @@ describe("BullMQDeadLetterQueueAdapter", () => {
     const result = await adapter.archive(makeEntry());
     expect(result.ok).toBe(false);
     if (!result.ok) expect(result.error).toBe("CONNECTION_ERROR");
-  });
-
-  it("list() returns NOT_IMPLEMENTED until a consumer drives the shape", async () => {
-    const result = await adapter.list({ limit: 10 });
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_IMPLEMENTED");
-  });
-
-  it("retry() returns NOT_IMPLEMENTED until a consumer drives the contract", async () => {
-    const result = await adapter.retry("any-id");
-    expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toBe("NOT_IMPLEMENTED");
   });
 });

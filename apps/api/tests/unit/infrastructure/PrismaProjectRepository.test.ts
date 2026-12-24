@@ -74,7 +74,6 @@ function makeMockPrisma() {
     tweet: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     thread: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     channel: { deleteMany: vi.fn(async () => ({ count: 0 })) },
-    contentTemplate: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     schedulingRule: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     template: { deleteMany: vi.fn(async () => ({ count: 0 })) },
     // Model the real client: createMany reports how many rows it inserted, so the

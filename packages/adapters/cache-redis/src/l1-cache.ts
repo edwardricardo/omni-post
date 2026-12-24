@@ -82,17 +82,6 @@ export class L1CacheManager {
   }
 
   /**
-   * @method getKeysByTag
-   * @description Lists the keys indexed under a tag, without deleting them.
-   * @param tag - The tag.
-   * @returns The keys, empty when the tag is unknown.
-   */
-  getKeysByTag(tag: string): string[] {
-    const keys = this.tagIndex.get(tag);
-    return keys ? [...keys] : [];
-  }
-
-  /**
    * @method deleteByTag
    * @description Deletes every L1 entry indexed under a tag, through the in-memory tag index with
    *   no Redis dependency, and drops the tag from the index.

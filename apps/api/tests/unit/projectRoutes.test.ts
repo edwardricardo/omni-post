@@ -137,14 +137,7 @@ prismaAny.deletionRecord = {
 // Models other repositories resolved from setupContainer may reach for. Named
 // one by one rather than proxied: a model that is reached but this list forgets
 // must surface as a failure, not be papered over by a catch-all.
-for (const model of [
-  "analytics",
-  "tweet",
-  "thread",
-  "contentTemplate",
-  "schedulingRule",
-  "template",
-]) {
+for (const model of ["analytics", "tweet", "thread", "schedulingRule", "template"]) {
   prismaAny[model] = { deleteMany: vi.fn(async () => ({ count: 0 })) };
 }
 

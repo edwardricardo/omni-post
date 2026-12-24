@@ -43,7 +43,7 @@ This catches programming mistakes (forgot to filter) AND tampering attempts
 enrolled model (8 as of `20260723000100_add_rls_channel`). The base migration is never
 edited in place.
 
-**52 is the RLS-policy count AND the Prisma `$extends` guard membership**
+**51 is the RLS-policy count AND the Prisma `$extends` guard membership**
 (`pnpm --filter @apps/api test:unit tests/unit/security/tenantGuard.test.ts` asserts the
 membership) — the two are kept at parity by construction: `tests/integration/rls-tenant-isolation.integration.test.ts`
 fails when any model in `TENANT_SCOPED_MODELS` lacks a `tenant_isolation` policy, or
@@ -119,7 +119,7 @@ present).
 ```
 AIPromptTemplate            BulkScheduleBatch       IntegrationSubscription
 AccountCredential           ConsentRecord           Invoice
-AccountOnboarding           ContentTemplate         MediaAsset
+AccountOnboarding           MediaAsset
 AccountSubscription         Conversion              Mention
 AiTokenUsage                CustomReport            OidcConfiguration
 CustomerUser                Project                 PostMedia
@@ -228,7 +228,7 @@ Tables in this category (covered by S2.1d audit + fix):
 ```
 PostComment
 PublishLog         Analytics        AnalyticsDailySummary
-AnalyticsMonthlySummary             CampaignPost       Campaign
+CampaignPost       Campaign
 Thread             Tweet            FirstComment
 ApprovalRequest    ApprovalReview   ApprovalWorkflowLevel
 ConversationNote   SocialOutboundReply
@@ -472,8 +472,8 @@ sit on the tenant-scoped list above. See §"Post trio promotion" below.
 > (`CredentialResolver` → `getChannelsByIds`, `ChannelAuthFailureRecorder`,
 > `mentionIngestWorker`) now carry explicit `accountId` scoping + GUC binding (see
 > §"Worker tenant scoping" below); the audit of the analytics/publish-log child tables keyed
-> by `channelId` (`PublishLog`, `Analytics`, `AnalyticsDailySummary`,
-> `AnalyticsMonthlySummary` — NOT enrolled, still transitively scoped) is recorded in
+> by `channelId` (`PublishLog`, `Analytics`, `AnalyticsDailySummary`
+> — NOT enrolled, still transitively scoped) is recorded in
 > §"Child-table reads keyed by `channelId`", with every unresolved path escalated to the
 > backlog rather than silently dropped.
 >
@@ -1517,7 +1517,7 @@ Role                     RolePermission           CustomerRole
 CustomerRolePermission   AuditLog                 SecretRotationLog
 SystemAnnouncement       OutboxEvent
 OutboxDeadLetter         StoredEvent
-EventSnapshot            PlatformCredential       PlatformEncryptionKey
+PlatformCredential       PlatformEncryptionKey
 GdprSettings             SecuritySettings         ProviderBundle
 ProviderPricingTier      AccountPricingTier       BundleFeatureFlag
 SubscriptionPriceHistory Referral                 AssetTagOnAsset
@@ -1569,7 +1569,7 @@ every declared bypass by its constant is the only review a bypass gets.
 `apps/api/tests/unit/auth/customerAuthSystemReasons.test.ts` pins the four A9
 constants, and `apps/api/tests/unit/saga/sagaContextInvariants.static.test.ts`
 ("system-context reason is the single declared constant") pins the saga engine's.
-The tree does not meet the rule everywhere yet: §"Escalated to backlog", item 8,
+The tree does not meet the rule everywhere yet: §"Escalated to backlog", item 7,
 counts the call sites that diverge.
 
 The Prisma guard:
@@ -1748,19 +1748,18 @@ same refusal for every shape of a payload that names no tenant.
 
 ## Child-table reads keyed by `channelId`
 
-`PublishLog`, `Analytics`, `AnalyticsDailySummary` and `AnalyticsMonthlySummary`
+`PublishLog`, `Analytics` and `AnalyticsDailySummary`
 are NOT enrolled — they are transitively scoped through `Channel`. Enrolling the
 parent only helps if every child read resolves its `channelId` set **within**
 tenant scope, so each such read was inspected:
 
-| Path                                                                  | Verdict                  | Evidence                                                                                                                                                                                                                                                                                          |
-| --------------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `analyticsRoutes` overview                                            | SAFE                     | explicit `getProjectAccess` gate; channels come from a guarded `findMany({ projectId })`; analytics are keyed by `post:{projectId}`, never a raw channelId                                                                                                                                        |
-| `analyticsRoutes` export                                              | SAFE                     | same shape; the preceding `project.findUnique` proves a tenant context is bound (that model is already enrolled)                                                                                                                                                                                  |
-| `PrismaAnalyticsAggregationQuery.findSummaries`                       | SAFE                     | its channelId set comes from `findChannelIdsByAccount(accountId)` (`PrismaAnalyticsAggregationQuery.ts:17-25`), a guarded `channel.findMany({ project: { accountId, deletedAt: null } })` — the parent account filter is explicit, so the summary read can only ever see channels of that account |
-| `AnalyticsDashboardHandlers` admin `channel.groupBy`                  | SAFE (parity)            | runs in the same `Promise.all` as a `project.count` on the same injected client — enrollment cannot introduce a failure mode the already-enrolled `project` does not have                                                                                                                         |
-| `PrismaChannelRepository.hardDelete` cascades                         | SAFE                     | the child `deleteMany` calls run after a guarded channel resolve, under the caller's context                                                                                                                                                                                                      |
-| `PrismaAnalyticsReadRepository.getDailySummary` / `getMonthlySummary` | **LATENT GAP, not live** | both accept a raw `channelId` with zero tenant resolution. Their only caller (`GetHistoricalAnalyticsQuery`) ignores its own `projectId` input, and its token is registered but resolved by NO route — dead wiring. Escalated below rather than widened into this slice                           |
+| Path                                                 | Verdict       | Evidence                                                                                                                                                                                                                                                                                          |
+| ---------------------------------------------------- | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `analyticsRoutes` overview                           | SAFE          | explicit `getProjectAccess` gate; channels come from a guarded `findMany({ projectId })`; analytics are keyed by `post:{projectId}`, never a raw channelId                                                                                                                                        |
+| `analyticsRoutes` export                             | SAFE          | same shape; the preceding `project.findUnique` proves a tenant context is bound (that model is already enrolled)                                                                                                                                                                                  |
+| `PrismaAnalyticsAggregationQuery.findSummaries`      | SAFE          | its channelId set comes from `findChannelIdsByAccount(accountId)` (`PrismaAnalyticsAggregationQuery.ts:17-25`), a guarded `channel.findMany({ project: { accountId, deletedAt: null } })` — the parent account filter is explicit, so the summary read can only ever see channels of that account |
+| `AnalyticsDashboardHandlers` admin `channel.groupBy` | SAFE (parity) | runs in the same `Promise.all` as a `project.count` on the same injected client — enrollment cannot introduce a failure mode the already-enrolled `project` does not have                                                                                                                         |
+| `PrismaChannelRepository.hardDelete` cascades        | SAFE          | the child `deleteMany` calls run after a guarded channel resolve, under the caller's context                                                                                                                                                                                                      |
 
 ## External-API circuit breaker — cache keys and the operations that stay uncached
 
@@ -1794,24 +1793,19 @@ the uncached list as a whole. Review holds them.
 
 Recorded here so they cannot be lost; none is a live exploit today.
 
-1. **Analytics daily/monthly summary tenant resolution.** Before
-   `GetHistoricalAnalyticsQuery` is ever wired to a route, `getDailySummary` /
-   `getMonthlySummary` need a channel-ownership probe at the wiring point plus a
-   port-level JSDoc precondition. Wiring them as-is would turn the latent gap
-   above into a live cross-tenant read.
-2. **Initiate-time project-ownership probe for OAuth.** `initiateOAuth` accepts an
+1. **Initiate-time project-ownership probe for OAuth.** `initiateOAuth` accepts an
    unverified `projectId`. It is harmless for persistence — the callback binds the
    tenant context and probes ownership before anything is written — but probing at
    initiate time would reject the bad link earlier and is cheap hardening.
-3. **`NOSUPERUSER NOBYPASSRLS` role provisioning**, and with it the remaining
+2. **`NOSUPERUSER NOBYPASSRLS` role provisioning**, and with it the remaining
    `mentionIngestWorker` `Mention` writes, which still run without a GUC binding.
    That is pre-existing and inert under the current role; it breaks only once the
    hardened role is provisioned, so the two must land together.
-4. **Fitness #23 misses the tagged-template raw form** (see the note above).
+3. **Fitness #23 misses the tagged-template raw form** (see the note above).
    Widening the regex touches `CLAUDE.md` and `.github/workflows/fitness.yml`
    together and needs a documented baseline for the seven existing — audited
    benign — hits, so it is its own change, not a rider on this one.
-5. **`SagaInstance` enrollment leg 1** (SMELL-70). The tenant column is nullable
+4. **`SagaInstance` enrollment leg 1** (SMELL-70). The tenant column is nullable
    and carries no `Account` relation. Legs 2 and 3 ARE satisfied — the model is
    guard-enrolled and the table has carried the `tenant_isolation` policy since
    `20260527000000_add_rls_tenant_isolation`. The live consequence is that a
@@ -1821,12 +1815,12 @@ Recorded here so they cannot be lost; none is a live exploit today.
    closing it needs a disposition decision for those rows first (retain as sentinel
    and add a partial constraint, or archive them) and then the relation plus the
    non-null flip together.
-6. **CQRS bus command-id dedupe** (saga replay). The bus dispatches by handler
+5. **CQRS bus command-id dedupe** (saga replay). The bus dispatches by handler
    lookup with no idempotency key, so a resumed saga re-issuing a pre-pivot
    create step can produce a duplicate draft. The deterministic `dedupeKey` the
    canon mandates exists at the saga layer and at the BullMQ job layer; the bus
    is the missing link.
-7. **No database constraint ties `Channel.accountId` to `Project.accountId`**
+6. **No database constraint ties `Channel.accountId` to `Project.accountId`**
    (SMELL-69). The two denormalized columns are kept in agreement by the create
    paths, the backfill assertion, and the per-slice integration suite — nothing
    structural. A reparenting write or a future bulk path could diverge them
@@ -1835,7 +1829,7 @@ Recorded here so they cannot be lost; none is a live exploit today.
    composite-FK shape already sketched for `ProjectMember` (SMELL-59): a unique
    `(id, accountId)` on `Project` plus a composite FK
    `Channel(projectId, accountId) → Project(id, accountId)`.
-8. **System-context reasons outside the declared form** (§"How to use
+7. **System-context reasons outside the declared form** (§"How to use
    `withSystemContext()`"). Measured on 2026-10-28, 37 production calls pass a
    reason: 10 an exported constant, 18 an inline literal and 9 a string built from
    request data, a route parameter or (for the post batch hard delete) a body field.

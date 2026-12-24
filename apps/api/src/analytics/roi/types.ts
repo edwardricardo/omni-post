@@ -60,16 +60,6 @@ export interface RevenueModel {
   organicTrafficValue: number; // Value per organic click
 }
 
-export interface ConversionTracking {
-  accountId: string;
-  source: ProviderType;
-  contentId: string;
-  conversionType: "sale" | "lead" | "signup" | "download" | "subscription";
-  value: number;
-  timestamp: Date;
-  attribution: "first_click" | "last_click" | "linear" | "time_decay";
-}
-
 export interface AnalyticsDataPoint {
   postId: string | null;
   channelId: string;
@@ -93,30 +83,6 @@ export interface ConversionDataPoint {
   conversion_type: string;
   value: number;
   timestamp: Date;
-}
-
-export interface MonthlyTrends {
-  avgMonthlyCosts: number;
-  avgMonthlyRevenue: number;
-  avgGrowthRate: number;
-}
-
-export interface MonthlyForecast {
-  month: string;
-  projectedCosts: number;
-  projectedRevenue: number;
-  projectedROI: number;
-  confidence: number;
-}
-
-export interface ForecastResult {
-  monthlyForecasts: MonthlyForecast[];
-  totalProjection: {
-    totalCosts: number;
-    totalRevenue: number;
-    totalROI: number;
-  };
-  keyAssumptions: string[];
 }
 
 export interface RecommendationInput {

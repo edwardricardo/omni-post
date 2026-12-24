@@ -828,3 +828,15 @@ describe("RedisCacheManager — defaultTtl env var (L-377)", { concurrency: 1 },
     await mgr.close();
   });
 });
+
+describe("RedisCacheManager — close()", { concurrency: 1 }, () => {
+  it("resolves for a manager that never connected", async () => {
+    client.register.clear();
+    const manager = new RedisCacheManager({
+      redisUrl: "redis://localhost:9999",
+      enableMetrics: false,
+    });
+
+    await expect(manager.close()).resolves.toBeUndefined();
+  });
+});

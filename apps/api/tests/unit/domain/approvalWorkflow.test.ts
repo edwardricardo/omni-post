@@ -1,8 +1,8 @@
 /**
  * @file approvalWorkflow.test.ts
  * @description Unit tests for the Content Approval Workflow domain objects:
- *   PublishStatus PENDING_REVIEW transitions, ApprovalStatus, ReviewDecision,
- *   ApprovalRequestAggregate, and PostAggregate approval methods.
+ *   PublishStatus PENDING_REVIEW transitions, ApprovalStatus, ReviewDecision and
+ *   ApprovalRequestAggregate.
  * @layer domain
  */
 
@@ -18,9 +18,6 @@ import {
   ApprovalLevelAdvanced,
 } from "@core/domain/aggregates/ApprovalRequestAggregate.js";
 import { ApprovalRequestId } from "@core/domain/value-objects/ApprovalRequestId.js";
-import { PostAggregate } from "@core/domain/aggregates/PostAggregate.js";
-import { ProjectId } from "@core/domain/value-objects/EntityId.js";
-import { PostSubmittedForReview } from "@core/domain/events/PostEvents.js";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -29,13 +26,6 @@ import { PostSubmittedForReview } from "@core/domain/events/PostEvents.js";
 const VALID_UUID = "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d";
 const REVIEWER_UUID = "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e";
 const SECOND_REVIEWER_UUID = "c3d4e5f6-a7b8-4c9d-0e1f-2a3b4c5d6e7f";
-
-function createDraftPost(): PostAggregate {
-  const projectId = ProjectId.fromStringUnsafe(VALID_UUID);
-  const result = PostAggregate.create({ projectId, body: "Approval workflow test content" });
-  expect(result.ok).toBeTruthy();
-  return result.value;
-}
 
 function createPendingApprovalRequest(): ApprovalRequestAggregate {
   const result = ApprovalRequestAggregate.create({
@@ -84,13 +74,6 @@ describe("PublishStatus PENDING_REVIEW", () => {
     const pending = PublishStatus.pendingReview();
     const result = pending.transitionTo(PUBLISH_STATUS.PUBLISHING);
     expect(result.ok).toBeFalsy();
-  });
-
-  it("returns true for isPendingReview when status is PENDING_REVIEW", () => {
-    const pending = PublishStatus.pendingReview();
-    expect(pending.isPendingReview()).toBeTruthy();
-    expect(pending.isDraft()).toBeFalsy();
-    expect(pending.isScheduled()).toBeFalsy();
   });
 
   it("returns false for isEditable when status is PENDING_REVIEW", () => {
@@ -557,35 +540,5 @@ describe("ApprovalRequestAggregate multi-level", () => {
     expect(aggregate.totalLevels).toBe(3);
     expect(aggregate.isMultiLevel).toBe(true);
     expect(aggregate.reviews[0]?.level).toBe(1);
-  });
-});
-
-// ---------------------------------------------------------------------------
-// PostAggregate approval methods
-// ---------------------------------------------------------------------------
-
-describe("PostAggregate approval methods", () => {
-  it("transitions DRAFT to PENDING_REVIEW on submitForReview", () => {
-    const post = createDraftPost();
-    post.clearDomainEvents();
-
-    const result = post.submitForReview();
-
-    expect(result.ok).toBeTruthy();
-    expect(post.isPendingReview).toBeTruthy();
-
-    const events = post.domainEvents;
-    const submitEvent = events.find((e) => e instanceof PostSubmittedForReview);
-    expect(submitEvent).toBeTruthy();
-  });
-
-  it("rejects submitForReview from PUBLISHED status", () => {
-    const post = createDraftPost();
-    // Transition through the state machine: DRAFT -> PUBLISHING -> PUBLISHED
-    post.startPublishing(["x" as "x"]);
-    post.markAsPublished({ x: { success: true, externalId: "ext-1" } });
-
-    const result = post.submitForReview();
-    expect(result.ok).toBeFalsy();
   });
 });

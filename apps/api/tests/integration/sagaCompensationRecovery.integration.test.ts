@@ -46,7 +46,7 @@ import { randomUUID } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { Redis } from "ioredis";
 import { type PrismaClient } from "@infra/prisma";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { NoopBackgroundTaskScheduler } from "@observability/background-scheduler";
 import { untilValue } from "@packages/vitest-shared/determinism";
 import { createBullMQQueueAdapter, type BullMQQueueAdapter } from "@adapters/queue-bullmq";
@@ -364,7 +364,7 @@ describe("Saga compensation recovery (MERGE-BLOCKING)", { concurrency: 1 }, () =
   before(async () => {
     base = createSeedPrismaClient();
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     // The boot load spans every tenant by design, so a non-terminal row left

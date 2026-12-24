@@ -152,31 +152,10 @@ describe("L1CacheManager — tag index", { concurrency: 1 }, () => {
     cache = new L1CacheManager(makeStats());
   });
 
-  it("getKeysByTag() returns empty array when no entries have that tag", () => {
-    const keys = cache.getKeysByTag("nonexistent");
-    expect(keys).toEqual([]);
-  });
-
-  it("set() with tags populates tag index", () => {
-    cache.set("post:1", makeItem("data", 60_000, ["posts", "user:42"]));
-    const postKeys = cache.getKeysByTag("posts");
-    expect(postKeys.includes("post:1")).toBe(true);
-  });
-
   it("set() with multiple tags indexes under each tag", () => {
     cache.set("k", makeItem("v", 60_000, ["tag-a", "tag-b"]));
-    expect(cache.getKeysByTag("tag-a").includes("k")).toBe(true);
-    expect(cache.getKeysByTag("tag-b").includes("k")).toBe(true);
-  });
-
-  it("getKeysByTag() returns all keys with that tag", () => {
-    cache.set("a", makeItem(1, 60_000, ["shared"]));
-    cache.set("b", makeItem(2, 60_000, ["shared"]));
-    cache.set("c", makeItem(3, 60_000, ["other"]));
-    const keys = cache.getKeysByTag("shared");
-    expect(keys.includes("a")).toBe(true);
-    expect(keys.includes("b")).toBe(true);
-    expect(keys.includes("c")).toBe(false);
+    expect(cache.deleteByTag("tag-a").includes("k")).toBe(true);
+    expect(cache.deleteByTag("tag-b").includes("k")).toBe(true);
   });
 
   it("deleteByTag() removes all keys with that tag", () => {
@@ -200,19 +179,19 @@ describe("L1CacheManager — tag index", { concurrency: 1 }, () => {
   it("deleteByTag() clears the tag index entry", () => {
     cache.set("k", makeItem("v", 60_000, ["t"]));
     cache.deleteByTag("t");
-    expect(cache.getKeysByTag("t")).toEqual([]);
+    expect(cache.deleteByTag("t")).toEqual([]);
   });
 
   it("delete() removes key from tag index", () => {
     cache.set("k", makeItem("v", 60_000, ["mytag"]));
     cache.delete("k");
-    expect(cache.getKeysByTag("mytag")).toEqual([]);
+    expect(cache.deleteByTag("mytag")).toEqual([]);
   });
 
   it("clear() resets tag index", () => {
     cache.set("k", makeItem("v", 60_000, ["t"]));
     cache.clear();
-    expect(cache.getKeysByTag("t")).toEqual([]);
+    expect(cache.deleteByTag("t")).toEqual([]);
   });
 });
 

@@ -128,9 +128,6 @@
       "path": "./packages/core/mentions/tsconfig.build.json"
     },
     {
-      "path": "./packages/core/ml/tsconfig.build.json"
-    },
-    {
       "path": "./packages/core/notifications/tsconfig.build.json"
     },
     {

@@ -36,21 +36,6 @@ export type Media = {
 /** @deprecated Legacy tier type — use AccountSubscription.status instead. */
 export type SubscriptionTier = "BASIC" | "PRO" | "ENTERPRISE";
 
-export type Account = {
-  id: string;
-  email: string;
-  name: string;
-  maxProjects: number;
-  createdAt: Date;
-  updatedAt: Date;
-};
-
-export type CreateAccountInput = {
-  email: string;
-  name: string;
-  maxProjects?: number;
-};
-
 /**
  * The languages a post's content is written in: the ones the product supports end to end, from
  * the composer through the API and the AI prompts to the stored rows. Every layer derives its type,

@@ -161,9 +161,6 @@ export const TOKENS = {
   BruteForceProtectionPort: Symbol.for("BruteForceProtectionPort"),
   ApiMetrics: Symbol.for("ApiMetrics"),
 
-  // ML Use Cases
-  OptimizeContentUseCase: Symbol.for("OptimizeContentUseCase"),
-
   // Provider Registry
   ProviderRegistry: Symbol.for("ProviderRegistry"),
 
@@ -217,9 +214,6 @@ export const TOKENS = {
   MarkAllNotificationsReadUseCase: Symbol.for("MarkAllNotificationsReadUseCase"),
   GetUnreadCountQuery: Symbol.for("GetUnreadCountQuery"),
 
-  // Notification Event Handlers
-  NotificationEventHandlers: Symbol.for("NotificationEventHandlers"),
-
   // Comments
   PostCommentRepository: Symbol.for("PostCommentRepository"),
   CreateCommentUseCase: Symbol.for("CreateCommentUseCase"),
@@ -269,9 +263,6 @@ export const TOKENS = {
   SetFirstCommentUseCase: Symbol.for("SetFirstCommentUseCase"),
   RemoveFirstCommentUseCase: Symbol.for("RemoveFirstCommentUseCase"),
   GetFirstCommentQuery: Symbol.for("GetFirstCommentQuery"),
-
-  // Historical Analytics
-  GetHistoricalAnalyticsQuery: Symbol.for("GetHistoricalAnalyticsQuery"),
 
   // UTM / GA4
   GenerateUTMLinksUseCase: Symbol.for("GenerateUTMLinksUseCase"),
@@ -374,7 +365,6 @@ export const TOKENS = {
   GetTaskQuery: Symbol.for("GetTaskQuery"),
 
   // Asset Library
-  MediaAssetRepository: Symbol.for("MediaAssetRepository"),
   AssetTagRepository: Symbol.for("AssetTagRepository"),
   AssetFolderRepository: Symbol.for("AssetFolderRepository"),
   CreateMediaAssetUseCase: Symbol.for("CreateMediaAssetUseCase"),
@@ -407,7 +397,6 @@ export const TOKENS = {
   ListCustomReportsQuery: Symbol.for("ListCustomReportsQuery"),
   GetCustomReportQuery: Symbol.for("GetCustomReportQuery"),
   RunCustomReportQuery: Symbol.for("RunCustomReportQuery"),
-  ScheduleCustomReportUseCase: Symbol.for("ScheduleCustomReportUseCase"),
   // Customer Auth
   CustomerUserRepository: Symbol.for("CustomerUserRepository"),
   CustomerRoleRepository: Symbol.for("CustomerRoleRepository"),
@@ -434,9 +423,6 @@ export const TOKENS = {
   // Long-lived pub/sub subscriber for the saga event channel (subscriber mode
   // cannot run regular commands — needs its own socket).
   SagaSubscriberConnection: Symbol.for("SagaSubscriberConnection"),
-  // Distributed-counter connection for ROICalculator (hgetall/hmset/expire —
-  // not BullMQ, not pub/sub; finite retries + commandTimeout).
-  AnalyticsRedisConnection: Symbol.for("AnalyticsRedisConnection"),
 
   // Analytics Ingestion
   AnalyticsWriteRepository: Symbol.for("AnalyticsWriteRepository"),

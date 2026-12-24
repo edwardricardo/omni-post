@@ -21,9 +21,7 @@ import { youtube, youtube_v3 } from "@googleapis/youtube";
 import { youtubeAnalytics, youtubeAnalytics_v2 } from "@googleapis/youtubeanalytics";
 import { OAuth2Client } from "google-auth-library";
 import { Readable } from "stream";
-import { YouTubeAnalyticsService } from "./analytics.js";
 import { YouTubeLiveStreamingService } from "./liveStreaming.js";
-import { YouTubeCommunityService } from "./communityFeatures.js";
 import { YouTubeShortsService } from "./shorts.js";
 import { YouTubePlaylistManager } from "./playlistManager.js";
 
@@ -57,9 +55,7 @@ export class YouTubeApiClient {
   private youtubeAnalytics: youtubeAnalytics_v2.Youtubeanalytics;
 
   // Enhanced services
-  public readonly analytics: YouTubeAnalyticsService;
   public readonly liveStreaming: YouTubeLiveStreamingService;
-  public readonly community: YouTubeCommunityService;
   public readonly shorts: YouTubeShortsService;
   public readonly playlists: YouTubePlaylistManager;
 
@@ -81,7 +77,7 @@ export class YouTubeApiClient {
     // dynamic namespace whose types did not survive contact, so every
     // construction site in this package reached for `as unknown as` to describe
     // what it was calling. The per-API packages export the factory directly and
-    // typed, so those casts are deleted here and in the four sibling services.
+    // typed, so those casts are deleted here and in the sibling services.
     //
     // The casts that used to sit on individual API CALLS had a different cause
     // and are gone too: `exactOptionalPropertyTypes: true` refuses an
@@ -97,9 +93,7 @@ export class YouTubeApiClient {
       auth: this.oauth2Client,
     });
 
-    this.analytics = new YouTubeAnalyticsService(credentials);
     this.liveStreaming = new YouTubeLiveStreamingService(credentials);
-    this.community = new YouTubeCommunityService(credentials);
     this.shorts = new YouTubeShortsService(credentials);
     this.playlists = new YouTubePlaylistManager(credentials);
   }

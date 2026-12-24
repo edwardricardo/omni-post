@@ -6,7 +6,6 @@
  * Tests the channel management endpoints:
  *   POST   /channels                    - create channel
  *   POST   /channels/bluesky/connect    - connect a Bluesky account by App Password
- *   GET    /channels/:channelId         - get channel by ID
  *   GET    /projects/:projectId/channels - list channels by project
  *   PUT    /channels/:channelId         - update channel
  *   PATCH  /channels/:channelId/set-primary - make a channel the primary of its Platform
@@ -592,40 +591,6 @@ describe("channelRoutes", () => {
         identifier: handle,
         appPassword: ROTATED_APP_PASSWORD,
       });
-    });
-  });
-
-  // ── GET /channels/:channelId ───────────────────────────────────────────
-
-  describe("GET /channels/:channelId", () => {
-    it("should return channel by ID", async () => {
-      const res = await injectCustomer({
-        method: "GET",
-        url: `/channels/${createdChannelId}`,
-      });
-      expect(res.statusCode).toBe(200);
-      const body = JSON.parse(res.body);
-      expect(body.ok).toBe(true);
-      expect(body.data.id).toBe(createdChannelId);
-      expect(body.data.projectId).toBe(testProjectId);
-    });
-
-    it("should return 404 for non-existent channel", async () => {
-      const res = await injectCustomer({
-        method: "GET",
-        url: `/channels/${NONEXISTENT_UUID}`,
-      });
-      expect(res.statusCode).toBe(404);
-      const body = JSON.parse(res.body);
-      expect(body.ok).toBe(false);
-    });
-
-    it("should return 400 for invalid UUID format", async () => {
-      const res = await injectCustomer({
-        method: "GET",
-        url: "/channels/not-a-valid-uuid",
-      });
-      expect(res.statusCode).toBe(400);
     });
   });
 

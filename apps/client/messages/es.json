@@ -25,7 +25,6 @@
     "aiGenerate": "Generar",
     "aiTrends": "Tendencias",
     "aiRepurpose": "Reutilizar",
-    "aiOptimizer": "Optimizador",
     "aiTemplates": "Plantillas",
     "aiAnalytics": "Analíticas de IA",
     "approvals": "Aprobaciones",
@@ -484,12 +483,6 @@
       "tabContent": "Contenido",
       "tabImages": "Imágenes"
     },
-    "optimizer": {
-      "title": "Optimizador inteligente de contenido",
-      "subtitle": "Análisis y optimización de contenido para tus publicaciones en redes sociales",
-      "contentLabel": "Tu contenido",
-      "contentPlaceholder": "Pega o escribe aquí tu contenido para redes sociales y obtén sugerencias de optimización..."
-    },
     "repurpose": {
       "title": "Oportunidades de reutilización",
       "subtitle": "Publicaciones de alto rendimiento listas para reutilizar entre plataformas",
@@ -608,81 +601,6 @@
         "notImplementedBody": "Los cuatro endpoints predictivos (horario, audiencia, ROI, competencia) están preparados pero su implementación está pendiente. El panel se completará cuando el backend esté disponible.",
         "loadFailed": "No se pudo cargar la analítica predictiva",
         "unknownError": "Ocurrió un error desconocido al contactar con el backend."
-      },
-      "optimizer": {
-        "title": "Optimizador inteligente de contenido",
-        "subtitle": "Análisis y optimización de contenido",
-        "unexpectedResponse": "Formato de respuesta inesperado del servicio de IA",
-        "serviceUnavailable": "El servicio de IA no está disponible. Asegúrate de que haya al menos una clave de API de un proveedor de IA configurada en el servidor.",
-        "analysisFailedMsg": "Falló el análisis de contenido",
-        "analyzing": "Analizando contenido con IA...",
-        "analysisFailed": "Falló el análisis",
-        "retryAnalysis": "Reintentar análisis",
-        "emptyPrompt": "Ingresa contenido para obtener sugerencias de optimización",
-        "analyzeContent": "Analizar contenido",
-        "tabOverview": "Resumen",
-        "tabSuggestions": "Sugerencias",
-        "tabHashtags": "Hashtags",
-        "tabTone": "Análisis de tono",
-        "tabMetrics": "Métricas avanzadas",
-        "overallScore": "Puntuación general: {score}%",
-        "reAnalyze": "Reanalizar",
-        "toneUnavailable": "No hay datos de análisis de tono para este contenido.",
-        "toneUnavailableHint": "Intenta reanalizar con más texto."
-      },
-      "hashtags": {
-        "empty": "Aún no hay sugerencias de hashtags. Ejecuta la optimización sobre algún contenido para ver los resultados aquí.",
-        "title": "Hashtags sugeridos",
-        "returnedBy": "Devueltos por la optimización de contenido",
-        "addToContent": "Agregar al contenido"
-      },
-      "metrics": {
-        "title": "Métricas e información avanzadas",
-        "platformOptimization": "Optimización por plataforma",
-        "engagementPredictions": "Predicciones de interacción",
-        "expectedLikes": "Me gusta esperados:",
-        "expectedComments": "Comentarios esperados:",
-        "expectedShares": "Compartidos esperados:",
-        "estimatedReach": "Alcance estimado:"
-      },
-      "overview": {
-        "engagement": "Interacción",
-        "readability": "Legibilidad",
-        "virality": "Viralidad",
-        "seoScore": "Puntuación SEO",
-        "contentStatistics": "Estadísticas del contenido",
-        "wordCount": "Número de palabras:",
-        "characterCount": "Número de caracteres:",
-        "readTime": "Tiempo de lectura:",
-        "minutes": "{count} min",
-        "keywordDensity": "Densidad de palabras clave:",
-        "sentimentAnalysis": "Análisis de sentimiento",
-        "sentimentScore": "Puntuación de sentimiento",
-        "positive": "Positivo",
-        "negative": "Negativo",
-        "neutral": "Neutral"
-      },
-      "suggestions": {
-        "title": "Sugerencias de optimización ({count})",
-        "potentialImprovement": "Mejora potencial: +{impact}% de interacción",
-        "current": "Actual:",
-        "suggested": "Sugerido:",
-        "apply": "Aplicar",
-        "dismiss": "Descartar",
-        "emptyTitle": "¡Excelente! No hay sugerencias de optimización por ahora.",
-        "emptyHint": "Tu contenido está bien optimizado."
-      },
-      "tone": {
-        "title": "Análisis de tono",
-        "confidence": "{confidence}% de confianza",
-        "detectedTone": "Tono detectado",
-        "appropriateFor": "Apropiado para: {list}",
-        "emotionalAnalysis": "Análisis emocional",
-        "positive": "Positivo",
-        "neutral": "Neutral",
-        "negative": "Negativo",
-        "recommendationTitle": "Recomendación de tono",
-        "recommendationBody": "Considera ajustar a un tono más <strong>{tone}</strong> para alinearte mejor con tu audiencia objetivo y la plataforma."
       },
       "analyticsHeader": {
         "title": "Inteligencia de contenido",

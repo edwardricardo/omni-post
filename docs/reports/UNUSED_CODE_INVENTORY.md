@@ -206,7 +206,7 @@ No `/ml` prefix exists anywhere in the repo. The ML capability lives under `/ai/
 
 **Who is misled.** Anyone reading the table as the deployed protection profile. The file's own comment at `:98-100` records that this exact bug class already bit once (`/accounts$` — a `$` that could never prefix-match), which makes this a repeat, not a first offence.
 
-**The fix.** This is a **table-wide audit, not a 3-line retarget** — the first sweep understated the scope by roughly 5×. Retarget the ML rows to `/ai/optimize`, `/ai/predict`, `/ai/smart-analysis`; fix `/analytics/roi/calculate` → `/analytics/roi` and `/admin/dashboard/metrics` → `/admin/dashboard/stats`; decide whether `/publish/` and `/media/` should point at the real publish/asset paths or be dropped. **WIRE** — the protection is wanted; it is aimed at the wrong URLs.
+**The fix.** This is a **table-wide audit, not a 3-line retarget** — the first sweep understated the scope by roughly 5×. Retarget the ML rows to the `/ai/*` routes that are registered (`/ai/optimize`, `/ai/predict` and `/ai/smart-analysis`, named here first, left the tree on 2026-12-23); fix `/analytics/roi/calculate` → `/analytics/roi` and `/admin/dashboard/metrics` → `/admin/dashboard/stats`; decide whether `/publish/` and `/media/` should point at the real publish/asset paths or be dropped. **WIRE** — the protection is wanted; it is aimed at the wrong URLs.
 
 ---
 

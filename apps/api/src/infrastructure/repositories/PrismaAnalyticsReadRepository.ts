@@ -11,8 +11,6 @@ import type {
   AnalyticsQueryOptions,
   AnalyticsWithRelations,
   EngagementMetrics,
-  DailySummaryDto,
-  MonthlySummaryDto,
   ProjectEntriesOptions,
 } from "@core/domain/repositories/AnalyticsReadRepository.js";
 import type { AnalyticsDto } from "@core/domain/repositories/ReadModelDtos.js";
@@ -198,53 +196,5 @@ export class PrismaAnalyticsReadRepository implements AnalyticsReadRepositoryPor
       totalEngagement,
       avgEngagementRate,
     };
-  }
-
-  /**
-   * @method getDailySummary
-   * @description Reads a channel's daily summaries from the pre-aggregated
-   *   `AnalyticsDailySummary` table, oldest day first.
-   * @param channelId - The channel whose summaries are read
-   * @param startDate - The first day, inclusive
-   * @param endDate - The last day, inclusive
-   * @returns The daily summaries in the range
-   */
-  async getDailySummary(
-    channelId: string,
-    startDate: Date,
-    endDate: Date
-  ): Promise<DailySummaryDto[]> {
-    const rows = await this.prisma.analyticsDailySummary.findMany({
-      where: {
-        channelId,
-        date: { gte: startDate, lte: endDate },
-      },
-      orderBy: { date: "asc" },
-    });
-    return rows as unknown as DailySummaryDto[];
-  }
-
-  /**
-   * @method getMonthlySummary
-   * @description Reads a channel's monthly summaries from the pre-aggregated
-   *   `AnalyticsMonthlySummary` table, oldest month first.
-   * @param channelId - The channel whose summaries are read
-   * @param startDate - The first month, inclusive
-   * @param endDate - The last month, inclusive
-   * @returns The monthly summaries in the range
-   */
-  async getMonthlySummary(
-    channelId: string,
-    startDate: Date,
-    endDate: Date
-  ): Promise<MonthlySummaryDto[]> {
-    const rows = await this.prisma.analyticsMonthlySummary.findMany({
-      where: {
-        channelId,
-        month: { gte: startDate, lte: endDate },
-      },
-      orderBy: { month: "asc" },
-    });
-    return rows as unknown as MonthlySummaryDto[];
   }
 }

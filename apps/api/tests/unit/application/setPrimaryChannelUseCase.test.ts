@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { Channel, ChannelId, ProjectId, AccountId, Provider } from "@core/domain/index.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
@@ -28,7 +29,7 @@ function makeChannel(props?: {
   provider?: Provider;
 }): Channel {
   const result = Channel.create({
-    projectId: props?.projectId ?? ProjectId.generate(),
+    projectId: props?.projectId ?? ProjectId.fromStringUnsafe(randomUUID()),
     accountId: AccountId.generate(),
     provider: props?.provider ?? providerOf("X"),
     handle: `@channel-${Math.random().toString(36).slice(2, 8)}`,
@@ -105,7 +106,7 @@ describe("SetPrimaryChannelUseCase", () => {
   });
 
   it("swaps the primary flag when a previous primary exists", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const provider = providerOf("X");
     const previous = makeChannel({ projectId, provider, isPrimary: true });
     const target = makeChannel({ projectId, provider });
@@ -155,7 +156,7 @@ describe("SetPrimaryChannelUseCase", () => {
   });
 
   it("returns INTERNAL_ERROR when saving the previous primary fails", async () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const provider = providerOf("X");
     const previous = makeChannel({ projectId, provider, isPrimary: true });
     const target = makeChannel({ projectId, provider });

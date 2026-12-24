@@ -7,6 +7,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { DuplicatePostsBatchUseCase } from "@core/posts/DuplicatePostsBatchUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
@@ -22,7 +23,7 @@ vi.mock("../../../../src/metrics/businessMetrics.js", () => ({
 
 function makeSourcePost(opts?: { body?: string; title?: string; tags?: string[] }): PostAggregate {
   const result = PostAggregate.create({
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     body: opts?.body ?? "Original body",
     ...(opts?.title !== undefined && { title: opts.title }),
     tags: opts?.tags ?? ["news", "launch"],

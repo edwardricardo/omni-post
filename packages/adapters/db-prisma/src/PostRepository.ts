@@ -1,11 +1,9 @@
 /**
  * @file PostRepository.ts
- * @description Prisma-backed repository for Post entities — create, list, get-by-id, and
- *              update operations with circuit-breaker protection for transactional writes.
+ * @description Prisma-backed repository for Post entities — the get-by-id read.
  * @layer infrastructure
  */
-import { ok, err, type Result, type CanonicalPost, type Media } from "@shared/types";
-import type { CreatePostInput, ListPostsQuery, PostsPage } from "@ports/core";
+import { ok, err, type Result, type CanonicalPost } from "@shared/types";
 import type { PrismaClient } from "@infra/prisma";
 import {
   SYSTEM_TENANT_SCOPE,
@@ -30,7 +28,7 @@ interface StoredContent {
  * @function canonicalContent
  * @description Reads the content half of a CanonicalPost from its PostContent row. A stored locale
  *   outside CONTENT_LOCALES throws the InvalidValueError that names the row and the value, which
- *   each caller's catch logs before answering DATABASE_ERROR.
+ *   the caller's catch logs before answering DATABASE_ERROR.
  * @param content - The PostContent row.
  * @returns The post's locale, title, summary, body and tags.
  */
@@ -49,37 +47,12 @@ function canonicalContent(
 }
 
 /**
- * @function mediaRowData
- * @description The PostMedia columns written for one media item, the kind as the lowercase
- *   `MediaKind` value the column holds.
- * @param media - The media item.
- * @returns The url, kind and the dimensions, duration and alt text the item carries.
- */
-function mediaRowData(media: Media) {
-  return {
-    url: media.url,
-    type: media.type,
-    ...(media.w ? { width: media.w } : {}),
-    ...(media.h ? { height: media.h } : {}),
-    ...(media.durationMs ? { durationMs: media.durationMs } : {}),
-    ...(media.alt ? { alt: media.alt } : {}),
-  };
-}
-
-/**
  * @function createPostRepository
- * @description Builds the post repository over an injected Prisma client: posts read by id or
- *   listed, created with their content and media, and media added to a post.
- * @param transactionBreaker - The circuit breaker the create transaction runs through.
+ * @description Builds the post repository over an injected Prisma client: posts read by id.
  * @param prisma - The Prisma client.
  * @returns The post repository's operations.
  */
-export function createPostRepository(
-  transactionBreaker: {
-    fire: (fn: () => Promise<unknown>) => Promise<unknown>;
-  },
-  prisma: PrismaClient
-) {
+export function createPostRepository(prisma: PrismaClient) {
   return {
     async getPostById(
       id: string
@@ -174,171 +147,6 @@ export function createPostRepository(
         return ok(canonical);
       } catch (error) {
         logger.error({ err: error }, "getPostById error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async createPost(input: CreatePostInput): Promise<Result<CanonicalPost, "DATABASE_ERROR">> {
-      try {
-        // Create Post with PostContent and PostMedia in a transaction with circuit breaker.
-        // The transaction goes through the shared GUC seam and is opened DELIBERATELY
-        // UNBOUND: this port's input carries a projectId and no account, so there is no
-        // tenant to bind and inventing one would be worse than binding none. What the seam
-        // still buys here is ownership of the connection — every operation inside stays on
-        // this transaction instead of being wrapped onto another one. The binding follows
-        // when the port's own signature carries a scope.
-        const result = await transactionBreaker.fire(() => {
-          return withGucBoundTransaction(prisma, undefined, async (tx) => {
-            // The tenant of the new rows is READ from the project they are being
-            // filed under. This transaction is deliberately unbound (see above), so
-            // the guard injects nothing here — the parent row is the only source of
-            // a tenant, and a project that does not resolve gets no post at all
-            // rather than a post the database would have to refuse.
-            const project = await tx.project.findFirst({
-              where: { id: input.projectId, deletedAt: null },
-              select: { accountId: true },
-            });
-            if (!project) {
-              // Throw rather than return: this callback's value is the transaction
-              // result, so returning an error object here would COMMIT and hand the
-              // caller a shape it would then misread as a post.
-              throw new Error(`createPost: project ${input.projectId} does not exist`);
-            }
-            const { accountId } = project;
-
-            // Create the main Post record
-            const post = await tx.post.create({
-              data: {
-                projectId: input.projectId,
-                accountId,
-                status: "DRAFT",
-                ...(input.scheduledAt ? { scheduledAt: input.scheduledAt } : {}),
-              },
-            });
-
-            // Create PostContent record
-            const content = await tx.postContent.create({
-              data: {
-                postId: post.id,
-                accountId: post.accountId,
-                locale: input.locale,
-                ...(input.title ? { title: input.title } : {}),
-                ...(input.summary ? { summary: input.summary } : {}),
-                body: input.body,
-                tags: input.tags ?? [],
-                revision: 1,
-              },
-            });
-
-            // Create PostMedia records if provided
-            const mediaRecords = [];
-            if (input.media && input.media.length > 0) {
-              for (const media of input.media) {
-                const mediaRecord = await tx.postMedia.create({
-                  data: { postId: post.id, accountId: post.accountId, ...mediaRowData(media) },
-                });
-                mediaRecords.push(mediaRecord);
-              }
-            }
-
-            return { post, content, media: mediaRecords };
-          });
-        });
-
-        // Transform to CanonicalPost format
-        const txResult = result as {
-          post: { id: string; projectId: string; scheduledAt: Date | null };
-          content: StoredContent;
-          media: Array<{
-            id: string;
-            type: string;
-            url: string;
-            width: number | null;
-            height: number | null;
-            durationMs: number | null;
-            alt: string | null;
-          }>;
-        };
-        const canonical: CanonicalPost = {
-          id: txResult.post.id,
-          projectId: txResult.post.projectId,
-          ...canonicalContent(txResult.content),
-          media: txResult.media.map((m) => ({
-            id: m.id,
-            type: m.type.toLowerCase() as "image" | "video" | "gif",
-            url: m.url,
-            ...(m.width != null ? { w: m.width } : {}),
-            ...(m.height != null ? { h: m.height } : {}),
-            ...(m.durationMs != null ? { durationMs: m.durationMs } : {}),
-            ...(m.alt != null ? { alt: m.alt } : {}),
-          })),
-          ...(txResult.post.scheduledAt ? { scheduledAt: txResult.post.scheduledAt } : {}),
-        };
-
-        return ok(canonical);
-      } catch (error) {
-        logger.error({ err: error }, "createPost error");
-        return err("DATABASE_ERROR");
-      }
-    },
-
-    async listPosts(query: ListPostsQuery): Promise<Result<PostsPage, "DATABASE_ERROR">> {
-      try {
-        const where: Record<string, unknown> = {};
-
-        if (query.projectId) where.projectId = query.projectId;
-        if (query.status) where.status = query.status;
-
-        const limit = Math.min(query.limit ?? 50, 100);
-        const offset = query.offset ?? 0;
-
-        // Get total count
-        const total = await prisma.post.count({ where });
-
-        // Get posts with latest content
-        const posts = await prisma.post.findMany({
-          where,
-          include: {
-            contents: {
-              orderBy: [{ revision: "desc" }, { updatedAt: "desc" }],
-              take: 1,
-            },
-            media: true,
-          },
-          orderBy: { createdAt: "desc" },
-          take: limit,
-          skip: offset,
-        });
-
-        const canonicalPosts: CanonicalPost[] = posts.map((post) => {
-          const content = post.contents[0]!; // Safe: query includes contents
-          return {
-            id: post.id,
-            projectId: post.projectId,
-            ...canonicalContent(content),
-            media: post.media.map((m) => ({
-              id: m.id,
-              type: m.type.toLowerCase() as "image" | "video" | "gif",
-              url: m.url,
-              ...(m.width ? { w: m.width } : {}),
-              ...(m.height ? { h: m.height } : {}),
-              ...(m.durationMs ? { durationMs: m.durationMs } : {}),
-              ...(m.alt ? { alt: m.alt } : {}),
-            })),
-            ...(post.scheduledAt ? { scheduledAt: post.scheduledAt } : {}),
-          };
-        });
-
-        const result: PostsPage = {
-          posts: canonicalPosts,
-          total,
-          limit,
-          offset,
-        };
-
-        return ok(result);
-      } catch (error) {
-        logger.error({ err: error }, "listPosts error");
         return err("DATABASE_ERROR");
       }
     },

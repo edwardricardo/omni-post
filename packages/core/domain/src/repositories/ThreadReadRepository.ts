@@ -1,7 +1,7 @@
 /**
  * @file ThreadReadRepository.ts
  * @description Repository port for flat DTO-based thread reads — provides thread
- *              metrics, engagement-trend, and strategy-comparison queries for the
+ *              metrics and strategy-comparison queries for the
  *              thread analytics service. Returns Prisma-free DTOs.
  * @layer domain
  */
@@ -25,7 +25,7 @@ export interface ThreadRefDto {
  * This port must NOT use domain entities or Prisma types — it returns plain
  * DTOs so that the thread analytics service can consume them directly without
  * value-object overhead. Threads are always eagerly joined with their ordered
- * tweets (and, for the timeframe/by-id variants, their parent post + project).
+ * tweets (and, for the by-id variants, their parent post + project).
  */
 export interface ThreadReadRepositoryPort {
   /**
@@ -39,27 +39,6 @@ export interface ThreadReadRepositoryPort {
    * of thread IDs in a single query. N+1-safe — replaces per-thread lookups.
    */
   getByIds(threadIds: string[]): Promise<ThreadWithRelations[]>;
-
-  /**
-   * Return threads created within [start, end) for a project, with post,
-   * project, and ordered tweets, ordered by createdAt desc.
-   */
-  getByProjectIdAndTimeframe(
-    projectId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]>;
-
-  /**
-   * Return threads created within [start, end) for an account (across all of
-   * its projects), with post, project, and ordered tweets, ordered by
-   * createdAt desc.
-   */
-  getByAccountIdAndTimeframe(
-    accountId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]>;
 
   /**
    * Return all threads for a project with their tweets (no post/project join).

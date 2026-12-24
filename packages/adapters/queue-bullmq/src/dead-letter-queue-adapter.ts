@@ -1,12 +1,9 @@
 /**
  * @file dead-letter-queue-adapter.ts
  * @description `DeadLetterQueuePort` adapter implementation backed by
- *              BullMQ. Producer side (`archive`) is fully implemented —
- *              wraps the canonical `DeadLetterEntry` shape into the
- *              BullMQ job payload of the configured DLQ queue. The
- *              consumer-side methods (`list`, `retry`) return
- *              `NOT_IMPLEMENTED` until a consumer drives their final
- *              shape.
+ *              BullMQ. `archive` wraps the canonical `DeadLetterEntry`
+ *              shape into the BullMQ job payload of the configured DLQ
+ *              queue.
  * @layer infrastructure
  */
 import { err, type Result } from "@shared/types";
@@ -28,6 +25,14 @@ export class BullMQDeadLetterQueueAdapter implements DeadLetterQueuePort {
     this.dlqName = options.dlqName ?? QUEUE_NAMES.DEAD_LETTER_QUEUE;
   }
 
+  /**
+   * @method archive
+   * @description Enqueues an exhausted job's snapshot on the DLQ queue. The dedupe key is the
+   *   original job id, or a generated one when the entry carries none.
+   * @param entry - The failed job, its failure and its metadata
+   * @returns The DLQ job id; VALIDATION_ERROR when the entry names no original queue or no failure
+   *   reason, or the error the queue answers
+   */
   async archive(
     entry: DeadLetterEntry
   ): Promise<Result<string, "CONNECTION_ERROR" | "VALIDATION_ERROR">> {
@@ -42,31 +47,6 @@ export class BullMQDeadLetterQueueAdapter implements DeadLetterQueuePort {
       dedupeKey,
       payload: serializeEntry(entry),
     });
-  }
-
-  /**
-   * Not yet implemented. Consumer-side iteration over BullMQ DLQ entries
-   * requires deciding pagination shape (cursor vs. offset) and how to
-   * deserialise back to `DeadLetterEntry`; deferred until a consumer
-   * drives the final shape.
-   */
-  async list(_opts: {
-    limit: number;
-    offset?: number;
-  }): Promise<Result<readonly DeadLetterEntry[], "CONNECTION_ERROR" | "NOT_IMPLEMENTED">> {
-    return err("NOT_IMPLEMENTED");
-  }
-
-  /**
-   * Not yet implemented. Re-enqueueing requires reading the original
-   * job's `data` + `opts` from BullMQ, atomically pushing back to the
-   * source queue, and removing the DLQ entry; deferred until a consumer
-   * drives the atomicity contract.
-   */
-  async retry(
-    _jobId: string
-  ): Promise<Result<void, "CONNECTION_ERROR" | "NOT_FOUND" | "NOT_IMPLEMENTED">> {
-    return err("NOT_IMPLEMENTED");
   }
 }
 

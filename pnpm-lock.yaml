@@ -773,9 +773,6 @@ importers:
       '@core/mentions':
         specifier: workspace:*
         version: link:../../packages/core/mentions
-      '@core/ml':
-        specifier: workspace:*
-        version: link:../../packages/core/ml
       '@core/notifications':
         specifier: workspace:*
         version: link:../../packages/core/notifications
@@ -1327,9 +1324,6 @@ importers:
       '@infra/prisma':
         specifier: workspace:*
         version: link:../../../infra/prisma
-      '@observability/background-scheduler':
-        specifier: workspace:*
-        version: link:../../observability/background-scheduler
       '@observability/logger':
         specifier: workspace:*
         version: link:../../observability/logger
@@ -1339,9 +1333,6 @@ importers:
       '@shared/types':
         specifier: workspace:*
         version: link:../../shared
-      opossum:
-        specifier: 'catalog:'
-        version: 10.0.0
     devDependencies:
       '@packages/vitest-shared':
         specifier: workspace:*
@@ -1349,9 +1340,6 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
-      '@types/opossum':
-        specifier: 'catalog:'
-        version: 8.1.9
       typescript:
         specifier: 'catalog:'
         version: 6.0.3
@@ -2374,31 +2362,6 @@ importers:
       '@shared/types':
         specifier: workspace:*
         version: link:../../shared
-      '@types/node':
-        specifier: 'catalog:'
-        version: 26.6.11
-      typescript:
-        specifier: 'catalog:'
-        version: 6.0.3
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@opentelemetry/api@1.9.1)(@types/node@26.6.11)(@vitest/browser-playwright@5.1.2)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(jsdom@31.0.1(@noble/hashes@2.5.0))(msw@3.0.10(@types/node@26.6.11)(supports-color@7.2.0)(typescript@6.0.3)(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1)))(vite@8.4.2(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)(yaml@2.9.1))
-
-  packages/core/ml:
-    dependencies:
-      '@core/application':
-        specifier: workspace:*
-        version: link:../application
-      '@core/domain':
-        specifier: workspace:*
-        version: link:../domain
-      '@shared/types':
-        specifier: workspace:*
-        version: link:../../shared
-    devDependencies:
-      '@packages/vitest-shared':
-        specifier: workspace:*
-        version: link:../../vitest-shared
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11

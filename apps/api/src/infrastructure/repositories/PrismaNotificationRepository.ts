@@ -215,17 +215,6 @@ export class PrismaNotificationRepository
     });
   }
 
-  /**
-   * @method delete
-   * @description Removes a notification by ID.
-   * @param id - The notification ID string
-   */
-  async delete(id: string): Promise<void> {
-    await this.prisma.notification.delete({
-      where: { id },
-    });
-  }
-
   // --- NotificationPreferenceRepository ---
 
   /**

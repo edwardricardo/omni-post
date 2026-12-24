@@ -389,10 +389,6 @@
       "subject": "customer-user",
       "note": "Tenant user who gave or withdrew the consent."
     },
-    "ContentTemplate.name": {
-      "status": "not-personal",
-      "note": "Name of a content template."
-    },
     "ConversationNote.author": {
       "status": "not-personal",
       "note": "Prisma relation to CustomerUser; the reference is stored in `authorId`."
@@ -865,10 +861,6 @@
       "category": "contact",
       "subject": "third-party",
       "note": "Email address of the person a referral invited."
-    },
-    "ReportSchedule.timezone": {
-      "status": "not-personal",
-      "note": "Time zone a report schedule runs in."
     },
     "RepurposeProposal.reviewedBy": {
       "status": "personal",

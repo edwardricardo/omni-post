@@ -1,0 +1,174 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "dc4cbe09d6d272f9e0d501cd46004bf5e2de4178a499e91b7ad369ed2cb95ff6",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::creates a project in each content locale, es and en"
+        },
+        {
+          "bodyHash": {
+            "base": "ae012a66923272900baf52c3c02f8de78079408cf654e2ce7c822dc4020a826d",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::refuses to create a project in a locale outside CONTENT_LOCALES (fr, pt)"
+        },
+        {
+          "bodyHash": {
+            "base": "fb3d85d593972e8e64034b41e3902a0a1e1c614794ac2996716f22941f7fe2bc",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should create a new project"
+        },
+        {
+          "bodyHash": {
+            "base": "2b52404e9c21dc38f357242d398951cbbe4978a7b70d07fd81df7aa2742b5c47",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should create with custom locale"
+        },
+        {
+          "bodyHash": {
+            "base": "201c9d2949f2cb324ab8ae730694d4f850a5fe97f437e2f1db2cd192903c5fe4",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should reject empty name #2"
+        },
+        {
+          "bodyHash": {
+            "base": "872e5665ab3bebff5039db1a8b48ad9dbbfa89f295d6ade552a8348f1eb52a32",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should reject name over 100 characters"
+        }
+      ],
+      "id": "removal-2-b-01-project-create",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > creates a project in each content locale, es and en",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > refuses to create a project in a locale outside CONTENT_LOCALES (fr, pt)",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should create a new project",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should create with custom locale",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should reject empty name",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should reject name over 100 characters",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should update name and description"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "d4684f1a19ac153b91132ac98fe490f80b056ccd67b24afcf5d56aed767ed163",
+            "head": "735de6e82c972ab635eac37ddc5526c3658d2e8e13138a00ac60d0e991bd6d66"
+          },
+          "id": "apps/api/tests/unit/domain/entities.test.ts::should update name and description"
+        }
+      ],
+      "id": "removal-2-b-02-project-update",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > creates a project in each content locale, es and en",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > refuses to create a project in a locale outside CONTENT_LOCALES (fr, pt)",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should create a new project",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should create with custom locale",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should reject empty name",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should reject name over 100 characters",
+          "apps/api/tests/unit/domain/entities.test.ts::Domain Entities > Project Entity > should update name and description"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/domain/entities.test.ts"],
+        "head": ["apps/api/tests/unit/domain/entities.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "818f14f4bc73e52742bd0a509f0d9f6f38fa23acd64b79cf8876f2dc1e7f464b",
+            "head": "f1bd17fb776b8344584f20bcb581433a375dac270386ea38018bcb888d4bca82"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should enter crisis mode successfully"
+        },
+        {
+          "bodyHash": {
+            "base": "e3db4960ecb8e78b7a2fd4ca7da1d1451626a716a0e5336d2b3c503d5d5d6e01",
+            "head": "e1555615728cfd4af34d176599541717ca7d8a9046021bc130d55926b87c969c"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should exit crisis mode successfully"
+        },
+        {
+          "bodyHash": {
+            "base": "d93ce1d59d13309985e770776a28390bbb61bb20450b2820c022de3ae4184537",
+            "head": "0d40c767f724d6029d3178ed65299173b76b821d6f05026d029406132ee2a6f4"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if already in crisis mode"
+        },
+        {
+          "bodyHash": {
+            "base": "411932201f3dfc85924292d8e295abaa296acdcb52df9e23a78024208da9be73",
+            "head": "3971c3c01c4ed32a4d4f612113b8e56aa7fe3e61d9151c6e79657d0c12cc6c4f"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should fail if not in crisis mode"
+        },
+        {
+          "bodyHash": {
+            "base": "ccc95a8631182ea2c79ee55633d20db98493f614831d1b98bf8c96e92b81ab65",
+            "head": "35de9f652f60f6e176cc09a3e73782bfa0411da924d208820c38f0d6e0992890"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should include crisis history"
+        },
+        {
+          "bodyHash": {
+            "base": "98d088b2a50e3f52c5fa8e1012a414fc9539e3c2042058ecfff9196c617ef060",
+            "head": "bf8b8b07ac8a5904689d94edc6042ecd5d9cad19667429f2749d454fc95ad3a3"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return crisis status when in crisis mode"
+        },
+        {
+          "bodyHash": {
+            "base": "218a374928dbf85a3a6961536b70c3ad8d763266d5f14168acd4947b6a3b6072",
+            "head": "24eeb2710f0cb3ace18d4d6f95cb237caedefb69e132f68cb5ce9cdc0532b2a1"
+          },
+          "id": "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::should return not in crisis when project is normal"
+        }
+      ],
+      "id": "removal-2-b-03-crisis-use-cases",
+      "kind": "rewrite",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::EnterCrisisModeUseCase > should enter crisis mode successfully",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::EnterCrisisModeUseCase > should fail if already in crisis mode",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::ExitCrisisModeUseCase > should exit crisis mode successfully",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::ExitCrisisModeUseCase > should fail if not in crisis mode",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::GetCrisisStatusUseCase > should include crisis history",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::GetCrisisStatusUseCase > should return crisis status when in crisis mode",
+          "apps/api/tests/unit/application/crisis/crisisUseCases.test.ts::GetCrisisStatusUseCase > should return not in crisis when project is normal"
+        ],
+        "head": []
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/application/crisis/crisisUseCases.test.ts"],
+        "head": ["apps/api/tests/unit/application/crisis/crisisUseCases.test.ts"]
+      },
+      "verdict": "BEHAVIOUR-CHANGED"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

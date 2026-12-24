@@ -1,8 +1,8 @@
 /**
  * @file types.ts
  * @description Local barrel for the AI subsystem. The technology-free
- *   contracts (`AIProvider`, `AITask`, `AIResponse`, content-analysis DTOs)
- *   live in `@core/domain/ai/AIContracts.ts`; this module re-exports them
+ *   contracts (`AIProvider`, `AITask`, `AIResponse`) live in
+ *   `@core/domain/ai/AIContracts.ts`; this module re-exports them
  *   alongside the message/options primitives from `@core/domain/ai/
  *   AiServiceContract.ts` and the image-generation port. Infrastructure-
  *   only types (provider config, rate-limit config, task config) remain
@@ -24,22 +24,11 @@ import type {
   AIProviderName,
   AITask,
   AIResponse,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
 } from "@core/domain/ai/AIContracts.js";
 
 export type { AIMessage, GenerationOptions, StructuredOutputSpec };
 export type { ImageGenerationOptions, ImageGenerationResult };
-export type {
-  AIProvider,
-  AIProviderName,
-  AITask,
-  AIResponse,
-  ContentAnalysis,
-  ContentOptimization,
-  PerformancePrediction,
-};
+export type { AIProvider, AIProviderName, AITask, AIResponse };
 
 export interface AITaskConfig {
   primaryProvider: AIProviderName;

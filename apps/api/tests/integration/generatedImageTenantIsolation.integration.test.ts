@@ -15,7 +15,7 @@
  *     ignored (never increments another tenant's counter).
  *
  *   The guarded client is built exactly like production: a base client extended
- *   with `tenantGuardExtension`, wired into the same DI the routes use.
+ *   with `tenantGuardWithGucBindingExtension`, wired into the same DI the routes use.
  *
  * @layer infrastructure
  */
@@ -27,7 +27,7 @@ import { untilValue } from "@packages/vitest-shared/determinism";
 import { ok } from "@shared/types";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import { tenantGuardExtension } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import type {
   ImageGenerationPort,
   ImageGenerationOptions,
@@ -151,9 +151,9 @@ describe("GeneratedImage — two-tenant isolation (MERGE-BLOCKING)", () => {
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard).
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding).
     const guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     const generatedImageRepo = new PrismaGeneratedImageRepository(guarded);

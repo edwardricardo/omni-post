@@ -81,23 +81,6 @@ export class ConsoleLoggerAdapter implements BrowserLoggerPort {
   }
 
   /**
-   * @method info
-   * @description Writes an info line to the console, with the bound context merged into the given one.
-   * @param message - The log message
-   * @param data - Context for this line
-   */
-  info(message: string, data?: LogContext): void {
-    if (!this.shouldEmit()) return;
-    const prefix = formatPrefix(new Date().toISOString(), LogLevel.INFO, this.name, message);
-    const ctx = mergeContext(this.boundContext, data);
-    if (ctx !== undefined) {
-      console.info(prefix, ctx);
-    } else {
-      console.info(prefix);
-    }
-  }
-
-  /**
    * @method warn
    * @description Writes a warning line through `console.warn`.
    * @param message - The message.

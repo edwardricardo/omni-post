@@ -121,11 +121,11 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `adapters/cache-redis`               | 19           | 17   |
 | `adapters/crm-hubspot`               | 4            | 0    |
 | `adapters/crm-salesforce`            | 4            | 0    |
-| `adapters/db-prisma`                 | 68           | 47   |
+| `adapters/db-prisma`                 | 68           | 29   |
 | `adapters/dead-letter-queue`         | 3            | 1    |
 | `adapters/external-apis`             | 1            | 1    |
 | `adapters/fallback-strategies`       | 10           | 10   |
-| `adapters/queue-bullmq`              | 17           | 13   |
+| `adapters/queue-bullmq`              | 17           | 11   |
 | `adapters/storage-azure`             | 4            | 0    |
 | `adapters/storage-cloudinary`        | 7            | 0    |
 | `adapters/storage-gcs`               | 6            | 0    |
@@ -133,12 +133,12 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `admin`                              | 41           | 36   |
 | `api/accounts`                       | 26           | 26   |
 | `api/admin`                          | 339          | 313  |
-| `api/ai`                             | 78           | 72   |
+| `api/ai`                             | 78           | 53   |
 | `api/ai-image`                       | 6            | 6    |
 | `api/analytics`                      | 47           | 30   |
 | `api/announcements`                  | 2            | 2    |
 | `api/approvals`                      | 26           | 24   |
-| `api/assets`                         | 35           | 32   |
+| `api/assets`                         | 35           | 29   |
 | `api/audit`                          | 19           | 6    |
 | `api/auth`                           | 249          | 197  |
 | `api/billing`                        | 56           | 54   |
@@ -146,20 +146,20 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/brand-voice`                    | 6            | 6    |
 | `api/bulk-scheduling`                | 12           | 11   |
 | `api/campaigns`                      | 26           | 26   |
-| `api/channels`                       | 32           | 32   |
+| `api/channels`                       | 32           | 31   |
 | `api/comments`                       | 15           | 15   |
 | `api/compliance`                     | 17           | 16   |
 | `api/config`                         | 1            | 1    |
 | `api/content`                        | 33           | 0    |
 | `api/cqrs`                           | 2            | 1    |
 | `api/crm`                            | 15           | 0    |
-| `api/custom-reports`                 | 22           | 22   |
+| `api/custom-reports`                 | 22           | 18   |
 | `api/events`                         | 9            | 7    |
 | `api/external-notifications`         | 9            | 9    |
 | `api/first-comment`                  | 11           | 11   |
 | `api/health`                         | 8            | 8    |
 | `api/inbox`                          | 52           | 52   |
-| `api/infrastructure`                 | 294          | 265  |
+| `api/infrastructure`                 | 294          | 262  |
 | `api/integrations`                   | 42           | 42   |
 | `api/lib`                            | 17           | 6    |
 | `api/links`                          | 11           | 11   |
@@ -190,7 +190,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `api/utm`                            | 7            | 7    |
 | `api/video`                          | 16           | 0    |
 | `api/webhooks`                       | 38           | 0    |
-| `client`                             | 162          | 150  |
+| `client`                             | 162          | 149  |
 | `core/accounts`                      | 21           | 21   |
 | `core/ai`                            | 23           | 22   |
 | `core/ai-image`                      | 6            | 6    |
@@ -210,9 +210,9 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/compliance`                    | 36           | 36   |
 | `core/crisis`                        | 14           | 14   |
 | `core/crm`                           | 24           | 0    |
-| `core/custom-reports`                | 32           | 32   |
+| `core/custom-reports`                | 32           | 25   |
 | `core/customer-auth`                 | 47           | 47   |
-| `core/domain`                        | 254          | 210  |
+| `core/domain`                        | 254          | 205  |
 | `core/embeddings`                    | 2            | 2    |
 | `core/external-notifications`        | 11           | 11   |
 | `core/first-comment`                 | 11           | 11   |
@@ -221,7 +221,7 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `core/integrations`                  | 23           | 23   |
 | `core/links`                         | 17           | 17   |
 | `core/listening`                     | 12           | 11   |
-| `core/ml`                            | 2            | 1    |
+| `core/ml`                            | 2            | 0    |
 | `core/notifications`                 | 4            | 4    |
 | `core/posts`                         | 66           | 66   |
 | `core/projects`                      | 24           | 24   |
@@ -252,15 +252,15 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `providers/instagram`                | 67           | 34   |
 | `providers/linkedin`                 | 17           | 16   |
 | `providers/pinterest`                | 14           | 13   |
-| `providers/shared`                   | 14           | 7    |
+| `providers/shared`                   | 14           | 6    |
 | `providers/snapchat`                 | 27           | 24   |
 | `providers/telegram`                 | 19           | 18   |
 | `providers/threads`                  | 17           | 17   |
 | `providers/tiktok`                   | 52           | 0    |
 | `providers/x`                        | 22           | 22   |
-| `providers/youtube`                  | 78           | 69   |
+| `providers/youtube`                  | 78           | 63   |
 | `workers`                            | 18           | 13   |
-| **Total**                            | 4025         | 3393 |
+| **Total**                            | 4025         | 3322 |
 
 ### Rows
 
@@ -295,3 +295,4 @@ The sites `errors/no-inline-error` and `errors/no-runtime-error` counted when th
 | `2026-12-13-tiktok-leaves.json`                            | 2 in `api/auth`, 26 in `providers/tiktok`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | none                                                                                                                                                                                                                       |
 | `2026-12-16-admin-sign-out-takes-the-refresh-token.json`   | 1 in `api/admin`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | none                                                                                                                                                                                                                       |
 | `2026-12-22-removal-before-t4.json`                        | 2 in `adapters/cache-redis`, 16 in `adapters/db-prisma`, 2 in `adapters/dead-letter-queue`, 4 in `api/admin`, 13 in `api/analytics`, 3 in `api/assets`, 2 in `api/audit`, 18 in `api/auth`, 2 in `api/billing`, 1 in `api/bulk-scheduling`, 1 in `api/compliance`, 2 in `api/events`, 21 in `api/infrastructure`, 2 in `api/notifications`, 4 in `api/projects`, 10 in `api/providers`, 4 in `api/reports`, 1 in `api/services`, 2 in `api/src`, 11 in `api/templates`, 3 in `client`, 39 in `core/domain`, 3 in `providers/instagram`, 1 in `providers/linkedin`, 1 in `providers/pinterest`, 3 in `providers/snapchat`, 1 in `providers/telegram`, 1 in `providers/youtube` | none                                                                                                                                                                                                                       |
+| `2026-12-23-removal-2.json`                                | 18 in `adapters/db-prisma`, 2 in `adapters/queue-bullmq`, 19 in `api/ai`, 3 in `api/assets`, 1 in `api/channels`, 4 in `api/custom-reports`, 3 in `api/infrastructure`, 1 in `client`, 7 in `core/custom-reports`, 5 in `core/domain`, 1 in `core/ml`, 1 in `providers/shared`, 6 in `providers/youtube`                                                                                                                                                                                                                                                                                                                                                                      | none                                                                                                                                                                                                                       |

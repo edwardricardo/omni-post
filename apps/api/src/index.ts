@@ -358,14 +358,12 @@ async function createApp(): Promise<FastifyInstance> {
   // The container's client, not the raw `@infra/prisma` singleton: the tenant guard and the
   // request-scoped GUC binding are applied in `setupContainer`, so feeding the singleton here
   // would leave this adapter's reads unguarded and unbound. It is the one repository adapter of
-  // this process — the health routes' database checker probes this instance — so its connection
-  // monitor is the one task `db-prisma-connection-monitor` names. The package's own repositories
+  // this process: the health routes' database checker probes this instance. The package's own repositories
   // bind their scope explicitly for their worker callers, and that stays true underneath: an
   // explicit `withGucBoundTransaction` holds the marker, so the per-operation binding passes its
   // inner operations through instead of re-wrapping them onto a second connection.
   const repoAdapter = createPrismaRepoAdapter({
     prisma: container.resolve<PrismaClient>(TOKENS.PrismaClient),
-    scheduler: bootstrapScheduler,
   });
   // Queue adapter resolved from the registry so this top-level wiring
   // shares the same Redis connection and queue instances as the rest of
@@ -1222,18 +1220,6 @@ async function start() {
       // Queue and the shared Redis connection in one shot.
       const registry = app.container!.resolve<QueuePortRegistry>(TOKENS.QueuePortRegistry);
       await registry.close();
-
-      // Quit the analytics distributed-counter connection. The ROICalculator
-      // adapter receives it by injection (TOKENS.AnalyticsRedisConnection) but
-      // no adapter owns the socket, so the composition root closes it here,
-      // after the registry. peekInstance returns it only if it was actually
-      // resolved during boot, so this stays a no-op when the analytics use
-      // cases were never registered rather than force-constructing a socket
-      // just to close it.
-      const analyticsRedis = app.container!.peekInstance<Redis>(TOKENS.AnalyticsRedisConnection);
-      if (analyticsRedis) {
-        await analyticsRedis.quit();
-      }
     };
 
     process.on("SIGINT", () => {

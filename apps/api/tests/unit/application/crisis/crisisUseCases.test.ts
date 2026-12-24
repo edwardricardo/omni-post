@@ -9,6 +9,7 @@
  */
 
 import { describe, it, beforeEach, vi, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { Project, AccountId, ProjectId, EntityNotFoundError } from "@core/domain/index.js";
 import {
@@ -48,12 +49,10 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should enter crisis mode successfully", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
 
     mockProjectRepo.findById.mockImplementation(async () => ok(project));
 
@@ -76,12 +75,10 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should fail if already in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
     project.enterCrisisMode("Previous crisis");
 
     mockProjectRepo.findById.mockImplementation(async () => ok(project));
@@ -109,7 +106,7 @@ describe("EnterCrisisModeUseCase", () => {
 
   it("should fail when project not found", async () => {
     const input: EnterCrisisModeInput = {
-      projectId: ProjectId.generate().value,
+      projectId: randomUUID(),
       reason: "Test crisis",
     };
 
@@ -132,12 +129,10 @@ describe("ExitCrisisModeUseCase", () => {
 
   it("should exit crisis mode successfully", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
     project.enterCrisisMode("Test crisis");
     project.clearDomainEvents(); // Clear enter event
 
@@ -160,12 +155,10 @@ describe("ExitCrisisModeUseCase", () => {
 
   it("should fail if not in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
 
     mockProjectRepo.findById.mockImplementation(async () => ok(project));
 
@@ -190,12 +183,10 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should return crisis status when in crisis mode", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
     project.enterCrisisMode("Active crisis");
 
     mockProjectRepo.findById.mockImplementation(async () => ok(project));
@@ -216,12 +207,10 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should return not in crisis when project is normal", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
 
     mockProjectRepo.findById.mockImplementation(async () => ok(project));
 
@@ -240,12 +229,10 @@ describe("GetCrisisStatusUseCase", () => {
 
   it("should include crisis history", async () => {
     const accountId = AccountId.generate();
-    const projectResult = Project.create({
+    const project = Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
       accountId,
       name: "Test Project",
     });
-    expect(projectResult.ok).toBeTruthy();
-    const project = projectResult.value;
     project.enterCrisisMode("First crisis");
     project.exitCrisisMode();
     project.enterCrisisMode("Second crisis");

@@ -1,0 +1,39 @@
+[
+  {
+    "id": "removal-2-f-01-analysis-type",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze different content types"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "                task.data.analysisType\n",
+    "replace": "                \"tone\"\n",
+    "note": "The mutation answers every analysis as a tone analysis, whatever type was asked for. `smartAnalysis` reaches this branch through `executeTask`; the base form of the block called a wrapper of the orchestrator that no longer exists, so its clean run is red."
+  },
+  {
+    "id": "removal-2-f-02-analyze-provider-call",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should analyze content sentiment"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "await provider.analyzeContent(\n                task.data.content,\n                task.data.analysisType\n              )",
+    "replace": "await provider.generateText([])",
+    "note": "The mutation answers an analysis task with generated text. `smartAnalysis` reaches this branch through `executeTask`; the base form of the block called a wrapper of the orchestrator that no longer exists, so its clean run is red."
+  },
+  {
+    "id": "removal-2-f-03-optimize-branch",
+    "kind": "rewrite",
+    "test": "apps/api/tests/unit/aiOrchestrator.content.test.ts",
+    "blocks": [
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should optimize content for platform",
+      "apps/api/tests/unit/aiOrchestrator.content.test.ts::should apply brand voice to optimization"
+    ],
+    "subject": "apps/api/src/ai/orchestrator.ts",
+    "search": "case \"optimize\":\n",
+    "replace": "case \"optimise\" as never:\n",
+    "note": "The mutation refuses an optimization task. `smartAnalysis` reaches this branch through `executeTask`; the base form of the block called a wrapper of the orchestrator that no longer exists, so its clean run is red."
+  }
+]

@@ -233,33 +233,6 @@ export class PrismaCustomerUserRepository implements CustomerUserRepository {
   }
 
   /**
-   * @method findByInviteToken
-   * @description Reads the live customer user an invitation token belongs to.
-   * @param token - The invitation token.
-   * @returns The invitee, or EntityNotFoundError when no live row holds the token or the read
-   *   failed.
-   */
-  async findByInviteToken(token: string): Promise<Result<CustomerUser, DomainError>> {
-    try {
-      const row = await this.getClient().customerUser.findFirst({
-        where: { inviteToken: token, deletedAt: null },
-        include: CUSTOMER_ROLE_INCLUDE,
-      });
-      if (!row) {
-        return err(new EntityNotFoundError("CustomerUser", `inviteToken:${token}`));
-      }
-      return ok(this.toDomain(row as unknown as PrismaCustomerUserRowWithRole));
-    } catch (error: unknown) {
-      return err(
-        new EntityNotFoundError(
-          "CustomerUser",
-          `inviteToken query failed: ${error instanceof Error ? error.message : String(error)}`
-        )
-      );
-    }
-  }
-
-  /**
    * @method claimPasswordReset
    * @description Consumes a password-reset token in one conditional write that also stores the new
    *   hash, so two presentations of one token cannot both succeed.

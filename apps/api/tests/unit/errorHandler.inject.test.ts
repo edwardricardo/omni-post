@@ -65,7 +65,7 @@ describe("createErrorHandler and createNotFoundHandler through Fastify inject", 
       throw new ConflictError("The post was published already");
     });
     app.get("/app-error/details", async () => {
-      throw new AppError(ErrorCode.VALIDATION_ERROR, 400, "Validation failed", true, {
+      throw new AppError(ErrorCode.BAD_REQUEST, 400, "Validation failed", true, {
         field: "email",
       });
     });

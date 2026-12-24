@@ -64,7 +64,6 @@
     "@core/links": "workspace:*",
     "@core/listening": "workspace:*",
     "@core/mentions": "workspace:*",
-    "@core/ml": "workspace:*",
     "@core/notifications": "workspace:*",
     "@core/posts": "workspace:*",
     "@core/projects": "workspace:*",

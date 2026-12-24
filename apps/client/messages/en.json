@@ -25,7 +25,6 @@
     "aiGenerate": "Generate",
     "aiTrends": "Trends",
     "aiRepurpose": "Repurpose",
-    "aiOptimizer": "Optimizer",
     "aiTemplates": "Templates",
     "aiAnalytics": "AI Analytics",
     "approvals": "Approvals",
@@ -484,12 +483,6 @@
       "tabContent": "Content",
       "tabImages": "Images"
     },
-    "optimizer": {
-      "title": "Smart Content Optimizer",
-      "subtitle": "Content analysis and optimization for your social media posts",
-      "contentLabel": "Your content",
-      "contentPlaceholder": "Paste or type your social media content here to get optimization suggestions..."
-    },
     "repurpose": {
       "title": "Repurpose Opportunities",
       "subtitle": "High-performing posts ready for cross-platform repurposing",
@@ -608,81 +601,6 @@
         "notImplementedBody": "The four predictive endpoints (timing, audience, ROI, competitive) are scaffolded but their implementation is pending. The dashboard will populate once the backend ships.",
         "loadFailed": "Failed to load predictive analytics",
         "unknownError": "An unknown error occurred while contacting the backend."
-      },
-      "optimizer": {
-        "title": "Smart Content Optimizer",
-        "subtitle": "Content analysis and optimization",
-        "unexpectedResponse": "Unexpected response format from AI service",
-        "serviceUnavailable": "AI service is not available. Ensure at least one AI provider API key is configured on the server.",
-        "analysisFailedMsg": "Content analysis failed",
-        "analyzing": "Analyzing content with AI...",
-        "analysisFailed": "Analysis Failed",
-        "retryAnalysis": "Retry Analysis",
-        "emptyPrompt": "Enter content to get optimization suggestions",
-        "analyzeContent": "Analyze Content",
-        "tabOverview": "Overview",
-        "tabSuggestions": "Suggestions",
-        "tabHashtags": "Hashtags",
-        "tabTone": "Tone Analysis",
-        "tabMetrics": "Advanced Metrics",
-        "overallScore": "Overall Score: {score}%",
-        "reAnalyze": "Re-analyze",
-        "toneUnavailable": "Tone analysis data is not available for this content.",
-        "toneUnavailableHint": "Try re-analyzing with more text."
-      },
-      "hashtags": {
-        "empty": "No hashtag suggestions available yet. Run optimization on some content to see results here.",
-        "title": "Suggested Hashtags",
-        "returnedBy": "Returned by content optimization",
-        "addToContent": "Add to Content"
-      },
-      "metrics": {
-        "title": "Advanced Metrics & Insights",
-        "platformOptimization": "Platform Optimization",
-        "engagementPredictions": "Engagement Predictions",
-        "expectedLikes": "Expected Likes:",
-        "expectedComments": "Expected Comments:",
-        "expectedShares": "Expected Shares:",
-        "estimatedReach": "Estimated Reach:"
-      },
-      "overview": {
-        "engagement": "Engagement",
-        "readability": "Readability",
-        "virality": "Virality",
-        "seoScore": "SEO Score",
-        "contentStatistics": "Content Statistics",
-        "wordCount": "Word Count:",
-        "characterCount": "Character Count:",
-        "readTime": "Read Time:",
-        "minutes": "{count} min",
-        "keywordDensity": "Keyword Density:",
-        "sentimentAnalysis": "Sentiment Analysis",
-        "sentimentScore": "Sentiment Score",
-        "positive": "Positive",
-        "negative": "Negative",
-        "neutral": "Neutral"
-      },
-      "suggestions": {
-        "title": "Optimization Suggestions ({count})",
-        "potentialImprovement": "Potential improvement: +{impact}% engagement",
-        "current": "Current:",
-        "suggested": "Suggested:",
-        "apply": "Apply",
-        "dismiss": "Dismiss",
-        "emptyTitle": "Great! No optimization suggestions at this time.",
-        "emptyHint": "Your content is well-optimized."
-      },
-      "tone": {
-        "title": "Tone Analysis",
-        "confidence": "{confidence}% confidence",
-        "detectedTone": "Detected Tone",
-        "appropriateFor": "Appropriate for: {list}",
-        "emotionalAnalysis": "Emotional Analysis",
-        "positive": "Positive",
-        "neutral": "Neutral",
-        "negative": "Negative",
-        "recommendationTitle": "Tone Recommendation",
-        "recommendationBody": "Consider adjusting to a more <strong>{tone}</strong> tone for better alignment with your target audience and platform."
       },
       "analyticsHeader": {
         "title": "Content Intelligence",

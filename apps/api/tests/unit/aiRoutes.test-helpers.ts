@@ -15,11 +15,6 @@ import { prisma } from "@infra/prisma";
 // unavailable in unit tests — we only need the method stubs for spyOn.
 const aiService = {
   generateContent: vi.fn(),
-  analyzeContent: vi.fn(),
-  optimizeContent: vi.fn(),
-  predictPerformance: vi.fn(),
-  generateVariations: vi.fn(),
-  smartAnalysis: vi.fn(),
 };
 
 /**
@@ -44,103 +39,18 @@ export const mockGenerateResponse = {
   metadata: { provider: "openai", latency: 100 },
 };
 
-export const mockAnalyzeResponse = {
-  success: true,
-  analysis: {
-    sentiment: { score: 0.8, label: "positive" },
-  },
-  metadata: { provider: "openai", latency: 150 },
-};
-
-export const mockOptimizeResponse = {
-  success: true,
-  optimization: {
-    suggestions: ["Use more emojis", "Add hashtags"],
-    optimizedContent: "Optimized content",
-  },
-  metadata: { provider: "openai", latency: 200 },
-};
-
-export const mockPredictResponse = {
-  success: true,
-  prediction: {
-    engagementScore: 0.75,
-    estimatedReach: 1000,
-  },
-  metadata: { provider: "openai", latency: 180 },
-};
-
-export const mockVariationsResponse = {
-  success: true,
-  variations: [
-    { content: "Variation 1", score: 0.9 },
-    { content: "Variation 2", score: 0.85 },
-    { content: "Variation 3", score: 0.8 },
-  ],
-  metadata: { provider: "openai", latency: 250 },
-};
-
-export const mockSmartAnalysisResponse = {
-  success: true,
-  content: "Test content",
-  platform: "twitter",
-  analysis: {
-    sentiment: { score: 0.8, label: "positive" },
-    tone: { primary: "professional", confidence: 0.9 },
-    readability: { score: 85, level: "easy" },
-    engagement: { score: 0.75, factors: ["concise", "clear"] },
-  },
-  optimization: {
-    suggestions: ["Add hashtags"],
-    optimizedContent: "Optimized",
-  },
-  prediction: {
-    engagementScore: 0.75,
-  },
-  metadata: {
-    providersUsed: ["openai"],
-    totalLatency: 500,
-    timestamp: new Date().toISOString(),
-  },
-};
-
 /**
- * @description Gives each of the six `aiService` doubles an implementation that resolves to its
- *              default mock response, or to the override given for that method.
+ * @description Gives the `aiService` double an implementation that resolves to its default mock
+ *              response, or to the override given for that method.
  * @param service - The aiService double to set up
  * @param overrides - Optional per-method implementations that replace the defaults
  */
 export function setupAiServiceMocks(
   service: typeof aiService,
-  overrides?: Partial<
-    Record<
-      | "generateContent"
-      | "analyzeContent"
-      | "optimizeContent"
-      | "predictPerformance"
-      | "generateVariations"
-      | "smartAnalysis",
-      (...args: unknown[]) => unknown
-    >
-  >
+  overrides?: Partial<Record<"generateContent", (...args: unknown[]) => unknown>>
 ): void {
   service.generateContent.mockImplementation(
     overrides?.generateContent ?? (async () => mockGenerateResponse)
-  );
-  service.analyzeContent.mockImplementation(
-    overrides?.analyzeContent ?? (async () => mockAnalyzeResponse)
-  );
-  service.optimizeContent.mockImplementation(
-    overrides?.optimizeContent ?? (async () => mockOptimizeResponse)
-  );
-  service.predictPerformance.mockImplementation(
-    overrides?.predictPerformance ?? (async () => mockPredictResponse)
-  );
-  service.generateVariations.mockImplementation(
-    overrides?.generateVariations ?? (async () => mockVariationsResponse)
-  );
-  service.smartAnalysis.mockImplementation(
-    overrides?.smartAnalysis ?? (async () => mockSmartAnalysisResponse)
   );
 }
 

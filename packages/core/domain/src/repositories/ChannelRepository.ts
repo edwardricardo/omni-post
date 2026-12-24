@@ -110,7 +110,7 @@ export interface ChannelRepository {
    *
    * Destroys, by database cascade: `PublishLog`, `Analytics`, the channel's
    * entire inbox history (`SocialConversation` and every `SocialMessage` in
-   * it), and the rolled-up `AnalyticsDailySummary` / `AnalyticsMonthlySummary`.
+   * it), and the rolled-up `AnalyticsDailySummary`.
    * `Mention` rows survive with their `channelId` nulled, hence unattributed.
    */
   hardDelete(id: ChannelId): Promise<Result<void, EntityNotFoundError>>;

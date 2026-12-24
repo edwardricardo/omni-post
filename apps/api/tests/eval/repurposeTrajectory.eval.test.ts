@@ -49,9 +49,6 @@ const fakeAI = (acceptable: boolean): AIServicePort => {
   };
   return {
     generateStructured,
-    optimizeContent: async () => ({ success: false }),
-    analyzeContent: async () => ({ success: false }),
-    generateVariations: async () => ({ success: false }),
     generateContent: async () => ({ success: false }),
   } as unknown as AIServicePort;
 };
@@ -167,9 +164,6 @@ describe("trajectory eval — repurpose slice", () => {
             return { ok: false, error: "AI_ERROR" };
         }
       },
-      optimizeContent: async () => ({ success: false }),
-      analyzeContent: async () => ({ success: false }),
-      generateVariations: async () => ({ success: false }),
       generateContent: async () => ({ success: false }),
     } as unknown as AIServicePort;
 

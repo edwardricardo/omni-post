@@ -8,6 +8,7 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import { ok, err } from "@shared/types";
 import { CreatePostFromRecurrenceUseCase } from "@core/recurring/CreatePostFromRecurrenceUseCase.js";
 import { USE_CASE_ERRORS } from "@core/application/UseCase.js";
@@ -22,7 +23,7 @@ vi.mock("../../../../src/metrics/businessMetrics.js", () => ({
 
 function makeTemplatePost(): PostAggregate {
   const result = PostAggregate.create({
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     body: "Weekly digest body",
     title: "Weekly digest",
     tags: ["weekly", "digest"],

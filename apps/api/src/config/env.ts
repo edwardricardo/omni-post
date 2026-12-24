@@ -254,7 +254,6 @@ const serverSchema = {
   PERPLEXITY_MODEL: z.string().optional(),
   GEMINI_API_KEY: z.string().optional(),
   GEMINI_MODEL: z.string().optional(),
-  GEMINI_EMBEDDINGS_MODEL: z.string().default("gemini-embedding-001"),
   EMBEDDINGS_DIMENSIONS: z.coerce.number().int().positive().default(768),
   EMBEDDINGS_PROVIDER_PREFERENCE: z.string().default("openai,gemini"),
   // Per-provider outbound request budget for the AI orchestrator token

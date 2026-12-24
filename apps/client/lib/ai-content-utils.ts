@@ -74,7 +74,7 @@ export function getCharacterLimitColor(count: number, platform: string): string 
   return "text-green-600";
 }
 
-// Client-side hashtag generation; the /ai/optimize endpoint provides data-driven suggestions
+// Client-side hashtag generation, from the platform's base tags and the topic
 function generateHashtags(platform: string, topic: string): string[] {
   const topicHashtags = [
     topic.toLowerCase().replace(/\s+/g, ""),

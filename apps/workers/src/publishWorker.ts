@@ -2,7 +2,7 @@
  * @file publishWorker.ts
  * @description BullMQ worker entry point that consumes publish jobs, dispatches
  *              to provider adapters, records metrics, and exposes a Prometheus
- *              HTTP endpoint. All side-effecting construction (consumer, scheduler,
+ *              HTTP endpoint. All side-effecting construction (consumer,
  *              repo, Redis, metrics) is scoped inside `startPublishWorker()` so
  *              importing this module does NOT open any connections at import time.
  * @layer infrastructure
@@ -21,7 +21,6 @@ import {
   createChannelCredentialsDecryptor,
 } from "./services/channelCredentialsDecryptor.js";
 import { CredentialResolver } from "./services/CredentialResolver.js";
-import { createWorkerTaskScheduler } from "./lib/workerScheduler.js";
 import client from "prom-client";
 import { createLogger, logConnectionErrors } from "@observability/logger";
 import { Redis } from "ioredis";
@@ -52,7 +51,7 @@ export interface PublishWorkerHandle {
    * The generic drain contract — passed straight to `registerGracefulShutdown`
    * or composed by `bootstrap.ts` across multiple workers.
    * Teardown order: workers (drain jobs) → connections (notifyRedis.quit) →
-   * prisma.$disconnect → afterTeardown (consumer.close + scheduler.shutdownAll).
+   * prisma.$disconnect → afterTeardown (consumer.close).
    */
   target: ShutdownTarget;
   /**
@@ -82,7 +81,7 @@ export interface StartPublishWorkerOptions {
 /**
  * @function startPublishWorker
  * @description Boots the publish BullMQ worker: constructs the consumer adapter,
- *              scheduler, metrics registry, saga-notify Redis connection, and
+ *              metrics registry, saga-notify Redis connection, and
  *              the PublishHandler; subscribes to the publish queue; and returns
  *              a typed `PublishWorkerHandle` so `bootstrap.ts` can wire its
  *              parts into the unified health/metrics server and graceful shutdown.
@@ -106,11 +105,8 @@ export async function startPublishWorker(
     buildWorkerEncryptionKeyRing(env)
   );
 
-  const scheduler = createWorkerTaskScheduler(logger);
-
   const repo = createPrismaRepoAdapter({
     prisma: options.prisma,
-    scheduler,
     decryptChannelCredentials,
   });
 
@@ -191,20 +187,15 @@ export async function startPublishWorker(
   //                             here, after the Worker has fully drained.
   // 3. options.prisma.$disconnect() — DB pool released.
   // 4. afterTeardown:
-  //    a. consumer.close()    — Worker already closed (idempotent); the adapter
+  //    consumer.close()       — Worker already closed (idempotent); the adapter
   //                             never quits the injected workerConnection (the
   //                             composition root owns it — quit in step 2).
-  //    b. scheduler.shutdownAll() — cancels recurring tasks.
   const target: ShutdownTarget = {
     workers: [worker],
     connections: [notifyRedis, workerConnection],
     prisma: options.prisma,
     afterTeardown: async (): Promise<void> => {
       await consumer.close();
-      const shutdownResult = await scheduler.shutdownAll();
-      if (shutdownResult.timedOut) {
-        logger.warn({ shutdownResult }, "BackgroundTaskScheduler shutdown timed out");
-      }
     },
   };
 

@@ -9,27 +9,26 @@
  */
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   type CreatePostAggregateInput,
   type PostAggregateState,
   PostId,
-  ProjectId,
   ContentId,
   Content,
   PublishStatus,
   MediaAttachment,
-  PUBLISH_STATUS,
   PostCreated,
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostCancelled,
   PostMediaAdded,
   InMemoryEventDispatcher,
   type DomainEvent,
   type DomainEventHandler,
 } from "@core/domain/index.js";
+import { ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EventSchemaRegistry } from "../../../src/infrastructure/integration-events/EventSchemaRegistry.js";
 
 describe("Domain Aggregates & Events", () => {
@@ -38,7 +37,7 @@ describe("Domain Aggregates & Events", () => {
   });
 
   describe("PostAggregate", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
     describe("Creation", () => {
       it("should create a new post aggregate", () => {
@@ -312,49 +311,6 @@ describe("Domain Aggregates & Events", () => {
           expect(events[2].eventType).toBe("PostPublished");
         }
       });
-
-      it("should cancel and raise event", () => {
-        const result = PostAggregate.create({
-          projectId,
-          body: "Test",
-        });
-
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.schedule(new Date(Date.now() + 60 * 60 * 1000));
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("User requested");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length).toBe(1);
-
-          const event = events[0] as PostCancelled;
-          expect(event.eventType).toBe("PostCancelled");
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.SCHEDULED);
-          expect(event.reason).toBe("User requested");
-        }
-      });
-
-      it("should raise PostCancelled from draft status", () => {
-        const result = PostAggregate.create({ projectId, body: "Draft cancel" });
-        expect(result.ok).toBeTruthy();
-        if (result.ok) {
-          const post = result.value;
-          post.clearDomainEvents();
-
-          const cancelResult = post.cancel("testing");
-          expect(cancelResult.ok).toBeTruthy();
-
-          const events = post.domainEvents;
-          expect(events.length >= 1).toBeTruthy();
-          expect(events[events.length - 1].eventType).toBe("PostCancelled");
-          const event = events[events.length - 1] as PostCancelled;
-          expect(event.previousStatus).toBe(PUBLISH_STATUS.DRAFT);
-        }
-      });
     });
 
     describe("Media Management", () => {
@@ -611,7 +567,7 @@ describe("Domain Aggregates & Events", () => {
       dispatcher.register("PostCreated", handler);
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 
@@ -642,7 +598,7 @@ describe("Domain Aggregates & Events", () => {
       });
 
       const result = PostAggregate.create({
-        projectId: ProjectId.generate(),
+        projectId: ProjectId.fromStringUnsafe(randomUUID()),
         body: "Test",
       });
 

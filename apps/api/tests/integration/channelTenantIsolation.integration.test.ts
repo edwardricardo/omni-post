@@ -3,8 +3,8 @@
  * @description MERGE-BLOCKING two-tenant integration test for the `Channel`
  *   tenant-guard enrollment. Exercises the live channel routes THROUGH HTTP
  *   (`app.inject`) against a REAL database with two tenants (A, B), proving
- *   every credential-bearing IDOR path is closed: read / list / update / delete
- *   by id resolve to NOT_FOUND for a foreign caller, and BOTH create paths
+ *   every credential-bearing IDOR path is closed: list / update / delete
+ *   resolve to NOT_FOUND for a foreign caller, and BOTH create paths
  *   reject a foreign `projectId` — the Bluesky connect (JSON route) with a
  *   literal 404 via `assertCallerOwnsProject`, the OAuth callback
  *   (browser-redirect flow) with the standard error redirect (302) BEFORE any
@@ -20,7 +20,7 @@
  *   view that leaked them would be caught here.
  *
  *   The guarded client is built exactly like production: a base client
- *   extended with `tenantGuardExtension`, wired into the same DI the routes
+ *   extended with `tenantGuardWithGucBindingExtension`, wired into the same DI the routes
  *   resolve from. Seeding runs on the raw (unguarded) base client.
  *
  *   Reconciliation note: the OAuth-callback create scenario asserts an ERROR
@@ -41,10 +41,8 @@ import { randomUUID, randomBytes } from "node:crypto";
 import Fastify, { type FastifyInstance } from "fastify";
 import { type PrismaClient } from "@infra/prisma";
 import { createSeedPrismaClient } from "./helpers/seedPrismaClient.js";
-import {
-  tenantGuardExtension,
-  TenantContextMissingError,
-} from "@infra/prisma/extensions/tenantGuard.js";
+import { TenantContextMissingError } from "@infra/prisma/extensions/tenantGuard.js";
+import { tenantGuardWithGucBindingExtension } from "@infra/prisma/extensions/tenantGucBinding.js";
 import { InMemoryCacheAdapter } from "@adapters/cache-redis";
 import { ChannelId, ProjectId } from "@core/domain/index.js";
 import { SetPrimaryChannelUseCase } from "@core/channels/index.js";
@@ -157,9 +155,9 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     tenantA = await seedTenant("A");
     tenantB = await seedTenant("B");
 
-    // Guarded client — EXACTLY as production wires it (base + tenant guard).
+    // Guarded client — EXACTLY as production wires it (base + tenant guard and GUC binding).
     guarded = base.$extends(
-      tenantGuardExtension({ getTenantContext, getSystemContext })
+      tenantGuardWithGucBindingExtension(base, { getTenantContext, getSystemContext })
     ) as unknown as PrismaClient;
 
     channelRepo = new PrismaChannelRepository(guarded, credentialsCrypto);
@@ -219,17 +217,6 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
   });
 
   describe("cross-tenant IDOR paths are closed (A attacks B)", () => {
-    it("A reading B's channel by id resolves to 404 and leaks no B data", async () => {
-      const res = await app.inject({
-        method: "GET",
-        url: `/channels/${tenantB.channelId}`,
-        headers: { authorization: bearerFor(tenantA.accountId) },
-      });
-      assert.strictEqual(res.statusCode, 404);
-      assert.ok(!res.payload.includes(`${TAG}-B-handle`), "no B channel handle may leak");
-      assert.ok(!res.payload.includes("tok-B"), "no decrypted B credential may leak");
-    });
-
     it("A updating B's channel resolves to 404 and B's handle is unchanged", async () => {
       const res = await app.inject({
         method: "PUT",
@@ -274,7 +261,6 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     it("no decrypted credential of B is materialized on ANY cross-tenant Channel route", async () => {
       const auth = { authorization: bearerFor(tenantA.accountId) };
       const responses = await Promise.all([
-        app.inject({ method: "GET", url: `/channels/${tenantB.channelId}`, headers: auth }),
         app.inject({
           method: "PUT",
           url: `/channels/${tenantB.channelId}`,
@@ -420,7 +406,7 @@ describe("Channel — two-tenant isolation (MERGE-BLOCKING)", () => {
     it("A can read its OWN channel (200, credentials decrypt without leaking into the view)", async () => {
       const res = await app.inject({
         method: "GET",
-        url: `/channels/${tenantA.channelId}`,
+        url: `/projects/${tenantA.projectId}/channels`,
         headers: { authorization: bearerFor(tenantA.accountId) },
       });
       assert.strictEqual(res.statusCode, 200);

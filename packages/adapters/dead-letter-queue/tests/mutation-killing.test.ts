@@ -7,7 +7,7 @@
  * Framework: vitest
  */
 
-import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
+import { describe, it, beforeEach, vi, expect } from "vitest";
 
 // ── Mock infrastructure ──────────────────────────────────────────────────────
 
@@ -90,16 +90,12 @@ vi.mock("@observability/logger", () => ({
 // ── Import source ────────────────────────────────────────────────────────────
 
 let createDeadLetterQueue: typeof import("../src/index.js").createDeadLetterQueue;
-let resetDeadLetterQueue: typeof import("../src/index.js").resetDeadLetterQueue;
 
-beforeAll(async () => {
+// The manager is a singleton of its module, so each test loads a fresh module.
+beforeEach(async () => {
+  vi.resetModules();
   const mod = await import("../src/index.js");
   createDeadLetterQueue = mod.createDeadLetterQueue;
-  resetDeadLetterQueue = mod.resetDeadLetterQueue;
-});
-
-afterAll(() => {
-  resetDeadLetterQueue?.();
 });
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -121,14 +117,9 @@ function getLastAddedData(): Record<string, unknown> {
 
 describe("addFailedOperation — metadata conditionals", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     queueAddCalls.length = 0;
     uuidCounter = 0;
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("includes fallbackError when provided", async () => {

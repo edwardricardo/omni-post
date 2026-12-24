@@ -2,8 +2,8 @@
  * @file ThreadReadRepository.test.ts
  * @description Contract tests for the thread read port. Exercises an in-memory
  *              reference implementation against the semantics every adapter must
- *              honour: by-id and batch lookup, timeframe scoping by project /
- *              account, and full-history scoping.
+ *              honour: by-id and batch lookup, and full-history scoping by
+ *              project / account.
  * @layer infrastructure
  */
 import { describe, it, beforeEach } from "vitest";
@@ -64,28 +64,6 @@ class InMemoryThreadReadRepository implements ThreadReadRepositoryPort {
     return this.threads.filter((t) => threadIds.includes(t.id));
   }
 
-  async getByProjectIdAndTimeframe(
-    projectId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    return this.threads
-      .filter((t) => t.post.projectId === projectId && t.createdAt >= start && t.createdAt < end)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
-  async getByAccountIdAndTimeframe(
-    accountId: string,
-    start: Date,
-    end: Date
-  ): Promise<ThreadWithRelations[]> {
-    return this.threads
-      .filter(
-        (t) => t.post.project.accountId === accountId && t.createdAt >= start && t.createdAt < end
-      )
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  }
-
   async getByProjectId(projectId: string): Promise<ThreadWithTweets[]> {
     return this.threads
       .filter((t) => t.post.projectId === projectId)
@@ -139,35 +117,6 @@ describe("ThreadReadRepository contract", () => {
 
   it("returns multiple threads by ids in a single batch", async () => {
     const threads = await repo.getByIds(["t1", "t2"]);
-    assert.strictEqual(threads.length, 2);
-  });
-
-  it("scopes threads to a project within the timeframe ordered by createdAt desc", async () => {
-    const threads = await repo.getByProjectIdAndTimeframe(
-      "proj-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-06-01T00:00:00Z")
-    );
-    assert.strictEqual(threads.length, 2);
-    assert.strictEqual(threads[0]?.id, "t2", "newest thread first");
-  });
-
-  it("excludes threads outside the timeframe upper bound", async () => {
-    const threads = await repo.getByProjectIdAndTimeframe(
-      "proj-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-05-15T00:00:00Z")
-    );
-    assert.strictEqual(threads.length, 1);
-    assert.strictEqual(threads[0]?.id, "t1");
-  });
-
-  it("scopes threads to an account within the timeframe", async () => {
-    const threads = await repo.getByAccountIdAndTimeframe(
-      "acc-1",
-      new Date("2026-05-01T00:00:00Z"),
-      new Date("2026-06-01T00:00:00Z")
-    );
     assert.strictEqual(threads.length, 2);
   });
 

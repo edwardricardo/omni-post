@@ -70,39 +70,39 @@ export type MetricKey = keyof typeof AVAILABLE_METRICS;
 export type DimensionKey = keyof typeof AVAILABLE_DIMENSIONS;
 export type DateRangePreset = (typeof DATE_RANGE_PRESETS)[number];
 export type ChartType = (typeof CHART_TYPES)[number];
-export type ReportFormat = (typeof REPORT_FORMATS)[number];
 
 /**
- * Type guard to check if a string is a valid metric key.
+ * @description Type guard to check if a string is a valid metric key.
+ * @param key - The string to check
+ * @returns True when the string is a MetricKey
  */
 export function isValidMetric(key: string): key is MetricKey {
   return key in AVAILABLE_METRICS;
 }
 
 /**
- * Type guard to check if a string is a valid dimension key.
+ * @description Type guard to check if a string is a valid dimension key.
+ * @param key - The string to check
+ * @returns True when the string is a DimensionKey
  */
 export function isValidDimension(key: string): key is DimensionKey {
   return key in AVAILABLE_DIMENSIONS;
 }
 
 /**
- * Type guard to check if a string is a valid date range preset.
+ * @description Type guard to check if a string is a valid date range preset.
+ * @param value - The string to check
+ * @returns True when the string is a DateRangePreset
  */
 export function isValidDateRange(value: string): value is DateRangePreset {
   return (DATE_RANGE_PRESETS as readonly string[]).includes(value);
 }
 
 /**
- * Type guard to check if a string is a valid chart type.
+ * @description Type guard to check if a string is a valid chart type.
+ * @param value - The string to check
+ * @returns True when the string is a ChartType
  */
 export function isValidChartType(value: string): value is ChartType {
   return (CHART_TYPES as readonly string[]).includes(value);
-}
-
-/**
- * Type guard to check if a string is a valid report format.
- */
-export function isValidReportFormat(value: string): value is ReportFormat {
-  return (REPORT_FORMATS as readonly string[]).includes(value);
 }

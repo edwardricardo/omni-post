@@ -204,7 +204,7 @@ class CustomerAuthRouteHandler extends BaseRouteHandler {
     // `TenantContext` is bound. The use case resolves the user across all
     // accounts (`findByEmailAcrossAccounts`) and then operates on the
     // resolved row. Run the whole flow under `withSystemContext()` so the
-    // Prisma tenant guard (`tenantGuardExtension`) bypasses enforcement on
+    // Prisma tenant guard (`tenantGuardWithGucBindingExtension`) bypasses enforcement on
     // the cross-tenant lookup and audits the reason instead.
     const result = await withSystemContext("customer-login", () =>
       this.loginUseCase.execute({

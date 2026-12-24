@@ -34,7 +34,6 @@ model Account {
   updatedAt                   DateTime                     @updatedAt @db.Timestamptz(6)
   projects                    Project[]
   channels                    Channel[]
-  contentTemplates            ContentTemplate[]
   schedulingRules             SchedulingRule[]
   externalNotificationConfigs ExternalNotificationConfig[]
   campaigns                   Campaign[]
@@ -573,7 +572,6 @@ model Project {
   channels                    Channel[]
   posts                       Post[]
   account                     Account                      @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  contentTemplates            ContentTemplate[]
   schedulingRules             SchedulingRule[]
   templates                   Template[]
   trackedLinks                TrackedLink[]
@@ -611,39 +609,38 @@ model Project {
 }
 
 model Post {
-  id                        String                    @id @default(uuid())
-  projectId                 String
-  accountId                 String
-  status                    String                    @default("DRAFT")
-  scheduledAt               DateTime?                 @db.Timestamptz(6)
-  publishedAt               DateTime?                 @db.Timestamptz(6)
-  createdAt                 DateTime                  @default(now()) @db.Timestamptz(6)
-  updatedAt                 DateTime                  @updatedAt @db.Timestamptz(6)
-  project                   Project                   @relation(fields: [projectId, accountId], references: [id, accountId], onDelete: Cascade, onUpdate: NoAction)
-  contents                  PostContent[]
-  media                     PostMedia[]
-  thread                    Thread?
-  analytics                 Analytics[]
-  publishLogs               PublishLog[]
-  approvalRequests          ApprovalRequest[]
-  comments                  PostComment[]
-  socialMessages            SocialMessage[]
-  campaignPosts             CampaignPost[]
-  firstComment              FirstComment?
-  repurposeProposals        RepurposeProposal[]       @relation("RepurposeSource")
-  repurposedVariants        RepurposeVariant[]        @relation("RepurposedPost")
-  tasks                     Task[]
-  analyticsDailySummaries   AnalyticsDailySummary[]
-  analyticsMonthlySummaries AnalyticsMonthlySummary[]
-  recurringInstances        RecurringPost[]           @relation("RecurringTemplatePost")
-  archivedAt                DateTime?                 @db.Timestamptz(6)
-  deletedAt                 DateTime?                 @db.Timestamptz(6)
+  id                      String                  @id @default(uuid())
+  projectId               String
+  accountId               String
+  status                  String                  @default("DRAFT")
+  scheduledAt             DateTime?               @db.Timestamptz(6)
+  publishedAt             DateTime?               @db.Timestamptz(6)
+  createdAt               DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime                @updatedAt @db.Timestamptz(6)
+  project                 Project                 @relation(fields: [projectId, accountId], references: [id, accountId], onDelete: Cascade, onUpdate: NoAction)
+  contents                PostContent[]
+  media                   PostMedia[]
+  thread                  Thread?
+  analytics               Analytics[]
+  publishLogs             PublishLog[]
+  approvalRequests        ApprovalRequest[]
+  comments                PostComment[]
+  socialMessages          SocialMessage[]
+  campaignPosts           CampaignPost[]
+  firstComment            FirstComment?
+  repurposeProposals      RepurposeProposal[]     @relation("RepurposeSource")
+  repurposedVariants      RepurposeVariant[]      @relation("RepurposedPost")
+  tasks                   Task[]
+  analyticsDailySummaries AnalyticsDailySummary[]
+  recurringInstances      RecurringPost[]         @relation("RecurringTemplatePost")
+  archivedAt              DateTime?               @db.Timestamptz(6)
+  deletedAt               DateTime?               @db.Timestamptz(6)
   // Optimistic Concurrency Control (Azure saga §15-20). Read by the repository
   // on findById, used as a WHERE-clause guard on update so concurrent writers
   // are rejected with a version conflict. Incremented on every successful
   // mutation. Sagas that traverse Post lifecycle pass `expectedVersion` in
   // post.update commands to enforce lost-update prevention.
-  version                   Int                       @default(0)
+  version                 Int                     @default(0)
 
   /// TOTAL on purpose — no `where:`. The FK target for PostContent and PostMedia's
   /// composite tenant relations; a partial unique cannot be referenced by a foreign key.
@@ -732,61 +729,60 @@ model PostMedia {
 }
 
 model Channel {
-  id                        String                    @id @default(uuid())
-  accountId                 String
-  projectId                 String
-  provider                  Provider
-  handle                    String
+  id                      String                  @id @default(uuid())
+  accountId               String
+  projectId               String
+  provider                Provider
+  handle                  String
   // Provider-side account ID (Facebook page_id, Instagram account_id, X user_id, etc.).
   // Non-secret — kept as a queryable column so the OAuth callback can find the
   // existing channel of a grant by (projectId, provider, providerAccountId) without
   // needing to decrypt the credentials envelope. Populated alongside credentials at
   // OAuth-callback time.
-  providerAccountId         String?
+  providerAccountId       String?
   // OAuth tokens + per-provider metadata, wrapped via EncryptionService
   // (AES-256-GCM). Plaintext only exists in-memory at request time —
   // ChannelService decrypts on read, encrypts on write. Stored as a
   // JSON-serialised envelope: the original credentials object is
   // canonicalised, encrypted, and the ciphertext + IV + auth tag live
   // in separate columns alongside the key version that wrapped them.
-  credentialsCiphertext     String
-  credentialsIv             String
-  credentialsAuthTag        String
-  credentialsKeyVersion     Int                       @default(1)
-  isPrimary                 Boolean                   @default(false)
+  credentialsCiphertext   String
+  credentialsIv           String
+  credentialsAuthTag      String
+  credentialsKeyVersion   Int                     @default(1)
+  isPrimary               Boolean                 @default(false)
   // Display fields populated at OAuth callback time. `accountName` is the
   // provider-side display handle ("@miempresa", "Acme Inc"); `profileImage`
   // is the provider-side avatar URL — refreshed on each OAuth grant, not
   // validated server-side.
-  accountName               String?
-  profileImage              String?
+  accountName             String?
+  profileImage            String?
   // OAuth lifecycle. `connectedAt` is the most recent successful OAuth grant
   // (refreshed on re-OAuth); distinct from `createdAt` which is row insertion
   // and never moves. `expiredAt` records when credentials last expired —
   // intentionally NEVER cleared on reconnect so the audit trail of past
   // expirations survives. `lastUsedAt` is denormalized from PublishLog
   // (updated on publish) to avoid the per-row MAX subquery in listing endpoints.
-  connectedAt               DateTime?                 @db.Timestamptz(6)
-  expiredAt                 DateTime?                 @db.Timestamptz(6)
-  lastUsedAt                DateTime?                 @db.Timestamptz(6)
-  createdAt                 DateTime                  @default(now()) @db.Timestamptz(6)
-  updatedAt                 DateTime                  @updatedAt @db.Timestamptz(6)
-  account                   Account                   @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
-  project                   Project                   @relation(fields: [projectId], references: [id], onDelete: Cascade)
-  publishLogs               PublishLog[]
-  analytics                 Analytics[]
-  socialMessages            SocialMessage[]
-  socialConversations       SocialConversation[]
-  analyticsDailySummaries   AnalyticsDailySummary[]
-  analyticsMonthlySummaries AnalyticsMonthlySummary[]
-  deletedAt                 DateTime?                 @db.Timestamptz(6)
+  connectedAt             DateTime?               @db.Timestamptz(6)
+  expiredAt               DateTime?               @db.Timestamptz(6)
+  lastUsedAt              DateTime?               @db.Timestamptz(6)
+  createdAt               DateTime                @default(now()) @db.Timestamptz(6)
+  updatedAt               DateTime                @updatedAt @db.Timestamptz(6)
+  account                 Account                 @relation(fields: [accountId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  project                 Project                 @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  publishLogs             PublishLog[]
+  analytics               Analytics[]
+  socialMessages          SocialMessage[]
+  socialConversations     SocialConversation[]
+  analyticsDailySummaries AnalyticsDailySummary[]
+  deletedAt               DateTime?               @db.Timestamptz(6)
   // Channel auth lifecycle. `needsReauth` is flipped by workers when
   // the provider returns AUTH; cleared when the user completes the OAuth
   // re-grant flow. `authFailedAt` and `authFailureReason` retain context
   // for inspection / debug.
-  needsReauth               Boolean                   @default(false)
-  authFailedAt              DateTime?                 @db.Timestamptz(6)
-  authFailureReason         String?
+  needsReauth             Boolean                 @default(false)
+  authFailedAt            DateTime?               @db.Timestamptz(6)
+  authFailureReason       String?
 
   @@unique([projectId, provider], where: { isPrimary: true, deletedAt: null }, map: "Channel_projectId_provider_isPrimary_unique")
   @@index([projectId], where: { deletedAt: null })
@@ -961,55 +957,6 @@ model Tweet {
   @@index([status])
   @@index([publishedAt])
   @@index([createdAt])
-}
-
-model ContentTemplate {
-  id        String  @id @default(uuid())
-  accountId String
-  projectId String?
-
-  // Template metadata
-  name        String
-  description String?
-  category    String?
-  tags        String[] @default([])
-
-  // Template content
-  content   Json // CanonicalPost structure
-  variables Json? // Variable definitions and defaults
-
-  // Provider-specific optimizations
-  providerOptimizations Json? // Provider-specific content variations
-
-  // Usage and performance
-  usageCount  Int       @default(0)
-  lastUsedAt  DateTime? @db.Timestamptz(6)
-  performance Json? // Analytics data when used
-
-  // Template settings
-  isPublic Boolean @default(false)
-  isActive Boolean @default(true)
-  version  Int     @default(1)
-  parentId String? // For template versioning
-
-  createdAt DateTime @default(now()) @db.Timestamptz(6)
-  updatedAt DateTime @updatedAt @db.Timestamptz(6)
-
-  // Relationships
-  account  Account           @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project  Project?          @relation(fields: [projectId], references: [id], onDelete: SetNull)
-  parent   ContentTemplate?  @relation("TemplateVersions", fields: [parentId], references: [id], onDelete: SetNull)
-  versions ContentTemplate[] @relation("TemplateVersions")
-
-  @@index([accountId, isActive])
-  @@index([projectId, isActive])
-  @@index([category])
-  @@index([tags])
-  @@index([usageCount])
-  @@index([lastUsedAt])
-  // @@index([createdAt]) - REMOVED: Rarely queried alone for templates
-  // @@index([updatedAt]) - REMOVED: Rarely queried alone for templates
-  @@index([parentId, version])
 }
 
 enum Provider {
@@ -1667,27 +1614,6 @@ model AnalyticsDailySummary {
   @@index([provider, date])
 }
 
-model AnalyticsMonthlySummary {
-  id        String   @id @default(uuid())
-  postId    String?
-  channelId String
-  provider  Provider
-  /// Calendar month (no time-of-day, no timezone) — wall-clock carve-out per canon.
-  month     DateTime @db.Date
-  views     Int      @default(0)
-  likes     Int      @default(0)
-  comments  Int      @default(0)
-  shares    Int      @default(0)
-  records   Int      @default(0)
-
-  post    Post?   @relation(fields: [postId], references: [id], onDelete: SetNull)
-  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
-
-  @@unique([postId, channelId, provider, month])
-  @@index([channelId, month])
-  @@index([provider, month])
-}
-
 model ScheduledReport {
   id           String       @id @default(uuid())
   accountId    String
@@ -2007,31 +1933,12 @@ model CustomReport {
   createdAt      DateTime        @default(now()) @db.Timestamptz(6)
   updatedAt      DateTime        @updatedAt @db.Timestamptz(6)
 
-  schedules ReportSchedule[]
-  account   Account          @relation(fields: [accountId], references: [id], onDelete: Cascade)
-  project   Project?         @relation("CustomReportProject", fields: [projectId], references: [id], onDelete: SetNull)
-  createdBy CustomerUser?    @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  account   Account       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  project   Project?      @relation("CustomReportProject", fields: [projectId], references: [id], onDelete: SetNull)
+  createdBy CustomerUser? @relation(fields: [createdById], references: [id], onDelete: SetNull)
 
   @@index([accountId])
   @@index([createdById])
-}
-
-model ReportSchedule {
-  id             String       @id @default(cuid())
-  reportId       String
-  cronExpression String
-  timezone       String       @default("UTC")
-  format         ReportFormat @default(PDF)
-  recipients     String[]
-  isActive       Boolean      @default(true)
-  lastRunAt      DateTime?    @db.Timestamptz(6)
-  nextRunAt      DateTime?    @db.Timestamptz(6)
-  createdAt      DateTime     @default(now()) @db.Timestamptz(6)
-
-  report CustomReport @relation(fields: [reportId], references: [id], onDelete: Cascade)
-
-  @@index([reportId])
-  @@index([nextRunAt])
 }
 
 // ── Media Asset Library ─────────────────────────────────────────────────────
@@ -2743,19 +2650,6 @@ model StoredEvent {
   @@index([streamId], map: "idx_stored_events_stream_id")
   @@index([sequence], map: "idx_stored_events_sequence")
   @@map("stored_events")
-}
-
-/// Aggregate state snapshots for fast rehydration of long-lived event streams.
-/// One snapshot per stream (the most recent); upsert pattern keyed by streamId.
-/// Wired by `EventStore.createSnapshot` / `getSnapshot`; consumers per
-/// aggregate decide when to emit a snapshot based on domain triggers.
-model EventSnapshot {
-  streamId  String   @id @map("stream_id")
-  version   Int
-  data      String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-
-  @@map("event_snapshots")
 }
 
 /// Glossary term per (account, locale). Powers RAG over the customer's

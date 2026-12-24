@@ -1,0 +1,46 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "01cb6f693622e1ad9f536eb490f02bada1ac9e4ba24001efd84a58881835a274",
+            "head": null
+          },
+          "id": "apps/api/tests/unit/channelRoutes.test.ts::should return channel by ID"
+        }
+      ],
+      "id": "removal-2-e-01-channel-view-project",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > GET /channels/:channelId > should return channel by ID",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > GET /projects/:projectId/channels > returns the rich DTO shape (UX fields populated)",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > POST /channels > should create a channel successfully",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given an empty credentials object",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given credentials holding a blank value",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given credentials holding a key with no value",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > should update channel name",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > stores valid provider-shaped credentials whole, replacing the previous ones"
+        ],
+        "head": [
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > GET /projects/:projectId/channels > returns the rich DTO shape (UX fields populated)",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > POST /channels > should create a channel successfully",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given an empty credentials object",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given credentials holding a blank value",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > answers 400 and keeps the stored credentials when given credentials holding a key with no value",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > should update channel name",
+          "apps/api/tests/unit/channelRoutes.test.ts::channelRoutes > PUT /channels/:channelId > stores valid provider-shaped credentials whole, replacing the previous ones"
+        ]
+      },
+      "scope": {
+        "base": ["apps/api/tests/unit/channelRoutes.test.ts"],
+        "head": ["apps/api/tests/unit/channelRoutes.test.ts"]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

@@ -6,6 +6,7 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { IngestSocialMessageUseCase } from "@core/inbox/IngestSocialMessageUseCase.js";
 import { MarkMessageReadUseCase } from "@core/inbox/MarkMessageReadUseCase.js";
@@ -59,7 +60,7 @@ function makeEventDispatcher() {
 function makeIngestInput(overrides: Record<string, unknown> = {}) {
   return {
     accountId: AccountId.generate().value,
-    projectId: ProjectId.generate().value,
+    projectId: randomUUID(),
     channelId: ChannelId.generate().value,
     provider: "X" as const,
     providerMessageId: "ext-msg-001",
@@ -76,7 +77,7 @@ function makeIngestInput(overrides: Record<string, unknown> = {}) {
 function createTestAggregate() {
   const result = SocialMessageAggregate.create({
     accountId: AccountId.generate(),
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     channelId: ChannelId.generate(),
     provider: "X",
     providerMessageId: "ext-1",

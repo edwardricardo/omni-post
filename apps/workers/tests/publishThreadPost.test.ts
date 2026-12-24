@@ -604,7 +604,7 @@ describe("PublishHandler.publishThreadPost", () => {
       ACCOUNT_ID
     );
 
-    const corr = deps.workerMetrics.getCorrelationId(DEDUPE_KEY);
-    assert.strictEqual(corr, undefined);
+    const inFlight = await deps.workerMetrics.metrics.correlationTracker.get();
+    assert.strictEqual(inFlight.values[0]?.value, 0);
   });
 });

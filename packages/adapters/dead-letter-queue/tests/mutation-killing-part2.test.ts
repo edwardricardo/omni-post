@@ -7,7 +7,7 @@
  * Framework: vitest
  */
 
-import { describe, it, beforeAll, afterAll, beforeEach, vi, expect } from "vitest";
+import { describe, it, beforeEach, vi, expect } from "vitest";
 
 // ── Mock infrastructure ──────────────────────────────────────────────────────
 
@@ -94,16 +94,12 @@ vi.mock("@observability/logger", async (importOriginal) => {
 // ── Import source ────────────────────────────────────────────────────────────
 
 let createDeadLetterQueue: typeof import("../src/index.js").createDeadLetterQueue;
-let resetDeadLetterQueue: typeof import("../src/index.js").resetDeadLetterQueue;
 
-beforeAll(async () => {
+// The manager is a singleton of its module, so each test loads a fresh module.
+beforeEach(async () => {
+  vi.resetModules();
   const mod = await import("../src/index.js");
   createDeadLetterQueue = mod.createDeadLetterQueue;
-  resetDeadLetterQueue = mod.resetDeadLetterQueue;
-});
-
-afterAll(() => {
-  resetDeadLetterQueue?.();
 });
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
@@ -118,14 +114,9 @@ function makeDlq() {
 
 describe("addFailedOperation — exact queue.add() structure", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     queueAddCalls.length = 0;
     uuidCounter = 0;
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("passes correct job name, full data shape, and options", async () => {
@@ -208,13 +199,8 @@ describe("addFailedOperation — exact queue.add() structure", { concurrent: fal
 
 describe("addFailedOperation — error path", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     queueAddCalls.length = 0;
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("returns err('QUEUE_ERROR') when queue.add throws", async () => {
@@ -245,13 +231,8 @@ describe("addFailedOperation — error path", { concurrent: false }, () => {
 
 describe("StringLiteral — exact Result error values", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     queueAddCalls.length = 0;
     vi.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("addFailedOperation success returns ok with the uuid", async () => {
@@ -286,11 +267,7 @@ describe("StringLiteral — exact Result error values", { concurrent: false }, (
 
 describe("getQueueStats()", { concurrent: false }, () => {
   beforeEach(() => {
-    resetDeadLetterQueue();
     vi.clearAllMocks();
-  });
-  afterAll(() => {
-    resetDeadLetterQueue();
   });
 
   it("returns correct shape with zero-length arrays", async () => {

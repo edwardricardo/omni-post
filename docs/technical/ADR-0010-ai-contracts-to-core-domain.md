@@ -61,6 +61,9 @@ container of the infra-only configs.**
 - `ContentAnalysis`, `ContentOptimization`, `PerformancePrediction`
   (analysis DTOs)
 
+> Read on 2026-12-23: the three analysis DTOs and the `analyze`, `optimize`, `predict` and `variations`
+> members of `AITask` left the module with the routes that used them; the decision stands for the rest.
+
 ### NEW `packages/core/domain/src/repositories/AIRequestExecutorPort.ts`
 
 Wraps the orchestrator + provider-factory complexity behind a port:

@@ -11,7 +11,6 @@ import { type Result, ok, err } from "@shared/types";
 import { AggregateRoot } from "./AggregateRoot.js";
 import { CommentId } from "../value-objects/CommentId.js";
 import { InvalidValueError, InvariantViolationError } from "../errors/index.js";
-import { BaseDomainEvent } from "../events/DomainEvent.js";
 
 // ---------------------------------------------------------------------------
 // Constants
@@ -19,44 +18,6 @@ import { BaseDomainEvent } from "../events/DomainEvent.js";
 
 const MAX_BODY_LENGTH = 2000;
 const MENTION_REGEX = /@(\w+)/g;
-
-// ---------------------------------------------------------------------------
-// Domain events for PostComment lifecycle
-// ---------------------------------------------------------------------------
-
-/**
- * Event raised when a new comment is added to a post
- */
-export class CommentAdded extends BaseDomainEvent {
-  readonly eventType = "CommentAdded";
-  readonly aggregateType = "PostComment";
-
-  constructor(
-    readonly aggregateId: string,
-    readonly postId: string,
-    readonly authorId: string,
-    readonly mentions: string[],
-    readonly parentId?: string,
-    version: number = 1
-  ) {
-    super(version);
-  }
-
-  /**
-   * @method toPayload
-   * @description Serialises the new comment's post, author, mentions and parent.
-   * @returns Primitive-only payload for the outbox
-   */
-  toPayload(): Record<string, unknown> {
-    return {
-      commentId: this.aggregateId,
-      postId: this.postId,
-      authorId: this.authorId,
-      mentions: this.mentions,
-      ...(this.parentId !== undefined && { parentId: this.parentId }),
-    };
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Creation and reconstitution props
@@ -265,10 +226,6 @@ export class PostCommentAggregate extends AggregateRoot<CommentId> {
       updatedAt: now,
       version: 0,
     });
-
-    aggregate.addDomainEvent(
-      new CommentAdded(id.value, props.postId, props.authorId, mentions, props.parentId)
-    );
 
     return ok(aggregate);
   }

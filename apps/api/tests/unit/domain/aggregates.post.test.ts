@@ -1,11 +1,12 @@
 /**
  * @file aggregates.post.test.ts
  * @description Comprehensive PostAggregate tests — state machine, validation, domain events,
- *   media operations, review flow, and boundary conditions.
+ *   media operations, and boundary conditions.
  * @layer domain
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import {
   PostAggregate,
   ProjectId,
@@ -17,8 +18,6 @@ import {
   PostScheduled,
   PostContentUpdated,
   PostPublished,
-  PostCancelled,
-  PostSubmittedForReview,
 } from "@core/domain/index.js";
 import {
   PostUnscheduled,
@@ -27,7 +26,7 @@ import {
   PostMediaRemoved,
 } from "@core/domain/events/PostEvents.js";
 
-const projectId = ProjectId.generate();
+const projectId = ProjectId.fromStringUnsafe(randomUUID());
 
 function validInput(overrides?: Partial<Parameters<typeof PostAggregate.create>[0]>) {
   return {
@@ -285,64 +284,6 @@ describe("PostAggregate", () => {
     it("rejects from DRAFT status", () => {
       const post = createDraft();
       const result = post.markAsPublished({ X: { success: true } });
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("cancel()", () => {
-    it("transitions DRAFT → CANCELLED", () => {
-      const post = createDraft();
-      const result = post.cancel("No longer needed");
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("transitions SCHEDULED → CANCELLED", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.cancel();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.CANCELLED);
-    });
-
-    it("raises PostCancelled event with reason", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.cancel("Content policy violation");
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostCancelled)).toBe(true);
-    });
-
-    it("rejects cancelling a PUBLISHED post", () => {
-      const post = createDraft();
-      post.startPublishing(["X"]);
-      post.markAsPublished({ X: { success: true } });
-      const result = post.cancel();
-      expect(result.ok).toBe(false);
-    });
-  });
-
-  describe("submitForReview()", () => {
-    it("transitions DRAFT → PENDING_REVIEW", () => {
-      const post = createDraft();
-      const result = post.submitForReview();
-      expect(result.ok).toBe(true);
-      expect(post.status.value).toBe(PUBLISH_STATUS.PENDING_REVIEW);
-      expect(post.isPendingReview).toBe(true);
-    });
-
-    it("raises PostSubmittedForReview event", () => {
-      const post = createDraft();
-      post.clearDomainEvents();
-      post.submitForReview();
-      const events = post.domainEvents;
-      expect(events.some((e) => e instanceof PostSubmittedForReview)).toBe(true);
-    });
-
-    it("rejects from SCHEDULED status", () => {
-      const post = createDraft();
-      post.schedule(futureDate());
-      const result = post.submitForReview();
       expect(result.ok).toBe(false);
     });
   });

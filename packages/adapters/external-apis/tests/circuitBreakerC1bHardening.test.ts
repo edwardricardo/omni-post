@@ -109,7 +109,13 @@ describe("W-1: write ops partition circuit STATE per tenant", { concurrent: fals
     assert.strictEqual(bResult, "ok-B");
 
     // 4. A cacheEnabled:false write never caches a payload (Fitness #25 posture intact).
-    assert.strictEqual(cb.getCacheStats().size, 0, "write op must not cache any payload");
+    await cb.call(SVC, writeOp, bWrite, [], {
+      ...OPEN_FAST,
+      cacheEnabled: true,
+      cacheTtl: 60_000,
+      cacheKeyDiscriminant: "wtenant-B",
+    });
+    assert.strictEqual(bCalls, 2, "write op must not cache any payload");
   });
 });
 
@@ -217,9 +223,6 @@ describe("S-2: blank discriminant is treated as absent", { concurrent: false }, 
     assert.deepStrictEqual(a, { tenant: "A", secret: "A-token" });
     assert.deepStrictEqual(b, { tenant: "B", secret: "B-token" });
     assert.notStrictEqual(b.secret, "A-token");
-
-    const shared = cb.getCacheStats().entries.filter((e) => e.key.startsWith(`${SVC}:${op}:`));
-    assert.strictEqual(shared.length, 0, "no shared cache entry for a blank discriminant");
   });
 
   it("whitespace-only discriminant does not create a blank STATE partition", async () => {

@@ -141,7 +141,7 @@ async function main(): Promise<void> {
   // workers first (drain in-flight jobs), then queues, then connections, then
   // prisma, then afterTeardown hooks (custom cleanup). The composed `afterTeardown`
   // stops the health manager + closes the server, then runs every worker's hook
-  // in sequence so each closes its own consumer / scheduler.
+  // in sequence so each closes its own consumer.
   const targets = [publishHandle.target, mentionTarget];
   const composed: ShutdownTarget = {
     workers: targets.flatMap((t) => t.workers ?? []),

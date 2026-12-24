@@ -1,0 +1,99 @@
+[
+  {
+    "id": "removal-2-c-01-worker-remove-correlation-id",
+    "kind": "deletion",
+    "test": "apps/workers/tests/workerMetrics.test.ts",
+    "blocks": [
+      "apps/workers/tests/workerMetrics.test.ts::should remove the tracked correlation ID"
+    ],
+    "subject": "apps/workers/src/metrics/workerMetrics.ts",
+    "search": "    if (this.correlationIds.delete(dedupeKey)) {\n      this.metrics.correlationTracker.dec();\n    }\n",
+    "replace": "",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation empties `removeCorrelationId`: the entry stays and the gauge does not go down. The kept block `should decrement the correlation tracker gauge` reads the gauge after one removal of two."
+  },
+  {
+    "id": "removal-2-c-02-worker-single-post-releases-its-id",
+    "kind": "rewrite",
+    "test": "apps/workers/tests/publishSinglePost.test.ts",
+    "blocks": [
+      "apps/workers/tests/publishSinglePost.test.ts::should remove correlation ID after completion (success)",
+      "apps/workers/tests/publishSinglePost.test.ts::should remove correlation ID after completion (error)"
+    ],
+    "subject": "apps/workers/src/publishHandler.ts",
+    "search": "        const correlationId = this.workerMetrics.generateCorrelationId(dedupeKey);\n",
+    "replace": "        const correlationId = this.workerMetrics.generateCorrelationId(postId);\n",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation tracks the id of a single post under the post id, while the release still names the dedupe key, so the entry leaks and the in-flight gauge never returns to 0. The base blocks look up the dedupe key, find nothing and pass; the head blocks read the gauge."
+  },
+  {
+    "id": "removal-2-c-03-worker-thread-post-releases-its-id",
+    "kind": "rewrite",
+    "test": "apps/workers/tests/publishThreadPost.test.ts",
+    "blocks": [
+      "apps/workers/tests/publishThreadPost.test.ts::should remove correlation ID after successful thread publish"
+    ],
+    "subject": "apps/workers/src/publishHandler.ts",
+    "search": "  ): Promise<ThreadReceipt | void> {\n    const correlationId = this.workerMetrics.generateCorrelationId(dedupeKey);\n",
+    "replace": "  ): Promise<ThreadReceipt | void> {\n    const correlationId = this.workerMetrics.generateCorrelationId(postId);\n",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation tracks the id of a thread under the post id, while the release still names the dedupe key, so the entry leaks and the in-flight gauge never returns to 0. The base block looks up the dedupe key, finds nothing and passes; the head block reads the gauge."
+  },
+  {
+    "id": "removal-2-c-04-cache-pattern-frequency",
+    "kind": "deletion",
+    "test": "packages/adapters/cache-redis/tests/access-patterns.test.ts",
+    "blocks": [
+      "packages/adapters/cache-redis/tests/access-patterns.test.ts::updatePattern() increments frequency on repeated access"
+    ],
+    "subject": "packages/adapters/cache-redis/src/access-patterns.ts",
+    "search": "    pattern.frequency++;\n",
+    "replace": "",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation stops counting accesses. The kept block `hot key entry has key, hits, and frequency fields` reads a count of 2 after two accesses."
+  },
+  {
+    "id": "removal-2-c-05-cache-pattern-cleanup",
+    "kind": "deletion",
+    "test": "packages/adapters/cache-redis/tests/access-patterns.test.ts",
+    "blocks": [
+      "packages/adapters/cache-redis/tests/access-patterns.test.ts::cleanupOldPatterns() removes entries older than cutoff"
+    ],
+    "subject": "packages/adapters/cache-redis/src/access-patterns.ts",
+    "search": "      if (pattern.lastAccess < cutoffTime) {",
+    "replace": "      if (pattern.lastAccess > cutoffTime) {",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation inverts the cutoff, so recent entries leave and old ones stay. The kept blocks `cleanupOldPatterns() with future cutoff removes all` and `cleanupOldPatterns() with past cutoff keeps all` hold one side of the comparison each."
+  },
+  {
+    "id": "removal-2-c-06-cache-tag-index",
+    "kind": "deletion",
+    "test": "packages/adapters/cache-redis/tests/l1-cache.test.ts",
+    "blocks": [
+      "packages/adapters/cache-redis/tests/l1-cache.test.ts::set() with tags populates tag index"
+    ],
+    "subject": "packages/adapters/cache-redis/src/l1-cache.ts",
+    "search": "        this.tagIndex.get(tag)!.add(key);\n",
+    "replace": "",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation leaves the key out of the tag index. The kept block `deleteByTag() removes all keys with that tag` reads the keys a tag deletes."
+  },
+  {
+    "id": "removal-2-c-07-cache-factory-reset",
+    "kind": "deletion",
+    "test": "packages/adapters/cache-redis/tests/factory.test.ts",
+    "blocks": [
+      "packages/adapters/cache-redis/tests/factory.test.ts::resets the singleton so getCacheManager() returns null"
+    ],
+    "subject": "packages/adapters/cache-redis/src/factory.ts",
+    "search": "export function resetCacheManager(): void {\n  globalCache = null;\n",
+    "replace": "export function resetCacheManager(): void {\n",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation makes the reset keep the instance. The kept block `allows a new instance to be created after reset` asserts that the next `createCacheManager` builds another one."
+  },
+  {
+    "id": "removal-2-c-08-breaker-cache-write",
+    "kind": "deletion",
+    "test": "packages/adapters/external-apis/tests/circuitBreaker.test.ts",
+    "blocks": [
+      "packages/adapters/external-apis/tests/circuitBreaker.test.ts::getCacheStats shows cached entries after a cached call"
+    ],
+    "subject": "packages/adapters/external-apis/src/circuitBreaker.ts",
+    "search": "      this.cache.set(cacheKey, {\n        data,\n        expires: Date.now() + ttl,\n      });\n",
+    "replace": "",
+    "note": "Measured with the rewritten and shortened test files over a source that still holds the lookup the base block calls; once the lookup is gone, a run of this case reads BEHAVIOUR-CHANGED instead, because the base block fails on its clean run. The mutation drops the write of a cached response. The kept block `serves the same-tenant cache hit within TTL when a discriminant is supplied (no perf regression)` of `circuitBreakerTenantIsolation.test.ts` counts the provider calls of two equal reads."
+  }
+]

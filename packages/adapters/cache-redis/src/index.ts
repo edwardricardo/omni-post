@@ -1,8 +1,8 @@
 /**
  * @file index.ts
  * @description Barrel re-exports for the Redis cache adapter — types, constants,
- *              metrics, L1 cache, access patterns, invalidation, cache manager,
- *              and factory. HTTP-level caching middleware lives app-local
+ *              metrics, L1 cache, access patterns, invalidation and cache
+ *              manager. HTTP-level caching middleware lives app-local
  *              (`apps/api/src/middleware/autoCacheMiddleware.ts`) so this
  *              package stays Fastify-free.
  * @layer infrastructure
@@ -28,6 +28,3 @@ export { RedisCacheManager } from "./cache-manager.js";
 export { RedisCacheAdapter } from "./redis-cache-adapter.js";
 export { InMemoryCacheAdapter } from "./in-memory-cache-adapter.js";
 export type { InMemoryCacheAdapterOptions } from "./in-memory-cache-adapter.js";
-
-// Factory helpers
-export { createCacheManager, getCacheManager, resetCacheManager } from "./factory.js";

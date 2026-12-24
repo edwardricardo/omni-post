@@ -91,8 +91,6 @@ describe("ThreadAnalytics port-based reads", () => {
     threadRepo = {
       getById: vi.fn(),
       getByIds: vi.fn(),
-      getByProjectIdAndTimeframe: vi.fn(),
-      getByAccountIdAndTimeframe: vi.fn(),
       getByProjectId: vi.fn(),
       getByAccountId: vi.fn(),
     } as unknown as { getById: ReturnType<typeof vi.fn> } & ThreadReadRepositoryPort;
@@ -101,8 +99,6 @@ describe("ThreadAnalytics port-based reads", () => {
       getByProjectId: vi.fn(),
       getLatestForPosts: vi.fn(),
       aggregateEngagement: vi.fn(),
-      getDailySummary: vi.fn(),
-      getMonthlySummary: vi.fn(),
     } as unknown as { getByPostIds: ReturnType<typeof vi.fn> } & AnalyticsReadRepositoryPort;
   });
 

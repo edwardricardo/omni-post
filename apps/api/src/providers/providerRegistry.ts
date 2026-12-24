@@ -156,17 +156,6 @@ class ProviderRegistryService {
   }
 
   /**
-   * @method getCharLimit
-   * @description Reads a provider's character limit.
-   * @param providerId - The provider id
-   * @returns The provider's limit, or 280 when the catalog holds no such provider
-   */
-  getCharLimit(providerId: string): number {
-    const provider = this.getProvider(providerId);
-    return provider?.limits.maxChars || 280;
-  }
-
-  /**
    * @method supportsCapability
    * @description Says whether a provider's metadata enables a capability, whatever its status.
    * @param providerId - The provider id
@@ -176,38 +165,6 @@ class ProviderRegistryService {
   supportsCapability(providerId: string, capability: keyof ProviderCapabilities): boolean {
     const provider = this.getProvider(providerId);
     return provider?.capabilities[capability] || false;
-  }
-
-  /**
-   * @method needsThreading
-   * @description Says whether content must be split into a thread on a provider: it is longer
-   *   than the provider's character limit and the provider supports threading.
-   * @param providerId - The provider id
-   * @param content - The text to publish
-   * @returns True when the content must be threaded
-   */
-  needsThreading(providerId: string, content: string): boolean {
-    const provider = this.getProvider(providerId);
-    if (!provider) return false;
-
-    return content.length > provider.limits.maxChars && provider.capabilities.threading === true;
-  }
-
-  /**
-   * @method calculateThreadSize
-   * @description Counts the posts a thread of the content takes on a provider.
-   * @param providerId - The provider id
-   * @param content - The text to publish
-   * @returns 1 when the content needs no thread, otherwise its length over the character limit,
-   *   rounded up
-   */
-  calculateThreadSize(providerId: string, content: string): number {
-    if (!this.needsThreading(providerId, content)) {
-      return 1;
-    }
-
-    const charLimit = this.getCharLimit(providerId);
-    return Math.ceil(content.length / charLimit);
   }
 }
 

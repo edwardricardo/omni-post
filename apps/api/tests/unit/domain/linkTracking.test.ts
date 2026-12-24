@@ -9,6 +9,7 @@
  */
 
 import { describe, it, expect } from "vitest";
+import { randomUUID } from "node:crypto";
 import { TrackedLinkId, TrackedLink, LinkClick, ShortCode, ProjectId } from "@core/domain/index.js";
 
 describe("Link Tracking Domain", () => {
@@ -69,7 +70,7 @@ describe("Link Tracking Domain", () => {
   });
 
   describe("TrackedLink Entity", () => {
-    const projectId = ProjectId.generate();
+    const projectId = ProjectId.fromStringUnsafe(randomUUID());
     const TL_ACCOUNT_ID = "c9000000-0000-4000-8000-000000000001";
 
     it("should create a tracked link with valid URL", () => {

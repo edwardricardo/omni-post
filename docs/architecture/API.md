@@ -818,23 +818,6 @@ Content-Type: application/json
 
 **Response**: `{ ok: true, data: { success: true, content, metadata } }`. A body with no message answers 400 with `"Messages array is required"`.
 
-### Content Optimization
-
-```http
-POST /ai/optimize
-Authorization: Bearer <jwt-token>
-Content-Type: application/json
-
-{
-  "content": "Original post content",
-  "platform": "x"
-}
-```
-
-`brandVoice`, `provider` and `accountId` (a UUID) are optional.
-
-**Response**: `{ ok: true, data: { success: true, optimization, metadata } }`. A body without `content` or `platform` answers 400 with `"Content and platform are required"`.
-
 ## Error Handling
 
 ### The error body

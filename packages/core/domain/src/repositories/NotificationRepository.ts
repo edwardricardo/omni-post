@@ -84,13 +84,6 @@ export interface NotificationRepository {
    * @returns The count of unread notifications
    */
   countUnread(recipientId: string): Promise<number>;
-
-  /**
-   * @method delete
-   * @description Removes a notification by ID.
-   * @param id - The notification ID string
-   */
-  delete(id: string): Promise<void>;
 }
 
 /**

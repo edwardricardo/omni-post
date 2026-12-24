@@ -6,6 +6,7 @@
  */
 
 import { describe, it, vi, beforeEach } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import {
   SocialMessageAggregate,
@@ -20,7 +21,7 @@ import { SocialMessageType } from "@core/domain/value-objects/SocialMessageType.
 function makeInput(overrides: Record<string, unknown> = {}) {
   return {
     accountId: AccountId.generate(),
-    projectId: ProjectId.generate(),
+    projectId: ProjectId.fromStringUnsafe(randomUUID()),
     channelId: ChannelId.generate(),
     provider: "X" as const,
     providerMessageId: "ext-msg-123",

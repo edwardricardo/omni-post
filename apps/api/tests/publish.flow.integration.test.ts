@@ -29,6 +29,13 @@ import type {
 } from "../../../apps/workers/src/publishHandlerTypes.js";
 import type { CanonicalPost, Result } from "@shared/types";
 import { createSeedPrismaClient } from "./integration/helpers/seedPrismaClient.js";
+import {
+  insertAccount,
+  insertPost,
+  insertPostContent,
+  insertProject,
+  readTrioTenantColumns,
+} from "./integration/helpers/postTrioFixtures.js";
 
 /**
  * Budget for every test and hook in this file, passed to each call: the runner's
@@ -113,6 +120,14 @@ let channelId: string;
 const postIds: string[] = [];
 const dedupeKeys: string[] = [];
 
+/** Plants a live post with the given body in the suite's project and returns its id. */
+async function seedPost(body: string): Promise<string> {
+  const columns = await readTrioTenantColumns(prisma);
+  const postId = await insertPost(prisma, columns, { projectId, accountId });
+  await insertPostContent(prisma, columns, { postId, accountId, body, locale: "es" });
+  return postId;
+}
+
 describe("Publish Flow", { concurrency: 1 }, () => {
   let ctx: TestContext;
 
@@ -166,20 +181,8 @@ describe("Publish Flow", { concurrency: 1 }, () => {
   before(async () => {
     ctx = await setupTest();
 
-    const account = await ctx.repo.createAccount({
-      email: `publish-flow-${ts}@example.com`,
-      name: "Publish Flow Account",
-      subscription: "PRO",
-    });
-    assert.ok(account.ok, `Create account: ${account.ok ? "" : account.error}`);
-    accountId = account.value.id;
-
-    const project = await ctx.repo.createProject(accountId, {
-      name: "publish-flow-project",
-      locale: "es",
-    });
-    assert.ok(project.ok, `Create project: ${project.ok ? "" : project.error}`);
-    projectId = project.value.id;
+    accountId = await insertAccount(prisma, { tag: "publish-flow" });
+    projectId = await insertProject(prisma, { accountId, name: "publish-flow-project" });
 
     // Create a real Channel in the DB (PublishLog has FK to Channel).
     // Credentials are stored as an AES-256-GCM envelope (ciphertext/iv/authTag),
@@ -201,21 +204,16 @@ describe("Publish Flow", { concurrency: 1 }, () => {
   it("happy path: publish single post and verify PublishLog OK", TIMING, async () => {
     ctx = await setupTest();
 
-    const post = await ctx.repo.createPost({
-      projectId,
-      locale: "es" as const,
-      body: "Hello from publish flow test!",
-    });
-    assert.ok(post.ok, `Create post: ${post.ok ? "" : post.error}`);
-    postIds.push(post.value.id);
+    const postId = await seedPost("Hello from publish flow test!");
+    postIds.push(postId);
 
-    const dedupeKey = `happy-${post.value.id}-${ts}`;
+    const dedupeKey = `happy-${postId}-${ts}`;
     dedupeKeys.push(dedupeKey);
 
     const handler = buildHandler(ctx, createMockProvider());
 
     await handler.handleJob({
-      payload: { postId: post.value.id, channelId, accountId, provider: "x" },
+      payload: { postId, channelId, accountId, provider: "x" },
       dedupeKey,
     });
 
@@ -234,15 +232,10 @@ describe("Publish Flow", { concurrency: 1 }, () => {
   it("provider failure: verify PublishLog has ERR status", TIMING, async () => {
     ctx = await setupTest();
 
-    const post = await ctx.repo.createPost({
-      projectId,
-      locale: "es" as const,
-      body: "This post will fail to publish",
-    });
-    assert.ok(post.ok);
-    postIds.push(post.value.id);
+    const postId = await seedPost("This post will fail to publish");
+    postIds.push(postId);
 
-    const dedupeKey = `fail-${post.value.id}-${ts}`;
+    const dedupeKey = `fail-${postId}-${ts}`;
     dedupeKeys.push(dedupeKey);
 
     // Mock provider that fails on publish
@@ -260,7 +253,7 @@ describe("Publish Flow", { concurrency: 1 }, () => {
     // policy can take effect (see publishHandler.handleJob catch block).
     await assert.rejects(
       handler.handleJob({
-        payload: { postId: post.value.id, channelId, accountId, provider: "x" },
+        payload: { postId, channelId, accountId, provider: "x" },
         dedupeKey,
       })
     );
@@ -278,21 +271,16 @@ describe("Publish Flow", { concurrency: 1 }, () => {
   it("idempotency: skip publish when PublishLog already has OK", TIMING, async () => {
     ctx = await setupTest();
 
-    const post = await ctx.repo.createPost({
-      projectId,
-      locale: "es" as const,
-      body: "Already published post",
-    });
-    assert.ok(post.ok);
-    postIds.push(post.value.id);
+    const postId = await seedPost("Already published post");
+    postIds.push(postId);
 
-    const dedupeKey = `idem-${post.value.id}-${ts}`;
+    const dedupeKey = `idem-${postId}-${ts}`;
     dedupeKeys.push(dedupeKey);
 
     // Pre-insert PublishLog with OK status
     await prisma.publishLog.create({
       data: {
-        postId: post.value.id,
+        postId,
         provider: "X",
         channelId,
         status: "OK",
@@ -314,7 +302,7 @@ describe("Publish Flow", { concurrency: 1 }, () => {
     const handler = buildHandler(ctx, trackingProvider);
 
     await handler.handleJob({
-      payload: { postId: post.value.id, channelId, accountId, provider: "x" },
+      payload: { postId, channelId, accountId, provider: "x" },
       dedupeKey,
     });
 

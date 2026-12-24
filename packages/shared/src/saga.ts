@@ -142,23 +142,12 @@ export interface RereadCheck {
 }
 
 /**
- * Version check — Optimistic Concurrency Control via aggregate version.
- * Returns the version the saga step expects; the use case rejects the write
- * with a conflict error if the actual aggregate version differs (lost-update
- * prevention).
- */
-export interface VersionCheck {
-  expectedVersion(ctx: SagaContext): number | undefined;
-}
-
-/**
  * Optional countermeasures attached to a step. Activation order in
- * SagaManagerExecution: semanticLock → rereadCheck → versionCheck → execute.
+ * SagaManagerExecution: semanticLock → rereadCheck → execute.
  */
 export interface StepCountermeasures {
   semanticLock?: SemanticLock;
   rereadCheck?: RereadCheck;
-  versionCheck?: VersionCheck;
 }
 
 // ============================================================================

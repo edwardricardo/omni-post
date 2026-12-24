@@ -7,11 +7,12 @@
  */
 
 import { describe, it, expect, beforeEach, vi } from "vitest";
+import { randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import { ok, err } from "@shared/types";
 import { GenerateImageUseCase } from "@core/ai-image/GenerateImageUseCase.js";
 import { Project } from "@core/domain/entities/Project.js";
-import { AccountId } from "@core/domain/value-objects/EntityId.js";
+import { AccountId, ProjectId } from "@core/domain/value-objects/EntityId.js";
 import { EntityNotFoundError } from "@core/domain/errors/index.js";
 
 const ACCOUNT_ID = "11111111-1111-4111-8111-111111111111";
@@ -25,9 +26,10 @@ function makeRepo() {
 }
 
 function makeProject(): Project {
-  const r = Project.create({ accountId: AccountId.fromStringUnsafe(ACCOUNT_ID), name: "Test" });
-  if (!r.ok) throw new Error("fixture: Project.create failed");
-  return r.value;
+  return Project.reconstitute(ProjectId.fromStringUnsafe(randomUUID()), {
+    accountId: AccountId.fromStringUnsafe(ACCOUNT_ID),
+    name: "Test",
+  });
 }
 
 function makeProjectRepo(found = true) {

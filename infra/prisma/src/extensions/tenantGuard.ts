@@ -10,7 +10,7 @@
  *   - The list of tenant-scoped models (kept in sync with `schema.prisma`)
  *   - The set of guarded operations
  *   - The fail-loud error classes (so non-apps/api consumers can catch)
- *   - The extension factory itself
+ *   - The decision itself (`tenantGuardCheck`)
  *
  *   ## Decision matrix
  *
@@ -25,7 +25,6 @@
  *
  * @layer infrastructure
  */
-import { Prisma } from "../../generated/prisma/client/client.js";
 
 /**
  * Caller-supplied provider that exposes tenant + system context. Apps that
@@ -80,7 +79,7 @@ export class TenantContextMismatchError extends Error {
 }
 
 /**
- * The 52 Prisma models with `accountId` directly on the row. Names are
+ * The 51 Prisma models with `accountId` directly on the row. Names are
  * lowerCamelCase model accessors on the Prisma client
  * (`prisma.<name>.findMany`, etc.).
  *
@@ -104,7 +103,6 @@ const TENANT_SCOPED_MODELS = new Set<string>([
   "campaign",
   "channel",
   "consentRecord",
-  "contentTemplate",
   "conversion",
   "customReport",
   "customerUser",
@@ -237,36 +235,6 @@ export async function tenantGuardCheck(
   }
 
   return query(args);
-}
-
-/**
- * @function tenantGuardExtension
- * @description Returns a Prisma `$extends` definition that wraps every
- *   query to a tenant-scoped model with the isolation guard. The actual
- *   logic lives in `tenantGuardCheck` — this function only wires it into
- *   Prisma's extension API.
- *
- * @param provider - Caller-supplied lookup for tenant + system context.
- */
-export function tenantGuardExtension(provider: TenantContextProvider) {
-  return Prisma.defineExtension({
-    name: "tenantGuard",
-    query: {
-      $allModels: {
-        async $allOperations({ model, operation, args, query }) {
-          return tenantGuardCheck(
-            {
-              model,
-              operation,
-              args: args as Record<string, unknown>,
-              query: query as (a: unknown) => Promise<unknown>,
-            },
-            provider
-          );
-        },
-      },
-    },
-  });
 }
 
 function lowerCamel(modelName: string): string {

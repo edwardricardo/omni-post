@@ -1,0 +1,305 @@
+{
+  "base": "27924a05ebff2e8ee94290116cf30da83712edef",
+  "cases": [
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "65ec100f5a64f45d5d4be2f70b402df04b0899f5e28448425df3fa5ab9a4df5e",
+            "head": null
+          },
+          "id": "apps/workers/tests/workerMetrics.test.ts::should remove the tracked correlation ID"
+        }
+      ],
+      "id": "removal-2-c-01-worker-remove-correlation-id",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds a null accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an accountId of blanks only",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an accountId that is not a string",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an empty accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds no accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written",
+          "apps/workers/tests/workerMetrics.test.ts::WorkerMetrics > removeCorrelationId > should decrement the correlation tracker gauge",
+          "apps/workers/tests/workerMetrics.test.ts::WorkerMetrics > removeCorrelationId > should remove the tracked correlation ID"
+        ],
+        "head": [
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds a null accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an accountId of blanks only",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an accountId that is not a string",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds an empty accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > refuses the job with CREDENTIALS_LOOKUP_SCOPE_MISSING before its RUNNING row, after a row with the code and the credentials_lookup_scope_missing metrics, reading no channel and calling no provider, when the payload holds no accountId",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts::PublishHandler — publish job tenant scope > rejects with the row write's own error and releases the job's correlation id, resolving no credentials and calling no provider, when the ERR row of a job whose payload names no tenant cannot be written",
+          "apps/workers/tests/workerMetrics.test.ts::WorkerMetrics > removeCorrelationId > should decrement the correlation tracker gauge"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/workerMetrics.test.ts"
+        ],
+        "head": [
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/workerMetrics.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "98a83ca7b6ca473ad8562ef62cc9fe82e601c713bf7afb879c1017d41a06af81",
+            "head": "d1a00c4c759fc3a7dbb8f7627f16ace1695ef932b1000de3b204ec850f00895f"
+          },
+          "id": "apps/workers/tests/publishSinglePost.test.ts::should remove correlation ID after completion (error)"
+        },
+        {
+          "bodyHash": {
+            "base": "1e105f7249e83bd4e71d64e31cc2928d875a3f293a81b2a56b3d862445ade485",
+            "head": "88ded9a0ace1e0c11f5dd1a76e229851dd5a6b68604a7be248c149e3198d6ec5"
+          },
+          "id": "apps/workers/tests/publishSinglePost.test.ts::should remove correlation ID after completion (success)"
+        }
+      ],
+      "id": "removal-2-c-02-worker-single-post-releases-its-id",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/workers/tests/publishSinglePost.test.ts::PublishHandler.publishSinglePost > should remove correlation ID after completion (error)",
+          "apps/workers/tests/publishSinglePost.test.ts::PublishHandler.publishSinglePost > should remove correlation ID after completion (success)"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/workers/tests/jobHandler.test.ts",
+          "apps/workers/tests/publishHandlerEdgeCases.test.ts",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/publishSinglePost.test.ts",
+          "apps/workers/tests/publishThreadPost.test.ts"
+        ],
+        "head": [
+          "apps/workers/tests/jobHandler.test.ts",
+          "apps/workers/tests/publishHandlerEdgeCases.test.ts",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/publishSinglePost.test.ts",
+          "apps/workers/tests/publishThreadPost.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "f6bd0423f386a2f145b3581e220a3f0365eff6bf7a0541909d743992c40fd9fa",
+            "head": "a4950109d6363d10326b1efdb587af5d9a9b72c3e5c53673d8551aa17f0753ca"
+          },
+          "id": "apps/workers/tests/publishThreadPost.test.ts::should remove correlation ID after successful thread publish"
+        }
+      ],
+      "id": "removal-2-c-03-worker-thread-post-releases-its-id",
+      "kind": "rewrite",
+      "red": {
+        "base": [],
+        "head": [
+          "apps/workers/tests/publishThreadPost.test.ts::PublishHandler.publishThreadPost > should remove correlation ID after successful thread publish"
+        ]
+      },
+      "scope": {
+        "base": [
+          "apps/workers/tests/jobHandler.test.ts",
+          "apps/workers/tests/publishHandlerEdgeCases.test.ts",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/publishSinglePost.test.ts",
+          "apps/workers/tests/publishThreadPost.test.ts"
+        ],
+        "head": [
+          "apps/workers/tests/jobHandler.test.ts",
+          "apps/workers/tests/publishHandlerEdgeCases.test.ts",
+          "apps/workers/tests/publishHandlerTenantScope.test.ts",
+          "apps/workers/tests/publishSinglePost.test.ts",
+          "apps/workers/tests/publishThreadPost.test.ts"
+        ]
+      },
+      "verdict": "GAIN"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "072c10af9b34e345529b195f5983883be2c76c203356f933824fabef80886e5a",
+            "head": null
+          },
+          "id": "packages/adapters/cache-redis/tests/access-patterns.test.ts::updatePattern() increments frequency on repeated access"
+        }
+      ],
+      "id": "removal-2-c-04-cache-pattern-frequency",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — getHotKeys > hot key entry has key, hits, and frequency fields",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — updatePattern > updatePattern() creates a new entry on first access",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — updatePattern > updatePattern() increments frequency on repeated access"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — getHotKeys > hot key entry has key, hits, and frequency fields",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — updatePattern > updatePattern() creates a new entry on first access"
+        ]
+      },
+      "scope": {
+        "base": ["packages/adapters/cache-redis/tests/access-patterns.test.ts"],
+        "head": ["packages/adapters/cache-redis/tests/access-patterns.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "b3256ab1b32bd812a0f8eb6b7610a642d0abb10ac1acbd4856ff09372074c8f6",
+            "head": null
+          },
+          "id": "packages/adapters/cache-redis/tests/access-patterns.test.ts::cleanupOldPatterns() removes entries older than cutoff"
+        }
+      ],
+      "id": "removal-2-c-05-cache-pattern-cleanup",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — cleanup > cleanupOldPatterns() removes entries older than cutoff",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — cleanup > cleanupOldPatterns() with future cutoff removes all",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — cleanup > cleanupOldPatterns() with past cutoff keeps all"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — cleanup > cleanupOldPatterns() with future cutoff removes all",
+          "packages/adapters/cache-redis/tests/access-patterns.test.ts::AccessPatternTracker — cleanup > cleanupOldPatterns() with past cutoff keeps all"
+        ]
+      },
+      "scope": {
+        "base": ["packages/adapters/cache-redis/tests/access-patterns.test.ts"],
+        "head": ["packages/adapters/cache-redis/tests/access-patterns.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "7cc834659f3ead55ceb14e0e36238080d69980db9ce2611dbb6506c26b45f75f",
+            "head": null
+          },
+          "id": "packages/adapters/cache-redis/tests/l1-cache.test.ts::set() with tags populates tag index"
+        }
+      ],
+      "id": "removal-2-c-06-cache-tag-index",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByTag > invalidates L1 entries by tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > deleteByTag() removes all keys with that tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > getKeysByTag() returns all keys with that tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > set() with multiple tags indexes under each tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > set() with tags populates tag index"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts::CacheInvalidationManager — invalidateByTag > invalidates L1 entries by tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > deleteByTag() removes all keys with that tag",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts::L1CacheManager — tag index > set() with multiple tags indexes under each tag"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/invalidation.test.ts",
+          "packages/adapters/cache-redis/tests/l1-cache.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "a90cf92135ff96e15cfbae6c174d4c7d3d8abe2b73a65feb536a9c553a4ac0a2",
+            "head": null
+          },
+          "id": "packages/adapters/cache-redis/tests/factory.test.ts::resets the singleton so getCacheManager() returns null"
+        }
+      ],
+      "id": "removal-2-c-07-cache-factory-reset",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/cache-redis/tests/factory.test.ts::getCacheManager() > returns null when no manager has been created yet",
+          "packages/adapters/cache-redis/tests/factory.test.ts::resetCacheManager() > allows a new instance to be created after reset",
+          "packages/adapters/cache-redis/tests/factory.test.ts::resetCacheManager() > resetCacheManager() is safe to call multiple times",
+          "packages/adapters/cache-redis/tests/factory.test.ts::resetCacheManager() > resets the singleton so getCacheManager() returns null"
+        ],
+        "head": [
+          "packages/adapters/cache-redis/tests/factory.test.ts::resetCacheManager() > allows a new instance to be created after reset",
+          "packages/adapters/cache-redis/tests/factory.test.ts::resetCacheManager() > resetCacheManager() is safe to call multiple times"
+        ]
+      },
+      "scope": {
+        "base": ["packages/adapters/cache-redis/tests/factory.test.ts"],
+        "head": ["packages/adapters/cache-redis/tests/factory.test.ts"]
+      },
+      "verdict": "SAFE"
+    },
+    {
+      "blocks": [
+        {
+          "bodyHash": {
+            "base": "182dd2e3cade3e99392579b13cad723c3e9bb01f936f21a99b5a9ae8c49bc006",
+            "head": null
+          },
+          "id": "packages/adapters/external-apis/tests/circuitBreaker.test.ts::getCacheStats shows cached entries after a cached call"
+        }
+      ],
+      "id": "removal-2-c-08-breaker-cache-write",
+      "kind": "deletion",
+      "red": {
+        "base": [
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- cache management > clearCache removes all entries when called without arguments",
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- cache management > clearCache with service/operation only removes matching entries",
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- cache management > getCacheStats shows cached entries after a cached call",
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- successful calls > returns cached result on cache hit",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::LRU eviction bounds growth (timer-free) > evicts the least-recently-used cache entry once the cap is exceeded",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::discriminant-scoped caching > serves the same-tenant cache hit within TTL when a discriminant is supplied (no perf regression)"
+        ],
+        "head": [
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- cache management > clearCache removes all entries when called without arguments",
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- cache management > clearCache with service/operation only removes matching entries",
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts::ExternalApiCircuitBreaker -- successful calls > returns cached result on cache hit",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::LRU eviction bounds growth (timer-free) > evicts the least-recently-used cache entry once the cap is exceeded",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts::discriminant-scoped caching > serves the same-tenant cache hit within TTL when a discriminant is supplied (no perf regression)"
+        ]
+      },
+      "scope": {
+        "base": [
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts",
+          "packages/adapters/external-apis/tests/circuitBreakerC1bHardening.test.ts",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts",
+          "packages/adapters/external-apis/tests/unit/circuitBreaker.fallback.test.ts",
+          "packages/adapters/external-apis/tests/unit/circuitBreakerNoEagerQueue.test.ts"
+        ],
+        "head": [
+          "packages/adapters/external-apis/tests/circuitBreaker.test.ts",
+          "packages/adapters/external-apis/tests/circuitBreakerC1bHardening.test.ts",
+          "packages/adapters/external-apis/tests/circuitBreakerTenantIsolation.test.ts",
+          "packages/adapters/external-apis/tests/unit/circuitBreaker.fallback.test.ts",
+          "packages/adapters/external-apis/tests/unit/circuitBreakerNoEagerQueue.test.ts"
+        ]
+      },
+      "verdict": "SAFE"
+    }
+  ],
+  "head": "worktree",
+  "version": 1
+}

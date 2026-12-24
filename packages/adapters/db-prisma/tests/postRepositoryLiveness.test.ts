@@ -95,10 +95,6 @@ function makeMockPrisma(
   return mock as unknown as PrismaClient & MockPrisma;
 }
 
-const mockTransactionBreaker = {
-  fire: (fn: () => Promise<unknown>) => fn(),
-};
-
 describe("PostRepository.getPostById — deletion liveness chain", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -106,7 +102,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("returns ok(post) when post, project, and account are all live", async () => {
     const prisma = makeMockPrisma(postRow());
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("post-1");
 
@@ -116,7 +112,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("returns SOFT_DELETED when the post itself is soft-deleted", async () => {
     const prisma = makeMockPrisma(postRow({ deletedAt: DELETED_AT }));
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("post-1");
 
@@ -126,7 +122,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("returns SOFT_DELETED when the parent PROJECT is soft-deleted (post row still live)", async () => {
     const prisma = makeMockPrisma(postRow(), parentRow({ deletedAt: DELETED_AT }));
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("post-1");
 
@@ -136,7 +132,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("returns SOFT_DELETED when the parent ACCOUNT is soft-deleted (post + project live)", async () => {
     const prisma = makeMockPrisma(postRow(), parentRow({ accountDeletedAt: DELETED_AT }));
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("post-1");
 
@@ -146,7 +142,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("keeps NOT_FOUND for a missing row — SOFT_DELETED is never conflated with absence", async () => {
     const prisma = makeMockPrisma(null);
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("missing");
 
@@ -156,7 +152,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
 
   it("treats a parent it cannot resolve as a dead chain rather than a publishable post", async () => {
     const prisma = makeMockPrisma(postRow(), null);
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     const result = await repo.getPostById("post-1");
 
@@ -169,7 +165,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     // the real projection: if the select is ever widened or dropped, this test reds even though
     // the classification above would keep seeing fixture data a real row no longer carries.
     const prisma = makeMockPrisma(postRow());
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     await repo.getPostById("post-1");
 
@@ -189,7 +185,7 @@ describe("PostRepository.getPostById — deletion liveness chain", () => {
     // The scope is the whole reason the parent read is separate. Asserting the transaction
     // alone would pass for an unbound one, which is the state that returned null.
     const prisma = makeMockPrisma(postRow());
-    const repo = createPostRepository(mockTransactionBreaker, prisma);
+    const repo = createPostRepository(prisma);
 
     await repo.getPostById("post-1");
 
