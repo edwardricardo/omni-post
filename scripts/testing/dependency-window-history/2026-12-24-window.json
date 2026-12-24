@@ -1,0 +1,189 @@
+{
+  "version": 1,
+  "instant": "2026-12-24T05:27:18.000Z",
+  "updates": [
+    {
+      "name": "@eslint/js",
+      "installed": "9.39.5",
+      "target": "10.0.1",
+      "maturedAt": "2024-08-02T20:05:34.825Z",
+      "days": 873,
+      "left": {
+        "reason": "held",
+        "hold": "`@eslint/js`"
+      }
+    },
+    {
+      "name": "@playwright/test",
+      "installed": "1.65.2",
+      "target": "1.66.0",
+      "maturedAt": "2026-12-17T19:55:20.615Z",
+      "days": 6,
+      "left": {
+        "reason": "moves with playwright, one atomic pair"
+      }
+    },
+    {
+      "name": "@storybook/addon-a11y",
+      "installed": "11.0.3",
+      "target": "11.0.7",
+      "maturedAt": "2026-12-17T14:10:38.806Z",
+      "days": 6,
+      "left": {
+        "reason": "moves with storybook"
+      }
+    },
+    {
+      "name": "@storybook/addon-vitest",
+      "installed": "11.0.3",
+      "target": "11.0.7",
+      "maturedAt": "2026-12-17T14:10:23.377Z",
+      "days": 6,
+      "left": {
+        "reason": "moves with storybook"
+      }
+    },
+    {
+      "name": "@storybook/nextjs-vite",
+      "installed": "11.0.3",
+      "target": "11.0.7",
+      "maturedAt": "2026-12-17T14:11:19.570Z",
+      "days": 6,
+      "left": {
+        "reason": "moves with storybook"
+      }
+    },
+    {
+      "name": "@storybook/react",
+      "installed": "11.0.3",
+      "target": "11.0.7",
+      "maturedAt": "2026-12-17T14:14:45.931Z",
+      "days": 6,
+      "left": {
+        "reason": "moves with storybook"
+      }
+    },
+    {
+      "name": "@testing-library/user-event",
+      "installed": "14.6.14",
+      "target": "14.6.15",
+      "maturedAt": "2026-12-17T09:42:18.274Z",
+      "days": 6,
+      "taken": {
+        "pull": 1176
+      }
+    },
+    {
+      "name": "@types/node",
+      "installed": "26.6.11",
+      "target": "26.6.12",
+      "maturedAt": "2026-12-17T11:38:42.682Z",
+      "days": 6,
+      "left": {
+        "reason": "in the key of next: needs the portal comparison; second pull request",
+        "hold": "`@types/node`"
+      }
+    },
+    {
+      "name": "@typescript-eslint/eslint-plugin",
+      "installed": "8.75.0",
+      "target": "8.76.0",
+      "maturedAt": "2026-12-21T17:07:34.286Z",
+      "days": 2,
+      "taken": {
+        "pull": 1176
+      }
+    },
+    {
+      "name": "@typescript-eslint/parser",
+      "installed": "8.75.0",
+      "target": "8.76.0",
+      "maturedAt": "2026-12-21T17:07:16.700Z",
+      "days": 2,
+      "taken": {
+        "pull": 1176
+      }
+    },
+    {
+      "name": "eslint",
+      "installed": "9.39.5",
+      "target": "10.17.0",
+      "maturedAt": "2026-02-13T22:30:47.920Z",
+      "days": 313,
+      "left": {
+        "reason": "held",
+        "hold": "`eslint`"
+      }
+    },
+    {
+      "name": "eslint-plugin-jsdoc",
+      "installed": "65.7.5",
+      "target": "65.8.5",
+      "maturedAt": "2026-12-18T09:13:08.652Z",
+      "days": 5,
+      "taken": {
+        "pull": 1176
+      }
+    },
+    {
+      "name": "jsdom",
+      "installed": "31.0.1",
+      "target": "31.3.0",
+      "maturedAt": "2026-12-17T10:49:57.130Z",
+      "days": 6,
+      "left": {
+        "reason": "moves lru-cache in the portals closure and the API sanitizer: needs the comparison and the sanitizer suites"
+      }
+    },
+    {
+      "name": "knip",
+      "installed": "6.52.0",
+      "target": "6.56.2",
+      "maturedAt": "2026-12-13T16:01:17.943Z",
+      "days": 10,
+      "left": {
+        "reason": "6.53.0 to 6.56.2 pin oxc-resolver 11.25.0, whose wasm binding pins the pre-release @emnapi/core 2.0.0-beta.3"
+      }
+    },
+    {
+      "name": "playwright",
+      "installed": "1.65.2",
+      "target": "1.66.0",
+      "maturedAt": "2026-12-17T19:53:14.919Z",
+      "days": 6,
+      "left": {
+        "reason": "in the key of next: needs the portal comparison; second pull request"
+      }
+    },
+    {
+      "name": "prettier",
+      "installed": "3.10.2",
+      "target": "3.10.3",
+      "maturedAt": "2026-12-21T03:00:08.820Z",
+      "days": 3,
+      "taken": {
+        "pull": 1176
+      }
+    },
+    {
+      "name": "storybook",
+      "installed": "11.0.3",
+      "target": "11.0.7",
+      "maturedAt": "2026-12-17T14:19:41.465Z",
+      "days": 6,
+      "left": {
+        "reason": "11.0.7 matured 2026-12-23T15:57Z; the family moves whole, stories not run on it"
+      }
+    },
+    {
+      "name": "vite",
+      "installed": "8.4.2",
+      "target": "8.4.4",
+      "maturedAt": "2026-12-21T09:25:51.959Z",
+      "days": 2,
+      "left": {
+        "reason": "moves the postcss @tailwindcss/postcss shares: needs the portal comparison"
+      }
+    }
+  ]
+}
